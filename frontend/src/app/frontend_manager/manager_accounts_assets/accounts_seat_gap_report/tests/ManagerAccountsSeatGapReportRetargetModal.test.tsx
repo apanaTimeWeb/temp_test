@@ -123,7 +123,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     );
 
     await screen.findByText('Amit Verma');
-    const copyDraftBtn = screen.getByRole('button', { name: /Copy Draft for All/i });
+    const copyDraftBtn = screen.getByRole('button', { name: /Copy Draft \(Not Logged\)/i });
     fireEvent.click(copyDraftBtn);
 
     await vi.waitFor(() => {
@@ -146,7 +146,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
       />
     );
     await screen.findByText('Amit Verma');
-    fireEvent.click(screen.getByRole('button', { name: /Copy Draft for All/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Copy Draft \(Not Logged\)/i }));
     await vi.waitFor(() => {
       expect(toast.error).toHaveBeenCalled();
     });

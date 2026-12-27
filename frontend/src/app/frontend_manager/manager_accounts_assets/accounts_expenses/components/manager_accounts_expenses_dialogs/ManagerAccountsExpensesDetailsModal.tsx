@@ -13,6 +13,7 @@ export interface ManagerAccountsExpensesDetailsModalProps {
   formatCurrency: (val: number) => string;
   onClose: () => void;
   onRequestDelete?: (expense: Expense) => void;
+  canDeleteExpense?: (expense: Expense) => boolean;
 }
 
 export function ManagerAccountsExpensesDetailsModal({
@@ -21,6 +22,7 @@ export function ManagerAccountsExpensesDetailsModal({
   formatCurrency,
   onClose,
   onRequestDelete,
+  canDeleteExpense,
 }: ManagerAccountsExpensesDetailsModalProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
   useModalScrollLock(isOpen && Boolean(expense));
@@ -30,7 +32,9 @@ export function ManagerAccountsExpensesDetailsModal({
 
   const isPetty = expense.source === 'petty_cash' || (!expense.source && expense.mode === 'cash');
   const displayVoucherId = expense.voucherNo || expense.backendId || String(expense.id);
-  const canDelete = !expense.status || expense.status.toUpperCase() === 'PENDING_APPROVAL';
+  const canDelete = canDeleteExpense
+    ? canDeleteExpense(expense)
+    : !expense.status || expense.status.toUpperCase() === 'PENDING_APPROVAL';
   const safeReceiptUrl =
     expense.receiptUrl && /^(https?:\/\/|\/(?!\/))/i.test(expense.receiptUrl) ? expense.receiptUrl : null;
 

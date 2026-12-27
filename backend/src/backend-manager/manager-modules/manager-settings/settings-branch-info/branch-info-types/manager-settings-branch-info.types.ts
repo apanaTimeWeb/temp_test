@@ -21,7 +21,9 @@ export interface ManagerBranchInfoRow {
   readonly managerName: string | null;
   readonly timingLabel: string | null;
   readonly workingHours?: string | null;
+  readonly weeklyHolidays?: string | null;
   readonly totalCapacity: number;
+  readonly liveSeatsCount?: number | null;
   readonly totalFloors: number;
   readonly shiftsCount?: number | null;
   readonly establishmentDate?: string | null;

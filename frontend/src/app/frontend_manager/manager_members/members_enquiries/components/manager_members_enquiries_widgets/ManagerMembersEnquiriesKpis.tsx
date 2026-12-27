@@ -12,9 +12,11 @@ interface ManagerMembersEnquiriesKpisProps {
     conversionRate: number;
   };
   horizonLabel: string;
+  isLoadedPageOnly?: boolean;
 }
 
-export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMembersEnquiriesKpisProps) {
+export function ManagerMembersEnquiriesKpis({ stats, horizonLabel, isLoadedPageOnly = false }: ManagerMembersEnquiriesKpisProps) {
+  const pageSuffix = isLoadedPageOnly ? ' (loaded page)' : '';
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full max-w-full min-w-0">
       {/* KPI 1: Total Enquiries */}
@@ -37,7 +39,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
               </span>
             </div>
             <p className="mt-1.5 text-xs text-text-secondary truncate">
-              All prospect leads
+              All prospect leads{pageSuffix}
             </p>
           </div>
         </div>
@@ -62,7 +64,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
                 {horizonLabel}
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-text-secondary truncate">Awaiting initial follow-up</p>
+            <p className="mt-1.5 text-xs text-text-secondary truncate">Awaiting initial follow-up{pageSuffix}</p>
           </div>
         </div>
       </div>
@@ -87,7 +89,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
               </span>
             </div>
             <p className="mt-1.5 text-xs text-text-secondary truncate">
-              {stats.visited} visited · {stats.interested} interested
+              {stats.visited} visited · {stats.interested} interested{pageSuffix}
             </p>
           </div>
         </div>
@@ -113,7 +115,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
               </span>
             </div>
             <p className="mt-1.5 text-xs text-text-secondary truncate">
-              Converted to library memberships
+              Converted to library memberships{pageSuffix}
             </p>
           </div>
         </div>

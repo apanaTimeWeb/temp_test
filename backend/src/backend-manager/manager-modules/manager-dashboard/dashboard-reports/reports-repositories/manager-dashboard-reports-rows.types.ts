@@ -17,6 +17,7 @@ export interface ShiftOccupancyRow {
   monthly_price_minor: string;
   currency?: string;
   students_count: number | string;
+  total_members_count?: number | string;
   paid_students: number | string;
   actual_collected_minor?: string;
 }
@@ -42,7 +43,8 @@ export interface AbsenteeRow {
 }
 
 export interface ComplaintCategoryRow {
-  category: string;
+  status?: string;
+  category?: string;
   total: number | string;
 }
 

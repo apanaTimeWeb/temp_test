@@ -30,6 +30,7 @@ export interface ManagerAttendanceMonthlyHistoryMemberModalProps {
   selectedMonth?: string;
   onSelectMonth?: (monthId: string) => void;
   monthOptions?: string[];
+  onAuthorizeExport?: (memberId: string) => Promise<boolean>;
 }
 
 const FILTER_LABEL_KEYS: Record<AttendanceMonthlyHistoryStatusFilter, string> = {
@@ -48,6 +49,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
   selectedMonth: controlledMonth,
   onSelectMonth,
   monthOptions: providedMonthOptions,
+  onAuthorizeExport,
 }: ManagerAttendanceMonthlyHistoryMemberModalProps) {
   const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
   const locale = useLocale();
@@ -94,7 +96,11 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
     });
   };
 
-  const handleExportCsv = () => {
+  const handleExportCsv = async () => {
+    if (onAuthorizeExport) {
+      const allowed = await onAuthorizeExport(student.id);
+      if (!allowed) return;
+    }
     exportManagerMemberMonthlyHistoryCsv(summary, student.smartId || student.id, selectedMonth);
     toast.success(tUi('toast_member_csv_exported', { month: summary.monthLabel, name: student.name }), {
       id: `monthly-history-csv-${student.id}`,
@@ -123,7 +129,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
           selectedMonth={selectedMonth}
           onSelectMonth={setSelectedMonth}
           onPrintSlip={handlePrintSlip}
-          onExportCsv={handleExportCsv}
+          onExportCsv={() => void handleExportCsv()}
           onClose={onClose}
         />
 

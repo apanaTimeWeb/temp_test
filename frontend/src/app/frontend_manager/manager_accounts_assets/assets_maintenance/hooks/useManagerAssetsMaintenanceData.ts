@@ -2,6 +2,7 @@
 // DATA FLOW: Verified session scope -> TanStack Query v5 maintenance logs & asset options -> backend.
 import {
   fetchManagerAssetsMaintenance,
+  fetchManagerAssetsMaintenanceKpis,
   fetchManagerMaintenanceAssets,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
 import {
@@ -38,7 +39,28 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
     queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedList(sessionScope),
     staleTime: 30_000,
     queryFn: async (): Promise<MaintenanceLogItem[]> => {
-      const res = await fetchManagerAssetsMaintenance(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
+      const pageSize = 100;
+      const all: MaintenanceLogItem[] = [];
+      for (let page = 1; page <= 20; page += 1) {
+        const res = await fetchManagerAssetsMaintenance({
+          ...(sessionScope.branchId ? { branchId: sessionScope.branchId } : {}),
+          page,
+          limit: pageSize,
+        });
+        if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+        all.push(...res.data);
+        const total = res.meta?.total ?? all.length;
+        if (res.data.length < pageSize || all.length >= total) break;
+      }
+      return all;
+    },
+  });
+
+  const kpisQuery = useQuery({
+    queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedKpis(sessionScope),
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await fetchManagerAssetsMaintenanceKpis(sessionScope.branchId);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       return res.data;
     },
@@ -49,8 +71,9 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
 
   return {
     logsList,
+    kpis: kpisQuery.data ?? null,
     ...mutations,
-    refetchLogs: query.refetch,
+    refetchLogs: () => Promise.all([query.refetch(), kpisQuery.refetch()]),
     isPending: query.isPending,
     isLoading: query.isPending,
     isFetching: query.isFetching,

@@ -14,6 +14,7 @@ export const managerFinanceCollectFeeDraftSchema = z.object({
   collectionType: z.enum(['monthly', 'dues', 'fine', 'partial', 'locker']).optional().default('monthly'),
   billingMonth: z.string().optional().default(''),
   paymentDate: z.string().optional().default(''),
+  promisedDate: z.string().optional().default(''),
 }).superRefine((draft, context) => {
   const baseAmt = Number(draft.amount) || 0;
   const fineAmt = draft.lateFee.trim() ? Number(draft.lateFee) || 0 : 0;

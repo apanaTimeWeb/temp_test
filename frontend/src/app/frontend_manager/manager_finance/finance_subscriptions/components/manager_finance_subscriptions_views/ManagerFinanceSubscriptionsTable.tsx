@@ -122,28 +122,24 @@ export default function ManagerFinanceSubscriptionsTable({
   };
   return (
     <div className="w-full fin-card overflow-x-auto">
-      <table className="w-full min-w-[1050px]">
+      <table className="w-full min-w-[780px]">
         <thead className="whitespace-nowrap">
           <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student)}
-            {renderSortableHeader('smartId', labels.smartId)}
             {renderSortableHeader('plan', labels.plan)}
-            {renderSortableHeader('startDate', labels.startDate)}
-            {renderSortableHeader('endDate', labels.endDate)}
+            {renderSortableHeader('endDate', `${labels.startDate} / ${labels.endDate}`)}
             {renderSortableHeader('daysLeft', labels.daysLeft)}
-            <th className="text-right py-3 px-4">{labels.baseInr}</th>
-            <th className="text-right py-3 px-4">{labels.discountInr}</th>
             {renderSortableHeader('total', labels.totalInr, 'right')}
-            <th className="text-right py-3 px-4">{labels.paidInr}</th>
+            <th className="text-right py-3 px-3">{labels.paidInr}</th>
             {renderSortableHeader('due', labels.dueInr, 'right')}
             {renderSortableHeader('status', labels.status)}
-            <th className="text-right py-3 px-4">{labels.actions}</th>
+            <th className="text-right py-3 px-3">{labels.actions}</th>
           </tr>
         </thead>
         <tbody>
           {filteredRows.length === 0 ? (
             <tr>
-              <td colSpan={13}>
+              <td colSpan={9}>
                 <ManagerFinanceSubscriptionsEmptyState className="fin-empty-state">
                   <div className="fin-empty-state__icon"><ClipboardList size={28} aria-hidden="true" /></div>
                   <p className="fin-empty-state__title">
@@ -153,33 +149,49 @@ export default function ManagerFinanceSubscriptionsTable({
               </td>
             </tr>
           ) : (
-            paginated.map((s) => (
+            paginated.map((s) => {
+              const memberExpiredConflict = s.status === 'active' && s.memberStatus?.toUpperCase() === 'EXPIRED';
+              return (
               <tr key={s.id} className="fin-table-hover-row fin-table-row border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12">
-                <td className="py-3 px-4 fin-cell-name">{s.studentName}</td>
-                <td className="py-3 px-4 fin-mono">{s.smartId}</td>
-                <td className="py-3 px-4 fin-text-body">{displayPlan(s.plan)}</td>
-                <td className="py-3 px-4 fin-cell-subtext">{formatDate(s.startDate)}</td>
-                <td className="py-3 px-4 fin-cell-subtext">{formatDate(s.endDate)}</td>
-                <td className="py-3 px-4">
+                <td className="py-2.5 px-3">
+                  <div className="fin-cell-name truncate max-w-[160px]">{s.studentName}</div>
+                  <div className="fin-mono text-xs text-text-secondary">{s.smartId}</div>
+                </td>
+                <td className="py-2.5 px-3">
+                  <div className="fin-text-body text-xs truncate max-w-[150px]">{displayPlan(s.plan)}</div>
+                  <div className="fin-cell-subtext text-xs">{s.shift}</div>
+                </td>
+                <td className="py-2.5 px-3 fin-cell-subtext text-xs whitespace-nowrap">
+                  <div>{formatDate(s.startDate)}</div>
+                  <div className="text-text-primary font-medium">{formatDate(s.endDate)}</div>
+                </td>
+                <td className="py-2.5 px-3 whitespace-nowrap">
                   <span className={daysLeftBadgeClass(s.daysLeft)}>
                     {s.daysLeft < 0 ? labels.daysAgoCount(Math.abs(s.daysLeft)) : labels.daysCount(s.daysLeft)}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-right fin-text-body">{formatCurrency(s.base)}</td>
-                <td className="py-3 px-4 text-right fin-text-success">{formatCurrency(s.discount)}</td>
-                <td className="py-3 px-4 text-right font-semibold fin-text-body">{formatCurrency(s.total)}</td>
-                <td className="py-3 px-4 text-right fin-text-success">{formatCurrency(s.paid)}</td>
-                <td className={`py-3 px-4 text-right font-semibold ${s.due > 0 ? 'fin-text-danger' : 'fin-text-body'}`}>
+                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <div className="font-semibold fin-text-body text-xs">{formatCurrency(s.total)}</div>
+                  {s.discount > 0 && <div className="text-xs fin-text-success">−{formatCurrency(s.discount)}</div>}
+                </td>
+                <td className="py-2.5 px-3 text-right fin-text-success text-xs whitespace-nowrap">{formatCurrency(s.paid)}</td>
+                <td className={`py-2.5 px-3 text-right font-semibold text-xs whitespace-nowrap ${s.due > 0 ? 'fin-text-danger' : 'fin-text-body'}`}>
                   {formatCurrency(s.due)}
                 </td>
-                <td className="py-3 px-4">
-                  <span className={STATUS_BADGE[s.status] || 'fin-badge fin-badge--neutral'}>{labels.translateStatus(s.status)}</span>
+                <td className="py-2.5 px-3 whitespace-nowrap">
+                  {memberExpiredConflict ? (
+                    <span className="fin-badge fin-badge--warning" title="Member record is EXPIRED / Alumni while subscription row is still ACTIVE">
+                      Member Expired
+                    </span>
+                  ) : (
+                    <span className={STATUS_BADGE[s.status] || 'fin-badge fin-badge--neutral'}>{labels.translateStatus(s.status)}</span>
+                  )}
                 </td>
-                <td className="py-3 px-4">
-                  <div className="flex items-center justify-end gap-1.5">
+                <td className="py-2.5 px-3 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-1">
                     <button
                       type="button"
-                      className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-sm"
+                      className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-sm"
                       onClick={() => (onRenewSubscription ? onRenewSubscription(s) : onSelectSubscription(s))}
                       title={`Renew subscription plan for ${s.studentName}`}
                     >
@@ -189,7 +201,7 @@ export default function ManagerFinanceSubscriptionsTable({
                       <button
                         type="button"
                         data-testid={`upgrade-plan-btn-${s.id}`}
-                        className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:opacity-90 border border-border cursor-pointer motion-safe:transition-colors shadow-sm"
+                        className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:opacity-90 border border-border cursor-pointer motion-safe:transition-colors shadow-sm"
                         onClick={() => onUpgradeSubscription(s)}
                         title={`Pro-rata plan upgrade for ${s.studentName}`}
                       >
@@ -198,7 +210,7 @@ export default function ManagerFinanceSubscriptionsTable({
                     )}
                     <button
                       type="button"
-                      className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info-text hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-sm"
+                      className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info-text hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-sm"
                       onClick={() => onSelectSubscription(s)}
                       title="View Subscription Details"
                     >
@@ -207,7 +219,8 @@ export default function ManagerFinanceSubscriptionsTable({
                   </div>
                 </td>
               </tr>
-            ))
+              );
+            })
           )}
         </tbody>
       </table>

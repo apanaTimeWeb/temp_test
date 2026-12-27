@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Accessible complaint detail modal with masked phone, copy, print, resolve trigger, and safe WhatsApp dispatch.
 
+import { fetchManagerComplaintContact } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import type {
   ManagerCommunicationComplaintsComplaint,
   ManagerCommunicationComplaintsComplaintStatus,
@@ -10,6 +11,7 @@ import {
   maskComplaintPhone,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Armchair, Calendar, CheckCircle2, Copy, MessageSquare, Printer, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
@@ -41,7 +43,8 @@ export function ManagerCommunicationComplaintsViewModal({
   const studentName = viewItem.student || tUi('anonymous');
   const maskedPhone = maskComplaintPhone(viewItem.phone);
 
-  const handleWhatsAppStudent = () => {
+  const handleWhatsAppStudent = async () => {
+    const rawPhone = await fetchManagerComplaintContact(viewItem.id);
     const text = tUi('whatsapp_status_message', {
       name: studentName,
       id: viewItem.id,
@@ -50,13 +53,21 @@ export function ManagerCommunicationComplaintsViewModal({
       status: viewItem.status,
       note: viewItem.resolvedNote ? `\n${tUi('resolution')} ${viewItem.resolvedNote}` : '',
     });
-    const url = buildSafeComplaintWhatsAppUrl(viewItem.phone, text);
+    const url = buildSafeComplaintWhatsAppUrl(rawPhone, text);
     if (!url) {
       toast.error(tUi('toast_no_phone'), { id: 'manager-complaints-view-no-phone' });
       return;
     }
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    if (rawPhone) {
+      recordManualWhatsappDispatch({
+        recipientPhone: rawPhone,
+        messageContent: text,
+        messageType: 'complaint',
+        status: 'SENT',
+      });
+    }
     toast.success(tUi('toast_wa_opened', { name: studentName, phone: maskedPhone || '—' }), {
       id: 'manager-complaints-view-wa-opened',
     });
@@ -98,6 +109,11 @@ export function ManagerCommunicationComplaintsViewModal({
                 {tUi('ticket_number', { id: viewItem.id })}
               </span>
               {statusBadge(viewItem.status)}
+              {viewItem.isEscalatedToHq && (
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-info-bg text-info-text border border-info">
+                  {tUi('escalated_hq_badge')}
+                </span>
+              )}
               {viewItem.priority === 'Urgent' && (
                 <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-danger-bg text-danger-text border border-danger">
                   {tUi('priority_urgent_badge')}
@@ -207,7 +223,7 @@ export function ManagerCommunicationComplaintsViewModal({
             )}
             <button
               type="button"
-              onClick={handleWhatsAppStudent}
+              onClick={() => void handleWhatsAppStudent()}
               className="inline-flex min-h-11 items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold bg-success text-on-primary cursor-pointer"
               title={tUi('action_whatsapp_student')}
             >

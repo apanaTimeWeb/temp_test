@@ -9,6 +9,7 @@ interface ManagerSettingsSecurityHeaderProps {
   twoFactor: ManagerTwoFactorConfig;
   orgMfaRequired?: boolean;
   activeSessions: ManagerActiveSession[];
+  activeSessionsTotal?: number;
 }
 
 /** Hero security summary card using h2 so the page retains a single h1 landmark. */
@@ -17,8 +18,13 @@ export function ManagerSettingsSecurityHeader({
   twoFactor,
   orgMfaRequired = false,
   activeSessions,
+  activeSessionsTotal,
 }: ManagerSettingsSecurityHeaderProps) {
   const tUi = useTranslations('manager.manager_settings_security.ui');
+  const displaySessionsCount =
+    activeSessionsTotal !== undefined && activeSessionsTotal > activeSessions.length
+      ? activeSessionsTotal
+      : activeSessions.length;
 
   return (
     <div data-testid="manager_settings_security-header" className="mgr-sec-hero-surface rounded-xl border p-4 sm:p-5 shadow-lg relative overflow-hidden">
@@ -73,7 +79,7 @@ export function ManagerSettingsSecurityHeader({
 
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-medium text-text-primary">
             <MonitorSmartphone className="h-3.5 w-3.5 text-text-primary" />
-            <span>{activeSessions.length} {tUi('sessions_count_badge')}</span>
+            <span>{displaySessionsCount} {tUi('sessions_count_badge')}</span>
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-medium text-text-secondary">

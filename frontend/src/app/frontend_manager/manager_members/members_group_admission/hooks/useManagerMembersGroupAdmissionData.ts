@@ -35,7 +35,7 @@ const DEFAULT_BATCHES_LIMIT = 25;
 /** DATA FLOW: Tenant scope -> TanStack Query v5 paginated batches + options queries -> idempotent POST mutation -> invalidated cache. */
 export function useManagerMembersGroupAdmissionData(
   scope: ManagerMembersGroupAdmissionTenantScope = {},
-  listParams?: { page?: number; limit?: number },
+  listParams?: { page?: number; limit?: number; search?: string },
 ) {
   const tErrors = useTranslations('manager.manager_group_admission.errors');
   const queryClient = useQueryClient();
@@ -46,10 +46,11 @@ export function useManagerMembersGroupAdmissionData(
   );
   const page = Math.max(1, listParams?.page ?? 1);
   const limit = Math.max(1, Math.min(100, listParams?.limit ?? DEFAULT_BATCHES_LIMIT));
-  const queryParams = useMemo(() => ({ page, limit }), [page, limit]);
+  const search = listParams?.search?.trim() || undefined;
+  const queryParams = useMemo(() => ({ page, limit, ...(search ? { search } : {}) }), [page, limit, search]);
   const batchesQuery = useQuery({
     queryKey: [...MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope), queryParams] as const,
-    queryFn: () => fetchManagerGroupAdmissionBatchesPage(queryParams.page, queryParams.limit),
+    queryFn: () => fetchManagerGroupAdmissionBatchesPage(queryParams.page, queryParams.limit, queryParams.search),
     staleTime: 30_000,
   });
   const optionsQuery = useQuery({

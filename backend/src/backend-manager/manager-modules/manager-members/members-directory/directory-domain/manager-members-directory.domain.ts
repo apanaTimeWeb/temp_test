@@ -29,11 +29,17 @@ export interface ManagerMembersDirectoryDomain {
   dob?: string;
   gender?: string;
   department?: string;
+  college?: string;
+  preparationFor?: string;
+  remarks?: string;
+  floor?: string;
   guardian?: string;
   parentEmail?: string;
   emergencyContact?: string;
   securityDeposit?: number;
   securityDepositMinor?: number;
+  feeStatus?: string;
+  dueFeeMinor?: number;
   referralPoints: number;
   referredBy?: string;
   documents: ManagerMembersDirectoryDocumentDomain[];

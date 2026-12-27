@@ -105,13 +105,40 @@ export default function ManagerCommunicationComplaintsPage({
 
   const handleStatusChange = useCallback(
     async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
+      const target = complaints.find((c) => c.id === cid);
       try {
-        await statusMutation.mutateAsync({ complaintId: cid, status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[newStatus] });
+        await statusMutation.mutateAsync({
+          complaintId: cid,
+          status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[newStatus],
+          expectedRevision: target?.revision,
+        });
       } catch {
         return;
       }
-      toast.success(tUi('toast_status_updated', { id: cid, status: newStatus }), {
-        id: `manager-complaints-status-${cid}`,
+      toast.success(
+        target?.status === 'Resolved' && newStatus === 'Open'
+          ? tUi('toast_reopened', { id: cid })
+          : tUi('toast_status_updated', { id: cid, status: newStatus }),
+        { id: `manager-complaints-status-${cid}` },
+      );
+    },
+    [complaints, statusMutation, tUi],
+  );
+
+  const handleEscalateHq = useCallback(
+    async (complaint: ManagerCommunicationComplaintsComplaint) => {
+      try {
+        await statusMutation.mutateAsync({
+          complaintId: complaint.id,
+          status: 'IN_PROGRESS',
+          escalateToHq: true,
+          expectedRevision: complaint.revision,
+        });
+      } catch {
+        return;
+      }
+      toast.success(tUi('toast_escalated_hq', { id: complaint.id }), {
+        id: `manager-complaints-escalate-${complaint.id}`,
       });
     },
     [statusMutation, tUi],
@@ -196,7 +223,6 @@ export default function ManagerCommunicationComplaintsPage({
           onResetFilters={() => { setTab('All'); setSearchQuery(''); setCategoryFilter('all'); setPage(0); }}
           onExportCsv={() => { exportComplaintsToCsv(sortedComplaints); toast.success(tUi('toast_csv_exported'), { id: 'manager-complaints-export-csv' }); }}
           onExportExcel={() => { exportComplaintsToExcel(sortedComplaints); toast.success(tUi('toast_excel_exported'), { id: 'manager-complaints-export-excel' }); }}
-          onPrint={() => window.print()}
           onResetPage={() => setPage(0)}
         />
 
@@ -250,6 +276,7 @@ export default function ManagerCommunicationComplaintsPage({
               toggleSort={toggleSort}
               onStatusChange={handleStatusChange}
               onResolveClick={setResolveModalComplaint}
+              onEscalateHq={handleEscalateHq}
             />
           )}
         </div>

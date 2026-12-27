@@ -18,6 +18,8 @@ export interface ManagerSubscriptionListFilters {
   readonly memberId?: string;
   readonly status?: ManagerSubscriptionStatus;
   readonly search?: string;
+  readonly plan?: string;
+  readonly shift?: string;
   readonly page?: number;
   readonly limit?: number;
 }
@@ -42,6 +44,12 @@ export interface ManagerSubscriptionSqlRow {
   readonly dueAmountMinorText: string;
   readonly currency: string;
   readonly status: string;
+  readonly memberStatus?: string | null;
+}
+
+export interface ManagerSubscriptionOptionsDomain {
+  readonly plans: ReadonlyArray<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string; branchApplicability: string | null }>;
+  readonly shifts: ReadonlyArray<{ id: string; name: string }>;
 }
 
 export interface ManagerSubscriptionLockedRow {

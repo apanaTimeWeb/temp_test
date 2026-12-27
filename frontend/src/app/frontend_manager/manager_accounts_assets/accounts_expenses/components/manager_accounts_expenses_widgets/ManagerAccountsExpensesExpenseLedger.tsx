@@ -19,6 +19,7 @@ export default function ManagerAccountsExpensesExpenseLedger({
   onResetFilters,
   onViewDetails,
   onRequestDelete,
+  canDeleteExpense,
   formatCurrency,
 }: ManagerAccountsExpensesExpenseLedgerProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
@@ -38,7 +39,7 @@ export default function ManagerAccountsExpensesExpenseLedger({
     const isPetty = row.source === 'petty_cash' || (!row.source && row.mode === 'cash');
     const rowId = row.voucherNo?.trim() || row.description?.trim() || row.backendId || String(row.id);
     const status = (row.status ?? 'PENDING_APPROVAL').toUpperCase();
-    const canDelete = !row.status || status === 'PENDING_APPROVAL';
+    const canDelete = canDeleteExpense ? canDeleteExpense(row) : !row.status || status === 'PENDING_APPROVAL';
     const badgeCls =
       status === 'APPROVED' || status === 'PAID' || status === 'SETTLED'
         ? 'border-success bg-success-bg text-success-text'

@@ -108,6 +108,7 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     errorMessage,
     isSaving,
     scopeKey,
+    branchId: scope.branchId ?? undefined,
     libraryName,
     refetch: () => query.refetch(),
     activeId,

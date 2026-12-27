@@ -5,7 +5,10 @@ export const buildSqlQuery1 = (branchFilter: string): string => `SELECT
         (SELECT COUNT(*)::int FROM public.admin_members
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}) AS total_students,
         COALESCE((
-          SELECT ROUND((COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'LATE'))::numeric / NULLIF(COUNT(*), 0)) * 100)::int
+          SELECT ROUND((COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'LATE'))::numeric / NULLIF(GREATEST(COUNT(*), (
+            SELECT COUNT(*)::int FROM public.admin_members
+             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}
+          ) * GREATEST(1, ($3::date - $2::date) + 1)), 0)) * 100)::int
           FROM public.manager_member_attendances
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date BETWEEN $2::date AND $3::date${branchFilter}
         ), 0) AS avg_attendance_pct,
@@ -19,10 +22,19 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string, tzParamIdx: number):
         sh.name AS shift_name,
         sh.start_time,
         sh.end_time,
-        COALESCE(sh.capacity, 0)::int AS capacity,
+        COALESCE(
+          NULLIF((SELECT COUNT(*)::int FROM public.admin_seats s
+                   WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id AND s.shift_id = sh.id
+                     AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN')), 0),
+          NULLIF((SELECT COUNT(*)::int FROM public.admin_seats s
+                   WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id
+                     AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN')), 0),
+          COALESCE(sh.capacity, 0)::int
+        ) AS capacity,
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
         UPPER(COALESCE(NULLIF(BTRIM(sh.currency), ''), 'INR')) AS currency,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE')::int AS students_count,
+        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL)::int AS total_members_count,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND m.fee_status::text = 'PAID')::int AS paid_students,
         (
           COALESCE((
@@ -66,7 +78,10 @@ export const buildSqlQuery3 = (branchFilter: string): string => `SELECT
 export const buildSqlQuery4 = (branchFilter: string): string => `SELECT
         TO_CHAR(d::date, 'DD Mon') AS day_label,
         COALESCE((
-          SELECT ROUND((COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'LATE'))::numeric / NULLIF(COUNT(*), 0)) * 100)::int
+          SELECT ROUND((COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'LATE'))::numeric / NULLIF(GREATEST(COUNT(*), (
+            SELECT COUNT(*)::int FROM public.admin_members
+             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}
+          )), 0)) * 100)::int
           FROM public.manager_member_attendances
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date = d::date${branchFilter}
         ), 0) AS avg_pct
@@ -98,12 +113,12 @@ export const buildSqlQuery5 = (branchFilterAliasM: string): string => `SELECT
       ORDER BY m.consecutive_absent_days DESC, m.name ASC, m.id ASC
       LIMIT 10`;
 
-export const buildSqlQuery6 = (branchFilter: string, tzParamIdx: number): string => `SELECT COALESCE(NULLIF(BTRIM(category), ''), 'General') AS category, COUNT(*)::int AS total
+export const buildSqlQuery6 = (branchFilter: string, tzParamIdx: number): string => `SELECT UPPER(COALESCE(NULLIF(BTRIM(status::text), ''), 'OPEN')) AS status, COUNT(*)::int AS total
          FROM public.admin_complaints
         WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND (created_at AT TIME ZONE $${tzParamIdx}::text)::date BETWEEN $2::date AND $3::date${branchFilter}
         GROUP BY 1
-        ORDER BY total DESC, category ASC
+        ORDER BY total DESC, status ASC
         LIMIT 50`;
 
 export const buildSqlQuery7 = (branchFilter: string, tzParamIdx: number): string => `SELECT
@@ -127,16 +142,27 @@ export const buildSqlQuery8 = (branchFilter: string): string => `SELECT
        FROM public.admin_lockers
       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`;
 
-export const buildSqlQuery9 = (branchFilterAliasLog: string): string => `SELECT
-        l.id::text AS id,
-        COALESCE(NULLIF(BTRIM(a.name), ''), NULLIF(BTRIM(l.issue), ''), 'Maintenance Order') AS item_name,
-        a.location_within_branch AS location_name,
-        l.reported_date::text AS reported_date,
-        l.status::text AS status
-       FROM public.manager_asset_maintenance_logs l
-       LEFT JOIN public.admin_assets a
-         ON a.id = l.asset_id AND a.library_id = l.library_id AND a.branch_id = l.branch_id AND a.deleted_at IS NULL
-      WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
-        AND l.reported_date BETWEEN $2::date AND $3::date${branchFilterAliasLog}
-      ORDER BY l.reported_date DESC, l.id DESC
+export const buildSqlQuery9 = (branchFilterAliasLog: string, branchFilterAliasSeat: string, tzParamIdx: number): string => `SELECT id, item_name, location_name, reported_date, status
+       FROM (
+         SELECT l.id::text AS id,
+                COALESCE(NULLIF(BTRIM(a.name), ''), NULLIF(BTRIM(l.issue), ''), 'Maintenance Order') AS item_name,
+                a.location_within_branch AS location_name,
+                l.reported_date::text AS reported_date,
+                l.status::text AS status
+           FROM public.manager_asset_maintenance_logs l
+           LEFT JOIN public.admin_assets a
+             ON a.id = l.asset_id AND a.library_id = l.library_id AND a.branch_id = l.branch_id AND a.deleted_at IS NULL
+          WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
+            AND l.reported_date BETWEEN $2::date AND $3::date${branchFilterAliasLog}
+         UNION ALL
+         SELECT ('seat-' || s.id::text) AS id,
+                ('Seat ' || s.seat_code || COALESCE(' (' || NULLIF(BTRIM(s.maintenance_note), '') || ')', '')) AS item_name,
+                COALESCE(NULLIF(BTRIM(s.zone_label), ''), 'Study Hall') AS location_name,
+                (COALESCE(s.updated_at, s.created_at) AT TIME ZONE $${tzParamIdx}::text)::date::text AS reported_date,
+                s.status::text AS status
+           FROM public.admin_seats s
+          WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
+            AND s.status::text IN ('MAINTENANCE', 'BROKEN')${branchFilterAliasSeat}
+       ) maint
+      ORDER BY reported_date DESC, id DESC
       LIMIT 25`;

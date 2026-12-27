@@ -159,8 +159,12 @@ export class AdminCommunicationWhatsappLogsService {
     const requestId = randomUUID();
     try {
       const created = await this.runInTx(ds, async (manager) => {
-        const targetBranchId = dto.branchId.toLowerCase();
-        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, targetBranchId))) {
+        const requestedBranchId = dto.branchId?.toLowerCase();
+        const targetBranchId = requestedBranchId ?? (await this.repository.resolveDefaultBranchId(manager, validLibraryId));
+        if (!targetBranchId) {
+          throw new AdminWhatsappLogsNotFoundException('No active branch found for this library');
+        }
+        if (requestedBranchId && !(await this.repository.branchBelongsToLibrary(manager, validLibraryId, targetBranchId))) {
           throw new AdminWhatsappLogsNotFoundException('Referenced branch does not exist for this library');
         }
         const safeMemberId = dto.memberId?.toLowerCase() ?? null;

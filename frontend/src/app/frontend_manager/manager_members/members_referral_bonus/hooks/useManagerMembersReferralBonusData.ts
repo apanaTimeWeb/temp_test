@@ -32,7 +32,7 @@ function toBonusMinor(row: ReferralRow): number {
 /** Manages live referral bonus records and approve/reverse/create/delete mutations via TanStack Query v5. */
 export function useManagerMembersReferralBonusData(
   scope: ManagerMembersReferralBonusTenantScope = {},
-  options?: { page?: number; limit?: number; search?: string; status?: string; method?: string },
+  options?: { page?: number; limit?: number; search?: string; status?: string; method?: string; dateFrom?: string; dateTo?: string },
 ) {
   const tErrors = useTranslations('manager.manager_referral_bonus.errors');
   const queryClient = useQueryClient();
@@ -51,7 +51,9 @@ export function useManagerMembersReferralBonusData(
     ...(options?.search?.trim() ? { search: options.search.trim() } : {}),
     ...(options?.status && options.status !== 'All' ? { status: options.status } : {}),
     ...(options?.method && options.method !== 'All' ? { method: options.method } : {}),
-  }), [page, limit, options?.search, options?.status, options?.method]);
+    ...(options?.dateFrom ? { dateFrom: options.dateFrom } : {}),
+    ...(options?.dateTo ? { dateTo: options.dateTo } : {}),
+  }), [page, limit, options?.search, options?.status, options?.method, options?.dateFrom, options?.dateTo]);
   const listKey = MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS.list(tenantScope);
   const referralsQuery = useQuery({
     queryKey: [...listKey, listParams] as const, staleTime: 30_000,
@@ -104,7 +106,15 @@ export function useManagerMembersReferralBonusData(
   });
   const createMutation = useMutation({
     mutationFn: async (newRow: ReferralRow) => {
-      const body = { referrerMemberId: newRow.referrerMemberId ?? '', referredMemberId: newRow.referredMemberId || undefined, referredMemberName: newRow.referred, bonusMinor: toBonusMinor(newRow) };
+      const plannedMethod: 'FEE_ADJUSTMENT' | 'CASH_UPI' | undefined =
+        newRow.method === 'UPI Cash' ? 'CASH_UPI' : newRow.method === 'Fee Discount' ? 'FEE_ADJUSTMENT' : undefined;
+      const body = {
+        referrerMemberId: newRow.referrerMemberId ?? '',
+        referredMemberId: newRow.referredMemberId || undefined,
+        referredMemberName: newRow.referred,
+        bonusMinor: toBonusMinor(newRow),
+        ...(plannedMethod ? { plannedMethod } : {}),
+      };
       const res = await createManagerReferralBonus(body, nextReferralIdempotencyKey(createKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success || !res.data || typeof res.data !== 'object' || !('id' in res.data)) {
         throw makeRefErr(!res.success ? res.statusCode : undefined, !res.success ? res.errorCode : undefined);

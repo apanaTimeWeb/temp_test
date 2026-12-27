@@ -65,13 +65,13 @@ export async function setupManagerMfa(
 export async function verifyManagerMfa(
   totpCode: string,
   idempotencyKey: string,
-): Promise<ApiResponse<{ enabled: boolean }>> {
+): Promise<ApiResponse<{ enabled: boolean; backupCodes?: string[] }>> {
   const res = await apiFetch<unknown>(MANAGER_SETTINGS_SECURITY_API.MFA_VERIFY, {
     method: 'POST', idempotencyKey, body: JSON.stringify({ totpCode }),
   });
   if (!res.success) return res;
   const parsed = ManagerSettingsSecurityMfaToggleResponseSchema.safeParse(res.data);
-  if (!parsed.success) return invalidContractResponse<{ enabled: boolean }>(res.requestId);
+  if (!parsed.success) return invalidContractResponse<{ enabled: boolean; backupCodes?: string[] }>(res.requestId);
   return { ...res, data: parsed.data };
 }
 

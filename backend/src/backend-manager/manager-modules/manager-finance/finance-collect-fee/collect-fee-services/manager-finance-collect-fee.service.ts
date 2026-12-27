@@ -170,7 +170,6 @@ export class ManagerFinanceCollectFeeService {
       throw new ManagerFinanceCollectFeeValidationException('Total collection amount must be greater than zero');
     }
     // Always attribute receipt collection strictly to verified JWT actor identity (ignore client-spoofed dto.receivedBy).
-    const receivedBy = sanitizeCollectFeeText(actor.actorId, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ?? 'SYSTEM';
     const ds = assertCollectFeeDb(this.dataSource);
     return runCollectFeeOp(async () => {
       const data = await ds.transaction(async (em) => {
@@ -178,6 +177,14 @@ export class ManagerFinanceCollectFeeService {
         if (dto.paymentDate && dto.paymentDate > tenantToday) {
           throw new ManagerFinanceCollectFeeValidationException('Payment date cannot be in the future');
         }
+        if (dto.periodStart && dto.periodEnd && dto.periodStart > dto.periodEnd) {
+          throw new ManagerFinanceCollectFeeValidationException('Billing period start cannot be after period end');
+        }
+        if (dto.promisedDate && dto.promisedDate < tenantToday) {
+          throw new ManagerFinanceCollectFeeValidationException('Promised payment date cannot be in the past');
+        }
+        const resolvedActorName = await this.readRepo.resolveActorDisplayName(em, validLibraryId, actor.actorId);
+        const receivedBy = sanitizeCollectFeeText(resolvedActorName, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ?? 'SYSTEM';
         const businessDate = dto.paymentDate ?? tenantToday;
         return this.repository.collectFee(
           em, validLibraryId,
@@ -190,6 +197,11 @@ export class ManagerFinanceCollectFeeService {
             businessDate,
             billingMonth: dto.billingMonth,
             monthsToRenew: dto.monthsToRenew,
+            collectionType: dto.collectionType,
+            periodStart: dto.periodStart,
+            periodEnd: dto.periodEnd,
+            targetAmountMinor: dto.targetAmountMinor,
+            promisedDate: dto.promisedDate,
             compositeItems: dto.compositeItems?.map((i) => ({ id: i.id, label: sanitizeCollectFeeText(i.label, 120) ?? i.id, amountMinor: i.amountMinor })),
           },
           scopedActor,

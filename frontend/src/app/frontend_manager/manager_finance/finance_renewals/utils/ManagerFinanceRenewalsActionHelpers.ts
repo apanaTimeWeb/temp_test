@@ -1,3 +1,5 @@
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+
 export interface RenewalMessageItem {
   id: number | string;
   studentName: string;
@@ -57,6 +59,11 @@ export function openRenewalWhatsAppReminder(
   const popup = window.open(`https://wa.me/${normalized.digits}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   if (!popup) return { ok: false, maskedPhone: normalized.masked, reason: 'popup_blocked' };
   popup.opener = null;
+  recordManualWhatsappDispatch({
+    recipientPhone: normalized.digits,
+    messageContent: message,
+    messageType: 'renewal',
+  });
   return { ok: true, maskedPhone: normalized.masked };
 }
 

@@ -49,15 +49,23 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     if (timeHorizon === 'today') return r.daysLeft <= 0;
     if (timeHorizon === 'this_week') return r.daysLeft <= 7;
     if (timeHorizon === 'this_month') return r.daysLeft <= 30;
+    if (timeHorizon === 'custom') {
+      if (customStartDate && customEndDate && customStartDate > customEndDate) return true;
+      const exp = (r.expiryDate ?? '').slice(0, 10);
+      if (!exp) return false;
+      if (customStartDate && exp < customStartDate) return false;
+      if (customEndDate && exp > customEndDate) return false;
+      return true;
+    }
     return true;
-  }), [renewalsList, timeHorizon]);
+  }), [renewalsList, timeHorizon, customStartDate, customEndDate]);
 
   const expiringCritical = useMemo(() => horizonFiltered.filter((r) => r.daysLeft <= 3 && r.daysLeft >= 0), [horizonFiltered]);
-  const expiredCount = useMemo(() => horizonFiltered.filter((r) => r.daysLeft < 0).length, [horizonFiltered]);
+  const expiredCount = useMemo(() => horizonFiltered.filter((r) => r.daysLeft < 0 || String(r.status).toLowerCase() === 'expired').length, [horizonFiltered]);
   const pastGraceList = useMemo(() => renewalsList.filter((r) => r.daysLeft < -3 && !r.isSeatReleased), [renewalsList]);
 
   const visible = useMemo(() => horizonFiltered.filter((r) => {
-    if (filter === 'expired') return r.daysLeft < 0;
+    if (filter === 'expired') return r.daysLeft < 0 || String(r.status).toLowerCase() === 'expired';
     if (filter === 'expiring_7') return r.daysLeft >= 0 && r.daysLeft <= 7;
     if (filter === 'expiring_15') return r.daysLeft >= 0 && r.daysLeft <= 15;
     return true;
@@ -74,6 +82,8 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     });
   }, [visible, searchQuery, shiftFilter, planFilter, dueFilter]);
 
+  const shiftOptions = useMemo(() => Array.from(new Set(renewalsList.map((r) => r.shift.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)), [renewalsList]);
+  const planOptions = useMemo(() => Array.from(new Set(renewalsList.map((r) => r.plan.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)), [renewalsList]);
   const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || planFilter !== 'all' || dueFilter !== 'all' || filter !== 'expiring_7');
 
   const translateShift = useCallback(
@@ -85,7 +95,13 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     [tManagerUi],
   );
 
-  const { handleExportCsv, handleFileChange } = useManagerFinanceRenewalsTransfers({ filter, searchQuery, refetch, setFeedbackMsg });
+  const validCustomRange = timeHorizon === 'custom' && !(customStartDate && customEndDate && customStartDate > customEndDate);
+  const { handleExportCsv, handleFileChange } = useManagerFinanceRenewalsTransfers({
+    filter, searchQuery, planFilter, shiftFilter, dueFilter,
+    dateFrom: validCustomRange ? customStartDate : undefined,
+    dateTo: validCustomRange ? customEndDate : undefined,
+    refetch, setFeedbackMsg,
+  });
 
   const handleWhatsAppAll = () => { setBulkWhatsAppScope(searchedRenewals); setIsBulkWhatsAppOpen(true); };
   const handleSend3DayReminders = () => {
@@ -159,7 +175,8 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
 
         <ManagerFinanceRenewalsFilterBar
           filter={filter} onFilterChange={(f) => setUrlFilter('filter', f)} searchQuery={searchQuery} onSearchQueryChange={setSearchQuery}
-          shiftFilter={shiftFilter} onShiftFilterChange={setShiftFilter} planFilter={planFilter} onPlanFilterChange={setPlanFilter}
+          shiftFilter={shiftFilter} onShiftFilterChange={setShiftFilter} shiftOptions={shiftOptions}
+          planFilter={planFilter} onPlanFilterChange={setPlanFilter} planOptions={planOptions}
           dueFilter={dueFilter} onDueFilterChange={setDueFilter}
           onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setPlanFilter('all'); setDueFilter('all'); setUrlFilter('filter', 'expiring_7'); }}
           hasActiveFilters={hasActiveFilters} searchedCount={searchedRenewals.length} totalVisibleCount={visible.length} tManagerUi={(k) => tManagerUi(k)}

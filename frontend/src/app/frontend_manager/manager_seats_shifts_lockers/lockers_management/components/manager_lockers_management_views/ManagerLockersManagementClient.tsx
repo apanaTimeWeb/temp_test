@@ -19,7 +19,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -180,17 +180,10 @@ export function ManagerLockersManagementClient() {
     });
   }, [lockers, statusFilter, mainTableSearch]);
 
-  const colDefs = useMemo(
-    () =>
-      getLockerColumns({
-        tManagerUi,
-        onShowAssign: setShowAssign,
-        onSetFreeTarget: setFreeTarget,
-        onSelectLocker: (l) => setSelectedLockerStudent(l),
-        onReportLostKey: (l) => setLostKeyTarget(l),
-      }),
-    [tManagerUi]
-  );
+  const handleMarkAvailable = useCallback(async (locker: Locker) => {
+    try { await vacateLocker(locker.lockerId); toast.success(`Locker #${locker.lockerId} marked available (Free).`, { id: `locker-free-${locker.lockerId}` }); } catch { return; }
+  }, [vacateLocker]);
+  const colDefs = useMemo(() => getLockerColumns({ tManagerUi, onShowAssign: setShowAssign, onSetFreeTarget: setFreeTarget, onSelectLocker: setSelectedLockerStudent, onReportLostKey: setLostKeyTarget, onMarkAvailable: (l) => { void handleMarkAvailable(l); } }), [tManagerUi, handleMarkAvailable]);
 
   return (
     <ManagerLockersManagementErrorBoundary>
@@ -288,6 +281,7 @@ export function ManagerLockersManagementClient() {
         selectedLockerStudent={selectedLockerStudent} onCloseStudent={() => setSelectedLockerStudent(null)}
         onTriggerFreeFromStudent={(l) => { setSelectedLockerStudent(null); setFreeTarget(l); }}
         onTriggerLostKeyFromStudent={(l) => { setSelectedLockerStudent(null); setLostKeyTarget(l); }}
+        onMarkAvailableFromStudent={(l) => { void handleMarkAvailable(l); }}
         lostKeyTarget={lostKeyTarget} onCloseLostKey={() => setLostKeyTarget(null)} onConfirmLostKey={handleConfirmLostKey}
       />
     </ManagerLockersManagementErrorBoundary>

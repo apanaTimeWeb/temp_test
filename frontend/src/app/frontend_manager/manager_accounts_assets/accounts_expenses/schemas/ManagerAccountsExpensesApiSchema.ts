@@ -41,17 +41,14 @@ function normalizeExpense(r: z.infer<typeof RawExpenseSchema>, idx: number): Exp
   const source: Expense['source'] =
     r.source === 'bank_direct' || r.source === 'petty_cash'
       ? r.source
-      : typeof r.isPettyCashRequest === 'boolean'
-        ? r.isPettyCashRequest
-          ? 'petty_cash'
-          : 'bank_direct'
-        : mode === 'cash'
-          ? 'petty_cash'
-          : 'bank_direct';
+      : r.isPettyCashRequest === true || mode === 'cash'
+        ? 'petty_cash'
+        : 'bank_direct';
   return {
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
     backendId: rawId,
     ...(r.branchId !== undefined ? { branchId: r.branchId } : {}),
+    ...(r.requestedBy !== undefined ? { requestedBy: r.requestedBy } : {}),
     date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
     category: r.categoryName ?? r.category ?? '',
     description: r.description,
@@ -93,7 +90,12 @@ export const ManagerExpensesExportCsvSchema = z.object({
 }).strict();
 
 export const ManagerExpenseCategoriesSchema = z.array(
-  z.object({ id: z.string(), name: z.string() }),
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    budgetMinor: z.coerce.number().optional(),
+    currency: z.string().optional(),
+  }),
 );
 
 export const ManagerExpenseDeleteResultSchema = z.object({

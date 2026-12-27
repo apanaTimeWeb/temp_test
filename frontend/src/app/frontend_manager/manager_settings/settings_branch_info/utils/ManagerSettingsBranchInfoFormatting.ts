@@ -43,3 +43,26 @@ export function nextBranchInfoIdempotencyKey(ref: { current: { fp: string; key: 
   ref.current = { fp, key };
   return key;
 }
+
+/** Formats an ISO calendar date string (YYYY-MM-DD) safely using Intl.DateTimeFormat, preserving fallback text. */
+export function formatBranchInfoDate(raw: string | null | undefined, locale: string): string {
+  const clean = (raw ?? '').trim();
+  if (!clean) return '—';
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(clean);
+  if (!match) return clean;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (Number.isNaN(date.getTime())) return clean;
+  try {
+    return new Intl.DateTimeFormat(locale || 'en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date);
+  } catch {
+    return clean;
+  }
+}

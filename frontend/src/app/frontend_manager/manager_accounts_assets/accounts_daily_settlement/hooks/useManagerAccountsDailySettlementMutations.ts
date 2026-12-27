@@ -19,7 +19,10 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
+import type { ManagerDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
+
 export interface SettleShiftOptions {
+  settlementDate?: string;
   actualHandoverCashMinor?: number;
   retainedFloatMinor?: number;
   managerName?: string;
@@ -36,6 +39,7 @@ export function useManagerAccountsDailySettlementMutations(
   scope: ManagerDailySettlementQueryScope,
   settlementDate: string,
   entries: Entry[],
+  liveKpis?: ManagerDailySettlementKpis | null,
 ) {
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const tErrors = useTranslations('manager.manager_daily_settlement.errors');
@@ -47,18 +51,28 @@ export function useManagerAccountsDailySettlementMutations(
       const { shiftToSettle, options } = input;
       const targetEntry = entries.find((e) => e.shift === shiftToSettle);
       const branchId = targetEntry?.branchId ?? scope.branchId ?? undefined;
-      const expectedCash = Math.max(
-        0,
-        Math.round(Number(targetEntry?.closingBalance ?? targetEntry?.cashCollected ?? 0)),
+      const targetDate =
+        options?.settlementDate ||
+        targetEntry?.settlementDate ||
+        settlementDate ||
+        new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+      const sameDateSiblings = entries.filter(
+        (e) => e.settlementDate === targetDate && e.shift.toLowerCase() !== shiftToSettle.toLowerCase(),
       );
+      const siblingCash = sameDateSiblings.reduce((s, e) => s + e.cashCollected, 0);
+      const siblingExp = sameDateSiblings.reduce((s, e) => s + e.expenses, 0);
+      const useLiveNet = Boolean(liveKpis) && Boolean(settlementDate) && settlementDate === targetDate;
+      const retainedFloatMinor = options?.retainedFloatMinor ?? targetEntry?.retainedFloatMinor ?? 0;
+      const openingBalance = targetEntry?.openingBalance ?? 0;
+      // MGR-27.5: Avoid stale row closingBalance on direct row settle when live KPIs exist for the exact settlement date.
+      const computedExpectedCash = useLiveNet && liveKpis
+        ? Math.max(0, openingBalance + Math.max(0, liveKpis.totalCashCollected - siblingCash) - Math.max(0, liveKpis.totalExpenses - siblingExp) - retainedFloatMinor)
+        : Math.max(0, Math.round(Number(targetEntry?.closingBalance ?? targetEntry?.cashCollected ?? 0)) - retainedFloatMinor);
       const payload = {
         branchId,
-        settlementDate:
-          targetEntry?.settlementDate ||
-          settlementDate ||
-          new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
-        actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash,
-        retainedFloatMinor: options?.retainedFloatMinor ?? targetEntry?.retainedFloatMinor ?? 0,
+        settlementDate: targetDate,
+        actualHandoverCashMinor: options?.actualHandoverCashMinor ?? computedExpectedCash,
+        retainedFloatMinor,
         openingCashMinor: targetEntry?.openingBalance,
         managerName: options?.managerName,
         managerNotes: options?.managerNotes,

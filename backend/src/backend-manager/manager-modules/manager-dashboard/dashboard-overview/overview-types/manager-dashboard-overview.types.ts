@@ -36,11 +36,13 @@ export interface OverviewCurrencyDrawerRow {
 
 export interface OverviewCountsRow {
   readonly total_members: number | string;
+  readonly all_members_count?: number | string;
   readonly today_attendance: number | string;
   readonly new_enquiries_today: number | string;
   readonly total_seats: number | string;
   readonly occupied_seats: number | string;
   readonly fees_due_count: number | string;
+  readonly payment_promises_count?: number | string;
   readonly renewals_due_count: number | string;
   readonly open_enquiries_count: number | string;
   readonly dropout_risk_count: number | string;
@@ -63,6 +65,7 @@ export interface OverviewRecentAdmissionRow {
   readonly name: string;
   readonly member_code: string | null;
   readonly shift_name: string | null;
+  readonly status?: string | null;
 }
 
 export interface OverviewRecentEnquiryRow {

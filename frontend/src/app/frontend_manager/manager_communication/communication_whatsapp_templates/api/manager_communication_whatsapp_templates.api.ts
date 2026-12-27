@@ -81,6 +81,22 @@ export async function updateManagerWhatsappTemplate(
   return { ...res, data: parsed.data };
 }
 
+export async function resetManagerWhatsappTemplateDefault(
+  id: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<Template>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.RESET_DEFAULT(id), {
+    method: 'POST',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  const parsed = ManagerWhatsappTemplateItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<Template>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
 export async function sendTestManagerWhatsappTemplate(
   id: string,
   body: { phone: string; branchId?: string },

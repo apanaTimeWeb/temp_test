@@ -3,13 +3,18 @@
 
 import type {
   ManagerBranchInfoDomain,
+  ManagerBranchInfoShiftItem,
   ManagerBranchInfoWifiCredentialsDomain,
 } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
 import type { ManagerBranchInfoRow } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-types/manager-settings-branch-info.types.js';
 
 export class ManagerSettingsBranchInfoMapper {
-  static toDomain(row: ManagerBranchInfoRow): ManagerBranchInfoDomain {
+  static toDomain(row: ManagerBranchInfoRow, liveShifts?: ManagerBranchInfoShiftItem[]): ManagerBranchInfoDomain {
     const hasWifiPassword = Boolean(row.wifiPassword && row.wifiPassword.trim().length > 0);
+    const liveSeatsCount =
+      row.liveSeatsCount === null || row.liveSeatsCount === undefined ? null : Number(row.liveSeatsCount);
+    const effectiveShiftsCount =
+      liveShifts && liveShifts.length > 0 ? liveShifts.length : (row.shiftsCount ?? null);
     return {
       id: row.id,
       branchId: row.branchId,
@@ -23,9 +28,12 @@ export class ManagerSettingsBranchInfoMapper {
       managerName: row.managerName ?? '',
       timingLabel: row.timingLabel ?? null,
       workingHours: row.workingHours ?? null,
+      weeklyHolidays: row.weeklyHolidays ?? null,
       totalCapacity: Number(row.totalCapacity ?? 0),
+      liveSeatsCount,
       totalFloors: Number(row.totalFloors ?? 0),
-      shiftsCount: row.shiftsCount ?? null,
+      shiftsCount: effectiveShiftsCount,
+      ...(liveShifts ? { liveShifts } : {}),
       establishmentDate: row.establishmentDate ?? null,
       profileCreatedDate: row.profileCreatedDate ?? null,
       lastUpdatedDate: row.lastUpdatedDate ?? null,

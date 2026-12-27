@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutGrid, List, Loader2, MessageCircle, Plus, RefreshCw } from 'lucide-react';
+import { LayoutGrid, List, Loader2, Plus, RefreshCw } from 'lucide-react';
 import type { ManagerMembersEnquiriesBoardViewMode } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import { useTranslations } from 'next-intl';
 
@@ -57,19 +57,6 @@ export function ManagerMembersEnquiriesHeaderBanner({
 
         {/* Right: Actions */}
         <div className="flex items-center flex-wrap gap-2.5 sm:self-start lg:self-center">
-          {/* Quick Bulk WhatsApp CTA */}
-          {filteredCount > 0 && onOpenBulkWhatsApp && (
-            <button
-              type="button"
-              onClick={onOpenBulkWhatsApp}
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
-              title="Dispatch WhatsApp Queue to filtered leads"
-            >
-              <MessageCircle size={15} />
-              <span>Bulk WhatsApp ({filteredCount})</span>
-            </button>
-          )}
-
           {/* Live Refresh Button */}
           <button
             type="button"

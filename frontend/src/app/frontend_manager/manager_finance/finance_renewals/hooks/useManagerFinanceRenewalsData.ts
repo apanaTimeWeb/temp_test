@@ -30,15 +30,19 @@ class RenewalsLoadError extends Error {
   }
 }
 
-/** Manages live renewals list fetching via TanStack Query v5 with full tenant/branch/user cache scope. */
+const LIST_PAGE_LIMIT = 100;
+const LIST_MAX_PAGES = 10;
+const DEFAULT_DAYS_AHEAD = 365;
+
+/** Manages live paginated renewals list fetching via TanStack Query v5 with full tenant/branch/user cache scope. */
 export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewalsDataOptions = {}) {
   const tErrors = useTranslations('manager.manager_renewals.errors');
   const queryClient = useQueryClient();
   const currentUser = getCurrentUser('manager');
 
   const queryParams = useMemo<FetchManagerRenewalsParams>(
-    () => ({ filter: options.filter, search: options.search }),
-    [options.filter, options.search],
+    () => ({ filter: options.filter, search: options.search, daysAhead: options.daysAhead ?? DEFAULT_DAYS_AHEAD }),
+    [options.filter, options.search, options.daysAhead],
   );
   const scope = useMemo(
     () => ({
@@ -54,14 +58,20 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
     queryKey: listKey,
     staleTime: 30_000,
     queryFn: async (): Promise<RenewalListRecord[]> => {
-      const res = await fetchManagerRenewals(queryParams);
-      if (!res.success) {
-        logger.warn('manager_renewals.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-        toast.error(tErrors(key), { id: 'renewals-load-error' });
-        throw new RenewalsLoadError(key);
+      const collected: RenewalListRecord[] = [];
+      for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
+        const res = await fetchManagerRenewals({ ...queryParams, page, limit: LIST_PAGE_LIMIT });
+        if (!res.success) {
+          logger.warn('manager_renewals.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
+          const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
+          toast.error(tErrors(key), { id: 'renewals-load-error' });
+          throw new RenewalsLoadError(key);
+        }
+        collected.push(...res.data);
+        const totalPages = res.meta?.totalPages;
+        if (res.data.length < LIST_PAGE_LIMIT || (typeof totalPages === 'number' && page >= totalPages)) break;
       }
-      return res.data;
+      return collected;
     },
   });
 

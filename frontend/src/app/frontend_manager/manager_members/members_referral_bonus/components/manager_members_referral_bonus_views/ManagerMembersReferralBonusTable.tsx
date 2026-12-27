@@ -4,7 +4,7 @@ import type {
   ReferralRow,
   ReferralStatusFilter,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, Gift, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Gift, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export type ReferralSortField = 'id' | 'referrer' | 'referred' | 'date' | 'bonus' | 'method' | 'status';
@@ -57,7 +57,7 @@ export function ManagerMembersReferralBonusTable({
   onApplyToRenewal,
   onReverseVoucher,
   onDeleteReferral,
-  onExportCsv,
+  onExportCsv: _onExportCsv,
   page,
   pageSize,
   pageCount,
@@ -174,16 +174,6 @@ export function ManagerMembersReferralBonusTable({
               </button>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={onExportCsv}
-            className="mgr-btn mgr-btn-secondary inline-flex items-center justify-center gap-2 text-xs min-h-11 px-4 rounded-lg font-semibold shrink-0 motion-safe:transition-colors w-full sm:w-auto"
-            title="Export Referrals CSV"
-          >
-            <Download size={15} className="shrink-0 text-primary-text" />
-            <span>Export CSV</span>
-          </button>
         </div>
       </div>
 

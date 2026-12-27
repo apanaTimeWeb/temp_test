@@ -3,16 +3,24 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { MANAGER_ASSETS_REGISTER_DEFAULT_TIMEZONE } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
+import {
+  MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY,
+  MANAGER_ASSETS_REGISTER_DEFAULT_TIMEZONE,
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 import { ManagerAssetsRegisterMapper } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
 import type {
+  ManagerAssetRegisterKpisResult,
   ManagerAssetRegisterListFilters,
   ManagerAssetRegisterListResult,
   ManagerAssetRegisterRow,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-types/manager-assets-register.types.js';
+
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}
 
 export const ASSET_REGISTER_SELECT_COLS = `
   id::text AS id, branch_id::text AS "branchId", asset_code AS "assetCode", name, category,
@@ -88,8 +96,23 @@ export class ManagerAssetsRegisterReadRepository {
       where += ` AND branch_id = $${params.length}::uuid`;
     }
     if (query.status) {
-      params.push(query.status);
-      where += ` AND status::text = $${params.length}::text`;
+      if (query.status === 'OPERATIONAL' || query.status === 'ACTIVE') {
+        where += ` AND status::text IN ('OPERATIONAL', 'ACTIVE')`;
+      } else if (query.status === 'DISPOSED' || query.status === 'RETIRED') {
+        where += ` AND status::text IN ('DISPOSED', 'RETIRED')`;
+      } else {
+        params.push(query.status);
+        where += ` AND status::text = $${params.length}::text`;
+      }
+    }
+    if (query.category?.trim()) {
+      params.push(query.category.trim());
+      where += ` AND category = $${params.length}`;
+    }
+    if (query.search?.trim()) {
+      params.push(`%${escapeLikePattern(query.search.trim())}%`);
+      const idx = `$${params.length}`;
+      where += ` AND (name ILIKE ${idx} ESCAPE '\\' OR asset_code ILIKE ${idx} ESCAPE '\\' OR serial_number ILIKE ${idx} ESCAPE '\\' OR vendor_name ILIKE ${idx} ESCAPE '\\' OR location_within_branch ILIKE ${idx} ESCAPE '\\')`;
     }
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
@@ -136,5 +159,54 @@ export class ManagerAssetsRegisterReadRepository {
       [libraryId, id, branchId ?? null],
     )) as ManagerAssetRegisterRow[];
     return rows[0] ? ManagerAssetsRegisterMapper.toDomain(rows[0]) : undefined;
+  }
+
+  /**
+   * Computes exact SQL-aggregated KPIs scoped to libraryId and optional/forced branchId (zero client truncation).
+   */
+  async getKpis(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerAssetRegisterKpisResult> {
+    const params: unknown[] = [libraryId, MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY];
+    let branchSql = '';
+    if (branchId) {
+      params.push(branchId);
+      branchSql = ` AND branch_id = $${params.length}::uuid`;
+    }
+    const rows = (await manager.query(
+      `SELECT
+         COUNT(*)::int AS total_assets,
+         COUNT(*) FILTER (WHERE status::text IN ('OPERATIONAL', 'ACTIVE'))::int AS operational_count,
+         COUNT(*) FILTER (WHERE status::text = 'MAINTENANCE_REQUIRED')::int AS maintenance_required_count,
+         COUNT(*) FILTER (WHERE status::text = 'UNDER_REPAIR')::int AS under_repair_count,
+         COUNT(*) FILTER (WHERE status::text IN ('DISPOSED', 'RETIRED'))::int AS disposed_count,
+         CASE WHEN COUNT(DISTINCT currency) FILTER (WHERE status::text NOT IN ('DISPOSED', 'RETIRED')) > 1 THEN '0'
+              ELSE COALESCE(SUM(current_book_value_minor) FILTER (WHERE status::text NOT IN ('DISPOSED', 'RETIRED')), 0)::text END AS total_book_value_minor,
+         CASE WHEN COUNT(DISTINCT currency) FILTER (WHERE status::text NOT IN ('DISPOSED', 'RETIRED')) > 1 THEN 'MIXED'
+              ELSE COALESCE(MAX(currency) FILTER (WHERE status::text NOT IN ('DISPOSED', 'RETIRED')), $2::text) END AS currency
+       FROM public.admin_assets
+       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchSql}`,
+      params,
+    )) as Array<{
+      total_assets?: number;
+      operational_count?: number;
+      maintenance_required_count?: number;
+      under_repair_count?: number;
+      disposed_count?: number;
+      total_book_value_minor?: string;
+      currency?: string;
+    }>;
+    const row = rows[0];
+    return {
+      totalAssets: Number(row?.total_assets ?? 0),
+      operationalCount: Number(row?.operational_count ?? 0),
+      maintenanceRequiredCount: Number(row?.maintenance_required_count ?? 0),
+      underRepairCount: Number(row?.under_repair_count ?? 0),
+      disposedCount: Number(row?.disposed_count ?? 0),
+      totalBookValueMinor: String(row?.total_book_value_minor ?? '0'),
+      currency: row?.currency ?? MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY,
+    };
   }
 }

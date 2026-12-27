@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-constants/manager-members-referral-bonus.constants.js';
 import {
+  ManagerMembersReferralBonusConflictException,
   ManagerMembersReferralBonusForbiddenException,
   ManagerMembersReferralBonusNotFoundException,
   ManagerMembersReferralBonusValidationException,
@@ -31,19 +32,20 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
   async createReferralBonus(
     manager: EntityManager,
     libraryId: string,
-    input: { readonly referrerMemberId: string; readonly referredMemberId?: string; readonly referredMemberName: string; readonly bonusMinor: number },
+    input: { readonly referrerMemberId: string; readonly referredMemberId?: string; readonly referredMemberName: string; readonly bonusMinor: number; readonly plannedMethod?: string },
     actor: ManagerReferralActorContext = {},
   ): Promise<ManagerReferralBonusDomain> {
     const valid = await validateReferralParticipants(manager, libraryId, input, actor);
     const id = randomUUID();
     const bonusStr = BigInt(input.bonusMinor).toString();
     const points = Number(minorToRoundedMajorBigInt(bonusStr));
+    const plannedMethod = input.plannedMethod === 'CASH_UPI' || input.plannedMethod === 'FEE_ADJUSTMENT' ? input.plannedMethod : null;
     await manager.query(
       `INSERT INTO public.admin_referrals (
          id, library_id, branch_id, referrer_member_id, referred_member_names,
-         bonus_earned_minor, redeemed_minor, balance_minor, currency
-       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::bigint, 0, $6::bigint, $7)`,
-      [id, libraryId, valid.branchId, valid.referrerId, JSON.stringify([valid.referredName]), bonusStr, valid.currency],
+         bonus_earned_minor, redeemed_minor, balance_minor, currency, planned_method
+       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::bigint, 0, $6::bigint, $7, $8)`,
+      [id, libraryId, valid.branchId, valid.referrerId, JSON.stringify([valid.referredName]), bonusStr, valid.currency, plannedMethod],
     );
     await manager.query(
       `UPDATE public.admin_members
@@ -91,7 +93,7 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
       throw new ManagerMembersReferralBonusForbiddenException('Cross-branch access denied');
     }
     const currentBalance = BigInt(ref.balance_minor || '0');
-    if (currentBalance <= 0n) throw new ManagerMembersReferralBonusValidationException('Referral balance is already zero');
+    if (currentBalance <= 0n) throw new ManagerMembersReferralBonusConflictException('Referral balance is already zero');
     const redeemBig = input.redeemAmountMinor !== undefined ? BigInt(input.redeemAmountMinor) : currentBalance;
     if (redeemBig <= 0n || redeemBig > currentBalance) {
       throw new ManagerMembersReferralBonusValidationException('Redeem amount exceeds available referral balance');

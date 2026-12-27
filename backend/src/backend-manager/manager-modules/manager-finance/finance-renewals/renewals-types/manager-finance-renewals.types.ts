@@ -15,6 +15,11 @@ export interface ManagerRenewalsListFilters {
   readonly daysAhead: number;
   readonly filter?: string;
   readonly search?: string;
+  readonly plan?: string;
+  readonly shift?: string;
+  readonly due?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
   readonly businessDate: string;

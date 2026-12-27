@@ -38,7 +38,7 @@ const VALIDATION_KEYS = new Set([
 
 const DEFAULT_VALUES: () => ManagerAssetsRegisterAssetFormData = () => ({
   name: '',
-  category: 'Appliance',
+  category: 'AC_HVAC',
   purchaseValue: 0,
   location: '',
   purchaseDate: formatAssetsRegisterLocalIsoDate(new Date()),
@@ -65,7 +65,7 @@ export function ManagerAssetsRegisterAddModal({
 }: ManagerAssetsRegisterAddModalProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('Appliance');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('AC_HVAC');
   const [selectedStatus, setSelectedStatus] = useState<StatusType>('active');
   const [showDiscardBanner, setShowDiscardBanner] = useState(false);
 
@@ -84,7 +84,7 @@ export function ManagerAssetsRegisterAddModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setSelectedCategory('Appliance');
+    setSelectedCategory('AC_HVAC');
     setSelectedStatus('active');
     setShowDiscardBanner(false);
     reset(DEFAULT_VALUES());

@@ -64,6 +64,14 @@ export abstract class ManagerMembersReferralBonusReadRepository {
       const p = `$${params.length}`;
       where += ` AND (m.name ILIKE ${p} ESCAPE '\\' OR r.referred_member_names::text ILIKE ${p} ESCAPE '\\' OR r.id::text ILIKE ${p} ESCAPE '\\')`;
     }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      where += ` AND to_char(r.created_at AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') >= $${params.length}`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      where += ` AND to_char(r.created_at AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') <= $${params.length}`;
+    }
     return { where, params };
   }
 

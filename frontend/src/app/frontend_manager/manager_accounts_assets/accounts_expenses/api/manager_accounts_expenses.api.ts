@@ -52,6 +52,7 @@ function buildExpensesQueryString(params?: ManagerExpensesListQueryParams): stri
   if (params?.page && params.page > 0) search.set('page', String(params.page));
   if (params?.branchId) search.set('branchId', params.branchId);
   if (params?.status) search.set('status', params.status);
+  if (params?.mode) search.set('mode', params.mode.toUpperCase());
   if (params?.category) search.set('category', params.category);
   if (params?.search) search.set('search', params.search);
   if (params?.dateFrom) search.set('dateFrom', params.dateFrom);

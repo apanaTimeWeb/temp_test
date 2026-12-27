@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Validated and sanitized DTOs for manager finance auto-suspend.
 // FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
@@ -63,4 +63,10 @@ export class ManagerAutoSuspendActionDto {
   @IsString()
   @MaxLength(MANAGER_AUTO_SUSPEND_LIMITS.REASON_MAX)
   reason?: string;
+}
+
+export class ManagerAutoSuspendKioskCheckDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  memberId!: string;
 }

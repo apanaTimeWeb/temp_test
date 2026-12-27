@@ -11,5 +11,7 @@ export const MANAGER_COMMUNICATION_COMPLAINTS_API = {
   CREATE: '/api/v1/manager/communication/complaints' as const,
   UPDATE_STATUS: (id: string) =>
     `/api/v1/manager/communication/complaints/${encodeURIComponent(id)}/status` as const,
+  CONTACT: (id: string) =>
+    `/api/v1/manager/communication/complaints/${encodeURIComponent(id)}/contact` as const,
   MEMBERS_DIRECTORY: '/api/v1/manager/communication/complaints/member-options' as const,
 } as const;

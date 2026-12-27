@@ -20,6 +20,7 @@ import {
 import {
   computeEnquiryStats,
   filterManagerEnquiries,
+  resolveEnquiryHorizonDateRange,
   type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesPipelineHelpers';
 import { createIdempotencyKey } from '@/lib/api';
@@ -67,11 +68,13 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
   const [limit, setLimit] = useState(DEFAULT_ENQUIRIES_LIMIT);
 
   const debouncedSearch = useDebounce(search, 300);
-  useEffect(() => { setPage(1); }, [debouncedSearch, statusFilter]);
-  const listParams = useMemo(() => ({ page, limit, ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}), ...(statusFilter !== 'All' ? { status: UI_TO_BACKEND_STATUS[statusFilter] ?? statusFilter.toUpperCase() } : {}) }), [page, limit, debouncedSearch, statusFilter]);
-  const query = useQuery({ queryKey: [...MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope), listParams] as const, queryFn: () => fetchManagerMembersEnquiriesPage(listParams), staleTime: 30_000 });
-  const rows = query.data?.items ?? EMPTY_ENQUIRIES;
-  const meta = query.data?.meta ?? { total: rows.length, page, limit, totalPages: Math.max(0, Math.ceil(rows.length / limit)) };
+  useEffect(() => { setPage(1); }, [debouncedSearch, statusFilter, timeHorizon, customStartDate, customEndDate]);
+  const horizonRange = useMemo(() => resolveEnquiryHorizonDateRange(timeHorizon, customStartDate, customEndDate), [timeHorizon, customStartDate, customEndDate]);
+  const invalidCustomRange = Boolean(timeHorizon === 'custom' && customStartDate && customEndDate && customStartDate > customEndDate);
+  const listParams = useMemo(() => ({ page, limit, ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}), ...(statusFilter !== 'All' ? { status: UI_TO_BACKEND_STATUS[statusFilter] ?? statusFilter.toUpperCase() } : {}), ...(!invalidCustomRange ? horizonRange : {}) }), [page, limit, debouncedSearch, statusFilter, invalidCustomRange, horizonRange]);
+  const query = useQuery({ queryKey: [...MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope), listParams] as const, queryFn: () => fetchManagerMembersEnquiriesPage(listParams), enabled: !invalidCustomRange, staleTime: 30_000 });
+  const rows = invalidCustomRange ? EMPTY_ENQUIRIES : (query.data?.items ?? EMPTY_ENQUIRIES);
+  const meta = invalidCustomRange ? { total: 0, page, limit, totalPages: 0 } : (query.data?.meta ?? { total: rows.length, page, limit, totalPages: Math.max(0, Math.ceil(rows.length / limit)) });
   const filtered = useMemo(() => filterManagerEnquiries(rows, debouncedSearch, statusFilter, timeHorizon, customStartDate, customEndDate), [rows, debouncedSearch, statusFilter, timeHorizon, customStartDate, customEndDate]);
   const stats = useMemo(() => computeEnquiryStats(filtered), [filtered]);
   const selectedEnquiries = useMemo(() => rows.filter((e) => selectedIds.includes(e.id)), [rows, selectedIds]);

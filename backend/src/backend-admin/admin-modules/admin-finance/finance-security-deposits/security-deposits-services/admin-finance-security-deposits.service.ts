@@ -268,7 +268,7 @@ export class AdminFinanceSecurityDepositsService {
         const transactionRef = resolvedStatus === 'REFUNDED' ? (dto.transactionRef?.trim() || null) : null;
         const updated = await this.repository.settleDeposit(
           manager, validLibraryId, validId,
-          { status: resolvedStatus, deductionAmountMinor, deductionReason, refundedDate, refundMode, transactionRef },
+          { status: resolvedStatus, deductionAmountMinor, deductionReason, refundedDate, refundMode, transactionRef, actorId },
           validBranchId,
         );
         if (!updated) throw new AdminFinanceDepositsConflictException('Security deposit could not be settled');

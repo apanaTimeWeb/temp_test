@@ -16,6 +16,8 @@ export interface ManagerMonthlyHistoryMemberRow {
   readonly member_code: string;
   readonly shift_name: string | null;
   readonly seat_code: string | null;
+  readonly join_date?: string | null;
+  readonly member_status?: string | null;
 }
 
 export interface ManagerMonthlyHistoryLogRow {

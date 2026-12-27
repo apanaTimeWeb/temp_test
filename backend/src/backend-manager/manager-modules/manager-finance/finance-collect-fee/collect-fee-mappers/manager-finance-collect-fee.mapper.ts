@@ -109,8 +109,10 @@ export class ManagerFinanceCollectFeeMapper {
       planId: row.planId ?? null,
       planName: row.planName ?? null,
       planPriceMinor: bigIntMinorToSafeNumber(parseSafeMinorBigInt(row.planPriceMinorText, 'planPriceMinor'), 'planPriceMinor'),
+      planDurationDays: typeof row.planDurationDays === 'number' && Number.isFinite(row.planDurationDays) && row.planDurationDays > 0 ? Math.trunc(row.planDurationDays) : null,
       dueFeeMinor: bigIntMinorToSafeNumber(parseSafeMinorBigInt(row.dueFeeMinorText, 'dueFeeMinor'), 'dueFeeMinor'),
       openFineMinor: bigIntMinorToSafeNumber(parseSafeMinorBigInt(row.openFineMinorText ?? '0', 'openFineMinor'), 'openFineMinor'),
+      lockerRentMinor: typeof row.lockerRentMinor === 'number' && Number.isFinite(row.lockerRentMinor) && row.lockerRentMinor > 0 ? Math.trunc(row.lockerRentMinor) : 0,
       currency: row.currency || 'INR',
       expiryDate: row.expiryDate ?? null,
     };

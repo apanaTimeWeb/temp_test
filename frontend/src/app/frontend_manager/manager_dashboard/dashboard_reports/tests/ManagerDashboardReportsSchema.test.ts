@@ -73,4 +73,23 @@ describe('managerReportsSchema', () => {
     expect(parsed.maintenanceRows[0].priority).toBeNull();
     expect(parsed.maintenanceRows[0].status).toBe('PENDING');
   });
+  it('accepts null collectionRate and marginRating when denominator is zero with positive collections', () => {
+    const parsed = managerReportsSchema.parse({
+      ...completeEmptyReport,
+      shiftProfitabilityRows: [{
+        shift: 'Morning',
+        timing: '06:00 - 12:00',
+        studentsCount: 0,
+        monthlyRate: 1200,
+        monthlyRateMinor: 120000,
+        grossRevenue: 500,
+        grossRevenueMinor: 50000,
+        currency: 'INR',
+        collectionRate: null,
+        marginRating: null,
+      }],
+    });
+    expect(parsed.shiftProfitabilityRows?.[0].collectionRate).toBeNull();
+    expect(parsed.shiftProfitabilityRows?.[0].marginRating).toBeNull();
+  });
 });

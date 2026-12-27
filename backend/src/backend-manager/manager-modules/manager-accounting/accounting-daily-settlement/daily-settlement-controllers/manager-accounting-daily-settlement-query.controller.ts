@@ -23,6 +23,7 @@ import type { ManagerTenantContext } from '@/backend-manager/manager-core/manage
 import type {
   ManagerDailySettlementDomain,
   ManagerDailySettlementKpisDomain,
+  ManagerDailySettlementShiftOptionDomain,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import type {
   ManagerDailySettlementActorContext,
@@ -66,6 +67,20 @@ export class ManagerAccountingDailySettlementQueryController {
     @Query() query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain[]> | unknown> {
     const res = await this.service.listSettlements(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerAccountingDailySettlementListToRag(res) : res;
+  }
+
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_DAILY_SETTLEMENT_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch shifts for daily settlement filtering and initiation' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branch shift options' })
+  async listActiveShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query() query: ManagerDailySettlementQueryDto,
+  ): Promise<ApiSuccess<ManagerDailySettlementShiftOptionDomain[]> | unknown> {
+    const res = await this.service.listActiveShifts(libraryId, query, extractActor(req));
     return query.format === 'rag' ? mapManagerAccountingDailySettlementListToRag(res) : res;
   }
 

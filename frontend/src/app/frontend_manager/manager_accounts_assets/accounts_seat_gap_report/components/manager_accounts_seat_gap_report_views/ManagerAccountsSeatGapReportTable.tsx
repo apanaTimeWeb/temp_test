@@ -41,8 +41,15 @@ export function ManagerAccountsSeatGapReportTable({
   formatCurrency, onViewSeat, onRetargetSeat, onToggleSeatStatus, isUpdatingStatus = false, onResetFilters,
 }: Props) {
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
-  const shiftLabel = (shift: string) =>
-    ({ Morning: tUi('morning'), Afternoon: tUi('afternoon'), Night: tUi('night') } as Record<string, string>)[shift] ?? displayValue(shift);
+  const shiftLabel = (shift: string) => {
+    const s = shift.trim().toLowerCase();
+    if (s === 'morning') return tUi('morning');
+    if (s === 'afternoon') return tUi('afternoon');
+    if (s === 'evening') return tUi('evening');
+    if (s === 'full day') return tUi('full_day');
+    if (s === 'night') return tUi('night');
+    return displayValue(shift);
+  };
 
   const renderSortTh = (field: GapSortField, label: string, align: 'left' | 'right' = 'left') => {
     const isActive = sortField === field;
@@ -207,20 +214,20 @@ export function ManagerAccountsSeatGapReportTable({
               {renderSortTh('gapDays', tUi('gap_days'), 'right')}
               {renderSortTh('revenueLoss', tUi('revenue_loss_inr'), 'right')}
               {renderSortTh('status', tUi('status'))}
-              <th scope="col" className="text-right py-3 px-4">{tUi('action')}</th>
+              <th scope="col" className="text-right py-3 px-3">{tUi('action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {paginated.map((r) => (
               <tr key={r.id ?? r.seatNo} className="hover:bg-surface-hover h-14">
-                <td className="py-3 px-4 font-bold text-text-primary text-xs font-mono">{displayValue(r.seatNo)}</td>
-                <td className="py-3 px-4 text-xs text-text-primary font-medium">{shiftLabel(r.shift)}</td>
-                <td className="py-3 px-4 text-xs text-text-secondary">{displayValue(r.floor)}</td>
-                <td className="py-3 px-4 text-xs text-text-secondary whitespace-nowrap">{renderOccupancyCell(r)}</td>
-                <td className="py-3 px-4 text-right whitespace-nowrap">{renderGapBadge(r)}</td>
-                <td className="py-3 px-4 text-right font-mono font-bold text-xs text-danger-text whitespace-nowrap">{formatCurrency(r.revenueLoss)}</td>
-                <td className="py-3 px-4 whitespace-nowrap">{statusBadge(r.status)}</td>
-                <td className="py-3 px-4 text-right whitespace-nowrap">{renderActions(r)}</td>
+                <td className="py-3 px-3 font-bold text-text-primary text-xs font-mono whitespace-nowrap">{displayValue(r.seatNo)}</td>
+                <td className="py-3 px-3 text-xs text-text-primary font-medium">{shiftLabel(r.shift)}</td>
+                <td className="py-3 px-3 text-xs text-text-secondary">{displayValue(r.floor)}</td>
+                <td className="py-3 px-3 text-xs text-text-secondary whitespace-nowrap">{renderOccupancyCell(r)}</td>
+                <td className="py-3 px-3 text-right whitespace-nowrap">{renderGapBadge(r)}</td>
+                <td className="py-3 px-3 text-right font-mono font-bold text-xs text-danger-text whitespace-nowrap">{formatCurrency(r.revenueLoss)}</td>
+                <td className="py-3 px-3 whitespace-nowrap">{statusBadge(r.status)}</td>
+                <td className="py-3 px-3 text-right whitespace-nowrap">{renderActions(r)}</td>
               </tr>
             ))}
           </tbody>

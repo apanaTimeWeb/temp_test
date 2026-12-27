@@ -58,7 +58,7 @@ export class ManagerAccountingDailySettlementMapper {
       settlementDate: row.settlementDate,
       shiftName: row.shiftName,
       managerId: row.managerId ?? null,
-      managerName: row.managerName ?? 'Branch Manager',
+      managerName: row.managerName?.trim() || '',
       openingCashMinor: parseSafeMinorInt(row.openingCashMinor, 'openingCashMinor'),
       cashCollectedMinor: parseSafeMinorInt(row.cashCollectedMinor, 'cashCollectedMinor'),
       upiCollectedMinor: parseSafeMinorInt(row.upiCollectedMinor, 'upiCollectedMinor'),
@@ -95,6 +95,8 @@ export class ManagerAccountingDailySettlementMapper {
       totalExpensesMinor,
       netExpectedCashMinor,
       pendingCount: Number(row?.pendingCount ?? 0),
+      ...(row?.pendingApprovalCount !== undefined ? { pendingApprovalCount: Number(row.pendingApprovalCount) } : {}),
+      ...(row?.discrepancyCount !== undefined ? { discrepancyCount: Number(row.discrepancyCount) } : {}),
       settledCount: Number(row?.settledCount ?? 0),
       ...(row?.currency ? { currency: row.currency } : {}),
     };

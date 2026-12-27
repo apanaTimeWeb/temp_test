@@ -9,6 +9,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Building2, Calendar, Check, CheckCircle2, Clock, Copy, Loader2, MapPin, MessageSquare, Printer, Share2, ShieldAlert, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -74,6 +75,7 @@ export function AdminCommunicationComplaintDetailModal({
     const msg = `*Library Grievance Update - Ticket #${shortTicketId(viewItem.id)}*\nHello ${viewItem.student}, regarding your ticket: "${viewItem.title}".\nCurrent Status: ${viewItem.status}\nBranch: ${displayValue(viewItem.branchName)}\n${viewItem.resolvedNote ? `Resolution: ${viewItem.resolvedNote}` : 'Our facility engineering team is actively investigating.'}`;
     const popup = window.open(`https://api.whatsapp.com/send?phone=${encodeURIComponent(phoneParam)}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordAdminManualWhatsappDispatch({ recipientPhone: phoneParam, messageContent: msg, messageType: 'complaint', branchId: viewItem.branchId });
   };
 
   return (

@@ -196,4 +196,75 @@ describe('ManagerFinanceFinesPayments unit suite', () => {
     const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;
     await assert.rejects(() => new ManagerFinanceFinesPaymentsService(errDs, readRepo, repo).listFines(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceFinesPaymentsTransactionFailedException);
   });
+
+  it('creates manual fine, lists member candidates, and persists addToRenewal with branch/status guards', async () => {
+    const readRepo = new ManagerFinanceFinesPaymentsReadRepository();
+    const repo = new ManagerFinanceFinesPaymentsRepository(readRepo);
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-27' }];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, currency: 'INR', status: 'ACTIVE' }];
+        }
+        if (sql.includes('FROM public.admin_members') && sql.includes('LIMIT 200')) {
+          return [{ id: MEMBER_ID, name: 'Aarav', smartId: 'SM-1', status: 'ACTIVE' }];
+        }
+        if (sql.includes('FROM public.manager_fines') && sql.includes('FOR UPDATE')) {
+          return [{ id: FINE_ID, branch_id: BRANCH_ID, member_id: MEMBER_ID, amount_minor_text: '50000', waived_minor_text: '0', paid_minor_text: '0', currency: 'INR', status: 'PENDING' }];
+        }
+        if (sql.includes('WHERE f.library_id = $1::uuid AND f.id = $2::uuid')) return [{ ...fineRow('PENDING'), addToRenewal: true }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em, transaction: async <T>(fn: (tx: EntityManager) => Promise<T>) => fn(em) } as unknown as DataSource;
+    const service = new ManagerFinanceFinesPaymentsService(ds, readRepo, repo);
+
+    const candidates = await service.listMemberCandidates(LIB_ID, { branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
+    assert.equal(candidates.data.length, 1);
+
+    const created = await service.createFine(LIB_ID, { memberId: MEMBER_ID, fineType: 'LOST_KEY', amountMinor: 25000, reason: 'Locker key lost' }, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER' });
+    assert.equal(created.statusCode, 201);
+    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.manager_fines') && c.params?.[4] === 'LOST_KEY'));
+    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.params?.[3] === 'FINANCE_FINE_CREATED'));
+
+    const flagged = await service.setAddToRenewal(LIB_ID, FINE_ID, { addToRenewal: true }, { actorBranchId: BRANCH_ID });
+    assert.equal(flagged.data.addToRenewal, true);
+    assert.ok(calls.some((c) => c.sql.includes('SET add_to_renewal = $3::boolean')));
+
+    await assert.rejects(() => service.setAddToRenewal(LIB_ID, FINE_ID, { addToRenewal: true }, { actorBranchId: OTHER_BRANCH_ID }), ManagerFinanceFinesPaymentsForbiddenException);
+  });
+
+  it('computes full-scope time-horizon KPIs & tab counts with BigInt minor units', async () => {
+    const readRepo = new ManagerFinanceFinesPaymentsReadRepository();
+    const repo = new ManagerFinanceFinesPaymentsRepository(readRepo);
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-27' }];
+        if (sql.includes('AS "totalPending"')) {
+          return [{ totalPending: '125000', overdue: '50000', lostKey: '45000', damage: '30000', pendingCount: 4, partiallyPaidCount: 2 }];
+        }
+        if (sql.includes('AS "paidCount"')) return [{ paidCount: 9 }];
+        if (sql.includes('AS "receiptsCount"')) return [{ collected: '275000', receiptsCount: 15 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em } as unknown as DataSource;
+    const kpis = await new ManagerFinanceFinesPaymentsService(ds, readRepo, repo).getKpis(
+      LIB_ID,
+      { branchId: BRANCH_ID, timeHorizon: 'this_month' },
+      { actorBranchId: BRANCH_ID },
+    );
+    assert.equal(kpis.data.todaysCollectionMinor, 275000);
+    assert.equal(kpis.data.totalPendingFinesMinor, 125000);
+    assert.equal(kpis.data.overdueFinesMinor, 50000);
+    assert.equal(kpis.data.lostKeyChargesMinor, 45000);
+    assert.equal(kpis.data.damageChargesMinor, 30000);
+    assert.equal(kpis.data.pendingCount, 4);
+    assert.equal(kpis.data.partiallyPaidCount, 2);
+    assert.equal(kpis.data.paidCount, 9);
+    assert.equal(kpis.data.receiptsCount, 15);
+  });
 });

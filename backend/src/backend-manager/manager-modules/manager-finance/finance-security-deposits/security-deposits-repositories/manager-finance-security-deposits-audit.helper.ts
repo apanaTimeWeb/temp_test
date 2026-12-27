@@ -13,9 +13,23 @@ export const DEPOSIT_SELECT_SQL = `
   m.member_code AS "smartId", m.name AS "studentName",
   COALESCE(d.deposit_amount_minor, 0)::bigint::text AS "depositAmountMinorText",
   COALESCE(d.deduction_amount_minor, 0)::bigint::text AS "deductionAmountMinorText",
-  d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
+  d.currency,
+  COALESCE(
+    NULLIF(BTRIM(collector_s.name), ''),
+    NULLIF(BTRIM(collector_u.display_name), ''),
+    NULLIF(BTRIM(collector_u.email), ''),
+    NULLIF(BTRIM(d.collected_by), '')
+  ) AS "collectedBy",
+  d.deduction_reason AS "deductionReason",
   d.collected_date::text AS "collectedDate", d.refunded_date::text AS "refundedDate",
-  d.seat_code AS "seatCode", d.status::text AS status
+  d.seat_code AS "seatCode", d.status::text AS status,
+  (SELECT lp.lost_key_fee_minor::bigint::text
+     FROM public.admin_locker_policies lp
+    WHERE lp.library_id = d.library_id
+      AND lp.branch_id = d.branch_id
+      AND lp.deleted_at IS NULL
+    ORDER BY lp.updated_at DESC, lp.id DESC
+    LIMIT 1) AS "lostKeyFeeMinorText"
 `;
 
 export const DEPOSIT_JOINS_SQL = `
@@ -25,6 +39,15 @@ export const DEPOSIT_JOINS_SQL = `
    AND m.library_id = d.library_id
    AND m.branch_id = d.branch_id
    AND m.deleted_at IS NULL
+  LEFT JOIN public.admin_staff collector_s
+    ON collector_s.library_id = d.library_id
+   AND collector_s.deleted_at IS NULL
+   AND d.collected_by ~* '^[0-9a-f-]{36}$'
+   AND (collector_s.id::text = d.collected_by OR collector_s.master_user_id::text = d.collected_by)
+  LEFT JOIN public.users collector_u
+    ON collector_u.deleted_at IS NULL
+   AND d.collected_by ~* '^[0-9a-f-]{36}$'
+   AND collector_u.id::text = d.collected_by
 `;
 
 function toUuidOrNull(value: string | undefined): string | null {
@@ -42,7 +65,7 @@ export async function recordDepositAuditAndOutbox(
     readonly actor: ManagerDepositActorContext;
     readonly libraryId: string;
     readonly resourceId: string;
-    readonly operation: 'FINANCE_DEPOSIT_DEDUCTED' | 'FINANCE_DEPOSIT_REFUNDED';
+    readonly operation: 'FINANCE_DEPOSIT_COLLECTED' | 'FINANCE_DEPOSIT_DEDUCTED' | 'FINANCE_DEPOSIT_REFUNDED';
     readonly detail: string;
     readonly oldValue: Readonly<Record<string, unknown>>;
     readonly newValue: Readonly<Record<string, unknown>>;

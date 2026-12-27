@@ -1,5 +1,6 @@
 import type { StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export function escapePayrollCsvCell(value: unknown): string {
   const raw = String(value ?? '');
@@ -110,5 +111,13 @@ export function sharePayrollSlipWhatsApp(record: StaffSalaryRecord, phone?: stri
       return;
     }
     popup.opener = null;
+    if (phonePath) {
+      recordAdminManualWhatsappDispatch({
+        recipientPhone: phonePath,
+        messageContent: slipText,
+        messageType: 'salary_slip',
+        branchId: record.branchId,
+      });
+    }
   }
 }

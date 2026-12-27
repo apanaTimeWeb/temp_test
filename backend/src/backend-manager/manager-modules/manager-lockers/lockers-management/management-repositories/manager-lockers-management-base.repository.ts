@@ -129,7 +129,31 @@ export abstract class ManagerLockersManagementRepositoryBase {
     )) as ManagerLockerMemberOption[];
   }
 
-  getLockerPolicy(manager: EntityManager, libraryId: string, branchId?: string): Promise<ManagerLockerPolicy | null> {
-    return resolveCanonicalLockerPolicy(manager, libraryId, branchId);
+  async getLockerPolicy(manager: EntityManager, libraryId: string, branchId?: string): Promise<ManagerLockerPolicy | null> {
+    if (branchId?.trim()) {
+      return resolveCanonicalLockerPolicy(manager, libraryId, branchId.trim());
+    }
+    const direct = await resolveCanonicalLockerPolicy(manager, libraryId, undefined);
+    if (direct) return direct;
+
+    // Manager accounts may omit branchId in JWT; resolve an active branch policy or default branch cleanly.
+    const policyBranchRows = (await manager.query(
+      `SELECT branch_id FROM public.admin_locker_policies
+        WHERE library_id = $1::uuid AND branch_id IS NOT NULL AND deleted_at IS NULL
+        ORDER BY updated_at DESC NULLS LAST, id ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branch_id?: string | null }>;
+    if (policyBranchRows[0]?.branch_id) {
+      return resolveCanonicalLockerPolicy(manager, libraryId, policyBranchRows[0].branch_id);
+    }
+    const branchRows = (await manager.query(
+      `SELECT id FROM public.branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC, id ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ id?: string | null }>;
+    return branchRows[0]?.id ? resolveCanonicalLockerPolicy(manager, libraryId, branchRows[0].id) : null;
   }
 }

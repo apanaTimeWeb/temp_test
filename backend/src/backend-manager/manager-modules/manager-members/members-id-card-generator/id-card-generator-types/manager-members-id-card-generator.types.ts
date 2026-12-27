@@ -43,6 +43,7 @@ export interface ManagerIdCardCandidateSqlRow {
   readonly brandName: string | null;
   readonly wifiSsid: string | null;
   readonly wifiPassword: string | null;
+  readonly wifiConfigured?: boolean;
   readonly helpdeskPhone: string | null;
   readonly emergencyPhone: string | null;
   readonly plan: string;
@@ -73,6 +74,7 @@ export interface ManagerIdCardCandidateDto {
   readonly brandName: string | null;
   readonly wifiSsid: string | null;
   readonly wifiPassword: string | null;
+  readonly wifiConfigured?: boolean;
   readonly helpdeskPhone: string | null;
   readonly emergencyPhone: string | null;
   readonly plan: string;

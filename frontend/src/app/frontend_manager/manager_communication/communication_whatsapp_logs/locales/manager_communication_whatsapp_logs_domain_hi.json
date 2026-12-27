@@ -248,7 +248,12 @@
         "test_template": "टेम्पलेट टेस्ट",
         "absentee": "अनुपस्थिति अलर्ट",
         "ptp": "PTP रिमाइंडर",
-        "csv_truncated_notice": "CSV निर्यात हुआ (पहले 1,000 मेल खाते रिकॉर्ड; और कम करने के लिए फ़िल्टर लगाएं)।"
+        "csv_truncated_notice": "CSV निर्यात हुआ (पहले 1,000 मेल खाते रिकॉर्ड; और कम करने के लिए फ़िल्टर लगाएं)।",
+        "queued_pending_kpi": "कतारबद्ध / लंबित",
+        "messaging_hub_nav_label": "मैसेजिंग हब नेविगेशन",
+        "hub_tab_inbox_notices": "इनबॉक्स व सूचनाएँ",
+        "hub_tab_whatsapp_logs": "WhatsApp लॉग्स",
+        "hub_tab_templates": "टेम्पलेट्स"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

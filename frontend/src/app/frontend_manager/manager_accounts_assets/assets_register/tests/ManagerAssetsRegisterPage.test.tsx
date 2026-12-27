@@ -23,14 +23,37 @@ vi.mock('@/lib/auth', () => ({
 
 const mockApiFetch = vi.mocked(apiModule.apiFetch) as unknown as ReturnType<typeof vi.fn>;
 
+const MOCK_KPIS = {
+  success: true,
+  statusCode: 200,
+  requestId: 'req_kpis',
+  message: 'ok',
+  data: {
+    totalAssets: 12,
+    operationalCount: 9,
+    maintenanceRequiredCount: 1,
+    underRepairCount: 1,
+    disposedCount: 1,
+    totalBookValueMinor: '12500000',
+    currency: 'INR',
+  },
+};
+
+function mockListAndKpis(listResponse: unknown) {
+  mockApiFetch.mockImplementation(async (url: string) => {
+    if (String(url).includes('/kpis')) return MOCK_KPIS;
+    return listResponse;
+  });
+}
+
 describe('ManagerAssetsRegisterPage', () => {
   beforeEach(() => {
     mockApiFetch.mockReset();
     window.history.replaceState(null, '', '/');
   });
 
-  it('renders populated records in EN and HI locales', async () => {
-    mockApiFetch.mockResolvedValue(MANAGER_ASSETS_REGISTER_SCENARIOS.ACTIVE_RECORDS);
+  it('renders populated records in EN and HI locales and calls server KPIs endpoint', async () => {
+    mockListAndKpis(MANAGER_ASSETS_REGISTER_SCENARIOS.ACTIVE_RECORDS);
 
     const { unmount } = render(
       <ManagerAssetsRegisterHarness locale="en">
@@ -42,7 +65,10 @@ describe('ManagerAssetsRegisterPage', () => {
       expect(screen.getAllByText('Daikin 2-Ton Inverter AC').length).toBeGreaterThan(0);
     });
     expect(screen.getByText('Asset Register')).toBeDefined();
-    expect(screen.getByText('Server CSV')).toBeDefined();
+    expect(screen.getByText('Export CSV')).toBeDefined();
+    expect(screen.queryByText('Server CSV')).toBeNull();
+    expect(mockApiFetch.mock.calls.some((c) => String(c[0]).includes('/kpis'))).toBe(true);
+    expect(screen.getByText('12')).toBeDefined();
     unmount();
 
     render(
@@ -53,12 +79,12 @@ describe('ManagerAssetsRegisterPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('संपत्ति रजिस्टर')).toBeDefined();
-      expect(screen.getByText('सर्वर CSV')).toBeDefined();
+      expect(screen.getByText('CSV निर्यात करें')).toBeDefined();
     });
   });
 
   it('renders empty state cleanly', async () => {
-    mockApiFetch.mockResolvedValue(MANAGER_ASSETS_REGISTER_SCENARIOS.EMPTY_DATA);
+    mockListAndKpis(MANAGER_ASSETS_REGISTER_SCENARIOS.EMPTY_DATA);
 
     render(
       <ManagerAssetsRegisterHarness>
@@ -72,7 +98,7 @@ describe('ManagerAssetsRegisterPage', () => {
   });
 
   it('renders safe localized error on 500 without leaking raw message', async () => {
-    mockApiFetch.mockResolvedValue({
+    mockListAndKpis({
       success: false,
       statusCode: 500,
       errorCode: 'INTERNAL_SERVER_ERROR',
@@ -94,17 +120,28 @@ describe('ManagerAssetsRegisterPage', () => {
     expect(screen.getByText('Server error occurred while processing assets.')).toBeDefined();
   });
 
-  it('sends pure UUIDv4 Idempotency-Key (never targetId:uuid) on delete confirmation', async () => {
-    mockApiFetch
-      .mockResolvedValueOnce(MANAGER_ASSETS_REGISTER_SCENARIOS.ACTIVE_RECORDS)
-      .mockResolvedValueOnce({
-        success: true,
-        statusCode: 200,
-        requestId: 'req_del',
-        message: 'deleted',
-        data: { id: '550e8400-e29b-41d4-a716-446655440011', deleted: true },
-      })
-      .mockResolvedValueOnce(MANAGER_ASSETS_REGISTER_SCENARIOS.EMPTY_DATA);
+  it('disables delete for active assets and sends pure UUIDv4 Idempotency-Key when deleting a disposed asset', async () => {
+    const disposedScenario = {
+      ...MANAGER_ASSETS_REGISTER_SCENARIOS.ACTIVE_RECORDS,
+      data: MANAGER_ASSETS_REGISTER_SCENARIOS.ACTIVE_RECORDS.data.map((item, idx) =>
+        idx === 0 ? { ...item, status: 'DISPOSED' } : { ...item, status: 'UNDER_REPAIR' },
+      ),
+    };
+    let deleted = false;
+    mockApiFetch.mockImplementation(async (url: string, opts?: { method?: string }) => {
+      if (String(url).includes('/kpis')) return MOCK_KPIS;
+      if (opts?.method === 'DELETE') {
+        deleted = true;
+        return {
+          success: true,
+          statusCode: 200,
+          requestId: 'req_del',
+          message: 'deleted',
+          data: { id: '550e8400-e29b-41d4-a716-446655440011', deleted: true },
+        };
+      }
+      return deleted ? MANAGER_ASSETS_REGISTER_SCENARIOS.EMPTY_DATA : disposedScenario;
+    });
 
     render(
       <ManagerAssetsRegisterHarness>
@@ -115,6 +152,9 @@ describe('ManagerAssetsRegisterPage', () => {
     await waitFor(() => {
       expect(screen.getAllByLabelText('Delete Daikin 2-Ton Inverter AC').length).toBeGreaterThan(0);
     });
+    // Non-disposed (UNDER_REPAIR) asset has delete disabled AND renders as Under Maintenance (MGR-29.1)!
+    const nonDisposedBtns = screen.getAllByRole('button', { name: /Delete .*$/i }).filter((b) => (b as HTMLButtonElement).disabled);
+    expect(nonDisposedBtns.length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getAllByLabelText('Delete Daikin 2-Ton Inverter AC')[0]);
     fireEvent.click(screen.getByText('Delete Asset'));

@@ -73,6 +73,9 @@ export function ManagerMembersDirectoryTable({
   sortDirection,
   onToggleSort,
   onSelectMemberProfile,
+  selectedIds = [],
+  onToggleSelectOne,
+  onToggleSelectAll,
   onQuickWhatsApp,
   page,
   pageSize,
@@ -89,6 +92,7 @@ export function ManagerMembersDirectoryTable({
   const router = useRouter();
   const effectivePage = Math.min(page, pageCount - 1);
   const [previewMember, setPreviewMember] = useState<ManagerMembersDirectoryRecord | null>(null);
+  const allVisibleSelected = paginatedMembers.length > 0 && paginatedMembers.every((m) => selectedIds.includes(m.id));
 
   const handleQuickCollectFee = (e: React.MouseEvent, m: ManagerMembersDirectoryRecord) => {
     e.stopPropagation();
@@ -154,6 +158,17 @@ export function ManagerMembersDirectoryTable({
             <table className="mgr-table w-full min-w-[720px]">
               <thead>
                 <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
+                  {onToggleSelectOne && (
+                    <th scope="col" className="px-3 py-3 w-10">
+                      <input
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={() => onToggleSelectAll?.()}
+                        aria-label="Select all visible members"
+                        className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                      />
+                    </th>
+                  )}
                   {renderSortableHeader('id', tManagerUi('member_id_7a88b2'))}
                   {renderSortableHeader('name', tManagerUi('name'))}
                   {renderSortableHeader('phone', tManagerUi('phone'))}
@@ -169,6 +184,8 @@ export function ManagerMembersDirectoryTable({
                     key={member.id}
                     member={member}
                     locale={locale}
+                    isSelected={selectedIds.includes(member.id)}
+                    onToggleSelectOne={onToggleSelectOne}
                     onSelectMemberProfile={onSelectMemberProfile}
                     onPreviewMember={setPreviewMember}
                     onQuickCollectFee={handleQuickCollectFee}

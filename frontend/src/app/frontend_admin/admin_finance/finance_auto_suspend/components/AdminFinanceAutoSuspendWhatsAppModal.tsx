@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface AdminFinanceAutoSuspendWhatsAppModalProps {
   isOpen: boolean;
@@ -74,6 +75,13 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
       return;
     }
     popup.opener = null;
+    recordAdminManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: message,
+      messageType: 'auto_suspend',
+      memberId: student.memberUuid,
+      branchId: student.branchId,
+    });
     onSentSuccess(student.id);
     toast.success(tl('WA_OPENED_TOAST', `WhatsApp reminder opened for ${student.studentName} (${targetPhone})`, { name: student.studentName, phone: targetPhone }), { id: 'admin-auto-suspend-wa-send' });
     onClose();

@@ -140,7 +140,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
           </div>
           <div className="hy-detail hy-d-plan">
             <div className="hy-detail-label">Plan</div>
-            <div className="hy-detail-value">Half-Yearly</div>
+            <div className="hy-detail-value" title={data.plan || 'Half-Yearly'}>{data.plan || 'Half-Yearly'}</div>
           </div>
           <div className="hy-detail hy-d-locker">
             <div className="hy-detail-label">Locker</div>

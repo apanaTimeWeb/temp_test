@@ -1,12 +1,9 @@
 'use client';
 // RESPONSIBILITY: Render localized month selector, search input, shift filters, and CSV/Print/Server CSV controls.
 
-import {
-  MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS,
-  MANAGER_ATTENDANCE_MONTHLY_HISTORY_SHIFT_FILTERS,
-} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
+import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
 import { formatMonthLabel } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
-import { Calendar, CloudDownload, Download, Printer, Search, X } from 'lucide-react';
+import { Calendar, CloudDownload, Printer, Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface ManagerAttendanceMonthlyHistoryToolbarProps {
@@ -18,7 +15,7 @@ interface ManagerAttendanceMonthlyHistoryToolbarProps {
   onSearchChange: (value: string) => void;
   selectedShift: string;
   onSelectShift: (shift: string) => void;
-  onExportCsv: () => void;
+  shiftOptions?: string[];
   onExportServerCsv?: () => void;
   isExportingServerCsv?: boolean;
   onPrint: () => void;
@@ -42,7 +39,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
   onSearchChange,
   selectedShift,
   onSelectShift,
-  onExportCsv,
+  shiftOptions = ['All'],
   onExportServerCsv,
   isExportingServerCsv = false,
   onPrint,
@@ -95,15 +92,6 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
           )}
           <button
             type="button"
-            onClick={onExportCsv}
-            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
-            title={tUi('export_csv_title')}
-          >
-            <Download size={14} aria-hidden="true" />
-            <span>{tUi('export_csv')}</span>
-          </button>
-          <button
-            type="button"
             onClick={onPrint}
             className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
             title={tUi('print_register_title')}
@@ -145,8 +133,9 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
           <span className="text-xs font-semibold text-text-secondary shrink-0">{tUi('shift_filter')}</span>
-          {MANAGER_ATTENDANCE_MONTHLY_HISTORY_SHIFT_FILTERS.map((shift) => {
+          {['All', ...shiftOptions.filter((opt) => opt !== 'All')].map((shift) => {
             const isSelected = selectedShift === shift;
+            const key = SHIFT_LABEL_KEYS[shift];
             return (
               <button
                 key={shift}
@@ -159,7 +148,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
                     : 'bg-card text-text-secondary hover:text-text-primary border border-border'
                 }`}
               >
-                {tUi(SHIFT_LABEL_KEYS[shift] ?? 'shift_all')}
+                {key ? tUi(key) : shift}
               </button>
             );
           })}

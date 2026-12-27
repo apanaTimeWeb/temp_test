@@ -8,7 +8,11 @@ export type ManagerDashboardOverviewSeatStatus =
   | 'expiring'
   | 'maintenance'
   | 'broken';
-export type ManagerDashboardOverviewActionTitle = 'Fees due today' | 'Renewals due' | 'New enquiries';
+export type ManagerDashboardOverviewActionTitle =
+  | 'Fees due today'
+  | 'Renewals due'
+  | 'New enquiries'
+  | 'Payment promises';
 export type ManagerDashboardOverviewShiftLabel = 'Morning' | 'Afternoon' | 'Evening' | 'Night' | 'Full Day';
 export type ManagerDashboardOverviewEnquiryStatus = 'New' | 'Visited' | 'Interested' | 'Converted' | 'Lost';
 
@@ -33,6 +37,7 @@ export interface ManagerDashboardOverviewRecentAdmission {
   name: string;
   smartId: string;
   shift: ManagerDashboardOverviewShiftLabel;
+  status?: string;
 }
 
 export interface ManagerDashboardOverviewRecentEnquiry {

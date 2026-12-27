@@ -35,13 +35,25 @@ import type {
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-rows.types.js';
 import type { ManagerDashboardReportsResolvedBounds } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-types/manager-dashboard-reports.types.js';
 
-function computeMonetaryCollectionPct(collectedRaw: string, students: number, monthlyPriceRaw: string): number {
-  const expected = BigInt(Math.max(0, students)) * BigInt(monthlyPriceRaw || '0');
-  if (expected <= 0n) return 0;
+function computeMonetaryCollectionPct(collectedRaw: string, students: number, monthlyPriceRaw: string): number | null {
   const collected = BigInt(collectedRaw || '0');
+  const expected = BigInt(Math.max(0, students)) * BigInt(monthlyPriceRaw || '0');
+  if (expected <= 0n) return collected > 0n ? null : 0;
   if (collected <= 0n) return 0;
   const pct = Number((collected * 100n) / expected);
   return Math.min(100, Math.max(0, pct));
+}
+
+function formatComplaintStatusLabel(raw: string): string {
+  const key = raw.trim().toUpperCase();
+  const map: Record<string, string> = {
+    OPEN: 'Open',
+    IN_PROGRESS: 'In Progress',
+    RESOLVED: 'Resolved',
+    CLOSED: 'Closed',
+    ESCALATED: 'Escalated',
+  };
+  return map[key] ?? (raw.trim() || 'Open');
 }
 
 /**
@@ -61,6 +73,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
     let rangedBranchFilterAliasM = '';
     let rangedBranchFilterAliasSh = '';
     let rangedBranchFilterAliasLog = '';
+    let rangedBranchFilterAliasSeat = '';
     if (branchId) {
       rangeParams.push(branchId);
       const rangeIdx = rangeParams.length;
@@ -68,6 +81,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       rangedBranchFilterAliasM = ` AND m.branch_id = $${rangeIdx}::uuid`;
       rangedBranchFilterAliasSh = ` AND sh.branch_id = $${rangeIdx}::uuid`;
       rangedBranchFilterAliasLog = ` AND l.branch_id = $${rangeIdx}::uuid`;
+      rangedBranchFilterAliasSeat = ` AND s.branch_id = $${rangeIdx}::uuid`;
     }
     const tzRangeParams = [...rangeParams, timezone];
     const tzIdx = tzRangeParams.length;
@@ -84,7 +98,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       manager.query(buildSqlQuery6(rangedBranchFilter, tzIdx), tzRangeParams) as Promise<ComplaintCategoryRow[]>,
       manager.query(buildSqlQuery7(rangedBranchFilter, tzIdx), tzRangeParams) as Promise<ConversionRow[]>,
       manager.query(buildSqlQuery8(rangedBranchFilter), rangeParams) as Promise<LockerSummaryRow[]>,
-      manager.query(buildSqlQuery9(rangedBranchFilterAliasLog), rangeParams) as Promise<MaintenanceRow[]>,
+      manager.query(buildSqlQuery9(rangedBranchFilterAliasLog, rangedBranchFilterAliasSeat, tzIdx), tzRangeParams) as Promise<MaintenanceRow[]>,
     ]);
 
     const summary = summaryRows[0] ?? { total_students: 0, avg_attendance_pct: 0, new_admissions: 0, open_enquiries: 0 };
@@ -107,7 +121,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       growthData: growthRows.map((row) => ({ date: row.period_label, joined: Number(row.joined), exited: Number(row.exited) })),
       attendanceData: attendanceTrendRows.map((row) => ({ day: row.day_label, avg: Math.min(100, Math.max(0, Number(row.avg_pct))) })),
       absenteesChartData: absenteeRows.slice(0, 6).map((row) => ({ name: row.name, absences: Number(row.consecutive_absent_days) })),
-      complaintsData: complaintRows.map((row) => ({ name: row.category, value: Number(row.total) })),
+      complaintsData: complaintRows.map((row) => ({ name: formatComplaintStatusLabel(row.status ?? row.category ?? 'OPEN'), value: Number(row.total) })),
       absenteeRows: absenteeRows.map((row) => ({
         id: row.id, name: row.name, smartId: row.member_code ?? 'PENDING',
         shift: row.shift_name ?? 'Unassigned', daysAbsent: Number(row.consecutive_absent_days), lastPresent: row.last_present ?? '',
@@ -135,12 +149,13 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
         const priceRaw = row.monthly_price_minor ?? '0';
         const collectedRaw = row.actual_collected_minor ?? '0';
         const collPct = computeMonetaryCollectionPct(collectedRaw, students, priceRaw);
-        const marginRating = collPct >= 85 ? 'High' : collPct >= 60 ? 'Good' : 'Moderate';
+        const marginRating = collPct === null ? null : collPct >= 85 ? 'High' : collPct >= 60 ? 'Good' : 'Moderate';
         return {
           shift: row.shift_name, timing: `${row.start_time} - ${row.end_time}`, studentsCount: students,
+          ...(row.total_members_count !== undefined ? { totalMembersCount: Number(row.total_members_count) } : {}),
           monthlyRate: minorToMajorRounded(priceRaw), monthlyRateMinor: parseSignedMinorInt(priceRaw),
           grossRevenue: minorToMajorRounded(collectedRaw), grossRevenueMinor: parseSignedMinorInt(collectedRaw),
-          currency: row.currency ?? 'INR', collectionRate: `${collPct}%`, marginRating,
+          currency: row.currency ?? 'INR', collectionRate: collPct === null ? null : `${collPct}%`, marginRating,
         };
       }),
     };

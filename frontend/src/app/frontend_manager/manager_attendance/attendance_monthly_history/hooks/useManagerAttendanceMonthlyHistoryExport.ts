@@ -55,8 +55,27 @@ export function useManagerAttendanceMonthlyHistoryExport(
     },
   });
 
+  const authorizeMemberExport = async (memberId: string): Promise<boolean> => {
+    const res = await exportManagerAttendanceMonthlyHistoryCsv({
+      month: selectedMonth,
+      branchId: tenantScope.branchId ?? undefined,
+      memberId,
+    });
+    if (!res.success) {
+      const key = resolveMonthlyHistoryErrorKey(
+        res.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        'EXPORT_FAILED',
+        res.errorCode || 'EXPORT_FAILED',
+      );
+      toast.error(tErrors(key), { id: 'monthly-history-member-csv-error' });
+      return false;
+    }
+    return true;
+  };
+
   return {
     exportServerCsv: () => mutation.mutate(),
+    authorizeMemberExport,
     isExportingServerCsv: mutation.isPending,
   };
 }

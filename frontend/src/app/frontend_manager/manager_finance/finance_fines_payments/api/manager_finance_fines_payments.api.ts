@@ -2,9 +2,11 @@ import { MANAGER_FINANCE_FINES_PAYMENTS_API } from '@/app/frontend_manager/manag
 import {
   ManagerFinanceFineDomainSchema,
   ManagerFinanceFinesExportCsvSchema,
+  ManagerFinanceFinesKpisSchema,
   ManagerFinanceFinesPaymentsListSchema,
   type ManagerFinanceFineDomainRecord,
   type ManagerFinanceFinesExportCsvResult,
+  type ManagerFinanceFinesKpisResult,
   type ManagerFinanceFinesPaymentsPayload,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/schemas/ManagerFinanceFinesPaymentsApiSchema';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
@@ -55,6 +57,49 @@ export async function fetchManagerFinesPayments(
   if (!parsed.success) {
     return invalidContractResponse<ManagerFinanceFinesPaymentsPayload>(res.requestId);
   }
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerFineMemberCandidates(
+  search?: string,
+): Promise<ApiResponse<Array<{ id: string; name: string; smartId: string; status: string }>>> {
+  const qs = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  return apiFetch<Array<{ id: string; name: string; smartId: string; status: string }>>(
+    `${MANAGER_FINANCE_FINES_PAYMENTS_API.MEMBERS}${qs}`,
+    { method: 'GET' },
+  );
+}
+
+export async function createManagerFine(
+  body: { memberId: string; fineType: 'LATE_FEE' | 'LOST_KEY' | 'DISCIPLINE' | 'DAMAGE'; amountMinor: number; dueDate?: string; daysOverdue?: number; reason?: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceFineDomainRecord>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_FINES_PAYMENTS_API.CREATE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceFineDomainSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceFineDomainRecord>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function setManagerFineRenewalFlag(
+  id: string,
+  addToRenewal: boolean,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceFineDomainRecord>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_FINES_PAYMENTS_API.RENEWAL_FLAG(id), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify({ addToRenewal }),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceFineDomainSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<ManagerFinanceFineDomainRecord>(res.requestId);
   return { ...res, data: parsed.data };
 }
 
@@ -139,4 +184,27 @@ export async function fetchManagerPaymentsLedger(
   return apiFetch<ManagerPaymentLedgerItem[]>(`${MANAGER_FINANCE_FINES_PAYMENTS_API.PAYMENTS_LEDGER}${qs}`, {
     method: 'GET',
   });
+}
+
+export async function fetchManagerFinesKpis(params?: {
+  timeHorizon?: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+  fromDate?: string;
+  toDate?: string;
+  search?: string;
+}): Promise<ApiResponse<ManagerFinanceFinesKpisResult>> {
+  const query = new URLSearchParams();
+  if (params?.timeHorizon) query.set('timeHorizon', params.timeHorizon);
+  if (params?.fromDate) query.set('fromDate', params.fromDate);
+  if (params?.toDate) query.set('toDate', params.toDate);
+  if (params?.search?.trim()) query.set('search', params.search.trim());
+  const qs = query.toString();
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_FINES_PAYMENTS_API.KPIS}${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceFinesKpisSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceFinesKpisResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
 }

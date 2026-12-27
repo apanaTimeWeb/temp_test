@@ -21,6 +21,7 @@ export function ManagerDashboardOverviewHeaderBar({
   onCustomStartDateChange,
   customEndDate,
   onCustomEndDateChange,
+  dateValidationError,
   liveHeadcount,
   totalCapacity,
 }: ManagerDashboardOverviewHeaderBarProps) {
@@ -166,27 +167,38 @@ export function ManagerDashboardOverviewHeaderBar({
         </div>
 
         {timeRange === 'custom' && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
-            <input
-              id="manager-dashboard-start-date"
-              name="startDate"
-              type="date"
-              max={customEndDate || undefined}
-              aria-label={tManagerUi('filter_start_date')}
-              value={customStartDate}
-              onChange={(e) => onCustomStartDateChange(e.target.value)}
-              className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            />
-            <input
-              id="manager-dashboard-end-date"
-              name="endDate"
-              type="date"
-              min={customStartDate || undefined}
-              aria-label={tManagerUi('filter_end_date')}
-              value={customEndDate}
-              onChange={(e) => onCustomEndDateChange(e.target.value)}
-              className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            />
+          <div className="flex flex-col items-stretch sm:items-end gap-1.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
+              <input
+                id="manager-dashboard-start-date"
+                name="startDate"
+                type="date"
+                max={customEndDate || undefined}
+                aria-label={tManagerUi('filter_start_date')}
+                aria-invalid={Boolean(dateValidationError)}
+                aria-describedby={dateValidationError ? 'manager-dashboard-date-error' : undefined}
+                value={customStartDate}
+                onChange={(e) => onCustomStartDateChange(e.target.value)}
+                className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+              <input
+                id="manager-dashboard-end-date"
+                name="endDate"
+                type="date"
+                min={customStartDate || undefined}
+                aria-label={tManagerUi('filter_end_date')}
+                aria-invalid={Boolean(dateValidationError)}
+                aria-describedby={dateValidationError ? 'manager-dashboard-date-error' : undefined}
+                value={customEndDate}
+                onChange={(e) => onCustomEndDateChange(e.target.value)}
+                className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+            </div>
+            {dateValidationError && (
+              <p id="manager-dashboard-date-error" role="alert" className="text-badge font-semibold text-danger-text">
+                {dateValidationError}
+              </p>
+            )}
           </div>
         )}
       </div>

@@ -28,6 +28,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
 import type {
   BulkQueueManagerWhatsappDto,
+  CreateManualWhatsappLogDto,
   ManagerWhatsappLogsQueryDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import type {
@@ -69,6 +70,10 @@ export class ManagerCommunicationWhatsappLogsService {
       const res = await this.readRepository.listLogs(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
         status,
+        messageType: query.messageType,
+        dispatchMode: query.dispatchMode,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
         search,
         page: query.page,
         limit: query.limit,
@@ -104,6 +109,10 @@ export class ManagerCommunicationWhatsappLogsService {
         const res = await this.readRepository.listLogs(ds.manager, validLibraryId, {
           branchId: scopedBranchId,
           status,
+          messageType: query.messageType,
+          dispatchMode: query.dispatchMode,
+          dateFrom: query.dateFrom,
+          dateTo: query.dateTo,
           search,
           page,
           limit: MANAGER_WHATSAPP_LOGS_LIMITS.CSV_PAGE_SIZE,
@@ -155,6 +164,28 @@ export class ManagerCommunicationWhatsappLogsService {
       success: true,
       message: MANAGER_WHATSAPP_LOGS_MESSAGES.QUEUED,
       data: await ds.transaction((em) => this.repository.resendMessage(em, validLibraryId, validId, actor)),
+      requestId: resolveWaRequestId(actor),
+      statusCode: HttpStatus.CREATED,
+    }));
+  }
+
+  async logManualMessage(
+    libraryId: string | undefined,
+    dto: CreateManualWhatsappLogDto,
+    actor: ManagerWhatsappLogsActorContext = {},
+  ): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
+    const validLibraryId = assertWaUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedWaBranch(dto.branchId, actor);
+    const validBranchId = assertWaUuid(scopedBranchId, 'branchId');
+    const ds = assertWaDb(this.dataSource);
+
+    return runWaOp(async () => ({
+      success: true,
+      message: MANAGER_WHATSAPP_LOGS_MESSAGES.QUEUED,
+      data: await ds.transaction(async (em) => {
+        await this.ensureBranchAccess(em, validLibraryId, validBranchId);
+        return this.repository.logManualMessage(em, validLibraryId, validBranchId, dto, actor);
+      }),
       requestId: resolveWaRequestId(actor),
       statusCode: HttpStatus.CREATED,
     }));

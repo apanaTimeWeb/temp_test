@@ -57,6 +57,8 @@ export interface DepositSettleInput {
   readonly refundedDate: string | null;
   readonly refundMode?: string | null;
   readonly transactionRef?: string | null;
+  readonly actorId?: string | undefined;
+  readonly processedBy?: string | undefined;
 }
 
 export interface DepositAuditLogInput {

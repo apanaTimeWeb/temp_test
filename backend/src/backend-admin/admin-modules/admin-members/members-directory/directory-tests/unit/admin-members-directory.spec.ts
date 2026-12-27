@@ -173,6 +173,7 @@ describe('AdminMembersDirectory unit suite', () => {
 
     assert.match(res.data.memberCode ?? '', /^MEM-[0-9A-F]{6}$/);
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_seats') && q.sql.includes('admin_seats_status_enum')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.manager_seat_allocation_history') && q.sql.includes("'ACTIVE'::public.manager_seat_allocation_history_status_enum")), true);
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_lockers') && q.sql.includes('admin_lockers_status_enum')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), true);
     assert.equal(queries.filter((q) => q.sql.startsWith('INSERT INTO public.ledger_entries')).length, 2);
@@ -187,7 +188,7 @@ describe('AdminMembersDirectory unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
-        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ branch_id: BRANCH_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, expiry_date: '2026-12-31' }];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ branch_id: BRANCH_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, shift_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', plan_id: null, expiry_date: '2026-12-31' }];
         if (sql.startsWith('UPDATE public.admin_seats')) return [{ id: '99999999-9999-4999-8999-999999999999' }];
         if (sql.startsWith('UPDATE public.admin_members')) return [{ ...sampleMemberRow, status: 'SUSPENDED' }];
         return [];
@@ -207,6 +208,11 @@ describe('AdminMembersDirectory unit suite', () => {
     const memberUpdSql = queries.find((q) => q.sql.startsWith('UPDATE public.admin_members'))?.sql ?? '';
     assert.match(memberUpdSql, /status_changed_at\s*=\s*CASE WHEN status IS DISTINCT FROM COALESCE\(\$9::public\.admin_members_status_enum, status\) THEN clock_timestamp\(\) ELSE status_changed_at END/);
     assert.equal(queries.filter((q) => q.sql.startsWith('UPDATE public.admin_seats')).length, 2);
+    const seatHistInsert = queries.find((q) => q.sql.startsWith('INSERT INTO public.manager_seat_allocation_history'));
+    assert.ok(seatHistInsert);
+    assert.equal(seatHistInsert.params[1], LIB_ID);
+    assert.equal(seatHistInsert.params[5], 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    assert.ok(seatHistInsert.sql.includes('GREATEST(1, COALESCE('));
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.manager_member_subscriptions') && q.params[6] === 'SUSPENDED'), true);
     await service.updateMember(LIB_ID, MEMBER_ID, { status: 'BLOCKED', expiryDate: '2027-01-31' }, BRANCH_ID, { actorId: ACTOR_ID });
     const blockedSync = queries.filter((q) => q.sql.startsWith('UPDATE public.manager_member_subscriptions')).at(-1);
@@ -214,6 +220,7 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(blockedSync?.params[6], 'SUSPENDED');
     const del = await service.deleteMember(LIB_ID, MEMBER_ID, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(del.data.deleted, true);
+    assert.ok(queries.filter((q) => q.sql.startsWith('UPDATE public.manager_seat_allocation_history') && q.sql.includes("'RELEASED'")).length >= 2);
     assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF m')).length, 4);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.UPDATED'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.DELETED'), true);

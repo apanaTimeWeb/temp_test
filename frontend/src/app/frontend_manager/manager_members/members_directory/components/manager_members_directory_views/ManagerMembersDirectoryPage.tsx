@@ -61,14 +61,8 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   );
 
   const {
-    timeHorizon,
-    setTimeHorizon,
-    customStartDate,
-    setCustomStartDate,
-    customEndDate,
-    setCustomEndDate,
-    timeFilteredMembers,
-    timeHorizonLabel,
+    timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate,
+    customEndDate, setCustomEndDate, timeFilteredMembers, timeHorizonLabel,
   } = useManagerMembersDirectoryTimeFilter(members);
 
   const toggleSort = (field: MemberSortField) => {
@@ -154,15 +148,8 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   const endItem = totalRows === 0 ? 0 : Math.min(effectivePage * pageSize + paginatedMembers.length, totalRows);
 
   const {
-    selectedIds,
-    selectedMembers,
-    isModalOpen,
-    setIsModalOpen,
-    toggleSelectOne,
-    toggleSelectAll,
-    selectAllFiltered,
-    clearSelection,
-    quickWhatsApp,
+    selectedIds, selectedMembers, isModalOpen, setIsModalOpen, toggleSelectOne,
+    toggleSelectAll, selectAllFiltered, clearSelection, quickWhatsApp,
   } = useManagerMembersDirectoryBulkWhatsApp(members, paginatedMembers, sortedMembers);
 
   const handleExportCsv = async () => {
@@ -229,16 +216,14 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       />
 
       <ManagerMembersDirectoryKpiSection
-        totalMembers={timeFilteredMembers.length}
+        totalMembers={totalRows}
         activeMembers={timeFilteredMembers.filter((m) => m.status === 'Active').length}
         expiredMembers={timeFilteredMembers.filter((m) => m.status === 'Expired').length}
         suspendedMembers={timeFilteredMembers.filter((m) => m.status === 'Suspended').length}
         activeTab={activeTab}
         timeHorizonLabel={timeHorizonLabel}
-        onSelectTab={(tab) => {
-          setActiveTab(tab);
-          setPage(0);
-        }}
+        subKpisLoadedPageOnly={totalRows > timeFilteredMembers.length}
+        onSelectTab={(tab) => { setActiveTab(tab); setPage(0); }}
       />
 
       {/* ── Main Full-Width Content Card ── */}
@@ -254,9 +239,10 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
               shiftFilter={shiftFilter} setShiftFilter={(val) => { setShiftFilter(val); setPage(0); }}
               genderFilter={genderFilter} setGenderFilter={(val) => { setGenderFilter(val); setPage(0); }}
               expiryFilter={expiryFilter} setExpiryFilter={(val) => { setExpiryFilter(val); setPage(0); }}
-              hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} onExportCsv={handleExportCsv}
+              hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters}
               sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
               onSelectMemberProfile={(memberId) => { setProfileSearch(memberId); setActiveTab('Member Profile'); }}
+              selectedIds={selectedIds} onToggleSelectOne={toggleSelectOne} onToggleSelectAll={toggleSelectAll}
               onOpenBulkWhatsApp={() => setIsModalOpen(true)} onQuickWhatsApp={quickWhatsApp}
               page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
               onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
@@ -282,6 +268,14 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
 
         <ManagerMembersDirectorySupportingSections activeTab={activeTab} />
       </div>
+
+      <ManagerMembersDirectoryBulkToolbar
+        selectedCount={selectedIds.length}
+        totalFilteredCount={sortedMembers.length}
+        onClearSelection={clearSelection}
+        onSelectAllFiltered={selectAllFiltered}
+        onOpenBulkWhatsApp={() => setIsModalOpen(true)}
+      />
 
       <ManagerMembersDirectoryBulkWhatsAppModal
         isOpen={isModalOpen}

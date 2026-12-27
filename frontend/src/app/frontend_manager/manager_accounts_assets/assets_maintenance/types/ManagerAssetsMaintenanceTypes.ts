@@ -17,6 +17,7 @@ export interface MaintenanceLogItem {
   id: number;
   backendId?: string;
   assetId?: string;
+  expenseId?: string | null;
   assetName: string;
   issue: string;
   reportedDate: string;
@@ -46,6 +47,10 @@ export interface CreateMaintenanceOrderPayload {
   scheduledDate?: string;
   vendorName?: string;
   costMinor: number;
+  priority?: 'ROUTINE' | 'URGENT' | 'EMERGENCY';
+  maintenanceType?: 'PREVENTIVE' | 'BREAKDOWN' | 'INSPECTION';
+  autoPostToExpenses?: boolean;
+  expensePaymentSource?: 'PETTY_CASH' | 'BANK_DIRECT';
 }
 
 export interface MaintenanceQueryParams {
@@ -53,6 +58,8 @@ export interface MaintenanceQueryParams {
   limit?: number;
   branchId?: string;
   status?: string;
+  priority?: string;
+  maintenanceType?: string;
 }
 
 export interface ManagerAssetsMaintenanceLog {

@@ -252,4 +252,35 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
     assert.equal(parsedAudit.action, 'CHECK_IN');
     assert.equal(parsedAudit.overrideApplied, false);
   });
+
+  it('evaluates LATE grace on CHECK_IN and real overstay minutes on CHECK_OUT (preserving LATE status)', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const emLateAndOverstay = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '08:30' }];
+        if (sql.includes('FROM public.admin_members m')) return [mockMember()]; // 08:00 AM - 02:00 PM
+        return [];
+      },
+    } as unknown as EntityManager;
+    await makeService(emLateAndOverstay).processScan(LIB_ID, { memberId: MEMBER_ID, action: 'CHECK_IN' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const ins = calls.find((c) => c.sql.includes('INSERT INTO public.manager_member_attendances'));
+    assert.equal(ins?.params[8], 'LATE');
+
+    const outCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const emOut = {
+      query: async (sql: string, params: unknown[] = []) => {
+        outCalls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '14:45' }];
+        if (sql.includes('FROM public.admin_members m')) return [mockMember()]; // ends 14:00 (840m)
+        if (sql.includes('FROM public.manager_member_attendances')) return [{ id: ATT_ID, status: 'LATE', in_time: '08:30', out_time: null }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await makeService(emOut).processScan(LIB_ID, { memberId: MEMBER_ID, action: 'CHECK_OUT' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const upd = outCalls.find((c) => c.sql.includes('UPDATE public.manager_member_attendances'));
+    assert.equal(upd?.sql.includes("status = 'PRESENT'"), false);
+    assert.equal(upd?.params[4], true);
+    assert.equal(upd?.params[5], 45);
+  });
 });

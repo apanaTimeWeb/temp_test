@@ -142,7 +142,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <SearchableCombobox
           id="admission-preparation"
           options={MANAGER_ADMISSION_PREPARATION_OPTIONS}
-          value={watchedPrep || 'UPSC Civil Services'}
+          value={watchedPrep}
           onChange={(val) => {
             if (setValue) setValue('preparationFor', val, { shouldValidate: true, shouldDirty: true });
           }}

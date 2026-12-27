@@ -11,12 +11,13 @@ import { MANAGER_ATTENDANCE_QR_SCANNER_ROUTES } from '@/app/frontend_manager/man
 import { MANAGER_ATTENDANCE_QR_SCANNER_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
 import { useManagerAttendanceQrKioskLock } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrKioskLock';
 import { useManagerAttendanceQrScanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrScanner';
-import type { EarlyEntryWarningData } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
+import type { EarlyEntryWarningData, ManagerAttendanceQrCameraScanMode } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
 import type { ManagerAttendanceQrScannerMainProps } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerMainTypes';
 import { displayValue } from '@/lib/display_value';
 import { AlertCircle, ArrowRightLeft, CheckCircle2, ChevronRight, Lock, Maximize2, Search, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useState } from 'react';
 
 export type { EarlyEntryWarningData };
 
@@ -27,6 +28,7 @@ export default function ManagerAttendanceQrScannerPage({
 }: ManagerAttendanceQrScannerMainProps) {
   const tUi = useTranslations('manager.manager_qr_scanner.ui');
   const tErrors = useTranslations('manager.manager_qr_scanner.errors');
+  const [cameraScanMode, setCameraScanMode] = useState<ManagerAttendanceQrCameraScanMode>('CHECK_IN');
 
   const {
     isKioskMode, isUnlockModalOpen, setIsUnlockModalOpen,
@@ -94,12 +96,13 @@ export default function ManagerAttendanceQrScannerPage({
               id="kiosk-session-pin-input"
               name="kioskSessionPin"
               type="password"
+              inputMode="numeric"
               autoComplete="new-password"
-              maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
+              maxLength={6}
               placeholder={tUi('session_pin_placeholder')}
               value={sessionLockPin}
               onChange={(e) => setSessionLockPin(e.target.value)}
-              className="min-h-11 w-full sm:w-52 pl-9 pr-3 rounded-xl border border-border bg-card text-xs text-text-primary font-mono outline-none focus:border-border-focus"
+              className="min-h-11 w-full sm:w-64 pl-9 pr-3 rounded-xl border border-border bg-card text-xs text-text-primary font-mono outline-none focus:border-border-focus"
             />
           </div>
 
@@ -131,7 +134,15 @@ export default function ManagerAttendanceQrScannerPage({
         retryLabel={tErrors('RETRY')}
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ManagerAttendanceQrCameraPanel />
+          <ManagerAttendanceQrCameraPanel
+            scanMode={cameraScanMode}
+            onScanModeChange={setCameraScanMode}
+            isBusy={isScanning}
+            onScanDecoded={(decodedValue) => {
+              setManualInput(decodedValue);
+              void handleManualAction(cameraScanMode, false, decodedValue);
+            }}
+          />
 
           <section className="bg-card border border-border rounded-2xl p-6 shadow-card flex flex-col justify-between">
             <div className="space-y-4">

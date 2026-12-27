@@ -5,7 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
 import {
-  ArrayMaxSize, IsArray, IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional,
+  ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional,
   IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested,
 } from 'class-validator';
 
@@ -43,6 +43,8 @@ export class CreateManagerNewAdmissionDto {
   @ApiPropertyOptional() @IsOptional() @IsDateString() dob?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.ADDRESS_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.ADDRESS_MAX) address?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX) parentName?: string;
   @ApiPropertyOptional() @IsOptional() @Matches(/^[6-9]\d{9}$/, { message: 'Parent phone must be a valid 10-digit mobile number' }) parentPhone?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.EMAIL_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsEmail() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.EMAIL_MAX) parentEmail?: string;
@@ -50,6 +52,12 @@ export class CreateManagerNewAdmissionDto {
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.CATEGORY_MAX) category?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX) department?: string;
+  @ApiPropertyOptional({ maxLength: 16 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(16) bloodGroup?: string;
+  @ApiPropertyOptional({ maxLength: 500 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(500) medicalIssues?: string;
+  @ApiPropertyOptional({ maxLength: 255 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) disability?: string;
   @ApiProperty({ format: 'uuid' }) @IsUUID() shiftId!: string;
   @ApiPropertyOptional({ type: [String], description: 'Additional shift UUIDs for multi-shift admissions' })
   @IsOptional() @IsArray() @ArrayMaxSize(10) @IsUUID('4', { each: true }) additionalShiftIds?: string[];
@@ -59,6 +67,7 @@ export class CreateManagerNewAdmissionDto {
   @ApiProperty({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) amountPaidMinor!: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) dueFeeMinor?: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) registrationFeeMinor?: number;
+  @ApiPropertyOptional({ description: 'Explicit flag required when waiving or reducing the configured defaultRegistrationFee' }) @IsOptional() @IsBoolean() waiveRegistrationFee?: boolean;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) manualDiscountMinor?: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) securityDepositMinor?: number;
   @ApiProperty({ enum: MANAGER_NEW_ADMISSION_PAYMENT_MODES })
@@ -71,6 +80,8 @@ export class CreateManagerNewAdmissionDto {
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) discountMinor?: number;
   @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX) promiseRemarks?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX) remarks?: string;
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() referredByMemberId?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX) referredBy?: string;

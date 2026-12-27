@@ -19,6 +19,7 @@ import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager
 import type {
   ManagerSubscriptionActorContext,
   ManagerSubscriptionListFilters,
+  ManagerSubscriptionOptionsDomain,
   ManagerSubscriptionSqlRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
@@ -65,6 +66,14 @@ export class ManagerFinanceSubscriptionsReadRepository {
     if (filters.status) {
       params.push(filters.status);
       where += ` AND sub.status = $${params.length}::public.manager_member_subscriptions_status_enum`;
+    }
+    if (filters.plan) {
+      params.push(filters.plan);
+      where += ` AND LOWER(COALESCE(p.name, 'Standard')) = LOWER($${params.length})`;
+    }
+    if (filters.shift) {
+      params.push(filters.shift);
+      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
     }
     if (filters.search) {
       const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
@@ -115,5 +124,48 @@ export class ManagerFinanceSubscriptionsReadRepository {
       throw new ManagerFinanceSubscriptionsForbiddenException('Cross-branch access denied');
     }
     return ManagerFinanceSubscriptionsMapper.toDomain(row);
+  }
+
+  /** Lists active branch-scoped membership plans and shifts for subscription upgrade dropdowns. */
+  async listOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerSubscriptionOptionsDomain> {
+    const planRows = (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(duration_days, 30)::int AS "durationDays",
+              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", currency, branch_applicability AS "branchApplicability"
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND COALESCE(status::text, 'ACTIVE') = 'ACTIVE' AND deleted_at IS NULL
+        ORDER BY duration_days ASC, name ASC, id ASC LIMIT 100`,
+      [libraryId],
+    )) as Array<{ id: string; name: string; durationDays: number; priceMinorText: string; currency: string; branchApplicability: string | null }>;
+    const shiftParams: unknown[] = [libraryId];
+    let shiftWhere = `library_id = $1::uuid AND active = true AND deleted_at IS NULL`;
+    if (branchId) {
+      shiftParams.push(branchId);
+      shiftWhere += ` AND branch_id = $${shiftParams.length}::uuid`;
+    }
+    const shiftRows = (await manager.query(
+      `SELECT id::text AS id, name FROM public.admin_shifts WHERE ${shiftWhere} ORDER BY name ASC, id ASC LIMIT 100`,
+      shiftParams,
+    )) as Array<{ id: string; name: string }>;
+    const filteredPlans = planRows.filter((p) => {
+      if (!branchId) return true;
+      const raw = (p.branchApplicability ?? '').trim();
+      if (!raw || raw.toUpperCase() === 'ALL') return true;
+      return raw.split(',').map((s) => s.trim().toLowerCase()).includes(branchId.trim().toLowerCase());
+    });
+    return {
+      plans: filteredPlans.map((p) => {
+        const big = BigInt(p.priceMinorText || '0');
+        return {
+          id: p.id, name: p.name, durationDays: p.durationDays,
+          priceMinor: big > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(big),
+          currency: p.currency || 'INR', branchApplicability: p.branchApplicability ?? null,
+        };
+      }),
+      shifts: shiftRows,
+    };
   }
 }

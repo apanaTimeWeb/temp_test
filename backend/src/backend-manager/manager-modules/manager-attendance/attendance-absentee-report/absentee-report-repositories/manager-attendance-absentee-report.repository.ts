@@ -15,6 +15,7 @@ import {
   ManagerAttendanceAbsenteeReportNotFoundException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
 import { ManagerAttendanceAbsenteeReportReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-read.repository.js';
+import { recalculateAbsenteeStreakTx } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-streak.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
@@ -99,6 +100,7 @@ export class ManagerAttendanceAbsenteeReportRepository {
       }
     }
 
+    await recalculateAbsenteeStreakTx(manager, libraryId, member.branch_id, memberId);
     const row = await this.readRepository.findMemberReportRow(manager, libraryId, memberId, member.branch_id);
     if (!row) throw new ManagerAttendanceAbsenteeReportNotFoundException('Updated absentee member could not be reloaded.');
     return row;
@@ -162,6 +164,7 @@ export class ManagerAttendanceAbsenteeReportRepository {
       }
     }
 
+    await recalculateAbsenteeStreakTx(manager, libraryId, member.branch_id, memberId);
     const row = await this.readRepository.findMemberReportRow(manager, libraryId, memberId, member.branch_id);
     if (!row) throw new ManagerAttendanceAbsenteeReportNotFoundException('Updated absentee member could not be reloaded.');
     return row;

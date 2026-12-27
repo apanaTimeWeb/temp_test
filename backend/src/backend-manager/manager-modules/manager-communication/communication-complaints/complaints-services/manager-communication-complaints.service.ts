@@ -16,6 +16,7 @@ import {
   ManagerCommunicationComplaintsConflictException,
   ManagerCommunicationComplaintsDatabaseUnavailableException,
   ManagerCommunicationComplaintsForbiddenException,
+  ManagerCommunicationComplaintsNotFoundException,
   ManagerCommunicationComplaintsTransactionFailedException,
   ManagerCommunicationComplaintsValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
@@ -188,6 +189,27 @@ export class ManagerCommunicationComplaintsService {
         return outcome.complaint;
       });
       return { success: true, message: MANAGER_COMPLAINTS_MESSAGES.UPDATED, data, requestId, statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /**
+   * Returns unmasked contact phone for a single non-anonymous complaint on explicit WhatsApp dispatch (strict RBAC/tenant/branch scope).
+   */
+  async getComplaintContact(
+    libraryId: string | undefined,
+    id: string,
+    actor?: ManagerComplaintActorContext,
+  ): Promise<ApiSuccess<{ id: string; studentPhone: string | null }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const contact = await this.readRepository.findContactById(ds.manager, validLibraryId, validId, jwtBranchId);
+      if (!contact) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found in tenant/branch scope.');
+      return { success: true, message: MANAGER_COMPLAINTS_MESSAGES.LISTED, data: contact, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }

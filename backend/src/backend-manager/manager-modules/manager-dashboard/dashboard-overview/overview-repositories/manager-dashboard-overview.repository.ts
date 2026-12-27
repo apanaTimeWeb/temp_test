@@ -75,7 +75,7 @@ export class ManagerDashboardOverviewRepository {
     const limitIdx = listParams.length;
     return Promise.all([
       manager.query(
-        `SELECT m.name, m.member_code, sh.name AS shift_name
+        `SELECT m.name, m.member_code, sh.name AS shift_name, m.status::text AS status
            FROM public.admin_members m
            LEFT JOIN public.admin_shifts sh
              ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
@@ -106,7 +106,7 @@ export class ManagerDashboardOverviewRepository {
     const [admissionRows, enquiryRows] = await this.fetchRecentLists(manager, libraryId, branchId);
     return {
       kpiData: [], seatData: [], actionItems: [],
-      recentAdmissions: admissionRows.map((row) => ({ name: row.name, smartId: row.member_code ?? 'PENDING', shift: mapOverviewShiftLabel(row.shift_name) })),
+      recentAdmissions: admissionRows.map((row) => ({ name: row.name, smartId: row.member_code ?? 'PENDING', shift: mapOverviewShiftLabel(row.shift_name), ...(row.status ? { status: row.status } : {}) })),
       recentEnquiries: enquiryRows.map((row) => ({ id: row.id, name: row.name, phone: row.phone ?? '', status: mapOverviewEnquiryStatus(row.status) })),
     };
   }
@@ -154,7 +154,7 @@ export class ManagerDashboardOverviewRepository {
     return {
       ...buildOverviewMetricsSlice(counts, range, true),
       seatData: seatRows.map((row) => ({ id: row.seat_code, status: mapOverviewSeatStatus(row.status, Boolean(row.is_expiring)) })),
-      recentAdmissions: admissionRows.map((row) => ({ name: row.name, smartId: row.member_code ?? 'PENDING', shift: mapOverviewShiftLabel(row.shift_name) })),
+      recentAdmissions: admissionRows.map((row) => ({ name: row.name, smartId: row.member_code ?? 'PENDING', shift: mapOverviewShiftLabel(row.shift_name), ...(row.status ? { status: row.status } : {}) })),
       recentEnquiries: enquiryRows.map((row) => ({ id: row.id, name: row.name, phone: row.phone ?? '', status: mapOverviewEnquiryStatus(row.status) })),
       liveShift: buildOverviewLiveShift(shiftRows, Number(counts.occupied_seats ?? 0), Number(counts.total_seats ?? 0), Number(counts.overstay_count ?? 0), range.currentTimeHHMM),
       birthdays: birthdayRows.map((b) => ({

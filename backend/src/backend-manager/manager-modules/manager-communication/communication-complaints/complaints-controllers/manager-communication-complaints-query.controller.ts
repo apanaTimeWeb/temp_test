@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Query controller for manager member complaints (Rules 9, 12, 48, 83, 116, 117).
 // FLOW: HTTP GET -> ManagerCommunicationComplaintsQueryController -> Service -> ApiSuccess | RAG projection
 
-import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -80,5 +80,20 @@ export class ManagerCommunicationComplaintsQueryController {
   ): Promise<ApiSuccess<ManagerComplaintMemberOption[]> | unknown> {
     const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req), query.search, query.limit);
     return query.format === 'rag' ? mapManagerCommunicationComplaintsListToRag(res) : res;
+  }
+
+  @Get(':id/contact')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Retrieve unmasked contact phone for a single non-anonymous complaint on WhatsApp dispatch' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Single complaint contact phone (null for anonymous)' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Complaint not found in tenant/branch scope' })
+  getComplaintContact(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<ApiSuccess<{ id: string; studentPhone: string | null }>> {
+    return this.service.getComplaintContact(libraryId, id, extractActor(req));
   }
 }

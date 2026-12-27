@@ -14,7 +14,6 @@ import type {
   Student,
   StudentMonthlyAttendanceSummary,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
-import { exportManagerMonthlyRegisterCsv } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryCsv';
 import {
   formatMonthLabel,
   getStudentMonthlyAttendance,
@@ -104,14 +103,19 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   ).length;
   const totalHoursLogged = Math.round(filtered.reduce((acc, curr) => acc + curr.totalStudyHours, 0) * 10) / 10;
 
+  const shiftOptions = useMemo(
+    () => [
+      'All',
+      ...Array.from(
+        new Set(monthlySummaries.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim()))),
+      ).sort((a, b) => a.localeCompare(b)),
+    ],
+    [monthlySummaries],
+  );
+
   const handlePrint = () => {
     window.print();
     toast.success(tUi('toast_register_printed'), { id: 'monthly-register-print' });
-  };
-
-  const handleExportCsv = () => {
-    exportManagerMonthlyRegisterCsv(filtered, selectedMonth);
-    toast.success(tUi('toast_register_csv_exported'), { id: 'monthly-register-export-csv' });
   };
 
   return (
@@ -125,7 +129,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         onSearchChange={setSearchQuery}
         selectedShift={selectedShift}
         onSelectShift={setSelectedShift}
-        onExportCsv={handleExportCsv}
+        shiftOptions={shiftOptions}
         onExportServerCsv={onExportServerCsv}
         isExportingServerCsv={isExportingServerCsv}
         onPrint={handlePrint}

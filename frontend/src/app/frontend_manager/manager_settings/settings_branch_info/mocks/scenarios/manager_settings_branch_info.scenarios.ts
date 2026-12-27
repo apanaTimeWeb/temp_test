@@ -26,5 +26,7 @@ export const MANAGER_SETTINGS_BRANCH_INFO_SCENARIOS = {
     wifiSecurity: 'WPA',
     wifiFrequency: '5 GHz',
     wifiInstructions: 'Select SSID and enter password.',
+    liveShifts: [],
+    weeklyHolidays: '',
   } satisfies ManagerSettingsBranchInfoDraft,
 } as const;

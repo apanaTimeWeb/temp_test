@@ -29,12 +29,16 @@ export function exportManagerDashboardReportsCsv(
   activeDateScope: string,
   locale = 'en-IN',
   fileScopeSlug?: string,
+  workspaceTitle?: string,
 ): void {
   const generatedOn = new Date().toLocaleString(locale);
   const currency = data.shiftProfitabilityRows?.[0]?.currency ?? 'INR';
   const sections: string[] = [];
+  const reportBanner = workspaceTitle?.trim()
+    ? `${workspaceTitle.trim()} — BRANCH PERFORMANCE REPORT`
+    : 'BRANCH PERFORMANCE REPORT';
 
-  sections.push(`"BRANCH PERFORMANCE REPORT"`);
+  sections.push(escapeReportCsvCell(reportBanner));
   sections.push(`${escapeReportCsvCell('Report Date Scope')},${escapeReportCsvCell(activeDateScope)}`);
   sections.push(`${escapeReportCsvCell('Report Currency')},${escapeReportCsvCell(currency)}`);
   sections.push(`${escapeReportCsvCell('Report Generated At')},${escapeReportCsvCell(generatedOn)}`);
@@ -54,7 +58,7 @@ export function exportManagerDashboardReportsCsv(
     data.shiftProfitabilityRows.forEach((r) => {
       totalRev += r.grossRevenue;
       totalStudents += r.studentsCount;
-      sections.push([r.shift, r.timing, r.studentsCount, r.currency ?? currency, r.monthlyRate, r.grossRevenue, r.collectionRate, r.marginRating].map(escapeReportCsvCell).join(','));
+      sections.push([r.shift, r.timing, r.studentsCount, r.currency ?? currency, r.monthlyRate, r.grossRevenue, r.collectionRate ?? '—', r.marginRating ?? '—'].map(escapeReportCsvCell).join(','));
     });
     sections.push(['TOTAL SUMMARY', 'All Shifts', totalStudents, sameCurrency ? currency : 'MIXED', '—', sameCurrency ? totalRev : '—', '—', '—'].map(escapeReportCsvCell).join(','));
     sections.push(``);
@@ -75,8 +79,8 @@ export function exportManagerDashboardReportsCsv(
   data.attendanceData.forEach((a) => sections.push([a.day, `${a.avg}%`].map(escapeReportCsvCell).join(',')));
   sections.push(``);
 
-  sections.push(`"--- 6. COMPLAINTS BY CATEGORY ---"`);
-  sections.push(`"Category","Count"`);
+  sections.push(`"--- 6. COMPLAINTS BY STATUS ---"`);
+  sections.push(`"Status","Count"`);
   data.complaintsData.forEach((c) => sections.push([c.name, c.value].map(escapeReportCsvCell).join(',')));
   sections.push(``);
 

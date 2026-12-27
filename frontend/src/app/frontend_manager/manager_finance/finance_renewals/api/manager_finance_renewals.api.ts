@@ -34,6 +34,14 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerRenewalsParams {
   filter?: string;
   search?: string;
+  plan?: string;
+  shift?: string;
+  due?: 'all' | 'due_only';
+  dateFrom?: string;
+  dateTo?: string;
+  daysAhead?: number;
+  page?: number;
+  limit?: number;
 }
 
 function buildRenewalsQueryString(params?: FetchManagerRenewalsParams): string {
@@ -41,6 +49,14 @@ function buildRenewalsQueryString(params?: FetchManagerRenewalsParams): string {
   const query = new URLSearchParams();
   if (params.filter) query.set('filter', params.filter);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.plan?.trim()) query.set('plan', params.plan.trim());
+  if (params.shift?.trim()) query.set('shift', params.shift.trim());
+  if (params.due && params.due !== 'all') query.set('due', params.due);
+  if (params.dateFrom?.trim()) query.set('dateFrom', params.dateFrom.trim());
+  if (params.dateTo?.trim()) query.set('dateTo', params.dateTo.trim());
+  if (typeof params.daysAhead === 'number') query.set('daysAhead', String(params.daysAhead));
+  if (typeof params.page === 'number') query.set('page', String(params.page));
+  if (typeof params.limit === 'number') query.set('limit', String(params.limit));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }

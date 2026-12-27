@@ -93,15 +93,42 @@ export function buildManagerSeatsHistoryColumns(
       field: 'occupiedTill',
       headerName: tManagerUi('till'),
       flex: 1.3,
-      valueFormatter: (params: { value?: unknown; data?: ManagerSeatsHistoryRow }) => formatHistoryDate(String(params.value ?? ''), params.data?.status),
+      cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => {
+        const rawFrom = params.data?.occupiedFrom ?? '';
+        const rawTill = String(params.value ?? '');
+        const fromIso = /^\d{4}-\d{2}-\d{2}/.test(rawFrom) ? rawFrom.slice(0, 10) : '';
+        const tillIso = /^\d{4}-\d{2}-\d{2}/.test(rawTill) ? rawTill.slice(0, 10) : '';
+        const isInverted = Boolean(fromIso && tillIso && tillIso < fromIso);
+        const formatted = formatHistoryDate(rawTill, params.data?.status);
+        return (
+          <span
+            className={isInverted ? 'text-warning font-medium' : undefined}
+            title={isInverted ? 'Date drift: release date precedes start date in history record' : undefined}
+          >
+            {formatted}
+          </span>
+        );
+      },
     },
     {
       field: 'duration',
       headerName: tManagerUi('duration'),
       flex: 1,
-      cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="text-text-secondary font-mono text-xs">{String(params.value || '—')}</span>
-      ),
+      cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => {
+        const isInverted = Boolean(params.data?.isInverted);
+        const raw = String(params.value || '').trim();
+        if (isInverted) {
+          return (
+            <span
+              className="text-warning font-mono text-xs"
+              title="Invalid historical date order (release date precedes start date)"
+            >
+              —
+            </span>
+          );
+        }
+        return <span className="text-text-secondary font-mono text-xs">{raw || '—'}</span>;
+      },
     },
     {
       field: 'reason',

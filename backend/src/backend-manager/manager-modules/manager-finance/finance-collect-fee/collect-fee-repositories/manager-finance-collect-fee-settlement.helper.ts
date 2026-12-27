@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Module-local transactional helpers for partial FIFO fine settlement, promise fulfillment, trust score parity, and blacklist checks.
 // FLOW: ManagerFinanceCollectFeeRepository -> settlement.helper.ts -> PostgreSQL
 
+import { randomUUID } from 'node:crypto';
+
 import { computeMemberTrustScore } from '@/core/utils/trust-score.utils.js';
 
 import type { EntityManager } from 'typeorm';
@@ -193,4 +195,59 @@ export async function fulfillLinkedPromiseAndTrustTx(
        updated_at = NOW()`,
     [libraryId, branchId, memberId, score, total, changed, fulfilled, badge],
   );
+}
+
+/** Inserts or updates the active PENDING payment promise for remaining due after partial payment (respects UQ_mgr_ptp_active_member). */
+export async function upsertPartialPaymentPromiseTx(
+  manager: EntityManager,
+  input: {
+    readonly libraryId: string;
+    readonly branchId: string;
+    readonly memberId: string;
+    readonly remainingDueBig: bigint;
+    readonly currency: string;
+    readonly expectedDate: string;
+    readonly receiptNumber: string;
+  },
+): Promise<string | null> {
+  if (input.remainingDueBig <= 0n || !/^\d{4}-\d{2}-\d{2}$/.test(input.expectedDate)) return null;
+  const noteText = `Auto-created on partial payment (${input.receiptNumber})`.slice(0, 255);
+  const existingRows = (await manager.query(
+    `SELECT id::text AS id
+       FROM public.manager_payment_promises
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND status IN ('PENDING'::public.manager_payment_promises_status_enum, 'OVERDUE'::public.manager_payment_promises_status_enum)
+        AND deleted_at IS NULL
+      ORDER BY expected_date ASC, created_at ASC, id ASC
+      LIMIT 1
+      FOR UPDATE`,
+    [input.libraryId, input.branchId, input.memberId],
+  )) as Array<{ id: string }>;
+  const existing = existingRows[0];
+  if (existing?.id) {
+    await manager.query(
+      `UPDATE public.manager_payment_promises
+          SET promised_amount_minor = $3::bigint,
+              expected_date = $4::date,
+              times_changed = times_changed + 1,
+              status = 'PENDING'::public.manager_payment_promises_status_enum,
+              notes = $5,
+              revision = revision + 1,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, existing.id, input.remainingDueBig.toString(), input.expectedDate, noteText],
+    );
+    return existing.id;
+  }
+  const newId = randomUUID();
+  await manager.query(
+    `INSERT INTO public.manager_payment_promises (
+       id, library_id, branch_id, member_id, promised_amount_minor, currency, expected_date, times_changed, status, notes
+     ) VALUES (
+       $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::date, 0,
+       'PENDING'::public.manager_payment_promises_status_enum, $8
+     )`,
+    [newId, input.libraryId, input.branchId, input.memberId, input.remainingDueBig.toString(), input.currency, input.expectedDate, noteText],
+  );
+  return newId;
 }

@@ -39,6 +39,7 @@ export interface ManagerDashboardOverviewRecentAdmission {
   name: string;
   smartId: string;
   shift: string;
+  status?: string;
 }
 
 export interface ManagerDashboardOverviewRecentEnquiry {

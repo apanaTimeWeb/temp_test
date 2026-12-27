@@ -159,7 +159,7 @@ export class ManagerAccountingExpensesService {
       let page = 1;
       while (rows.length < MANAGER_EXPENSES_MAX_EXPORT_ROWS) {
         const batch = await this.readRepository.listExpenses(ds.manager, validLibraryId, {
-          branchId: validBranchId, status: query.status, category: query.category,
+          branchId: validBranchId, status: query.status, mode: query.mode, category: query.category,
           search: query.search, dateFrom, dateTo, page, limit: MANAGER_EXPENSES_EXPORT_PAGE_SIZE,
         });
         totalMatching = batch.total;
@@ -240,11 +240,18 @@ export class ManagerAccountingExpensesService {
     const validId = this.assertUuid(id, 'id');
     const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const isAdmin =
+      actorRole === 'ADMIN' ||
+      actorRole === 'SUPER_ADMIN' ||
+      Boolean(actor?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r.trim().toUpperCase())));
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       const outcome = await ds.transaction(async (em) => {
-        const deleted = await this.repository.softDeleteExpense(em, validLibraryId, validId, jwtBranchId);
+        const deleted = await this.repository.softDeleteExpense(em, validLibraryId, validId, jwtBranchId, {
+          actorId: validActorId,
+          isAdmin,
+        });
         await recordExpenseAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: deleted.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'EXPENSE_DELETED', eventType: MANAGER_EXPENSES_EVENTS.DELETED, resourceId: deleted.id,

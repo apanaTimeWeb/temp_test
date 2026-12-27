@@ -11,6 +11,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { Printer, Receipt, Share2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface AdminFinanceReferralPayoutVoucherModalProps {
   voucher: ReferralPayoutVoucher | null;
@@ -80,6 +81,9 @@ export function AdminFinanceReferralPayoutVoucherModal({
       return;
     }
     popup.opener = null;
+    if (voucher.studentPhone) {
+      recordAdminManualWhatsappDispatch({ recipientPhone: voucher.studentPhone, messageContent: text, messageType: 'referral' });
+    }
     toast.success(tl('VOUCHER_WA_OPENED', 'WhatsApp draft opened. Please review and send manually to the student.'), { id: 'admin-referral-voucher-wa-opened' });
   };
 

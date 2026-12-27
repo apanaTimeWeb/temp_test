@@ -30,11 +30,20 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
   async listGroups(
     manager: EntityManager,
     libraryId: string,
-    query: { branchId?: string; page?: number; limit?: number },
+    query: { branchId?: string; search?: string; page?: number; limit?: number },
   ): Promise<{ items: ManagerGroupAdmissionDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
-    const branchFilter = query.branchId ? ` AND branch_id = $2::uuid` : '';
-    if (query.branchId) params.push(query.branchId);
+    let whereExtra = '';
+    if (query.branchId) {
+      params.push(query.branchId);
+      whereExtra += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (query.search?.trim()) {
+      const escaped = query.search.trim().replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      const p = `$${params.length}`;
+      whereExtra += ` AND (group_name ILIKE ${p} ESCAPE '\\' OR COALESCE(organization_name, '') ILIKE ${p} ESCAPE '\\' OR coordinator_name ILIKE ${p} ESCAPE '\\' OR coordinator_phone ILIKE ${p} ESCAPE '\\' OR id::text ILIKE ${p} ESCAPE '\\')`;
+    }
 
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(MANAGER_GROUP_ADMISSION_LIMITS.LIST_LIMIT_MAX, Math.max(1, Number(query.limit ?? 25)));
@@ -43,12 +52,12 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     const countRows = (await manager.query(
       `SELECT COUNT(*)::int AS total
          FROM public.manager_admission_groups
-        WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
+        WHERE library_id = $1::uuid AND deleted_at IS NULL${whereExtra}`,
       params,
     )) as Array<{ total: number | string }>;
 
     const rows = (await manager.query(
-      buildSqlQuery1(branchFilter, params.length + 1, params.length + 2),
+      buildSqlQuery1(whereExtra, params.length + 1, params.length + 2),
       [...params, limit, offset],
     )) as ManagerGroupSqlRow[];
 
@@ -112,12 +121,12 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     )) as Array<{ id: string; name: string }>;
 
     const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode", status::text AS status FROM public.admin_seats
+      `SELECT id, seat_code AS "seatCode", status::text AS status, zone_label AS "zoneLabel" FROM public.admin_seats
         WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND status = 'FREE'::public.admin_seats_status_enum${branchClause}
-        ORDER BY seat_code ASC, id ASC LIMIT 1000`,
+        ORDER BY COALESCE(NULLIF(BTRIM(zone_label), ''), ''), seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
-    )) as Array<{ id: string; seatCode: string; status: string }>;
+    )) as Array<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;
 
     const availableLockers = (await manager.query(
       `SELECT id, locker_code AS "lockerCode", key_number AS "keyNumber", status::text AS status FROM public.admin_lockers

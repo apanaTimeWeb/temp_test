@@ -33,17 +33,18 @@ export function ManagerLockersManagementLostKeyModal({
 }: ManagerLockersManagementLostKeyModalProps) {
   const defaultFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
   const depositHeld = typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : null;
+  const hasHeldDeposit = depositHeld !== null && depositHeld > 0;
   const [fineAmount, setFineAmount] = useState<number>(defaultFine);
-  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(depositHeld !== null && depositHeld > 0);
+  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(hasHeldDeposit);
   const [vacateNow, setVacateNow] = useState<boolean>(true);
   const [remarks, setRemarks] = useState<string>('');
 
   useEffect(() => {
     if (isOpen) {
-      setFineAmount(policy ? policy.lostKeyFeeMinor / 100 : 0);
-      setDeductFromDeposit(
-        typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor > 0 : false,
-      );
+      const nextFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
+      const nextDeposit = typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : 0;
+      setFineAmount(nextFine);
+      setDeductFromDeposit(nextDeposit > 0 && nextFine <= nextDeposit);
       setVacateNow(true);
       setRemarks('');
     }
@@ -51,12 +52,14 @@ export function ManagerLockersManagementLostKeyModal({
 
   if (!isOpen || !locker) return null;
 
-  const netRefund = depositHeld !== null && deductFromDeposit ? Math.max(0, depositHeld - fineAmount) : depositHeld;
-  const keyTag = locker.keyNumber || `KEY-${locker.lockerId}`;
+  const canDeductFromDeposit = hasHeldDeposit && fineAmount <= depositHeld;
+  const effectiveDeduct = canDeductFromDeposit && deductFromDeposit;
+  const netRefund = depositHeld !== null && effectiveDeduct ? Math.max(0, depositHeld - fineAmount) : depositHeld;
+  const keyTag = locker.keyNumber?.trim() || '—';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onConfirmLostKey(locker.lockerId, fineAmount, deductFromDeposit, vacateNow, remarks.trim() || undefined);
+    onConfirmLostKey(locker.lockerId, fineAmount, effectiveDeduct, vacateNow, remarks.trim() || undefined);
   };
 
   return (
@@ -164,22 +167,25 @@ export function ManagerLockersManagementLostKeyModal({
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block">
               Penalty Settlement Mode
             </span>
-            <label className="flex items-start gap-2.5 cursor-pointer">
+            <label className={`flex items-start gap-2.5 ${canDeductFromDeposit ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}>
               <input id="lockersmanagementlostkeymodal_settlementmode_1"
                 type="radio"
                 name="settlementMode"
-                checked={deductFromDeposit}
+                disabled={!canDeductFromDeposit}
+                checked={effectiveDeduct}
                 onChange={() => setDeductFromDeposit(true)}
                 className="mt-0.5 text-text-primary"
               />
               <div>
                 <span className="font-bold text-text-primary block">
-                  Deduct from Held Security Deposit ({depositHeld !== null ? `${formatManagerLockerInr(depositHeld)} held` : 'policy not set'})
+                  Deduct from Held Security Deposit ({hasHeldDeposit ? `${formatManagerLockerInr(depositHeld)} held` : 'No HELD deposit'})
                 </span>
                 <span className="text-xs text-text-secondary">
-                  {depositHeld !== null
-                    ? <>{formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund ?? 0, true)}</strong>.</>
-                    : <>Only available when the member has an active HELD security deposit record.</>}
+                  {!hasHeldDeposit
+                    ? <>No active HELD security deposit found for this student. Fine will be added to pending dues.</>
+                    : fineAmount > depositHeld
+                      ? <>Fine ({formatManagerLockerInr(fineAmount)}) exceeds held deposit ({formatManagerLockerInr(depositHeld)}). Add to pending dues instead.</>
+                      : <>{formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund ?? 0, true)}</strong>.</>}
                 </span>
               </div>
             </label>
@@ -188,7 +194,7 @@ export function ManagerLockersManagementLostKeyModal({
               <input id="lockersmanagementlostkeymodal_settlementmode_2"
                 type="radio"
                 name="settlementMode"
-                checked={!deductFromDeposit}
+                checked={!effectiveDeduct}
                 onChange={() => setDeductFromDeposit(false)}
                 className="mt-0.5 text-text-primary"
               />
@@ -216,7 +222,7 @@ export function ManagerLockersManagementLostKeyModal({
                 className="rounded border-border text-text-primary focus:ring-primary w-4 h-4 cursor-pointer"
               />
               <span className="text-text-primary font-medium">
-                Vacate locker immediately and mark as available for new allotment
+                Vacate locker immediately and mark under Maintenance (for re-keying)
               </span>
             </label>
           </div>

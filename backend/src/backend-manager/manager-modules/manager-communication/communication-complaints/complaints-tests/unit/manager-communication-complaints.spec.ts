@@ -122,6 +122,26 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     assert.match(sqls[1], /CASE WHEN c\.anonymous THEN NULL ELSE c\.seat_number END AS "seatNumber"/);
     assert.match(sqls[1], /m\.branch_id = c\.branch_id/);
 
+    const emNamed = {
+      query: async (sql: string) => {
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [mockComplaintRow({ anonymous: false, studentPhone: '9876543210' })];
+      },
+    } as unknown as EntityManager;
+    const namedList = (await new ManagerCommunicationComplaintsQueryController(makeService(emNamed)).listComplaints(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { page: 1, limit: 20 },
+    )) as { data: Array<{ studentPhone: string | null }> };
+    assert.equal(namedList.data[0].studentPhone, '••••••3210');
+
+    const contactRes = await new ManagerCommunicationComplaintsQueryController(makeService(emNamed)).getComplaintContact(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      COMP_ID,
+    );
+    assert.equal(contactRes.data.studentPhone, '9876543210');
+
     const optSqls: string[] = [];
     const emOpt = { query: async (sql: string) => { optSqls.push(sql); return []; } } as unknown as EntityManager;
     await qCtrl.listMemberOptions.call(

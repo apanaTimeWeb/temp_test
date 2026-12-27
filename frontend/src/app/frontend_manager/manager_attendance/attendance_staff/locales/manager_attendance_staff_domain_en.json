@@ -2,6 +2,14 @@
   "title": "Staff Attendance",
   "subtitle": "Punch branch staff in/out, review shifts, and manage leave requests.",
   "date_label": "Date",
+  "search_placeholder": "Search staff name, code, or role…",
+  "search_aria": "Search staff members",
+  "pagination": {
+    "showing": "Showing {count} of {total} staff",
+    "page_of": "Page {page} of {total}",
+    "previous": "Previous",
+    "next": "Next"
+  },
   "kpis": {
     "active_staff": "Active Branch Staff",
     "present_late": "Present / Late",
@@ -24,6 +32,8 @@
   "actions": {
     "punch_in": "Punch In",
     "punch_out": "Punch Out",
+    "mark_late": "Mark Late",
+    "mark_on_leave": "Mark Leave",
     "mark_absent": "Mark Absent",
     "retry": "Retry"
   },
@@ -62,6 +72,7 @@
   "states": {
     "loading_roster": "Loading branch staff roster…",
     "empty_roster": "No active staff members are assigned to your branch yet.",
+    "no_search_matches": "No staff members match your search query.",
     "loading_leaves": "Loading leave requests…",
     "empty_leaves": "No leave requests submitted for this branch yet.",
     "not_found_title": "Staff Attendance Page Not Found",

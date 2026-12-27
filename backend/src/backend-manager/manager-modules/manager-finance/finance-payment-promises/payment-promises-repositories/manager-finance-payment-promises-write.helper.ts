@@ -56,14 +56,38 @@ export async function fulfillPaymentPromiseTx(
     throw new ManagerFinancePaymentPromisesConflictException('Blocked or blacklisted member cannot settle promise');
   }
   const currentDueBig = parseSafePtpMinor(mem.due_fee_minor_text ?? '0', 'due_fee_minor');
-  if (currentDueBig > 0n && amountBig > currentDueBig) {
+  if (currentDueBig <= 0n) {
+    throw new ManagerFinancePaymentPromisesConflictException('Member has no pending due balance to settle');
+  }
+  if (amountBig > currentDueBig) {
     throw new ManagerFinancePaymentPromisesValidationException('Promised amount exceeds current member due balance');
   }
 
   const paymentId = randomUUID();
   const receiptNumber = `RCP-PTP-${businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
   const currency = promise.currency || 'INR';
-  const receivedBy = actor.actorId?.trim() || 'SYSTEM';
+  const rawActor = actor.actorId?.trim();
+  let receivedBy = 'SYSTEM';
+  if (rawActor && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawActor)) {
+    const actorRows = (await manager.query(
+      `SELECT COALESCE(
+         (SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st
+           WHERE st.library_id = $2::uuid AND st.deleted_at IS NULL
+             AND (st.id::text = $1 OR st.master_user_id::text = $1)
+           LIMIT 1),
+         (SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.email), ''))
+            FROM public.users u
+           WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+           LIMIT 1),
+         'SYSTEM'
+       ) AS display_name`,
+      [rawActor, libraryId],
+    )) as Array<{ display_name?: string | null }>;
+    const resolved = actorRows[0]?.display_name?.trim();
+    receivedBy = resolved && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resolved) ? resolved : 'SYSTEM';
+  } else if (rawActor) {
+    receivedBy = rawActor;
+  }
   const debitAccount = DEBIT_ACCOUNT_MAP[String(mode).toUpperCase()] ?? 'CASH_RECEIPTS';
 
   await manager.query(

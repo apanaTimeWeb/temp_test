@@ -99,6 +99,16 @@ export function useManagerFinanceFinesPaymentsMutations({
     toast.success(`Exported ${res.data.count} ${label} via server export.`, { id: toastId });
   }, [tableSearchQuery, resolveError]);
 
+  const handleExportHistoryCsv = useCallback(async () => {
+    const res = await exportManagerFinesReport({ kind: 'fines', status: 'PAID', search: tableSearchQuery.trim() || undefined });
+    if (!res.success) {
+      toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-history-error' });
+      return;
+    }
+    triggerFinesCsvDownload(res.data.filename, res.data.csv);
+    toast.success(`Exported ${res.data.count} paid fines via server export.`, { id: 'fines-export-history' });
+  }, [tableSearchQuery, resolveError]);
+
   return {
     waiveFine: waiveMutation.mutateAsync,
     collectFine: collectMutation.mutateAsync,
@@ -106,7 +116,7 @@ export function useManagerFinanceFinesPaymentsMutations({
     isCollecting: collectMutation.isPending,
     handleExportPendingFinesCsv,
     handleExportReceiptsCsv: () => void handleExportPaymentsCsv('fines-export-receipts', 'receipts'),
-    handleExportHistoryCsv: () => void handleExportPaymentsCsv('fines-export-history', 'payments'),
+    handleExportHistoryCsv: () => void handleExportHistoryCsv(),
     handleShareWhatsApp: (r: ManagerReceiptRecord) => shareReceiptViaWhatsApp(r, formatCurrency),
     handleShareEmail: (r: ManagerReceiptRecord) => shareReceiptViaEmail(r, formatCurrency),
     handleShareSms: shareReceiptViaSms,

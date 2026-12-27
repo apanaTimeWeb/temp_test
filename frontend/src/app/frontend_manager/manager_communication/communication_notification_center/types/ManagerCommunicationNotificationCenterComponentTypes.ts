@@ -61,6 +61,7 @@ export interface ManagerCommunicationNotificationCenterNotificationHistoryRow {
 
 export interface ManagerCommunicationNotificationCenterMemberOption {
   id: string;
+  memberCode?: string;
   name: string;
   phone: string;
   seat?: string;

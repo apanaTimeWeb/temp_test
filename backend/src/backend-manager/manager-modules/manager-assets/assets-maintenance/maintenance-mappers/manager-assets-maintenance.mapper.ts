@@ -59,6 +59,17 @@ export class ManagerAssetsMaintenanceMapper {
       costMinor: parseSafeMinorInt(row.costMinor, 'costMinor'),
       currency: row.currency,
       status: row.status,
+      ...(row.priority ? { priority: row.priority.trim().toLowerCase() } : {}),
+      ...(row.maintenanceType ? { maintenanceType: row.maintenanceType.trim().toLowerCase() } : {}),
+      ...(typeof row.autoPostToExpenses === 'boolean' ? { autoPostToExpenses: row.autoPostToExpenses } : {}),
+      ...(row.expensePaymentSource
+        ? {
+            expensePaymentSource:
+              row.expensePaymentSource.trim().toUpperCase() === 'BANK_DIRECT'
+                ? ('bank_direct' as const)
+                : ('petty_cash' as const),
+          }
+        : {}),
     };
   }
 

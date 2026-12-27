@@ -3,6 +3,34 @@ import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_memb
 
 export type ManagerCrmTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
 
+/** Resolves server-side YYYY-MM-DD dateFrom/dateTo bounds matching the active CRM time horizon. */
+export function resolveEnquiryHorizonDateRange(
+  timeHorizon: ManagerCrmTimeHorizon,
+  customStartDate: string,
+  customEndDate: string,
+  now: Date = new Date(),
+): { dateFrom?: string; dateTo?: string } {
+  const todayIso = formatEnquiriesLocalIsoDate(now);
+  if (timeHorizon === 'today') return { dateFrom: todayIso, dateTo: todayIso };
+  if (timeHorizon === 'this_week') {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() || 7) - 1));
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    return { dateFrom: formatEnquiriesLocalIsoDate(start), dateTo: formatEnquiriesLocalIsoDate(end) };
+  }
+  if (timeHorizon === 'this_month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { dateFrom: formatEnquiriesLocalIsoDate(start), dateTo: formatEnquiriesLocalIsoDate(end) };
+  }
+  if (timeHorizon === 'custom') {
+    return {
+      ...(customStartDate ? { dateFrom: customStartDate } : {}),
+      ...(customEndDate ? { dateTo: customEndDate } : {}),
+    };
+  }
+  return {};
+}
+
 function parseEnquiryDateToMs(enquiry: ManagerMembersEnquiriesEnquiry): number | null {
   const candidates = [enquiry.enquiryDate, enquiry.addedDate];
   for (const raw of candidates) {
@@ -58,6 +86,7 @@ export function filterManagerEnquiries(
     const enqMs = parseEnquiryDateToMs(enquiry);
     if (timeHorizon === 'this_month') return enqMs !== null ? enqMs >= startOfMonthMs && enqMs <= endOfMonthMs : true;
     if (enqMs === null) return true;
+    if (customFromMs !== null && customToMs !== null && customFromMs > customToMs) return false;
     if (customFromMs !== null && enqMs < customFromMs) return false;
     if (customToMs !== null && enqMs > customToMs) return false;
     return true;

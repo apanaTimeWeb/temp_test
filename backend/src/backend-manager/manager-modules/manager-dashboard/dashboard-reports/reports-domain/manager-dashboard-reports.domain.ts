@@ -81,13 +81,14 @@ export interface ManagerDashboardReportsShiftProfitabilityRow {
   shift: string;
   timing: string;
   studentsCount: number;
+  totalMembersCount?: number;
   monthlyRate: number;
   monthlyRateMinor?: number;
   grossRevenue: number;
   grossRevenueMinor?: number;
   currency?: string;
-  collectionRate: string;
-  marginRating: 'High' | 'Good' | 'Moderate';
+  collectionRate: string | null;
+  marginRating: 'High' | 'Good' | 'Moderate' | null;
 }
 
 export interface ManagerDashboardReportsDomain {

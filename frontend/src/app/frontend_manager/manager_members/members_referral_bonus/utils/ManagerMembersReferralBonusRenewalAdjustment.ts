@@ -90,26 +90,8 @@ export function applyReferralBonusToNextRenewal(
   const referrerDetails = parseReferrerInfo(referrer, candidates);
   const standardFee = referrerDetails.monthlyFee ?? 0;
   const netFee = Math.max(0, standardFee - discountAmount);
-
-  if (typeof window !== 'undefined') {
-    try {
-      const newEntry = {
-        id: `RNW-ADJ-${Date.now().toString().slice(-4)}`,
-        referralId,
-        referrerName: referrerDetails.name,
-        referrerSmartId: referrerDetails.smartId,
-        referredStudent: referred,
-        standardFee,
-        discountAmount,
-        netFee,
-        appliedDate: formatReferralLocalIsoDate(),
-        status: 'Adjusted in Renewal',
-      };
-      window.dispatchEvent(new CustomEvent('manager_referral_adjusted_in_renewal', { detail: newEntry }));
-    } catch {
-      /* ignore event fallback */
-    }
-  }
+  void referralId;
+  void referred;
 
   return {
     success: true,

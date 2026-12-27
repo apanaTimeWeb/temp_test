@@ -49,7 +49,7 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
   it('renders branch information header, student wifi card, and white QR background rect for dark mode', async () => {
     renderComponent();
 
-    expect(screen.getByTestId('manager_settings_branch_info-page')).toBeInTheDocument();
+    expect(await screen.findByTestId('manager_settings_branch_info-page')).toBeInTheDocument();
     expect(screen.getByText('Branch Information')).toBeInTheDocument();
     expect(screen.getByText('Student Wi-Fi Connect')).toBeInTheDocument();
     await waitFor(() => {
@@ -93,11 +93,11 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
     });
   });
 
-  it('opens and closes the student wifi standee modal via action buttons', () => {
+  it('opens and closes the student wifi standee modal via action buttons', async () => {
     renderComponent();
 
     expect(screen.queryByText('Front Desk Acrylic Standee Preview')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('Print Desk Standee'));
+    fireEvent.click(await screen.findByText('Print Desk Standee'));
     expect(screen.getByText('Front Desk Acrylic Standee Preview')).toBeInTheDocument();
     expect(screen.getByText('Scan with Camera to Connect')).toBeInTheDocument();
 
@@ -105,7 +105,7 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
     expect(screen.queryByText('Front Desk Acrylic Standee Preview')).not.toBeInTheDocument();
   });
 
-  it('includes student wifi credentials in the complete branch summary copy', async () => {
+  it('copies branch summary with Wi-Fi SSID while omitting plaintext Wi-Fi password', async () => {
     renderComponent();
 
     await waitFor(() => {
@@ -115,18 +115,18 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
     fireEvent.click(screen.getByTitle('Copy complete branch profile to clipboard'));
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('SmartLibrary_Student_5G'));
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('StudyHub@2026'));
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.not.stringContaining('StudyHub@2026'));
     });
   });
 
-  it('renders correctly in Hindi locale with localized labels', () => {
+  it('renders correctly in Hindi locale with localized labels', async () => {
     render(
       <ManagerSettingsBranchInfoHarness locale="hi" messages={messagesHi}>
         <ManagerSettingsBranchInfoMain />
       </ManagerSettingsBranchInfoHarness>,
     );
 
-    expect(screen.getByText('शाखा की जानकारी')).toBeInTheDocument();
+    expect(await screen.findByText('शाखा की जानकारी')).toBeInTheDocument();
     expect(screen.getByText('छात्र वाई-फ़ाई कनेक्ट')).toBeInTheDocument();
     expect(screen.getByText('डेस्क स्टैंडी प्रिंट करें')).toBeInTheDocument();
   });

@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
+import { AdminAssetsRegisterConflictException } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
 
 import {
   mapAdminAssetRowToDomain,
@@ -157,6 +158,15 @@ export async function softDeleteAdminAssetRow(
   id: string,
   branchId?: string,
 ): Promise<{ id: string } | null> {
+  const activeMaintenance = (await manager.query(
+    `SELECT 1 FROM public.manager_asset_maintenance_logs
+      WHERE library_id = $1::uuid AND asset_id = $2::uuid
+        AND status::text IN ('OPEN', 'PENDING', 'IN_PROGRESS') AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, id],
+  )) as Array<Record<string, unknown>>;
+  if (activeMaintenance.length > 0) {
+    throw new AdminAssetsRegisterConflictException('Cannot delete asset while active maintenance logs exist');
+  }
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_assets
@@ -167,14 +177,6 @@ export async function softDeleteAdminAssetRow(
     ),
   ) as Array<{ id: string }>;
   if (!rows[0]) return null;
-  await manager.query(
-    `UPDATE public.manager_asset_maintenance_logs
-        SET deleted_at = NOW(), updated_at = NOW()
-      WHERE library_id = $1::uuid AND asset_id = $2::uuid
-        AND status IN ('OPEN'::public.manager_asset_maintenance_logs_status_enum, 'PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
-        AND deleted_at IS NULL`,
-    [libraryId, id],
-  );
   return { id: rows[0].id };
 }
 

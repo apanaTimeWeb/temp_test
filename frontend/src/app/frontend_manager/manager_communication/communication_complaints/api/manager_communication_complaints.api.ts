@@ -76,6 +76,19 @@ export async function updateManagerComplaintStatus(
   }
 }
 
+export async function fetchManagerComplaintContact(complaintId: string): Promise<string | null> {
+  try {
+    const res = await apiFetch<{ id?: string; studentPhone?: string | null }>(
+      MANAGER_COMMUNICATION_COMPLAINTS_API.CONTACT(complaintId),
+      { method: 'GET' },
+    );
+    if (!res.success || !res.data?.studentPhone) return null;
+    return res.data.studentPhone;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchManagerComplaintMembers(branchId?: string) {
   try {
     const qs = branchId?.trim() ? `?branchId=${encodeURIComponent(branchId.trim())}` : '';

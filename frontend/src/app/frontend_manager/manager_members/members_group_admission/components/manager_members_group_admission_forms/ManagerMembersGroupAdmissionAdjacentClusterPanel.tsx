@@ -1,17 +1,19 @@
 'use client';
 
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
-import { MANAGER_GROUP_SEAT_CLUSTERS } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
+import type { SeatCluster } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { Armchair, Users } from 'lucide-react';
 
 interface AdjacentClusterPanelProps {
   manualRows: GroupStudentEntry[];
+  clusters: SeatCluster[];
   selectedClusterId: string;
   onAllocateAdjacent: (clusterId?: string) => void;
 }
 
 export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
   manualRows,
+  clusters,
   selectedClusterId,
   onAllocateAdjacent,
 }: AdjacentClusterPanelProps) {
@@ -22,20 +24,21 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
           <Armchair size={17} className="text-primary-text shrink-0" />
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-primary-text">Smart Adjacent Seat Allocation (For Friends & Groups)</h4>
+              <h4 className="text-xs font-bold text-primary-text">Smart Adjacent Seat Allocation (For Friends &amp; Groups)</h4>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary">
-                Smart Cluster
+                Live Seats
               </span>
             </div>
             <p className="text-xs text-text-secondary">
-              Auto-allocate contiguous desks so friends and batchmates sit side-by-side without manual search.
+              Auto-allocate contiguous free desks from your branch so friends and batchmates sit side-by-side.
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onAllocateAdjacent(selectedClusterId)}
-          className="min-h-11 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer shrink-0"
+          disabled={clusters.length === 0}
+          className="min-h-11 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           title="Allocate contiguous adjacent seats for all students in this batch"
         >
           <Users size={14} />
@@ -45,7 +48,9 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
 
       <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
         <span className="text-xs text-text-secondary font-medium">Select Table / Zone:</span>
-        {MANAGER_GROUP_SEAT_CLUSTERS.map((cluster) => {
+        {clusters.length === 0 ? (
+          <span className="text-xs text-text-secondary italic">No free seats available in this branch.</span>
+        ) : clusters.map((cluster) => {
           const isSelected = selectedClusterId === cluster.id;
           const hasCapacity = cluster.seats.length >= manualRows.length;
           return (
@@ -59,9 +64,9 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
                   : 'bg-card border-border text-text-secondary hover:text-primary-text hover:border-primary'
               }`}
             >
-              <span>{cluster.name.split(' (')[0]}</span>
+              <span>{cluster.name}</span>
               <span className="text-xs opacity-75 font-mono">
-                ({cluster.seats[0]}–{cluster.seats[Math.min(cluster.seats.length - 1, manualRows.length - 1)]})
+                ({cluster.seats[0]}–{cluster.seats[Math.min(cluster.seats.length - 1, Math.max(0, manualRows.length - 1))]})
               </span>
               {hasCapacity && (
                 <span className="w-1.5 h-1.5 rounded-full bg-success" title="Has enough contiguous seats" />
@@ -80,7 +85,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
                 key={row.id}
                 className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary-text font-mono text-xs font-bold"
               >
-                <span>{row.seatPreference || `S-${String(idx + 1).padStart(2, '0')}`}</span>
+                <span>{row.seatPreference || '—'}</span>
                 <span className="text-xs font-sans font-normal opacity-80 max-w-[80px] truncate">
                   ({row.name.trim() || `Student ${idx + 1}`})
                 </span>

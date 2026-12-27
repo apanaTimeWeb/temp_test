@@ -33,8 +33,20 @@ export interface ManagerAssetRegisterRow {
 export interface ManagerAssetRegisterListFilters {
   readonly branchId?: string;
   readonly status?: ManagerAssetRegisterStatus;
+  readonly category?: string;
+  readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
+}
+
+export interface ManagerAssetRegisterKpisResult {
+  readonly totalAssets: number;
+  readonly operationalCount: number;
+  readonly maintenanceRequiredCount: number;
+  readonly underRepairCount: number;
+  readonly disposedCount: number;
+  readonly totalBookValueMinor: string;
+  readonly currency: string;
 }
 
 export interface ManagerAssetRegisterListResult {

@@ -15,6 +15,7 @@ import { ArrowDown, ArrowUp, Clock, Eye, MessageSquare, UserPlus } from 'lucide-
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 function getAdminEnquiriesEnquirySortValue(enquiry: Enquiry, field: AdminEnquiriesEnquirySortField): string {
   const value = enquiry[field];
@@ -113,12 +114,21 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
     if (onQuickWhatsApp) {
       onQuickWhatsApp(enquiry);
     } else {
-      const digits = enquiry.phone.replace(/\D/g, '');
+      const digits = (enquiry.phone ?? '').replace(/\D/g, '');
       const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
       const phone = clean.length === 10 ? `91${clean}` : clean;
-      const text = encodeURIComponent(`Hello ${enquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`);
+      const message = `Hello ${enquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`;
+      const text = encodeURIComponent(message);
       const popup = window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener,noreferrer');
       if (popup) popup.opener = null;
+      if (phone) {
+        recordAdminManualWhatsappDispatch({
+          recipientPhone: phone,
+          messageContent: message,
+          messageType: 'enquiry_followup',
+          branchId: enquiry.branchId,
+        });
+      }
     }
   };
 

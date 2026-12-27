@@ -43,7 +43,16 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
     [scope.tenantId, scope.branchId, scope.userId, currentUser?.libraryId, currentUser?.tenantId, currentUser?.branchId, currentUser?.userId],
   );
   const listKey = MANAGER_FINANCE_SUBSCRIPTIONS_QUERY_KEYS.list(tenantScope);
-  const invalidateAll = () => queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SUBSCRIPTIONS_QUERY_KEYS.all(tenantScope) });
+  const invalidateAll = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SUBSCRIPTIONS_QUERY_KEYS.all(tenantScope) }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'renewals'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager_dashboard_overview'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'collect_fee'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_matrix'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_history'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'lockers_management'] }),
+    ]);
   const fail = (tag: string, code: SubErrorCode, res: { statusCode: number; errorCode: string; requestId: string }): SubscriptionRequestError => {
     logger.warn(tag, { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
     return new SubscriptionRequestError(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, code));
@@ -82,10 +91,10 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
   });
 
   const upgradeMutation = useMutation({
-    mutationFn: async (v: { id: string; newPlanName: string; newShiftName: string; netPayableMinor: number; paymentMode?: string }) => {
-      const fp = `${v.id}|${v.newPlanName}|${v.newShiftName}|${v.netPayableMinor}|${v.paymentMode ?? ''}`;
+    mutationFn: async (v: { id: string; targetPlanId?: string; targetShiftId?: string; newPlanName: string; newShiftName: string; netPayableMinor: number; paymentMode?: string }) => {
+      const fp = `${v.id}|${v.targetPlanId ?? ''}|${v.targetShiftId ?? ''}|${v.newPlanName}|${v.newShiftName}|${v.netPayableMinor}|${v.paymentMode ?? ''}`;
       if (upgradeKeyRef.current?.fp !== fp) upgradeKeyRef.current = { fp, key: createIdempotencyKey() };
-      const res = await upgradeManagerSubscription(v.id, { newPlanName: v.newPlanName, newShiftName: v.newShiftName, netPayableMinor: v.netPayableMinor, paymentMode: v.paymentMode }, upgradeKeyRef.current.key);
+      const res = await upgradeManagerSubscription(v.id, { targetPlanId: v.targetPlanId, targetShiftId: v.targetShiftId, newPlanName: v.newPlanName, newShiftName: v.newShiftName, netPayableMinor: v.netPayableMinor, paymentMode: v.paymentMode }, upgradeKeyRef.current.key);
       if (!res.success) throw fail('manager_subscriptions.upgrade_failed', 'UPGRADE_FAILED', res);
       return res.data;
     },
@@ -108,7 +117,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
     queryClient.setQueryData<SubscriptionListRecord[]>(listKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
   }, [listKey, queryClient]);
 
-  const exportSubscriptionsCsvReport = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
+  const exportSubscriptionsCsvReport = useCallback(async (params?: { status?: string; search?: string; plan?: string; shift?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerSubscriptionsReport(params);
     if (!res.success) {
       const msg = tErrors(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));

@@ -7,6 +7,7 @@ import type { GapRow, MatchingLead } from '@/app/frontend_manager/manager_accoun
 import { buildRetargetWhatsAppMessage, formatSeatGapMinorInr } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { getCurrentUser } from '@/lib/auth';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Check, Clock, Copy, Megaphone, Send, Target, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,7 +45,14 @@ export function ManagerAccountsSeatGapReportRetargetModal({
     const shiftKey = seat.shift.toLowerCase();
     const matches = (lead: MatchingLead) => {
       const pref = lead.preferredShift.toLowerCase();
-      return (shiftKey.includes('morning') && pref.includes('morning')) || (shiftKey.includes('afternoon') && pref.includes('afternoon')) || (shiftKey.includes('night') && pref.includes('night'));
+      if (!pref) return false;
+      return (
+        (shiftKey.includes('morning') && pref.includes('morning')) ||
+        (shiftKey.includes('afternoon') && pref.includes('afternoon')) ||
+        (shiftKey.includes('evening') && pref.includes('evening')) ||
+        (shiftKey.includes('full') && pref.includes('full')) ||
+        (shiftKey.includes('night') && pref.includes('night'))
+      );
     };
     return [...leadsSource].sort((a, b) => Number(matches(b)) - Number(matches(a)));
   }, [leadsSource, seat]);
@@ -91,6 +99,11 @@ export function ManagerAccountsSeatGapReportRetargetModal({
     }
     const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(generatedMessage)}`;
     if (typeof window !== 'undefined') window.open(waUrl, '_blank', 'noopener,noreferrer');
+    recordManualWhatsappDispatch({
+      recipientPhone: cleanPhone,
+      messageContent: generatedMessage,
+      messageType: 'retarget',
+    });
     toast.info(tUi('toast_retarget_draft_opened', { name: activeLead.name }), { id: 'manager-seat-gap-send-wa' });
     onOfferSent?.(activeLead, selectedOfferType);
   };
@@ -186,6 +199,9 @@ export function ManagerAccountsSeatGapReportRetargetModal({
                 <div className="text-right text-xs text-success-text pt-0.5">{tUi('retarget_wa_preview_tag')}</div>
               </div>
             </div>
+            <p className="mt-2 text-xs text-text-secondary" role="note">
+              {tUi('retarget_manual_dispatch_notice')}
+            </p>
           </div>
         </div>
 

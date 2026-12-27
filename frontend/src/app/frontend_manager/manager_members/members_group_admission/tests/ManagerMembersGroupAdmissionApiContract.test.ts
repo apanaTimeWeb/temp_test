@@ -105,7 +105,7 @@ describe('ManagerMembersGroupAdmission API Contract', () => {
     expect(batches[0]?.date).toBe('2026-12-10');
     expect(batches[0]?.shift).toBe('Evening');
     expect(batches[0]?.count).toBe(12);
-    expect(batches[0]?.status).toBe('Active');
+    expect(batches[0]?.status).toBe('Completed');
   });
 
   it('builds group batch payload with explicit coordinator, mode, discount, extra fields, and zero-amount support', () => {
@@ -134,6 +134,32 @@ describe('ManagerMembersGroupAdmission API Contract', () => {
       expect(res.payload.members[0]?.lockerId).toBe('lk-1');
       expect(res.payload.members[0]?.parentPhone).toBe('9876543200');
       expect(res.payload.members[0]?.department).toBe('UPSC');
+    }
+  });
+
+  it('auto-resolves Any Seat preference to next unused free seat without failing', () => {
+    const res = buildGroupBatchPayload(
+      {
+        branchId: 'branch-1',
+        plans: [{ id: 'plan-a', name: 'Monthly', priceMinor: 100000 }],
+        shifts: [{ id: 'sh-m', name: 'Morning' }],
+        availableSeats: [
+          { id: 'st-1', seatCode: 'A1', status: 'FREE' },
+          { id: 'st-2', seatCode: 'A2', status: 'FREE' },
+        ],
+      },
+      'Auto Seat Batch',
+      [
+        { id: '1', name: 'Asha', phone: '9876543211', email: '', gender: 'Female', guardianPhone: '', preparationFor: '', plan: 'Monthly', shift: 'Morning', seatPreference: 'Any Seat' },
+        { id: '2', name: 'Kiran', phone: '9876543212', email: '', gender: 'Male', guardianPhone: '', preparationFor: '', plan: 'Monthly', shift: 'Morning', seatPreference: 'A1' },
+      ],
+      { coordinatorName: 'Ravi Coord', coordinatorPhone: '9876543299', planName: 'Monthly', paymentMode: 'CASH' },
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      // Explicit "A1" (st-1) is reserved for row 2; "Any Seat" row 1 gets next unused seat (st-2).
+      expect(res.payload.members[0]?.seatId).toBe('st-2');
+      expect(res.payload.members[1]?.seatId).toBe('st-1');
     }
   });
 });

@@ -18,8 +18,10 @@ import {
 import { recordDepositAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-audit.helper.js';
 import {
   assertNoActiveAdminRefund,
+  postDepositCollectLedger,
   postDepositDeductionLedger,
   postDepositRefundLedger,
+  resolveDepositActorDisplayName,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-ledger.helper.js';
 import { ManagerFinanceSecurityDepositsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-read.repository.js';
 
@@ -27,6 +29,7 @@ import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
   ManagerDepositActorContext,
+  ManagerDepositCreateInput,
   ManagerDepositDeductInput,
   ManagerDepositLockedRow,
   ManagerDepositRefundInput,
@@ -35,6 +38,33 @@ import type {
 @Injectable()
 export class ManagerFinanceSecurityDepositsRepository {
   constructor(private readonly readRepo: ManagerFinanceSecurityDepositsReadRepository) {}
+
+  /** Collects a new HELD security deposit atomically with balanced clearing/liability journal, audit, and outbox. */
+  async createDeposit(manager: EntityManager, libraryId: string, input: ManagerDepositCreateInput, actor: ManagerDepositActorContext): Promise<ManagerFinanceSecurityDepositDomain> {
+    const mRows = (await manager.query(
+      `SELECT m.id, m.branch_id, COALESCE(m.currency, 'INR') AS currency, st.seat_code AS seat_code FROM public.admin_members m LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.branch_id = m.branch_id AND st.deleted_at IS NULL WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL FOR UPDATE`,
+      [libraryId, input.memberId],
+    )) as Array<{ id: string; branch_id: string; currency: string; seat_code?: string | null }>;
+    const member = mRows[0];
+    if (!member) throw new ManagerFinanceSecurityDepositsNotFoundException('Member not found');
+    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
+    const amountBig = BigInt(input.depositAmountMinor);
+    if (amountBig <= 0n) throw new ManagerFinanceSecurityDepositsValidationException('Deposit amount must be greater than zero');
+    const collectedBy = await resolveDepositActorDisplayName(manager, libraryId, actor.actorId);
+    const depositId = randomUUID();
+    const currency = member.currency || 'INR';
+    await manager.query(
+      `INSERT INTO public.admin_security_deposits (id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, mode, collected_by, collected_date, seat_code, status, revision) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8, $9::date, $10, 'HELD'::public.admin_security_deposits_status_enum, 0)`,
+      [depositId, libraryId, member.branch_id, member.id, amountBig.toString(), currency, input.mode, collectedBy, input.collectedDate, input.seatCode?.trim() || member.seat_code || null],
+    );
+    await postDepositCollectLedger(manager, { libraryId, branchId: member.branch_id, depositId, amountBig, mode: input.mode, currency, businessDate: input.collectedDate });
+    await recordDepositAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: depositId, operation: 'FINANCE_DEPOSIT_COLLECTED', detail: `Collected ${input.mode} security deposit`, oldValue: {},
+      newValue: { memberId: member.id, depositAmountMinor: input.depositAmountMinor, mode: input.mode, currency, collectedDate: input.collectedDate, status: 'HELD' },
+      outboxEvents: [{ eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_CREATED, aggregateId: depositId, payload: { memberId: member.id, branchId: member.branch_id, depositAmountMinor: input.depositAmountMinor, mode: input.mode, currency, status: 'HELD' } }],
+    });
+    return this.readRepo.getById(manager, libraryId, depositId, actor);
+  }
 
   /** Records a deposit deduction atomically with active-refund guard, balanced ledger, revision bump, and audit/outbox. */
   async deductDeposit(
@@ -67,6 +97,15 @@ export class ManagerFinanceSecurityDepositsRepository {
       libraryId, branchId: dep.branch_id, depositId: id,
       amountBig: deltaBig, currency, businessDate: input.businessDate,
     });
+    if (nextStatus === 'FORFEITED') {
+      await manager.query(
+        `UPDATE public.manager_alumni_records
+            SET deposit_settlement_status = 'SETTLED'::public.manager_alumni_records_deposit_settlement_status_enum,
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, dep.branch_id, dep.member_id],
+      );
+    }
 
     const newDeductionMinor = depositMinorToSafeNumber(nextDeductBig, 'deductionAmountMinor');
     await recordDepositAuditAndOutbox(manager, {
@@ -98,7 +137,7 @@ export class ManagerFinanceSecurityDepositsRepository {
     const nextDeductBig = prevDeductBig + inlineDeductBig;
     if (nextDeductBig > depositBig) throw new ManagerFinanceSecurityDepositsValidationException('Deduction exceeds remaining deposit balance');
     const refundableBig = depositBig - nextDeductBig;
-    const processedBy = actor.actorId?.trim() || 'Manager';
+    const processedBy = await resolveDepositActorDisplayName(manager, libraryId, actor.actorId);
     const currency = dep.currency || 'INR';
     const finalStatus = refundableBig > 0n ? 'REFUNDED' : 'FORFEITED';
 
@@ -114,6 +153,14 @@ export class ManagerFinanceSecurityDepositsRepository {
       await postDepositDeductionLedger(manager, { libraryId, branchId: dep.branch_id, depositId: id, amountBig: inlineDeductBig, currency, businessDate: input.businessDate });
     }
     await postDepositRefundLedger(manager, { libraryId, branchId: dep.branch_id, depositId: id, refundableBig, mode: input.mode, currency, businessDate: input.businessDate });
+    const alumniStatus = finalStatus === 'REFUNDED' ? 'REFUNDED' : 'SETTLED';
+    await manager.query(
+      `UPDATE public.manager_alumni_records
+          SET deposit_settlement_status = $4::public.manager_alumni_records_deposit_settlement_status_enum,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND deleted_at IS NULL`,
+      [libraryId, dep.branch_id, dep.member_id, alumniStatus],
+    );
 
     const deductionMinor = depositMinorToSafeNumber(nextDeductBig, 'deductionAmountMinor');
     const refundableMinor = depositMinorToSafeNumber(refundableBig, 'refundableMinor');

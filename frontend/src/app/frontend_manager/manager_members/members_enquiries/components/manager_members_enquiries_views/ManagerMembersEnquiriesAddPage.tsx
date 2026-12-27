@@ -55,8 +55,11 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
         ...(values.notes?.trim() ? { notes: values.notes.trim() } : {}),
       });
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
-    } catch {
-      setDraftFeedback('Failed to save enquiry. Please verify connection and retry.');
+    } catch (err) {
+      const message = err instanceof Error && err.message.trim()
+        ? err.message.trim()
+        : 'Failed to save enquiry. Please verify connection and retry.';
+      setDraftFeedback(message);
     }
   });
   const handleClose = () => {

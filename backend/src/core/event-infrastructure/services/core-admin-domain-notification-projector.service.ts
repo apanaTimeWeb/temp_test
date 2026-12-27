@@ -79,7 +79,7 @@ function mapEventTemplate(
       priority: payload.requiresApproval === true ? 'HIGH' : 'MEDIUM',
       icon: '💸',
       actionLink: '/admin/admin_accounting/accounts_expenses',
-      targetRoles: ['ADMIN'],
+      targetRoles: ['ADMIN', 'MANAGER'],
     };
   }
   if (eventType === 'ACCOUNTING.EXPENSE.APPROVED' || eventType === 'ACCOUNTING.EXPENSE.REJECTED') {
@@ -108,7 +108,7 @@ function mapEventTemplate(
       priority: flagged ? 'URGENT' : approved ? 'LOW' : 'HIGH',
       icon: flagged ? '🚨' : approved ? '✅' : '🧾',
       actionLink: '/admin/admin_accounting/accounts_daily_settlement',
-      targetRoles: flagged ? ['ADMIN', 'MANAGER'] : ['ADMIN'],
+      targetRoles: flagged ? ['ADMIN', 'MANAGER'] : approved ? ['ADMIN'] : ['ADMIN', 'MANAGER'],
     };
   }
   if (eventType.startsWith('MEMBER.BLACKLIST.') || eventType.startsWith('ADMIN.MEMBERS_BLACKLIST.')) {

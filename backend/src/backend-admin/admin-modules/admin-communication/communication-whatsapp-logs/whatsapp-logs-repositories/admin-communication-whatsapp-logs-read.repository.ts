@@ -144,3 +144,14 @@ export async function checkWhatsappLogTemplateOwnership(
   )) as Array<{ ok: number }>;
   return rows.length > 0;
 }
+
+export async function findDefaultWhatsappLogBranchId(
+  manager: EntityManager,
+  libraryId: string,
+): Promise<string | null> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
+    [libraryId],
+  )) as Array<{ id?: string }>;
+  return rows[0]?.id ?? null;
+}

@@ -17,6 +17,7 @@ export interface ManagerLockersManagementStudentModalProps {
   onClose: () => void;
   onVacate: (locker: Locker) => void;
   onReportLostKey?: (locker: Locker) => void;
+  onMarkAvailable?: (locker: Locker) => void;
 }
 
 export function ManagerLockersManagementStudentModal({
@@ -26,14 +27,16 @@ export function ManagerLockersManagementStudentModal({
   onClose,
   onVacate,
   onReportLostKey,
+  onMarkAvailable,
 }: ManagerLockersManagementStudentModalProps) {
   const router = useRouter();
   if (!locker) return null;
   const depositAmount = typeof locker.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : null;
 
   const isOccupied = locker.status === 'Occupied' || locker.status === 'Expired';
+  const isMaintenance = locker.status === 'Maintenance';
   const isPlanExpired = Boolean(isOccupied && isLockerDateExpired(locker.expiryDate));
-  const keyTag = locker.keyNumber || `KEY-${locker.lockerId}`;
+  const keyTag = locker.keyNumber?.trim() || '—';
 
   return (
     <div
@@ -210,17 +213,32 @@ export function ManagerLockersManagementStudentModal({
             </div>
           </div>
         ) : (
-          <div className="py-6 text-center space-y-3">
+          <div className="py-6 text-center space-y-4">
             <p className="text-xs text-text-secondary">
               This locker is currently {locker.status.toLowerCase()} and has no active student assignment.
             </p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mgr-btn-primary text-xs py-2 px-4"
-            >
-              Close
-            </button>
+            <div className="flex items-center justify-center gap-2.5">
+              {isMaintenance && onMarkAvailable && (
+                <button
+                  type="button"
+                  data-testid="manager-locker-mark-available-btn"
+                  onClick={() => {
+                    onClose();
+                    onMarkAvailable(locker);
+                  }}
+                  className="mgr-btn-primary text-xs min-h-11 py-2 px-4 cursor-pointer"
+                >
+                  Mark Available (Free)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="mgr-btn-outline text-xs min-h-11 py-2 px-4 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         )}
       </div>

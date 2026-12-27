@@ -20,6 +20,7 @@ import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord
 import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { normalizeDirectoryWhatsAppPhone, parseDirectoryRupeesToMinor } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertTriangle, ArrowLeft, CheckCircle, Clock, GraduationCap, IndianRupee, MessageCircle, PauseCircle, Pencil, PlayCircle, Search, Users, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -122,12 +123,19 @@ export function ManagerMembersDirectoryProfileSection({
       toast.error(`Valid phone number missing for ${member.name}.`, { id: `manager-members-wa-invalid-${member.id}` });
       return;
     }
-    const text = encodeURIComponent(
-      `Hello ${member.name},\nThis is Central Library Management regarding your membership (${member.id} • ${member.type} Plan).\n` +
-        `Assigned Seat: ${member.seat || 'General Study'} • Shift: ${member.shift || 'Morning'}.\n\nHow may we assist you today?\n— Central Library Administration`
-    );
+    const displayId = member.smartId?.trim() || member.id;
+    const rawMessage =
+      `Hello ${member.name},\nThis is our library management team regarding your membership (${displayId} • ${member.type} Plan).\n` +
+        `Assigned Seat: ${member.seat || 'General Study'} • Shift: ${member.shift || '—'}.\n\nHow may we assist you today?`;
+    const text = encodeURIComponent(rawMessage);
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'notice',
+      memberId: member.id,
+    });
     toast.success(`WhatsApp opened for ${member.name} (+${targetPhone})`, { id: `manager-members-wa-${member.id}` });
   };
 
@@ -199,7 +207,9 @@ export function ManagerMembersDirectoryProfileSection({
                 <div className="min-w-0 flex-1">
                   <h3 className="text-xl sm:text-2xl font-black text-primary-text tracking-tight truncate" title={member.name}>{member.name}</h3>
                   <div className="flex items-center gap-2 flex-wrap mt-1.5">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-primary">{member.id}</span>
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-primary" title={member.id}>
+                      {member.smartId?.trim() || member.id}
+                    </span>
                     <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-primary">{membershipTypeLabel} {tManagerUi('plan')}</span>
                     <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md border ${statusConfig.container}`}>{statusConfig.icon}<span>{memberStatusLabel}</span></span>
                   </div>
@@ -254,7 +264,7 @@ export function ManagerMembersDirectoryProfileSection({
           <ManagerMembersDirectoryEditModal member={member} isOpen={isEditModalOpen} tenantScope={tenantScope} onClose={() => setIsEditModalOpen(false)} onSave={handleSaveMember} />
           <ManagerMembersDirectoryGraduateAlumniModal isOpen={isGraduateModalOpen} onClose={() => setIsGraduateModalOpen(false)} member={member} onGraduate={handleGraduateMember} />
           <ManagerMembersDirectoryFreezeModal isOpen={isFreezeModalOpen} onClose={() => setIsFreezeModalOpen(false)} member={member} onConfirmFreeze={handleConfirmFreeze} />
-          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate} />
+          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate} />
         </>
       )}
     </section>

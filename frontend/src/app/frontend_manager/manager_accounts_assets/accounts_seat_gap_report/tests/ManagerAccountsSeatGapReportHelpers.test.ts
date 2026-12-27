@@ -53,10 +53,11 @@ describe('ManagerAccountsSeatGapReport helpers & CSV safety', () => {
     expect(matchesShiftBucket('Evening Shift', 'all')).toBe(true);
   });
 
-  it('preserves exact decimals in minor-unit formatting and ignores non-ISO strings in date filter', () => {
+  it('preserves exact decimals in minor-unit formatting and excludes non-ISO dates from concrete date filters', () => {
     expect(formatSeatGapMinorInr(123450, 'INR')).toBe('₹1,234.50');
     expect(formatSeatGapMinorInr(120000, 'INR')).toBe('₹1,200');
     const ratioRow: GapRow = { ...ROW, lastOccupied: '12/20 (60%)' };
-    expect(filterGapRowsByTimeHorizon([ratioRow], 'custom', '2026-04-01', '2026-04-30')).toHaveLength(1);
+    expect(filterGapRowsByTimeHorizon([ratioRow], 'all', '', '')).toHaveLength(1);
+    expect(filterGapRowsByTimeHorizon([ratioRow], 'custom', '2026-04-01', '2026-04-30')).toHaveLength(0);
   });
 });

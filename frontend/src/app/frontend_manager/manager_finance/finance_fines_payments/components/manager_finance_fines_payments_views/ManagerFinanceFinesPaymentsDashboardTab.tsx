@@ -56,7 +56,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
       case 'overdueFines':
         return { label: 'Critical Follow-up', variant: 'amber' };
       case 'lostBookCharges':
-        return { label: 'Book Replacement', variant: 'sky' };
+        return { label: 'Key / ID Replacement', variant: 'sky' };
       case 'damageCharges':
         return { label: 'Property Restitution', variant: 'purple' };
       default:
@@ -175,7 +175,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
               Audit &amp; Settlement Status
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              All fine receipts and late penalties generated across the branch are balanced automatically against the daily settlement vault at end of day (10:00 PM).
+              All fine receipts and late penalties generated across the branch are balanced automatically against the daily settlement vault during daily closing reconciliation.
             </p>
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">

@@ -40,11 +40,14 @@ export async function fetchManagerAlumni(): Promise<ManagerStudent[]> {
   return ManagerMembersAlumniListResponseSchema.parse(data);
 }
 
-export async function fetchManagerAlumniRecords(params?: { page?: number; limit?: number; search?: string }) {
+export async function fetchManagerAlumniRecords(params?: { page?: number; limit?: number; search?: string; year?: string; status?: string; examStatus?: string }) {
   const qs = new URLSearchParams();
   if (params?.page !== undefined) qs.set('page', String(params.page));
   if (params?.limit !== undefined) qs.set('limit', String(params.limit));
   if (params?.search) qs.set('search', params.search);
+  if (params?.year) qs.set('year', params.year);
+  if (params?.status) qs.set('status', params.status);
+  if (params?.examStatus) qs.set('examStatus', params.examStatus);
   const queryStr = qs.toString();
   const url = queryStr ? `${MANAGER_MEMBERS_ALUMNI_API.RECORDS}?${queryStr}` : MANAGER_MEMBERS_ALUMNI_API.RECORDS;
   const res = await apiFetch<unknown>(url, { method: 'GET' });

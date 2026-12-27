@@ -33,7 +33,6 @@ export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_SHIFT_FILTERS = [
   'Morning',
   'Afternoon',
   'Evening',
-  'Night',
   'Full Day',
 ] as const;
 

@@ -10,14 +10,16 @@ import { ManagerMembersEnquiriesKpis } from '@/app/frontend_manager/manager_memb
 import { ManagerMembersEnquiriesTimeHorizonBar } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_widgets/ManagerMembersEnquiriesTimeHorizonBar';
 import { ManagerMembersEnquiriesToolbar } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_widgets/ManagerMembersEnquiriesToolbar';
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
+import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesBranchProfile } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import {
 useManagerMembersEnquiries,
 type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesEnquiries';
 import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
-import { getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import { cleanManagerEnquiriesWhatsAppPhone, getManagerEnquiriesDemoPassMessage, getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { getCurrentUser } from '@/lib/auth';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -33,12 +35,18 @@ export function ManagerMembersEnquiriesClient() {
     return { tenantId: user?.tenantId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
   }, []);
 
+  const { confirm, dialog: confirmDialog } = useManagerMembersEnquiriesConfirm();
   const {
     isError,
     isPending,
     isFetching,
     refetch,
     filtered,
+    page,
+    limit,
+    setPage,
+    setLimit,
+    total,
     view,
     setView,
     search,
@@ -154,7 +162,6 @@ export function ManagerMembersEnquiriesClient() {
         view={view}
         onViewChange={setView}
         onAddEnquiry={() => router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADD)}
-        onOpenBulkWhatsApp={() => setBulkWhatsAppModalOpen(true)}
       />
 
       {/* ── Main Global Time Horizon Filter Bar ── */}
@@ -169,7 +176,7 @@ export function ManagerMembersEnquiriesClient() {
       />
 
       {/* ── Executive CRM Funnel KPI Cards Grid ── */}
-      <ManagerMembersEnquiriesKpis stats={stats} horizonLabel={horizonLabel} />
+      <ManagerMembersEnquiriesKpis stats={stats} horizonLabel={horizonLabel} isLoadedPageOnly={total > filtered.length} />
 
       {/* ── Toolbar: Search, Status Filter & CSV Export ── */}
       <ManagerMembersEnquiriesToolbar
@@ -201,7 +208,15 @@ export function ManagerMembersEnquiriesClient() {
         onSelectByStatus={selectByStatus}
         onClearSelection={clearSelection}
         onOpenBulkWhatsApp={() => setBulkWhatsAppModalOpen(true)}
-        onBulkDelete={() => deleteSelected()}
+        onBulkDelete={() => {
+          void confirm(
+            `Delete ${selectedIds.length} selected enquiry record(s)? Converted enquiries cannot be deleted.`,
+            tManagerUi('cancel'),
+            'Delete',
+          ).then((ok) => {
+            if (ok) deleteSelected();
+          });
+        }}
         visitedCount={filtered.filter((e) => e.status === 'Visited').length}
         newCount={filtered.filter((e) => e.status === 'New').length}
         interestedCount={filtered.filter((e) => e.status === 'Interested').length}
@@ -249,14 +264,18 @@ export function ManagerMembersEnquiriesClient() {
           selectedIds={selectedIds}
           onToggleSelectOne={toggleSelectOne}
           onToggleSelectAll={toggleSelectAll}
+          serverTotal={total}
+          serverPage={page}
+          serverPageSize={limit}
+          onServerPageChange={setPage}
+          onServerPageSizeChange={setLimit}
           onQuickWhatsApp={(enq) => {
             const url = getManagerEnquiriesDemoPassWhatsAppUrl(enq, branchProfile);
-            if (!url) {
-              toast.error(`Valid phone number missing for ${enq.name}.`, { id: `enquiry-wa-invalid-${enq.id}` });
-              return;
-            }
+            const phone = cleanManagerEnquiriesWhatsAppPhone(enq.phone);
+            if (!url || !phone) { toast.error(`Valid phone number missing for ${enq.name}.`, { id: `enquiry-wa-invalid-${enq.id}` }); return; }
             const w = window.open(url, '_blank', 'noopener,noreferrer');
             if (w) w.opener = null;
+            recordManualWhatsappDispatch({ recipientPhone: phone, messageContent: getManagerEnquiriesDemoPassMessage(enq, branchProfile), messageType: 'enquiry_demo_pass', branchId: branchProfile?.branchId ?? tenantScope.branchId ?? undefined });
           }}
           onMarkLost={(id, reason, notes) => {
             void markEnquiryAsLost(id, reason, notes).then((ok) => {
@@ -274,6 +293,7 @@ export function ManagerMembersEnquiriesClient() {
         onClearSelection={clearSelection}
         branchProfile={branchProfile}
       />
+      {confirmDialog}
     </div>
   );
 }

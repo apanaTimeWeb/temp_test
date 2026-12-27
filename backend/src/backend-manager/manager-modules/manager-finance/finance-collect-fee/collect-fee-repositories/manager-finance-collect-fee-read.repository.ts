@@ -10,6 +10,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 import { ManagerFinanceCollectFeeMapper } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee.mapper.js';
 import { validateCouponQuery } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-coupon.helper.js';
+import { resolveCanonicalLockerPolicy } from '@/core/utils/locker-pricing.utils.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -107,6 +108,7 @@ export class ManagerFinanceCollectFeeReadRepository {
       `SELECT m.id AS "studentId", m.member_code AS "smartId", m.name, m.branch_id AS "branchId",
               m.plan_id AS "planId", p.name AS "planName",
               COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
+              p.duration_days::int AS "planDurationDays",
               COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
               COALESCE((
                 SELECT SUM(GREATEST(0, COALESCE(f.amount_minor, 0) - COALESCE(f.waived_minor, 0) - COALESCE(f.paid_minor, 0)))
@@ -125,7 +127,34 @@ export class ManagerFinanceCollectFeeReadRepository {
     if (actor.actorBranchId && row.branchId !== actor.actorBranchId) {
       throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
     }
-    return ManagerFinanceCollectFeeMapper.toStudentPlanDomain(row);
+    const lockerPolicy = await resolveCanonicalLockerPolicy(manager, libraryId, row.branchId);
+    return ManagerFinanceCollectFeeMapper.toStudentPlanDomain({
+      ...row,
+      lockerRentMinor: lockerPolicy?.monthlyRentMinor ?? 0,
+    });
+  }
+
+  /** Resolves a verified actorId UUID to admin_staff.name, users.display_name, or users.email (never returns a raw UUID). */
+  async resolveActorDisplayName(manager: EntityManager, libraryId: string, actorId: string | undefined): Promise<string> {
+    const trimmed = actorId?.trim();
+    if (!trimmed) return 'SYSTEM';
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) return trimmed;
+    const rows = (await manager.query(
+      `SELECT COALESCE(
+         (SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st
+           WHERE st.library_id = $2::uuid AND st.deleted_at IS NULL
+             AND (st.id::text = $1 OR st.master_user_id::text = $1)
+           LIMIT 1),
+         (SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.email), ''))
+            FROM public.users u
+           WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+           LIMIT 1),
+         'SYSTEM'
+       ) AS display_name`,
+      [trimmed, libraryId],
+    )) as Array<{ display_name?: string | null }>;
+    const resolved = rows[0]?.display_name?.trim();
+    return resolved && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resolved) ? resolved : 'SYSTEM';
   }
 
   /** Delegates coupon validation to shared coupon helper. */

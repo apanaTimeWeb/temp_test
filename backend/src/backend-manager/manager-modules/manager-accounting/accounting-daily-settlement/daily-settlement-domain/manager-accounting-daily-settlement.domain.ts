@@ -33,6 +33,15 @@ export interface ManagerDailySettlementKpisDomain {
   totalExpensesMinor: number;
   netExpectedCashMinor: number;
   pendingCount: number;
+  pendingApprovalCount?: number;
+  discrepancyCount?: number;
   settledCount: number;
   currency?: string;
+}
+
+export interface ManagerDailySettlementShiftOptionDomain {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
 }

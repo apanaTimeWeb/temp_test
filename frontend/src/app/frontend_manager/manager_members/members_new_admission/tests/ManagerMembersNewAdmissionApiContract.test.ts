@@ -176,9 +176,44 @@ describe('ManagerMembersNewAdmission API Contract', () => {
       securityDeposit: 0,
     });
     expect(derived.calcResult.comboDiscountMonthly).toBe(200);
-    expect(derived.calcResult.monthlySeatSurcharge).toBe(200);
-    expect(derived.calcResult.tenureDiscountAmount).toBe(600);
-    expect(derived.calcResult.finalPayable).toBe(5400);
+    // Standard desk A-01 (Hall A) does not trigger reserved cabin surcharge.
+    expect(derived.calcResult.monthlySeatSurcharge).toBe(0);
+    expect(derived.calcResult.tenureDiscountAmount).toBe(540);
+    expect(derived.calcResult.finalPayable).toBe(4860);
+
+    const cabinDerived = buildLiveAdmissionDerivedData({
+      liveOptions: {
+        plans: [{ id: 'p-3', name: 'Quarterly', priceMinor: 0, durationDays: 90, durationLabel: '3 Months' }],
+        shifts: [
+          { id: 's-1', name: 'Morning', startTime: '06:00', endTime: '12:00', capacity: 30, monthlyPriceMinor: 100000 },
+          { id: 's-2', name: 'Evening', startTime: '12:00', endTime: '18:00', capacity: 30, monthlyPriceMinor: 100000 },
+        ],
+        availableSeats: [{ id: 'st-c', seatCode: 'C-01', zoneLabel: 'Reserved Cabin Zone' }],
+        availableLockers: [],
+        referrers: [],
+        lockerPolicy: null,
+        pricingRules: {
+          multiShiftDiscountPercent: 10,
+          durationTiers: [{ id: 't-3', name: '3 Months', months: 3, discountPercent: 10 }],
+          reservedSeatMonthlyFee: 200,
+          defaultRegistrationFee: 100,
+          defaultSecurityDeposit: 500,
+          lockerMonthlyFee: 150,
+        },
+      },
+      watchedFloor: '',
+      watchedShift: 'Morning + Evening (Multi-Shift)',
+      selectedShifts: ['Morning', 'Evening'],
+      watchedPlan: 'Quarterly',
+      watchedSeat: 'C-01',
+      watchedLocker: '',
+      manualDiscount: 0,
+      registrationFee: 0,
+      securityDeposit: 0,
+    });
+    expect(cabinDerived.calcResult.monthlySeatSurcharge).toBe(200);
+    expect(cabinDerived.calcResult.tenureDiscountAmount).toBe(600);
+    expect(cabinDerived.calcResult.finalPayable).toBe(5400);
   });
 
   it('keeps securityDeposit separate from fee finalPayable, uses shiftRatesMinor, and removes [0] seat fallback & ₹1 clamp', () => {
@@ -198,11 +233,12 @@ describe('ManagerMembersNewAdmission API Contract', () => {
       liveOptions, watchedFloor: '', watchedShift: 'Morning + Evening', selectedShifts: ['Morning', 'Evening'],
       watchedPlan: 'Monthly', watchedSeat: 'A-01', watchedLocker: '', manualDiscount: 0, registrationFee: 100, securityDeposit: 1000,
     });
-    // DB shift rate 800 + extra shift 600 + regFee 100 = 1500; deposit 1000 kept separate! No double tenure discount on DB plan.
+    // DB shift rate 800 + extra shift 600 - 10% combo on extra shift (60) + regFee 100 = 1440; deposit 1000 kept separate! No double tenure discount on DB plan.
+    expect(derived.calcResult.comboDiscountMonthly).toBe(60);
     expect(derived.calcResult.tenureDiscountAmount).toBe(0);
     expect(derived.calcResult.securityDepositAmount).toBe(1000);
-    expect(derived.calcResult.finalPayable).toBe(1500);
-    expect(parseAdmissionAmountInput('0', 1500)).toBe(0);
+    expect(derived.calcResult.finalPayable).toBe(1440);
+    expect(parseAdmissionAmountInput('0', 1440)).toBe(0);
 
     const staleSeatPayload = buildLiveAdmissionPayload('branch-1', liveOptions, {
       fullName: 'Riya', phone: '9876543210', gender: 'Female', shift: 'Morning', seat: 'STALE-99', plan: 'Monthly', amountPaid: '0', paymentMode: 'CASH',

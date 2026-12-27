@@ -45,9 +45,11 @@ export function ManagerSeatsHistoryClient() {
     return () => clearTimeout(timeout);
   }, [search]);
 
+  const dateRangeInvalid = Boolean(dateFrom && dateTo && dateFrom > dateTo);
+
   const historyQuery = useManagerSeatsHistory(undefined, {
-    dateFrom: dateFrom || undefined,
-    dateTo: dateTo || undefined,
+    dateFrom: dateRangeInvalid ? undefined : dateFrom || undefined,
+    dateTo: dateRangeInvalid ? undefined : dateTo || undefined,
   });
   const seatHistoryData: ManagerSeatsHistoryRow[] = historyQuery.data ?? EMPTY_HISTORY;
   const seatOptions: string[] = Array.from(
@@ -102,15 +104,19 @@ export function ManagerSeatsHistoryClient() {
       }
 
       const todayIso = formatHistoryLocalIsoDate();
-      const effectiveTill = !h.occupiedTill || h.occupiedTill === 'Present' ? todayIso : h.occupiedTill;
+      const fromIso = /^\d{4}-\d{2}-\d{2}/.test(h.occupiedFrom) ? h.occupiedFrom.slice(0, 10) : '';
+      const hasEndIso = Boolean(h.occupiedTill && h.occupiedTill !== 'Present' && /^\d{4}-\d{2}-\d{2}/.test(h.occupiedTill));
+      const tillIso = hasEndIso ? h.occupiedTill.slice(0, 10) : '';
+      const effectiveTill = tillIso || todayIso;
       const matchHorizon =
-        !cutoffDateStr || effectiveTill >= cutoffDateStr || h.occupiedFrom >= cutoffDateStr;
+        !cutoffDateStr || !fromIso || effectiveTill >= cutoffDateStr || fromIso >= cutoffDateStr;
 
-      const matchFrom = !dateFrom || h.occupiedFrom >= dateFrom;
-      const matchTo = !dateTo || effectiveTill <= dateTo;
+      if (dateRangeInvalid) return false;
+      const matchFrom = !dateFrom || !fromIso || fromIso >= dateFrom;
+      const matchTo = !dateTo || !fromIso || (tillIso ? tillIso <= dateTo : fromIso <= dateTo);
       return matchSeat && matchShift && matchReason && matchSearch && matchHorizon && matchFrom && matchTo;
     });
-  }, [seatHistoryData, seatFilter, shiftFilter, reasonFilter, normalizedSearch, searchScope, cutoffDateStr, dateFrom, dateTo]);
+  }, [seatHistoryData, seatFilter, shiftFilter, reasonFilter, normalizedSearch, searchScope, cutoffDateStr, dateFrom, dateTo, dateRangeInvalid]);
 
   const colDefs: ColDef<ManagerSeatsHistoryRow>[] = useMemo(
     () => buildManagerSeatsHistoryColumns(locale, tManagerUi),
@@ -201,6 +207,12 @@ export function ManagerSeatsHistoryClient() {
         onExportCsv={handleExportCsv}
         onOpenAuditModal={() => setIsAuditModalOpen(true)}
       />
+
+      {dateRangeInvalid && (
+        <div role="alert" className="p-3 rounded-xl border border-danger bg-danger-bg text-danger-text text-xs font-semibold">
+          Invalid date range: &quot;From&quot; date ({dateFrom}) cannot be after &quot;To&quot; date ({dateTo}).
+        </div>
+      )}
 
       {/* ── Table Card Presentation ── */}
       {historyQuery.isError ? (

@@ -96,6 +96,14 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       params.push(`%${escaped}%`);
       where += ` AND (name ILIKE $${params.length} ESCAPE '\\' OR phone ILIKE $${params.length} ESCAPE '\\' OR COALESCE(source, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      where += ` AND COALESCE(enquiry_date, created_at::date) >= $${params.length}::date`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      where += ` AND COALESCE(enquiry_date, created_at::date) <= $${params.length}::date`;
+    }
 
     const page = Math.max(1, Number(filters.page ?? 1));
     const limit = Math.min(

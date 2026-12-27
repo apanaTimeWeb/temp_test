@@ -164,6 +164,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
 
     const dsFull = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
       if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
       if (sql.includes('LIMIT 1')) return [sampleSqlRow({ deductionAmountMinorText: '100000', status: 'FORFEITED' })];
@@ -178,6 +179,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
 
     const dsPartial = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
       if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
       return [sampleSqlRow({ deductionAmountMinorText: '30000', status: 'HELD' })];
@@ -226,6 +228,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
 
     const dsRefund = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
       if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) {
         return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '100000', deduction_amount_minor_text: '25000', currency: 'INR', status: 'HELD' }];
@@ -247,7 +250,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     assert.equal(refundInsert.params?.[9], 'BANK');
     assert.equal(refundInsert.params?.[10], 'UTR-2026-991');
     assert.equal(refundInsert.params?.[12], 'Exit');
-    assert.equal(refundInsert.params?.[13], ACTOR_ID);
+    assert.equal(refundInsert.params?.[13], 'Asha Manager');
     const eventTypes = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]);
     assert.deepEqual(eventTypes, [MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED]);
     const refundLedger = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
@@ -258,6 +261,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     queries.length = 0;
     const dsZero = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
       if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) {
         return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '50000', deduction_amount_minor_text: '50000', currency: 'INR', status: 'HELD' }];

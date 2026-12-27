@@ -14,6 +14,7 @@ interface ManagerSeatsMatrixGridViewProps {
   shiftLabel: (val?: string) => string;
   searchQuery?: string;
   shifts?: SeatMatrixBranchShift[];
+  zoneFilter?: string;
 }
 
 export function ManagerSeatsMatrixGridView({
@@ -23,9 +24,21 @@ export function ManagerSeatsMatrixGridView({
   shiftLabel,
   searchQuery = '',
   shifts = [],
+  zoneFilter = 'all',
 }: ManagerSeatsMatrixGridViewProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
   const query = searchQuery.trim().toLowerCase();
+  const distinctZones = Array.from(
+    new Set(visibleGridSeats.map((s) => (s.wing ?? '').trim()).filter(Boolean)),
+  );
+  const gridHeading =
+    zoneFilter !== 'all' && zoneFilter.trim()
+      ? `${zoneFilter} Floor Plan`
+      : distinctZones.length === 1
+        ? `${distinctZones[0]} Floor Plan`
+        : distinctZones.length > 1
+          ? `All Zones Floor Plan (${distinctZones.length} Zones)`
+          : tManagerUi('a_wing_floor_plan');
 
   const matchingSeats = query
     ? visibleGridSeats.filter(
@@ -57,9 +70,9 @@ export function ManagerSeatsMatrixGridView({
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 border-b border-border pb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-text-primary flex items-center gap-2">
-              <Armchair size={22} className="text-text-primary shrink-0" /> {tManagerUi('a_wing_floor_plan')}
+              <Armchair size={22} className="text-text-primary shrink-0" /> {gridHeading}
             </h2>
-            <p className="text-xs text-text-secondary mt-0.5">Interactive Multi-Shift Seat Grid</p>
+            <p className="text-xs text-text-secondary mt-0.5">Interactive Seat Allocation Grid</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface text-text-primary border border-border">
@@ -84,7 +97,7 @@ export function ManagerSeatsMatrixGridView({
         </div>
 
         {isPending ? (
-          <div className="flex items-center justify-center py-20" role="status" aria-label={tManagerUi('a_wing_floor_plan')}>
+          <div className="flex items-center justify-center py-20" role="status" aria-label={gridHeading}>
             <Loader2 size={28} className="text-text-primary motion-safe:animate-spin" aria-hidden="true" />
           </div>
         ) : visibleGridSeats.length === 0 ? (
@@ -173,9 +186,9 @@ export function ManagerSeatsMatrixGridView({
                         const letter = (branchShift.name.trim()[0] || '?').toUpperCase();
                         const isMaint = seat.status === 'maintenance' || seat.status === 'broken';
                         const isReserved = seat.status === 'reserved';
-                        const isBooked =
-                          (seat.status === 'occupied' || seat.status === 'expiring') &&
-                          matchesSeatShift(seat, branchShift.name);
+                        const isOccupiedSeat = seat.status === 'occupied' || seat.status === 'expiring';
+                        const isBooked = isOccupiedSeat && matchesSeatShift(seat, branchShift.name);
+                        const isExclusiveBlocked = isOccupiedSeat && !isBooked;
                         const titleTime =
                           branchShift.startTime && branchShift.endTime
                             ? `${branchShift.name} (${branchShift.startTime}–${branchShift.endTime})`
@@ -191,7 +204,9 @@ export function ManagerSeatsMatrixGridView({
                                   ? `${titleTime}: Reserved`
                                   : isBooked
                                     ? `${titleTime}: Booked (Occupied)`
-                                    : `${titleTime}: Vacant (Available to book)`
+                                    : isExclusiveBlocked
+                                      ? `${titleTime}: Seat Occupied (Release first to reassign)`
+                                      : `${titleTime}: Vacant (Available to book)`
                             }
                             className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
                               isMaint
@@ -200,7 +215,9 @@ export function ManagerSeatsMatrixGridView({
                                   ? 'bg-info-bg text-info-text border border-info'
                                   : isBooked
                                     ? 'bg-danger text-on-danger'
-                                    : 'bg-success text-on-success'
+                                    : isExclusiveBlocked
+                                      ? 'bg-warning-bg text-warning-text border border-warning'
+                                      : 'bg-success text-on-success'
                             }`}
                           >
                             {letter}

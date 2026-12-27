@@ -39,6 +39,7 @@ export interface StudentMonthlyAttendanceSummary {
   studentId: string;
   studentName: string;
   smartId: string;
+  memberStatus?: string;
   shift: string;
   seat: string;
   month: string;

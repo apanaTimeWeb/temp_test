@@ -2,7 +2,10 @@
 // RESPONSIBILITY: TanStack Query v5 read hook for assets_register with strict session/tenant scoping.
 // DATA FLOW: auth session -> scoped queryKey -> assets_register.api -> safe localized errors + mutations.
 
-import { fetchManagerAssetsRegister } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
+import {
+  fetchManagerAssetsRegister,
+  fetchManagerAssetsRegisterKpis,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
 import {
   MANAGER_ASSETS_REGISTER_QUERY_KEYS,
   type ManagerAssetsRegisterQueryTenantScope,
@@ -51,6 +54,16 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
   });
 
   const assets = query.data ?? [];
+
+  const kpisQuery = useQuery({
+    queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedKpis(scope),
+    queryFn: async () => {
+      const res = await fetchManagerAssetsRegisterKpis(scope.branchId);
+      if (!res.success) throw res;
+      return res.data;
+    },
+  });
+
   const mutations = useManagerAssetsRegisterMutations(assets, scope);
 
   const safeError = query.isError
@@ -59,6 +72,7 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
 
   return {
     assets,
+    kpis: kpisQuery.data ?? null,
     isLoading: query.isPending,
     isError: query.isError,
     error: safeError,

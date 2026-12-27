@@ -299,7 +299,16 @@
         "banner_complaint_saved": "Complaint saved successfully to the branch register.",
         "no_search_matches": "No complaints match your current search or filter criteria.",
         "toast_copy_failed": "Could not copy summary to clipboard. Please copy manually.",
-        "members_load_error": "Unable to load member options. Retry to link a member."
+        "members_load_error": "Unable to load member options. Retry to link a member.",
+        "field_anonymous_label": "Lodge anonymously",
+        "field_anonymous_hint": "Hides student name, seat, and phone from records and exports.",
+        "escalated_hq_badge": "HQ Escalated",
+        "action_escalate_hq": "Escalate to HQ",
+        "action_reopen": "Reopen",
+        "aria_escalate_hq": "Escalate complaint #{id} to HQ",
+        "aria_reopen": "Reopen complaint #{id}",
+        "toast_escalated_hq": "Complaint #{id} escalated to HQ.",
+        "toast_reopened": "Complaint #{id} reopened."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

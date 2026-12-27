@@ -52,7 +52,7 @@ export async function assertGroupPhonesNotActiveMembers(
   }
 }
 
-export const buildSqlQuery1 = (branchFilter: string, limitParamIdx: number, offsetParamIdx: number): string =>
+export const buildSqlQuery1 = (whereExtra: string, limitParamIdx: number, offsetParamIdx: number): string =>
   `SELECT g.id, g.branch_id, g.group_name, g.organization_name, g.coordinator_name, g.coordinator_phone,
           g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text, g.currency, g.status::text AS status,
           g.created_at::text,
@@ -66,6 +66,12 @@ export const buildSqlQuery1 = (branchFilter: string, limitParamIdx: number, offs
             ORDER BY am.created_at ASC, am.id ASC
             LIMIT 1) AS shift_name
      FROM public.manager_admission_groups g
-    WHERE g.library_id = $1::uuid AND g.deleted_at IS NULL${branchFilter.replaceAll(/\bbranch_id\b/g, 'g.branch_id')}
+    WHERE g.library_id = $1::uuid AND g.deleted_at IS NULL${whereExtra
+      .replaceAll(/\bbranch_id\b/g, 'g.branch_id')
+      .replaceAll(/\bgroup_name\b/g, 'g.group_name')
+      .replaceAll(/\borganization_name\b/g, 'g.organization_name')
+      .replaceAll(/\bcoordinator_name\b/g, 'g.coordinator_name')
+      .replaceAll(/\bcoordinator_phone\b/g, 'g.coordinator_phone')
+      .replaceAll(/\bid::text\b/g, 'g.id::text')}
     ORDER BY g.created_at DESC, g.id DESC
     LIMIT $${limitParamIdx} OFFSET $${offsetParamIdx}`;

@@ -1,8 +1,14 @@
 'use client';
 // RESPONSIBILITY: Shift filter tabs, debounced search input, status/floor selects, and reset control.
 import { MANAGER_SEAT_GAP_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
-import { Clock, Moon, RotateCcw, Search, Sun, Sunrise, X } from 'lucide-react';
+import { Clock, Moon, RotateCcw, Search, Sun, Sunrise, Sunset, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
+export interface SeatGapShiftTabOption {
+  id: string;
+  label: string;
+  count: number;
+}
 
 interface ManagerAccountsSeatGapReportToolbarProps {
   shiftFilter: string;
@@ -14,8 +20,19 @@ interface ManagerAccountsSeatGapReportToolbarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   floors: string[];
-  counts: { all: number; morning: number; afternoon: number; night: number };
+  counts: { all: number; morning: number; afternoon: number; evening?: number; fullDay?: number; night: number };
+  shiftOptions?: SeatGapShiftTabOption[];
   onResetFilters: () => void;
+}
+
+function getShiftVisual(id: string) {
+  const key = id.toLowerCase();
+  if (key === 'all') return { icon: Clock, activeClass: 'bg-primary border-primary text-on-primary' };
+  if (key.includes('morning')) return { icon: Sunrise, activeClass: 'bg-success border-success text-on-success' };
+  if (key.includes('afternoon')) return { icon: Sun, activeClass: 'bg-warning border-warning text-on-warning' };
+  if (key.includes('evening')) return { icon: Sunset, activeClass: 'bg-info border-info text-on-info' };
+  if (key.includes('night')) return { icon: Moon, activeClass: 'bg-purple-bg border-purple-text text-purple-text' };
+  return { icon: Clock, activeClass: 'bg-info border-info text-on-info' };
 }
 
 export function ManagerAccountsSeatGapReportToolbar({
@@ -29,24 +46,29 @@ export function ManagerAccountsSeatGapReportToolbar({
   onSearchChange,
   floors,
   counts,
+  shiftOptions,
   onResetFilters,
 }: ManagerAccountsSeatGapReportToolbarProps) {
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
   const isFiltered = shiftFilter !== 'all' || statusFilter !== 'all' || floorFilter !== 'all' || searchQuery.trim() !== '';
 
-  const shiftTabs = [
-    { id: 'all', label: tUi('all_shifts'), count: counts.all, icon: Clock, activeClass: 'bg-primary border-primary text-on-primary' },
-    { id: 'Morning', label: tUi('morning'), count: counts.morning, icon: Sunrise, activeClass: 'bg-success border-success text-on-success' },
-    { id: 'Afternoon', label: tUi('afternoon'), count: counts.afternoon, icon: Sun, activeClass: 'bg-warning border-warning text-on-warning' },
-    { id: 'Night', label: tUi('night'), count: counts.night, icon: Moon, activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  const fallbackTabs: SeatGapShiftTabOption[] = [
+    { id: 'all', label: tUi('all_shifts'), count: counts.all },
+    { id: 'Morning', label: tUi('morning'), count: counts.morning },
+    { id: 'Afternoon', label: tUi('afternoon'), count: counts.afternoon },
+    { id: 'Evening', label: tUi('evening'), count: counts.evening ?? 0 },
+    { id: 'Full Day', label: tUi('full_day'), count: counts.fullDay ?? 0 },
+    ...(counts.night > 0 ? [{ id: 'Night', label: tUi('night'), count: counts.night }] : []),
   ];
+  const shiftTabs = shiftOptions && shiftOptions.length > 0 ? shiftOptions : fallbackTabs;
 
   return (
     <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" role="group" aria-label={tUi('shift')}>
           {shiftTabs.map((tab) => {
-            const Icon = tab.icon;
+            const visual = getShiftVisual(tab.id);
+            const Icon = visual.icon;
             const isActive = shiftFilter === tab.id;
             return (
               <button
@@ -56,7 +78,7 @@ export function ManagerAccountsSeatGapReportToolbar({
                 onClick={() => onShiftChange(tab.id)}
                 className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? `${tab.activeClass} border font-bold`
+                    ? `${visual.activeClass} border font-bold`
                     : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >

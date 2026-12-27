@@ -100,7 +100,7 @@ export function downloadServerExpensesCsv(filename: string, csv: string): void {
 }
 
 export function exportExpensesToCsv(expenses: Expense[], timeHorizonLabel: string): void {
-  const header = ['Date', 'Description', 'Voucher #', 'Category', 'Amount (INR)', 'Payment Mode', 'Fund Source', 'Paid By']
+  const header = ['Date', 'Description', 'Voucher #', 'Category', 'Amount (INR)', 'Payment Mode', 'Fund Source', 'Paid By', 'Status']
     .map(escapeExpensesCsvCell).join(',');
   const rows = expenses
     .map((e) => [
@@ -112,6 +112,7 @@ export function exportExpensesToCsv(expenses: Expense[], timeHorizonLabel: strin
       e.mode,
       e.source ?? (e.mode === 'cash' ? 'petty_cash' : 'bank_direct'),
       e.paidBy,
+      e.status ?? 'PENDING_APPROVAL',
     ].map(escapeExpensesCsvCell).join(','))
     .join('\r\n');
   const slug = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');

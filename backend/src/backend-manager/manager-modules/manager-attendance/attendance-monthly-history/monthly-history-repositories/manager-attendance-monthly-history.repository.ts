@@ -89,7 +89,8 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     const [countRows, members] = await Promise.all([
       manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${memberWhere}`, params) as Promise<Array<{ total: number }>>,
       manager.query(
-        `SELECT m.id::text AS id, m.name, m.member_code, sh.name AS shift_name, s.seat_code
+        `SELECT m.id::text AS id, m.name, m.member_code, sh.name AS shift_name, s.seat_code,
+                m.join_date::text AS join_date, m.status::text AS member_status
            FROM public.admin_members m
            LEFT JOIN public.admin_shifts sh
              ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL

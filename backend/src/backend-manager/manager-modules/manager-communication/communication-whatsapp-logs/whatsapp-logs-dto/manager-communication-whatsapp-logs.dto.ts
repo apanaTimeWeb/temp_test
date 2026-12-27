@@ -12,6 +12,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
@@ -51,6 +52,32 @@ export class ManagerWhatsappLogsQueryDto extends PaginationQueryDto {
   @IsIn(['QUEUED', 'SENT', 'DELIVERED', 'READ', 'FAILED'])
   @MaxLength(MANAGER_WHATSAPP_LOGS_LIMITS.STATUS_MAX)
   status?: string;
+
+  @ApiPropertyOptional({ maxLength: 32, description: 'Optional template messageType filter (e.g. welcome, fee_reminder, absentee, ptp, test_template)' })
+  @Transform(({ value }) => sanitizeSearch(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  messageType?: string;
+
+  @ApiPropertyOptional({ maxLength: 32, description: 'Optional dispatchMode filter (e.g. AUTO_API_SINGLE, MANUAL_FREE_WEB)' })
+  @Transform(({ value }) => sanitizeSearch(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  dispatchMode?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-01', description: 'Inclusive start calendar date YYYY-MM-DD in tenant timezone' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateFrom must be YYYY-MM-DD' })
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31', description: 'Inclusive end calendar date YYYY-MM-DD in tenant timezone' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateTo must be YYYY-MM-DD' })
+  dateTo?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_LOGS_LIMITS.SEARCH_MAX })
   @Transform(({ value }) => sanitizeSearch(value))
@@ -113,4 +140,46 @@ export class BulkQueueManagerWhatsappDto {
   @ValidateNested({ each: true })
   @Type(() => BulkQueueWhatsappRecipientDto)
   recipients!: BulkQueueWhatsappRecipientDto[];
+}
+
+export class CreateManualWhatsappLogDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  memberId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  templateId?: string;
+
+  @ApiProperty({ maxLength: 32 })
+  @Transform(({ value }) => sanitizeSearch(value))
+  @IsString()
+  @MaxLength(32)
+  recipientPhone!: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => sanitizeSearch(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  messageType?: string;
+
+  @ApiProperty({ maxLength: 2000 })
+  @Transform(({ value }) => sanitizeSearch(value))
+  @IsString()
+  @MaxLength(2000)
+  messageContent!: string;
+
+  @ApiPropertyOptional({ enum: ['QUEUED', 'SENT'], default: 'QUEUED' })
+  @IsOptional()
+  @IsString()
+  @IsIn(['QUEUED', 'SENT'])
+  status?: 'QUEUED' | 'SENT';
 }

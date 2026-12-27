@@ -32,6 +32,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerDailySettlementDomain,
   ManagerDailySettlementKpisDomain,
+  ManagerDailySettlementShiftOptionDomain,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import type {
   ManagerDailySettlementQueryDto,
@@ -169,10 +170,34 @@ export class ManagerAccountingDailySettlementService {
         ...query,
         branchId: validBranchId,
         date: validDate,
+        allDates: query.allDates,
       });
       return {
         success: true,
         message: MANAGER_DAILY_SETTLEMENT_MESSAGES.KPIS_LOADED,
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /** Lists active branch shifts from admin_shifts for Toolbar filtering and empty-date settlement initiation (MGR-27.2/27.4). */
+  async listActiveShifts(
+    libraryId: string | undefined,
+    query: ManagerDailySettlementQueryDto,
+    actor?: ManagerDailySettlementActorContext,
+  ): Promise<ApiSuccess<ManagerDailySettlementShiftOptionDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveEffectiveBranchId(query.branchId, actor);
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listActiveShifts(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: MANAGER_DAILY_SETTLEMENT_MESSAGES.LISTED,
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
@@ -214,15 +239,15 @@ export class ManagerAccountingDailySettlementService {
       const bounded = rows.slice(0, MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS);
       const truncated = totalMatching > bounded.length;
       const businessDate = (await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId)) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-      const header = 'Date,Shift,Manager,Currency,Cash Collected,UPI Collected,Card Collected,Bank Collected,Expenses,Expected Closing,Actual Handover,Retained Float,Difference,Status';
+      const header = 'Date,Shift,Manager,Currency,Opening Cash,Cash Collected,UPI Collected,Card Collected,Bank Collected,Expenses,Expected Closing,Actual Handover,Retained Float,Difference,Bank Reference,Manager Notes,Status';
       const lines = bounded.map((r) => {
         const c = r.currency || 'INR';
         const fmt = (n: number) => escapeCsvCell(formatMinorToMajorCsv(n, c));
         return [
           escapeCsvCell(r.settlementDate), escapeCsvCell(r.shiftName), escapeCsvCell(r.managerName), escapeCsvCell(c),
-          fmt(r.cashCollectedMinor), fmt(r.upiCollectedMinor), fmt(r.cardCollectedMinor ?? 0), fmt(r.bankCollectedMinor ?? 0),
+          fmt(r.openingCashMinor), fmt(r.cashCollectedMinor), fmt(r.upiCollectedMinor), fmt(r.cardCollectedMinor ?? 0), fmt(r.bankCollectedMinor ?? 0),
           fmt(r.expensesPaidMinor), fmt(r.expectedClosingCashMinor), fmt(r.actualHandoverCashMinor), fmt(r.retainedFloatMinor ?? 0),
-          fmt(r.differenceMinor), escapeCsvCell(r.status),
+          fmt(r.differenceMinor), escapeCsvCell(r.bankReferenceNumber ?? ''), escapeCsvCell(r.managerNotes ?? ''), escapeCsvCell(r.status),
         ].join(',');
       });
       return {
@@ -257,21 +282,29 @@ export class ManagerAccountingDailySettlementService {
     const candidateBranchId = this.resolveEffectiveBranchId(dto.branchId, actor);
     const validSettlementDate = this.assertValidDate(dto.settlementDate, 'settlementDate');
     const trimmedShift = shift?.replace(/[\u0000-\u001F\u007F]/g, '').trim();
-    if (
-      !trimmedShift ||
-      trimmedShift.length > MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH ||
-      !(MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS as readonly string[]).includes(trimmedShift.toUpperCase())
-    ) {
+    if (!trimmedShift || trimmedShift.length > MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH) {
       throw new ManagerAccountingDailySettlementValidationException(
         `Valid shift name (${MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS.join(', ')}) is required`,
       );
     }
+    const isAllowlisted = (MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS as readonly string[]).includes(trimmedShift.toUpperCase());
     const ds = this.assertDb();
     const requestId = randomUUID();
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
     try {
       const data = await ds.transaction(async (em) => {
         const branchId = await this.verifyWriteBranchId(em, validLibraryId, candidateBranchId);
+        if (!isAllowlisted) {
+          const activeShifts = await this.repository.listActiveShifts(em, validLibraryId, branchId);
+          const matchesDbShift = activeShifts.some(
+            (s) => s.name.trim().toLowerCase() === trimmedShift.toLowerCase(),
+          );
+          if (!matchesDbShift) {
+            throw new ManagerAccountingDailySettlementValidationException(
+              `Valid shift name (${MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS.join(', ')}) or active branch shift is required`,
+            );
+          }
+        }
         const persisted = await this.repository.settleShift(em, validLibraryId, branchId, validActorId, trimmedShift, {
           ...dto,
           settlementDate: validSettlementDate,

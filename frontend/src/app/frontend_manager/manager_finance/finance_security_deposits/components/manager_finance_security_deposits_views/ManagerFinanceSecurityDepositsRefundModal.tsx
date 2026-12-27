@@ -13,8 +13,8 @@ export interface RefundDamageDeductionPayload {
 export interface ManagerFinanceSecurityDepositsRefundModalProps {
   refundTarget: ManagerFinanceSecurityDepositsSampleDeposit | null;
   onClose: () => void;
-  refundMode: 'cash' | 'upi';
-  onRefundModeChange: (mode: 'cash' | 'upi') => void;
+  refundMode: 'cash' | 'upi' | 'bank';
+  onRefundModeChange: (mode: 'cash' | 'upi' | 'bank') => void;
   refundRef: string;
   onRefundRefChange: (ref: string) => void;
   onConfirmRefund: (e: React.FormEvent, damageDeduction?: RefundDamageDeductionPayload) => void;
@@ -43,11 +43,25 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
     duesCleared: false,
   });
   const [hasDamageDeduction, setHasDamageDeduction] = useState(false);
-  const [damageAmount, setDamageAmount] = useState(150);
+  const [damageAmount, setDamageAmount] = useState(0);
   const [damageReason, setDamageReason] = useState('Property/Key damage inspection deduction');
 
   useEffect(() => {
     if (!refundTarget) return;
+    setChecklist({
+      lockerKeyReturned: false,
+      idCardReturned: false,
+      assetsReturned: false,
+      deskInspected: false,
+      duesCleared: false,
+    });
+    setHasDamageDeduction(false);
+    setDamageAmount(
+      typeof refundTarget.lostKeyFeeMajor === 'number' && refundTarget.lostKeyFeeMajor > 0
+        ? refundTarget.lostKeyFeeMajor
+        : 0,
+    );
+    setDamageReason('Property/Key damage inspection deduction');
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
@@ -195,20 +209,39 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
 
           <div>
             <span className="text-xs font-semibold text-text-primary block mb-1">Refund Payment Mode</span>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => onRefundModeChange('upi')} className={`min-h-11 py-2 text-xs font-semibold rounded-lg border text-center cursor-pointer motion-safe:transition-colors ${refundMode === 'upi' ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'}`}>
-                UPI Transfer
-              </button>
-              <button type="button" onClick={() => onRefundModeChange('cash')} className={`min-h-11 py-2 text-xs font-semibold rounded-lg border text-center cursor-pointer motion-safe:transition-colors ${refundMode === 'cash' ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'}`}>
-                Cash from Counter
-              </button>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                ['upi', 'UPI Transfer'],
+                ['bank', 'Bank Transfer'],
+                ['cash', 'Cash Counter'],
+              ] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => onRefundModeChange(value)}
+                  className={`min-h-11 py-2 px-1 text-xs font-semibold rounded-lg border text-center cursor-pointer motion-safe:transition-colors ${refundMode === value ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'}`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {refundMode === 'upi' && (
+          {(refundMode === 'upi' || refundMode === 'bank') && (
             <div>
-              <label htmlFor={refundRefId} className="text-xs font-semibold text-text-primary block mb-1">UPI Transaction Reference</label>
-              <input id={refundRefId} name="refundRef" maxLength={120} type="text" className="mgr-input text-xs font-mono" placeholder="e.g. UPI/2026/987123" value={refundRef} onChange={(e) => onRefundRefChange(e.target.value)} />
+              <label htmlFor={refundRefId} className="text-xs font-semibold text-text-primary block mb-1">
+                {refundMode === 'bank' ? 'Bank Transfer Reference (UTR / IMPS / NEFT)' : 'UPI Transaction Reference'}
+              </label>
+              <input
+                id={refundRefId}
+                name="refundRef"
+                maxLength={120}
+                type="text"
+                className="mgr-input text-xs font-mono"
+                placeholder={refundMode === 'bank' ? 'e.g. NEFT/2026/12345678' : 'e.g. UPI/2026/987123'}
+                value={refundRef}
+                onChange={(e) => onRefundRefChange(e.target.value)}
+              />
             </div>
           )}
 

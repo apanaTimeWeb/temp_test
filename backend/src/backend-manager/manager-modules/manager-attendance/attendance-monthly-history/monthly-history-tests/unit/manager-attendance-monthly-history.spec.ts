@@ -14,6 +14,7 @@ import {
   ManagerAttendanceMonthlyHistoryValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-exceptions/manager-attendance-monthly-history.exceptions.js';
 import {
+  buildMemberMonthlySummary,
   computeStudyHours,
   escapeCsvCell,
   mapMonthlyDayStatus,
@@ -149,5 +150,18 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
 
     const rag = (await ctrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { month: '2026-12', format: 'rag' })) as { format: string };
     assert.equal(rag.format, 'rag');
+  });
+
+  it('clamps working-days denominator to member join_date so new admissions are not flagged dropout risk', () => {
+    const logs = new Map([
+      ['2026-12-26', { member_id: MEMBER_ID, attendance_date: '2026-12-26', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'MANUAL' }],
+    ]);
+    // Dec 25..27 (Dec 27 is Sunday) => only 2 eligible working days (Dec 25, Dec 26)
+    const summary = buildMemberMonthlySummary(
+      { id: MEMBER_ID, name: 'New Joiner', member_code: 'SM-NEW', shift_name: 'Morning Shift', seat_code: 'A-01', join_date: '2026-12-25' },
+      logs, '2026-12', 2026, 12, 31, 'December 2026', '2026-12-27',
+    );
+    assert.equal(summary.totalWorkingDays, 2);
+    assert.equal(summary.attendanceRate, 50);
   });
 });

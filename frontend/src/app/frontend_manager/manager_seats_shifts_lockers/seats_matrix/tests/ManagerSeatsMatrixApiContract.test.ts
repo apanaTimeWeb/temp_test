@@ -37,6 +37,10 @@ describe('manager_seats_matrix.api contract', () => {
           smartId: 'STU-101',
           shift: 'Morning (6AM–2PM)',
           wing: 'AC Hall A',
+          shiftAllocations: {
+            Morning: { student: 'Aarav Sharma', smartId: 'STU-101', studentGender: 'Male', expiry: '2026-12-31', status: 'OCCUPIED' },
+            Evening: { invalidEntry: true },
+          },
         },
       ],
     });
@@ -47,6 +51,9 @@ describe('manager_seats_matrix.api contract', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe('S-1');
     expect(rows[0].status).toBe('occupied');
+    expect(rows[0].shiftAllocations).toEqual({
+      Morning: { student: 'Aarav Sharma', smartId: 'STU-101', studentGender: 'Male', expiry: '2026-12-31', status: 'occupied' },
+    });
   });
 
   it('fetchManagerSeatsMatrix throws safe fallback without leaking internal backend message', async () => {

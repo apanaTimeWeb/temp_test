@@ -72,7 +72,7 @@ export function filterGapRowsByTimeHorizon(
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   return gapList.filter((r) => {
     const recDate = parseLocalCalendarDate(r.lastOccupied);
-    if (!recDate) return true;
+    if (!recDate) return false;
     const dateStr = formatLocalIsoDate(recDate);
     if (timeHorizon === 'today') return dateStr === todayStr;
     if (timeHorizon === 'this_week') {

@@ -60,7 +60,7 @@ export class ManagerMembersGroupAdmissionService {
         throw new ManagerGroupAdmissionNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listGroups(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, page: query.page, limit: query.limit,
+        branchId: scopedBranchId, search: sanitizeGrpText(query.search, 100), page: query.page, limit: query.limit,
       });
       return {
         success: true, message: MANAGER_GROUP_ADMISSION_MESSAGES.LISTED, data: items,
@@ -119,7 +119,10 @@ export class ManagerMembersGroupAdmissionService {
         dob: sanitizeGrpText(m.dob, 10),
         department: sanitizeGrpText(m.department, 80),
         address: sanitizeGrpText(m.address, 255),
+        bloodGroup: sanitizeGrpText(m.bloodGroup, 16),
+        guardianName: sanitizeGrpText(m.guardianName, 120),
         parentPhone: sanitizeGrpText(m.parentPhone, 10),
+        paymentMode: m.paymentMode ? normalizeGrpPaymentMode(m.paymentMode) : undefined,
       };
     });
     const scopedActor: ManagerGroupActorContext = { ...actor, actorBranchId: resolveScopedGrpBranch(undefined, actor) };

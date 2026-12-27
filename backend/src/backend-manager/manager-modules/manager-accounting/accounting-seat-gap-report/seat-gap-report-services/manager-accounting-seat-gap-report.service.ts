@@ -147,21 +147,17 @@ export class ManagerAccountingSeatGapReportService {
       }
       const bounded = rows.slice(0, MANAGER_SEAT_GAP_MAX_EXPORT_ROWS);
       const truncated = totalMatching > bounded.length;
-      const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Overbooked', 'Occupancy %', 'Currency', 'Actual Revenue', 'Potential Revenue', 'Revenue Gap', 'Status'].join(',');
+      const header = ['Seat No', 'Shift', 'Floor', 'Last Occupied Date', 'Gap Days', 'Currency', 'Revenue Loss', 'Status'].join(',');
       const lines = bounded.map((r) =>
         [
+          escapeCsvCell(r.seatCode),
           escapeCsvCell(r.shiftName),
-          escapeCsvCell(r.timing),
-          String(r.totalCapacity),
-          String(r.occupiedSeats),
-          String(r.vacantSeats),
-          String(r.overbookedCount ?? Math.max(0, r.occupiedSeats - r.totalCapacity)),
-          `${r.occupancyPct}%`,
+          escapeCsvCell(r.floor),
+          escapeCsvCell(r.lastOccupiedDate),
+          String(r.gapDays),
           escapeCsvCell(r.currency),
-          formatMinorToMajorCsv(r.actualRevenueMinor, r.currency),
-          formatMinorToMajorCsv(r.potentialRevenueMinor, r.currency),
-          formatMinorToMajorCsv(r.revenueGapMinor, r.currency),
-          escapeCsvCell(r.status ?? 'vacant'),
+          formatMinorToMajorCsv(r.revenueLossMinor, r.currency),
+          escapeCsvCell(r.status),
         ].join(','),
       );
       const businessDate = await resolveSeatGapBusinessDate(ds.manager, validLibraryId);

@@ -45,6 +45,7 @@ export interface ManagerFineSqlRow {
   readonly waiveReason: string | null;
   readonly status: string;
   readonly paidAt: string | null;
+  readonly addToRenewal?: boolean | null;
 }
 
 export interface ManagerFineLockedRow {

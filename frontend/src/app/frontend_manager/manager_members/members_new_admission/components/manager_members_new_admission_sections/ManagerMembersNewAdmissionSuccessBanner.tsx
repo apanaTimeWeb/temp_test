@@ -2,6 +2,8 @@
 
 import { normalizeAdmissionWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { getCurrentUser } from '@/lib/auth';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertCircle, CheckCircle2, IdCard, MessageSquare, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -72,8 +74,10 @@ export function ManagerMembersNewAdmissionSuccessBanner({
         `• Remaining Balance Due: ${formatAdmissionInr(Number(student.balanceDue))}${student.promiseDueDate ? ` (Promised Due Date: ${student.promiseDueDate})` : ''}\n`
       : `• Total Fees Paid: ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n`;
 
-    const text = encodeURIComponent(
-      `Hello ${student.fullName}, welcome to Central Library! 🎓\n\n` +
+    const sessionUser = getCurrentUser('manager');
+    const orgLabel = sessionUser?.libraryName?.trim() || sessionUser?.branchName?.trim() || 'Our Library';
+    const rawMessage =
+      `Hello ${student.fullName}, welcome to ${orgLabel}! 🎓\n\n` +
       `Your admission is successfully confirmed:\n` +
       `• Smart ID: ${student.smartId}\n` +
       `• Assigned Seat: ${student.seat || 'General Study'}\n` +
@@ -82,8 +86,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       paymentBreakdown +
       depositText +
       `\nYour digital ID card has been generated. Please keep these details handy during your library visits.\n\n` +
-      `— Central Library Administration`
-    );
+      `— ${orgLabel} Administration`;
+    const text = encodeURIComponent(rawMessage);
 
     const targetPhone = normalizeAdmissionWhatsAppPhone(cleanPhone);
     if (!targetPhone) {
@@ -95,6 +99,12 @@ export function ManagerMembersNewAdmissionSuccessBanner({
     if (popup) {
       popup.opener = null;
     }
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'welcome',
+      memberId: student.memberId,
+    });
     toast.success(`WhatsApp message opened for ${student.fullName} (+${targetPhone})`, { id: 'admission-wa-success' });
   };
 

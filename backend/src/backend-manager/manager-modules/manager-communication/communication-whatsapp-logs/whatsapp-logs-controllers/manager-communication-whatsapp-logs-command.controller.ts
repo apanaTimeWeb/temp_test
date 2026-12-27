@@ -29,7 +29,10 @@ import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-i
 import { MANAGER_WHATSAPP_LOGS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerCommunicationWhatsappLogsService } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-services/manager-communication-whatsapp-logs.service.js';
 
-import type { BulkQueueManagerWhatsappDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
+import {
+  BulkQueueManagerWhatsappDto,
+  CreateManualWhatsappLogDto,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
 import type { ManagerWhatsappLogsActorContext } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
@@ -58,6 +61,21 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerWhatsappLogsAct
 @Controller('api/v1/manager/communication/whatsapp-logs')
 export class ManagerCommunicationWhatsappLogsCommandController {
   constructor(private readonly service: ManagerCommunicationWhatsappLogsService) {}
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Record a manual client-side WhatsApp Web dispatch log' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Recorded manual WhatsApp log envelope' })
+  logManualMessage(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: CreateManualWhatsappLogDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
+    return this.service.logManualMessage(libraryId, dto, extractVerifiedActor(req));
+  }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })

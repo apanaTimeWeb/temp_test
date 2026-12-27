@@ -17,6 +17,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Calendar, CheckCircle2, CreditCard, Download, FileCheck, Hash, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface AdminFinancePaymentReceiptModalProps {
   payment: AdminFinancePayment | null;
@@ -66,6 +67,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
     const waUrl = buildWhatsAppLink(payment.studentPhone, text);
     const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    if (payment.studentPhone) recordAdminManualWhatsappDispatch({ recipientPhone: payment.studentPhone, messageContent: text, messageType: 'fee_receipt' });
   };
 
   const handleEmailReceipt = () => {

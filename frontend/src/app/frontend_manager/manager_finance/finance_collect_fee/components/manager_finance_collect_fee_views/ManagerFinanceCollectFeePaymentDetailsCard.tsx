@@ -31,6 +31,7 @@ interface ManagerFinanceCollectFeePaymentDetailsCardProps {
   isFullPayment: boolean;
   isAdvancePayment: boolean;
   remainingDuePaise: number;
+  promisedDate?: string;
   collectionType: ManagerFinanceCollectionType;
   txnId: string;
   isTxnIdMissing: boolean;
@@ -48,6 +49,7 @@ interface ManagerFinanceCollectFeePaymentDetailsCardProps {
   formatCurrency: (minorUnits: number) => string;
   toMinorUnits: (major: number) => number;
   onPaymentDateChange: (v: string) => void;
+  onPromisedDateChange?: (v: string) => void;
   onAmountChange: (v: string) => void;
   onTxnIdChange: (v: string) => void;
   onCollectedByChange: (v: string) => void;
@@ -89,6 +91,7 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
         isFullPayment={props.isFullPayment}
         isAdvancePayment={props.isAdvancePayment}
         remainingDuePaise={props.remainingDuePaise}
+        promisedDate={props.promisedDate}
         collectionType={props.collectionType}
         mode={props.mode}
         txnId={props.txnId}
@@ -99,6 +102,7 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
         formatCurrency={props.formatCurrency}
         toMinorUnits={props.toMinorUnits}
         onPaymentDateChange={props.onPaymentDateChange}
+        onPromisedDateChange={props.onPromisedDateChange}
         onAmountChange={props.onAmountChange}
         onTxnIdChange={props.onTxnIdChange}
         onCollectedByChange={props.onCollectedByChange}

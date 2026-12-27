@@ -22,6 +22,7 @@ const RawAutoSuspendRowSchema = z.object({
   status: z.string().nullable().optional(),
   feeStatus: z.string().nullable().optional(),
   dueFeeMinor: z.coerce.number().nullable().optional(),
+  hasActivePaymentPromise: z.boolean().nullable().optional(),
   reason: z.string().nullable().optional(),
 }).strict();
 
@@ -30,6 +31,10 @@ const ConfigPatchSchema = z.object({
   currentlySuspended: z.coerce.number().optional(),
   autoRestoredThisMonth: z.coerce.number().optional(),
   manualRestores: z.coerce.number().optional(),
+  maxConsecutiveAbsentDays: z.coerce.number().optional(),
+  releaseSeatOnSuspend: z.boolean().optional(),
+  sendWhatsappWarning: z.boolean().optional(),
+  ruleEnabled: z.boolean().optional(),
 }).strict();
 
 function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackIndex: number): ManagerFinanceAutoSuspendSuspendedStudent {
@@ -49,9 +54,13 @@ function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackInde
     shift: row.shift ?? 'Full Day',
     lastPaymentDate: row.lastPaymentDate ?? null,
     daysOverdue: row.daysOverdue ?? row.consecutiveAbsentDays ?? 0,
-    suspendedSince: row.suspendedSince ?? row.expiryDate ?? '',
+    suspendedSince: row.suspendedSince ?? '',
     phone: row.phone ?? undefined,
     status: row.status ?? undefined,
+    feeStatus: row.feeStatus ?? undefined,
+    dueFeeMinor: typeof row.dueFeeMinor === 'number' && Number.isFinite(row.dueFeeMinor) ? row.dueFeeMinor : undefined,
+    hasActivePaymentPromise: row.hasActivePaymentPromise ?? undefined,
+    reason: row.reason ?? undefined,
   };
 }
 
@@ -83,6 +92,10 @@ export const ManagerFinanceAutoSuspendListSchema = z
         currentlySuspended: patch?.currentlySuspended ?? rows.length,
         autoRestoredThisMonth: patch?.autoRestoredThisMonth ?? 0,
         manualRestores: patch?.manualRestores ?? 0,
+        maxConsecutiveAbsentDays: patch?.maxConsecutiveAbsentDays,
+        releaseSeatOnSuspend: patch?.releaseSeatOnSuspend,
+        sendWhatsappWarning: patch?.sendWhatsappWarning,
+        ruleEnabled: patch?.ruleEnabled,
       },
     };
   });
@@ -93,4 +106,16 @@ export const ManagerFinanceAutoSuspendExportCsvSchema = z.object({
   count: z.coerce.number(),
 }).strict();
 
+export const ManagerFinanceAutoSuspendKioskCheckSchema = z.object({
+  memberId: z.string(),
+  allowed: z.boolean(),
+  reason: z.string(),
+  status: z.string(),
+  daysOverdue: z.coerce.number(),
+  hasActivePaymentPromise: z.boolean(),
+  suspendedSince: z.string().nullable().optional().default(null),
+  isBlacklisted: z.boolean().optional().default(false),
+}).strict();
+
 export type ManagerFinanceAutoSuspendExportCsvResult = z.infer<typeof ManagerFinanceAutoSuspendExportCsvSchema>;
+export type ManagerFinanceAutoSuspendKioskCheckResult = z.infer<typeof ManagerFinanceAutoSuspendKioskCheckSchema>;

@@ -54,6 +54,19 @@ export class ManagerMembersAlumniReadRepository {
       params.push(`%${escaped}%`);
       where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(COALESCE(a.exam_name, '')) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(COALESCE(a.designation, '')) LIKE LOWER($${params.length}) ESCAPE '\\')`;
     }
+    if (filters.year) {
+      params.push(filters.year);
+      where += ` AND EXTRACT(YEAR FROM a.left_date)::int = $${params.length}::int`;
+    }
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND a.current_status = $${params.length}::public.manager_alumni_records_current_status_enum`;
+    }
+    if (filters.examStatus === 'UPSC') where += ` AND LOWER(COALESCE(a.exam_name, '')) LIKE '%upsc%'`;
+    else if (filters.examStatus === 'Banking') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(sbi|rbi|ibps|bank)'`;
+    else if (filters.examStatus === 'CA') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(\\yca\\y|chartered)'`;
+    else if (filters.examStatus === 'PSC') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(psc|ssc)'`;
+    else if (filters.examStatus === 'Technical') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(gate|neet|jee)'`;
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_MEMBERS_ALUMNI_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 

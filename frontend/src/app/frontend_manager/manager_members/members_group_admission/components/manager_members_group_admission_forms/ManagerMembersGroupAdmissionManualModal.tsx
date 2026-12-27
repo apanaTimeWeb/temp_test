@@ -10,8 +10,8 @@ import { ManagerMembersGroupAdmissionTableView } from '@/app/frontend_manager/ma
 import type { GroupAdmissionOptionsPayload } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
 import type { GroupBatchSubmitMeta } from '@/app/frontend_manager/manager_members/members_group_admission/hooks/useManagerMembersGroupAdmissionData';
 import {
-  MANAGER_GROUP_SEAT_CLUSTERS,
   autoAllocateAdjacentSeats,
+  buildLiveSeatClusters,
 } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { validateGroupManualRows } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionValidation';
 import { CheckCircle2, LayoutList, Plus, SlidersHorizontal, Users2, X } from 'lucide-react';
@@ -44,18 +44,20 @@ export function ManagerMembersGroupAdmissionManualModal({
 }: ManagerMembersGroupAdmissionManualModalProps) {
   const livePlanOptions = useMemo(() => (admissionOptions?.plans ?? []).map((p) => p.name).filter(Boolean), [admissionOptions]);
   const liveShiftOptions = useMemo(() => (admissionOptions?.shifts ?? []).map((s) => s.name).filter(Boolean), [admissionOptions]);
-  const liveSeatOptions = useMemo(() => {
-    if (!admissionOptions) return undefined;
-    return (admissionOptions.availableSeats ?? admissionOptions.seats ?? [])
-      .filter((s) => !s.status || s.status === 'FREE')
-      .map((s) => s.seatCode || s.seat_code || '').filter(Boolean);
-  }, [admissionOptions]);
+  const liveSeatClusters = useMemo(
+    () => buildLiveSeatClusters(admissionOptions?.availableSeats ?? admissionOptions?.seats ?? []),
+    [admissionOptions],
+  );
+  const liveSeatOptions = useMemo(
+    () => liveSeatClusters.flatMap((c) => c.seats),
+    [liveSeatClusters],
+  );
 
   const [meta, setMeta] = useState<GroupBatchMetaState>({
     batchName: '', coordinatorName: '', coordinatorPhone: '', planName: '', paymentMode: 'CASH', discountRupees: '0',
   });
   const [viewStyle, setViewStyle] = useState<'card' | 'table'>('card');
-  const [selectedClusterId, setSelectedClusterId] = useState<string>('row-a');
+  const [selectedClusterId, setSelectedClusterId] = useState<string>('');
   const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -73,6 +75,11 @@ export function ManagerMembersGroupAdmissionManualModal({
   }]);
 
   useEffect(() => {
+    if (liveSeatClusters.length === 0) return;
+    setSelectedClusterId((prev) => (prev && liveSeatClusters.some((c) => c.id === prev) ? prev : liveSeatClusters[0].id));
+  }, [liveSeatClusters]);
+
+  useEffect(() => {
     if (!admissionOptions) return;
     setMeta((prev) => ({
       ...prev,
@@ -83,9 +90,9 @@ export function ManagerMembersGroupAdmissionManualModal({
         ...row,
         plan: row.plan && livePlanOptions.includes(row.plan) ? row.plan : (livePlanOptions[0] ?? row.plan),
         shift: row.shift && liveShiftOptions.includes(row.shift) ? row.shift : (liveShiftOptions[0] ?? row.shift),
-        seatPreference: row.seatPreference && (liveSeatOptions ?? []).includes(row.seatPreference)
+        seatPreference: row.seatPreference && liveSeatOptions.includes(row.seatPreference)
           ? row.seatPreference
-          : (liveSeatOptions?.[idx] ?? liveSeatOptions?.[0] ?? ''),
+          : (liveSeatOptions[idx] ?? liveSeatOptions[0] ?? ''),
       })),
     );
   }, [admissionOptions, livePlanOptions, liveShiftOptions, liveSeatOptions]);
@@ -94,16 +101,22 @@ export function ManagerMembersGroupAdmissionManualModal({
 
   const handleMetaChange = <K extends keyof GroupBatchMetaState>(key: K, value: GroupBatchMetaState[K]) => {
     setMeta((prev) => ({ ...prev, [key]: value }));
+    if (key === 'planName') {
+      setManualRows((prev) => prev.map((row) => ({ ...row, plan: String(value) })));
+    }
   };
 
   const handleAllocateAdjacent = (clusterId: string = selectedClusterId) => {
-    const seats = liveSeatOptions && liveSeatOptions.length > 0
-      ? liveSeatOptions.slice(0, manualRows.length)
-      : autoAllocateAdjacentSeats(manualRows.length, clusterId);
+    if (liveSeatOptions.length < manualRows.length) {
+      toast.error(`Only ${liveSeatOptions.length} free seat(s) available for ${manualRows.length} student(s).`, { id: 'group-adjacent-insufficient' });
+      return;
+    }
+    const seats = autoAllocateAdjacentSeats(manualRows.length, clusterId, liveSeatClusters);
     setManualRows(manualRows.map((row, idx) => ({ ...row, seatPreference: seats[idx] || row.seatPreference })));
-    setSelectedClusterId(clusterId);
-    const chosen = MANAGER_GROUP_SEAT_CLUSTERS.find((c) => c.id === clusterId);
-    toast.success(`Allocated ${manualRows.length} seats (${seats.join(', ')}) in ${chosen?.name || 'Selected Row'}`, { id: 'group-adjacent-alloc' });
+    const nextClusterId = clusterId || liveSeatClusters[0]?.id || '';
+    setSelectedClusterId(nextClusterId);
+    const chosen = liveSeatClusters.find((c) => c.id === nextClusterId);
+    toast.success(`Allocated ${seats.length} seats (${seats.join(', ')}) in ${chosen?.name || 'Available Zone'}`, { id: 'group-adjacent-alloc' });
   };
 
   const addStudent = () => {
@@ -171,7 +184,7 @@ export function ManagerMembersGroupAdmissionManualModal({
               <Users2 size={22} className="text-primary-text shrink-0" />
               <span>Manual Group Admission Application</span>
             </h2>
-            <p className="text-xs text-text-secondary mt-0.5">Batch enrollment with explicit coordinator, plan, payment mode, and group discount</p>
+            <p className="text-xs text-text-secondary mt-0.5">Batch enrollment with explicit coordinator, shared batch plan, payment mode, and group discount</p>
           </div>
           <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
             <div className="flex bg-floating p-1 rounded-lg border border-border text-xs">
@@ -189,7 +202,7 @@ export function ManagerMembersGroupAdmissionManualModal({
         </div>
 
         <ManagerMembersGroupAdmissionBatchMetaBar meta={meta} memberCount={manualRows.length} planOptions={livePlanOptions} onChange={handleMetaChange} />
-        <ManagerMembersGroupAdmissionAdjacentClusterPanel manualRows={manualRows} selectedClusterId={selectedClusterId} onAllocateAdjacent={handleAllocateAdjacent} />
+        <ManagerMembersGroupAdmissionAdjacentClusterPanel manualRows={manualRows} clusters={liveSeatClusters} selectedClusterId={selectedClusterId} onAllocateAdjacent={handleAllocateAdjacent} />
 
         <div data-group-manual-body="true" className="flex-1 overflow-y-auto space-y-4 pr-1">
           {viewStyle === 'card' ? (

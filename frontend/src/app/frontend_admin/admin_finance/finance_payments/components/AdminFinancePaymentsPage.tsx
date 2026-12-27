@@ -28,6 +28,7 @@ import { Calendar, CreditCard, Download, FileSpreadsheet, FileText, Mail, Messag
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 const ADMIN_FINANCE_MODE_BADGE: Record<AdminFinancePayment['mode'], string> = {
   cash: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-success-text',
@@ -156,7 +157,8 @@ export function AdminFinancePaymentsPage() {
     const text = `Hello ${payment.studentName}, thank you for your payment!\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), payment.currencyCode, payment.amountUnit)}\nMode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.`;
     const popup = window.open(buildWhatsAppLink(payment.studentPhone, text), '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-  }, []);
+    if (payment.studentPhone) recordAdminManualWhatsappDispatch({ recipientPhone: payment.studentPhone, messageContent: text, messageType: 'fee_receipt', branchId: !isAllBranches ? selectedBranchId : undefined });
+  }, [isAllBranches, selectedBranchId]);
 
   const renderModeLabel = useCallback((mode: AdminFinancePayment['mode']) => mode === 'cash' ? t('CASH') : mode === 'upi' ? t('UPI') : mode === 'card' ? t('CARD') : mode === 'bank' ? t('BANK_TRANSFER') : t('UNKNOWN'), [t]);
 

@@ -1,8 +1,10 @@
 'use client';
 
 import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+import { formatBranchInfoDate } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { ArrowUpRight, Calendar, Clock, History, LifeBuoy, Mail, Phone, PhoneCall, User } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 
 function getInitials(name: string): string {
   const trimmed = name.trim();
@@ -24,6 +26,7 @@ function getInitials(name: string): string {
 /** Branch contact channels and manager administration audit summary cards. */
 export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { branchData: ManagerSettingsBranchInfoDraft }) {
   const tUi = useTranslations('manager.manager_branch_info.ui');
+  const locale = useLocale();
   const branchEmail = branchData.email.trim();
   const supportEmail = branchData.supportEmail.trim();
 
@@ -99,15 +102,14 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
                 <span className="font-medium text-text-primary text-xs truncate block">{supportEmail || '—'}</span>
               </div>
             </div>
-            {supportEmail ? (
-              <a
-                href={`mailto:${supportEmail}`}
-                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-success-bg hover:opacity-80 text-success text-xs font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
-              >
-                <span>{tUi('ticket_action')}</span>
-                <ArrowUpRight size={12} />
-              </a>
-            ) : null}
+            <Link
+              href="/frontend_manager/manager_settings/settings_help_support"
+              data-testid="manager_settings_branch_info-link-help-support"
+              className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-success-bg hover:opacity-80 text-success-text text-xs font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
+            >
+              <span>{tUi('ticket_action')}</span>
+              <ArrowUpRight size={12} />
+            </Link>
           </div>
         </div>
       </div>
@@ -142,7 +144,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               <Calendar size={12} className="text-warning" />
               <span>{tUi('establishment_date')}:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.establishmentDate || '—'}</span>
+            <span className="font-semibold text-text-primary">{formatBranchInfoDate(branchData.establishmentDate, locale)}</span>
           </div>
 
           <div className="flex items-center justify-between text-text-secondary">
@@ -150,7 +152,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               <History size={12} className="text-primary-text" />
               <span>{tUi('profile_created_date')}:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.profileCreatedDate || '—'}</span>
+            <span className="font-semibold text-text-primary">{formatBranchInfoDate(branchData.profileCreatedDate, locale)}</span>
           </div>
 
           <div className="flex items-center justify-between text-text-secondary">
@@ -158,7 +160,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               <Clock size={12} className="text-info" />
               <span>{tUi('last_updated_date')}:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.lastUpdatedDate || '—'}</span>
+            <span className="font-semibold text-text-primary">{formatBranchInfoDate(branchData.lastUpdatedDate, locale)}</span>
           </div>
         </div>
       </div>

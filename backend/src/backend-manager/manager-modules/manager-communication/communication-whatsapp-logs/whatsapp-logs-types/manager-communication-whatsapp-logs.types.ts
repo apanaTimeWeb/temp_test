@@ -13,6 +13,10 @@ export interface ManagerWhatsappLogsActorContext {
 export interface ManagerWhatsappLogsListFilters {
   readonly branchId?: string;
   readonly status?: ManagerWhatsappLogStatus;
+  readonly messageType?: string;
+  readonly dispatchMode?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly search?: string;
   readonly page?: number;
   readonly limit?: number;

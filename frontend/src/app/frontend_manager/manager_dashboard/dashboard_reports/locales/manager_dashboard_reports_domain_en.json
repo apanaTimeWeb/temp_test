@@ -85,9 +85,10 @@
         "page_of": "Page {page} of {total}",
         "col_shift_tier": "Shift Tier",
         "col_shift_hours": "Shift Hours",
-        "col_students_enrolled": "Students Enrolled",
+        "col_students_enrolled": "Active Enrolled",
+        "total_members_inline": "{total} total",
         "col_monthly_fee": "Monthly Fee",
-        "col_gross_monthly_revenue": "Gross Monthly Revenue",
+        "col_gross_monthly_revenue": "Net Revenue (After Refunds)",
         "col_collection_rate": "Collection Rate",
         "period_monthly": "Monthly",
         "period_weekly": "Weekly",
@@ -108,7 +109,12 @@
         "status_pending": "Pending",
         "status_open": "Open",
         "status_in_progress": "In Progress",
-        "status_completed": "Completed"
+        "status_completed": "Completed",
+        "status_maintenance": "Maintenance",
+        "status_broken": "Broken",
+        "date_error_incomplete": "Select both start and end dates for a custom range.",
+        "date_error_inverted": "Start date cannot be after end date.",
+        "date_error_future": "End date cannot be in the future."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

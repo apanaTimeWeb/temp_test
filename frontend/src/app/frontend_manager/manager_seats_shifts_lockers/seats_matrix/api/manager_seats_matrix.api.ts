@@ -9,6 +9,7 @@ import type {
   ShiftType,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
+import { parseManagerSeatShiftAllocations } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
 import { SeatsMatrixApiError } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
 import { apiFetch } from '@/lib/api';
@@ -138,6 +139,7 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
     wing: optionalString(item, 'wing', 'zoneLabel'),
     socketAvailable: typeof item.socketAvailable === 'boolean' ? item.socketAvailable : undefined,
     maintenanceNote: optionalString(item, 'maintenanceNote'),
+    shiftAllocations: parseManagerSeatShiftAllocations(item.shiftAllocations),
   }));
 }
 

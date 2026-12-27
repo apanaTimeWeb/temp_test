@@ -126,4 +126,24 @@ export class CreateManagerCollectFeeDto {
   @ApiPropertyOptional({ type: [CollectFeeCompositeItemDto], description: 'Optional multi-item receipt breakdown' })
   @IsOptional() @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => CollectFeeCompositeItemDto)
   compositeItems?: CollectFeeCompositeItemDto[];
+
+  @ApiPropertyOptional({ enum: ['monthly', 'dues', 'fine', 'partial', 'locker'] })
+  @IsOptional() @IsString() @IsIn(['monthly', 'dues', 'fine', 'partial', 'locker'])
+  collectionType?: 'monthly' | 'dues' | 'fine' | 'partial' | 'locker';
+
+  @ApiPropertyOptional({ example: '2026-12-26' })
+  @IsOptional() @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  periodStart?: string;
+
+  @ApiPropertyOptional({ example: '2027-01-26' })
+  @IsOptional() @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  periodEnd?: string;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR })
+  @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR)
+  targetAmountMinor?: number;
+
+  @ApiPropertyOptional({ example: '2027-01-05', description: 'Optional promised payment date for remaining due on partial payment' })
+  @IsOptional() @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  promisedDate?: string;
 }

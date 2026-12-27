@@ -41,7 +41,10 @@ import type {
   RenewManagerSubscriptionDto,
   UpgradeManagerSubscriptionDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
-import type { ManagerSubscriptionActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
+import type {
+  ManagerSubscriptionActorContext,
+  ManagerSubscriptionOptionsDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
 @Injectable()
 export class ManagerFinanceSubscriptionsService {
@@ -68,6 +71,8 @@ export class ManagerFinanceSubscriptionsService {
       const res = await this.readRepo.listSubscriptions(ds.manager, validLibraryId, {
         branchId: scopedBranchId, memberId, status,
         search: sanitizeSubText(query.search, MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX),
+        plan: sanitizeSubText(query.plan, MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX),
+        shift: sanitizeSubText(query.shift, MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX),
         page: query.page, limit: query.limit,
       });
       return {
@@ -88,6 +93,8 @@ export class ManagerFinanceSubscriptionsService {
     const memberId = query.memberId ? assertSubUuid(query.memberId, 'memberId') : undefined;
     const status = normalizeSubStatusFilter(query.status);
     const search = sanitizeSubText(query.search, MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX);
+    const plan = sanitizeSubText(query.plan, MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX);
+    const shift = sanitizeSubText(query.shift, MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX);
     const ds = assertSubDb(this.dataSource);
     return runSubOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
@@ -98,7 +105,7 @@ export class ManagerFinanceSubscriptionsService {
       let page = 1;
       while (collected.length < MANAGER_SUBSCRIPTIONS_LIMITS.EXPORT_MAX_ROWS) {
         const chunk = await this.readRepo.listSubscriptions(ds.manager, validLibraryId, {
-          branchId: scopedBranchId, memberId, status, search, page, limit: MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX,
+          branchId: scopedBranchId, memberId, status, search, plan, shift, page, limit: MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX,
         });
         collected.push(...chunk.items);
         if (chunk.items.length < MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
@@ -132,6 +139,21 @@ export class ManagerFinanceSubscriptionsService {
     return runSubOp(async () => ({
       success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_LOADED,
       data: await this.readRepo.getSubscriptionById(ds.manager, validLibraryId, validId, scopedActor),
+      requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
+  async listOptions(
+    libraryId: string | undefined,
+    branchId: string | undefined,
+    actor: ManagerSubscriptionActorContext = {},
+  ): Promise<ApiSuccess<ManagerSubscriptionOptionsDomain>> {
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedSubBranch(branchId, actor);
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => ({
+      success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTIONS_LISTED,
+      data: await this.readRepo.listOptions(ds.manager, validLibraryId, scopedBranchId),
       requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
     }));
   }

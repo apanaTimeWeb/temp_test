@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 
 const SUBMODULE_NAVIGATION = [
   { href: ADMIN_ROUTES.ASSETS_REGISTER, labelKey: 'SUBMODULE_ASSETS_REGISTER' },
+  { href: ADMIN_ROUTES.ASSETS_MAINTENANCE, labelKey: 'SUBMODULE_ASSETS_MAINTENANCE' },
 ] as const;
 
 export default function AdminAssetsLayout({ children }: { children: ReactNode }) {

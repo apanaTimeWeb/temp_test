@@ -69,6 +69,8 @@
         "backup_codes_title": "Emergency Recovery Codes",
         "backup_codes_desc": "Save these recovery codes in a safe place. If you lose access to your authenticator device, each code can be used once to sign in.",
         "btn_copy_all_codes": "Copy All Codes",
+        "btn_codes_saved_done": "I Have Saved Them",
+        "backup_codes_once_warning": "Shown once only — copy or store them now before closing this screen.",
         "btn_regenerate_codes": "Generate New Codes",
         "codes_copied_toast": "All recovery codes copied to clipboard!",
         "confirm_disable_2fa_title": "Disable Two-Factor Authentication?",

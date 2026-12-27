@@ -44,7 +44,14 @@ export function ManagerMembersAlumniClient() {
   }, [searchQuery]);
 
   const { records, meta: alumniMeta, createAlumni, deleteAlumni, isLoading, isError, error, refetch } =
-    useManagerMembersAlumniData(tenantScope, { page: page + 1, limit: pageSize, search: debouncedSearch || undefined });
+    useManagerMembersAlumniData(tenantScope, {
+      page: page + 1,
+      limit: pageSize,
+      search: debouncedSearch || undefined,
+      year: yearFilter !== 'All' ? yearFilter : undefined,
+      status: statusFilter !== 'All' ? statusFilter : undefined,
+      examStatus: examFilter !== 'All' ? examFilter : undefined,
+    });
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -110,13 +117,10 @@ export function ManagerMembersAlumniClient() {
     });
   }, [filteredAlumni, sortField, sortDirection]);
 
-  const hasClientOnlyFilters = yearFilter !== 'All' || statusFilter !== 'All' || examFilter !== 'All';
-  const totalRows = hasClientOnlyFilters ? sortedAlumni.length : alumniMeta.total;
+  const totalRows = alumniMeta.total;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
-  const paginatedAlumni = hasClientOnlyFilters
-    ? sortedAlumni.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize)
-    : sortedAlumni;
+  const paginatedAlumni = sortedAlumni;
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
@@ -174,14 +178,18 @@ export function ManagerMembersAlumniClient() {
     if (isError) return { successRate: '—', officersPercent: '—', avgTenure: '—' };
     const total = records.length;
     if (total === 0) return { successRate: '0%', officersPercent: '0%', avgTenure: '0 Mos' };
-    const cleared = records.filter((r) => r.currentStatus === 'Cleared Exam').length;
+    const examRecords = records.filter(
+      (r) => r.currentStatus !== 'Other' && r.currentStatus.toUpperCase() !== 'OTHER' && (r.exam || '').trim().toLowerCase() !== 'other',
+    );
+    const cleared = examRecords.filter((r) => r.currentStatus === 'Cleared Exam').length;
+    const successRate = examRecords.length === 0 ? '—' : `${Math.round((cleared / examRecords.length) * 100)}%`;
     const officers = records.filter((r) => /ias|ips|irs|ssc|bank|officer|rbi|inspector|govt|psu/i.test(r.designation || '') || /upsc|ssc|banking|state psc/i.test(r.exam || '')).length;
     let totalMonths = 0;
     records.forEach((r) => {
       const m = /(\d+)\s*(month|yr|year)/i.exec(r.duration);
       totalMonths += m && m[1] && m[2] ? (m[2].toLowerCase().startsWith('y') ? parseInt(m[1], 10) * 12 : parseInt(m[1], 10)) : 12;
     });
-    return { successRate: `${Math.round((cleared / total) * 100)}%`, officersPercent: `${Math.round((officers / total) * 100)}%`, avgTenure: `${formatAlumniDecimal(totalMonths / total)} Mos` };
+    return { successRate, officersPercent: `${Math.round((officers / total) * 100)}%`, avgTenure: `${formatAlumniDecimal(totalMonths / total)} Mos` };
   }, [records, isError]);
 
   if (isLoading && records.length === 0) {
@@ -222,7 +230,7 @@ export function ManagerMembersAlumniClient() {
         </div>
       )}
 
-      <ManagerMembersAlumniKpiGrid totalCount={records.length} kpis={kpis} />
+      <ManagerMembersAlumniKpiGrid totalCount={Math.max(alumniMeta.total, records.length)} kpis={kpis} />
 
       <ManagerMembersAlumniTable
         filteredAlumni={filteredAlumni} paginatedAlumni={paginatedAlumni} totalRows={totalRows}

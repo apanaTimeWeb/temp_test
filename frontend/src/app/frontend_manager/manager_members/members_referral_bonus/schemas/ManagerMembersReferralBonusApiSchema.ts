@@ -14,6 +14,7 @@ export const ManagerMembersReferralItemSchema = z.object({
   balanceMinor: z.number().int().nonnegative().optional(),
   currency: z.string().optional(),
   method: z.string().optional().default('—'),
+  plannedMethod: z.string().nullable().optional(),
   latestMode: z.string().nullable().optional(),
   latestVoucherId: z.string().nullable().optional(),
 });

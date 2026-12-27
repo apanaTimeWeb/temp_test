@@ -9300,5 +9300,83 @@
   "HOLD_DISBURSE_BLOCKED": "Release hold before disbursing salary",
   "TOAST_HOLD_SUCCESS": "Payroll for {name} placed on hold.",
   "TOAST_RELEASE_SUCCESS": "Payroll hold released for {name}.",
-  "TOAST_STATUS_ERROR": "Failed to update payroll status."
+  "TOAST_STATUS_ERROR": "Failed to update payroll status.",
+  "ADMIN_ASSETS_MAINTENANCE": {
+    "BADGE_READ_ONLY": "Managed by Branch Managers",
+    "TITLE": "Asset Maintenance",
+    "SUBTITLE": "Read-only view of branch maintenance tickets logged by managers across your library.",
+    "LOADING_ARIA": "Loading maintenance tickets",
+    "LOAD_FAILED": "Unable to load maintenance tickets right now. Please try again.",
+    "RETRY": "Retry",
+    "KPIS": {
+      "TOTAL_LOGS": "Total Tickets",
+      "TOTAL_LOGS_SUB": "All reported logs",
+      "PENDING": "Pending / Open",
+      "PENDING_SUB": "Awaiting assignment",
+      "IN_PROGRESS": "In Progress",
+      "IN_PROGRESS_SUB": "Active repair work",
+      "COMPLETED_COST": "Completed Cost",
+      "COMPLETED_COUNT": "{count} completed"
+    },
+    "FILTERS": {
+      "BRANCH_LABEL": "Filter by branch",
+      "ALL_BRANCHES": "All Branches",
+      "STATUS_LABEL": "Filter by status",
+      "ALL_STATUSES": "All Statuses",
+      "PRIORITY_LABEL": "Filter by priority",
+      "ALL_PRIORITIES": "All Priorities",
+      "TYPE_LABEL": "Filter by maintenance type",
+      "ALL_TYPES": "All Types",
+      "SEARCH_LABEL": "Search maintenance tickets",
+      "SEARCH_PLACEHOLDER": "Search asset, issue, vendor, or branch...",
+      "CLEAR": "Clear Filters"
+    },
+    "STATUS": {
+      "PENDING": "Pending",
+      "OPEN": "Open",
+      "IN_PROGRESS": "In Progress",
+      "COMPLETED": "Completed"
+    },
+    "PRIORITY": {
+      "ROUTINE": "Routine",
+      "URGENT": "Urgent",
+      "EMERGENCY": "Emergency"
+    },
+    "TYPE": {
+      "PREVENTIVE": "Preventive",
+      "BREAKDOWN": "Breakdown",
+      "INSPECTION": "Inspection"
+    },
+    "EXPENSE_SOURCE": {
+      "PETTY_CASH": "Petty Cash",
+      "BANK_DIRECT": "Bank Direct"
+    },
+    "TABLE": {
+      "ARIA_LABEL": "Asset maintenance tickets table",
+      "MOBILE_LIST_ARIA": "Asset maintenance tickets list",
+      "ASSET": "Asset",
+      "BRANCH": "Branch",
+      "ISSUE": "Issue",
+      "TYPE": "Type",
+      "PRIORITY": "Priority",
+      "STATUS": "Status",
+      "REPORTED": "Reported",
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "VENDOR": "Vendor",
+      "COST": "Cost",
+      "AUTO_EXPENSE": "Auto Expense",
+      "EMPTY_TITLE": "No maintenance tickets found",
+      "EMPTY_DESC": "Branch managers have not logged any matching maintenance tickets yet."
+    },
+    "PAGINATION": {
+      "SHOWING": "Showing",
+      "OF": "of",
+      "RESULTS": "tickets",
+      "ROWS_PER_PAGE": "Rows per page:",
+      "PREVIOUS": "Previous",
+      "NEXT": "Next",
+      "PAGE": "Page"
+    }
+  }
 }

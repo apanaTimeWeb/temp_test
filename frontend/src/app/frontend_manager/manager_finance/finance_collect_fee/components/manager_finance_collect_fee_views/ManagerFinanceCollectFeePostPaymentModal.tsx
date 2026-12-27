@@ -2,6 +2,7 @@
 
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { ArrowRight, CheckCircle2, MessageSquare, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId } from 'react';
@@ -71,21 +72,25 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
         ? lineItems.map((item) => `  • ${item.label}: ${formatCollectFeeInr(item.amount)}`).join('\n')
         : `  • ${tManagerUi('fee_collection_item')}: ${formatCollectFeeInr(totalAmount)}`;
 
-    const text = encodeURIComponent(
-      tManagerUi('wa_receipt_message', {
-        name: studentName,
-        receiptNumber,
-        smartId,
-        total: formatCollectFeeInr(totalAmount),
-        items: itemsSummary,
-        mode: paymentMode.toUpperCase() + (txnId ? ` (Ref: ${txnId})` : ''),
-        cycle: billingPeriod ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod}` : '',
-        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-      }),
-    );
+    const rawMessage = tManagerUi('wa_receipt_message', {
+      name: studentName,
+      receiptNumber,
+      smartId,
+      total: formatCollectFeeInr(totalAmount),
+      items: itemsSummary,
+      mode: paymentMode.toUpperCase() + (txnId ? ` (Ref: ${txnId})` : ''),
+      cycle: billingPeriod ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod}` : '',
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    });
+    const text = encodeURIComponent(rawMessage);
 
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'receipt',
+    });
     toast.success(tManagerUi('toast_wa_receipt_opened', { name: studentName }), { id: 'collect-fee-post-wa' });
   };
 

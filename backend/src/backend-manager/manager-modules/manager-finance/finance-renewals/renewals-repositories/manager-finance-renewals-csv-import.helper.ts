@@ -6,6 +6,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { MANAGER_RENEWALS_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import { addUtcDaysToIsoDate } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
+import { resolveRenewalActorDisplayName } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
 import { isMemberBlacklistedTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -123,13 +124,14 @@ export async function importRenewalsCsvTx(
     if (paidBig > 0n) {
       const paymentId = randomUUID();
       const receiptNumber = `RCP-CSV-${businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+      const receivedBy = await resolveRenewalActorDisplayName(manager, libraryId, actor.actorId);
       await manager.query(
         `INSERT INTO public.admin_payments (
            id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
            late_fee_minor, currency, mode, received_by, status, remark
          ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8,
            $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11)`,
-        [paymentId, libraryId, member.branch_id, receiptNumber, member.id, businessDate, paidBig.toString(), currency, row.paymentMode, actor.actorId?.trim() || 'Manager', row.remark],
+        [paymentId, libraryId, member.branch_id, receiptNumber, member.id, businessDate, paidBig.toString(), currency, row.paymentMode, receivedBy, row.remark],
       );
       const debitAccount = DEBIT_ACCOUNT_BY_MODE[String(row.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS';
       await manager.query(

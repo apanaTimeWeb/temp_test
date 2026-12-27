@@ -48,7 +48,10 @@ export function formatWifiQrPayload(config: WifiQrConfig): string {
 
 /** Generates a 2D boolean matrix representing the QR code; throws RangeError if payload exceeds version 10. */
 export function generateQrMatrix(text: string, ecLevel: QRErrorCorrection = 'M'): boolean[][] {
-  const payload = !text || text.trim() === '' ? 'WIFI:S:Library;T:nopass;;' : text;
+  const payload = text.trim();
+  if (!payload) {
+    throw new RangeError('Wi-Fi QR payload cannot be empty.');
+  }
   const ec = QRErrorCorrectLevel[ecLevel];
   const bytesCount = new TextEncoder().encode(payload).length;
   let typeNumber: number | null = null;

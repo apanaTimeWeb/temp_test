@@ -14,6 +14,7 @@ import { CheckCircle2, MessageSquare, Send, ShieldCheck, X } from 'lucide-react'
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 function progressWidthClass(pct: number): string {
   if (pct <= 0) return 'w-0';
@@ -83,7 +84,8 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
       .replace(/{lastSeen}/gi, item.lastSeen);
 
   const handleSendSingle = (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    const url = buildSafeWhatsAppUrl(item.parentPhone, personalize(activeTemplate, item));
+    const rawMsg = personalize(activeTemplate, item);
+    const url = buildSafeWhatsAppUrl(item.parentPhone, rawMsg);
     if (!url) {
       setSkippedKeys((prev) => new Set(prev).add(item.smartId));
       toast.error(tUi('toast_no_phone', { name: item.name }), {
@@ -93,6 +95,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
     }
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({ recipientPhone: item.parentPhone, messageContent: rawMsg, messageType: 'absentee' });
 
     setOpenedKeys((prev) => new Set(prev).add(item.smartId));
     toast.success(

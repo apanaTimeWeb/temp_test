@@ -76,6 +76,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     if (timeHorizon === 'this_week') return (p.daysUntilDue >= 0 && p.daysUntilDue <= 7) || (p.status === 'overdue' && p.daysUntilDue >= -7);
     if (timeHorizon === 'this_month') return (p.daysUntilDue >= 0 && p.daysUntilDue <= 30) || (p.status === 'overdue' && p.daysUntilDue >= -30);
     if (timeHorizon === 'custom') {
+      if (customStartDate && customEndDate && customStartDate > customEndDate) return false;
       if (customStartDate && p.expectedDate < customStartDate) return false;
       if (customEndDate && p.expectedDate > customEndDate) return false;
     }
@@ -240,6 +241,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
           <option value="pending">{tManagerUi('pending_96f608')}</option>
           <option value="fulfilled">{tManagerUi('fulfilled')}</option>
           <option value="overdue">{tManagerUi('overdue')}</option>
+          <option value="broken">Broken</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
           <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="min-h-11 w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">

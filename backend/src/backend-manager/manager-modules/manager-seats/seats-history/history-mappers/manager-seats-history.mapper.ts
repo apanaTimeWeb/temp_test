@@ -6,7 +6,15 @@ import type { ManagerSeatHistorySqlRow } from '@/backend-manager/manager-modules
 
 export class ManagerSeatsHistoryMapper {
   static toDomain(row: ManagerSeatHistorySqlRow): ManagerSeatsHistoryRowDomain {
-    const hasDuration = row.duration_days !== null && row.duration_days !== undefined && Number.isFinite(Number(row.duration_days));
+    const fromIso = /^\d{4}-\d{2}-\d{2}/.test(row.occupied_from ?? '') ? row.occupied_from.slice(0, 10) : '';
+    const tillIso = /^\d{4}-\d{2}-\d{2}/.test(row.occupied_till ?? '') ? (row.occupied_till ?? '').slice(0, 10) : '';
+    const isInverted = Boolean(fromIso && tillIso && tillIso < fromIso);
+    const hasDuration =
+      !isInverted &&
+      row.duration_days !== null &&
+      row.duration_days !== undefined &&
+      Number.isFinite(Number(row.duration_days));
+    const durationDays = hasDuration ? Math.max(0, Math.trunc(Number(row.duration_days))) : null;
     return {
       id: row.id,
       seatNo: row.seat_code?.trim() ?? '',
@@ -15,9 +23,11 @@ export class ManagerSeatsHistoryMapper {
       shift: row.shift_name?.trim() ?? '',
       occupiedFrom: row.occupied_from,
       occupiedTill: row.occupied_till ?? '',
-      duration: hasDuration ? `${String(Math.max(0, Math.trunc(Number(row.duration_days))))} days` : '',
+      duration: durationDays !== null ? `${String(durationDays)} days` : '',
+      durationDays,
       reason: row.reason,
       status: row.status,
+      ...(isInverted ? { isInverted: true } : {}),
       ...(row.member_deleted ? { isDeleted: true } : {}),
       ...(row.member_transferred ? { isTransferred: true } : {}),
     };

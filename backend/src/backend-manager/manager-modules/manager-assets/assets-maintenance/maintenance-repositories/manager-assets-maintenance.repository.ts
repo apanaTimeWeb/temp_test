@@ -67,11 +67,15 @@ export class ManagerAssetsMaintenanceRepository {
     }
 
     const id = randomUUID();
-      await manager.query(
-        `INSERT INTO public.manager_asset_maintenance_logs (id, library_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status)
-         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, $11::public.manager_asset_maintenance_logs_status_enum)`,
-        [id, libraryId, asset.branch_id, asset.id, dto.issue.trim(), reportedDate, scheduledDate, dto.vendorName?.trim() || null, String(dto.costMinor ?? 0), asset.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, ManagerAssetMaintenanceStatus.PENDING],
-      );
+    const priority = dto.priority ?? 'ROUTINE';
+    const maintenanceType = dto.maintenanceType ?? 'PREVENTIVE';
+    const autoPostToExpenses = dto.autoPostToExpenses === true && (dto.costMinor ?? 0) > 0;
+    const expensePaymentSource = autoPostToExpenses ? (dto.expensePaymentSource ?? 'PETTY_CASH') : null;
+    await manager.query(
+      `INSERT INTO public.manager_asset_maintenance_logs (id, library_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status, priority, maintenance_type, auto_post_to_expenses, expense_payment_source)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, $11::public.manager_asset_maintenance_logs_status_enum, $12, $13, $14::boolean, $15)`,
+      [id, libraryId, asset.branch_id, asset.id, dto.issue.trim(), reportedDate, scheduledDate, dto.vendorName?.trim() || null, String(dto.costMinor ?? 0), asset.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, ManagerAssetMaintenanceStatus.PENDING, priority, maintenanceType, autoPostToExpenses, expensePaymentSource],
+    );
 
     await manager.query(
       `UPDATE public.admin_assets
@@ -85,15 +89,17 @@ export class ManagerAssetsMaintenanceRepository {
     return saved;
   }
 
-  /** Updates maintenance ticket status, blocks COMPLETED re-opening, auto-logs expense on COMPLETED, and restores asset. */
+  /** Updates maintenance ticket status, blocks COMPLETED re-opening, respects autoPostToExpenses/isPettyCashRequest, and restores asset. */
   async updateStatus(
     manager: EntityManager, libraryId: string, id: string, nextStatus: ManagerAssetMaintenanceStatus,
-    costMinor: number | undefined, actorId: string, today: string, branchId?: string, mode?: ManagerAssetMaintenanceExpenseModeInput,
+    costMinor: number | undefined, actorId: string, today: string, branchId?: string,
+    mode?: ManagerAssetMaintenanceExpenseModeInput,
+    options?: { autoPostToExpenses?: boolean; isPettyCashRequest?: boolean },
   ): Promise<ManagerAssetMaintenanceUpdateOutcome> {
     const refRows = (await manager.query(`SELECT asset_id::text AS asset_id, branch_id::text AS branch_id FROM public.manager_asset_maintenance_logs WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`, [libraryId, id, branchId ?? null])) as Array<{ asset_id: string; branch_id: string }>;
     if (!refRows[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
     await manager.query(`SELECT id FROM public.admin_assets WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL FOR UPDATE`, [libraryId, refRows[0].asset_id, refRows[0].branch_id]);
-    const rows = (await manager.query(`SELECT id::text AS id, branch_id::text AS branch_id, asset_id::text AS asset_id, expense_id::text AS expense_id, issue, vendor_name, cost_minor::text AS cost_minor, currency, status::text AS status FROM public.manager_asset_maintenance_logs WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`, [libraryId, id, branchId ?? null])) as Array<{ id: string; branch_id: string; asset_id: string; expense_id: string | null; issue: string; vendor_name: string | null; cost_minor: string; currency: string; status: string }>;
+    const rows = (await manager.query(`SELECT id::text AS id, branch_id::text AS branch_id, asset_id::text AS asset_id, expense_id::text AS expense_id, issue, vendor_name, cost_minor::text AS cost_minor, currency, status::text AS status, auto_post_to_expenses AS "autoPostToExpenses", expense_payment_source AS "expensePaymentSource" FROM public.manager_asset_maintenance_logs WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`, [libraryId, id, branchId ?? null])) as Array<{ id: string; branch_id: string; asset_id: string; expense_id: string | null; issue: string; vendor_name: string | null; cost_minor: string; currency: string; status: string; autoPostToExpenses?: boolean | null; expensePaymentSource?: string | null }>;
 
     const log = rows[0];
     if (!log) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
@@ -105,17 +111,19 @@ export class ManagerAssetsMaintenanceRepository {
     let expenseId = log.expense_id;
     let createdExpenseId: string | null = null;
 
+    const shouldAutoPost = options?.autoPostToExpenses !== undefined ? options.autoPostToExpenses : (log.autoPostToExpenses !== false);
+    const isPettyCash = options?.isPettyCashRequest !== undefined ? options.isPettyCashRequest : (log.expensePaymentSource === 'PETTY_CASH');
     const trimmedActor = actorId.trim();
     const isUuidActor = UUID_RE.test(trimmedActor);
     let actorLabel = trimmedActor.slice(0, 120) || 'System';
     if (nextStatus === ManagerAssetMaintenanceStatus.COMPLETED) {
-      if (finalCostBi > 0n && !expenseId) {
+      if (finalCostBi > 0n && !expenseId && shouldAutoPost) {
         if (isUuidActor) {
           const userRows = (await manager.query(`SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [trimmedActor])) as Array<{ name?: string | null }>;
           if (userRows[0]?.name) actorLabel = userRows[0].name.slice(0, 120);
         }
         const paidByValue = isUuidActor ? actorLabel : 'System';
-        const requestedByValue = isUuidActor ? actorLabel : null;
+        const requestedByValue = isUuidActor ? trimmedActor : null;
         const resolvedMode = normalizeExpenseMode(mode);
         expenseId = randomUUID();
         createdExpenseId = expenseId;
@@ -125,8 +133,8 @@ export class ManagerAssetsMaintenanceRepository {
         const categoryId = catRows[0]?.id ?? null;
         await manager.query(
           `INSERT INTO public.admin_expenses (id, library_id, branch_id, expense_date, category_id, category_name, description, amount_minor, currency, paid_by, mode, vendor_name, voucher_no, requested_by, is_petty_cash_request, status, revision)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $12::uuid, 'Maintenance', $5, $6::bigint, $7, $8, $13::public.admin_expenses_mode_enum, $9, $10, $11, false, 'PENDING_APPROVAL'::public.admin_expenses_status_enum, 0)`,
-          [expenseId, libraryId, log.branch_id, today, desc, finalCostBi.toString(), log.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, paidByValue, log.vendor_name ? log.vendor_name.slice(0, 120) : null, voucherNo, requestedByValue, categoryId, resolvedMode],
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $12::uuid, 'Maintenance', $5, $6::bigint, $7, $8, $13::public.admin_expenses_mode_enum, $9, $10, $11, $14::boolean, 'PENDING_APPROVAL'::public.admin_expenses_status_enum, 0)`,
+          [expenseId, libraryId, log.branch_id, today, desc, finalCostBi.toString(), log.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, paidByValue, log.vendor_name ? log.vendor_name.slice(0, 120) : null, voucherNo, requestedByValue, categoryId, resolvedMode, isPettyCash],
         );
       }
       if ((await this.readRepository.countOpenTicketsForAsset(manager, libraryId, log.asset_id, id)) === 0) {
@@ -163,19 +171,22 @@ export class ManagerAssetsMaintenanceRepository {
     manager: EntityManager, libraryId: string, id: string, branchId?: string,
   ): Promise<ManagerAssetMaintenanceDeleteOutcome> {
     const locked = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS "branchId", asset_id::text AS "assetId", status::text AS status
+      `SELECT id::text AS id, branch_id::text AS "branchId", asset_id::text AS "assetId", expense_id::text AS "expenseId", status::text AS status
          FROM public.manager_asset_maintenance_logs
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, id, branchId ?? null],
-    )) as Array<{ id: string; branchId: string; assetId: string; status: string }>;
+    )) as Array<{ id: string; branchId: string; assetId: string; expenseId?: string | null; status: string }>;
     if (!locked[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
     if (locked[0].status === ManagerAssetMaintenanceStatus.COMPLETED) {
       throw new ManagerAssetsMaintenanceConflictException('ALREADY_COMPLETED', 'Completed maintenance log cannot be deleted.');
     }
+    if (locked[0].expenseId) {
+      throw new ManagerAssetsMaintenanceConflictException('CONFLICT', 'Maintenance log with a linked expense voucher cannot be deleted.');
+    }
     const rows = extractReturning<{ id: string; branchId: string; assetId: string; status: string }>(
       await manager.query(
         `UPDATE public.manager_asset_maintenance_logs SET deleted_at = NOW(), updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND status::text <> 'COMPLETED' AND deleted_at IS NULL
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND status::text <> 'COMPLETED' AND expense_id IS NULL AND deleted_at IS NULL
           RETURNING id::text AS id, branch_id::text AS "branchId", asset_id::text AS "assetId", status::text AS status`,
         [libraryId, id, locked[0].branchId],
       ),

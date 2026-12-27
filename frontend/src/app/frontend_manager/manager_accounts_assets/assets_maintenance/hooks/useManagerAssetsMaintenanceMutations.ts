@@ -15,10 +15,7 @@ import {
   MaintenanceDomainError,
   resolveMaintenanceErrorMessage,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceErrorHelpers';
-import {
-  downloadServerMaintenanceCsv,
-  formatMaintenanceMinorInr,
-} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { downloadServerMaintenanceCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -39,10 +36,29 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
   const pendingExpenseModeRef = useRef<Map<string, 'CASH' | 'BANK'>>(new Map());
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedAll(sessionScope) });
+  const invalidate = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedAll(sessionScope) }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'accounts_assets', 'assets_register'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'accounts_assets', 'expenses'] }),
+    ]);
+  };
   const createMutation = useMutation({
     mutationFn: async (newLog: MaintenanceLogItem) => {
-      const payload = { assetId: String(newLog.assetId ?? newLog.id), issue: newLog.issue, scheduledDate: newLog.scheduledDate || undefined, vendorName: newLog.vendor || undefined, costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))) };
+      const wantAutoPost = Boolean(newLog.cost > 0 && newLog.autoPostToExpenses !== false);
+      const payload = {
+        assetId: String(newLog.assetId ?? newLog.id),
+        issue: newLog.issue,
+        scheduledDate: newLog.scheduledDate || undefined,
+        vendorName: newLog.vendor || undefined,
+        costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
+        ...(newLog.priority ? { priority: newLog.priority.toUpperCase() as 'ROUTINE' | 'URGENT' | 'EMERGENCY' } : {}),
+        ...(newLog.type ? { maintenanceType: newLog.type.toUpperCase() as 'PREVENTIVE' | 'BREAKDOWN' | 'INSPECTION' } : {}),
+        autoPostToExpenses: wantAutoPost,
+        ...(wantAutoPost
+          ? { expensePaymentSource: (newLog.expensePaymentSource === 'bank_direct' ? 'BANK_DIRECT' : 'PETTY_CASH') as 'PETTY_CASH' | 'BANK_DIRECT' }
+          : {}),
+      };
       const fingerprint = JSON.stringify(payload);
       if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
       const res = await createManagerAssetsMaintenanceOrder(payload, createKeyRef.current.key);
@@ -55,9 +71,8 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
       if (newLog.cost > 0 && newLog.autoPostToExpenses !== false && newLog.expensePaymentSource) {
         pendingExpenseModeRef.current.set(ticketKey, newLog.expensePaymentSource === 'bank_direct' ? 'BANK' : 'CASH');
       }
-      const sourceLabel = newLog.expensePaymentSource === 'bank_direct' ? tUi('bank_owner_direct') : tUi('petty_cash_float');
       const msg = newLog.cost > 0 && newLog.autoPostToExpenses !== false
-        ? tUi('toast_created_with_expense', { amount: formatMaintenanceMinorInr(newLog.cost), source: sourceLabel })
+        ? tUi('toast_created_pending_expense', { assetName: newLog.assetName })
         : tUi('toast_created', { assetName: newLog.assetName });
       toast.success(msg, { id: `manager-maintenance-create-${ticketKey}` });
       await invalidate();
@@ -65,14 +80,21 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   });
 
   const statusMutation = useMutation({
-    mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string; mode?: string }) => {
+    mutationFn: async (vars: {
+      logItem: MaintenanceLogItem;
+      nextStatus: string;
+      mode?: string;
+      options?: { costMinor?: number; autoPostToExpenses?: boolean; isPettyCashRequest?: boolean };
+    }) => {
       const idStr = vars.logItem.backendId ?? String(vars.logItem.id);
       const backendStatus = vars.nextStatus === 'completed' ? 'COMPLETED' : vars.nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
       if (!statusKeyRef.current || statusKeyRef.current.id !== idStr || statusKeyRef.current.status !== backendStatus) {
         statusKeyRef.current = { id: idStr, status: backendStatus, key: createIdempotencyKey() };
       }
-      const resolvedMode = vars.mode ?? (backendStatus === 'COMPLETED' ? pendingExpenseModeRef.current.get(idStr) : undefined);
-      const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key, resolvedMode);
+      const resolvedMode = vars.mode ?? (backendStatus === 'COMPLETED'
+        ? (pendingExpenseModeRef.current.get(idStr) ?? (vars.logItem.expensePaymentSource === 'bank_direct' ? 'BANK' : undefined))
+        : undefined);
+      const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key, resolvedMode, vars.options);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       if (backendStatus === 'COMPLETED') pendingExpenseModeRef.current.delete(idStr);
       return vars;
@@ -120,8 +142,13 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
     catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-create-error' }); return false; }
   }, [createMutation, tErrors]);
 
-  const updateOrderStatus = useCallback(async (logItem: MaintenanceLogItem, nextStatus: string, mode?: string): Promise<boolean> => {
-    try { await statusMutation.mutateAsync({ logItem, nextStatus, mode }); return true; }
+  const updateOrderStatus = useCallback(async (
+    logItem: MaintenanceLogItem,
+    nextStatus: string,
+    mode?: string,
+    options?: { costMinor?: number; autoPostToExpenses?: boolean; isPettyCashRequest?: boolean },
+  ): Promise<boolean> => {
+    try { await statusMutation.mutateAsync({ logItem, nextStatus, mode, options }); return true; }
     catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-status-error' }); return false; }
   }, [statusMutation, tErrors]);
 

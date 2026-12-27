@@ -31,7 +31,11 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <p className="text-2xl sm:text-3xl font-extrabold text-text-primary font-mono tracking-tight">
             {displayMetric(branchData.totalSeatingCapacity)}
           </p>
-          <p className="text-xs text-warning mt-1">{tUi('seats')}</p>
+          <p className="text-xs text-warning mt-1">
+            {typeof branchData.liveSeatsCount === 'number'
+              ? tUi('configured_seats_count', { count: branchData.liveSeatsCount })
+              : tUi('seats')}
+          </p>
         </div>
       </div>
 
@@ -82,7 +86,11 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <p className="text-sm sm:text-base font-extrabold text-success tracking-tight truncate" title={branchData.workingHours}>
             {branchData.workingHours || '—'}
           </p>
-          <p className="text-xs text-success mt-1">{tUi('working_days')}</p>
+          <p className="text-xs text-success mt-1">
+            {branchData.weeklyHolidays?.trim()
+              ? tUi('weekly_holiday_closed', { days: branchData.weeklyHolidays.trim() })
+              : tUi('working_days')}
+          </p>
         </div>
       </div>
     </div>

@@ -41,6 +41,12 @@ export class ManagerExpensesQueryDto extends PaginationQueryDto {
   @IsIn(MANAGER_EXPENSE_STATUS_FILTER_VALUES)
   status?: ManagerExpenseStatusFilter;
 
+  @ApiPropertyOptional({ enum: ManagerExpensePaymentMode, description: 'Optional payment mode filter' })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsEnum(ManagerExpensePaymentMode)
+  mode?: ManagerExpensePaymentMode;
+
   @ApiPropertyOptional({ maxLength: MANAGER_EXPENSES_CATEGORY_MAX_LEN })
   @IsOptional()
   @Transform(({ value }) => sanitizeText(value))

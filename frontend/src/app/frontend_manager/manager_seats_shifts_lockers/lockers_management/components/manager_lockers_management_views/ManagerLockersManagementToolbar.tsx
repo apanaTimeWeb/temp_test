@@ -2,7 +2,7 @@
 
 import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { isLockerDateExpired } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
-import { ChevronDown, RotateCcw, Search, X } from 'lucide-react';
+import { RotateCcw, Search, X } from 'lucide-react';
 
 interface ManagerLockersManagementToolbarProps {
   lockers: Locker[];
@@ -26,7 +26,7 @@ export function ManagerLockersManagementToolbar({
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-0.5">
       {/* Interactive Status KPI Counter Pills with Semantic Color Active States */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex flex-wrap items-center gap-2 pb-1">
         {([
           {
             id: 'all',
@@ -77,11 +77,11 @@ export function ManagerLockersManagementToolbar({
             id: 'Maintenance',
             label: tManagerUi('maintenance'),
             count: lockers.filter((l) => l.status === 'Maintenance').length,
-            activeClass: 'bg-warning text-on-warning ring-1 ring-warning shadow-card hover:opacity-90',
+            activeClass: 'bg-surface-highlight text-text-primary ring-1 ring-border shadow-card',
             activeBadge: 'bg-card text-text-primary',
-            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-warning hover:border-warning hover:bg-warning-bg',
-            inactiveBadge: 'bg-warning-bg text-warning',
-            dotColor: 'bg-warning',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-border hover:bg-surface-hover',
+            inactiveBadge: 'bg-surface-highlight text-text-secondary',
+            dotColor: 'bg-text-secondary',
           },
         ] as const).map((tab) => {
           const isActive = statusFilter === tab.id;
@@ -132,22 +132,6 @@ export function ManagerLockersManagementToolbar({
               <X size={13} />
             </button>
           )}
-        </div>
-
-        <div className="relative w-36">
-          <select id="lockersmanagementtoolbar_statusfilter_1"
-            name="statusFilter"
-            aria-label={tManagerUi('filter_by_status')}
-            className="mgr-input text-xs w-full min-h-11 pr-8 appearance-none cursor-pointer rounded-xl bg-surface"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="all">{tManagerUi('all_statuses')}</option>
-            <option value="Free">{tManagerUi('free')}</option>
-            <option value="Occupied">{tManagerUi('occupied')}</option>
-            <option value="Maintenance">{tManagerUi('maintenance')}</option>
-          </select>
-          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
         </div>
 
         {(statusFilter !== 'all' || mainTableSearch.trim() !== '') && (

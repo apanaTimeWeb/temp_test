@@ -60,7 +60,7 @@ export default function ManagerFinanceSecurityDepositsTable({
 }: ManagerFinanceSecurityDepositsTableProps) {
   return (
     <div className="w-full fin-card overflow-x-auto">
-      <table className="w-full min-w-[950px]">
+      <table className="w-full min-w-[760px]">
         <thead className="whitespace-nowrap">
           <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student, 'left')}
@@ -90,9 +90,11 @@ export default function ManagerFinanceSecurityDepositsTable({
                 key={d.backendId ?? String(d.id)}
                 className="fin-table-hover-row fin-table-row border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12"
               >
-                <td className="py-3 px-4">
+                <td className="py-2.5 px-3">
                   <div className="fin-cell-name font-semibold">{d.studentName}</div>
-                  <div className="fin-cell-subtext font-mono">{d.smartId}</div>
+                  <div className="fin-cell-subtext font-mono">
+                    {d.smartId}{d.seatCode ? ` • ${d.seatCode}` : ''}
+                  </div>
                 </td>
                 <td className="py-3 px-4 text-right font-semibold fin-text-body">{formatDepositInr(d.depositAmount)}</td>
                 <td className="py-3 px-4">
@@ -129,6 +131,9 @@ export default function ManagerFinanceSecurityDepositsTable({
                   )}
                   {d.status === 'refunded' && (
                     <span className="fin-cell-subtext text-success-text font-medium">✓ Refunded {d.refundedDate}</span>
+                  )}
+                  {d.status === 'forfeited' && (
+                    <span className="fin-cell-subtext text-danger-text font-medium">Forfeited</span>
                   )}
                 </td>
               </tr>

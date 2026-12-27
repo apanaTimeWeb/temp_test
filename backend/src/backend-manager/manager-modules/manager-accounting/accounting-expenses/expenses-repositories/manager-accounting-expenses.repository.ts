@@ -11,6 +11,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
 import {
   ManagerAccountingExpensesConflictException,
+  ManagerAccountingExpensesForbiddenException,
   ManagerAccountingExpensesNotFoundException,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
 import {
@@ -92,23 +93,26 @@ export class ManagerAccountingExpensesRepository {
   }
 
   /**
-   * Soft-deletes a PENDING_APPROVAL expense under FOR UPDATE lock; blocks deleting APPROVED/ledger-posted expenses with 409 (U31-B01, U31-B03, U31-B04).
+   * Soft-deletes a PENDING_APPROVAL expense under FOR UPDATE lock; blocks deleting APPROVED/ledger-posted expenses with 409
+   * and blocks managers from deleting Admin-owned or another user's expense with 403 (MGR-26.3, U31-B01/B03/B04).
    */
   async softDeleteExpense(
     manager: EntityManager,
     libraryId: string,
     id: string,
     branchId?: string,
+    actor?: { actorId: string; isAdmin: boolean },
   ): Promise<ManagerExpenseSoftDeleteOutcome> {
     const locked = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS "branchId", status::text AS status, amount_minor::text AS "amountMinor"
+      `SELECT id::text AS id, branch_id::text AS "branchId", status::text AS status,
+              amount_minor::text AS "amountMinor", requested_by AS "requestedBy"
          FROM public.admin_expenses
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($3::uuid IS NULL OR branch_id = $3::uuid)
           AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, id, branchId ?? null],
-    )) as Array<{ id: string; branchId: string; status: string; amountMinor: string }>;
+    )) as Array<{ id: string; branchId: string; status: string; amountMinor: string; requestedBy?: string | null }>;
     const existing = locked[0];
     if (!existing) {
       throw new ManagerAccountingExpensesNotFoundException('Expense record not found.');
@@ -117,6 +121,14 @@ export class ManagerAccountingExpensesRepository {
       throw new ManagerAccountingExpensesConflictException(
         `Cannot delete expense in ${existing.status} status; only PENDING_APPROVAL expenses may be deleted.`,
       );
+    }
+    if (actor && !actor.isAdmin) {
+      const ownerId = existing.requestedBy?.trim().toLowerCase() ?? '';
+      if (!ownerId || ownerId !== actor.actorId.trim().toLowerCase()) {
+        throw new ManagerAccountingExpensesForbiddenException(
+          'Only the creator or an admin may delete this pending expense.',
+        );
+      }
     }
 
     const rows = extractReturning<{ id: string; branchId: string; status: string; amountMinor: string }>(

@@ -74,9 +74,16 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
       </ManagerAttendanceQrScannerHarness>,
     );
 
-    const sessionPinInput = await screen.findByPlaceholderText('Optional lock PIN (min 4)');
+    const sessionPinInput = await screen.findByPlaceholderText('Lock PIN (4-6 digits)');
     expect(screen.queryByText(/1234/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Quick Test/i)).not.toBeInTheDocument();
+
+    // Empty or invalid PIN must NOT launch kiosk mode
+    fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));
+    expect(screen.queryByText(/Kiosk Tablet Mode Active \(Locked\)/i)).not.toBeInTheDocument();
+    fireEvent.change(sessionPinInput, { target: { value: '12ab' } });
+    fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));
+    expect(screen.queryByText(/Kiosk Tablet Mode Active \(Locked\)/i)).not.toBeInTheDocument();
 
     fireEvent.change(sessionPinInput, { target: { value: '7410' } });
     fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));

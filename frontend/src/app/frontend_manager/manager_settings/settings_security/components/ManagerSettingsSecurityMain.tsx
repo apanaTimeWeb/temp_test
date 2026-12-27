@@ -3,6 +3,7 @@
 import { ManagerSettingsSecurityActiveSessionsPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityActiveSessionsPanel';
 import { ManagerSettingsSecurityErrorBoundary } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityErrorBoundary';
 import { ManagerSettingsSecurityHeader } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityHeader';
+import { ManagerSettingsSecurityLoadingState } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoadingState';
 import { ManagerSettingsSecurityLoginHistoryPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoginHistoryPanel';
 import { ManagerSettingsSecurityPasswordForm } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPasswordForm';
 import '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityStyles.css';
@@ -36,9 +37,9 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
 
   const [activeTab, setActiveTab] = useState<ManagerSecurityTab>(initialResolvedTab);
   const {
-    profile, twoFactor, orgMfaRequired, activeSessions, loginHistory, loginHistoryTotal,
+    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
     historyPage, setHistoryPage, historyLimit,
-    isError, refetch,
+    isLoading, isError, refetch,
     isSettingUpMfa, isVerifyingMfa, isDisablingMfa,
     startMfaSetup, verifyAndEnableMfa, disableMfa,
     revokeSession, logoutAllOtherSessions,
@@ -57,6 +58,12 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
     } catch { /* SSR or test runner */ }
   };
 
+  if (isLoading) {
+    return <ManagerSettingsSecurityLoadingState />;
+  }
+
+  const totalSessionsDisplay = activeSessionsTotal > activeSessions.length ? activeSessionsTotal : activeSessions.length;
+
   return (
     <div data-testid="manager_settings_security-page" className="mgr-page-animate pb-8 space-y-4 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border">
@@ -74,6 +81,7 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
         twoFactor={twoFactor}
         orgMfaRequired={orgMfaRequired}
         activeSessions={activeSessions}
+        activeSessionsTotal={totalSessionsDisplay}
       />
 
       {isError && (
@@ -98,7 +106,7 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
         <ManagerSettingsSecurityTabs
           activeTab={activeTab}
           onTabChange={handleTabChange}
-          activeSessionsCount={activeSessions.length}
+          activeSessionsCount={totalSessionsDisplay}
           is2faEnabled={twoFactor.enabled}
         />
 
@@ -108,6 +116,8 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
           {activeTab === '2fa' && (
             <ManagerSettingsSecurityTwoFactorPanel
               twoFactor={twoFactor}
+              backupCodes={backupCodes}
+              onClearBackupCodes={clearBackupCodes}
               isSettingUpMfa={isSettingUpMfa}
               isVerifyingMfa={isVerifyingMfa}
               isDisablingMfa={isDisablingMfa}
@@ -120,6 +130,7 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
           {activeTab === 'sessions' && (
             <ManagerSettingsSecurityActiveSessionsPanel
               sessions={activeSessions}
+              totalCount={totalSessionsDisplay}
               onRevokeSession={revokeSession}
               onLogoutAllOtherSessions={logoutAllOtherSessions}
             />

@@ -299,7 +299,16 @@
         "banner_complaint_saved": "शिकायत शाखा रजिस्टर में सफलतापूर्वक सहेजी गई।",
         "no_search_matches": "आपकी खोज या फ़िल्टर से कोई शिकायत मेल नहीं खाती।",
         "toast_copy_failed": "विवरण क्लिपबोर्ड पर कॉपी नहीं हो सका। कृपया मैन्युअल रूप से कॉपी करें।",
-        "members_load_error": "सदस्य विकल्प लोड नहीं हो सके। पुनः प्रयास करें।"
+        "members_load_error": "सदस्य विकल्प लोड नहीं हो सके। पुनः प्रयास करें।",
+        "field_anonymous_label": "गुमनाम रूप से दर्ज करें",
+        "field_anonymous_hint": "रिकॉर्ड और एक्सपोर्ट से छात्र का नाम, सीट और मोबाइल छिपाता है।",
+        "escalated_hq_badge": "HQ को भेजा गया",
+        "action_escalate_hq": "HQ को भेजें",
+        "action_reopen": "फिर से खोलें",
+        "aria_escalate_hq": "शिकायत #{id} HQ को भेजें",
+        "aria_reopen": "शिकायत #{id} फिर से खोलें",
+        "toast_escalated_hq": "शिकायत #{id} HQ को भेजी गई।",
+        "toast_reopened": "शिकायत #{id} फिर से खोली गई।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

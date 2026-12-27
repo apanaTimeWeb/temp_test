@@ -1,8 +1,20 @@
 /**
  * Canonical module-owned constants for manager assets_register.
- * Status values match backend asset register lifecycle (WORKING/MAINTENANCE/DISPOSED).
+ * Categories align 1:1 with Admin ADMIN_ASSET_CATEGORY_VALUES (admin_assets.category).
+ * Status values match backend asset register lifecycle (OPERATIONAL/UNDER_REPAIR/MAINTENANCE_REQUIRED/DISPOSED).
  */
 export const MANAGER_ASSETS_REGISTER_CATEGORIES = [
+  'AC_HVAC',
+  'INVERTER_POWER',
+  'FURNITURE',
+  'WATER_PURIFIER',
+  'CCTV_SECURITY',
+  'NETWORK_HARDWARE',
+  'ELECTRONICS',
+  'OTHER',
+] as const;
+
+export const MANAGER_ASSETS_REGISTER_LEGACY_CATEGORIES = [
   'Appliance',
   'Electronics',
   'Furniture',

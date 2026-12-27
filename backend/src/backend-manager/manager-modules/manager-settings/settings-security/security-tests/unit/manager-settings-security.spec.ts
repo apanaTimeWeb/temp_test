@@ -141,12 +141,23 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
     await assert.rejects(() => service.revokeSession(LIB_ID, { actorId: USER_ID, sessionId: SESS_CURR }, SESS_CURR), ManagerSettingsSecurityValidationException);
     await assert.rejects(() => service.revokeOtherSessions(LIB_ID, { actorId: USER_ID }), ManagerSettingsSecurityValidationException);
 
-    // Wrong TOTP rejected; valid TOTP enables MFA
+    // Wrong TOTP rejected; valid TOTP enables MFA and rotates 8 hashed backup codes
     await assert.rejects(() => service.verifyMfa(LIB_ID, { actorId: USER_ID }, { totpCode: validTotp === '000000' ? '111111' : '000000' }), ManagerSettingsSecurityValidationException);
     timeline.length = 0;
+    queries.length = 0;
     const enabled = await service.verifyMfa(LIB_ID, { actorId: USER_ID }, { totpCode: validTotp });
     assert.equal(enabled.data.enabled, true);
+    assert.equal(enabled.data.backupCodes.length, 8);
     assert.deepEqual(timeline, ['txCommitted', 'invalidateUser']);
+    assert.equal(queries.some((q) => q.sql.includes('DELETE FROM public.user_mfa_backup_codes') && q.params[0] === USER_ID), true);
+    const backupInsert = queries.find((q) => q.sql.includes('INSERT INTO public.user_mfa_backup_codes'));
+    assert.ok(backupInsert);
+    assert.equal(backupInsert.params[0], USER_ID);
+    assert.equal(backupInsert.params[1], LIB_ID);
+    for (const plainCode of enabled.data.backupCodes) {
+      assert.match(plainCode, /^[A-F0-9]{5}-[A-F0-9]{5}$/);
+      assert.equal(backupInsert.params.includes(plainCode), false);
+    }
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params.includes(MANAGER_SECURITY_EVENTS.MFA_ENABLED)), true);
 
     // Policy update does NOT mutate personal MFA

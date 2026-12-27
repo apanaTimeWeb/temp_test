@@ -8,6 +8,8 @@ import {
   type ManagerEnquiriesWhatsAppBranchMeta,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesWhatsAppTemplates';
 import { CheckCircle,Info,MessageCircle,RotateCcw,Users,X } from 'lucide-react';
+import { getCurrentUser } from '@/lib/auth';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useEffect,useMemo,useState } from 'react';
 import { toast } from 'sonner';
 
@@ -68,6 +70,13 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
     if (win) {
       win.opener = null;
     }
+    const branchId = branchProfile?.branchId ?? getCurrentUser('manager')?.branchId ?? undefined;
+    recordManualWhatsappDispatch({
+      recipientPhone: formattedPhone,
+      messageContent: body,
+      messageType: 'notice',
+      ...(branchId ? { branchId } : {}),
+    });
 
     setOpenedKeys((prev) => new Set(prev).add(recipient.id));
   };

@@ -4,6 +4,7 @@
 import {
   createManagerAsset,
   deleteManagerAsset,
+  updateManagerAsset,
   updateManagerAssetStatus,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
 import {
@@ -11,7 +12,10 @@ import {
   type ManagerAssetsRegisterQueryTenantScope,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.query_keys';
 import { useManagerAssetsRegisterExport } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterExport';
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import type {
+  ManagerAssetsRegisterAsset,
+  ManagerAssetsRegisterUpdatePayload,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import {
   resolveAssetRegisterErrorMessage,
   type AssetRegisterErrorKey,
@@ -38,6 +42,7 @@ export function useManagerAssetsRegisterMutations(
 
   const createKeyRef = useRef<CreateTargetKey | null>(null);
   const statusKeyRef = useRef<StatusTargetKey | null>(null);
+  const editKeyRef = useRef<CreateTargetKey | null>(null);
   const deleteKeyRef = useRef<TargetKey | null>(null);
 
   const errMsg = useCallback(
@@ -84,24 +89,51 @@ export function useManagerAssetsRegisterMutations(
   });
 
   const statusMutation = useMutation({
-    mutationFn: async (target: ManagerAssetsRegisterAsset) => {
+    mutationFn: async (vars: { target: ManagerAssetsRegisterAsset; desiredStatus?: ManagerAssetsRegisterAsset['status'] }) => {
+      const { target, desiredStatus } = vars;
       const targetId = target.backendId ?? String(target.id);
-      const nextStatus: ManagerAssetsRegisterAsset['status'] = target.status === 'active' ? 'maintenance' : 'active';
-      const backendStatus = nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE';
+      const nextStatus: ManagerAssetsRegisterAsset['status'] =
+        desiredStatus ?? (target.status === 'active' ? 'maintenance' : 'active');
+      const backendStatus =
+        nextStatus === 'disposed' ? 'DISPOSED' : nextStatus === 'active' ? 'OPERATIONAL' : 'UNDER_REPAIR';
       if (!statusKeyRef.current || statusKeyRef.current.id !== targetId || statusKeyRef.current.status !== backendStatus) {
         statusKeyRef.current = { id: targetId, status: backendStatus, key: createIdempotencyKey() };
       }
       const res = await updateManagerAssetStatus(targetId, backendStatus, statusKeyRef.current.key);
       if (!res.success) throw res;
-      return { target, nextStatus };
+      return { target, nextStatus, updated: res.data };
     },
     onSuccess: ({ target, nextStatus }) => {
       statusKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: scopedRoot });
-      const msgKey = nextStatus === 'active' ? 'toast_asset_restored' : 'toast_asset_maintenance';
+      const msgKey =
+        nextStatus === 'disposed'
+          ? 'toast_asset_disposed'
+          : nextStatus === 'active'
+            ? 'toast_asset_restored'
+            : 'toast_asset_maintenance';
       toast.success(tUi(msgKey, { name: target.name }), { id: `manager-assets-status-${target.id}` });
     },
     onError: (err) => toast.error(errMsg(err), { id: 'manager-assets-status-error' }),
+  });
+
+  const editMutation = useMutation({
+    mutationFn: async (vars: { target: ManagerAssetsRegisterAsset; patch: ManagerAssetsRegisterUpdatePayload }) => {
+      const targetId = vars.target.backendId ?? String(vars.target.id);
+      const fingerprint = JSON.stringify({ targetId, ...vars.patch });
+      if (!editKeyRef.current || editKeyRef.current.fingerprint !== fingerprint) {
+        editKeyRef.current = { fingerprint, key: createIdempotencyKey() };
+      }
+      const res = await updateManagerAsset(targetId, vars.patch, editKeyRef.current.key);
+      if (!res.success) throw res;
+      return res.data;
+    },
+    onSuccess: (updated) => {
+      editKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: scopedRoot });
+      toast.success(tUi('toast_asset_updated', { name: updated.name }), { id: `manager-assets-edit-${updated.id}` });
+    },
+    onError: (err) => toast.error(errMsg(err), { id: 'manager-assets-edit-error' }),
   });
 
   const deleteMutation = useMutation({
@@ -126,9 +158,13 @@ export function useManagerAssetsRegisterMutations(
     try { await createMutation.mutateAsync(asset); return true; } catch { return false; }
   }, [createMutation]);
 
-  const toggleAssetStatus = useCallback(async (asset: ManagerAssetsRegisterAsset) => {
-    try { return (await statusMutation.mutateAsync(asset)).nextStatus; } catch { return null; }
+  const toggleAssetStatus = useCallback(async (asset: ManagerAssetsRegisterAsset, desiredStatus?: ManagerAssetsRegisterAsset['status']) => {
+    try { return (await statusMutation.mutateAsync({ target: asset, desiredStatus })).nextStatus; } catch { return null; }
   }, [statusMutation]);
+
+  const updateAssetDetails = useCallback(async (asset: ManagerAssetsRegisterAsset, patch: ManagerAssetsRegisterUpdatePayload) => {
+    try { return await editMutation.mutateAsync({ target: asset, patch }); } catch { return null; }
+  }, [editMutation]);
 
   const removeAsset = useCallback(async (assetId: number) => {
     const target = assets.find((a) => a.id === assetId);
@@ -137,9 +173,10 @@ export function useManagerAssetsRegisterMutations(
   }, [assets, deleteMutation]);
 
   return {
-    confirmAddAsset, toggleAssetStatus, removeAsset, exportServerCsv,
+    confirmAddAsset, toggleAssetStatus, updateAssetDetails, removeAsset, exportServerCsv,
     isCreating: createMutation.isPending,
-    isUpdatingStatus: statusMutation.isPending,
+    isUpdatingStatus: statusMutation.isPending || editMutation.isPending,
+    isEditing: editMutation.isPending,
     isDeleting: deleteMutation.isPending,
     isExportingCsv,
   };

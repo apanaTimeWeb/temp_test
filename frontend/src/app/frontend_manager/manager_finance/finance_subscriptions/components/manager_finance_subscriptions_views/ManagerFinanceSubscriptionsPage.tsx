@@ -5,6 +5,7 @@ import { ManagerFinanceSubscriptionsBulkNotifyModal } from '@/app/frontend_manag
 import ManagerFinanceSubscriptionsDetailModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsDetailModal';
 import ManagerFinanceSubscriptionsHeader from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsHeader';
 import ManagerFinanceSubscriptionsKpiGrid from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsKpiGrid';
+import ManagerFinanceSubscriptionsQuickRenewPicker from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsQuickRenewPicker';
 import ManagerFinanceSubscriptionsRenewModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsRenewModal';
 import ManagerFinanceSubscriptionsTable from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsTable';
 import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
@@ -51,6 +52,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   } = useManagerFinanceSubscriptionsData();
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
   const [renewingSub, setRenewingSub] = useState<(typeof rows)[0] | null>(null);
+  const [isQuickRenewOpen, setIsQuickRenewOpen] = useState(false);
   const [upgradingSub, setUpgradingSub] = useState<(typeof rows)[0] | null>(null);
   const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -99,14 +101,18 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
-  const metrics = useMemo(() => ({
-    total: rows.length,
-    active: rows.filter((r) => r.status === 'active').length,
-    expiringSoon: rows.filter((r) => r.status === 'active' && r.daysLeft >= 0 && r.daysLeft <= 15).length,
-    expiredOrSuspended: rows.filter((r) => r.status === 'expired' || r.status === 'suspended').length,
-    totalDuesMinor: rows.reduce((sum, r) => sum + (r.due || 0), 0),
-    countWithDues: rows.filter((r) => r.due > 0).length,
-  }), [rows]);
+  const metrics = useMemo(() => {
+    const isEffectivelyExpired = (r: (typeof rows)[number]) => r.status === 'expired' || (r.status === 'active' && r.memberStatus?.toUpperCase() === 'EXPIRED');
+    const isEffectivelyActive = (r: (typeof rows)[number]) => r.status === 'active' && r.memberStatus?.toUpperCase() !== 'EXPIRED';
+    return {
+      total: rows.length,
+      active: rows.filter(isEffectivelyActive).length,
+      expiringSoon: rows.filter((r) => isEffectivelyActive(r) && r.daysLeft >= 0 && r.daysLeft <= 15).length,
+      expiredOrSuspended: rows.filter((r) => isEffectivelyExpired(r) || r.status === 'suspended').length,
+      totalDuesMinor: rows.reduce((sum, r) => sum + (r.due || 0), 0),
+      countWithDues: rows.filter((r) => r.due > 0).length,
+    };
+  }, [rows]);
 
   if (isLoading && rows.length === 0) {
     return <ManagerFinanceSubscriptionsLoadingState />;
@@ -125,12 +131,14 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
 
       <ManagerFinanceSubscriptionsHeader
         title={tManagerUi('subscriptions')}
-        importLabel={tManagerUi('import')}
-        onQuickRenew={() => { const urgent = [...rows].sort((a, b) => a.daysLeft - b.daysLeft)[0] || rows[0]; if (urgent) setRenewingSub(urgent); }}
+        importLabel="Sync"
+        onQuickRenew={() => setIsQuickRenewOpen(true)}
         onExportCsv={() => {
           void exportSubscriptionsCsvReport({
             status: statusFilter !== 'all' ? statusFilter : undefined,
             search: searchQuery.trim() || undefined,
+            plan: planFilter !== 'all' ? planFilter : undefined,
+            shift: shiftFilter !== 'all' ? shiftFilter : undefined,
           }).then((res) => {
             if (res.ok) setActionFeedback(tManagerUi('exported_csv_notice'));
             else if (res.error) setActionFeedback(res.error);
@@ -233,13 +241,21 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
         formatDate={formatDate}
         formatCurrency={formatCurrency}
       />
+      <ManagerFinanceSubscriptionsQuickRenewPicker
+        isOpen={isQuickRenewOpen}
+        subscriptions={rows}
+        onClose={() => setIsQuickRenewOpen(false)}
+        onSelect={(sub) => setRenewingSub(sub)}
+      />
       <ManagerFinanceSubscriptionsUpgradeModal
         isOpen={Boolean(upgradingSub)} subscription={upgradingSub} onClose={() => setUpgradingSub(null)}
-        onConfirmUpgradeAsync={async (id, newPlanName, newShift, netPayable, paymentMode) => {
+        onConfirmUpgradeAsync={async (id, newPlanName, newShift, netPayable, paymentMode, targetPlanId, targetShiftId) => {
           const [w, f = '00'] = Math.max(0, netPayable).toFixed(2).split('.');
           const npBig = BigInt(w) * 100n + BigInt(f.padEnd(2, '0'));
           await upgradeSubscription({
             id: String(id),
+            targetPlanId,
+            targetShiftId,
             newPlanName,
             newShiftName: newShift,
             netPayableMinor: npBig <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(npBig) : 0,

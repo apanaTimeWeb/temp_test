@@ -60,11 +60,12 @@ export class ManagerAttendanceStaffService {
     private readonly repository: ManagerAttendanceStaffRepository,
   ) {}
 
-  private assertScope(
+  private async resolveScope(
+    manager: EntityManager,
     libraryId?: string,
     actor?: ManagerStaffAttendanceActor,
     requestedBranchId?: string,
-  ): { libraryId: string; branchId: string; actorId: string | null; actorRole: string } {
+  ): Promise<{ libraryId: string; branchId: string; actorId: string | null; actorRole: string }> {
     const lib = libraryId?.trim().toLowerCase();
     if (!lib || !UUID_RE.test(lib)) throw new BadRequestException('Valid libraryId is required');
     const jwtBranch = actor?.branchId?.trim().toLowerCase();
@@ -76,9 +77,25 @@ export class ManagerAttendanceStaffService {
         throw new ForbiddenException('Cross-branch access denied');
       }
       resolvedBranch = jwtBranch;
-    } else if (isOrgAdmin(actor) && reqBranch && UUID_RE.test(reqBranch)) {
-      resolvedBranch = reqBranch;
+    } else if (reqBranch && UUID_RE.test(reqBranch)) {
+      if (isOrgAdmin(actor)) {
+        resolvedBranch = reqBranch;
+      } else {
+        const belongs = typeof this.repository.branchBelongsToLibrary === 'function'
+          ? await this.repository.branchBelongsToLibrary(manager, lib, reqBranch)
+          : false;
+        if (!belongs) {
+          throw new ForbiddenException('Cross-branch access denied');
+        }
+        resolvedBranch = reqBranch;
+      }
+    } else if (typeof this.repository.resolveDefaultBranchId === 'function') {
+      const fallback = await this.repository.resolveDefaultBranchId(manager, lib);
+      if (fallback && UUID_RE.test(fallback)) {
+        resolvedBranch = fallback.toLowerCase();
+      }
     }
+
     if (!resolvedBranch) {
       throw new ForbiddenException('Branch scope is required for manager staff attendance');
     }
@@ -103,9 +120,10 @@ export class ManagerAttendanceStaffService {
     query?: ManagerStaffListQueryDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffRosterItem[]>> {
-    const scope = this.assertScope(libraryId, actor, query?.branchId);
+    const mgr = this.assertDb().manager;
+    const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
     const { page, limit } = normalizePageLimit(query);
-    const result = await this.repository.listActiveRoster(this.assertDb().manager, scope.libraryId, scope.branchId, page, limit);
+    const result = await this.repository.listActiveRoster(mgr, scope.libraryId, scope.branchId, page, limit);
     return {
       success: true,
       message: 'Staff roster retrieved',
@@ -121,9 +139,9 @@ export class ManagerAttendanceStaffService {
     query?: ManagerStaffAttendanceQueryDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffAttendanceRecord[]>> {
-    const scope = this.assertScope(libraryId, actor, query?.branchId);
-    const { page, limit } = normalizePageLimit(query);
     const mgr = this.assertDb().manager;
+    const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
+    const { page, limit } = normalizePageLimit(query);
     const targetDate = query?.date?.trim() || (await resolveTenantBusinessDate(mgr, scope.libraryId));
     const result = await this.repository.listAttendanceByDate(mgr, scope.libraryId, scope.branchId, targetDate, page, limit);
     return {
@@ -141,9 +159,10 @@ export class ManagerAttendanceStaffService {
     query?: ManagerStaffListQueryDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffLeaveRecord[]>> {
-    const scope = this.assertScope(libraryId, actor, query?.branchId);
+    const mgr = this.assertDb().manager;
+    const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
     const { page, limit } = normalizePageLimit(query);
-    const result = await this.repository.listLeaves(this.assertDb().manager, scope.libraryId, scope.branchId, page, limit);
+    const result = await this.repository.listLeaves(mgr, scope.libraryId, scope.branchId, page, limit);
     return {
       success: true,
       message: 'Staff leave requests retrieved',
@@ -159,9 +178,9 @@ export class ManagerAttendanceStaffService {
     dto: ManagerStaffPunchDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffAttendanceRecord>> {
-    const scope = this.assertScope(libraryId, actor, dto.branchId);
-    const requestId = randomUUID();
     const ds = this.assertDb();
+    const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
+    const requestId = randomUUID();
     const run = async (manager: EntityManager): Promise<ManagerStaffAttendanceRecord> => {
       const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());
       if (!staff) throw new NotFoundException('Active staff member not found in your branch');
@@ -189,10 +208,10 @@ export class ManagerAttendanceStaffService {
     dto: ManagerStaffLeaveCreateDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffLeaveRecord>> {
-    const scope = this.assertScope(libraryId, actor, dto.branchId);
+    const ds = this.assertDb();
+    const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
     const computedDays = computeInclusiveLeaveDays(dto.fromDate, dto.toDate);
     const requestId = randomUUID();
-    const ds = this.assertDb();
     const run = async (manager: EntityManager): Promise<ManagerStaffLeaveRecord> => {
       const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());
       if (!staff) throw new NotFoundException('Active staff member not found in your branch');

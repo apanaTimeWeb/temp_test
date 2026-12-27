@@ -11,6 +11,7 @@ import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   MANAGER_ASSETS_REGISTER_LIMITS,
   MANAGER_ASSETS_REGISTER_MAX_COST_MINOR,
+  MANAGER_ASSET_CATEGORY_VALUES,
   MANAGER_ASSET_REGISTER_STATUS_INPUTS,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 
@@ -26,6 +27,14 @@ export class ManagerAssetsRegisterQueryDto extends PaginationQueryDto {
   @IsOptional() @Transform(({ value }) => normalizeUpper(value)) @IsIn(MANAGER_ASSET_REGISTER_STATUS_INPUTS)
   status?: ManagerAssetRegisterStatusInput;
 
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX })
+  @IsOptional() @Transform(({ value }) => sanitizeText(value)) @IsString() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX)
+  category?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional() @Transform(({ value }) => sanitizeText(value)) @IsString() @MaxLength(100)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional() @IsString() @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
@@ -38,8 +47,8 @@ export class CreateManagerAssetDto {
   @Transform(({ value }) => sanitizeText(value)) @IsString() @IsNotEmpty() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX)
   name!: string;
 
-  @ApiProperty({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX })
-  @Transform(({ value }) => sanitizeText(value)) @IsString() @IsNotEmpty() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX)
+  @ApiProperty({ enum: MANAGER_ASSET_CATEGORY_VALUES, maxLength: MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX })
+  @Transform(({ value }) => normalizeUpper(value)) @IsString() @IsNotEmpty() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX) @IsIn(MANAGER_ASSET_CATEGORY_VALUES)
   category!: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX })

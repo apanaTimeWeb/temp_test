@@ -14,7 +14,6 @@ import { useManagerAssetsMaintenanceCurrencyFormatter } from '@/app/frontend_man
 import { useManagerAssetsMaintenanceData } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceData';
 import { useManagerAssetsMaintenanceFilters } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceFilters';
 import type { MaintenanceLogItem, MaintenanceSortField, ManagerAssetsMaintenanceMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
-import { exportMaintenanceLogsCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -41,9 +40,12 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     setPendingStatusTransition({ logItem, nextStatus: currentStatus === 'pending' ? 'in-progress' : 'completed' });
   };
 
-  const handleConfirmUpdateStatus = async (mode?: string) => {
+  const handleConfirmUpdateStatus = async (
+    mode?: string,
+    options?: { costMinor?: number; autoPostToExpenses?: boolean; isPettyCashRequest?: boolean },
+  ) => {
     if (!pendingStatusTransition) return;
-    const ok = await data.updateOrderStatus(pendingStatusTransition.logItem, pendingStatusTransition.nextStatus, mode);
+    const ok = await data.updateOrderStatus(pendingStatusTransition.logItem, pendingStatusTransition.nextStatus, mode, options);
     if (ok) setPendingStatusTransition(null);
   };
 
@@ -83,19 +85,15 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     });
   }, [visible, sortField, sortDirection]);
 
-  const handleExportCsv = () => {
-    exportMaintenanceLogsCsv(sortedRows);
-    toast.success(tUi('toast_csv_exported'), { id: 'manager-maintenance-export-csv' });
-  };
-
-  const totalCost = data.logsList.filter((l) => l.status === 'completed').reduce((s, l) => s + l.cost, 0);
-  const completedCount = data.logsList.filter((l) => l.status === 'completed').length;
-  const inProgressCount = data.logsList.filter((l) => l.status === 'in-progress').length;
-  const pendingCount = data.logsList.filter((l) => l.status === 'pending').length;
-  const denom = data.logsList.length || 1;
+  const totalCost = data.kpis ? Number(data.kpis.completedCostMinor) || 0 : data.logsList.filter((l) => l.status === 'completed').reduce((s, l) => s + l.cost, 0);
+  const completedCount = data.kpis ? data.kpis.completedCount : data.logsList.filter((l) => l.status === 'completed').length;
+  const inProgressCount = data.kpis ? data.kpis.inProgressCount : data.logsList.filter((l) => l.status === 'in-progress').length;
+  const pendingCount = data.kpis ? data.kpis.pendingCount : data.logsList.filter((l) => l.status === 'pending').length;
+  const totalOrdersCount = data.kpis ? data.kpis.totalLogs : data.logsList.length;
+  const denom = totalOrdersCount || 1;
   const completedPct = Math.round((completedCount / denom) * 100);
   const inProgressPct = Math.round((inProgressCount / denom) * 100);
-  const pendingPct = data.logsList.length ? Math.max(0, 100 - completedPct - inProgressPct) : 0;
+  const pendingPct = totalOrdersCount ? Math.max(0, 100 - completedPct - inProgressPct) : 0;
   const totalRows = sortedRows.length;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
@@ -119,14 +117,13 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
         isExportingCsv={data.isExportingCsv}
         onPrint={() => window.print()}
         onRefresh={() => void data.refetchLogs()}
-        onExportCsv={handleExportCsv}
         onExportServerCsv={() => void data.exportServerCsv()}
         onOpenAdd={() => setIsAddModalOpen(true)}
       />
 
       <ManagerAssetsMaintenanceSectionErrorBoundary sectionName="kpis" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
         <ManagerAssetsMaintenanceKpis
-          totalLogs={data.logsList.length}
+          totalLogs={totalOrdersCount}
           pendingCount={pendingCount}
           inProgressCount={inProgressCount}
           completedCount={completedCount}
@@ -179,7 +176,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
       </ManagerAssetsMaintenanceSectionErrorBoundary>
 
       <ManagerAssetsMaintenanceAddModal isOpen={isAddModalOpen} isCreating={data.isCreating} onClose={() => setIsAddModalOpen(false)} onAddOrder={(log) => data.createOrder(log)} />
-      <ManagerAssetsMaintenanceConfirmModal isOpen={Boolean(pendingStatusTransition)} logItem={pendingStatusTransition?.logItem ?? null} nextStatus={pendingStatusTransition?.nextStatus ?? null} isSubmitting={data.isUpdatingStatus} onConfirm={(mode) => void handleConfirmUpdateStatus(mode)} onCancel={() => { if (!data.isUpdatingStatus) setPendingStatusTransition(null); }} />
+      <ManagerAssetsMaintenanceConfirmModal isOpen={Boolean(pendingStatusTransition)} logItem={pendingStatusTransition?.logItem ?? null} nextStatus={pendingStatusTransition?.nextStatus ?? null} isSubmitting={data.isUpdatingStatus} onConfirm={(mode, options) => void handleConfirmUpdateStatus(mode, options)} onCancel={() => { if (!data.isUpdatingStatus) setPendingStatusTransition(null); }} />
       <ManagerAssetsMaintenanceDetailsModal isOpen={Boolean(selectedDetailsItem)} logItem={selectedDetailsItem} formatCurrency={formatCurrency} onClose={() => setSelectedDetailsItem(null)} onAdvanceStatus={handleRequestUpdateStatus} />
       <ManagerAssetsMaintenanceDeleteDialog pendingDeleteItem={pendingDeleteItem} isDeleting={data.isDeleting} onCancel={() => { if (!data.isDeleting) setPendingDeleteItem(null); }} onConfirmDelete={async (itemId) => { const ok = await data.deleteOrder(itemId); if (ok) setPendingDeleteItem(null); }} />
     </div>

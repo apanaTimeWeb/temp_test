@@ -1,10 +1,11 @@
 'use client';
 
-import { Download, Printer } from 'lucide-react';
+import { Download, PlusCircle, Printer } from 'lucide-react';
 
 interface ManagerFinanceSecurityDepositsHeaderProps {
   title: string;
   subtitle: string;
+  onCollectDeposit?: () => void;
   onExportCsv: () => void;
   onPrint: () => void;
 }
@@ -12,6 +13,7 @@ interface ManagerFinanceSecurityDepositsHeaderProps {
 export default function ManagerFinanceSecurityDepositsHeader({
   title,
   subtitle,
+  onCollectDeposit,
   onExportCsv,
   onPrint,
 }: ManagerFinanceSecurityDepositsHeaderProps) {
@@ -28,6 +30,17 @@ export default function ManagerFinanceSecurityDepositsHeader({
         <p className="fin-page-subtitle">{subtitle}</p>
       </div>
       <div className="flex items-center gap-2 flex-wrap">
+        {onCollectDeposit && (
+          <button
+            type="button"
+            data-testid="manager-finance-collect-deposit-open-btn"
+            onClick={onCollectDeposit}
+            className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary hover:opacity-90 text-on-primary shadow-sm cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+          >
+            <PlusCircle size={14} aria-hidden="true" />
+            <span>Collect Deposit</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onExportCsv}

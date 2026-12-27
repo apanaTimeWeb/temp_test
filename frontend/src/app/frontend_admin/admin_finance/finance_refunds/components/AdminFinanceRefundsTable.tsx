@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Building2, Check, CheckCircle2, Eye, F
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 const ADMIN_FINANCE_REFUND_STATUS_BADGE: Record<AdminFinanceRefund['status'], string> = {
   pending: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-warning bg-warning-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-warning-text',
@@ -74,7 +75,7 @@ function RefundRowActions({
           <FileText size={mobile ? 15 : 14} strokeWidth={2.2} aria-hidden="true" />
         </button>
         {!mobile && (
-          <button type="button" data-testid={`admin_finance_refunds-row-${refund.id}-notify`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" onClick={() => { const waUrl = buildWhatsAppLink(refund.studentPhone, buildRefundNotificationMessage(refund)); const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; toast.success(tl('REF_WA_ROW_TOAST', `Sent WhatsApp notification to ${refund.studentName}`, { name: refund.studentName }), { id: 'refund-table-whatsapp-sent' }); }} title={tl('REF_WA_ROW_TITLE', 'Send WhatsApp / SMS Notification')} aria-label={tl('REF_WA_ROW_ARIA', `Send notification to ${refund.studentName}`, { name: refund.studentName })}>
+          <button type="button" data-testid={`admin_finance_refunds-row-${refund.id}-notify`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" onClick={() => { const waMsg = buildRefundNotificationMessage(refund); const waUrl = buildWhatsAppLink(refund.studentPhone, waMsg); const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; if (refund.studentPhone) recordAdminManualWhatsappDispatch({ recipientPhone: refund.studentPhone, messageContent: waMsg, messageType: 'refund', branchId: refund.branchId }); toast.success(tl('REF_WA_ROW_TOAST', `Sent WhatsApp notification to ${refund.studentName}`, { name: refund.studentName }), { id: 'refund-table-whatsapp-sent' }); }} title={tl('REF_WA_ROW_TITLE', 'Send WhatsApp / SMS Notification')} aria-label={tl('REF_WA_ROW_ARIA', `Send notification to ${refund.studentName}`, { name: refund.studentName })}>
             <MessageSquare size={14} strokeWidth={2.2} aria-hidden="true" />
           </button>
         )}

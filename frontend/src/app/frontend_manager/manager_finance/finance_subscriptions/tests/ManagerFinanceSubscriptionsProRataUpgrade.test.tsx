@@ -3,6 +3,17 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
 
+vi.mock('@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api', () => ({
+  fetchManagerSubscriptionOptions: vi.fn().mockResolvedValue({
+    success: false,
+    data: null,
+    message: 'Unavailable in unit test',
+    errorCode: 'TEST_UNAVAILABLE',
+    statusCode: 503,
+    requestId: 'req-test',
+  }),
+}));
+
 describe('Module 14: Subscriptions - Pro-Rata Plan Upgrade Calculator', () => {
   const sampleSub = {
     id: 1,
@@ -70,8 +81,8 @@ describe('Module 14: Subscriptions - Pro-Rata Plan Upgrade Calculator', () => {
       />
     );
 
-    fireEvent.change(screen.getByLabelText(/Target Plan Name/i), { target: { value: 'Premium Monthly' } });
-    fireEvent.change(screen.getByLabelText(/Target Shift Name/i), { target: { value: 'Full Day' } });
+    fireEvent.change(screen.getByLabelText(/Target Plan/i), { target: { value: 'Premium Monthly' } });
+    fireEvent.change(screen.getByLabelText(/Target Shift/i), { target: { value: 'Full Day' } });
     fireEvent.change(screen.getByLabelText(/Target Monthly Rate/i), { target: { value: '2000' } });
 
     expect(screen.getByTestId('pro-rata-calculator-breakdown')).toHaveTextContent(/500/);

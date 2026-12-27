@@ -35,6 +35,7 @@ export interface ManagerCommunicationComplaintsKeyFilters {
 export interface CreateManagerComplaintPayload {
   branchId?: string;
   memberId?: string;
+  studentName?: string;
   subject: string;
   description: string;
   category?: string;

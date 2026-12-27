@@ -87,7 +87,11 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
             <div className="min-w-0">
               <span className="text-xs text-text-secondary block">{tUi('wifi_password')}</span>
               <span className="font-mono font-bold text-text-primary text-xs truncate block">
-                {showPassword ? (password || '—') : '••••••••••••'}
+                {!password
+                  ? (security === 'nopass' ? tUi('wifi_open_network_label') : '—')
+                  : showPassword
+                    ? password
+                    : '••••••••••••'}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -165,7 +169,11 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
               name="wifiSecurity"
               data-testid="manager_settings_branch_info-select-wifi-security"
               value={security}
-              onChange={(e) => setSecurity(e.target.value as WifiQrSecurity)}
+              onChange={(e) => {
+                const nextSec = e.target.value as WifiQrSecurity;
+                setSecurity(nextSec);
+                if (nextSec === 'nopass') setPassword('');
+              }}
               className="w-full min-h-11 text-xs px-3 py-1.5 rounded-lg bg-surface border border-border-input text-text-primary focus:outline-hidden focus:border-primary"
             >
               <option value="WPA">WPA</option>

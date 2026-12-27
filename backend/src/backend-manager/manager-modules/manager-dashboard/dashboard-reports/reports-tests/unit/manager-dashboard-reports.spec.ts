@@ -106,11 +106,11 @@ describe('ManagerDashboardReports unit suite', () => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('AS total_students')) return [{ total_students: 10, avg_attendance_pct: 80, new_admissions: 2, open_enquiries: 3 }];
-      if (sql.includes('AS monthly_price_minor')) return [{ shift_name: 'Morning', start_time: '06:00', end_time: '12:00', capacity: 20, monthly_price_minor: '120050', students_count: 10, paid_students: 9, actual_collected_minor: '1201000' }];
+      if (sql.includes('AS monthly_price_minor')) return [{ shift_name: 'Morning', start_time: '06:00', end_time: '12:00', capacity: 20, monthly_price_minor: '120050', students_count: 10, total_members_count: 11, paid_students: 9, actual_collected_minor: '1201000' }];
       if (sql.includes('AS period_label')) return [{ period_label: '21 Dec', joined: 2, exited: 0 }];
       if (sql.includes('AS day_label')) return [{ day_label: 'Mon', avg_pct: 80 }];
       if (sql.includes('AS last_present')) return [{ name: 'Aarav', member_code: null, shift_name: 'Morning', consecutive_absent_days: 4, last_present: '2026-12-16' }];
-      if (sql.includes('FROM public.admin_complaints')) return [{ category: 'AC', total: 2 }];
+      if (sql.includes('FROM public.admin_complaints')) return [{ status: 'RESOLVED', total: 2 }];
       if (sql.includes('AS month_label')) return [{ month_label: 'Dec 2026', new_enq: 10, converted: 4 }];
       if (sql.includes('FROM public.admin_lockers')) return [{ total: 10, occupied: 7 }];
       if (sql.includes('FROM public.manager_asset_maintenance_logs')) return [{ item_name: 'Chair', location_name: 'Hall A', reported_date: '2026-12-20', status: 'PENDING' }];
@@ -156,7 +156,7 @@ describe('ManagerDashboardReports unit suite', () => {
     assert.equal('smartId' in ragRes.data.metadata.absenteeRows[0], false);
     assert.equal('id' in ragRes.data.metadata.absenteeRows[0], false);
     assert.equal('name' in ragRes.data.metadata.absenteesChartData[0], false);
-    assert.equal(ragRes.data.metadata.complaintsData[0].name, 'AC');
+    assert.equal(ragRes.data.metadata.complaintsData[0].name, 'Resolved');
     assert.ok(ragRes.data.summary.includes('Active Members: 10'));
 
     const allSql = queries.map((q) => q.sql).join('\n');
@@ -169,10 +169,25 @@ describe('ManagerDashboardReports unit suite', () => {
     assert.ok(allSql.includes('sh.active = true'));
     assert.ok(allSql.includes('p.branch_id = sh.branch_id'));
     assert.ok(allSql.includes('public.admin_refunds'));
+    assert.ok(allSql.includes('public.admin_seats'));
+    assert.ok(allSql.includes('UPPER(COALESCE(NULLIF(BTRIM(status::text)'));
     assert.ok(allSql.includes('AT TIME ZONE'));
     assert.ok(allSql.includes('a.branch_id = l.branch_id'));
     assert.ok(allSql.includes('p.payment_date BETWEEN $2::date AND $3::date'));
     assert.ok(allSql.includes("status::text = 'OCCUPIED'"));
+  });
+
+  it('returns null collectionRate and marginRating when students_count is 0 and collected > 0', async () => {
+    const { service } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('AS total_students')) return [{ total_students: 0, avg_attendance_pct: 0, new_admissions: 0, open_enquiries: 0 }];
+      if (sql.includes('AS monthly_price_minor')) return [{ shift_name: 'Morning', start_time: '06:00', end_time: '12:00', capacity: 20, monthly_price_minor: '120000', students_count: 0, paid_students: 1, actual_collected_minor: '50000' }];
+      return [];
+    });
+    const res = await service.getReports(LIB_ID, BRANCH_A, 'This Month', undefined, { actorBranchId: BRANCH_A });
+    assert.equal(res.data.shiftProfitabilityRows[0].collectionRate, null);
+    assert.equal(res.data.shiftProfitabilityRows[0].marginRating, null);
   });
 
   it('enforces cross-branch 403 and propagates DB errors without fake fallbacks', async () => {

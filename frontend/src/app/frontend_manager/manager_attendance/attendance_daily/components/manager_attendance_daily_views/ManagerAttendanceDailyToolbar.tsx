@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Date navigator, debounced search, shift filter, status badges, and CSV export trigger.
 
 import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
-import { Calendar, Download, Search, X } from 'lucide-react';
+import { Calendar, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAttendanceDailyToolbarProps {
@@ -21,7 +21,6 @@ interface ManagerAttendanceDailyToolbarProps {
   startItem: number;
   endItem: number;
   totalRows: number;
-  onExportCsv: () => void;
   onResetPage: () => void;
 }
 
@@ -41,14 +40,13 @@ export function ManagerAttendanceDailyToolbar({
   startItem,
   endItem,
   totalRows,
-  onExportCsv,
   onResetPage,
 }: ManagerAttendanceDailyToolbarProps) {
   const tUi = useTranslations('manager.manager_attendance.ui');
 
   const shiftLabel = (id: string) => {
     const map: Record<string, string> = {
-      All: tUi('all'),
+      All: tUi('all_shifts'),
       Morning: tUi('morning'),
       Afternoon: tUi('afternoon'),
       Evening: tUi('evening'),
@@ -189,16 +187,6 @@ export function ManagerAttendanceDailyToolbar({
               </span>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onExportCsv}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0 cursor-pointer"
-            title={tUi('export_csv_title')}
-          >
-            <Download size={16} strokeWidth={2} aria-hidden="true" />
-            <span>{tUi('export_csv')}</span>
-          </button>
         </div>
       </div>
     </>

@@ -42,11 +42,18 @@ async function fetchValidatedPage(endpoint: string): Promise<ValidatedPage> {
 function normalizeHistoryReason(raw: unknown): ManagerSeatsHistoryRow['reason'] {
   if (typeof raw !== 'string' || !raw.trim()) return 'unknown';
   const trimmed = raw.trim();
-  const lower = trimmed.toLowerCase();
+  const normalized = trimmed.replaceAll('_', ' ').replace(/\s+/g, ' ');
+  const lower = normalized.toLowerCase();
   if (lower === 'admission' || lower === 'new admission') return 'Admission';
+  if (lower === 'group admission') return 'Group Admission';
   if (lower === 'seat swap' || lower === 'seat change') return 'Seat Change';
   if (lower === 'shift change' || lower === 'shift migration') return 'Shift Change';
-  return trimmed as ManagerSeatsHistoryRow['reason'];
+  if (normalized === normalized.toUpperCase() && /[A-Z]/.test(normalized)) {
+    return normalized
+      .toLowerCase()
+      .replace(/\b[a-z]/g, (ch) => ch.toUpperCase()) as ManagerSeatsHistoryRow['reason'];
+  }
+  return normalized as ManagerSeatsHistoryRow['reason'];
 }
 
 function normalizeHistoryStatus(raw: string | undefined): string {

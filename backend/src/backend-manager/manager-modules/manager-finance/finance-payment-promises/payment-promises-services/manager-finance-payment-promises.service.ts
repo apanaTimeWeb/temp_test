@@ -8,7 +8,7 @@ import {
   MANAGER_PAYMENT_PROMISES_LIMITS,
   MANAGER_PAYMENT_PROMISES_MESSAGES,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
-import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
+import { ManagerFinancePaymentPromisesNotFoundException, ManagerFinancePaymentPromisesValidationException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
 import { ManagerFinancePaymentPromisesReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises-read.repository.js';
 import { ManagerFinancePaymentPromisesRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises.repository.js';
 import {
@@ -191,12 +191,16 @@ export class ManagerFinancePaymentPromisesService {
     const validId = assertPtpUuid(id, 'id');
     const mode = normalizePtpPaymentMode(dto.mode);
     const txnId = sanitizePtpText(dto.txnId, MANAGER_PAYMENT_PROMISES_LIMITS.TXN_ID_MAX);
+    const requestedDate = dto.paymentDate ? assertValidPtpDate(dto.paymentDate, 'paymentDate') : undefined;
     const scopedActor: ManagerPtpActorContext = { ...actor, actorBranchId: resolveScopedPtpBranch(undefined, actor) };
     const ds = assertPtpDb(this.dataSource);
     return runPtpOp(async () => {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
-        return this.repository.markPaid(em, validLibraryId, validId, businessDate, scopedActor, { mode, txnId });
+        if (requestedDate && requestedDate > businessDate) {
+          throw new ManagerFinancePaymentPromisesValidationException('Payment date cannot be in the future');
+        }
+        return this.repository.markPaid(em, validLibraryId, validId, requestedDate ?? businessDate, scopedActor, { mode, txnId });
       });
       return { success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISE_FULFILLED, data, requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK };
     });

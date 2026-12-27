@@ -29,7 +29,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   appliedCouponCode = null,
   onApplyCoupon,
   onClearCoupon,
+  defaultRegistrationFee,
+  defaultSecurityDeposit,
 }: ManagerMembersNewAdmissionAdmissionPaymentSectionProps) {
+  const stdRegFee = Math.max(0, Math.round(defaultRegistrationFee ?? 200));
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const watchedPlan = watch ? watch('plan') : '';
   const watchedCouponCode = watch ? watch('couponCode') : '';
@@ -89,8 +92,8 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                 Registration Fee <span className="text-text-secondary font-normal text-xs">(One-Time)</span>
               </label>
               <div className="flex items-center gap-1.5 text-xs">
-                <button type="button" onClick={() => setValue?.('registrationFee', '200', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
-                  {`${formatAdmissionInr(200)} Standard`}
+                <button type="button" onClick={() => setValue?.('registrationFee', String(stdRegFee), { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
+                  {`${formatAdmissionInr(stdRegFee)} Standard`}
                 </button>
                 <button type="button" onClick={() => setValue?.('registrationFee', '0', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
                   {`${formatAdmissionInr(0)} Waived`}
@@ -99,7 +102,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             </div>
             <div className="mgr-input-icon-wrap">
               <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-              <input id="admission-reg-fee" {...register('registrationFee')} type="number" min="0" step="1" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className="mgr-input mgr-input-with-icon" placeholder="200" />
+              <input id="admission-reg-fee" {...register('registrationFee')} type="number" min="0" step="1" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className="mgr-input mgr-input-with-icon" placeholder={String(stdRegFee)} />
             </div>
           </div>
 
@@ -108,6 +111,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             setValue={setValue}
             watchedSecurityDeposit={watchedSecurityDeposit || ''}
             watchedLocker={watchedLocker}
+            defaultSecurityDeposit={defaultSecurityDeposit}
           />
 
           <div className="mgr-form-field">

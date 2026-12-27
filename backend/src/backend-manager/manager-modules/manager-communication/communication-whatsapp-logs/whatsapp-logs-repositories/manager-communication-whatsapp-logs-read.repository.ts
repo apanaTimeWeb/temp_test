@@ -60,6 +60,22 @@ export class ManagerCommunicationWhatsappLogsReadRepository {
       params.push(filters.status);
       where += ` AND w.status = $${params.length}::public.admin_whatsapp_logs_status_enum`;
     }
+    if (filters.messageType) {
+      params.push(filters.messageType.trim().toLowerCase());
+      where += ` AND LOWER(COALESCE(w.message_type, '')) = $${params.length}`;
+    }
+    if (filters.dispatchMode) {
+      params.push(filters.dispatchMode.trim().toUpperCase());
+      where += ` AND UPPER(COALESCE(w.dispatch_mode, '')) = $${params.length}`;
+    }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      where += ` AND (w.created_at AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(lib.timezone), '') FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date >= $${params.length}::date`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      where += ` AND (w.created_at AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(lib.timezone), '') FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date <= $${params.length}::date`;
+    }
     if (filters.search) {
       const escaped = filters.search.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
       params.push(`%${escaped}%`);

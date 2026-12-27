@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Helper for open-maintenance-log conflict checks and dynamic asset UPDATE SQL builder.
 // FLOW: ManagerAssetsRegisterRepository -> manager-assets-register-write.helper.ts -> PostgreSQL
 
+import { randomUUID } from 'node:crypto';
+
 import {
   ManagerAssetsRegisterConflictException,
   ManagerAssetsRegisterValidationException,
@@ -29,6 +31,37 @@ export async function assertNoOpenMaintenanceLogs(
       `Cannot ${action} asset while open maintenance logs exist.`,
     );
   }
+}
+
+export async function ensureInitialMaintenanceTicketOnRepair(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  asset: { id: string; assetCode?: string; name: string; currency?: string; vendorName?: string | null },
+  reportedDate: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT COUNT(*)::int AS open_count
+       FROM public.manager_asset_maintenance_logs
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND asset_id = $3::uuid
+        AND deleted_at IS NULL AND status IN ('PENDING', 'OPEN', 'IN_PROGRESS')`,
+    [libraryId, branchId, asset.id],
+  )) as Array<{ open_count?: number }>;
+  if (Number(rows[0]?.open_count ?? 0) > 0) return false;
+
+  const issue = `Sent to maintenance from Asset Register: ${asset.assetCode || asset.name}`.slice(0, 255);
+  const currency = (asset.currency?.trim().toUpperCase() || 'INR').slice(0, 3);
+  const vendor = asset.vendorName?.trim() ? asset.vendorName.trim().slice(0, 160) : null;
+  await manager.query(
+    `INSERT INTO public.manager_asset_maintenance_logs (
+      id, library_id, branch_id, asset_id, issue, reported_date, vendor_name, cost_minor, currency, status, priority, maintenance_type
+    ) VALUES (
+      $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7, 0, $8,
+      'OPEN'::public.manager_asset_maintenance_logs_status_enum, 'ROUTINE', 'BREAKDOWN'
+    )`,
+    [randomUUID(), libraryId, branchId, asset.id, issue, reportedDate, vendor, currency],
+  );
+  return true;
 }
 
 export function assertAssetAccountingInvariants(input: {

@@ -94,59 +94,48 @@ export class ManagerDashboardOverviewCountsRepository {
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')
             AND COALESCE(processed_date, (updated_at AT TIME ZONE $${tzIdx}::text)::date) BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}
           GROUP BY UPPER(COALESCE(NULLIF(BTRIM(currency), ''), 'INR'))
+       ), exp AS (
+         SELECT UPPER(COALESCE(NULLIF(BTRIM(currency), ''), 'INR')) AS currency,
+                SUM(CASE WHEN mode::text = 'CASH' THEN amount_minor ELSE 0 END) AS cash_minor
+           FROM public.admin_expenses
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'
+            AND expense_date BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}
+          GROUP BY UPPER(COALESCE(NULLIF(BTRIM(currency), ''), 'INR'))
        )
-       SELECT COALESCE(p.currency, r.currency) AS currency,
-              (COALESCE(p.cash_minor, 0) - COALESCE(r.cash_minor, 0))::bigint::text AS cash_minor_text,
+       SELECT COALESCE(p.currency, r.currency, e.currency) AS currency,
+              (COALESCE(p.cash_minor, 0) - COALESCE(r.cash_minor, 0) - COALESCE(e.cash_minor, 0))::bigint::text AS cash_minor_text,
               (COALESCE(p.digital_minor, 0) - COALESCE(r.digital_minor, 0))::bigint::text AS digital_minor_text
          FROM pay p
          FULL OUTER JOIN ref r ON r.currency = p.currency
-        ORDER BY COALESCE(p.currency, r.currency) ASC`,
+         FULL OUTER JOIN exp e ON e.currency = COALESCE(p.currency, r.currency)
+        ORDER BY COALESCE(p.currency, r.currency, e.currency) ASC`,
       params,
     )) as OverviewCurrencyDrawerRow[];
   }
 
-  async fetchCounts(
-    manager: EntityManager,
-    libraryId: string,
-    branchId: string | undefined,
-    range: OverviewDateRange,
-  ): Promise<OverviewCountsRow> {
+  async fetchCounts(manager: EntityManager, libraryId: string, branchId: string | undefined, range: OverviewDateRange): Promise<OverviewCountsRow> {
     const params: unknown[] = [libraryId];
-    let branchFilter = '';
-    if (branchId) {
-      params.push(branchId);
-      branchFilter = ` AND branch_id = $${params.length}::uuid`;
-    }
-    const startIdx = params.length + 1;
-    const endIdx = params.length + 2;
-    const todayIdx = params.length + 3;
-    const renewalDaysIdx = params.length + 4;
-    const dropoutDaysIdx = params.length + 5;
-    const tzIdx = params.length + 6;
-    params.push(
-      range.startDate, range.endDate, range.businessDate,
-      MANAGER_DASHBOARD_OVERVIEW_LIMITS.RENEWAL_WINDOW_DAYS,
-      MANAGER_DASHBOARD_OVERVIEW_LIMITS.DROPOUT_ABSENT_DAYS_THRESHOLD,
-      range.timezone ?? DEFAULT_TIMEZONE,
-    );
-
+    const branchFilter = branchId ? (params.push(branchId), ` AND branch_id = $${params.length}::uuid`) : '';
+    const [startIdx, endIdx, todayIdx, renewalDaysIdx, dropoutDaysIdx, tzIdx] = [1, 2, 3, 4, 5, 6].map((n) => params.length + n);
+    params.push(range.startDate, range.endDate, range.businessDate, MANAGER_DASHBOARD_OVERVIEW_LIMITS.RENEWAL_WINDOW_DAYS, MANAGER_DASHBOARD_OVERVIEW_LIMITS.DROPOUT_ABSENT_DAYS_THRESHOLD, range.timezone ?? DEFAULT_TIMEZONE);
     const [rows, currencyRows] = await Promise.all([
       manager.query(
         `SELECT
           (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}) AS total_members,
+          (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS all_members_count,
           (SELECT COUNT(*)::int FROM public.manager_member_attendances WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date BETWEEN $${startIdx}::date AND $${endIdx}::date AND status::text IN ('PRESENT', 'LATE')${branchFilter}) AS today_attendance,
           (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND COALESCE(enquiry_date, (created_at AT TIME ZONE $${tzIdx}::text)::date) BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}) AS new_enquiries_today,
-          (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+          (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS total_seats,
           (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
           (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE' AND (fee_status::text = 'DUE' OR COALESCE(due_fee_minor, 0) > 0)${branchFilter}) AS fees_due_count,
+          (SELECT COUNT(*)::int FROM public.manager_payment_promises WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PENDING', 'OVERDUE')${branchFilter}) AS payment_promises_count,
           (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE' AND expiry_date IS NOT NULL AND expiry_date BETWEEN $${todayIdx}::date AND ($${todayIdx}::date + $${renewalDaysIdx}::int)${branchFilter}) AS renewals_due_count,
           (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries_count,
           (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE' AND COALESCE(consecutive_absent_days, 0) >= $${dropoutDaysIdx}::int${branchFilter}) AS dropout_risk_count,
           (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text IN ('OPEN', 'IN_PROGRESS') OR is_escalated_to_hq = true) AND status::text <> 'RESOLVED'${branchFilter}) AS facility_tickets_count,
           (SELECT COUNT(*)::int FROM public.manager_member_attendances WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date = $${todayIdx}::date AND is_overstay = true AND out_time IS NULL${branchFilter}) AS overstay_count,
-          '0'::bigint::text AS cash_minor_text,
-          '0'::bigint::text AS digital_minor_text,
-          EXISTS (SELECT 1 FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'APPROVED'::public.admin_daily_settlements_status_enum AND settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}) AS settlement_verified`,
+          '0'::bigint::text AS cash_minor_text, '0'::bigint::text AS digital_minor_text,
+          ((SELECT COUNT(DISTINCT settlement_date)::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'APPROVED'::public.admin_daily_settlements_status_enum AND settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}) >= (($${endIdx}::date - $${startIdx}::date) + 1)) AS settlement_verified`,
         params,
       ) as Promise<OverviewCountsRow[]>,
       this.fetchCurrencyDrawerBreakdown(manager, libraryId, branchId, range),
@@ -185,7 +174,7 @@ export class ManagerDashboardOverviewCountsRepository {
     const rows = (await manager.query(
       `SELECT
         (SELECT COUNT(*)::int FROM public.admin_seats
-          WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS total_seats,
         (SELECT COUNT(*)::int FROM public.admin_seats
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
         (SELECT COUNT(*)::int FROM public.manager_member_attendances

@@ -7,6 +7,7 @@ import { ManagerAssetsRegisterAddModal } from '@/app/frontend_manager/manager_ac
 import { ManagerAssetsRegisterConfirmModal } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterConfirmModal';
 import { ManagerAssetsRegisterDeleteDialog } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterDeleteDialog';
 import { ManagerAssetsRegisterDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterDetailsModal';
+import { ManagerAssetsRegisterEditModal } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterEditModal';
 import { ManagerAssetsRegisterHeader } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterHeader';
 import { ManagerAssetsRegisterKpis } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterKpis';
 import { ManagerAssetsRegisterSectionErrorBoundary } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterSectionErrorBoundary';
@@ -19,28 +20,29 @@ import { useManagerAssetsRegisterDebounce } from '@/app/frontend_manager/manager
 import { useManagerAssetsRegisterFilters } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterFilters';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
-import { exportAssetsRegisterCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
   const tErrors = useTranslations('manager.manager_assets_register.errors');
-  const locale = useLocale();
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
   const {
     assets,
+    kpis,
     isLoading,
     isError,
     error,
     refetch,
     confirmAddAsset,
     toggleAssetStatus,
+    updateAssetDetails,
     removeAsset,
     exportServerCsv,
     isCreating,
     isUpdatingStatus,
+    isEditing,
     isDeleting,
     isExportingCsv,
   } = useManagerAssetsRegisterData();
@@ -54,12 +56,21 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [pendingNewAsset, setPendingNewAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
   const [selectedDetailsAsset, setSelectedDetailsAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
+  const [editingAsset, setEditingAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
   const [pendingDeleteAsset, setPendingDeleteAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
 
   const categories = useMemo(() => [...new Set(assets.map((a) => a.category))], [assets]);
 
   const categoryLabel = (category: string) => {
     const map: Record<string, string> = {
+      AC_HVAC: tUi('category_ac_hvac'),
+      INVERTER_POWER: tUi('category_inverter_power'),
+      FURNITURE: tUi('category_furniture'),
+      WATER_PURIFIER: tUi('category_water_purifier'),
+      CCTV_SECURITY: tUi('category_cctv_security'),
+      NETWORK_HARDWARE: tUi('category_network_hardware'),
+      ELECTRONICS: tUi('category_electronics'),
+      OTHER: tUi('category_other'),
       Appliance: tUi('category_appliance'),
       Security: tUi('category_security'),
       Furniture: tUi('category_furniture'),
@@ -107,7 +118,10 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
         !q ||
         a.name.toLowerCase().includes(q) ||
         a.location.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q);
+        a.category.toLowerCase().includes(q) ||
+        (a.assetCode ?? '').toLowerCase().includes(q) ||
+        (a.serialNumber ?? '').toLowerCase().includes(q) ||
+        (a.vendorName ?? '').toLowerCase().includes(q);
       return matchStatus && matchCat && matchQ;
     });
   }, [assets, filters.statusFilter, filters.catFilter, debouncedSearch]);
@@ -129,34 +143,34 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     });
   }, [visible, filters.sortField, filters.sortDirection]);
 
-  const handleExportClientCsv = () => {
-    exportAssetsRegisterCsv(sortedRows, {
-      currencyCode: 'INR',
-      locale,
-      headers: [
-        tUi('col_asset_id'),
-        tUi('col_asset_name'),
-        tUi('col_category'),
-        tUi('col_purchase_date'),
-        tUi('col_purchase_value'),
-        tUi('details_book_value'),
-        tUi('col_location'),
-        tUi('col_status'),
-      ],
+  const handleExportCsv = () => {
+    const statusMap: Record<string, string> = {
+      active: 'OPERATIONAL',
+      maintenance: 'UNDER_REPAIR',
+      disposed: 'DISPOSED',
+    };
+    void exportServerCsv({
+      ...(filters.statusFilter !== 'all' ? { status: statusMap[filters.statusFilter] ?? filters.statusFilter } : {}),
+      ...(filters.catFilter !== 'all' ? { category: filters.catFilter } : {}),
+      ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
     });
-    toast.success(tUi('toast_csv_exported'), { id: 'manager-assets-export-csv' });
   };
 
   const totalBookValue = assets
     .filter((a) => a.status !== 'disposed')
     .reduce((s, a) => s + a.currentValue, 0);
-  const totalCount = assets.length || 1;
   const activeCount = assets.filter((a) => a.status === 'active').length;
   const maintenanceCount = assets.filter((a) => a.status === 'maintenance').length;
   const disposedCount = assets.filter((a) => a.status === 'disposed').length;
-  const activePct = Math.round((activeCount / totalCount) * 100);
-  const maintenancePct = Math.round((maintenanceCount / totalCount) * 100);
-  const disposedPct = assets.length ? Math.max(0, 100 - activePct - maintenancePct) : 0;
+  const kpiTotalAssets = kpis ? kpis.totalAssets : assets.length;
+  const kpiActiveCount = kpis ? kpis.operationalCount : activeCount;
+  const kpiMaintenanceCount = kpis ? kpis.maintenanceRequiredCount + kpis.underRepairCount : maintenanceCount;
+  const parsedKpiBookValue = kpis ? Number(kpis.totalBookValueMinor) : Number.NaN;
+  const kpiBookValue = Number.isFinite(parsedKpiBookValue) ? parsedKpiBookValue : totalBookValue;
+  const totalCount = kpiTotalAssets || 1;
+  const activePct = Math.round((kpiActiveCount / totalCount) * 100);
+  const maintenancePct = Math.round((kpiMaintenanceCount / totalCount) * 100);
+  const disposedPct = kpiTotalAssets ? Math.max(0, 100 - activePct - maintenancePct) : 0;
   const totalRows = sortedRows.length;
   const pageCount = Math.max(1, Math.ceil(totalRows / filters.pageSize));
   const effectivePage = Math.min(filters.page, pageCount - 1);
@@ -191,16 +205,15 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
 
       <ManagerAssetsRegisterHeader
         onPrint={() => window.print()}
-        onExportClientCsv={handleExportClientCsv}
-        onExportServerCsv={() => void exportServerCsv()}
+        onExportCsv={handleExportCsv}
         onOpenAddModal={() => setIsAddModalOpen(true)}
-        isExportingServerCsv={isExportingCsv}
+        isExportingCsv={isExportingCsv}
       />
 
       <ManagerAssetsRegisterSectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
         <ManagerAssetsRegisterKpis
-          totalAssets={assets.length} activeCount={activeCount} maintenanceCount={maintenanceCount}
-          totalBookValueFormatted={formatManagerAssetsCurrency(totalBookValue)}
+          totalAssets={kpiTotalAssets} activeCount={kpiActiveCount} maintenanceCount={kpiMaintenanceCount}
+          totalBookValueFormatted={formatManagerAssetsCurrency(kpiBookValue)}
           activePct={activePct} maintenancePct={maintenancePct} disposedPct={disposedPct}
           isError={isError}
         />
@@ -230,6 +243,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           categoryLabel={categoryLabel}
           statusLabel={statusLabel}
           onViewDetails={(asset) => setSelectedDetailsAsset(asset)}
+          onEditAsset={(asset) => setEditingAsset(asset)}
           onToggleStatus={(asset) => void handleToggleAssetStatus(asset)}
           onDeleteAsset={(assetId) => {
             const item = assets.find((a) => a.id === assetId);
@@ -265,7 +279,22 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
         categoryLabel={categoryLabel}
         statusLabel={statusLabel}
         onClose={() => setSelectedDetailsAsset(null)}
+        onEditAsset={(asset) => setEditingAsset(asset)}
         onScheduleMaintenance={(asset) => void handleToggleAssetStatus(asset)}
+      />
+
+      <ManagerAssetsRegisterEditModal
+        asset={editingAsset}
+        isSaving={isEditing}
+        categoryLabel={categoryLabel}
+        onClose={() => setEditingAsset(null)}
+        onSave={async (target, patch) => {
+          const updated = await updateAssetDetails(target, patch);
+          if (updated && selectedDetailsAsset?.id === target.id) {
+            setSelectedDetailsAsset(updated);
+          }
+          return Boolean(updated);
+        }}
       />
 
       <ManagerAssetsRegisterDeleteDialog

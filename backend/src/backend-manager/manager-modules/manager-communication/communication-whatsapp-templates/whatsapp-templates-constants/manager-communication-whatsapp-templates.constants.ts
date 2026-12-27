@@ -29,7 +29,19 @@ export const MANAGER_WHATSAPP_TEMPLATES_MESSAGES = Object.freeze({
   LISTED: 'MANAGER.WA_TPL.LISTED',
   PREVIEWED: 'MANAGER.WA_TPL.PREVIEWED',
   UPDATED: 'MANAGER.WA_TPL.UPDATED',
+  RESET: 'MANAGER.WA_TPL.RESET',
   TEST_QUEUED: 'MANAGER.WA_TPL.TEST_QUEUED',
+});
+
+/** Module-local canonical starter WhatsApp template bodies for Admin/Owner Reset-to-Default. */
+export const MANAGER_WHATSAPP_TEMPLATE_DEFAULTS: Readonly<Record<string, string>> = Object.freeze({
+  welcome: 'Welcome to {libraryname}, {name}! Your {planname} membership is active on seat {seat}. Valid until {duedate}.',
+  fee_reminder: 'Hi {name}, your pending fee of {amount} at {libraryname} is due on {duedate}. Please clear it to keep your seat active.',
+  renewal: 'Hi {name}, your {planname} plan at {libraryname} expires on {duedate}. Renew early to retain seat {seat}.',
+  receipt: 'Thank you {name}! We received {amount} for your {planname} plan at {libraryname}. Seat: {seat}. Next due: {duedate}.',
+  notice: 'Important update from {libraryname}: Hello {name}, please check the notice board for the latest library timing or holiday update.',
+  absentee: 'Hello from {libraryname}. {name} (Seat {seat}) has not checked in for the scheduled shift today. Please confirm if everything is fine.',
+  ptp: 'Hi {name}, friendly reminder about your promised payment of {amount} at {libraryname} due by {duedate}.',
 });
 
 export const MANAGER_WHATSAPP_TEMPLATES_ERRORS = Object.freeze({

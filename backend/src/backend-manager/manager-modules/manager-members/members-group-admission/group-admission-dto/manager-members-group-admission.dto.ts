@@ -64,7 +64,11 @@ export class GroupAdmissionMemberItemDto {
   @ApiPropertyOptional({ maxLength: 10 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(10) dob?: string;
   @ApiPropertyOptional({ maxLength: 80 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(80) department?: string;
   @ApiPropertyOptional({ maxLength: 255 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) address?: string;
+  @ApiPropertyOptional({ maxLength: 16 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(16) bloodGroup?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) guardianName?: string;
   @ApiPropertyOptional() @IsOptional() @Matches(/^[6-9]\d{9}$/, { message: 'Guardian phone must be a valid 10-digit mobile number' }) parentPhone?: string;
+  @ApiPropertyOptional({ enum: MANAGER_GROUP_ADMISSION_PAYMENT_MODES })
+  @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn(MANAGER_GROUP_ADMISSION_PAYMENT_MODES) paymentMode?: ManagerGroupPaymentMode;
 }
 
 export class CreateManagerGroupAdmissionDto {
@@ -112,5 +116,6 @@ export class CreateManagerGroupAdmissionDto {
 
 export class ManagerGroupAdmissionListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
+  @ApiPropertyOptional({ maxLength: 100 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(100) search?: string;
   @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }

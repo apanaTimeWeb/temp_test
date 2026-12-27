@@ -15,14 +15,31 @@ export const FINE_SELECT_SQL = `
   m.member_code AS "smartId", m.name AS "studentName",
   m.phone, m.email, pl.name AS "planName",
   f.payment_id AS "paymentId", p.receipt_number AS "receiptNumber",
-  p.txn_id AS "txnId", p.mode::text AS "paymentMode", p.received_by AS "collectedBy",
+  p.txn_id AS "txnId", p.mode::text AS "paymentMode",
+  COALESCE(
+    (SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st
+      WHERE st.library_id = f.library_id AND st.deleted_at IS NULL
+        AND p.received_by ~* '^[0-9a-f-]{36}$'
+        AND (st.id::text = p.received_by OR st.master_user_id::text = p.received_by)
+      LIMIT 1),
+    (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u
+      WHERE u.deleted_at IS NULL AND p.received_by ~* '^[0-9a-f-]{36}$'
+        AND u.id::text = p.received_by
+      LIMIT 1),
+    (SELECT NULLIF(BTRIM(u.email), '') FROM public.users u
+      WHERE u.deleted_at IS NULL AND p.received_by ~* '^[0-9a-f-]{36}$'
+        AND u.id::text = p.received_by
+      LIMIT 1),
+    p.received_by
+  ) AS "collectedBy",
   f.fine_type::text AS "fineType",
   COALESCE(f.amount_minor, 0)::bigint::text AS "amountMinorText",
   COALESCE(f.waived_minor, 0)::bigint::text AS "waivedMinorText",
   COALESCE(f.paid_minor, 0)::bigint::text AS "paidMinorText",
   f.currency, f.days_overdue::int AS "daysOverdue",
   f.due_date::text AS "dueDate", f.waive_reason AS "waiveReason",
-  f.status::text AS status, f.paid_at::text AS "paidAt"
+  f.status::text AS status, f.paid_at::text AS "paidAt",
+  COALESCE(f.add_to_renewal, false) AS "addToRenewal"
 `;
 
 export const FINE_JOINS_SQL = `
@@ -51,7 +68,7 @@ export async function recordFineAuditAndOutbox(
     readonly libraryId: string;
     readonly resourceType: 'manager_fines' | 'admin_payments';
     readonly resourceId: string;
-    readonly operation: 'FINANCE_FINE_WAIVED' | 'FINANCE_FINE_COLLECTED';
+    readonly operation: 'FINANCE_FINE_CREATED' | 'FINANCE_FINE_WAIVED' | 'FINANCE_FINE_COLLECTED';
     readonly detail: string;
     readonly oldValue: Readonly<Record<string, unknown>>;
     readonly newValue: Readonly<Record<string, unknown>>;

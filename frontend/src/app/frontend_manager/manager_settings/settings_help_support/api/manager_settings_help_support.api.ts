@@ -39,8 +39,14 @@ export async function fetchManagerHelpSupportTickets(
   return { ...res, data: parsed.data };
 }
 
-export async function fetchManagerHelpSupportAnnouncements(): Promise<ApiResponse<ManagerSettingsHelpSupportAnnouncement[]>> {
-  const res = await apiFetch<unknown>(MANAGER_SETTINGS_HELP_SUPPORT_API.ANNOUNCEMENTS, { method: 'GET' });
+export async function fetchManagerHelpSupportAnnouncements(
+  params?: { page?: number; limit?: number },
+): Promise<ApiResponse<ManagerSettingsHelpSupportAnnouncement[]>> {
+  const query = new URLSearchParams();
+  if (params?.page) query.set('page', String(params.page));
+  if (params?.limit) query.set('limit', String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  const res = await apiFetch<unknown>(`${MANAGER_SETTINGS_HELP_SUPPORT_API.ANNOUNCEMENTS}${suffix}`, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerSettingsHelpSupportAnnouncementsListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<ManagerSettingsHelpSupportAnnouncement[]>(res.requestId);

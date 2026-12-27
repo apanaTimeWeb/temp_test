@@ -13,7 +13,7 @@ import type {
   Template,
   TemplateMeta,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
-import { Save, Send } from 'lucide-react';
+import { RotateCcw, Save, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { RefObject } from 'react';
 
@@ -24,9 +24,13 @@ interface ManagerCommunicationWhatsappTemplatesEditorCardProps {
   label: string;
   textareaRef: RefObject<HTMLTextAreaElement>;
   isSaving: boolean;
+  isResettingDefault?: boolean;
+  isDirty?: boolean;
   canEdit?: boolean;
   onBodyChange: (body: string) => void;
   onInsertVar: (variable: string) => void;
+  onResetDraft?: () => void;
+  onResetDefault?: () => void;
   onOpenTest: () => void;
   onSave: () => void;
 }
@@ -38,9 +42,13 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
   label,
   textareaRef,
   isSaving,
+  isResettingDefault = false,
+  isDirty = false,
   canEdit = true,
   onBodyChange,
   onInsertVar,
+  onResetDraft,
+  onResetDefault,
   onOpenTest,
   onSave,
 }: ManagerCommunicationWhatsappTemplatesEditorCardProps) {
@@ -69,9 +77,13 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
         </div>
       </div>
 
-      {!canEdit && (
+      {!canEdit ? (
         <div role="status" data-testid="manager_whatsapp_templates-readonly-notice" className="rounded-xl border border-warning bg-warning-bg px-3.5 py-2.5 text-xs text-warning-text font-medium">
           {tUi('read_only_branch_manager_notice')}
+        </div>
+      ) : (
+        <div role="note" className="rounded-xl border border-info bg-info-bg px-3.5 py-2.5 text-xs text-info-text font-medium">
+          {tUi('library_wide_edit_notice')}
         </div>
       )}
 
@@ -138,6 +150,31 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
       </div>
 
       <div className="pt-4 border-t border-border flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+        {onResetDefault && (
+          <button
+            type="button"
+            data-testid="manager_whatsapp_templates-editor-reset-default-btn"
+            disabled={!canEdit || isSaving || isResettingDefault}
+            title={canEdit ? tUi('reset_default_tooltip') : tUi('reset_default_admin_only_tooltip')}
+            onClick={onResetDefault}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-warning bg-warning-bg text-xs sm:text-sm font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto sm:mr-auto"
+          >
+            <RotateCcw size={13} aria-hidden="true" />
+            <span>{isResettingDefault ? tUi('resetting_default_btn') : tUi('reset_default_btn')}</span>
+          </button>
+        )}
+        {canEdit && isDirty && onResetDraft && (
+          <button
+            type="button"
+            data-testid="manager_whatsapp_templates-editor-reset-btn"
+            disabled={isSaving || isResettingDefault}
+            onClick={onResetDraft}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-55 w-full sm:w-auto"
+          >
+            <RotateCcw size={13} aria-hidden="true" />
+            <span>{tUi('reset_draft_btn')}</span>
+          </button>
+        )}
         <button
           type="button"
           data-testid="manager_whatsapp_templates-editor-test-btn"

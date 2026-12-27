@@ -1,6 +1,4 @@
-import {
-  MANAGER_MEMBERS_ENQUIRIES_API,
-} from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
+import { MANAGER_MEMBERS_ENQUIRIES_API } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 import {
   managerCrmEnquiryResponseSchema,
   managerCrmEnquirySchema,
@@ -54,6 +52,8 @@ export interface ManagerEnquiriesListQueryParams {
   limit?: number;
   status?: string;
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface ManagerEnquiriesBranchInfo {
@@ -77,6 +77,8 @@ export async function fetchManagerMembersEnquiriesPage(
   if (params?.limit !== undefined) qs.set('limit', String(params.limit));
   if (params?.status) qs.set('status', params.status);
   if (params?.search) qs.set('search', params.search);
+  if (params?.dateFrom) qs.set('dateFrom', params.dateFrom);
+  if (params?.dateTo) qs.set('dateTo', params.dateTo);
   const queryStr = qs.toString();
   const url = queryStr ? `${MANAGER_MEMBERS_ENQUIRIES_API.LIST}?${queryStr}` : MANAGER_MEMBERS_ENQUIRIES_API.LIST;
   const response = await apiFetch<unknown>(url);

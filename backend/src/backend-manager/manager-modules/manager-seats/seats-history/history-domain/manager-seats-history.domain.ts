@@ -10,8 +10,10 @@ export interface ManagerSeatsHistoryRowDomain {
   occupiedFrom: string;
   occupiedTill: string;
   duration: string;
+  durationDays?: number | null;
   reason: string;
   status: string;
+  isInverted?: boolean;
   isDeleted?: boolean;
   isTransferred?: boolean;
 }

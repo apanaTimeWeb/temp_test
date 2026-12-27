@@ -44,14 +44,15 @@ export function useManagerAttendanceAbsenteeMutations(
   );
 
   const notifyMutation = useMutation({
-    mutationFn: async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-      const targetId = String(item.id);
-      if (!notifyKeyRef.current || notifyKeyRef.current.tag !== targetId) {
-        notifyKeyRef.current = { tag: targetId, key: createIdempotencyKey() };
+    mutationFn: async (vars: { item: ManagerAttendanceAbsenteeReportSampleAbsentee; message?: string }) => {
+      const targetId = String(vars.item.id);
+      const tag = JSON.stringify({ targetId, message: vars.message ?? '' });
+      if (!notifyKeyRef.current || notifyKeyRef.current.tag !== tag) {
+        notifyKeyRef.current = { tag, key: createIdempotencyKey() };
       }
-      const res = await notifyManagerAbsenteeParent(targetId, notifyKeyRef.current.key);
+      const res = await notifyManagerAbsenteeParent(targetId, notifyKeyRef.current.key, vars.message);
       if (!res.success) throw res;
-      return item;
+      return vars.item;
     },
     onSuccess: async (item) => {
       notifyKeyRef.current = null;
@@ -109,8 +110,8 @@ export function useManagerAttendanceAbsenteeMutations(
     onError: (err) => toast.error(errMsg(err), { id: 'absentee-excused-error' }),
   });
 
-  const notifyParent = useCallback(async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    try { await notifyMutation.mutateAsync(item); return true; } catch { return false; }
+  const notifyParent = useCallback(async (item: ManagerAttendanceAbsenteeReportSampleAbsentee, message?: string) => {
+    try { await notifyMutation.mutateAsync({ item, message }); return true; } catch { return false; }
   }, [notifyMutation]);
 
   const dispatchBulkAlerts = useCallback(async (filters?: ManagerAttendanceAbsenteeReportQueryParams): Promise<boolean> => {

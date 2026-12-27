@@ -3,6 +3,7 @@
 
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { displayValue } from '@/lib/display_value';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Armchair, CalendarClock, CreditCard, Eye, Mail, MessageSquare, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -111,8 +112,18 @@ export default function AdminMembersDirectoryMemberMobileCards({
                 const digits = (member.phone || '').replace(/\D/g, '');
                 const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                 const phone = clean.length === 10 ? `91${clean}` : clean;
-                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Library Administration!`)}`, '_blank', 'noopener,noreferrer');
+                const message = `Hello ${member.name}, greetings from Library Administration!`;
+                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
                 if (popup) popup.opener = null;
+                if (phone) {
+                  recordAdminManualWhatsappDispatch({
+                    recipientPhone: phone,
+                    messageContent: message,
+                    messageType: 'member_direct',
+                    memberId: member.id,
+                    branchId: member.branchId,
+                  });
+                }
               }}
             >
               <MessageSquare size={14} aria-hidden="true" /> WhatsApp

@@ -36,6 +36,7 @@ interface ManagerLockersManagementModalsProps {
   onCloseStudent: () => void;
   onTriggerFreeFromStudent: (locker: Locker) => void;
   onTriggerLostKeyFromStudent: (locker: Locker) => void;
+  onMarkAvailableFromStudent?: (locker: Locker) => void;
   lostKeyTarget: Locker | null;
   onCloseLostKey: () => void;
   onConfirmLostKey: (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean, remarks?: string) => void;
@@ -65,6 +66,7 @@ export function ManagerLockersManagementModals({
   onCloseStudent,
   onTriggerFreeFromStudent,
   onTriggerLostKeyFromStudent,
+  onMarkAvailableFromStudent,
   lostKeyTarget,
   onCloseLostKey,
   onConfirmLostKey,
@@ -116,6 +118,7 @@ export function ManagerLockersManagementModals({
           onClose={onCloseStudent}
           onVacate={onTriggerFreeFromStudent}
           onReportLostKey={onTriggerLostKeyFromStudent}
+          onMarkAvailable={onMarkAvailableFromStudent}
         />
       )}
 

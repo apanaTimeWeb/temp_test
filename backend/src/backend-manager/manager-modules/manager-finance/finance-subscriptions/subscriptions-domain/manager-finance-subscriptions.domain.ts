@@ -21,4 +21,5 @@ export interface ManagerFinanceSubscriptionDomain {
   dueAmountMinor: number;
   currency: string;
   status: string;
+  memberStatus?: string;
 }

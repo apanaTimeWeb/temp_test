@@ -1,6 +1,7 @@
 import {
   KNOWN_VARIABLE_ALIASES,
   PREVIEW_SAMPLE_AMOUNT,
+  resolvePreviewLibraryName,
   STANDARD_VARIABLES,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesPreviewConstants';
 import type {
@@ -60,18 +61,18 @@ export function renderTemplatePreviewText(body: string, activeProfile: StudentSa
   });
 }
 
-/** Renders a template body using neutral default preview placeholders (no fabricated phone numbers). */
-export function renderDefaultTemplatePreview(body: string): string {
+/** Renders a template body using the signed-in library/branch name and neutral placeholders (zero fake names/phones). */
+export function renderDefaultTemplatePreview(body: string, libraryLabel?: string): string {
   return renderTemplatePreviewText(body, {
     id: 'default',
     label: 'Sample Student',
     badge: 'Sample',
-    name: 'Rahul Sharma',
+    name: 'Sample Student',
     amount: PREVIEW_SAMPLE_AMOUNT,
-    duedate: '15-Apr-2026',
+    duedate: 'DD-MMM-YYYY',
     planname: 'Monthly Plan',
-    libraryname: 'Library OS',
+    libraryname: libraryLabel?.trim() || resolvePreviewLibraryName(),
     phone: '[Sample Mobile]',
-    seat: 'S-03',
+    seat: 'Seat A-01',
   });
 }

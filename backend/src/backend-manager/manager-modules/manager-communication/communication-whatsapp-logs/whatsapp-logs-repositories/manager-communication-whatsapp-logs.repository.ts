@@ -18,7 +18,10 @@ import {
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
-import type { BulkQueueManagerWhatsappDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
+import type {
+  BulkQueueManagerWhatsappDto,
+  CreateManualWhatsappLogDto,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import type {
   ManagerWhatsappLogRow,
   ManagerWhatsappLogsActorContext,
@@ -157,5 +160,61 @@ export class ManagerCommunicationWhatsappLogsRepository {
       skippedCount,
       providerStatus: providerConfigured ? 'CONFIGURED' : 'PROVIDER_NOT_CONFIGURED',
     };
+  }
+
+  async logManualMessage(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    dto: CreateManualWhatsappLogDto,
+    actor: ManagerWhatsappLogsActorContext,
+  ): Promise<ManagerWhatsappLogDomain> {
+    if (actor.actorBranchId && branchId.toLowerCase() !== actor.actorBranchId.toLowerCase()) {
+      throw new ManagerCommunicationWhatsappLogsForbiddenException('Cross-branch manual WhatsApp log denied');
+    }
+    const logId = randomUUID();
+    const digits = String(dto.recipientPhone ?? '').replace(/\D+/g, '').slice(0, 20);
+    const messageType = (dto.messageType?.trim() || 'notice').toLowerCase().slice(0, 32);
+    const content = dto.messageContent.trim().slice(0, 2000);
+    const status = dto.status === 'SENT' ? 'SENT' : 'QUEUED';
+    await manager.query(
+      `INSERT INTO public.admin_whatsapp_logs (
+         id, library_id, branch_id, member_id, template_id, recipient_phone,
+         status, message_type, dispatch_mode, message_content, revision
+       ) VALUES (
+         $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6,
+         $7::public.admin_whatsapp_logs_status_enum, $8, 'MANUAL_FREE_WEB', $9, 0
+       )`,
+      [logId, libraryId, branchId, dto.memberId ?? null, dto.templateId ?? null, digits, status, messageType, content],
+    );
+    const createdRows = (await manager.query(
+      `SELECT ${WHATSAPP_LOG_SELECT_COLUMNS}
+         FROM public.admin_whatsapp_logs w
+         LEFT JOIN public.admin_members m
+           ON m.id = w.member_id
+          AND m.library_id = w.library_id
+          AND m.branch_id = w.branch_id
+          AND m.deleted_at IS NULL
+        WHERE w.library_id = $1::uuid AND w.id = $2::uuid AND w.deleted_at IS NULL`,
+      [libraryId, logId],
+    )) as ManagerWhatsappLogRow[];
+    const created = createdRows[0];
+    if (!created) {
+      throw new ManagerCommunicationWhatsappLogsNotFoundException('Created manual WhatsApp log entry not found');
+    }
+    await recordWhatsappResendAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      branchId,
+      sourceLogId: logId,
+      newLogId: logId,
+      recipientPhone: digits,
+      messageType,
+      dispatchMode: 'MANUAL_FREE_WEB',
+      operation: 'WHATSAPP_LOG_MANUAL_RECORDED',
+      status,
+      detail: `Recorded manual WhatsApp log ${logId} (${messageType})`,
+    });
+    return ManagerCommunicationWhatsappLogsMapper.toDomain(created);
   }
 }

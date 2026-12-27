@@ -79,6 +79,16 @@ export function ManagerSettingsBranchInfoFacilityCard({
               {tUi('total_shifts')}: {branchData.totalShifts === '' ? '—' : branchData.totalShifts}
             </span>
           </div>
+          {Array.isArray(branchData.liveShifts) && branchData.liveShifts.length > 0 && (
+            <div data-testid="manager_settings_branch_info-live-shifts" className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              {branchData.liveShifts.map((shift) => (
+                <div key={shift.id} className="p-2.5 rounded-lg bg-card border border-border flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-text-primary truncate">{shift.name}</span>
+                  <span className="font-mono text-text-secondary shrink-0">{shift.startTime}–{shift.endTime}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="p-3 rounded-lg bg-card border border-border space-y-1.5">

@@ -13,6 +13,10 @@ import {
   ManagerFinanceFinesPaymentsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
 import {
+  queryManagerFinesKpis,
+  type ManagerFinesKpisResult,
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-kpi.helper.js';
+import {
   ManagerFinanceFinesPaymentsReadRepository,
   type ManagerPaymentLedgerRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-read.repository.js';
@@ -35,7 +39,9 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
 import type {
   CollectManagerFineDto,
+  CreateManagerFineDto,
   ManagerFinesPaymentsQueryDto,
+  SetManagerFineRenewalFlagDto,
   WaiveManagerFineDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
 import type { ManagerFinesActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-types/manager-finance-fines-payments.types.js';
@@ -75,6 +81,39 @@ export class ManagerFinanceFinesPaymentsService {
         message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_LISTED,
         data: res.items,
         meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveFinesRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  /** Returns full-scope, time-horizon-aware KPIs (BigInt minor units) and tab counts from PostgreSQL. */
+  async getKpis(
+    libraryId: string | undefined,
+    query: ManagerFinesPaymentsQueryDto,
+    actor: ManagerFinesActorContext = {},
+  ): Promise<ApiSuccess<ManagerFinesKpisResult>> {
+    const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
+    const search = sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX);
+    const ds = assertFinesDb(this.dataSource);
+    return runFinesOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceFinesPaymentsNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const data = await queryManagerFinesKpis(ds.manager, validLibraryId, {
+        branchId: scopedBranchId,
+        timeHorizon: query.timeHorizon,
+        fromDate: query.fromDate,
+        toDate: query.toDate,
+        search,
+        businessDate,
+      });
+      return {
+        success: true,
+        message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_LISTED,
+        data,
         requestId: resolveFinesRequestId(actor),
         statusCode: HttpStatus.OK,
       };
@@ -187,6 +226,64 @@ export class ManagerFinanceFinesPaymentsService {
     });
   }
 
+  /** Lists branch members eligible for issuing a manual fine. */
+  async listMemberCandidates(
+    libraryId: string | undefined,
+    query: ManagerFinesPaymentsQueryDto,
+    actor: ManagerFinesActorContext = {},
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; smartId: string; status: string }>>> {
+    const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
+    const search = sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX);
+    const ds = assertFinesDb(this.dataSource);
+    return runFinesOp(async () => ({
+      success: true,
+      message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_LISTED,
+      data: await this.readRepo.listMemberCandidates(ds.manager, validLibraryId, scopedBranchId, search),
+      requestId: resolveFinesRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
+  }
+
+  /** Issues a new manual fine inside a PostgreSQL transaction with audit trail. */
+  async createFine(
+    libraryId: string | undefined,
+    dto: CreateManagerFineDto,
+    actor: ManagerFinesActorContext = {},
+  ): Promise<ApiSuccess<ManagerFinanceFineDomain>> {
+    const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
+    const validMemberId = assertFinesUuid(dto.memberId, 'memberId');
+    const scopedActor: ManagerFinesActorContext = {
+      ...actor,
+      actorBranchId: actor.actorBranchId ? assertFinesUuid(actor.actorBranchId, 'actorBranchId') : undefined,
+    };
+    const ds = assertFinesDb(this.dataSource);
+    return runFinesOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.createFine(
+          em, validLibraryId,
+          {
+            memberId: validMemberId,
+            fineType: dto.fineType,
+            amountMinor: dto.amountMinor,
+            dueDate: dto.dueDate ?? businessDate,
+            daysOverdue: dto.daysOverdue ?? 0,
+            reason: sanitizeFinesText(dto.reason, MANAGER_FINES_PAYMENTS_LIMITS.WAIVE_REASON_MAX),
+          },
+          scopedActor,
+        );
+      });
+      return {
+        success: true,
+        message: MANAGER_FINES_PAYMENTS_MESSAGES.FINE_CREATED,
+        data,
+        requestId: resolveFinesRequestId(actor),
+        statusCode: HttpStatus.CREATED,
+      };
+    });
+  }
+
   /** Waives a fine inside a PostgreSQL transaction with audit trail. */
   async waiveFine(
     libraryId: string | undefined,
@@ -210,6 +307,29 @@ export class ManagerFinanceFinesPaymentsService {
       data: await ds.transaction((em) =>
         this.repository.waiveFine(em, validLibraryId, validId, { waiveAmountMinor: dto.waiveAmountMinor, reason }, scopedActor),
       ),
+      requestId: resolveFinesRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
+  }
+
+  /** Persists add_to_renewal flag on an open fine. */
+  async setAddToRenewal(
+    libraryId: string | undefined,
+    id: string,
+    dto: SetManagerFineRenewalFlagDto,
+    actor: ManagerFinesActorContext = {},
+  ): Promise<ApiSuccess<ManagerFinanceFineDomain>> {
+    const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
+    const validId = assertFinesUuid(id, 'id');
+    const scopedActor: ManagerFinesActorContext = {
+      ...actor,
+      actorBranchId: actor.actorBranchId ? assertFinesUuid(actor.actorBranchId, 'actorBranchId') : undefined,
+    };
+    const ds = assertFinesDb(this.dataSource);
+    return runFinesOp(async () => ({
+      success: true,
+      message: dto.addToRenewal ? 'Fine flagged for next renewal' : 'Fine unflagged from next renewal',
+      data: await ds.transaction((em) => this.repository.setAddToRenewal(em, validLibraryId, validId, dto.addToRenewal, scopedActor)),
       requestId: resolveFinesRequestId(actor),
       statusCode: HttpStatus.OK,
     }));

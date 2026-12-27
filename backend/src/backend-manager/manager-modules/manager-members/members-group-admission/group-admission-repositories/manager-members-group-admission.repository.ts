@@ -167,6 +167,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
         input.planId, item.shiftId, item.seatId, item.lockerId ?? null, joinDate, expiryDate,
         memberPaid.toString(), currency, groupId, memberFeeStatus, memberDue.toString(),
         item.gender ?? null, item.dob ?? null, item.department ?? null, item.address ?? null, item.parentPhone ?? null,
+        item.bloodGroup ?? null, item.guardianName ?? null,
       ]);
       await manager.query(SQL_OCCUPY_SEAT, [libraryId, input.branchId, item.seatId]);
       outboxEvents.push({ eventType: MANAGER_GROUP_ADMISSION_EVENTS.MEMBER_CREATED, aggregateId: memberId, payload: { memberId, groupId, branchId: input.branchId, seatId: item.seatId, shiftId: item.shiftId } });
@@ -182,7 +183,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
       ]);
       const rcp = await postGroupMemberPaymentAndLedger(manager, {
         libraryId, branchId: input.branchId, groupId, groupName: input.groupName, memberId, joinDate, currency,
-        paymentMode: input.paymentMode, receivedBy: actorUuid ?? 'Manager', receiptBase, memberIndex: idx,
+        paymentMode: item.paymentMode ?? input.paymentMode, receivedBy: actorUuid ?? 'Manager', receiptBase, memberIndex: idx,
         baseMinor: memberBase, discountMinor: memberDisc, paidMinor: memberPaid, dueMinor: memberDue, outboxEvents,
       });
       if (rcp) receipts.push(rcp);

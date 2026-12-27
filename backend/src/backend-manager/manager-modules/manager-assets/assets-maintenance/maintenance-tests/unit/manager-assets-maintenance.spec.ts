@@ -131,7 +131,7 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
 
     const res = await svc.listLogs(LIB_ID, { status: 'OPEN', page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(res.meta?.totalPages, 0);
-    assert.equal(calls[0].params[2], 'PENDING');
+    assert.match(calls[0].sql, /IN \('PENDING', 'OPEN'\)/);
     assert.match(calls[1].sql, /LEFT JOIN public\.admin_assets/);
     assert.match(calls[1].sql, /l\.cost_minor::text/);
     assert.match(calls[1].sql, /ORDER BY l\.reported_date DESC, l\.created_at DESC, l\.id DESC/);
@@ -277,6 +277,63 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     assert.equal(insExp?.params[7], 'System');
     assert.equal(insExp?.params[10], null);
     assert.equal(insExp?.params[12], 'BANK');
+    assert.equal(insExp?.params[13], false);
+  });
+
+  it('respects autoPostToExpenses=false, sets is_petty_cash_request=true, stores UUID in requested_by, and blocks deleting linked expense logs', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('SELECT asset_id::text AS asset_id')) return [{ asset_id: ASSET_ID, branch_id: BRANCH_ID }];
+        if (sql.includes('FROM public.admin_assets') && sql.includes('FOR UPDATE')) return [{ id: ASSET_ID }];
+        if (sql.includes('FROM public.users')) return [{ name: 'Anand Manager' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'Coil', vendor_name: null, cost_minor: '80000', currency: 'INR', status: 'IN_PROGRESS' }];
+        if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow({ status: 'COMPLETED' })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const svc = makeService(em);
+
+    // Case 1: autoPostToExpenses = false skips admin_expenses insert
+    await svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 80000, autoPostToExpenses: false }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.admin_expenses')), false);
+
+    // Case 2: autoPostToExpenses = true + isPettyCashRequest = true stores UUID requested_by and display paid_by
+    await svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 80000, mode: 'CASH', autoPostToExpenses: true, isPettyCashRequest: true }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const insExp = calls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
+    assert.ok(insExp);
+    assert.equal(insExp.params[7], 'Anand Manager');
+    assert.equal(insExp.params[10], ACTOR_ID);
+    assert.equal(insExp.params[13], true);
+
+    // Case 3: Deleting non-completed log that has an expenseId is blocked with 409
+    const emLinked = {
+      query: async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, expenseId: '77777777-7777-4777-8777-777777777777', status: 'PENDING' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emLinked).deleteLog(LIB_ID, LOG_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsMaintenanceConflictException,
+    );
+  });
+
+  it('computes SQL-aggregated maintenance KPIs', async () => {
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('completed_cost_minor')) {
+          return [{ total_logs: 5, pending_count: 2, in_progress_count: 1, completed_count: 2, completed_cost_minor: '420000', currency: 'INR' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const kpis = await makeService(em).getKpis(LIB_ID, BRANCH_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(kpis.data.totalLogs, 5);
+    assert.equal(kpis.data.completedCount, 2);
+    assert.equal(kpis.data.completedCostMinor, '420000');
   });
 
   it('exports multi-page formula-safe CSV', async () => {
@@ -297,5 +354,50 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     assert.equal(csv.data.csv.startsWith('\uFEFFAsset Code,Asset Name,Issue,Reported Date,Scheduled Date,Completed Date,Vendor,Currency,Cost,Status\r\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
     assert.equal(csv.data.csv.includes(',"INR",1500.00,'), true);
+  });
+
+  it('persists priority and maintenanceType on createLog and maps them lowercase in domain output', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-27' }];
+        if (sql.includes('FROM public.admin_assets') && sql.includes('FOR UPDATE')) {
+          return [{ id: ASSET_ID, branch_id: BRANCH_ID, currency: 'INR', status: 'OPERATIONAL' }];
+        }
+        if (sql.includes('FROM public.manager_asset_maintenance_logs l')) {
+          return [mockLogRow({ priority: 'EMERGENCY', maintenanceType: 'BREAKDOWN' })];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const created = await makeService(em).createLog(
+      LIB_ID,
+      { assetId: ASSET_ID, issue: 'AC compressor failed', priority: 'EMERGENCY', maintenanceType: 'BREAKDOWN', costMinor: 50000 },
+      { actorId: ACTOR_ID, branchId: BRANCH_ID },
+    );
+    const ins = calls.find((c) => c.sql.includes('INSERT INTO public.manager_asset_maintenance_logs'));
+    assert.equal(ins?.params[11], 'EMERGENCY');
+    assert.equal(ins?.params[12], 'BREAKDOWN');
+    assert.equal(created.data.priority, 'emergency');
+    assert.equal(created.data.maintenanceType, 'breakdown');
+  });
+
+  it('filters listLogs by priority and maintenanceType with parameterized SQL', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [mockLogRow({ priority: 'URGENT', maintenanceType: 'INSPECTION' })];
+      },
+    } as unknown as EntityManager;
+    const dto = plainToInstance(ManagerAssetsMaintenanceQueryDto, { priority: 'urgent', maintenanceType: 'inspection' });
+    assert.equal((await validate(dto)).length, 0);
+    await makeService(em).listLogs(LIB_ID, dto, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.match(calls[0].sql, /l\.priority = \$\d+::text/);
+    assert.match(calls[0].sql, /l\.maintenance_type = \$\d+::text/);
+    assert.equal(calls[0].params.includes('URGENT'), true);
+    assert.equal(calls[0].params.includes('INSPECTION'), true);
   });
 });

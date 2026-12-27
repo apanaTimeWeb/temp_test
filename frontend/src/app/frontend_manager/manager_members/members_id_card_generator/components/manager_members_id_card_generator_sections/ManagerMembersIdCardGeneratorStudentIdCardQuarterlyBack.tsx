@@ -28,9 +28,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack({
   const serial = (data.serial ?? '').trim() || `SN-${data.smartId}`;
   const currentYear = new Date().getFullYear();
   const isWifiEligible =
-    data.status !== 'Blocked' &&
-    data.status !== 'Expired' &&
-    data.status !== 'Suspended' &&
+    data.status === 'Active' &&
     Boolean((data.wifiSsid ?? '').trim()) &&
     Boolean((data.wifiPassword ?? '').trim());
 
@@ -96,7 +94,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack({
           ) : (
             <div className="my-auto leading-tight">
               <div className="mgr-idcard-2xs font-bold text-text-secondary" data-testid="id-card-wifi-disabled">
-                {data.status === 'Blocked' || data.status === 'Expired' || data.status === 'Suspended'
+                {data.status !== 'Active'
                   ? 'Wi-Fi Disabled'
                   : 'Not Configured'}
               </div>

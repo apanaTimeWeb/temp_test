@@ -248,7 +248,12 @@
         "test_template": "Template Test",
         "absentee": "Absentee Alert",
         "ptp": "PTP Reminder",
-        "csv_truncated_notice": "CSV exported (first 1,000 matching rows; apply filters to narrow further)."
+        "csv_truncated_notice": "CSV exported (first 1,000 matching rows; apply filters to narrow further).",
+        "queued_pending_kpi": "Queued / Pending",
+        "messaging_hub_nav_label": "Messaging Hub Navigation",
+        "hub_tab_inbox_notices": "Inbox & Notices",
+        "hub_tab_whatsapp_logs": "WhatsApp Logs",
+        "hub_tab_templates": "Templates"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

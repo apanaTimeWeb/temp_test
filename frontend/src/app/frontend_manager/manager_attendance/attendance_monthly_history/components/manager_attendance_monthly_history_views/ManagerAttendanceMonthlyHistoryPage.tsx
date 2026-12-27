@@ -47,7 +47,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
 
   const { students, tenantScope, isLoading, isError, errorKey, refetch } =
     useManagerAttendanceMonthlyHistoryData(selectedMonth);
-  const { exportServerCsv, isExportingServerCsv } =
+  const { exportServerCsv, authorizeMemberExport, isExportingServerCsv } =
     useManagerAttendanceMonthlyHistoryExport(selectedMonth, tenantScope);
 
   useEffect(() => {
@@ -142,6 +142,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
         onSelectMonth={setSelectedMonth}
         onClose={() => setSelectedStudentId(null)}
         monthOptions={monthOptions}
+        onAuthorizeExport={authorizeMemberExport}
       />
     </div>
   );

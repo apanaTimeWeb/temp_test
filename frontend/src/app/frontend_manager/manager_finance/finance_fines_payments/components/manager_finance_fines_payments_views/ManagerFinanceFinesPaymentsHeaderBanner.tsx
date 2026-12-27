@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Loader2, Printer, Receipt, RefreshCw } from 'lucide-react';
+import { Download, Loader2, Plus, Printer, Receipt, RefreshCw } from 'lucide-react';
 
 export interface ManagerFinanceFinesPaymentsHeaderBannerProps {
   receiptsCount?: number;
@@ -8,6 +8,7 @@ export interface ManagerFinanceFinesPaymentsHeaderBannerProps {
   isSyncing: boolean;
   onSyncLedger: () => void;
   onViewReceipts: () => void;
+  onIssueFine?: () => void;
   financeLabel?: string;
   finesPaymentsTitle: string;
   scopeDescription: string;
@@ -20,6 +21,7 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
   isSyncing,
   onSyncLedger,
   onViewReceipts,
+  onIssueFine,
   finesPaymentsTitle,
   scopeDescription,
   warningNotice,
@@ -81,6 +83,18 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
             {isSyncing ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
             <span>{isSyncing ? 'Syncing...' : 'Sync Ledger'}</span>
           </button>
+
+          {onIssueFine && (
+            <button
+              type="button"
+              onClick={onIssueFine}
+              data-testid="manager_fines_payments-issue-fine-btn"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-primary border border-primary text-xs font-semibold text-on-primary cursor-pointer"
+            >
+              <Plus size={16} aria-hidden="true" />
+              <span>Issue Fine</span>
+            </button>
+          )}
 
           <button
             type="button"

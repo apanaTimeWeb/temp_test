@@ -49,9 +49,10 @@ export class ManagerMembersReferralBonusMapper {
           : 'Credited';
     const currency = row.currency || 'INR';
     const formattedBonus = formatExactMinorCurrency(bonusBig, currency);
-    const displayMethod = !row.latest_mode
+    const effectiveMode = row.latest_mode ?? row.planned_method ?? null;
+    const displayMethod = !effectiveMode
       ? '—'
-      : row.latest_mode === 'CASH_UPI'
+      : effectiveMode === 'CASH_UPI'
         ? 'UPI Cash'
         : 'Fee Discount';
     const localDate = typeof row.created_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.created_date)
@@ -72,6 +73,7 @@ export class ManagerMembersReferralBonusMapper {
       balanceMinor: parseSafeRefMinor(balanceBig),
       currency,
       method: displayMethod,
+      plannedMethod: row.planned_method ?? null,
       latestMode: row.latest_mode ?? null,
       latestVoucherId: row.latest_voucher_id ?? null,
     };

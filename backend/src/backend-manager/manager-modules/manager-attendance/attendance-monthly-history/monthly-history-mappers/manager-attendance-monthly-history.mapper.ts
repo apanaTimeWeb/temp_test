@@ -47,34 +47,58 @@ export function buildMemberMonthlySummary(
 ): ManagerStudentMonthlyAttendanceDomain {
   const dailyLogs: ManagerAttendanceMonthlyDayDomain[] = [];
   let presentDays = 0; let absentDays = 0; let lateDays = 0; let holidayDays = 0; let leaveDays = 0;
-  let totalStudyMinutes = 0; let elapsedHolidaysOrLeaves = 0;
+  let totalStudyMinutes = 0; let eligibleWorkingDays = 0;
   const refMonth = businessDate?.slice(0, 7);
   const elapsedDays = refMonth && targetMonth === refMonth ? Math.min(daysInMonth, Math.max(0, Number(businessDate!.slice(8, 10)))) : refMonth && targetMonth > refMonth ? 0 : daysInMonth;
+  const joinDateOnly = member.join_date?.slice(0, 10);
+  const monthStartStr = `${targetMonth}-01`;
+  const monthEndStr = `${targetMonth}-${String(daysInMonth).padStart(2, '0')}`;
+  const effectiveStartDay =
+    joinDateOnly && /^\d{4}-\d{2}-\d{2}$/.test(joinDateOnly)
+      ? joinDateOnly > monthEndStr
+        ? daysInMonth + 1
+        : joinDateOnly >= monthStartStr
+          ? Number(joinDateOnly.slice(8, 10))
+          : 1
+      : 1;
 
   for (let day = 1; day <= daysInMonth; day += 1) {
     const dateStr = `${targetMonth}-${String(day).padStart(2, '0')}`;
     const dt = new Date(Date.UTC(yearNum, monthNum - 1, day));
     const dayOfWeek = dt.toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' });
     const isOffDay = dt.getUTCDay() === 0 || Boolean(holidayDates?.has(dateStr));
+    const isEligibleDay = day >= effectiveStartDay && day <= elapsedDays;
     const row = memberLogs.get(dateStr);
     if (row) {
       const st = mapMonthlyDayStatus(row.status);
       const mins = computeStudyMinutes(row.in_time, row.out_time);
-      if (st === 'present') presentDays += 1;
-      else if (st === 'late') lateDays += 1;
-      else if (st === 'leave') { leaveDays += 1; if (day <= elapsedDays) elapsedHolidaysOrLeaves += 1; }
-      else if (st === 'holiday') { holidayDays += 1; if (day <= elapsedDays) elapsedHolidaysOrLeaves += 1; }
-      else absentDays += 1;
+      if (st === 'present') {
+        presentDays += 1;
+        if (isEligibleDay) eligibleWorkingDays += 1;
+      } else if (st === 'late') {
+        lateDays += 1;
+        if (isEligibleDay) eligibleWorkingDays += 1;
+      } else if (st === 'leave') {
+        leaveDays += 1;
+      } else if (st === 'holiday') {
+        holidayDays += 1;
+      } else {
+        absentDays += 1;
+        if (isEligibleDay) eligibleWorkingDays += 1;
+      }
       totalStudyMinutes += mins;
       dailyLogs.push({ dayNumber: day, dateStr, dayOfWeek, isSunday: dt.getUTCDay() === 0, status: st, inTime: row.in_time ?? '-', outTime: row.out_time ?? '-', studyHours: mins > 0 ? Math.round((mins / 60) * 10) / 10 : 0, verificationMethod: row.check_in_method ?? 'MANUAL' });
     } else if (isOffDay) {
-      holidayDays += 1; if (day <= elapsedDays) elapsedHolidaysOrLeaves += 1;
+      holidayDays += 1;
       dailyLogs.push({ dayNumber: day, dateStr, dayOfWeek, isSunday: dt.getUTCDay() === 0, status: 'holiday', inTime: '-', outTime: '-', studyHours: 0, verificationMethod: '-' });
+    } else if (isEligibleDay) {
+      eligibleWorkingDays += 1;
     }
   }
-  const totalWorkingDays = Math.max(0, elapsedDays - elapsedHolidaysOrLeaves);
+  const totalWorkingDays = Math.max(0, eligibleWorkingDays);
   return {
     studentId: member.id, studentName: member.name, smartId: member.member_code,
+    ...(member.member_status ? { memberStatus: member.member_status.toUpperCase() } : {}),
     shift: member.shift_name ?? MANAGER_MONTHLY_HISTORY_DEFAULT_SHIFT,
     seat: member.seat_code ?? MANAGER_MONTHLY_HISTORY_DEFAULT_SEAT,
     month: targetMonth, monthLabel, totalDays: daysInMonth, totalWorkingDays,

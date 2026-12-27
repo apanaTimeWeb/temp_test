@@ -77,9 +77,59 @@ export class ManagerCommunicationNotificationCenterRepository {
       throw new ManagerCommunicationNotificationNotFoundException('Notification could not be persisted');
     }
     const domain = ManagerCommunicationNotificationCenterMapper.toDomain(insertedRow, input.channel);
+    const channelUpper = input.channel.toUpperCase();
+    const recipientVal = input.recipient.trim();
+    if (channelUpper === 'WHATSAPP') {
+      if (recipientVal.toUpperCase() === 'ALL_STUDENTS') {
+        await manager.query(
+          `INSERT INTO public.admin_whatsapp_logs (
+             id, library_id, branch_id, member_id, recipient_phone,
+             status, message_type, dispatch_mode, message_content, revision
+           )
+           SELECT gen_random_uuid(), m.library_id, m.branch_id, m.id, m.phone,
+                  'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $3, 0
+             FROM public.admin_members m
+            WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid
+              AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
+              AND NULLIF(BTRIM(COALESCE(m.phone, '')), '') IS NOT NULL
+            LIMIT 500`,
+          [libraryId, input.branchId, input.message.slice(0, 2000)],
+        );
+      } else {
+        const memberUuid = toUuidOrNull(recipientVal);
+        if (memberUuid || input.recipientPhone?.trim()) {
+          if (memberUuid) {
+            await manager.query(
+              `INSERT INTO public.admin_whatsapp_logs (
+                 id, library_id, branch_id, member_id, recipient_phone,
+                 status, message_type, dispatch_mode, message_content, revision
+               )
+               SELECT $1::uuid, m.library_id, m.branch_id, m.id, COALESCE(NULLIF(BTRIM($4), ''), m.phone),
+                      'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $5, 0
+                 FROM public.admin_members m
+                WHERE m.library_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+                  AND NULLIF(BTRIM(COALESCE($4, m.phone, '')), '') IS NOT NULL
+                LIMIT 1`,
+              [randomUUID(), libraryId, memberUuid, input.recipientPhone?.trim() ?? null, input.message.slice(0, 2000)],
+            );
+          } else if (input.recipientPhone?.trim()) {
+            await manager.query(
+              `INSERT INTO public.admin_whatsapp_logs (
+                 id, library_id, branch_id, recipient_phone,
+                 status, message_type, dispatch_mode, message_content, revision
+               ) VALUES (
+                 $1::uuid, $2::uuid, $3::uuid, $4,
+                 'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $5, 0
+               )`,
+              [randomUUID(), libraryId, input.branchId, input.recipientPhone.trim().slice(0, 32), input.message.slice(0, 2000)],
+            );
+          }
+        }
+      }
+    }
     const meta = {
       notificationId: domain.id, branchId: domain.branchId, category: domain.category,
-      priority: domain.priority, channel: domain.channel, channels: [input.channel.toUpperCase()], targetRoles,
+      priority: domain.priority, channel: domain.channel, channels: [channelUpper], targetRoles,
     };
     const outboxPayload = {
       ...meta, title: domain.title, body: domain.message, message: domain.message,
@@ -110,7 +160,51 @@ export class ManagerCommunicationNotificationCenterRepository {
     isRead = true,
   ): Promise<ManagerNotificationDomain> {
     const userId = requireActorUserId(actor);
-    const current = await lockOwnedNotification(manager, libraryId, id, actor, true, userId);
+    let current: { id: string; branchId: string | null; isRead: boolean; revision: number };
+    try {
+      current = await lockOwnedNotification(manager, libraryId, id, actor, true, userId);
+    } catch (err) {
+      if (err instanceof ManagerCommunicationNotificationNotFoundException) {
+        const noticeRows = (await manager.query(
+          `SELECT an.id, an.branch_id AS "branchId", an.title, an.message, 'Platform Notice'::text AS category,
+                  CASE UPPER(COALESCE(an.priority::text, 'MEDIUM'))
+                    WHEN 'URGENT' THEN 'URGENT'
+                    WHEN 'HIGH' THEN 'HIGH'
+                    WHEN 'LOW' THEN 'LOW'
+                    ELSE 'MEDIUM'
+                  END AS priority,
+                  'In-App'::text AS icon, '/manager/communication/notification-center'::text AS "actionLink",
+                  $3::boolean AS "isRead", an.revision,
+                  COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) AS "targetRoles",
+                  an.created_at::text AS "createdAt"
+             FROM public.admin_notices an
+            WHERE an.library_id = $1::uuid AND an.id = $2::uuid AND an.deleted_at IS NULL
+              AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
+              AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+              AND ($4::uuid IS NULL OR an.branch_id = $4::uuid OR an.branch_id IS NULL)
+            LIMIT 1`,
+          [libraryId, id, isRead, actor.actorBranchId ?? null],
+        )) as ManagerNotificationRow[];
+        const notice = noticeRows[0];
+        if (!notice) throw err;
+        if (isRead) {
+          await manager.query(
+            `INSERT INTO public.admin_notice_reads (id, library_id, notice_id, user_id, read_at)
+             VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, NOW())
+             ON CONFLICT (notice_id, user_id) DO NOTHING`,
+            [randomUUID(), libraryId, id, userId],
+          );
+        } else {
+          await manager.query(
+            `DELETE FROM public.admin_notice_reads
+              WHERE library_id = $1::uuid AND notice_id = $2::uuid AND user_id = $3::uuid`,
+            [libraryId, id, userId],
+          );
+        }
+        return ManagerCommunicationNotificationCenterMapper.toDomain(notice);
+      }
+      throw err;
+    }
     if (current.isRead === isRead) {
       const existingRaw = await manager.query(
         `SELECT ${NOTIFICATION_SELECT_COLUMNS_USER} FROM public.admin_notifications n

@@ -22,7 +22,10 @@ import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-mo
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
-import type { ManagerSubscriptionActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
+import type {
+  ManagerSubscriptionActorContext,
+  ManagerSubscriptionOptionsDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
@@ -79,6 +82,19 @@ export class ManagerFinanceSubscriptionsQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
+  }
+
+  @Get('options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch-scoped membership plans and shifts for subscription upgrades' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active plan and shift options envelope' })
+  listOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('branchId') branchId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSubscriptionOptionsDomain>> {
+    return this.service.listOptions(libraryId, branchId, extractVerifiedActor(req));
   }
 
   @Get(':id')

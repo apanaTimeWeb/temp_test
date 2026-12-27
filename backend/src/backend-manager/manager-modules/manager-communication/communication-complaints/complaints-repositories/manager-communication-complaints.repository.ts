@@ -91,7 +91,7 @@ export class ManagerCommunicationComplaintsRepository {
     const isAnon = Boolean(dto.anonymous);
     const dbPriority = dto.priority ? MANAGER_COMPLAINT_PRIORITY_TO_DB[dto.priority] : ManagerComplaintDbPriority.MEDIUM;
     const resolvedPhone = isAnon ? null : (dto.studentPhone?.trim() || resolved.memberPhone || null);
-    const resolvedName = isAnon ? null : resolved.memberName;
+    const resolvedName = isAnon ? null : (resolved.memberName || dto.studentName?.trim().slice(0, 120) || null);
     const resolvedSeat = isAnon ? null : (dto.seatNumber?.trim() || resolved.seatCode || null);
 
     await manager.query(

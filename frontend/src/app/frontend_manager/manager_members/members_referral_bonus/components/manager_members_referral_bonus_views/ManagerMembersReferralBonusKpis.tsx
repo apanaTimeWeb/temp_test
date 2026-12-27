@@ -6,7 +6,7 @@ import type {
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { parseReferralRupeesToMinor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusMoney';
 import { formatReferralInr } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
-import { Clock, DollarSign, Users } from 'lucide-react';
+import { Clock, IndianRupee, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface ManagerMembersReferralBonusKpisProps {
@@ -87,7 +87,7 @@ export function ManagerMembersReferralBonusKpis({
       status: 'Credited' as const,
       label: tManagerUi('total_bonus_distributed'),
       value: isError ? '—' : formatReferralInr(totalDistributedMinor / 100, primaryCurrency),
-      icon: DollarSign,
+      icon: IndianRupee,
       iconColor: 'text-success-text',
       iconBg: 'bg-success-bg border border-success',
       valueColor: 'text-success-text',

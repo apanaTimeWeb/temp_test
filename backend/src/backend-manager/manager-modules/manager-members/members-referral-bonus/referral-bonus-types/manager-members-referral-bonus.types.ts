@@ -23,6 +23,7 @@ export interface ManagerReferralSqlRow {
   readonly latest_voucher_id?: string | null;
   readonly latest_mode: string | null;
   readonly latest_notes: string | null;
+  readonly planned_method?: string | null;
 }
 
 export interface ManagerReferralMemberOption {
@@ -43,6 +44,8 @@ export interface ManagerReferralListFilters {
   readonly status?: string;
   readonly method?: string;
   readonly search?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
 }

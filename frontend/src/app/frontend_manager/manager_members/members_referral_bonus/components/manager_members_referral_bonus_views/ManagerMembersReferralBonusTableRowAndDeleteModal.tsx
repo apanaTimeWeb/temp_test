@@ -66,26 +66,28 @@ export function ManagerMembersReferralBonusTableRow({
           ) : (
             <>
               {(row.status === 'Pending' || row.status === 'Partial') && (
-                <button
-                  type="button"
-                  onClick={() => onApprove(row.id)}
-                  className="mgr-btn-primary text-xs min-h-11 px-3 inline-flex items-center gap-1.5 rounded-lg font-semibold motion-safe:transition-colors"
-                  title="Approve referral"
-                >
-                  <CheckCircle2 size={13} className="shrink-0 text-on-primary" />
-                  <span>Approve</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onApprove(row.id)}
+                    className="mgr-btn-primary text-xs min-h-11 px-3 inline-flex items-center gap-1.5 rounded-lg font-semibold motion-safe:transition-colors"
+                    title="Approve referral"
+                  >
+                    <CheckCircle2 size={13} className="shrink-0 text-on-primary" />
+                    <span>Approve</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onApplyToRenewal(row)}
+                    className="inline-flex items-center gap-1.5 text-xs min-h-11 px-3 rounded-lg font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
+                    title={`Apply ${row.bonus} referral discount to ${row.referrer}'s next monthly fee renewal`}
+                    data-testid={`apply-renewal-btn-${row.id}`}
+                  >
+                    <Receipt size={13} className="shrink-0 text-on-success" />
+                    <span>Apply to Renewal</span>
+                  </button>
+                </>
               )}
-              <button
-                type="button"
-                onClick={() => onApplyToRenewal(row)}
-                className="inline-flex items-center gap-1.5 text-xs min-h-11 px-3 rounded-lg font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
-                title={`Apply ${row.bonus} referral discount to ${row.referrer}'s next monthly fee renewal`}
-                data-testid={`apply-renewal-btn-${row.id}`}
-              >
-                <Receipt size={13} className="shrink-0 text-on-success" />
-                <span>Apply to Renewal</span>
-              </button>
             </>
           )}
           {onReverseVoucher && row.latestVoucherId && (

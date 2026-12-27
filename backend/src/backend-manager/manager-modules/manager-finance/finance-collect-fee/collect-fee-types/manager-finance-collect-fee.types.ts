@@ -42,8 +42,10 @@ export interface ManagerCollectFeeStudentPlanRow {
   readonly planId: string | null;
   readonly planName: string | null;
   readonly planPriceMinorText: string;
+  readonly planDurationDays?: number | null;
   readonly dueFeeMinorText: string;
   readonly openFineMinorText?: string;
+  readonly lockerRentMinor?: number | null;
   readonly currency: string;
   readonly expiryDate: string | null;
 }
@@ -67,6 +69,12 @@ export interface ManagerCollectFeeLockedMemberRow {
   readonly branch_id: string;
   readonly status?: string;
   readonly phone?: string | null;
+  readonly plan_id?: string | null;
+  readonly shift_id?: string | null;
+  readonly locker_id?: string | null;
+  readonly expiry_date?: string | null;
+  readonly plan_name?: string | null;
+  readonly shift_name?: string | null;
   readonly due_fee_minor_text: string;
   readonly total_paid_minor_text: string;
   readonly currency: string;
@@ -87,5 +95,10 @@ export interface ManagerCollectFeeWriteInput {
   readonly businessDate: string;
   readonly billingMonth?: string;
   readonly monthsToRenew?: number;
+  readonly collectionType?: 'monthly' | 'dues' | 'fine' | 'partial' | 'locker';
+  readonly periodStart?: string;
+  readonly periodEnd?: string;
+  readonly targetAmountMinor?: number;
+  readonly promisedDate?: string;
   readonly compositeItems?: ReadonlyArray<{ id: string; label: string; amountMinor: number }>;
 }

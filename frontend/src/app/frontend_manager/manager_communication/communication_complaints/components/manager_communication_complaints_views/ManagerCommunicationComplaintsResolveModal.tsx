@@ -3,6 +3,7 @@
 
 import { MANAGER_COMMUNICATION_COMPLAINTS_LIMITS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import { useManagerComplaintsDialogFocus } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/ManagerCommunicationComplaintsDialogFocus';
+import { fetchManagerComplaintContact } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import {
   buildSafeComplaintWhatsAppUrl,
@@ -67,7 +68,7 @@ export function ManagerCommunicationComplaintsResolveModal({
     location: locationTag,
     note: resolutionNote.trim(),
   });
-  const waUrl = buildSafeComplaintWhatsAppUrl(complaint.phone, previewMessage);
+  const hasPhone = Boolean(complaint.phone);
 
   const validateNote = (): string | null => {
     const trimmed = resolutionNote.trim();
@@ -83,12 +84,18 @@ export function ManagerCommunicationComplaintsResolveModal({
   const handleResolveAndOpenWhatsApp = async () => {
     const trimmed = validateNote();
     if (!trimmed) return;
-    if (!waUrl) {
+    if (!hasPhone) {
       toast.error(tUi('toast_no_phone'), { id: 'manager-complaints-resolve-no-phone' });
       return;
     }
     const result = await onConfirmResolve(complaint.id, trimmed, true, true);
     if (result === false) return;
+    const rawPhone = await fetchManagerComplaintContact(complaint.id);
+    const waUrl = buildSafeComplaintWhatsAppUrl(rawPhone, previewMessage);
+    if (!waUrl) {
+      toast.error(tUi('toast_no_phone'), { id: 'manager-complaints-resolve-no-phone' });
+      return;
+    }
     const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
     toast.success(tUi('toast_resolved_wa_dispatched', { id: complaint.id, name: studentName }), {
@@ -100,7 +107,7 @@ export function ManagerCommunicationComplaintsResolveModal({
   const handleResolveStatus = async () => {
     const trimmed = validateNote();
     if (!trimmed) return;
-    const shouldNotify = notifyStudent && Boolean(waUrl);
+    const shouldNotify = notifyStudent && hasPhone;
     const result = await onConfirmResolve(complaint.id, trimmed, shouldNotify, false);
     if (result === false) return;
     toast.success(

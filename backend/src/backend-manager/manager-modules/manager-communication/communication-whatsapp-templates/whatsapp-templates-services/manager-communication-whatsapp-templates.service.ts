@@ -135,6 +135,24 @@ export class ManagerCommunicationWhatsappTemplatesService {
     }));
   }
 
+  async resetTemplateToDefault(
+    libraryId: string | undefined,
+    id: string,
+    actor: ManagerWhatsappTemplatesActorContext = {},
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
+    const validLibraryId = assertTplUuid(libraryId, 'libraryId');
+    const validId = assertTplUuid(id, 'id');
+    const ds = assertTplDb(this.dataSource);
+
+    return runTplOp(async () => ({
+      success: true,
+      message: MANAGER_WHATSAPP_TEMPLATES_MESSAGES.RESET,
+      data: await ds.transaction((em) => this.repository.resetTemplateToDefault(em, validLibraryId, validId, actor)),
+      requestId: resolveTplRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
+  }
+
   async sendTestMessage(
     libraryId: string | undefined,
     id: string,

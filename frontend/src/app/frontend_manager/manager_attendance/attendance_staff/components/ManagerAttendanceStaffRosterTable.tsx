@@ -11,7 +11,7 @@ import {
   getStaffStatusBadgeClass,
 } from '@/app/frontend_manager/manager_attendance/attendance_staff/utils/ManagerAttendanceStaffHelpers';
 import { displayValue } from '@/lib/display_value';
-import { LogIn, LogOut, UserX } from 'lucide-react';
+import { Clock, LogIn, LogOut, Umbrella, UserX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface Props {
@@ -54,6 +54,26 @@ export function ManagerAttendanceStaffRosterTable({ date, roster, byStaffId, isP
       >
         <LogOut size={14} strokeWidth={2} aria-hidden="true" />
         <span>{t('actions.punch_out')}</span>
+      </button>
+      <button
+        type="button"
+        disabled={isPending}
+        data-testid={`manager_attendance_staff-mark-late-${staff.id}`}
+        onClick={() => onPunch({ staffId: staff.id, attendanceDate: date, action: 'MARK', status: 'LATE' })}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+      >
+        <Clock size={14} strokeWidth={2} aria-hidden="true" />
+        <span>{t('actions.mark_late')}</span>
+      </button>
+      <button
+        type="button"
+        disabled={isPending}
+        data-testid={`manager_attendance_staff-mark-leave-${staff.id}`}
+        onClick={() => onPunch({ staffId: staff.id, attendanceDate: date, action: 'MARK', status: 'ON_LEAVE' })}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-info bg-info-bg px-3 text-xs font-semibold text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+      >
+        <Umbrella size={14} strokeWidth={2} aria-hidden="true" />
+        <span>{t('actions.mark_on_leave')}</span>
       </button>
       <button
         type="button"

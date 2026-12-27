@@ -34,6 +34,7 @@ export const ADMIN_ROUTES = {
   ACCOUNTS_FINANCIAL_REPORTS: '/admin/admin_accounting/accounts_financial_reports',
   ACCOUNTS_SEAT_GAP_REPORT: '/admin/admin_accounting/accounts_seat_gap_report',
   ASSETS_REGISTER: '/admin/admin_assets/assets_register',
+  ASSETS_MAINTENANCE: '/admin/admin_assets/assets_maintenance',
   STAFF_DIRECTORY: '/admin/admin_staff/staff_directory',
   STAFF_ATTENDANCE: '/admin/admin_staff/staff_attendance',
   STAFF_PAYROLL: '/admin/admin_staff/staff_payroll',

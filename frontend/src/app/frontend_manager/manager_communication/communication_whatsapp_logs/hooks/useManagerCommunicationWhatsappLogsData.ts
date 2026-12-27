@@ -45,15 +45,29 @@ export function useManagerCommunicationWhatsappLogsData(
   );
 
   const queryParams = useMemo<FetchManagerWhatsappLogsParams>(
-    () => ({ branchId: scope.branchId, status: options.status, search: options.search }),
-    [options.search, options.status, scope.branchId],
+    () => ({
+      branchId: scope.branchId,
+      status: options.status,
+      messageType: options.messageType,
+      dispatchMode: options.dispatchMode,
+      dateFrom: options.dateFrom,
+      dateTo: options.dateTo,
+      search: options.search,
+    }),
+    [options.dateFrom, options.dateTo, options.dispatchMode, options.messageType, options.search, options.status, scope.branchId],
   );
 
   const query = useQuery({
-    queryKey: MANAGER_COMMUNICATION_WHATSAPP_LOGS_QUERY_KEYS.list(scope, {
-      status: queryParams.status,
-      search: queryParams.search,
-    }),
+    queryKey: [
+      ...MANAGER_COMMUNICATION_WHATSAPP_LOGS_QUERY_KEYS.list(scope, {
+        status: queryParams.status,
+        search: queryParams.search,
+      }),
+      queryParams.messageType ?? '',
+      queryParams.dispatchMode ?? '',
+      queryParams.dateFrom ?? '',
+      queryParams.dateTo ?? '',
+    ],
     staleTime: 30_000,
     queryFn: async (): Promise<WaLog[]> => {
       const res = await fetchManagerWhatsappLogs(queryParams);

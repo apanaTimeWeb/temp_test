@@ -1,5 +1,7 @@
 'use client';
 
+import { fetchManagerSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
+import type { ManagerFinanceSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/schemas/ManagerFinanceSubscriptionsApiSchema';
 import { formatSubscriptionInr } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { Calculator, CheckCircle2, Loader2, TrendingUp, X } from 'lucide-react';
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -28,7 +30,15 @@ export interface ManagerFinanceSubscriptionsUpgradeModalProps {
   onClose: () => void;
   subscription: SubscriptionRecord | null;
   onConfirmUpgrade: (id: number | string, newPlanName: string, newShift: string, netPayable: number) => void;
-  onConfirmUpgradeAsync?: (id: number | string, newPlanName: string, newShift: string, netPayable: number, paymentMode: string) => Promise<boolean>;
+  onConfirmUpgradeAsync?: (
+    id: number | string,
+    newPlanName: string,
+    newShift: string,
+    netPayable: number,
+    paymentMode: string,
+    targetPlanId?: string,
+    targetShiftId?: string,
+  ) => Promise<boolean>;
 }
 
 /** Accessible pro-rata plan/shift upgrade calculator dialog (zero hardcoded prices or shifts). */
@@ -46,6 +56,10 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   const rateInputId = useId();
   const [targetPlanName, setTargetPlanName] = useState('');
   const [targetShiftName, setTargetShiftName] = useState('');
+  const [targetPlanId, setTargetPlanId] = useState<string | undefined>(undefined);
+  const [targetShiftId, setTargetShiftId] = useState<string | undefined>(undefined);
+  const [options, setOptions] = useState<ManagerFinanceSubscriptionOptions | null>(null);
+  const [optionsFailed, setOptionsFailed] = useState(false);
   const [targetMonthlyRateInput, setTargetMonthlyRateInput] = useState('');
   const [paymentMode, setPaymentMode] = useState<'cash' | 'upi' | 'card'>('upi');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,7 +68,33 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
     if (!isOpen || !subscription) return;
     setTargetPlanName(subscription.plan || '');
     setTargetShiftName('');
+    setTargetPlanId(undefined);
+    setTargetShiftId(undefined);
     setTargetMonthlyRateInput('');
+    setOptionsFailed(false);
+    let active = true;
+    void fetchManagerSubscriptionOptions().then((res) => {
+      if (!active) return;
+      if (res.success && res.data) {
+        setOptions(res.data);
+        const matchPlan = res.data.plans.find((p) => p.name.toLowerCase() === (subscription.plan || '').toLowerCase());
+        if (matchPlan) {
+          setTargetPlanId(matchPlan.id);
+          setTargetPlanName(matchPlan.name);
+          const pMonths = Math.max(1, Math.round(matchPlan.durationDays / 30));
+          setTargetMonthlyRateInput((matchPlan.priceMinor / pMonths / 100).toFixed(2));
+        }
+        const matchShift = res.data.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').toLowerCase());
+        if (matchShift) {
+          setTargetShiftId(matchShift.id);
+          setTargetShiftName(matchShift.name);
+        }
+      } else {
+        setOptionsFailed(true);
+      }
+    }).catch(() => {
+      if (active) setOptionsFailed(true);
+    });
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
@@ -62,6 +102,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      active = false;
       window.removeEventListener('keydown', onKeyDown);
       if (prevFocus?.isConnected) prevFocus.focus();
     };
@@ -69,19 +110,22 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
 
   if (!isOpen || !subscription) return null;
 
-  // Normalize multi-month plan total into true 1-month rate (prevents free upgrade bug, MG-P4-U19-B05).
-  const cycleMonths = Math.max(1, Math.round((subscription.planDurationDays ?? 30) / 30));
+  // Match BE computeServerUpgradePayableBig exactly: (priceMinor * remainingDays) / durationDays (BigInt floor, no 30-day rounding).
+  const curDurDays = BigInt(Math.max(1, Number(subscription.planDurationDays) || 30));
+  const selectedTargetPlan = targetPlanId ? options?.plans.find((p) => p.id === targetPlanId) : undefined;
+  const tgtDurDays = BigInt(Math.max(1, Number(selectedTargetPlan?.durationDays) || 30));
   const cycleTotalMinor = subscription.planPriceMinor && subscription.planPriceMinor > 0 ? subscription.planPriceMinor : subscription.total;
-  const currentMonthlyMinor = cycleTotalMinor > 0 ? Math.floor(cycleTotalMinor / cycleMonths) : 0;
-  const currentMonthlyRate = currentMonthlyMinor / 100;
-  const currentDailyRate = currentMonthlyRate / 30;
+  const currentDailyRate = Number(curDurDays) > 0 ? cycleTotalMinor / 100 / Number(curDurDays) : 0;
+  const currentMonthlyRate = currentDailyRate * 30;
   const [tw, tf = '00'] = Math.max(0, Number(targetMonthlyRateInput) || 0).toFixed(2).split('.');
-  const targetMonthlyMinor = Number(BigInt(tw) * 100n + BigInt(tf.padEnd(2, '0')));
-  const targetDailyRate = targetMonthlyMinor / 100 / 30;
+  const targetMonthlyMinorBig = BigInt(tw) * 100n + BigInt(tf.padEnd(2, '0'));
+  const targetCycleMinorBig = selectedTargetPlan ? BigInt(Math.max(0, Math.round(selectedTargetPlan.priceMinor))) : targetMonthlyMinorBig;
+  const targetEffectiveDurDays = selectedTargetPlan ? tgtDurDays : 30n;
+  const targetDailyRate = Number(targetCycleMinorBig) / 100 / Number(targetEffectiveDurDays);
   const remainingDays = Math.max(0, subscription.daysLeft);
-  const cycleDays = 30n;
-  const unusedCreditMinor = Number((BigInt(currentMonthlyMinor) * BigInt(remainingDays) + cycleDays / 2n) / cycleDays);
-  const targetCostMinor = Number((BigInt(targetMonthlyMinor) * BigInt(remainingDays) + cycleDays / 2n) / cycleDays);
+  const remDaysBig = BigInt(remainingDays);
+  const unusedCreditMinor = remDaysBig === 0n ? 0 : Number((BigInt(Math.max(0, Math.round(cycleTotalMinor))) * remDaysBig) / curDurDays);
+  const targetCostMinor = remDaysBig === 0n ? 0 : Number((targetCycleMinorBig * remDaysBig) / targetEffectiveDurDays);
   const unusedCredit = unusedCreditMinor / 100;
   const targetCostForRemainingDays = targetCostMinor / 100;
   const netProRataPayable = Math.max(0, targetCostMinor - unusedCreditMinor) / 100;
@@ -90,32 +134,17 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
     e.preventDefault();
     const cleanPlan = targetPlanName.trim();
     const cleanShift = targetShiftName.trim();
-    if (!cleanPlan || !cleanShift) {
-      toast.error('Please enter both target plan name and target shift name.', { id: 'subscriptions-upgrade-missing' });
-      return;
-    }
-    if (cleanShift.toLowerCase() === subscription.shift.trim().toLowerCase() && cleanPlan.toLowerCase() === subscription.plan.trim().toLowerCase()) {
-      toast.error('Target plan and shift must differ from the current subscription.', { id: 'subscriptions-upgrade-same' });
-      return;
-    }
-    if (!Number.isFinite(Number(targetMonthlyRateInput)) || Number(targetMonthlyRateInput) <= 0) {
-      toast.error('Please enter a valid target monthly rate greater than 0.', { id: 'subscriptions-upgrade-rate' });
-      return;
-    }
+    if (!cleanPlan || !cleanShift) { toast.error('Please select or enter both target plan and target shift.', { id: 'subscriptions-upgrade-missing' }); return; }
+    if (cleanShift.toLowerCase() === subscription.shift.trim().toLowerCase() && cleanPlan.toLowerCase() === subscription.plan.trim().toLowerCase()) { toast.error('Target plan and shift must differ from the current subscription.', { id: 'subscriptions-upgrade-same' }); return; }
+    if (!Number.isFinite(Number(targetMonthlyRateInput)) || Number(targetMonthlyRateInput) <= 0) { toast.error('Please enter a valid target monthly rate greater than 0.', { id: 'subscriptions-upgrade-rate' }); return; }
     setIsSubmitting(true);
     try {
-      if (onConfirmUpgradeAsync) {
-        const ok = await onConfirmUpgradeAsync(subscription.id, cleanPlan, cleanShift, netProRataPayable, paymentMode.toUpperCase());
-        if (!ok) return;
-      }
+      if (onConfirmUpgradeAsync && !(await onConfirmUpgradeAsync(subscription.id, cleanPlan, cleanShift, netProRataPayable, paymentMode.toUpperCase(), targetPlanId, targetShiftId))) return;
       onConfirmUpgrade(subscription.id, cleanPlan, cleanShift, netProRataPayable);
       toast.success(`Plan upgraded for ${subscription.studentName}: ${cleanShift} (${cleanPlan}) activated! Pro-rata collected: ${formatSubscriptionInr(netProRataPayable)}`, { id: 'subscriptions-upgrade-success' });
       onClose();
-    } catch {
-      toast.error('Unable to upgrade subscription. Please verify target plan/shift and retry.', { id: 'subscriptions-upgrade-error' });
-    } finally {
-      setIsSubmitting(false);
-    }
+    } catch { toast.error('Unable to upgrade subscription. Please verify target plan/shift and retry.', { id: 'subscriptions-upgrade-error' }); }
+    finally { setIsSubmitting(false); }
   };
 
   return (
@@ -156,18 +185,47 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor={planInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Plan Name *</label>
-              <input id={planInputId} name="targetPlanName" type="text" maxLength={120} value={targetPlanName} onChange={(e) => setTargetPlanName(e.target.value)} placeholder="e.g. Premium Monthly" className="mgr-input w-full text-xs" />
+              <label htmlFor={planInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Plan *</label>
+              {options && options.plans.length > 0 ? (
+                <select id={planInputId} name="targetPlanId" value={targetPlanId ?? ''} className="mgr-input w-full text-xs cursor-pointer" onChange={(e) => {
+                  const selected = options.plans.find((p) => p.id === e.target.value);
+                  setTargetPlanId(selected?.id);
+                  setTargetPlanName(selected?.name ?? '');
+                  setTargetMonthlyRateInput(selected ? (selected.priceMinor / Math.max(1, Math.round(selected.durationDays / 30)) / 100).toFixed(2) : '');
+                }}>
+                  <option value="">Select branch plan</option>
+                  {options.plans.map((p) => <option key={p.id} value={p.id}>{p.name} — {formatSubscriptionInr(p.priceMinor / 100)} ({Math.max(1, Math.round(p.durationDays / 30))}m)</option>)}
+                </select>
+              ) : (
+                <input id={planInputId} name="targetPlanName" type="text" maxLength={120} value={targetPlanName} onChange={(e) => { setTargetPlanId(undefined); setTargetPlanName(e.target.value); }} placeholder="e.g. Premium Monthly" className="mgr-input w-full text-xs" />
+              )}
             </div>
             <div>
-              <label htmlFor={shiftInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Shift Name *</label>
-              <input id={shiftInputId} name="targetShiftName" type="text" maxLength={80} value={targetShiftName} onChange={(e) => setTargetShiftName(e.target.value)} placeholder="Enter branch shift name" className="mgr-input w-full text-xs" />
+              <label htmlFor={shiftInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Shift *</label>
+              {options && options.shifts.length > 0 ? (
+                <select id={shiftInputId} name="targetShiftId" value={targetShiftId ?? ''} className="mgr-input w-full text-xs cursor-pointer" onChange={(e) => {
+                  const selected = options.shifts.find((s) => s.id === e.target.value);
+                  setTargetShiftId(selected?.id);
+                  setTargetShiftName(selected?.name ?? '');
+                }}>
+                  <option value="">Select branch shift</option>
+                  {options.shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              ) : (
+                <input id={shiftInputId} name="targetShiftName" type="text" maxLength={80} value={targetShiftName} onChange={(e) => { setTargetShiftId(undefined); setTargetShiftName(e.target.value); }} placeholder="Enter branch shift name" className="mgr-input w-full text-xs" />
+              )}
             </div>
           </div>
 
+          {optionsFailed && (
+            <p className="text-xs text-warning-text" role="status">
+              Branch plan/shift options could not be loaded — exact names must match active branch records on submit.
+            </p>
+          )}
+
           <div>
             <label htmlFor={rateInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Monthly Rate (INR) *</label>
-            <input id={rateInputId} name="targetMonthlyRate" type="number" min="0.01" step="0.01" value={targetMonthlyRateInput} onChange={(e) => setTargetMonthlyRateInput(e.target.value)} placeholder="Enter new monthly plan rate" className="mgr-input w-full text-xs font-mono" />
+            <input id={rateInputId} name="targetMonthlyRate" type="number" min="0.01" step="0.01" value={targetMonthlyRateInput} readOnly={Boolean(targetPlanId)} onChange={(e) => setTargetMonthlyRateInput(e.target.value)} placeholder="Auto-filled from selected plan" className="mgr-input w-full text-xs font-mono" />
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-primary-subtle space-y-2.5 text-xs" data-testid="pro-rata-calculator-breakdown">

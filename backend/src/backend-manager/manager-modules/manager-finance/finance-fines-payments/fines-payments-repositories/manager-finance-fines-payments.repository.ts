@@ -38,6 +38,63 @@ const DEBIT_ACCOUNT_MAP: Readonly<Record<string, string>> = {
 export class ManagerFinanceFinesPaymentsRepository {
   constructor(private readonly readRepo: ManagerFinanceFinesPaymentsReadRepository) {}
 
+  /** Issues a new member fine inside tenant/branch scope with enum cast, audit trail, and outbox event. */
+  async createFine(
+    manager: EntityManager,
+    libraryId: string,
+    input: {
+      memberId: string;
+      fineType: string;
+      amountMinor: number;
+      dueDate: string;
+      daysOverdue: number;
+      reason?: string;
+    },
+    actor: ManagerFinesActorContext,
+  ): Promise<ManagerFinanceFineDomain> {
+    const memberRows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id, currency, status::text AS status
+         FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, input.memberId],
+    )) as Array<{ id: string; branch_id: string; currency?: string | null; status?: string | null }>;
+    const member = memberRows[0];
+    if (!member) {
+      throw new ManagerFinanceFinesPaymentsNotFoundException('Member not found');
+    }
+    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
+      throw new ManagerFinanceFinesPaymentsForbiddenException('Cross-branch access denied');
+    }
+    const fineId = randomUUID();
+    const amountBig = BigInt(input.amountMinor);
+    const currency = (member.currency || 'INR').trim().toUpperCase().slice(0, 3) || 'INR';
+    await manager.query(
+      `INSERT INTO public.manager_fines (
+         id, library_id, branch_id, member_id, fine_type, amount_minor,
+         waived_minor, paid_minor, currency, days_overdue, due_date, waive_reason, status, revision
+       ) VALUES (
+         $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::public.manager_fines_fine_type_enum, $6::bigint,
+         0, 0, $7, $8::int, $9::date, $10, 'PENDING'::public.manager_fines_status_enum, 0
+       )`,
+      [
+        fineId, libraryId, member.branch_id, member.id, input.fineType,
+        amountBig.toString(), currency, Math.max(0, Math.trunc(input.daysOverdue)),
+        input.dueDate, input.reason ? input.reason.slice(0, 255) : null,
+      ],
+    );
+    await recordFineAuditAndOutbox(manager, {
+      actor, libraryId, resourceType: 'manager_fines', resourceId: fineId,
+      operation: 'FINANCE_FINE_CREATED', detail: `Issued ${input.fineType} fine for member ${member.id}`,
+      oldValue: {},
+      newValue: {
+        fineId, memberId: member.id, fineType: input.fineType,
+        amountMinor: fineMinorToSafeNumber(amountBig, 'amountMinor'), dueDate: input.dueDate, status: 'PENDING',
+      },
+    });
+    return this.readRepo.getFineById(manager, libraryId, fineId, actor);
+  }
+
   /** Waives remaining unpaid balance partially or fully with strict bounds, paid_minor awareness, and revision bump. */
   async waiveFine(
     manager: EntityManager,
@@ -159,6 +216,24 @@ export class ManagerFinanceFinesPaymentsRepository {
         payload: { fineId, memberId: fine.member_id, branchId: fine.branch_id, receiptNumber, lateFeeMinor: paidNowMinor, mode: input.mode, paymentDate: input.businessDate, currency },
       },
     });
+    return this.readRepo.getFineById(manager, libraryId, fineId, actor);
+  }
+
+  /** Persists add_to_renewal flag on an open fine inside tenant/branch scope. */
+  async setAddToRenewal(
+    manager: EntityManager,
+    libraryId: string,
+    fineId: string,
+    addToRenewal: boolean,
+    actor: ManagerFinesActorContext,
+  ): Promise<ManagerFinanceFineDomain> {
+    const fine = await this.lockOpenFine(manager, libraryId, fineId, actor);
+    await manager.query(
+      `UPDATE public.manager_fines
+          SET add_to_renewal = $3::boolean, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
+      [libraryId, fine.branch_id, addToRenewal, fineId],
+    );
     return this.readRepo.getFineById(manager, libraryId, fineId, actor);
   }
 

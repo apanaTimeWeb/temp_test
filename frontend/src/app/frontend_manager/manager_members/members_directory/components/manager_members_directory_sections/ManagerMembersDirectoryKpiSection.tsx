@@ -12,9 +12,11 @@ export function ManagerMembersDirectoryKpiSection({
   activeTab,
   onSelectTab,
   timeHorizonLabel = 'All Time',
+  subKpisLoadedPageOnly = false,
 }: ManagerMembersDirectoryKpiSectionProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const activeRate = totalMembers > 0 ? `${Math.round((activeMembers / totalMembers) * 100)}%` : '0%';
+  const pageSuffix = subKpisLoadedPageOnly ? ' (loaded page)' : '';
 
   const kpis = [
     {
@@ -46,7 +48,7 @@ export function ManagerMembersDirectoryKpiSection({
       valueColor: 'text-success',
       badge: `${activeRate} Active`,
       badgeStyle: 'bg-success-bg text-success border border-success',
-      subtext: 'Valid subscriptions',
+      subtext: `Valid subscriptions${pageSuffix}`,
       strokeClass: 'text-success',
       unselectedBg: 'border-success md-kpi-active-idle hover:border-success shadow-lg',
       activeBorder: 'border-2 border-success shadow-xl md-kpi-active-sel',
@@ -64,7 +66,7 @@ export function ManagerMembersDirectoryKpiSection({
       valueColor: expiredMembers > 0 ? 'text-danger' : 'text-primary-text',
       badge: expiredMembers > 0 ? `${expiredMembers} Expired` : '0 Expired',
       badgeStyle: 'bg-danger-bg text-danger border border-danger',
-      subtext: 'Needs renewal',
+      subtext: `Needs renewal${pageSuffix}`,
       strokeClass: 'text-danger',
       unselectedBg: 'border-danger md-kpi-expired-idle hover:border-danger shadow-lg',
       activeBorder: 'border-2 border-danger shadow-xl md-kpi-expired-sel',
@@ -82,7 +84,7 @@ export function ManagerMembersDirectoryKpiSection({
       valueColor: suspendedMembers > 0 ? 'text-warning' : 'text-primary-text',
       badge: suspendedMembers > 0 ? `${suspendedMembers} On Hold` : '0 On Hold',
       badgeStyle: 'bg-warning-bg text-warning border border-warning',
-      subtext: 'Account on hold',
+      subtext: `Account on hold${pageSuffix}`,
       strokeClass: 'text-warning',
       unselectedBg: 'border-warning md-kpi-suspended-idle hover:border-warning shadow-lg',
       activeBorder: 'border-2 border-warning shadow-xl md-kpi-suspended-sel',
@@ -114,16 +116,9 @@ export function ManagerMembersDirectoryKpiSection({
             )}
 
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-primary-text' : 'text-text-secondary'}`}>
-                  {kpi.label}
-                </span>
-                {isSelected && (
-                  <span className={`text-xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>
-                    Active
-                  </span>
-                )}
-              </div>
+              <span className={`text-xs font-semibold uppercase tracking-wider leading-tight ${isSelected ? 'text-primary-text' : 'text-text-secondary'}`}>
+                {kpi.label}
+              </span>
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
                 <kpi.icon size={18} />
               </div>

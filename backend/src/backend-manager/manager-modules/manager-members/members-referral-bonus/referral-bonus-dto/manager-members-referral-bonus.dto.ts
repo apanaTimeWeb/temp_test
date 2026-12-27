@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { MANAGER_REFERRAL_BONUS_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-constants/manager-members-referral-bonus.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
@@ -28,6 +28,12 @@ export class ManagerReferralBonusListQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional() @IsString() @MaxLength(MANAGER_REFERRAL_BONUS_LIMITS.NAME_MAX)
   search?: string;
+  @ApiPropertyOptional({ description: 'Filter referrals created on or after YYYY-MM-DD' })
+  @IsOptional() @IsDateString()
+  dateFrom?: string;
+  @ApiPropertyOptional({ description: 'Filter referrals created on or before YYYY-MM-DD' })
+  @IsOptional() @IsDateString()
+  dateTo?: string;
 }
 
 export class CreateManagerReferralBonusDto {
@@ -43,6 +49,11 @@ export class CreateManagerReferralBonusDto {
   @ApiProperty({ minimum: 1, maximum: MANAGER_REFERRAL_BONUS_LIMITS.AMOUNT_MAX })
   @Type(() => Number) @IsInt() @Min(1) @Max(MANAGER_REFERRAL_BONUS_LIMITS.AMOUNT_MAX)
   bonusMinor!: number;
+
+  @ApiPropertyOptional({ enum: ['FEE_ADJUSTMENT', 'CASH_UPI'] })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() || undefined : value))
+  @IsOptional() @IsIn(['FEE_ADJUSTMENT', 'CASH_UPI'])
+  plannedMethod?: 'FEE_ADJUSTMENT' | 'CASH_UPI';
 }
 
 export const ALLOWED_REFERRAL_PAYOUT_METHODS = ['FEE_ADJUSTMENT', 'CASH_UPI', 'UPI', 'CASH'] as const;

@@ -8,6 +8,7 @@ export const MANAGER_FINANCE_SUBSCRIPTIONS_ROUTES = {
 
 export const MANAGER_FINANCE_SUBSCRIPTIONS_API = {
   LIST: '/api/v1/manager/finance/subscriptions' as const,
+  OPTIONS: '/api/v1/manager/finance/subscriptions/options' as const,
   DETAIL: (id: string) => `/api/v1/manager/finance/subscriptions/${encodeURIComponent(id)}` as const,
   RENEW: (id: string) => `/api/v1/manager/finance/subscriptions/${encodeURIComponent(id)}/renew` as const,
   UPGRADE: (id: string) => `/api/v1/manager/finance/subscriptions/${encodeURIComponent(id)}/upgrade` as const,

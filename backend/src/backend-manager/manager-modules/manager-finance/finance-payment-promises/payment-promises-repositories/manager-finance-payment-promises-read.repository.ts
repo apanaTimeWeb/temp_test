@@ -110,7 +110,7 @@ export class ManagerFinancePaymentPromisesReadRepository {
     };
   }
 
-  /** Lists branch-scoped member candidates eligible for a payment promise with optional search. */
+  /** Lists branch-scoped member candidates eligible for a payment promise (active, non-expired, due > 0). */
   async listMemberCandidates(
     manager: EntityManager,
     libraryId: string,
@@ -118,7 +118,7 @@ export class ManagerFinancePaymentPromisesReadRepository {
     search?: string,
   ): Promise<ManagerFinancePaymentPromiseCandidateDomain[]> {
     const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text <> 'BLOCKED'`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text NOT IN ('BLOCKED', 'EXPIRED') AND COALESCE(m.due_fee_minor, 0) > 0`;
     if (branchId) {
       params.push(branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;

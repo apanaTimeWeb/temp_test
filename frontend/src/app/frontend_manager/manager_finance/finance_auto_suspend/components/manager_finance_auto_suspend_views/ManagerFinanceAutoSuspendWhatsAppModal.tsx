@@ -2,6 +2,7 @@
 
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { normalizeWhatsAppDigits } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertCircle, Armchair, Copy, MessageCircle, Phone, Send, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
@@ -71,6 +72,11 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
     const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: message,
+      messageType: 'fee_reminder',
+    });
 
     onSentSuccess(student.backendId ?? String(student.id));
     toast.success(tManagerUi('toast_wa_send_success', { name: student.studentName }), {

@@ -9,6 +9,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, ExternalLink, MessageSquare, Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface AdminMembersEnquiriesBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -75,6 +76,12 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(personalized)}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordAdminManualWhatsappDispatch({
+      recipientPhone: phone,
+      messageContent: personalized,
+      messageType: 'enquiry_bulk',
+      branchId: enq.branchId,
+    });
     setOpenedIds((prev) => new Set(prev).add(enq.id));
   };
 

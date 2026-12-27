@@ -44,6 +44,7 @@ import type {
 import type {
   ManagerAssetRegisterActorContext,
   ManagerAssetRegisterExportResult,
+  ManagerAssetRegisterKpisResult,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-types/manager-assets-register.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -119,8 +120,30 @@ export class ManagerAssetsRegisterService {
     const mappedStatus = query.status ? MANAGER_ASSET_REGISTER_STATUS_MAP[query.status] : undefined;
     const ds = this.assertDb();
     try {
-      const result = await this.readRepository.listAssets(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page: query.page, limit: query.limit });
+      const result = await this.readRepository.listAssets(ds.manager, validLibraryId, {
+        branchId: validBranchId,
+        status: mappedStatus,
+        category: query.category?.trim() || undefined,
+        search: query.search?.trim() || undefined,
+        page: query.page,
+        limit: query.limit,
+      });
       return { success: true, message: MANAGER_ASSETS_REGISTER_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /**
+   * Returns exact SQL-aggregated KPI summary scoped to verified JWT libraryId and branch scope.
+   */
+  async getKpis(libraryId: string | undefined, branchId?: string, actor?: ManagerAssetRegisterActorContext): Promise<ApiSuccess<ManagerAssetRegisterKpisResult>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(branchId, actor);
+    const ds = this.assertDb();
+    try {
+      const data = await this.readRepository.getKpis(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: MANAGER_ASSETS_REGISTER_MESSAGES.KPIS_RETRIEVED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }
@@ -139,7 +162,14 @@ export class ManagerAssetsRegisterService {
       let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_ASSETS_REGISTER_MAX_EXPORT_ROWS) {
-        const batch = await this.readRepository.listAssets(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page, limit: MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE });
+        const batch = await this.readRepository.listAssets(ds.manager, validLibraryId, {
+          branchId: validBranchId,
+          status: mappedStatus,
+          category: query.category?.trim() || undefined,
+          search: query.search?.trim() || undefined,
+          page,
+          limit: MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE,
+        });
         totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;

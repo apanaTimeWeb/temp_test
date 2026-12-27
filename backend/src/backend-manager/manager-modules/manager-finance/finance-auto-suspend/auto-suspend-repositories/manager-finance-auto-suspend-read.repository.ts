@@ -143,12 +143,16 @@ export class ManagerFinanceAutoSuspendReadRepository {
     }
     const [ruleRows, statRows, auditRows] = await Promise.all([
       manager.query(
-        `SELECT overdue_grace_days::int AS days_before_suspend
+        `SELECT overdue_grace_days::int AS days_before_suspend,
+                max_consecutive_absent_days::int AS max_consecutive_absent_days,
+                release_seat_on_suspend,
+                send_whatsapp_warning,
+                enabled
            FROM public.admin_auto_suspend_rules
-          WHERE library_id = $1::uuid AND enabled = true AND deleted_at IS NULL${ruleBranch}
-          ORDER BY updated_at DESC, id DESC LIMIT 1`,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL${ruleBranch}
+          ORDER BY enabled DESC, updated_at DESC, id DESC LIMIT 1`,
         ruleParams,
-      ) as Promise<Array<{ days_before_suspend: number }>>,
+      ) as Promise<Array<{ days_before_suspend: number; max_consecutive_absent_days?: number; release_seat_on_suspend?: boolean; send_whatsapp_warning?: boolean; enabled?: boolean }>>,
       manager.query(
         `SELECT COUNT(*) FILTER (WHERE status::text = 'SUSPENDED')::int AS currently_suspended
            FROM public.admin_members
@@ -165,11 +169,18 @@ export class ManagerFinanceAutoSuspendReadRepository {
         statParams,
       ) as Promise<Array<{ auto_restored_month: number; manual_restores: number }>>,
     ]);
+    const rule = ruleRows[0];
     return {
-      daysBeforeSuspend: Number(ruleRows[0]?.days_before_suspend ?? MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_GRACE_DAYS),
+      daysBeforeSuspend: Number(rule?.days_before_suspend ?? MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_GRACE_DAYS),
       currentlySuspended: Number(statRows[0]?.currently_suspended ?? 0),
       autoRestoredThisMonth: Number(auditRows[0]?.auto_restored_month ?? 0),
       manualRestores: Number(auditRows[0]?.manual_restores ?? 0),
+      ...(rule ? {
+        maxConsecutiveAbsentDays: Number(rule.max_consecutive_absent_days ?? MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD),
+        releaseSeatOnSuspend: Boolean(rule.release_seat_on_suspend),
+        sendWhatsappWarning: Boolean(rule.send_whatsapp_warning),
+        ruleEnabled: Boolean(rule.enabled),
+      } : {}),
     };
   }
 

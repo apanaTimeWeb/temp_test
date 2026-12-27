@@ -17,11 +17,9 @@ import { useManagerAttendanceAbsenteeFilters } from '@/app/frontend_manager/mana
 import { useManagerAttendanceAbsenteeReportData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportData';
 import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportMainTypes';
-import {
-  exportManagerAbsenteeReportCsv,
-  formatAbsenteeLocalIsoDate,
-} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
+import { formatAbsenteeLocalIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
 import { buildSafeWhatsAppUrl, maskAbsenteePhone } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportPhone';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { CheckCircle2, Eye, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -60,7 +58,8 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
     if (!url) { toast.warning(tUi('toast_no_phone', { name: item.name }), { id: `absentee-no-phone-${item.smartId}` }); return; }
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    const ok = await data.notifyParent(item);
+    recordManualWhatsappDispatch({ recipientPhone: item.parentPhone, messageContent: body, messageType: 'absentee' });
+    const ok = await data.notifyParent(item, body);
     if (ok && selectedAbsentee && selectedAbsentee.smartId === item.smartId) setSelectedAbsentee({ ...selectedAbsentee, notified: true });
   }, [data, selectedAbsentee, tUi]);
   const handleMarkExcused = useCallback(async (smartId: string, reason: string, duration?: string) => {
@@ -80,7 +79,7 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
     return data.rowsList.filter((r) => {
       const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.lastSeen.trim());
       const recDate = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(r.lastSeen);
-      if (Number.isNaN(recDate.getTime())) return true;
+      if (Number.isNaN(recDate.getTime())) return false;
       const dateStr = formatAbsenteeLocalIsoDate(recDate);
       if (filters.timeHorizon === 'today') return dateStr === todayStr;
       if (filters.timeHorizon === 'this_week') {
@@ -124,14 +123,6 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
   const handleResetFilters = () => {
     filters.resetFilters();
     toast.info(tUi('toast_filters_reset'), { id: 'absentee-filters-reset' });
-  };
-
-  const handleExportCsv = () => {
-    exportManagerAbsenteeReportCsv(filtered, [
-      tUi('student'), tUi('smart_id'), tUi('shift'), tUi('days_absent'), tUi('last_seen'),
-      tUi('parent_contact'), tUi('details_email_label'), tUi('filter_alert_label'), tUi('filter_status_label'), tUi('leave_reason_label'),
-    ]);
-    toast.success(tUi('toast_csv_exported'), { id: 'absentee-report-export-csv' });
   };
 
   const badgeClass = (d: number) =>
@@ -178,7 +169,6 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
         filteredCount={filtered.length}
         isExportingServerCsv={data.isExportingCsv}
         onPrint={() => window.print()}
-        onExportCsv={handleExportCsv}
         onExportServerCsv={() => void data.exportServerCsv(serverFilters)}
         onOpenBulkWhatsApp={() => setIsBulkWhatsAppOpen(true)}
       />

@@ -14,6 +14,37 @@ export function toStaffDateOnly(v: Date | string): string {
   return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
 }
 
+export async function queryBranchBelongsToLibrary(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT 1 AS ok FROM public.branches
+      WHERE id = $2::uuid AND library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, branchId],
+  )) as Array<{ ok?: number }>;
+  return rows.length > 0;
+}
+
+export async function queryDefaultLibraryBranchId(
+  manager: EntityManager,
+  libraryId: string,
+): Promise<string | null> {
+  const settingsRows = (await manager.query(
+    `SELECT branch_id::text AS "branchId" FROM public.admin_branch_settings
+      WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
+    [libraryId],
+  )) as Array<{ branchId?: string }>;
+  if (settingsRows[0]?.branchId) return settingsRows[0].branchId;
+  const branchRows = (await manager.query(
+    `SELECT id::text AS "branchId" FROM public.branches
+      WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
+    [libraryId],
+  )) as Array<{ branchId?: string }>;
+  return branchRows[0]?.branchId ?? null;
+}
+
 async function loadRosterSlotMap(
   manager: EntityManager,
   libraryId: string,

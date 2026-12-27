@@ -27,7 +27,7 @@ const ABSENTEE_FROM_AND_SELECT = `
       WHERE ap.library_id = m.library_id AND ap.branch_id = m.branch_id AND ap.member_id = m.id
         AND ap.deleted_at IS NULL AND ap.status::text IN ('PRESENT', 'LATE')) AS last_seen,
     m.parent_phone,
-    NULL::text AS parent_email,
+    COALESCE(NULLIF(BTRIM(m.parent_email), ''), m.email) AS parent_email,
     COALESCE(att.parent_notified, false) AS parent_notified,
     COALESCE(att.excused, false) AS excused,
     att.leave_reason,
@@ -74,9 +74,13 @@ export class ManagerAttendanceAbsenteeReportReadRepository {
     query: ManagerAbsenteeListFilters,
   ): Promise<ManagerAbsenteeListResult> {
     const minDays = Math.max(1, Number(query.minDays ?? 1));
-    const params: unknown[] = [libraryId, minDays];
+    const params: unknown[] = [libraryId];
     const outerFilters: string[] = [];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND COALESCE(m.consecutive_absent_days, 0) >= $2::int`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'`;
+    if (query.leaveStatus !== 'on_leave') {
+      params.push(minDays);
+      where += ` AND COALESCE(m.consecutive_absent_days, 0) >= $${params.length}::int`;
+    }
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
@@ -100,21 +104,21 @@ export class ManagerAttendanceAbsenteeReportReadRepository {
       const bizDate = await this.resolveTenantBusinessDate(manager, libraryId);
       if (query.timeHorizon === 'today') {
         params.push(bizDate);
-        outerFilters.push(`(q.last_seen IS NULL OR q.last_seen::date = $${params.length}::date)`);
+        outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date = $${params.length}::date)`);
       } else if (query.timeHorizon === 'this_week') {
         params.push(bizDate);
-        outerFilters.push(`(q.last_seen IS NULL OR (q.last_seen::date <= $${params.length}::date AND q.last_seen::date >= ($${params.length}::date - INTERVAL '7 days')::date))`);
+        outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date <= $${params.length}::date AND q.last_seen::date >= ($${params.length}::date - INTERVAL '7 days')::date)`);
       } else if (query.timeHorizon === 'this_month') {
         params.push(bizDate);
-        outerFilters.push(`(q.last_seen IS NULL OR DATE_TRUNC('month', q.last_seen::date) = DATE_TRUNC('month', $${params.length}::date))`);
+        outerFilters.push(`(q.last_seen IS NOT NULL AND DATE_TRUNC('month', q.last_seen::date) = DATE_TRUNC('month', $${params.length}::date))`);
       } else if (query.timeHorizon === 'custom') {
         if (query.fromDate) {
           params.push(query.fromDate);
-          outerFilters.push(`(q.last_seen IS NULL OR q.last_seen::date >= $${params.length}::date)`);
+          outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date >= $${params.length}::date)`);
         }
         if (query.toDate) {
           params.push(query.toDate);
-          outerFilters.push(`(q.last_seen IS NULL OR q.last_seen::date <= $${params.length}::date)`);
+          outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date <= $${params.length}::date)`);
         }
       }
     }

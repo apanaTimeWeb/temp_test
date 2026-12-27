@@ -5,9 +5,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  Download,
   Layers,
-  Loader2,
   RotateCcw,
   Search,
   X,
@@ -24,9 +22,10 @@ export interface ManagerAccountsDailySettlementToolbarProps {
   setStatusFilter: (val: string) => void;
   shiftFilter: string;
   setShiftFilter: (val: string) => void;
+  availableShifts?: readonly string[];
   hasActiveFilters: boolean;
   onResetFilters: () => void;
-  onExportCsv: () => void;
+  onExportCsv?: () => void;
   isExporting?: boolean;
   counts?: {
     all: number;
@@ -44,10 +43,9 @@ export function ManagerAccountsDailySettlementToolbar({
   setStatusFilter,
   shiftFilter,
   setShiftFilter,
+  availableShifts,
   hasActiveFilters,
   onResetFilters,
-  onExportCsv,
-  isExporting = false,
   counts,
 }: ManagerAccountsDailySettlementToolbarProps) {
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
@@ -175,27 +173,15 @@ export function ManagerAccountsDailySettlementToolbar({
             className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus cursor-pointer w-full sm:w-auto"
           >
             <option value="all">{tUi('all_shifts')}</option>
-            <option value="Morning">{tUi('shift_morning')}</option>
-            <option value="Afternoon">{tUi('shift_afternoon')}</option>
-            <option value="Evening">{tUi('shift_evening')}</option>
-            <option value="Night">{tUi('shift_night')}</option>
-            <option value="Full Day">{tUi('shift_full_day')}</option>
+            {(availableShifts && availableShifts.length > 0
+              ? availableShifts
+              : ['Morning', 'Afternoon', 'Evening', 'Full Day']
+            ).map((shiftName) => (
+              <option key={shiftName} value={shiftName}>
+                {shiftName}
+              </option>
+            ))}
           </select>
-
-          <button
-            type="button"
-            onClick={onExportCsv}
-            disabled={isExporting}
-            className="inline-flex min-h-11 min-w-28 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
-            title={tUi('export_csv_title')}
-          >
-            {isExporting ? (
-              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
-            ) : (
-              <Download size={18} strokeWidth={2} aria-hidden="true" />
-            )}
-            <span>{tUi('export_csv')}</span>
-          </button>
         </div>
       </div>
     </div>

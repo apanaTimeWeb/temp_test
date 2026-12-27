@@ -9,10 +9,12 @@ import {
   ManagerAssetsMaintenanceDeleteSchema,
   ManagerAssetsMaintenanceExportCsvSchema,
   ManagerAssetsMaintenanceItemSchema,
+  ManagerAssetsMaintenanceKpisSchema,
   ManagerAssetsMaintenanceListSchema,
   ManagerMaintenanceAssetsOptionsSchema,
   type ManagerAssetsMaintenanceDeleteResult,
   type ManagerAssetsMaintenanceExportCsvResult,
+  type ManagerAssetsMaintenanceKpisResult,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceApiSchema';
 import type {
   CreateMaintenanceOrderPayload,
@@ -43,8 +45,23 @@ function buildQuery(params?: MaintenanceQueryParams): string {
   if (params?.page && params.page > 0) search.set('page', String(params.page));
   if (params?.branchId) search.set('branchId', params.branchId);
   if (params?.status) search.set('status', params.status);
+  if (params?.priority) search.set('priority', params.priority);
+  if (params?.maintenanceType) search.set('maintenanceType', params.maintenanceType);
   const qs = search.toString();
   return qs ? `?${qs}` : '';
+}
+
+export async function fetchManagerAssetsMaintenanceKpis(branchId?: string): Promise<ApiResponse<ManagerAssetsMaintenanceKpisResult>> {
+  try {
+    const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+    const res = await apiFetch<unknown>(`${MANAGER_ASSETS_MAINTENANCE_API.KPIS}${qs}`, { method: 'GET' });
+    if (!res.success) return res;
+    const parsed = ManagerAssetsMaintenanceKpisSchema.safeParse(res.data);
+    if (!parsed.success) return buildFailure<ManagerAssetsMaintenanceKpisResult>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<ManagerAssetsMaintenanceKpisResult>(error);
+  }
 }
 
 export async function fetchManagerAssetsMaintenance(params?: MaintenanceQueryParams): Promise<ApiResponse<MaintenanceLogItem[]>> {
@@ -95,12 +112,24 @@ export async function updateManagerAssetsMaintenanceStatus(
   status: string,
   idempotencyKey: string,
   mode?: string,
+  options?: { costMinor?: number; autoPostToExpenses?: boolean; isPettyCashRequest?: boolean },
 ): Promise<ApiResponse<MaintenanceLogItem>> {
   try {
+    const bodyPayload: Record<string, unknown> = { status };
+    if (mode) bodyPayload.mode = mode;
+    if (typeof options?.costMinor === 'number' && Number.isFinite(options.costMinor) && options.costMinor >= 0) {
+      bodyPayload.costMinor = Math.round(options.costMinor);
+    }
+    if (typeof options?.autoPostToExpenses === 'boolean') {
+      bodyPayload.autoPostToExpenses = options.autoPostToExpenses;
+    }
+    if (typeof options?.isPettyCashRequest === 'boolean') {
+      bodyPayload.isPettyCashRequest = options.isPettyCashRequest;
+    }
     const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.UPDATE_STATUS(id), {
       method: 'PATCH',
       idempotencyKey,
-      body: JSON.stringify(mode ? { status, mode } : { status }),
+      body: JSON.stringify(bodyPayload),
     });
     if (!res.success) return res;
     const parsed = ManagerAssetsMaintenanceItemSchema.safeParse(res.data);

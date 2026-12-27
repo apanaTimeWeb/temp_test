@@ -26,6 +26,15 @@ export const MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS = {
       scope.userId ?? 'anonymous',
       'list',
     ] as const,
+  scopedKpis: (scope: ManagerAssetsMaintenanceQueryTenantScope) =>
+    [
+      ...BASE_KEY,
+      'scope',
+      scope.tenantId ?? 'unknown-tenant',
+      scope.branchId ?? 'active',
+      scope.userId ?? 'anonymous',
+      'kpis',
+    ] as const,
   scopedAssets: (scope: ManagerAssetsMaintenanceQueryTenantScope) =>
     [
       ...BASE_KEY,

@@ -5,6 +5,7 @@ export const MANAGER_ASSETS_REGISTER_ROUTES = { root: ROOT } as const;
 
 export const MANAGER_ASSETS_REGISTER_API = {
   LIST: '/api/v1/manager/assets/register' as const,
+  KPIS: '/api/v1/manager/assets/register/kpis' as const,
   CREATE: '/api/v1/manager/assets/register' as const,
   UPDATE: (id: string) => `/api/v1/manager/assets/register/${encodeURIComponent(id)}` as const,
   DELETE: (id: string) => `/api/v1/manager/assets/register/${encodeURIComponent(id)}` as const,

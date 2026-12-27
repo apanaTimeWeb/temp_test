@@ -16,6 +16,7 @@ import { RequireFeature } from '@/core/feature-governance/core-require-feature.d
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_SECURITY_DEPOSITS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
+  CreateManagerSecurityDepositDto,
   DeductManagerSecurityDepositDto,
   RefundManagerSecurityDepositDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
@@ -49,6 +50,21 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerDepositActorCon
 @Controller('api/v1/manager/finance/security-deposits')
 export class ManagerFinanceSecurityDepositsCommandController {
   constructor(private readonly service: ManagerFinanceSecurityDepositsService) {}
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_SECURITY_DEPOSITS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Collect a standalone refundable security deposit' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Created HELD deposit envelope' })
+  createDeposit(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: CreateManagerSecurityDepositDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
+    return this.service.createDeposit(libraryId, dto, extractVerifiedActor(req));
+  }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })

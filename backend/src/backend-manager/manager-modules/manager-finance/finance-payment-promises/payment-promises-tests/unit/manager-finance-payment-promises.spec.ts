@@ -128,6 +128,7 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
         if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FROM public.admin_staff st')) return [{ display_name: 'Vikram Manager' }];
         if (sql.includes('FROM public.manager_payment_promises') && sql.includes('FOR UPDATE')) {
           return [{ id: PTP_ID, branch_id: BRANCH_ID, member_id: MEMBER_ID, promised_amount_minor_text: '120000', expected_date: '2026-12-30', times_changed: 0, currency: 'INR', status: 'PENDING' }];
         }
@@ -145,6 +146,7 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
     const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
     assert.equal(payInsert?.params?.[8], 'UPI');
     assert.equal(payInsert?.params?.[9], 'UTR-123');
+    assert.equal(payInsert?.params?.[10], 'Vikram Manager');
     const ledgerInsert = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
     assert.equal(ledgerInsert?.params?.[9], 'UPI_CLEARING');
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.manager_member_subscriptions')));

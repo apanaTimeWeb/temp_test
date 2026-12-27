@@ -10,6 +10,7 @@ import { ManagerMembersIdCardGeneratorMapper } from '@/backend-manager/manager-m
 import {
   CANDIDATE_JOINS_SQL,
   CANDIDATE_SELECT_SQL,
+  CANDIDATE_SELECT_WITH_WIFI_SQL,
   ID_CARD_JOINS_SQL,
   ID_CARD_SELECT_SQL,
 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator-audit.helper.js';
@@ -78,6 +79,28 @@ export abstract class ManagerMembersIdCardGeneratorReadRepository {
     return { items: rows.map((r) => ManagerMembersIdCardGeneratorMapper.toCardDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit };
   }
 
+  protected async getAuthorizedCardWifiPassword(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    memberId: string,
+  ): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
+                    AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
+                   THEN bs.wifi_password ELSE NULL END AS "wifiPassword"
+         FROM public.admin_members m
+         LEFT JOIN public.libraries l ON l.id = m.library_id AND l.deleted_at IS NULL
+         LEFT JOIN public.admin_branch_settings bs
+           ON bs.branch_id = m.branch_id AND bs.library_id = m.library_id AND bs.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, branchId, memberId],
+    )) as Array<{ wifiPassword?: string | null }>;
+    const raw = rows[0]?.wifiPassword;
+    return typeof raw === 'string' && raw.trim().length > 0 ? raw : null;
+  }
+
   protected async getCardById(
     manager: EntityManager,
     libraryId: string,
@@ -130,7 +153,7 @@ export abstract class ManagerMembersIdCardGeneratorReadRepository {
     actor: ManagerIdCardActorContext = {},
   ): Promise<ManagerIdCardCandidateDto> {
     const rows = (await manager.query(
-      `SELECT ${CANDIDATE_SELECT_SQL} ${CANDIDATE_JOINS_SQL}
+      `SELECT ${CANDIDATE_SELECT_WITH_WIFI_SQL} ${CANDIDATE_JOINS_SQL}
         WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL LIMIT 1`,
       [libraryId, memberId],
     )) as ManagerIdCardCandidateSqlRow[];

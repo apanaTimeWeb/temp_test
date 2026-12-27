@@ -43,6 +43,7 @@ export interface AdminMembersPricingRulesDomain {
   readonly multiShiftDiscountPercent: number;
   readonly defaultRegistrationFee: number;
   readonly defaultSecurityDeposit: number;
+  readonly defaultReferralBonus?: number;
 }
 
 export interface AdminMembersPlansKpisDomain {

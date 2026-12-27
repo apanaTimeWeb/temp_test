@@ -147,7 +147,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
           </div>
           <div className="qtr-detail qd-plan">
             <div className="qtr-detail-label">Plan</div>
-            <div className="qtr-detail-value">Quarterly</div>
+            <div className="qtr-detail-value" title={data.plan || 'Quarterly'}>{data.plan || 'Quarterly'}</div>
           </div>
           <div className="qtr-detail qd-locker">
             <div className="qtr-detail-label">Locker</div>

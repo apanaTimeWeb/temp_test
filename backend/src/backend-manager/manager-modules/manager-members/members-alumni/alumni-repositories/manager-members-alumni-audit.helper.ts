@@ -9,11 +9,18 @@ import type { ManagerAlumniActorContext } from '@/backend-manager/manager-module
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const ALUMNI_SELECT_SQL = `
-  a.id, a.branch_id, a.member_id, m.name, m.phone,
+  a.id, a.branch_id, a.member_id, m.member_code, m.name, m.phone,
   a.left_date::text AS left_date, a.duration_label, a.exam_name,
   a.current_status::text AS current_status, a.designation, a.testimonial,
   a.deposit_settlement_status::text AS deposit_settlement_status,
   COALESCE(a.deposit_amount_minor, 0)::bigint::text AS deposit_amount_minor_text,
+  COALESCE((
+    SELECT SUM(GREATEST(d.deposit_amount_minor - d.deduction_amount_minor, 0))
+      FROM public.admin_security_deposits d
+     WHERE d.library_id = a.library_id AND d.branch_id = a.branch_id
+       AND d.member_id = a.member_id AND d.status = 'HELD'::public.admin_security_deposits_status_enum
+       AND d.deleted_at IS NULL
+  ), 0)::bigint::text AS live_held_deposit_minor_text,
   a.currency
 `;
 

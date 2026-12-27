@@ -69,7 +69,7 @@ export function exportAssetsRegisterCsv(
   const csvRows = rows
     .map((a) =>
       [
-        a.id,
+        a.assetCode ?? a.backendId ?? a.id,
         a.name,
         a.category,
         a.purchaseDate,

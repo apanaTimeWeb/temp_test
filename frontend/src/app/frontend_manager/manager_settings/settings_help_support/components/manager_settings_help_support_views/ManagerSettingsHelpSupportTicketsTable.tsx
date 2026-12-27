@@ -9,6 +9,7 @@ import { ManagerSettingsHelpSupportTicketDetailModal } from '@/app/frontend_mana
 import { ManagerSettingsHelpSupportTicketsToolbar } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTicketsToolbar';
 import type { ManagerSettingsHelpSupportTicket } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import { formatManagerHelpSupportCalendarDate } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportDateFormatting';
+import { resolveHelpSupportCategoryLabelKey } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
 
 export type ManagerSettingsHelpSupportTicketItem = ManagerSettingsHelpSupportTicket;
 export type TicketSortField = 'id' | 'subject' | 'category' | 'priority' | 'status' | 'date';
@@ -121,7 +122,10 @@ export function ManagerSettingsHelpSupportTicketsTable({
                 <tr key={t.backendId ?? t.id} onClick={() => setSelectedTicket(t)} className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12 motion-safe:transition-colors cursor-pointer">
                   <td className="p-4 text-sm font-mono font-medium text-text-primary">{t.id}</td>
                   <td className="p-4 text-sm font-medium text-text-primary">{t.subject}</td>
-                  <td className="p-4 text-sm text-text-secondary">{t.category === 'Finance' ? tManagerUi('ticket_category_finance') : t.category === 'General' ? tManagerUi('ticket_category_general') : t.category}</td>
+                  <td className="p-4 text-sm text-text-secondary">{(() => {
+                    const key = resolveHelpSupportCategoryLabelKey(t.category);
+                    return key ? tManagerUi(key) : t.category;
+                  })()}</td>
                   <td className="p-4">{renderPriorityBadge(t.priority)}</td>
                   <td className="p-4">{renderStatus(t.status)}</td>
                   <td className="p-4 text-sm text-text-secondary font-mono">{formatManagerHelpSupportCalendarDate(t.date, locale)}</td>

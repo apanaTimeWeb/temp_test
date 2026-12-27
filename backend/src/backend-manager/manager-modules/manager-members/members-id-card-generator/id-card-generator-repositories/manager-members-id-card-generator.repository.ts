@@ -83,7 +83,9 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
       },
     });
 
-    return this.getCardById(manager, libraryId, cardId);
+    const card = await this.getCardById(manager, libraryId, cardId);
+    const wifiPassword = await this.getAuthorizedCardWifiPassword(manager, libraryId, member.branch_id, member.id);
+    return wifiPassword ? { ...card, wifiPassword } : card;
   }
 
   async recordPrint(
@@ -126,6 +128,8 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
       },
     });
 
-    return this.getCardById(manager, libraryId, cardId);
+    const card = await this.getCardById(manager, libraryId, cardId);
+    const wifiPassword = await this.getAuthorizedCardWifiPassword(manager, libraryId, row.branch_id, card.memberId);
+    return wifiPassword ? { ...card, wifiPassword } : card;
   }
 }

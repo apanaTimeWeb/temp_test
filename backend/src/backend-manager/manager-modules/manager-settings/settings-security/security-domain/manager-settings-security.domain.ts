@@ -70,6 +70,7 @@ export interface ManagerSettingsSecurityOverviewDomain {
   mfaRequired?: boolean;
   twoFactor?: ManagerSecurityTwoFactorDomain;
   activeSessions?: ManagerSecurityActiveSessionDomain[];
+  activeSessionsTotal?: number;
   loginHistory?: ManagerSecurityLoginHistoryDomain[];
   loginHistoryTotal?: number;
 }

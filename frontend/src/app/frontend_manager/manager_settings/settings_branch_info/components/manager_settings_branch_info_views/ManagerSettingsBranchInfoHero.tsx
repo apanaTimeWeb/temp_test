@@ -1,8 +1,9 @@
 'use client';
 
 import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+import { formatBranchInfoDate } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { Building, Calendar, Check, CheckCircle2, Copy, Hash, ShieldCheck, Wifi } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 
 interface ManagerSettingsBranchInfoHeroProps {
@@ -20,6 +21,7 @@ export function ManagerSettingsBranchInfoHero({
   onOpenWifiModal,
 }: ManagerSettingsBranchInfoHeroProps) {
   const tUi = useTranslations('manager.manager_branch_info.ui');
+  const locale = useLocale();
   const rawStatus = (branchData.status || '').trim().toUpperCase();
   const isActive = rawStatus === 'ACTIVE';
   const statusBadgeClass = !rawStatus
@@ -87,7 +89,7 @@ export function ManagerSettingsBranchInfoHero({
 
               <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface text-text-secondary font-medium border border-border">
                 <Calendar size={12} className="text-text-secondary" />
-                {tUi('est_prefix', { date: branchData.establishmentDate || '—' })}
+                {tUi('est_prefix', { date: formatBranchInfoDate(branchData.establishmentDate, locale) })}
               </span>
 
               <button

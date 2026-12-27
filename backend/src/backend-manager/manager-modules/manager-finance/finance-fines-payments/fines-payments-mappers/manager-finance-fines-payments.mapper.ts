@@ -48,6 +48,7 @@ export class ManagerFinanceFinesPaymentsMapper {
       waiveReason: row.waiveReason ?? null,
       status: row.status,
       paidAt: row.paidAt ?? null,
+      addToRenewal: Boolean(row.addToRenewal),
     };
   }
 }

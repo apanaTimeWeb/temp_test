@@ -25,15 +25,19 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
 
 function normalizeCandidateRow(item: unknown): Record<string, unknown> {
   const r = (item ?? {}) as Record<string, unknown>;
-  const rawStatus = String(r.status ?? 'Active').toLowerCase();
+  const rawStatus = String(r.status ?? '').trim().toLowerCase();
   const status =
-    rawStatus === 'expired'
-      ? 'Expired'
-      : rawStatus === 'suspended'
-        ? 'Suspended'
-        : rawStatus === 'blocked'
-          ? 'Blocked'
-          : 'Active';
+    rawStatus === 'active'
+      ? 'Active'
+      : rawStatus === 'expired'
+        ? 'Expired'
+        : rawStatus === 'suspended'
+          ? 'Suspended'
+          : rawStatus === 'blocked' || rawStatus === 'blacklisted'
+            ? 'Blocked'
+            : rawStatus === 'pending'
+              ? 'Pending'
+              : 'Inactive';
   const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
   const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? formatIdCardLocalIsoDate();
   const phoneVal = optStr(r.phone) ?? '';
@@ -64,6 +68,7 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
     college: optStr(r.college),
     wifiSsid: optStr(r.wifiSsid),
     wifiPassword: optStr(r.wifiPassword),
+    wifiConfigured: typeof r.wifiConfigured === 'boolean' ? r.wifiConfigured : undefined,
     helpdeskPhone: optStr(r.helpdeskPhone),
     emergencyPhone: optStr(r.emergencyPhone),
     cardId: optStr(r.cardId),

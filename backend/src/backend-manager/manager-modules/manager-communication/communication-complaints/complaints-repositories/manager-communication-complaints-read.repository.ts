@@ -14,6 +14,17 @@ import type {
   ManagerComplaintMemberOption,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-types/manager-communication-complaints.types.js';
 
+const UUID_REGEX = `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`;
+const RESOLVED_BY_EXPR = `COALESCE(
+  (SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st
+    WHERE st.library_id = c.library_id AND st.deleted_at IS NULL AND c.resolved_by ~* '${UUID_REGEX}'
+      AND (st.id::text = c.resolved_by OR st.master_user_id::text = c.resolved_by) LIMIT 1),
+  (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u
+    WHERE u.deleted_at IS NULL AND c.resolved_by ~* '${UUID_REGEX}' AND u.id::text = c.resolved_by LIMIT 1),
+  (SELECT NULLIF(BTRIM(u.email), '') FROM public.users u
+    WHERE u.deleted_at IS NULL AND c.resolved_by ~* '${UUID_REGEX}' AND u.id::text = c.resolved_by LIMIT 1),
+  c.resolved_by) AS "resolvedBy"`;
+
 const COMPLAINT_SELECT_COLS = `
   c.id::text AS id, c.branch_id::text AS "branchId",
   CASE WHEN c.anonymous THEN NULL ELSE c.member_id::text END AS "memberId",
@@ -23,7 +34,7 @@ const COMPLAINT_SELECT_COLS = `
   c.category, c.is_escalated_to_hq AS "isEscalatedToHq",
   CASE WHEN c.anonymous THEN NULL ELSE c.seat_number END AS "seatNumber",
   CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
-  c.resolved_by AS "resolvedBy", c.resolved_date::text AS "resolvedDate",
+  ${RESOLVED_BY_EXPR}, c.resolved_date::text AS "resolvedDate",
   c.resolved_note AS "resolvedNote", c.revision AS revision, c.created_at::text AS "createdAt"`;
 
 /**
@@ -125,6 +136,27 @@ export class ManagerCommunicationComplaintsReadRepository {
       [libraryId, id, branchId ?? null],
     )) as ManagerCommunicationComplaintDomain[];
     return rows[0] ? ManagerCommunicationComplaintsMapper.toDomain(rows[0]) : undefined;
+  }
+
+  /**
+   * Loads unmasked contact phone for an explicit single-complaint WhatsApp action (strict tenant/branch scope, anonymous redacted).
+   */
+  async findContactById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    branchId?: string,
+  ): Promise<{ id: string; studentPhone: string | null } | undefined> {
+    const rows = (await manager.query(
+      `SELECT c.id::text AS id,
+              CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone"
+         FROM public.admin_complaints c
+        WHERE c.library_id = $1::uuid AND c.id = $2::uuid
+          AND ($3::uuid IS NULL OR c.branch_id = $3::uuid)
+          AND c.deleted_at IS NULL LIMIT 1`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; studentPhone: string | null }>;
+    return rows[0];
   }
 
   /**

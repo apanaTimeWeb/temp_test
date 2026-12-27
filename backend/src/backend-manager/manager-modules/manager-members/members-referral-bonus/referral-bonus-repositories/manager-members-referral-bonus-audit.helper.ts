@@ -11,7 +11,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const REFERRAL_SELECT_SQL = `
   r.id, r.branch_id, r.referrer_member_id, m.name AS referrer_name,
   r.referred_member_names, r.bonus_earned_minor::text,
-  r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
+  r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text, r.planned_method,
   to_char(r.created_at AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS created_date,
   (SELECT v.id::text FROM public.admin_referral_payout_vouchers v
     WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL

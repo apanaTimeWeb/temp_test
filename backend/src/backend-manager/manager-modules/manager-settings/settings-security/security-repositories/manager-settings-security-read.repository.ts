@@ -65,6 +65,7 @@ export async function readSecurityOverview(
   let profile: ManagerSecurityProfileDomain | undefined;
   let twoFactor: ManagerSecurityTwoFactorDomain | undefined;
   let activeSessions: ManagerSecurityActiveSessionDomain[] | undefined;
+  let activeSessionsTotal: number | undefined;
   let loginHistory: ManagerSecurityLoginHistoryDomain[] | undefined;
   let loginHistoryTotal: number | undefined;
 
@@ -131,12 +132,21 @@ export async function readSecurityOverview(
       ...(mfaRow?.last_verified_at ? { lastVerified: formatSecurityDateLabel(mfaRow.last_verified_at) } : {}),
     };
 
+    const sessionCountRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.user_sessions
+        WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL AND LOWER(status) = 'active'
+          AND (expires_at IS NULL OR expires_at > NOW())`,
+      [actorUserId],
+    )) as Array<{ total?: number }>;
+    activeSessionsTotal = Number(sessionCountRows[0]?.total ?? 0);
+
     const sessionRows = (await manager.query(
       `SELECT id::text AS id, device, browser, location, ip_address::text AS ip_address, last_seen_at::text AS last_seen_at
          FROM public.user_sessions
         WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL AND LOWER(status) = 'active'
           AND (expires_at IS NULL OR expires_at > NOW())
-        ORDER BY last_seen_at DESC, id DESC LIMIT 50`,
+        ORDER BY last_seen_at DESC, id DESC LIMIT 100`,
       [actorUserId],
     )) as Array<{ id: string; device: string | null; browser: string | null; location: string | null; ip_address: string | null; last_seen_at: string | null }>;
 
@@ -191,6 +201,7 @@ export async function readSecurityOverview(
     mfaRequired: policy.mfaRequired,
     ...(twoFactor ? { twoFactor } : {}),
     ...(activeSessions ? { activeSessions } : {}),
+    ...(activeSessionsTotal !== undefined ? { activeSessionsTotal } : {}),
     ...(loginHistory ? { loginHistory } : {}),
     ...(loginHistoryTotal !== undefined ? { loginHistoryTotal } : {}),
   };

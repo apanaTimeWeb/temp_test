@@ -69,7 +69,7 @@ export function ManagerSettingsSecurityPasswordForm() {
     if (!outcome.ok) { setStatusMessage({ type: 'error', text: outcome.error }); return; }
     setStatusMessage({ type: 'success', text: tUi('password_updated_success') });
     setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
-    if (forcePasswordReset) router.replace('/manager');
+    if (forcePasswordReset) router.replace('/frontend_manager/manager_dashboard/dashboard_overview');
   };
 
   return (

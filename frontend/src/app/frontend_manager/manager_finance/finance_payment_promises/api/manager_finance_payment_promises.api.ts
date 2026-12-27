@@ -29,6 +29,8 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerPaymentPromisesParams {
   status?: string;
   search?: string;
+  page?: number;
+  limit?: number;
 }
 
 function buildQueryString(params?: FetchManagerPaymentPromisesParams): string {
@@ -36,6 +38,8 @@ function buildQueryString(params?: FetchManagerPaymentPromisesParams): string {
   const query = new URLSearchParams();
   if (params.status) query.set('status', params.status);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.page !== undefined) query.set('page', String(params.page));
+  if (params.limit !== undefined) query.set('limit', String(params.limit));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }

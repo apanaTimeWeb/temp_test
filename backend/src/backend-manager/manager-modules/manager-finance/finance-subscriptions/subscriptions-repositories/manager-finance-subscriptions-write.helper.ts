@@ -10,6 +10,36 @@ import { parseSafeSubMinor } from '@/backend-manager/manager-modules/manager-fin
 
 import type { EntityManager } from 'typeorm';
 
+const ACTOR_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Resolves a verified actor UUID into a human display name for admin_payments.received_by. */
+export async function resolveSubscriptionActorDisplayName(
+  manager: EntityManager,
+  libraryId: string,
+  actorId: string | undefined,
+): Promise<string> {
+  const raw = actorId?.trim() ?? '';
+  if (!raw) return 'Manager';
+  if (!ACTOR_UUID_RE.test(raw)) return raw.slice(0, 120);
+  const staffRows = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS "displayName"
+       FROM public.admin_staff
+      WHERE library_id = $1::uuid AND deleted_at IS NULL
+        AND (id = $2::uuid OR master_user_id = $2::uuid)
+      LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ displayName?: string | null }>;
+  if (staffRows[0]?.displayName) return staffRows[0].displayName.slice(0, 120);
+  const userRows = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS "displayName"
+       FROM public.users
+      WHERE id = $1::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [raw],
+  )) as Array<{ displayName?: string | null }>;
+  return userRows[0]?.displayName?.slice(0, 120) || 'Manager';
+}
+
 export interface LockedSubMemberRow {
   readonly id: string;
   readonly status: string;

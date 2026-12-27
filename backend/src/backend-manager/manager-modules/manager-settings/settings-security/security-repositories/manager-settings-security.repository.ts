@@ -90,15 +90,15 @@ export class ManagerSettingsSecurityRepository {
     return beginActorMfaSetup(manager, actorUserId, userRows[0]?.email ?? undefined);
   }
 
-  async enableActorMfa(manager: EntityManager, libraryId: string, actor: ManagerSecurityActorContext, actorUserId: string, totpCode: string): Promise<boolean> {
-    const ok = await verifyAndEnableActorMfa(manager, actorUserId, totpCode);
-    if (!ok) return false;
+  async enableActorMfa(manager: EntityManager, libraryId: string, actor: ManagerSecurityActorContext, actorUserId: string, totpCode: string): Promise<string[] | null> {
+    const backupCodes = await verifyAndEnableActorMfa(manager, actorUserId, totpCode, libraryId);
+    if (!backupCodes) return null;
     await recordSecurityAuditAndOutbox(manager, {
       actor, libraryId, operation: 'MFA_ENABLED', resourceType: 'users', resourceId: actorUserId,
-      detail: 'Manager verified TOTP and enabled 2FA', oldValue: { mfaEnabled: false }, newValue: { mfaEnabled: true },
-      eventType: MANAGER_SECURITY_EVENTS.MFA_ENABLED, aggregateId: actorUserId, eventPayload: { userId: actorUserId, mfaEnabled: true },
+      detail: 'Manager verified TOTP and enabled 2FA', oldValue: { mfaEnabled: false }, newValue: { mfaEnabled: true, backupCodesGenerated: backupCodes.length },
+      eventType: MANAGER_SECURITY_EVENTS.MFA_ENABLED, aggregateId: actorUserId, eventPayload: { userId: actorUserId, mfaEnabled: true, backupCodesGenerated: backupCodes.length },
     });
-    return true;
+    return backupCodes;
   }
 
   async disableActorMfa(manager: EntityManager, libraryId: string, actor: ManagerSecurityActorContext, actorUserId: string, totpCode?: string): Promise<boolean> {

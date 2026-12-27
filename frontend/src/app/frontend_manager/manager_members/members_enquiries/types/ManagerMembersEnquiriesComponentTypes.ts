@@ -80,6 +80,11 @@ export interface ManagerMembersEnquiriesTableProps {
   onToggleSelectAll?: () => void;
   onQuickWhatsApp?: (enquiry: ManagerMembersEnquiriesEnquiry) => void;
   onMarkLost?: (id: string, reason: string, notes?: string) => void;
+  serverTotal?: number;
+  serverPage?: number;
+  serverPageSize?: number;
+  onServerPageChange?: (nextPage: number) => void;
+  onServerPageSizeChange?: (nextSize: number) => void;
 }
 
 export type ManagerMembersEnquiriesAddPageRouteProps = {

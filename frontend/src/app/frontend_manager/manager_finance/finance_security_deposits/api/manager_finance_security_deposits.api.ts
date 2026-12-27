@@ -1,8 +1,10 @@
 import { MANAGER_FINANCE_SECURITY_DEPOSITS_API } from '@/app/frontend_manager/manager_finance/finance_security_deposits/config/manager_finance_security_deposits.url_config';
 import {
   ManagerFinanceSecurityDepositItemSchema,
+  ManagerFinanceSecurityDepositMemberOptionsSchema,
   ManagerFinanceSecurityDepositsExportCsvSchema,
   ManagerFinanceSecurityDepositsListSchema,
+  type ManagerFinanceSecurityDepositMemberOption,
   type ManagerFinanceSecurityDepositsExportCsvResult,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/schemas/ManagerFinanceSecurityDepositsApiSchema';
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
@@ -117,6 +119,53 @@ export async function exportManagerSecurityDepositsReport(
   const parsed = ManagerFinanceSecurityDepositsExportCsvSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerFinanceSecurityDepositsExportCsvResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerSecurityDepositMembers(
+  search?: string,
+): Promise<ApiResponse<ManagerFinanceSecurityDepositMemberOption[]>> {
+  const qs = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_SECURITY_DEPOSITS_API.MEMBERS}${qs}`, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSecurityDepositMemberOptionsSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceSecurityDepositMemberOption[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export interface CreateManagerSecurityDepositPayload {
+  memberId: string;
+  depositAmountMinor: number;
+  mode: string;
+  seatCode?: string;
+  collectedDate?: string;
+}
+
+export async function createManagerSecurityDeposit(
+  payload: CreateManagerSecurityDepositPayload,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceSecurityDepositsSampleDeposit>> {
+  const body: Record<string, unknown> = {
+    memberId: payload.memberId,
+    depositAmountMinor: payload.depositAmountMinor,
+    mode: payload.mode,
+  };
+  if (payload.seatCode?.trim()) body.seatCode = payload.seatCode.trim();
+  if (payload.collectedDate?.trim()) body.collectedDate = payload.collectedDate.trim();
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_SECURITY_DEPOSITS_API.CREATE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSecurityDepositItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceSecurityDepositsSampleDeposit>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

@@ -1,4 +1,47 @@
-import type { SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { SeatData, ShiftAllocationInfo, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
+import { z } from 'zod';
+
+const shiftAllocationEntrySchema = z.object({
+  student: z.string().trim().min(1).optional(),
+  studentName: z.string().trim().min(1).optional(),
+  smartId: z.string().trim().min(1).optional(),
+  studentGender: z.string().optional(),
+  gender: z.string().optional(),
+  expiry: z.string().trim().min(1).optional(),
+  expiryDate: z.string().trim().min(1).optional(),
+  status: z.string().optional(),
+});
+
+function normalizeShiftGender(raw: unknown): 'Male' | 'Female' | undefined {
+  const value = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (value === 'female' || value === 'f') return 'Female';
+  if (value === 'male' || value === 'm') return 'Male';
+  return undefined;
+}
+
+export function parseManagerSeatShiftAllocations(raw: unknown): SeatData['shiftAllocations'] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const parsedMap: Partial<Record<ShiftType, ShiftAllocationInfo>> = {};
+  for (const [shiftName, entry] of Object.entries(raw as Record<string, unknown>)) {
+    const key = shiftName.trim();
+    if (!key) continue;
+    const res = shiftAllocationEntrySchema.safeParse(entry);
+    if (!res.success) continue;
+    const student = res.data.student ?? res.data.studentName;
+    if (!student) continue;
+    const rawGender = res.data.studentGender ?? res.data.gender;
+    const rawExpiry = res.data.expiry ?? res.data.expiryDate;
+    parsedMap[key] = {
+      student,
+      smartId: res.data.smartId,
+      studentGender: normalizeShiftGender(rawGender),
+      expiry: rawExpiry,
+      status: res.data.status ? normalizeManagerSeatMatrixStatus(res.data.status) : undefined,
+    };
+  }
+  return Object.keys(parsedMap).length > 0 ? parsedMap : undefined;
+}
 
 export function matchesSeatShift(seat: SeatData, shiftTab: string): boolean {
   const target = shiftTab.trim().toLowerCase();
@@ -8,8 +51,9 @@ export function matchesSeatShift(seat: SeatData, shiftTab: string): boolean {
     if (hasKey) return true;
   }
   const seatShift = (seat.shift ?? '').trim().toLowerCase();
-  if (!seatShift) return false;
-  return seatShift === target || seatShift === 'full day' || seatShift.includes(target);
+  if (!seatShift) return seat.status === 'free';
+  if (seatShift === 'full day' || seatShift.includes('full day')) return true;
+  return seatShift === target || seatShift.includes(target) || target.includes(seatShift);
 }
 
 export function mapSeatForShiftTab(seat: SeatData, activeTab: string): SeatData {

@@ -279,6 +279,8 @@
         "validation_paid_by_too_long": "नाम 120 अक्षरों से अधिक नहीं हो सकता।",
         "validation_voucher_too_long": "वाउचर संख्या 64 अक्षरों से अधिक नहीं हो सकती।",
         "validation_notes_too_long": "टिप्पणियाँ 500 अक्षरों से अधिक नहीं हो सकतीं।",
+        "pending_approval_summary": "केवल स्वीकृत खर्च • लंबित स्वीकृति: {amount} ({count})",
+        "truncated_ledger_notice": "{total} में से नवीनतम {shown} खर्च दिखाए जा रहे हैं। सभी के लिए फ़िल्टर सीमित करें या सर्वर CSV निर्यात करें।",
         "receipt": "रसीद URL"
       },
       "errors": {

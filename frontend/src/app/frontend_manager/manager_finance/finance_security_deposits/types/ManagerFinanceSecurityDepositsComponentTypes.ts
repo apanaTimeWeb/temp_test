@@ -28,4 +28,6 @@ export type ManagerFinanceSecurityDepositsSampleDeposit = {
   deductionReason?: string;
   status: 'held' | 'refunded' | 'forfeited';
   refundedDate?: string;
+  seatCode?: string;
+  lostKeyFeeMajor?: number;
 };

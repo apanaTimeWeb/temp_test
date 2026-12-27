@@ -33,6 +33,7 @@ export type SubscriptionListRecord = {
   paid: number;
   due: number;
   status: string;
+  memberStatus?: string;
 };
 
 export interface ManagerFinanceSubscriptionsTenantScope {

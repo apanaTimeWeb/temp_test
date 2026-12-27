@@ -7,15 +7,18 @@ import { z } from 'zod';
 
 const RawGapRowSchema = z.object({
   id: z.string().optional(),
-  shiftId: z.string().optional(),
+  seatId: z.string().optional(),
+  shiftId: z.string().nullable().optional(),
   branchId: z.string().optional(),
   seatNo: z.string().optional(),
   seatCode: z.string().optional(),
   shift: z.string().optional(),
-  shiftName: z.string().optional(),
-  timing: z.string().optional(),
+  shiftName: z.string().nullable().optional(),
+  timing: z.string().nullable().optional(),
   floor: z.string().nullable().optional(),
+  floorLabel: z.string().nullable().optional(),
   lastOccupied: z.string().nullable().optional(),
+  lastOccupiedDate: z.string().nullable().optional(),
   gapDays: z.coerce.number().optional(),
   vacantSeats: z.coerce.number().optional(),
   occupiedSeats: z.coerce.number().optional(),
@@ -27,6 +30,7 @@ const RawGapRowSchema = z.object({
   monthlyRateMinor: z.coerce.number().optional(),
   actualRevenueMinor: z.coerce.number().optional(),
   revenueLoss: z.coerce.number().optional(),
+  revenueLossMinor: z.coerce.number().optional(),
   revenueGapMinor: z.coerce.number().optional(),
   potentialRevenueMinor: z.coerce.number().optional(),
   status: z.string().optional().default('vacant'),
@@ -63,11 +67,11 @@ function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
         ? Math.round((occupied / capacity) * 100)
         : undefined;
   return {
-    ...(row.id || row.shiftId ? { id: row.id ?? row.shiftId } : {}),
+    ...(row.id || row.seatId || row.shiftId ? { id: row.id ?? row.seatId ?? row.shiftId ?? undefined } : {}),
     seatNo: row.seatNo?.trim() || row.seatCode?.trim() || fallbackSeatNo,
     shift: shiftLabel,
-    floor: row.floor?.trim() ?? '',
-    lastOccupied: row.lastOccupied?.trim() ?? '',
+    floor: (row.floor ?? row.floorLabel)?.trim() ?? '',
+    lastOccupied: (row.lastOccupied ?? row.lastOccupiedDate)?.trim() ?? '',
     gapDays: row.gapDays ?? 0,
     ...(row.vacantSeats !== undefined ? { vacantSeats: row.vacantSeats } : {}),
     ...(occupied !== undefined ? { occupiedSeats: occupied } : {}),
@@ -76,7 +80,7 @@ function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
     ...(overbooked !== undefined ? { overbookedCount: overbooked } : {}),
     ...(row.unassignedBranchSeats !== undefined ? { unassignedBranchSeats: row.unassignedBranchSeats } : {}),
     ...(row.currency ? { currency: row.currency } : {}),
-    revenueLoss: row.revenueLoss ?? row.revenueGapMinor ?? row.potentialRevenueMinor ?? 0,
+    revenueLoss: row.revenueLoss ?? row.revenueLossMinor ?? row.revenueGapMinor ?? row.potentialRevenueMinor ?? 0,
     status: row.status.trim().toLowerCase() === 'maintenance' ? 'maintenance' : 'vacant',
   };
 }

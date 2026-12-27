@@ -459,3 +459,511 @@
 | **`M-REG-30`** | *(Cross-Portal Sync — Superadmin → Tenant)* | `POST /api/v1/superadmin/support/tickets` | **Positive:** `SupportTicketRecord.branchId?` mirrors created ticket to the verified target branch; when omitted, mirrors **only** if tenant has exactly `1` active branch. **Negative:** Multi-branch tenant without `branchId` safely skips mirroring (never guesses `branches[0]`); `syncTransitionToTenantTx` always enforces `AND library_id = $7::uuid`. | [ ] |
 | **`M-REG-31`** | *(Global FE Rules & Light/Dark Contrast Audit)* | All `36/36` Manager pages (`html.light` + `html.dark`) | **Positive:** All `293+` bare `text-primary` upgraded to **`text-primary-text`** (`#854D0E` in light mode `>6:1` WCAG AA, `#FACC15` in dark mode); `0` `.passthrough()`, `0` `Math.round(*100)`, `0` `overflow-x-hidden` on forms (`overflow-x-clip`), `0` `{...props}` spreads, `0` `text-[11px]` arbitrary px, `0` missing `<44px` touch targets, `0` missing form `id`/`name` (incl. RHF `register`), `0` BOM, `0` raw `throw new Error` in BE, `0` `SELECT *`. | [ ] |
 | **`M-REG-32`** | *(Core Scheduler, Error Codes & Migrations)* | `npm --prefix backend run db:migrate`<br>`core-api-error.service.ts` | **Positive:** All `266` unique migrations load cleanly (`master-runtime-migrations.test.mjs` `2/2 PASS`), incl. `1796600000165`; `core-api-error.service.ts` emits neutral `'AUTH.ACCESS.FORBIDDEN'` & `'HTTP.RESOURCE.CONFLICT'`; `frontend/src/lib/api.ts` emits structured `logger.warn` when mutating call omits `idempotencyKey`. **Negative:** In prod, `manager-idempotency.interceptor.ts` fails closed `503` on non-busy Redis lease error and hashes `req.file.buffer` SHA-256 into `payloadHash`. | [ ] |
+
+
+---
+
+## Full Bug-by-Bug Verification Matrix (`#1–#168` + 4 Unlisted Screens + Final Audit Catches)
+
+> **Purpose:** Complete, zero-gap CDP / Chrome DevTools QA & regression checklist merging **all `168` unique bugs** across **`33` audited screens**, the **`4` additional Manager screens** (`S3`, `S8`, `S21`, `S36`), and **extra live/code catches** found during deep audit (`2026-12-27`). Every row specifies **exact Browser URL + Backend API**, **Bug #**, **Positive Case**, **Negative / Security / Boundary Case**, and **Code/Infra Status**.
+> **Note on Status Tags:**
+> - `CODE_FIXED_VERIFY_LIVE` = Fixed in source & unit-tested; verify live after migrations/restart.
+> - `MIGRATION_PENDING` = Code wired; requires running migrations `1796600000161` / `1796600000165` / `1796600000166` before live DB test.
+> - `INFRA_PENDING` = Depends on VPS `.env` (`OUTBOX_ENABLED=true`, `SCHEDULER_ENABLED=true`, `TRUST_PROXY`, `MFA_ENCRYPTION_KEY`) or external provider.
+> - `INTENTIONAL_OR_SCOPE` = Preserved intentionally (e.g., zero feature eviction / no `M1–M8` merge / no pricing rule / no QR camera pkg).
+> - Never skip a row — run both **Positive** and **Negative** checks against live PostgreSQL + UI reload (`F5`).
+
+### Zero Double-Test Rule & Deduplication Map (For CDP / DevTools AI)
+
+> **⛔ DO NOT TEST THE SAME CHECK TWICE:** Execute each overlapping verification **ONCE** using the canonical screen URL in the Jump Table below, then cross-tick both the `Phase`/`M-REG` row AND the `#N` bug row.
+
+| Overlapping Check | Already Covered In | Cross-Tick Bug Row(s) | Execute Once Where? |
+| :--- | :--- | :--- | :--- |
+| Real `libraryName` in Header + Notifications bell | `Phase 0.5`, `M-REG-13` | `#1` | `http://localhost:3000/frontend_manager/manager_dashboard/dashboard_overview` |
+| `wifi-credentials` (`no-store`) & masked `wifiPassword` | `Phase 1.1`, `M-REG-11` | `S36-EX` | `http://localhost:3000/frontend_manager/manager_settings/settings_branch_info` |
+| `password_changed_at`, `backupCodesRemaining`, TOTP MFA | `Phase 1.2`, `M-REG-14` | `#163`, `#166` | `http://localhost:3000/frontend_manager/manager_settings/settings_security` |
+| `DISCOUNT.POLICY.EXCEEDED` (`403` manual discount cap) | `M-REG-15`, `M-REG-16` | `#18`, `#25` | `http://localhost:3000/frontend_manager/manager_members/members_new_admission` & `.../members_group_admission` |
+| `QUOTA.LIMIT.EXCEEDED` (`seat_limit` / `locker_limit`) | `Phase 2.1`, `Phase 2.3`, `M-REG-3` | `#40`, `#48` | `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/seats_matrix` & `.../lockers_management` |
+| `collectionType='fine'` → `lateFeeMinor` routing (no tuition reduction) | `M-REG-20` | `#52` | `http://localhost:3000/frontend_manager/manager_finance/finance_collect_fee` |
+| `@RequirePlanCapability('exportAccess')` CSV gate | `M-REG-22` | `#58`, `#68`, `#72`, `#77`, `#79`, `#87`, `#95`, `#99`, `#122`, `#128`, `#134`, `#150` | Test `403` once on `STARTER` tier per module's `/export-csv` |
+| `POST /whatsapp-logs/bulk-queue` (`202 QUEUED`, honest `providerStatus`) | `M-REG-29` | `#147`, `#148` | `http://localhost:3000/frontend_manager/manager_communication/communication_whatsapp_logs` |
+| `?format=rag` PII stripping across Manager GET APIs | `M-REG-4` | `#139`, `#149` | Single API sweep script covering all `9` endpoints |
+
+### Master CDP / DevTools Direct URL Jump Table (`37` Manager Screens — Full Executable URLs)
+
+| Screen | Direct Browser URL (`navigate_page`) | Shortcut Alias | Primary Backend API Base | Bug IDs |
+| :--- | :--- | :--- | :--- | :--- |
+| **S1** Dashboard Overview | `http://localhost:3000/frontend_manager/manager_dashboard/dashboard_overview` | `http://localhost:3000/manager/dashboard` | `/api/v1/manager/dashboard/overview` | `#1–#5` |
+| **S2** Reports & Analytics | `http://localhost:3000/frontend_manager/manager_dashboard/dashboard_reports` | `http://localhost:3000/manager/reports` | `/api/v1/manager/dashboard/reports` | `#6–#12` |
+| **S3** Enquiries | `http://localhost:3000/frontend_manager/manager_members/members_enquiries` | `/manager/manager_members/members_enquiries` | `/api/v1/manager/members/enquiries` | `S3-EX` |
+| **S4** Member Directory | `http://localhost:3000/frontend_manager/manager_members/members_directory` | `/manager/manager_members/members_directory` | `/api/v1/manager/members/directory` | `#13–#17` |
+| **S5** New Admission | `http://localhost:3000/frontend_manager/manager_members/members_new_admission` | `/manager/manager_members/members_new_admission` | `/api/v1/manager/members/new-admission` | `#18–#23` |
+| **S6** Group Admission | `http://localhost:3000/frontend_manager/manager_members/members_group_admission` | `/manager/manager_members/members_group_admission` | `/api/v1/manager/members/group-admission` | `#24–#26` |
+| **S7** Alumni | `http://localhost:3000/frontend_manager/manager_members/members_alumni` | `/manager/manager_members/members_alumni` | `/api/v1/manager/members/alumni` | `#27–#30` |
+| **S8** Referral Bonus | `http://localhost:3000/frontend_manager/manager_members/members_referral_bonus` | `/manager/manager_members/members_referral_bonus` | `/api/v1/manager/members/referral-bonus` | `S8-EX` |
+| **S9** ID Card Generator | `http://localhost:3000/frontend_manager/manager_members/members_id_card_generator` | `/manager/manager_members/members_id_card_generator` | `/api/v1/manager/members/id-cards` | `#31–#35` |
+| **S10** Seat Matrix | `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/seats_matrix` | `/manager/manager_seats_shifts_lockers/seats_matrix` | `/api/v1/manager/seats/matrix` | `#36–#40` |
+| **S11** Seat History | `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/seats_history` | `/manager/manager_seats_shifts_lockers/seats_history` | `/api/v1/manager/seats/history` | `#41–#44` |
+| **S12** Lockers Management | `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/lockers_management` | `/manager/manager_seats_shifts_lockers/lockers_management` | `/api/v1/manager/lockers` | `#45–#49` |
+| **S13** Collect Fee | `http://localhost:3000/frontend_manager/manager_finance/finance_collect_fee` | `/manager/manager_finance/finance_collect_fee` | `/api/v1/manager/finance/collect-fee` | `#50–#54` |
+| **S14** Subscriptions | `http://localhost:3000/frontend_manager/manager_finance/finance_subscriptions` | `/manager/manager_finance/finance_subscriptions` | `/api/v1/manager/finance/subscriptions` | `#55–#59` |
+| **S15** Renewals | `http://localhost:3000/frontend_manager/manager_finance/finance_renewals` | `/manager/manager_finance/finance_renewals` | `/api/v1/manager/finance/renewals` | `#60–#65` |
+| **S16** Payment Promises | `http://localhost:3000/frontend_manager/manager_finance/finance_payment_promises` | `/manager/manager_finance/finance_payment_promises` | `/api/v1/manager/finance/payment-promises` | `#66–#69` |
+| **S17** Trust Scores | `http://localhost:3000/frontend_manager/manager_finance/finance_trust_scores` | `/manager/manager_finance/finance_trust_scores` | `/api/v1/manager/finance/trust-scores` | `#70–#72` |
+| **S18** Security Deposits | `http://localhost:3000/frontend_manager/manager_finance/finance_security_deposits` | `/manager/manager_finance/finance_security_deposits` | `/api/v1/manager/finance/security-deposits` | `#73–#77` |
+| **S19** Fines & Payments | `http://localhost:3000/frontend_manager/manager_finance/finance_fines_payments` | `/manager/manager_finance/finance_fines_payments` | `/api/v1/manager/finance/fines-payments` | `#78–#83` |
+| **S20** Auto-Suspend | `http://localhost:3000/frontend_manager/manager_finance/finance_auto_suspend` | `/manager/manager_finance/finance_auto_suspend` | `/api/v1/manager/finance/auto-suspend` | `#84–#88` |
+| **S21** Daily Attendance | `http://localhost:3000/frontend_manager/manager_attendance/attendance_daily` | `/manager/manager_attendance/attendance_daily` | `/api/v1/manager/attendance/daily` | `S21-EX` |
+| **S22** Staff Attendance | `http://localhost:3000/frontend_manager/manager_attendance/attendance_staff` | `/manager/manager_attendance/attendance_staff` | `/api/v1/manager/attendance/staff` | `#89–#92` |
+| **S23** Monthly History | `http://localhost:3000/frontend_manager/manager_attendance/attendance_monthly_history` | `/manager/manager_attendance/attendance_monthly_history` | `/api/v1/manager/attendance/monthly-history` | `#93–#96` |
+| **S24** Absentee Report | `http://localhost:3000/frontend_manager/manager_attendance/attendance_absentee_report` | `/manager/manager_attendance/attendance_absentee_report` | `/api/v1/manager/attendance/absentee-report` | `#97–#100` |
+| **S25** QR Scanner | `http://localhost:3000/frontend_manager/manager_attendance/attendance_qr_scanner` | `/manager/manager_attendance/attendance_qr_scanner` | `/api/v1/manager/attendance/qr-scanner` | `#101–#104` |
+| **S26** Branch Expenses | `http://localhost:3000/frontend_manager/manager_accounts_assets/accounts_expenses` | `/manager/manager_accounts_assets/accounts_expenses` | `/api/v1/manager/accounts/expenses` | `#105–#110` |
+| **S27** Daily Settlement | `http://localhost:3000/frontend_manager/manager_accounts_assets/accounts_daily_settlement` | `/manager/manager_accounts_assets/accounts_daily_settlement` | `/api/v1/manager/accounts/daily-settlements` | `#111–#116` |
+| **S28** Seat Gap Report | `http://localhost:3000/frontend_manager/manager_accounts_assets/accounts_seat_gap_report` | `/manager/manager_accounts_assets/accounts_seat_gap_report` | `/api/v1/manager/accounts/seat-gap-report` | `#117–#122` |
+| **S29** Assets Register | `http://localhost:3000/frontend_manager/manager_accounts_assets/assets_register` | `/manager/manager_accounts_assets/assets_register` | `/api/v1/manager/assets/register` | `#123–#128` |
+| **S30** Asset Maintenance | `http://localhost:3000/frontend_manager/manager_accounts_assets/assets_maintenance` | `/manager/manager_accounts_assets/assets_maintenance` | `/api/v1/manager/assets/maintenance` | `#129–#134` |
+| **S31** Complaints | `http://localhost:3000/frontend_manager/manager_communication/communication_complaints` | `/manager/manager_communication/communication_complaints` | `/api/v1/manager/communication/complaints` | `#135–#140` |
+| **S32** Notification Center | `http://localhost:3000/frontend_manager/manager_communication/communication_notification_center` | `/manager/manager_communication/communication_notification_center` | `/api/v1/manager/communication/notifications` | `#141–#146` |
+| **S33** WhatsApp Logs | `http://localhost:3000/frontend_manager/manager_communication/communication_whatsapp_logs` | `/manager/manager_communication/communication_whatsapp_logs` | `/api/v1/manager/communication/whatsapp-logs` | `#147–#151` |
+| **S34** WhatsApp Templates | `http://localhost:3000/frontend_manager/manager_communication/communication_whatsapp_templates` | `/manager/manager_communication/communication_whatsapp_templates` | `/api/v1/manager/communication/whatsapp-templates` | `#152–#156` |
+| **S35** Help & Support | `http://localhost:3000/frontend_manager/manager_settings/settings_help_support` | `/manager/manager_settings/settings_help_support` | `/api/v1/manager/settings/help-support` | `#157–#162` |
+| **S36** Branch Info & Wi-Fi QR | `http://localhost:3000/frontend_manager/manager_settings/settings_branch_info` | `/manager/manager_settings/settings_branch_info` | `/api/v1/manager/settings/branch-info` | `S36-EX` |
+| **S37** Security Settings | `http://localhost:3000/frontend_manager/manager_settings/settings_security` | `/manager/manager_settings/settings_security` | `/api/v1/manager/settings/security` | `#163–#168` |
+
+### Screen 1: Dashboard Overview (`01`) — Bugs `#1–#5`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_dashboard/dashboard_overview` *(alias: `/manager/dashboard`)*
+- **Backend APIs:** `GET /api/v1/manager/navigation/profile`, `GET /api/v1/manager/navigation/notifications`, `GET /api/v1/manager/dashboard/overview`, `/kpis`, `/recent-activity`, `/occupancy-summary`, `/quick-stats`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#1** | Hardcoded `"Central Library"` header & empty bell (`0` unread). | Login as real tenant → header renders `public.libraries.name` + branch label; bell shows real unread count from `admin_notifications` when notice published. | Unauthenticated `GET .../navigation/profile` → `401`; cross-tenant notice must NOT appear in bell. | `CODE_FIXED_VERIFY_LIVE` / `INFRA_PENDING` | [ ] |
+| **#2** | `MAINTENANCE`/`BROKEN` seat `B-06` shows green & inflates total seats (`12`). | Mark `B-06` `MAINTENANCE` → grid shows maintenance badge, excluded from active usable `total_seats` (`11`). | Invalid seat status value in DB/API never falls back to `'free'`/`Available`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#3** | Morning Shift shown in evening & booked seats counted as `"In Hall Now"`. | At evening IST clock time, header/shift card selects active branch shift matching IST `start_time..end_time`; `"In Hall Now"` counts real `CHECKED_IN` rows only. | Library with 0 attendance rows today shows `0` In Hall Now (never total booked seats). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#4** | Cash Drawer omits opening cash/expenses/refunds; 1 verified day marks whole week `"Reconciled"`. | Post cash fee + cash expense + cash refund → `cash_minor_text = fee - refund - expense`; weekly view shows `"Reconciled"` only when all days verified. | Unverified day inside `Week`/`Month` range MUST keep status `"Pending"` (not `"Reconciled"`). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#5** | Time filter ignored on 7 cards, `"+3 today"` in Week view, wrong Action Items count & grammar (`"1 Action Items"`), mismatched `Total Students` vs `Recent Admissions`, inverted custom dates, birthday wish unlogged. | Toggle `Today/Week/Month/Custom` → cards sync; singular/plural `1 Action Item` / `2 Action Items` (`Plans ending in 7 days` EN+HI aligned with `RENEWAL_WINDOW_DAYS: 7`); Birthday `wa.me/` passes `branchId` to `whatsapp-log.ts` (`try/catch`, won't silently mark wished on sync throw). | Custom range `startDate > endDate` returns inline validation error without breaking dashboard cards; expired member excluded from active count. | `CODE_FIXED_VERIFY_LIVE` *(updated 2026-12-27)* | [ ] |
+
+### Screen 2: Reports & Analytics (`02`) — Bugs `#6–#12`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_dashboard/dashboard_reports` *(alias: `/manager/reports`)*
+- **Backend APIs:** `GET /api/v1/manager/dashboard/reports` *(alias: `/api/v1/manager/reports`)*
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#6** | Evening Shift `0` students with `₹6,470` revenue; Afternoon `₹700/₹1,000` shows green `0%`. | Shift profitability matches real `admin_payments` & active/billed members; `₹700/₹1,000` renders `70%` in accurate tone. | `students === 0 && collected > 0n` (e.g. Evening Shift with expired member) returns `collectionRate: null` / `marginRating: null` → UI & CSV render neutral **`—`** (NEVER fake `100% High`!). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#7** | Attendance fake `100%`; Seat occupancy divided by `150/100` shift capacity (`2%`) & double-percent donut. | Occupancy divides active booked seats by **real `admin_seats` count**; donut sums real seat/category counts cleanly to `100%`; attendance counts unrecorded/absent properly. | Zero seats branch returns `0%` (no divide-by-zero crash). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#8** | Inverted Custom Date traps user in error screen with controls hidden. | Pick valid `dateFrom <= dateTo` → all 9 report SQL queries refresh cleanly. | Pick `dateFrom > dateTo` → inline `role="alert"` error appears **while date picker controls stay visible & editable** (no reload required). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#9** | `This Month`/`Last 30 Days` capped at `7` days (`LIMIT 7`); Enquiry Conversion ignores `This Week`; Top Absentees/Locker ignore filter. | Switch to `This Month` / `30 Days` → `buildSqlQuery3`/`4` generate full `generate_series($2::date, $3::date, '1 day')` range (>7 points). | Passing inverted or >366-day range returns safe `400` or clamped range (never OOM/500). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#10** | Complaints chart shows Category under `"Status"` title; Maintenance omits `B-06`. | Complaints chart groups by `status` (`OPEN`/`IN_PROGRESS`/`RESOLVED`); Maintenance panel includes `MAINTENANCE`/`BROKEN` seat `B-06`. | Empty complaints/maintenance renders clean empty state (no fake data). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#11** | Shift Profitability clips 4th row (`Evening Shift`); absentee row key collisions. | With 4+ shifts (`Morning`, `Afternoon`, `Evening`, `Full Day`), all rows are visible/scrollable (`max-height: 420px`) with unique keys. | Duplicate/missing member codes never trigger React key collision or hide rows. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#12** | CSV export hardcodes `"CENTRAL LIBRARY MANAGEMENT"` & misses 4 tables. | Export CSV → header uses dynamic library name + includes seat, complaints, conversion, and maintenance sections with formula neutralization. | Cell starting with `=`, `+`, `-`, `@` prefixed with `'`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 3: Enquiries (`03` — *Bonus Screen Verified*)
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_enquiries`
+- **Backend APIs:** `GET/POST /api/v1/manager/members/enquiries`, `GET .../branch-context`, `GET .../:id`, `PATCH .../:id/status`, `POST .../:id/follow-ups`, `POST .../bulk-delete`, `DELETE .../:id`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **S3-EX** | Hardcoded `Metro Gate`/`98765 43210`/`Central+Library`, missing confirmation on `deleteSelected`, `Converted` row re-editable, `wa.me/` unlogged. | List uses server pagination (`limit=25`), `Convert` passes `?enquiryId=<uuid>` (no PII in URL), WhatsApp click logs to `admin_whatsapp_logs`, `deleteSelected()` asks confirm (`if (ok)`). | `Converted` status button stays disabled; converting same `enquiryId` twice → `409`; Cancel on delete fires `0` API calls. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 4: Member Directory (`04`) — Bugs `#13–#17`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_directory`
+- **Backend APIs:** `GET /api/v1/manager/members/directory`, `GET .../edit-options`, `GET/PATCH .../:id`, `PATCH .../:id/status`, `POST .../:id/graduate`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#13** | Edit Profile rejects Goal/exam field & drops Account Status changes. | Edit `college`/`preparationFor`/`remarks`/`guardian_name` (`non-email`!) & `status` → `PATCH 200`, persists after `F5`. | Invalid email/phone while on another tab switches back to invalid tab & focuses field; failed save shows error toast. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#14** | Edit lists occupied & `MAINTENANCE` (`B-06`) seats; locker unsynced; cannot unassign seat/locker. | `edit-options` returns only `FREE` seats/lockers (plus member's current); explicit clear unassigns via `CASE WHEN $20::boolean THEN NULL` without wiping on omitted fields. | Trying to assign occupied seat or `B-06` rejected `409`; cross-branch seat/locker `403`/`404`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#15** | Feature flag ON/OFF switch bypassed. | When `manager:members-directory` is enabled, `GET/PATCH` succeed `200`. | When `LOCKED`/`HIDDEN` in Superadmin, direct API returns `403 FEATURE.MODULE.LOCKED`/`DISABLED`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#16** | KPIs/filters capped at `25` rows; WhatsApp uses `"Central Library"` & internal UUID; blank shift fakes `Morning`. | Total KPI uses server `meta.total` (`subKpisLoadedPageOnly` labels loaded-page sub-KPIs honestly); blank shift renders **`—`** (`displayValue`, never `shift_morning`); WhatsApp uses live library name + `smartId` + `whatsapp-log.ts`. | `LIKE` wildcards (`%`, `_`, `\`) safely escaped (`ESCAPE '\\'`). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#17** | Missing bulk selection toolbar; KYC/Profile shows raw 36-char UUID. | Checkboxes reveal bulk toolbar; `MEMBER ID` displays `smartId` (`SM-...`) or truncated `id.slice(0,8)…` with tooltip. | Selecting 0 rows hides/disables bulk actions cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 5: New Admission (`05`) — Bugs `#18–#23`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_new_admission`
+- **Backend APIs:** `GET .../new-admission/{branch-context,options,enquiries/:enquiryId,coupons/validate}`, `POST /api/v1/manager/members/new-admission`, `POST .../:memberId/{photo,documents}`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#18** | Security deposit double-counted in revenue & server trusts client bill. | Deposit posts separate `SECURITY_DEPOSIT_LIABILITY` journal (`mode` persisted in `admin_security_deposits.mode`), NOT in `amountPaidMinor` revenue; server recomputes bill authoritatively. | Tampered low `amountPaidMinor` or excessive manual discount (`MANAGER >20%`, `STAFF >5%`, or > branch cap) → **`403 DISCOUNT.POLICY.EXCEEDED`**. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#19** | Multi-shift combo discount `0%`, bogus `+₹300` cabin charge, double discount on 3/6/12m plans. | Live `admin_library_pricing_rules` & `shiftRatesMinor` apply exact single discount/surcharge matching Admin `members_plans` (`₹0` drift); intentional `₹0` locker policy respected. | Missing/deleted plan or wrong-branch coupon returns `400`/`404`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#20** | 6+ fields not saved (`guardian_name`, `blood_group`, `medical_issues`, `disability`, remarks, registration breakdown, college). | Submit all fields → inspect DB `admin_members` (`blood_group`, `medical_issues`, `disability`, `guardian_name`, `department`) & reload UI to confirm persistence. | Oversized text/invalid KYC (`Aadhaar` ≠ `12` digits, `status='Verified'` on upload) rejected cleanly. | `MIGRATION_PENDING` (`1796600000166`) | [ ] |
+| **#21** | Feature flag ON/OFF switch bypassed. | Enabled module admits `201`. | `LOCKED`/`HIDDEN` module returns `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#22** | Fake `LIB-NEW` ID, `₹0` default fees, silently disabled `Confirm`. | `Confirm` stays clickable while invalid (`canSubmit={!isSubmitting}`) → click runs `onInvalid` toast + scrolls/focuses topmost missing field; live fees load from DB; `SM-AUTO` preview & real generated `smartId`. | Empty submit fires `0` API calls; duplicate phone/email returns `409`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#23** | Referral chosen during admission awards no referrer bonus. | Selecting referrer creates `admin_referrals` row visible in `members_referral_bonus`. | Self-referral blocked; verify ₹ formula once product configures DB referral pricing rule. | `INTENTIONAL_OR_SCOPE` (bonus ₹ formula) | [ ] |
+
+### Screen 6: Group Admission (`06`) — Bugs `#24–#26` + Extra Live-Seats Fix
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_group_admission`
+- **Backend APIs:** `GET .../group-admission/{branch-context,options}`, `GET/POST /api/v1/manager/members/group-admission`, `GET .../:id`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#24** | CSV parser breaks on quoted commas (`"₹1,500"`), fake `S-01` fallback, Excel mismatch. | `parseManagerGroupAdmissionCsv` handles quoted commas, BOM, CRLF; Bulk CSV renders explicit `BulkMetaBar` & uses live free seats only. | Non-`.csv`, 0-byte, spoofed MIME, duplicate phone inside batch rejected cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#25** | Manual form drops 10+ fields, zeroes discount, ignores per-student plan/coupon, trusts client bill; hardcoded `S-01..S-24` & `Row A..D`; `'Any Seat'` steals seats/fails; duplicate `id` & ASCII-only names. | BE `/options` returns `zoneLabel`; FE `buildLiveSeatClusters` groups real FREE `admin_seats`; 2-pass `PayloadBuilder` resolves `'Any Seat'` without stealing explicit seat picks; Unicode/Devanagari names preserved; unique `id`s; single-select `"Shift Selection"` label; row `plan` honestly disabled/synced to batch plan. | Missing `coordinatorName`/`planName`/`paymentMode` blocks submit inline; discount > role/branch cap → **`403 DISCOUNT.POLICY.EXCEEDED`**. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#26** | Recent Groups shows raw UUID, date shifted -1 day (UTC), `"COMPLETED"` as `"Active"`, no detail modal. | IST date formatted (`en-CA` `Asia/Kolkata`), real batch status mapped (`Completed`/`Pending`/`Cancelled`/`Processed`), clicking row opens Detail modal (`GET .../:id`). | Invalid batch `:id` UUID → `400`/`404`; cross-branch batch → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 7: Alumni (`07`) — Bugs `#27–#30`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_alumni`
+- **Backend APIs:** `GET/POST /api/v1/manager/members/alumni`, `GET .../active-members`, `DELETE .../:id`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#27** | Raw UUID pushes table columns off-screen; phone exposed unmasked. | Table uses `smartId`/short ID + masked phone (`maskSensitiveData`, zero hardcoded `+91` literal); `Delete` visible cleanly. | Verify zero horizontal overflow at `1440×900` & contained scroll at `375×812`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#28** | `HELD` `₹500` deposit displays green `"Deposit Cleared"`; refund record missing. | Deposit settlement badge syncs with `admin_security_deposits.status` (`HELD` vs `REFUNDED` vs `SETTLED`). | Student with `HELD` deposit MUST NOT show `"Deposit Cleared"`. | `CODE_FIXED_VERIFY_LIVE` *(backfill old rows)* | [ ] |
+| **#29** | Deleted alumni cannot be re-added (`42P10`); `OTHER` filter & Success Rate broken. | Re-graduating after soft-delete succeeds via partial unique index `WHERE deleted_at IS NULL`; Exam Success Rate excludes non-exam `'Other'`/`'OTHER'` rows (shows `'—'` when 0 exams). | Repeating delete on already-deleted row → `404`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#30** | Filters/KPIs capped at `25`; hardcoded years `2024–2026`. | Unfiltered `totalCount` reflects server `meta.total` (`Math.max(alumniMeta.total, records.length)`); dynamic `yearOptions` passed; table default `[]` (`2026-12-27`). | Empty year filter returns all alumni cleanly. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+
+### Screen 8: Referral Bonus (`08` — *Bonus Screen Verified*)
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_referral_bonus`
+- **Backend APIs:** `GET/POST /api/v1/manager/members/referral-bonus`, `GET .../member-options`, `PATCH .../:id/approve`, `DELETE .../:id`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **S8-EX** | Dead `CustomEvent('manager_referral_adjusted_in_renewal')`, `planned_method` unpersisted, transferred-branch referrers dropped. | Dead `CustomEvent` removed (`2026-12-27`); `planned_method` (`FEE_ADJUSTMENT`/`CASH_UPI`) persists in `admin_referrals`; `REFERRAL_JOIN_SQL` resolves same-library transferred referrers. | Self-referral / duplicate approve (`409`) / cross-branch approve/delete (`403`/`404`) blocked. | `MIGRATION_PENDING` (`1796600000166`) | [ ] |
+
+### Screen 9: ID Card Generator (`09`) — Bugs `#31–#35`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_members/members_id_card_generator`
+- **Backend APIs:** `GET/POST /api/v1/manager/members/id-cards`, `GET .../candidates`, `GET .../:id`, `PATCH .../:id/print`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#31** | Static fake QR/barcode (`QR_BITS`) identical for all students. | Each card renders real unique signed QR payload verifiable by `S25` QR Scanner; static `QR_BITS` completely removed. | In prod without `ID_CARD_QR_SECRET`, throws typed `503`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#32** | Wi-Fi password leaked or fake `Study@Silent2026`/`98765 00000` printed. | Card loads real branch Wi-Fi/helpline only via authorized credential endpoint (`no-store`); zero hardcoded fallback SSID/password/phone. | Unauthenticated photo/credential access → `401`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#33** | Hardcoded `"STUDY LIB OS"` & `"Central Library"` in WhatsApp. | Dynamic `libraryName` & `branchName` printed and used in `wa.me/` (`whatsapp-log.ts` logged). | Verify `0` hits for `STUDY LIB OS` / `Central_Library_5G`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#34** | Bulk print prints all if 1 succeeds, duplicate checkbox `id`, Bulk WA shows `6`, prints `EXPIRED`/blocked cards. | Unique `id="idcard-select-${student.id}"` per checkbox; bulk print uses `flushSync` to print **only succeeded `printTargets`** + partial-failure warning toast; WA count matches checkbox selection; `@media print` preserves `.print-target` & QR contrast. | `EXPIRED`/`BLOCKED` member blocked from active ID card printing (never prints failed targets). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#35** | Mixed date formats & truncated plan names (`Quarterly` vs `Quarterly Achiever`). | Unified locale date formatting & full DB `planName` rendered cleanly on front/back. | Long plan name wraps/truncates gracefully without clipping QR. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 10: Seat Matrix (`10`) — Bugs `#36–#40` + Extra ShiftRoster Fix
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/seats_matrix`
+- **Backend APIs:** `GET/POST /api/v1/manager/seats/matrix`, `GET .../{allocations,candidates,shifts,:seatId/history}`, `PATCH .../:seatId`, `POST .../{allocate,swap}`, `PATCH .../:seatId/release`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#36** | Feature flag ON/OFF switch bypassed. | Enabled module loads `200`. | `LOCKED`/`HIDDEN` returns `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#37** | Shift tab hides free seats; false `"Available for Booking"`; `ShiftRoster` returned `isBooked: true` (rendered green!); `api.ts` dropped `shiftAllocations`. | Shift filter uses live `GET /shifts`; `manager_seats_matrix.api.ts` parses `shiftAllocations` via Zod (`parseManagerSeatShiftAllocations`); `shiftAllocations` hit renders **RED booked badge** (`tone: 'booked'`); exclusive occupied seat shows amber warning. | Malformed `shiftAllocations` entries skipped safely; allocating occupied slot rejected `409`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#38** | `+ New Walk-in` fails; modals fake green `"Success"` on error; power-socket flag dropped. | Real `powerSocket` persists across `F5`; modal awaits API response before closing/toasting. | Simulated `409`/`500` keeps modal open with error toast (zero false success!). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#39** | Profile popup hardcodes `Male`/`UPSC`/timings; swap drops shift & history. | Real DB gender, exam, shift timings render; deterministic lexicographical `FOR UPDATE` swap updates seat/shift & closes history. | Swapping into `RESERVED`/`BROKEN`/`MAINTENANCE` or same seat → `409`/`400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#40** | Cross-shift swap blocked in filtered tab; every floor header says `"A-Wing"`. | Header renders active zone name (`{zone} Floor Plan` / `All Zones Floor Plan`); cross-shift swap works cleanly. | Seat quota exceeded → `403 QUOTA.LIMIT.EXCEEDED` (localized EN/HI). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 11: Seat History (`11`) — Bugs `#41–#44`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/seats_history`
+- **Backend APIs:** `GET /api/v1/manager/seats/history`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#41** | Filters/Audit/CSV capped at `25`. | Server-side filters & pagination reflect full history table (`meta.total`). | Empty filter returns `totalPages: 0` cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#42** | `RELEASED` shows `"Expired"`; End < Start date; duration hardcoded `180 days`. | Distinct `RELEASED` vs `EXPIRED` vs `COMPLETED` badges; real `occupied_till - occupied_from` duration. | Ongoing active row shows `—` / real elapsed days (never negative). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#43** | Admin seat changes absent; Date filter hides active students. | Cross-portal seat changes recorded in `manager_seat_allocation_history`; active rows stay visible when date window covers `occupied_from` or open-ended. | Invalid date range returns `400` / clean message. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#44** | Crowded 9 filter pills, squashed search, clipped `STATUS`. | Toolbar wraps cleanly at `1024px`/`768px`/`375px`; `STATUS` column visible without clipping. | `document.documentElement.scrollWidth <= window.innerWidth`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 12: Lockers Management (`12`) — Bugs `#45–#49`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_seats_shifts_lockers/lockers_management`
+- **Backend APIs:** `GET/POST /api/v1/manager/lockers`, `GET .../{member-options,policy}`, `POST .../:lockerId/allot`, `PATCH .../:lockerId/{report-lost-key,release}`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#45** | Admin Locker Policy returns `null` when Manager JWT omits `branchId`. | `getLockerPolicy` resolves active branch policy cleanly (`rent`, `deposit`, `lostKeyFeeMinor`); unconfigured shows `'Not configured'` (zero fake `₹150`/`₹500`). | Cross-branch `branchId` query → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#46** | No button to restore `MAINTENANCE` locker back to `FREE`. | Repair/Mark Free button transitions `MAINTENANCE → FREE` (`PATCH`) and persists on `F5`. | Releasing occupied locker with open dues warns properly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#47** | Partial deposit deduction omits ledger entry; no-deposit student crashes. | Partial lost-key deduction posts balanced `SECURITY_DEPOSIT_LIABILITY`/`DEPOSIT_FORFEIT_INCOME`; no-deposit member creates fine cleanly. | Negative fine/deposit → `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#48** | Locker list capped at `25`. | Server pagination / higher limit shows all branch lockers (`meta.total`). | Creating beyond `locker_limit` → `403 QUOTA.LIMIT.EXCEEDED`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#49** | Duplicate status filter, ambiguous yellow dot, fake `KEY-L-03` labels. | Distinct badges for `Expired` vs `Maintenance`; real `key_number` displayed (`—` when blank); error toolbar shows `'—'` (never fake `0`). | Duplicate locker code → `409`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 13: Collect Fee (`13`) — Bugs `#50–#54` + Extra Fine-Only P0 Fix
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_collect_fee`
+- **Backend APIs:** `GET /api/v1/manager/finance/collect-fee/{lookup,student/:studentId/plan,payment-modes,coupons/validate}`, `POST /api/v1/manager/finance/collect-fee`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#50** | Feature flag ON/OFF switch bypassed. | Enabled module collects `201`. | `LOCKED`/`HIDDEN` returns `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#51** | Monthly doesn't extend expiry; Locker doesn't extend locker; Partial wipes due; multi-month rate multiplied twice; raw UUID in `received_by`; promises stay open without `?promiseId=`. | `monthly`/`locker` extend expiry; `partial` keeps `due_fee_minor`; `liveMonthlyRate` normalized by `planDurationDays/30`; `received_by` resolves staff/user display name; non-fine payments auto-fulfill matching open `manager_payment_promises` FIFO even without `?promiseId=`. | Overpayment / future payment date / missing UTR on UPI/Card/Bank blocked cleanly; raw actor UUID never written to `admin_payments.received_by`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#52** | **`collectionType='fine'` double-charged (`₹400`) or reduced tuition due without settling `manager_fines`!** | Selecting `Late Fine` routes FULL amount to `lateFeeMinor` (`amountMinor: 0`, coupon disabled) on **both FE & BE** (`2026-12-27` fix + unit test!) → `manager_fines` settles FIFO (`PAID`/`PARTIAL` via `manager_fine_payments`), `due_fee_minor` untouched! | Passing `amountMinor: 25000, lateFeeMinor: 0, collectionType: 'fine'` via raw API still routes `25000` into `lateFeeBig` and keeps `remainingDueMinor` intact! | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#53** | Ledger `UPI_CLEARING` vs `UPI_RECEIPTS` mismatch; stale downstream screens; `25` search cap. | Unified clearing account `UPI_CLEARING` across Collect Fee/Renewals/Deposits; query cache invalidates downstream Finance/Dashboard queries; debounced server lookup works past 25 members. | Invalid/expired/wrong-branch coupon returns `400`/`404` (`₹0` applied). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#54** | Receipt preview `"Library OS"`, fake receipt #, dead `₹1,200` constants (`STANDARD_CYCLE_AMOUNTS`). | `layout.tsx` title `'Collect Fee | Smart Library 360'`; unused `STANDARD_CYCLE_AMOUNTS` removed & `defaultAmount` zeroed (`2026-12-27`); receipt preview uses real `planPriceMinor` + logs `wa.me/` via `whatsapp-log.ts`. | Zero `₹1,200`/`₹400`/`₹200` shown before student/plan selection. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+
+### Screen 14: Subscriptions (`14`) — Bugs `#55–#59`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_subscriptions`
+- **Backend APIs:** `GET /api/v1/manager/finance/subscriptions`, `GET .../:id`, `GET .../export-csv`, `POST .../:id/{renew,upgrade}`, `PATCH .../:id/cancel`, `POST .../bulk-notify`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#55** | Feature flag ON/OFF switch bypassed. | Enabled module returns `200`. | `LOCKED`/`HIDDEN` returns `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#56** | Renew/Upgrade charges 3x–6x, wipes prior due, silently keeps old plan; **raw UUID in `received_by`**. | `renewSubscription` uses server plan price + preserves prior `due_fee_minor`; `upgradeSubscription` uses `computeServerUpgradePayableBig`; `received_by` resolves real staff/user name via `resolveSubscriptionActorDisplayName` (`2026-12-27`). | Renewing `CANCELLED` sub → `409`; unknown target plan/shift UUID → `404` (never silently keeps old plan!). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#57** | Alumni `Sneha Gupta` still `ACTIVE`; `Cancel` keeps seat/locker occupied. | `cancelSubscription` releases seat (if no other shift occupant), locker, and allocation history atomically. | Repeating cancel → `409`. | `CODE_FIXED_VERIFY_LIVE` *(backfill old rows)* | [ ] |
+| **#58** | `UPI_CLEARING` mismatch, fake `Import`, wrong student in `Renew Plan`, unfiltered CSV, `25` limit. | Filtered server CSV honors `plan`/`shift`/`due`/`dateFrom`/`dateTo`; `Renew Plan` targets exact row ID; header `api.whatsapp.com/send?text=...` broadcast noted as per-group link. | Plan without `exportAccess` → `403` on `/export-csv`. | `CODE_FIXED_VERIFY_LIVE` / `INTENTIONAL_OR_SCOPE` (group WA link) | [ ] |
+| **#59** | `PAID`/`DUE`/`STATUS`/`ACTIONS` clipped horizontally. | Table scrolls cleanly inside `overflow-x-auto` card; action buttons stay single-line & reachable. | Zero page-level `overflowX` on `1440px`/`1024px`/`768px`/`375px`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 15: Renewals (`15`) — Bugs `#60–#65`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_renewals`
+- **Backend APIs:** `GET /api/v1/manager/finance/renewals`, `GET .../{linked-fine/:fineId,plans,export-csv}`, `POST .../{:id/renew,:id/reminder,:id/release-seat,release-seats/auto,import-csv,bulk-notify}`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#60** | Feature flag ON/OFF switch bypassed. | Enabled module returns `200`. | `LOCKED`/`HIDDEN` returns `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#61** | `Renew` charges `₹0` for `+90/+180d` & marks fine `PAID` for `₹0`; **raw UUID in `received_by`**. | `CheckoutModal` requires real amount + payment mode + live Plan/Duration; `linkedFineId` displays exact fine minor amount; `received_by` resolves display name (`renewals.repository.ts` & `csv-import.helper.ts`, fixed `2026-12-27`). | Renewing `BLOCKED`/blacklisted member → `409`; CSV amount overflow → `400`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#62** | Seat release skips history/sub update; no automatic scheduler sweep. | `releaseSingleSeatTx` closes history + expires sub + skips `BLOCKED`; advisory-locked `core-expired-seat-release-sweep.helper.ts` emits `ADMIN.SEATS_MATRIX.SEAT_VACATED`, expires active `manager_member_subscriptions`, and skips active `PENDING` promises. | Verify live sweep after enabling `SCHEDULER_ENABLED=true`. | `INFRA_PENDING` (`SCHEDULER_ENABLED=true`, code fixed `2026-12-27`) | [ ] |
+| **#63** | Custom Range dead, CSV ignores search, ledger mismatch, stale screens. | Filtered server CSV honors `search`/`plan`/`shift`/`due`/`dateFrom`/`dateTo`; query invalidation refreshes Finance + Dashboard. | Invalid date range handled cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#64** | `Expired` tab hides `EXPIRED` rows; `25`/`30d` cap. | `Expired` tab displays `EXPIRED` members (incl. `Sneha Gupta`); server pagination works past 25. | Empty filter shows `totalPages: 0`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#65** | Duplicate UX overlap with `S14 Subscriptions`. | Kept separate per zero-feature-eviction (`M1–M8` not merged). | Verify both routes resolve cleanly without 404. | `INTENTIONAL_OR_SCOPE` | [ ] |
+
+### Screen 16: Payment Promises (`16`) — Bugs `#66–#69`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_payment_promises`
+- **Backend APIs:** `GET/POST /api/v1/manager/finance/payment-promises`, `GET .../{members,:id,export-csv}`, `POST .../:id/mark-paid`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#66** | Paid/Expired student promise stays `PENDING`; `Mark Paid` double-counts revenue; raw UUID in `received_by`. | Zero-due/paid promise auto-closes; Admin `payments` & Manager `collect-fee` auto-fulfill open promises FIFO inside same tx; `received_by` resolves staff/user display name (`2026-12-27`, never raw UUID!). | Double `mark-paid` or `mark-paid` on `FULFILLED`/zero-due promise → `409`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#67** | `Mark Paid` hardcoded `CASH`; Trust Score/Dashboard stale. | `mode` (`CASH`/`UPI`/`CARD`/`BANK`) persists accurately; invalidates Trust Scores + Dashboard queries. | Invalid mode string → `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#68** | Filters/KPIs capped at `25`; CSV bypasses plan restriction. | Server pagination/UUID IDs (`no parseInt`); CSV protected by `@RequirePlanCapability('exportAccess')`. | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#69** | `BROKEN` vs `OVERDUE` confusion, missing custom date validation, Admin payment doesn't close promise. | Advisory-locked `core-overdue-promise-sweep.helper.ts` flips overdue `PENDING → BROKEN` + writes `audit_logs`. | Past promise date on create / `dateFrom > dateTo` rejected cleanly. | `INFRA_PENDING` (`SCHEDULER_ENABLED=true`) | [ ] |
+
+### Screen 17: Trust Scores (`17`) — Bugs `#70–#72`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_trust_scores`
+- **Backend APIs:** `GET /api/v1/manager/finance/trust-scores`, `GET .../:smartId`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#70** | 2 conflicting formulas; unpaid member gets `100/100 RELIABLE`. | Shared `computeMemberTrustScore()` in `src/core/utils/trust-score.utils.ts` powers Collect Fee, Promises, and Trust Scores identically (`₹0` formula drift). | Broken/overdue promise deducts points consistently. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#71** | `Vikram Tiwari` missing; overdue promises never `BROKEN`; Admin payments leave stale cached trust scores. | Scheduler sweep flips overdue `PENDING → BROKEN` **AND** recomputes/upserts `manager_member_trust_scores`; Admin `syncPromisesAndTrustScoreTx` recomputes trust score after FIFO fulfillment (`2026-12-27`). | Unknown `:smartId` → `404`. | `INFRA_PENDING` (`SCHEDULER_ENABLED=true`, code fixed `2026-12-27`) | [ ] |
+| **#72** | 3 different cutoffs (`<45`/`<40`/`<70`), `25` limit, CSV bypass. | Unified `badge` threshold across KPI (`lowTrust`: `badge.toLowerCase() === 'low'`), bar, and table; CSV checks `exportAccess`. | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 18: Security Deposits (`18`) — Bugs `#73–#77` + Extra Fixes
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_security_deposits`
+- **Backend APIs:** `GET /api/v1/manager/finance/security-deposits`, `POST .../:id/{deduct,refund}`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#73** | Full damage + refund crashes half-done; forfeit ledger missing. | Atomic `refundDeposit` posts balanced `DEPOSIT_FORFEIT_INCOME` (damage) + skips `admin_refunds` insert when `refundableBig === 0n` (`FORFEITED`). | Double-refund or deducting > balance → `409`/`400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#74** | `COLLECTED BY` shows UUID; **`admin_refunds.processed_by` saved raw UUID**. | Read join resolves `collectedBy` via `admin_staff`/`users`; write-side `processedBy` now calls `resolveDepositActorDisplayName()` (`2026-12-27` fix!). | Non-UUID actor falls back cleanly without `22P02`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#75** | Alumni `Sneha Gupta` `₹500` stuck in pool; UTR saved in `reason`. | `referenceId` saves strictly into `admin_refunds.transaction_utr` (`reason` stays clean); alumni status updates `REFUNDED`/`SETTLED`. | Verify old `HELD` rows updated via backfill/refund flow. | `CODE_FIXED_VERIFY_LIVE` *(backfill old rows)* | [ ] |
+| **#76** | Admin/Manager refund sync gap; hardcoded **`damageAmount = 150` fallback**. | `RefundModal` pulls live `lostKeyFeeMajor` from `admin_locker_policies`, falling back to **`0`** (`2026-12-27` fix, never `150`!). | Damage > remaining balance disables/blocks submit cleanly. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#77** | `₹0` deduct silently becomes `₹0.01`, `25` limit, CSV bypass, clipped columns. | Backend enforces `deltaBig <= 0n → 400`; CSV checks `exportAccess`; responsive horizontal containment. | Deducting `0` or negative rejected cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 19: Fines & Payments (`19`) — Bugs `#78–#83`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_fines_payments`
+- **Backend APIs:** `GET/POST /api/v1/manager/finance/fines-payments`, `GET .../{payments,members,export-csv}`, `POST .../:id/{collect,waive}`, `PATCH .../:id/renewal-flag`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#78** | Time horizon ignored by KPIs/tabs; wrong `"TODAY'S COLLECTION"`. | `Period Collection` (`अवधि संग्रह`) and all KPIs/tabs sync with `Today/Week/Month/Custom`. | Inverted custom date handled safely. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#79** | Tuition mixed into `"Paid Fines (7)"`; CSV exports paise (100x). | Paid fines isolated from regular `admin_payments` receipts; server CSV formats major units (rupees, not paise). | Plan without `exportAccess` → `403` on `?kind=fines\|payments`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#80** | Missing `+ Issue Fine` button; Collect/Waive only full `CASH`; `Add to Next Renewal` lost/swallowed on error; `Paid Fines` CSV fetched all payments. | `+ Issue Fine` (`POST ''`, audit `'FINANCE_FINE_CREATED'`), partial collect/mode, partial waive, `PATCH :id/renewal-flag` (`add_to_renewal`) rolls back `Set` + deduped toast on error (`2026-12-27`); `Paid Fines` tab exports `{ kind: 'fines', status: 'PAID' }`. | Negative fine / over-waive → `400`; API failure never silently keeps optimistic renewal flag. | `MIGRATION_PENDING` (`1796600000166`, code fixed `2026-12-27`) | [ ] |
+| **#81** | `"LOST BOOK CHARGES"` & hardcoded `10:00 PM`. | EN/HI locales render `"Lost Key Charge"` / `"Overdue Fee"` (`खोई चाबी का शुल्क` / `विलंब शुल्क`). | Zero visible book-library copy on UI. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#82** | `COLLECTED BY` displays UUID. | SQL resolves `received_by` via `admin_staff`/`users` (`display_name`/`email`). | Non-UUID string renders safely. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#83** | `25/100` cap & Admin reversal parity. | Server pagination (`page=1&limit=25`) wired to `meta.total`; Admin payment reversal reopens linked `manager_fines`. | Cross-branch collect/waive → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 20: Auto-Suspend (`20`) — Bugs `#84–#88`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_finance/finance_auto_suspend`
+- **Backend APIs:** `GET /api/v1/manager/finance/auto-suspend`, `POST .../:id/{suspend,reinstate}`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#84** | Fake `"5 Restored"` / `"5 Manual Overrides"` (`ACTIVE × 2`) & active member in Suspended table. | `getSummaryConfig` counts real `audit_logs` (`AUTO_REINSTATED`/`MEMBER_AUTO_REINSTATED`); active `0`-overdue member excluded from Suspended rows. | Fresh branch shows `0` restored (never fake `5`). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#85** | `SUSPENDED SINCE` shows future `expiry_date`; ignores promise exemption & stale disabled Edit tooltip. | Uses real `COALESCE(m.suspended_since, m.status_changed_at)`; `hasActivePaymentPromise` shows distinct `Payment Promise` badge & excludes from eligible count; `managed_by_admin_policy_readonly` tooltip (EN+HI); `assertNoActivePaymentPromiseTx` blocks suspend (`409`). | Blacklisted member cannot auto-reinstate; zero stale `save_unavailable_verified_api_contract_not_supplied` copy. | `MIGRATION_PENDING` (`1796600000165`, code fixed `2026-12-27`) | [ ] |
+| **#86** | Policy `Edit` disabled; 3 rule settings hidden. | Displays full read-only Admin rule (`absent days`, `seat release`, `WhatsApp warning`) cleanly (Edit intentionally Admin-owned). | Manager calling policy edit receives `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#87** | Bulk WA sends only 1; `Test Gate` inaccurate; CSV bypass. | `wa.me/` logs via `whatsapp-log.ts`; CSV protected by `exportAccess`. | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#88** | Clipped `Suspend/Restore` button; missing due/reason. | Horizontal table containment keeps action buttons accessible; displays real `due` & `suspension_reason`. | Zero page overflow at `375px`/`768px`/`1440px`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 21: Daily Attendance (`21` — *Bonus Screen Verified*)
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_attendance/attendance_daily`
+- **Backend APIs:** `GET /api/v1/manager/attendance/daily`, `POST .../{mark,bulk-mark}`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **S21-EX** | Double `"Shift Shift"`, duplicate `Export CSV` + `Server CSV`, `Night` constant. | Double-shift guarded (`/shift|शिफ्ट/i`); Header renders single `Server CSV` button; `Mark`/`Mark OUT` persist immediately with auto IST time. | Failed `POST /mark` rolls back checkbox cleanly; `Night` kept only if branch defines Night shift. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 22: Staff Attendance (`22`) — Bugs `#89–#92`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_attendance/attendance_staff`
+- **Backend APIs:** `GET /api/v1/manager/attendance/staff/roster`, `POST .../{punch,leave}`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#89** | Live `403 Forbidden` crash when Manager JWT has no default `branchId`. | `queryDefaultLibraryBranchId` resolves default branch cleanly; roster loads `200`, `Punch In`/`Out`/`Absent` persist after `F5`. | Cross-branch `staffId` → `404`/`403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#90** | Missing Superadmin feature flag (`backend unguarded`). | `manager:attendance-staff` registered in `superadmin_features_overview_portal_catalog.ts:81` and enforced via `@RequireFeature` on both controllers. | `LOCKED`/`HIDDEN` returns `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#91** | Missing Leave UI, Punch Out without In, UTC -5.5h shift, missing Retry. | IST timezone used for business date; Punch Out requires Punch In; error state offers Retry. | Invalid `staffId`/time blocked `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#92** | Admin payroll/regularization parity gap. | Kept scoped (Admin owns payroll/regularization approval). | Cross-portal DB rows stay consistent. | `INTENTIONAL_OR_SCOPE` (Admin screen) | [ ] |
+
+### Screen 23: Monthly History (`23`) — Bugs `#93–#96`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_attendance/attendance_monthly_history`
+- **Backend APIs:** `GET /api/v1/manager/attendance/monthly-history`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#93** | New joiners (25 Dec) flagged `DROPOUT RISK (<75%)` using full 27 days. | Denominator prorates from `join_date` (`>= join_date`); new joiner with 100% since join shows `100%`, NOT dropout risk. | Month before member joined returns `—` / excluded. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#94** | `Late` shows `4%` / `0/27 days`; `EXPIRED` counted as Active. | `Late` counts toward attended days cleanly; Active vs Expired segregated properly. | Zero mismatch vs `S21 Daily Attendance`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#95** | Duplicate `Export CSV` & MemberModal client CSV bypass `exportAccess`; `100` cap. | Single `Server CSV` button gated by `@RequirePlanCapability('exportAccess')`; MemberModal calls `onAuthorizeExport` (checks BE authorization before client daily-log CSV, `2026-12-27`); pagination >100. | Plan without `exportAccess` → `403` on both Toolbar and MemberModal exports. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#96** | `"Morning Shift Shift"` & fake `Night` filter. | Regex `/shift|शिफ्ट/i` prevents duplicate word. | Verify `Night` option aligns with configured branch shifts. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 24: Absentee Report (`24`) — Bugs `#97–#100`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_attendance/attendance_absentee_report`
+- **Backend APIs:** `GET /api/v1/manager/attendance/absentee-report`, `PATCH .../:memberId/excused-leave`, `POST .../{send-alerts,:memberId/notify-parent}`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#97** | `parent_email` mapped to `m.email`; bulk alert skips `WhatsApp Logs`; custom message dropped before BE. | `m.email AS parent_email` removed; single & bulk `wa.me/` call `whatsapp-log.ts`; custom `message` forwarded to `notifyManagerAbsenteeParent` & included in idempotency fingerprint (`2026-12-27`). | Student without parent contact skipped safely (zero deadlock!). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#98** | `0`-absent `Excused/Leave` students hidden; streak stale. | Excused/Leave filter displays marked rows even with `0` unexcused streak; streak updates after excuse toggle. | Empty leave reason/bad UUID blocked cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#99** | Duplicate CSV plan bypass; bulk ignores active filters; `100` cap; empty `lastSeen` leak. | Single `Server CSV` gated by `exportAccess`; Bulk WhatsApp forwards active filters (`3+ Days`/shift); `useEffect` infinite loop fixed (`EMPTY_ABSENTEE_ROWS`). | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#100** | Raw `📋` emoji in title. | Clean `lucide-react` icon rendered (zero raw emoji). | Visually verify EN + HI header alignment. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 25: QR Scanner (`25`) — Bugs `#101–#104`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_attendance/attendance_qr_scanner`
+- **Backend APIs:** `GET /api/v1/manager/attendance/qr-scanner/recent`, `POST .../{scan,verify}`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#101** | `expiry_date` & phone-based blacklist bypassed at gate! | Valid active member scans `CHECK_IN` (`SIGNED_QR`/`UUID`/`MANUAL_CODE` logged). | Expired OR phone-blacklisted OR wrong-branch member MUST be **REJECTED** at gate (`403`/`409`). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#102** | `CHECK_OUT` zeroes overstay; re-check-in wipes exit time; `LATE` flips to `PRESENT`. | `CHECK_OUT` persists `overstay.isOverstay` & `overstay.overstayMinutes`; preserves `LATE` status & exit timestamp. | Non-manager sending raw `smartId` / `overrideEarly: true` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#103** | Live camera QR disabled; Kiosk PIN breaks on `F5` or accepts empty PIN. | Manual/barcode/signed QR gate scan + `sessionStorage` hashed Kiosk PIN persist across `F5`; requires valid **`4–6` digit numeric PIN (`/^\d{4,6}$/`)** before locking (`2026-12-27`). | Empty or non-digit (`12ab`) PIN blocks kiosk lock with deduped error toast (`id: 'qr-scanner-session-pin-invalid'`). | `CODE_FIXED_VERIFY_LIVE` / `INTENTIONAL_OR_SCOPE` (no camera QR npm pkg) | [ ] |
+| **#104** | Clipped PIN placeholder; UTC date fallback. | Placeholder fits cleanly at `375×812` & `1440×900`; IST library timezone applied. | Zero horizontal overflow on mobile. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 26: Branch Expenses (`26`) — Bugs `#105–#110`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_accounts_assets/accounts_expenses`
+- **Backend APIs:** `GET/POST /api/v1/manager/accounts/expenses`, `GET .../{branch-context,export-csv}`, `DELETE .../:id`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#105** | `CASH` expense (`₹450`) classified as `Bank/Owner` (`PETTY CASH FLOAT: ₹0.00`). | `CASH` expenses classify under `petty_cash` bucket accurately. | Negative/zero amount blocked `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#106** | `PENDING_APPROVAL` (`₹5,200`) included in `TOTAL EXPENSES`; missing `Status` column. | Realized KPIs sum `APPROVED` only; table renders `Status` badge clearly (`PENDING_APPROVAL`/`APPROVED`/`REJECTED`). | Pending expense MUST NOT inflate realized total. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#107** | Manager can delete `APPROVED` / Admin expenses without ledger reversal. | `softDeleteExpense` succeeds ONLY on `PENDING_APPROVAL` under `FOR UPDATE`. | Deleting `APPROVED`/`REJECTED` returns **`409 CONFLICT`**! | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#108** | Time Horizon ignored on KPIs 1–3; `100` cap. | Horizon filters sync all KPI cards; pagination covers >100 rows. | Empty date range returns `0` / `₹0.00`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#109** | Hardcoded 9 categories; missing Date picker; `budgetMinor` missing. | `listActiveCategories` returns live DB `budgetMinor` + `currency` (displayed in `CategoryReview`); Add modal has Date input. | Unknown/inactive `categoryName` → `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#110** | Duplicate CSV buttons (rupees vs paise); duplicate category filter. | Single server CSV exports major units with `\uFEFF` BOM + formula neutralization; clean singular/plural `1 voucher`/`3 vouchers`. | Delete button `aria-label` uses `voucherNo` (never raw UUID). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 27: Daily Settlement (`27`) — Bugs `#111–#116` + Extra Postgres Crash Fix
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_accounts_assets/accounts_daily_settlement`
+- **Backend APIs:** `GET /api/v1/manager/accounts/daily-settlements`, `GET .../{kpis,export-csv}`, `POST .../:shift/settle`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#111** | All security deposits (`UPI`/`Bank`) dumped into `CASH` → fake `₹1,000` shortage (risks salary cut!). | `getKpis` filters `admin_security_deposits` by explicit `d.mode` (`CASH`/`UPI`/`CARD`/`BANK` — migration `1796600000165`). | UPI deposit MUST appear in `totalUpiCollectedMinor`, NOT `totalCashCollectedMinor`. | `MIGRATION_PENDING` (`1796600000165`) | [ ] |
+| **#112** | Empty Today date blocks settling shift; **`resolveActorDisplayName` crashed Postgres (`column "full_name" does not exist`!)**. | Settling first shift on Today succeeds (`201`/`200`); `resolveActorDisplayName` now queries `display_name`/`username`/`email` + UUID guard (`2026-12-27` fix!). | Non-UUID actor ID must NOT throw PG `22P02`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#113** | `All Dates` KPIs show only Today (`₹0.00`). | `allDates=true` aggregates KPIs across all dates matching table. | Verify `dateFrom`/`dateTo` parity. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#114** | Multi-shift double-counts full day total; `Night` constant. | `pg_advisory_xact_lock` acquired BEFORE KPI read; subtracts already-settled sibling shift totals (`SUM(shifts) === daily total`). | Overwriting `APPROVED` settlement → **`409 CONFLICT`**. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#115** | `Retained Drawer Float` creates fake shortage; `'Branch Manager'` fallback. | Equation: `diff = (actualHandover + retainedFloat) - expectedClosing`; `'Branch Manager'` fallback removed from mapper & repo (`2026-12-27`). | Zero difference → `PENDING_APPROVAL`; non-zero → `DISCREPANCY_FLAGGED`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#116** | Duplicate CSV buttons & raw paise export. | Server CSV outputs major units + BOM + CRLF + formula neutralization. | Bad `bankDepositSlipUrl` (`javascript:`) rejected `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 28: Seat Gap Report (`28`) — Bugs `#117–#122`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_accounts_assets/accounts_seat_gap_report`
+- **Backend APIs:** `GET /api/v1/manager/accounts/seat-gap-report`, `GET .../{matching-leads,export-csv}`, `PATCH .../:id/status`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#117** | `147 free seats` shown as `"GAP DAYS"`, `4 shifts` as `"GAP SEATS"`. | Lists physical `admin_seats` (`FREE`/`MAINTENANCE`/`BROKEN`) ordered by real `gap_days DESC`. | `admin_shifts` used ONLY as read-only `LEFT JOIN ... sh.active = true` for name/timing/rate. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#118** | Clicking `Service` disabled entire branch **SHIFT** (`active = false`)! | `PATCH /:id/status` toggles ONLY physical `admin_seats.status`. | Passing a shift UUID returns `404`; toggling `OCCUPIED`/`EXPIRING`/`BROKEN` returns `409`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#119** | `REVENUE LOSS: ₹633,200.00` overflows card; computed on fake 500 slots. | Loss computes from physical vacant seats × live shift monthly rate (`BigInt`); wraps cleanly inside KPI card. | Zero vacant seats shows `₹0.00`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#120** | Missing `Evening`/`Full Day` tabs, dead Date filter, empty `All Floors`. | Tabs & Floor filters derive dynamically from real DB shifts & `zone_label`. | Filtered empty result renders clean EmptyState. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#121** | `Retarget` WA / `Broadcast` unlogged. | `wa.me/` triggers call `whatsapp-log.ts` (`admin_whatsapp_logs`). | Preserves `NULL` `preferredShift` cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#122** | Duplicate CSV buttons (different schema/units). | Single server CSV exports physical seat rows in major units + BOM + formula escape. | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 29: Assets Register (`29`) — Bugs `#123–#128`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_accounts_assets/assets_register`
+- **Backend APIs:** `GET/POST /api/v1/manager/assets/register`, `GET/PATCH/DELETE .../:id`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#123** | Asset placed in Repair immediately flips back to `Active & Operational`. | `MAINTENANCE`/`UNDER_MAINTENANCE`/`NEEDS_REPAIR` normalize to `UNDER_REPAIR` and stay `UNDER_REPAIR` on `F5`; Restore works. | Terminal `RETIRED`/`DISPOSED` cannot receive new maintenance tickets (`409`). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#124** | Category/AMC mismatch vs Admin (`NOT_APPLICABLE` missing); initial status ignored. | `'NOT_APPLICABLE'` AMC enum supported; aligned categories; chosen initial status persisted. | Invalid enum value → `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#125** | Manager/Admin deletes active assets freely & silently cascades open maintenance logs. | Edit/Retire actions work; **Admin** `softDeleteAdminAssetRow` (`2026-12-27`) checks `manager_asset_maintenance_logs` (`OPEN`/`PENDING`/`IN_PROGRESS`) and throws **`409 Conflict`** instead of cascading deletes! | Deleting asset with active maintenance ticket → **`409`** on both Manager and Admin (zero silent cascade). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#126** | Broken ID & fake QR icon instead of real `assetCode` (`AST-...`). | Displays real `AST-XXXXXXXX` code; partial unique index (`WHERE deleted_at IS NULL`). | Duplicate `asset_code` → `409`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#127** | Unused `/kpis` endpoint; `100` row cap. | `useManagerAssetsRegisterData` calls `fetchManagerAssetsRegisterKpis` (`scopedKpis`, `2026-12-27`) so KPI cards & health bars show true server totals. | Empty inventory shows `0` / `₹0.00`; falls back safely on `/kpis` error. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#128** | Duplicate CSV buttons (rupees vs paise). | Single server CSV exports major units + BOM + CRLF + formula escape. | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 30: Asset Maintenance (`30`) — Bugs `#129–#134`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_accounts_assets/assets_maintenance`
+- **Backend APIs:** `GET/POST /api/v1/manager/assets/maintenance`, `GET .../{asset-options,export-csv}`, `PATCH .../:id/status`, `DELETE .../:id`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#129** | `Auto-Post to Expenses` & `Petty Cash/Bank` ignored; false toast claiming expense created on ticket create. | Ticket create shows honest **`toast_created_pending_expense`** (EN+HI, expense posts only on `COMPLETED`, `2026-12-27`); completion modal sends `costMinor`, `autoPostToExpenses`, `isPettyCashRequest`, `mode` & resolves actor name. | Completing paid ticket (`finalCostMinor > 0`) without explicit `mode` → **`400`**. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#130** | `Priority` & `Service Type` dropped on save. | `priority` (`ROUTINE`/`URGENT`/`EMERGENCY`) & `maintenance_type` (`PREVENTIVE`/`BREAKDOWN`/`INSPECTION`) persist & filter cleanly. | Invalid enum → `400`. | `MIGRATION_PENDING` (`1796600000166`) | [ ] |
+| **#131** | Sync broken with `S29`; no Admin maintenance viewer. | Completing ticket restores `admin_assets` → `OPERATIONAL` (when no other open ticket). | Admin maintenance viewer marked `INTENTIONAL_OR_SCOPE` (new Admin screen). | `CODE_FIXED_VERIFY_LIVE` / `INTENTIONAL_OR_SCOPE` | [ ] |
+| **#132** | Deleting `COMPLETED` ticket orphans expense; no final bill prompt. | Completion modal prompts final bill amount; deleting last open ticket restores asset. | Deleting `COMPLETED` or linked `expense_id` ticket → **`409 CONFLICT`**. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#133** | Wrong TanStack Query invalidation keys (`['manager','assets','register']` / `['manager','accounts','expenses']`) left screens stale. | Fixed invalidations to **`['manager','accounts_assets','assets_register']`** and **`['manager','accounts_assets','expenses']`** (`2026-12-27`). | Re-editing `COMPLETED` ticket → `409`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#134** | Duplicate CSV buttons (`INR` vs `Paise`, missing completed dates). | Server CSV includes `completedDate`, major units, BOM, CRLF, formula neutralization. | Plan without `exportAccess` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 31: Complaints (`31`) — Bugs `#135–#140`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_communication/communication_complaints`
+- **Backend APIs:** `GET/POST /api/v1/manager/communication/complaints`, `GET .../member-options`, `PATCH .../:id/status`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#135** | `RESOLVED BY` displays UUID in UI & CSV. | `RESOLVED_BY_EXPR` resolves UUID → staff/user `display_name`/`email`. | Non-UUID string renders safely. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#136** | Walk-in name becomes `"Anonymous"`; missing Anonymous checkbox. | Explicit Anonymous checkbox controls privacy; typed walk-in name saves properly. | Empty non-anonymous name rejected inline. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#137** | `All Categories` filter broken; missing `Reopen` / `Escalate`. | Category filters match real DB values; `ALLOWED_COMPLAINT_TRANSITIONS` allows valid `Reopen`/`Escalate`/`Resolve`. | Illegal transition → `409`/`400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#138** | `100` cap & UTC -1d date shift. | Server pagination (`page/limit`) & IST `Asia/Kolkata` date formatting. | Empty filter shows `totalPages: 0`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#139** | Phone unmasked & TableRow `wa.me/` reply unlogged. | Resolving with notify queues `QUEUED` `admin_whatsapp_logs` + outbox event; `TableRow.tsx` `wa.me/` now calls `recordManualWhatsappDispatch` (`2026-12-27`). | `?format=rag` strips `studentPhone`/`studentName`/`libraryId` (`studentPhone` kept on non-anon list JSON for `wa.me/`). | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#140** | Duplicate `Print` buttons & clipped text (`h-12`). | Single clean Print action; wrapped row height displays full description. | Long complaint text readable at `375×812` & `1440×900`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 32: Notification Center (`32`) — Bugs `#141–#146`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_communication/communication_notification_center`
+- **Backend APIs:** `GET/POST /api/v1/manager/communication/notifications`, `GET .../{member-options,quick-templates}`, `PATCH .../:id/read`, `POST .../clear-all`, `DELETE .../:id`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#141** | Admin/HQ Notice (`"Winter Exam Extended Study Hours"`) invisible (`0` alerts). | Merges active published `public.admin_notices` targeting `MANAGER` cleanly (`dismissed_at IS NULL`). | Admin-only / expired notice MUST NOT leak. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#142** | Compose fakes `"Delivered"`, crashed Postgres on nonexistent `::public.admin_whatsapp_logs_dispatch_mode_enum` cast, dismiss deletes History. | Nonexistent enum cast **removed** (`dispatch_mode` is `varchar(32)`, `'MANUAL_FREE_WEB'` plain string, `2026-12-27`!); dismiss sets `dismissed_at` safely without erasing history. | Zero `admin_whatsapp_logs_dispatch_mode_enum` cast anywhere in SQL; never label `'QUEUED'` log as `'Delivered'`. | `CODE_FIXED_VERIFY_LIVE` *(P0 fixed 2026-12-27)* | [ ] |
+| **#143** | Unknown categories turn `"admissions"`; all history labeled `"WhatsApp"`. | Preserves real channel (`'In-App'` stays `'In-App'`) and exact category. | Unknown category falls back cleanly (`general`/`notice`), not `'admissions'`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#144** | Combobox sent `memberCode` instead of UUID (broke `toUuidOrNull`); Flyer ignores live typed draft. | `ApiSchema.ts` maps `id: row.id` (real UUID) while preserving `memberCode` in display label (`2026-12-27`); `FlyerModal` syncs `customDraftBody` in `useEffect`. | Individual WhatsApp send passes real UUID (not `LIB-1001`); invalid recipient UUID → `400`/`404`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#145** | `100` cap; dropdown shows inactive/left students. | Pagination + active-only `member-options`. | Left/blocked student excluded from broadcast picker. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#146** | Duplicate overlap with `S33 WhatsApp Logs`. | Both routes preserved cleanly (`zero feature eviction`). | Cross-link navigates smoothly. | `INTENTIONAL_OR_SCOPE` | [ ] |
+
+### Screen 33: WhatsApp Logs (`33`) — Bugs `#147–#151`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_communication/communication_whatsapp_logs`
+- **Backend APIs:** `GET /api/v1/manager/communication/whatsapp-logs`, `POST .../{:id/resend,bulk-queue}`, `GET .../export-csv`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#147** | No screen writes to `admin_whatsapp_logs` (`0` rows forever). | Shared `frontend/src/lib/whatsapp-log.ts` wired across **19 `wa.me/` callers** + `POST .../bulk-queue` (`202 Accepted`, `QUEUED`) + honest `providerStatus` (`'PROVIDER_NOT_CONFIGURED'` when keys unset). | Verify new row appears in `S33` after `wa.me/` click (`F5`). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#148** | `Resend` allowed on `Delivered`/`Sent` rows (API bill risk). | `Resend` enabled only on `FAILED`/`ERROR` rows; `test_template` normalized & filterable. | Calling `POST /:id/resend` on `SENT`/`DELIVERED` → **`409`**; `>100` bulk recipients → `400`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#149** | Missing `absentee`/`ptp` types; unmasked phone. | Real message types (`absentee`, `ptp`, `test_template`) display accurately; phone masked cleanly. | `?format=rag` strips `phone`/`recipientPhone`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#150** | Page called hook with no args (client filtering on `100` rows); unused server CSV; fake `"Server API"` label. | `Page.tsx` passes `{ status, messageType, dispatchMode, dateFrom, dateTo, search }` directly to `useManagerCommunicationWhatsappLogsData` (`Pending → QUEUED`, `2026-12-27`) + `/export-csv` gated by `exportAccess`; honest `MANUAL_FREE_WEB` vs `API` badge. | Plan without `exportAccess` → `403`; searching doesn't blank page/lose input focus. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#151** | Split across `#32`/`#33`/`#34`. | Preserved separate per zero-feature-eviction (`M1–M8` not merged). | Verify all 3 links work cleanly. | `INTENTIONAL_OR_SCOPE` | [ ] |
+
+### Screen 34: WhatsApp Templates (`34`) — Bugs `#152–#156`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_communication/communication_whatsapp_templates`
+- **Backend APIs:** `GET /api/v1/manager/communication/whatsapp-templates`, `GET .../:id/preview`, `PATCH .../:id`, `POST .../:id/test`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#152** | Single branch Manager mutates library-wide templates; missing lock & `{token}` validation. | Valid `{token}` variables & malformed-brace checks enforced; concurrent save guard + honest `'API (Queued)'` / `'API (कतारबद्ध)'` badge. | Unknown `{bogus}` or unclosed `{name` brace → **`400`**. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#153** | `Send Test` creates fake `'QUEUED'` row shown as `"notice"`. | Inserts `'TEST_TEMPLATE'` mapped cleanly in `S33` filter & badge; returns masked phone & `status: 'QUEUED'`. | Spoofed client `renderedMessage` ignored (always rendered server-side!). | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#154** | Hardcoded `'Sample Library'` / `'Rahul Sharma'` / `'Central Study Hub'`. | Test send now queries real **`public.libraries.name`** (`2026-12-27` fix!) instead of `'Sample Library'`. | Missing library row falls back safely to `'Library'`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+| **#155** | No `Reset to Default`; stale Logs/Center. | `Reset` action & query invalidation across `whatsapp_logs`/`notifications`. | Cancel keeps DB template unchanged. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#156** | Duplicate `Send Test`/`Save Template` buttons. | Clean single logical action group on desktop & mobile. | Zero crowding/overlap at `375×812`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 35: Help & Support (`35`) — Bugs `#157–#162`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_settings/settings_help_support`
+- **Backend APIs:** `GET/POST /api/v1/manager/settings/help-support/tickets`, `GET .../:id`, `POST .../:id/reply`, `POST/GET .../:id/attachment`, `GET .../{announcements,system-status}`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#157** | Announcements read local `admin_notices` instead of HQ platform notices. | Queries `public.superadmin_communication_notices_records` targeted to `MANAGER` role. | Non-targeted/expired notices excluded. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#158** | Missing Reply, Close/Reopen, `Urgent` priority, attachment download. | All endpoints wired (`POST /:id/reply`, `status`, `POST/GET /:id/attachment` with `nosniff`); public replies only (no internal SA notes). | `.svg`, `0`-byte, spoofed MIME, `>5 MB`, cross-branch `:id` → `400`/`403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#159** | Banner shows `"OPERATIONAL"` even when Redis/Outbox workers stopped (`410 PENDING`). | `getSystemStatus` probes live PostgreSQL + Redis + Outbox workers → flips to **`DEGRADED`** when workers inactive! | Stop Redis / leave `OUTBOX_ENABLED=false` → verify banner accurately reports `DEGRADED`. | `CODE_FIXED_VERIFY_LIVE` / `INFRA_PENDING` | [ ] |
+| **#160** | `contact` holds `ticketCode`, overwrite attachments, category mismatch, `50` cap, `libraryId` passed as `branchId`. | Real contact email saved on ticket create; proper `branchId`; pagination past `50`. | Cross-branch `GET /:id` → `403`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#161** | False `"Submission is disabled"` text; missing loader; dead tabs. | Live submission enabled with spinner feedback (dead union type kept only for unit test). | Empty subject / `>180` chars blocked inline. | `CODE_FIXED_VERIFY_LIVE` / `INTENTIONAL_OR_SCOPE` (dead type for test) | [ ] |
+| **#162** | Lowercase categories & incomplete CSV. | Normalized category labels; CSV includes description/status/replies metadata + BOM + formula escape. | Verify Hindi (`hi`) category labels render cleanly. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Screen 36: Branch Info & Wi-Fi QR (`36` — *Bonus Screen Verified*)
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_settings/settings_branch_info`
+- **Backend APIs:** `GET/PATCH /api/v1/manager/settings/branch-info`, `GET .../wifi-credentials` (`Cache-Control: no-store`)
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **S36-EX** | Empty Wi-Fi QR silently encodes fake `'WIFI:S:Library;T:nopass;;'`; password leak check. | Masked `wifiPassword: null` on default `GET/PATCH`; standee reads `/wifi-credentials` (`no-store`); `••••••••••••` properly guarded; `mailto:` & `Ticket ↗` separated; `generateQrMatrix('')` throws `RangeError` (`2026-12-27` fix!). | Protected network with blank password shows `(Password Set — Hidden)` (never `nopass`!); payload `>400` chars throws `RangeError`. | `CODE_FIXED_VERIFY_LIVE` *(fixed 2026-12-27)* | [ ] |
+
+### Screen 37: Security Settings (`37`) — Bugs `#163–#168`
+- **Frontend URL:** `http://localhost:3000/frontend_manager/manager_settings/settings_security`
+- **Backend APIs:** `GET/PATCH /api/v1/manager/settings/security`, `POST .../mfa/{setup,verify,disable}`, `PATCH .../password`, `DELETE .../sessions/:sessionId`, `POST .../sessions/revoke-others`
+
+| Bug # | Issue Summary (Impact) | Positive Test Case | Negative / Edge / Security Test Case | Tag | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **#163** | 2FA broken (fake secret, accepts any 6 digits, backup codes unpopulated, `403`). | Real RFC 6238 TOTP `mfa/setup` → `mfa/verify` → `mfa/disable` (AES-256-GCM); `verifyMfa` rotates **8 SHA-256 hashed backup codes** into `public.user_mfa_backup_codes` & returns plaintext once (`2026-12-27`); `backupCodesRemaining` matches DB count. | Random 6 digits rejected; zero plaintext backup codes in SQL/audit; **`PATCH /settings/security` by `MANAGER`/`BRANCH_MANAGER` → `403`**; prod missing `MFA_ENCRYPTION_KEY` → `503`. | `MIGRATION_PENDING` (`1796600000165`) / `INFRA_PENDING` (`MFA_ENCRYPTION_KEY`, code fixed `2026-12-27`) | [ ] |
+| **#164** | Changing password leaves 50 sessions active; personal 2FA hides org policy. | `changePassword` atomically revokes all other active sessions (`revokedSessionsCount`) & shows `orgMfaRequired` separately from personal 2FA. | Old session token immediately returns `401`. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#165** | `50` cap drops login rows (`56→50`); `127.0.0.1` / `"Web Client"` behind proxy. | Server pagination wired for sessions & login history; real client IP/UA resolved once `TRUST_PROXY` enabled on VPS. | Revoking current session blocked cleanly (no self-lockout). | `INFRA_PENDING` (`TRUST_PROXY`) | [ ] |
+| **#166** | `"Pass changed"` updates on profile edit; FE/BE password rules mismatch. | Stamps & reads dedicated `public.users.password_changed_at` (`COALESCE` fallback to `audit_logs`); aligned `8–128` rules. | Weak/mismatched password rejected on both FE & BE. | `MIGRATION_PENDING` (`1796600000165`) | [ ] |
+| **#167** | Double `<h1>` (WCAG), modals ignore `Escape`, flashes `"0 Devices Online"`. | Single `<h1>` (`Main.tsx:71`), modals close on `Escape` & return focus, skeleton shown while loading. | Verify keyboard-only `Tab`/`Shift+Tab`/`Escape` flow. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+| **#168** | Force password reset redirects to broken `/manager`; login history capped at `50`. | Redirects to canonical `/frontend_manager/manager_dashboard/dashboard_overview`; history paginates past `50`. | Verify `mustChangePassword` flips `false` after reset + re-login. | `CODE_FIXED_VERIFY_LIVE` | [ ] |
+
+### Final Delivery Priority & Pending Infra Checklist
+- **P0 Money / Ledger / Data Integrity:** `#18`, `#19`, `#51`, `#52` *(fixed `2026-12-27`)*, `#56`, `#61`, `#73`, `#107`, `#111`, `#112` *(fixed `2026-12-27` `full_name` crash!)*.
+- **P0 Security / Access / Isolation:** `#31`, `#32`, `#101`, `#118`, `#152`, `#163`, `#164`.
+- **P0 Broken Screens / Silent Failures:** `#89`, `#141`, `#142`, `#147`, `#148`, `#158`, `#37` *(fixed `2026-12-27` `ShiftRoster`!)*.
+- **Before Live Run (User / VPS Infra):** Apply pending migrations `1796600000161`, `1796600000165`, `1796600000166`; set VPS `.env` (`OUTBOX_ENABLED=true`, `SCHEDULER_ENABLED=true`, `TRUST_PROXY`, `MFA_ENCRYPTION_KEY`, `ID_CARD_QR_SECRET`); run one-time live DB backfill for legacy rows (`Sneha Gupta`, enquiry `7ed6f3fd`, opening deposit ledger entries).

@@ -53,25 +53,28 @@ export function buildGroupBatchPayload(
 
   const planPriceMinor = Number(selectedPlan.priceMinor ?? selectedPlan.price_minor ?? 0);
   const usedSeatIds = new Set<string>();
+  const resolvedSeats: Array<typeof freeSeats[number] | undefined> = Array(students.length).fill(undefined);
+  const isAutoPref = (raw: string) => !raw || raw === 'any seat' || raw === 'any available seat';
+  for (const pass of [0, 1]) {
+    for (let i = 0; i < students.length; i += 1) {
+      if (resolvedSeats[i]) continue;
+      const pref = (students[i].seatPreference || '').trim().toLowerCase();
+      if ((pass === 0) === isAutoPref(pref)) continue;
+      const matched = pass === 0
+        ? freeSeats.find((s) => !usedSeatIds.has(s.id) && (s.seatCode || s.seat_code || '').toLowerCase() === pref)
+        : freeSeats.find((s) => !usedSeatIds.has(s.id));
+      if (!matched) return { ok: false, errorKey: 'OPTIONS_INSUFFICIENT', message: `No unique free seat available for row ${i + 1} (${students[i].name}).` };
+      usedSeatIds.add(matched.id);
+      resolvedSeats[i] = matched;
+    }
+  }
   const members: CreateManagerGroupAdmissionPayload['members'] = [];
-
   for (let i = 0; i < students.length; i += 1) {
     const st = students[i];
     const shiftQuery = (st.shift || '').trim().toLowerCase();
-    const matchedShift = shiftQuery
-      ? shifts.find((sh) => sh.name.toLowerCase() === shiftQuery || sh.id.toLowerCase() === shiftQuery)
-      : undefined;
-    if (!matchedShift) {
-      return { ok: false, errorKey: 'CREATE_FAILED', message: `Student row ${i + 1} (${st.name}) requires a valid active shift.` };
-    }
-    const seatCodeQuery = (st.seatPreference || '').trim().toLowerCase();
-    const matchedSeat = seatCodeQuery
-      ? freeSeats.find((s) => !usedSeatIds.has(s.id) && (s.seatCode || s.seat_code || '').toLowerCase() === seatCodeQuery)
-      : freeSeats.find((s) => !usedSeatIds.has(s.id));
-    if (!matchedSeat) {
-      return { ok: false, errorKey: 'OPTIONS_INSUFFICIENT', message: `No unique free seat available for row ${i + 1} (${st.name}).` };
-    }
-    usedSeatIds.add(matchedSeat.id);
+    const matchedShift = shiftQuery ? shifts.find((sh) => sh.name.toLowerCase() === shiftQuery || sh.id.toLowerCase() === shiftQuery) : undefined;
+    if (!matchedShift) return { ok: false, errorKey: 'CREATE_FAILED', message: `Student row ${i + 1} (${st.name}) requires a valid active shift.` };
+    const matchedSeat = resolvedSeats[i]!;
     const lockerPref = (st.lockerPreference || '').trim().toLowerCase();
     const matchedLocker = lockerPref ? lockers.find((l) => l.lockerCode.toLowerCase() === lockerPref || l.id.toLowerCase() === lockerPref) : undefined;
     if (lockerPref && !matchedLocker) {
@@ -86,7 +89,12 @@ export function buildGroupBatchPayload(
       ...(st.dob?.trim() ? { dob: st.dob.trim() } : {}),
       ...(st.preparationFor?.trim() || st.college?.trim() ? { department: (st.preparationFor?.trim() || st.college?.trim() || '').slice(0, 80) } : {}),
       ...(st.address?.trim() ? { address: st.address.trim().slice(0, 255) } : {}),
+      ...(st.bloodGroup?.trim() ? { bloodGroup: st.bloodGroup.trim().slice(0, 16) } : {}),
+      ...(st.guardianName?.trim() ? { guardianName: st.guardianName.trim().slice(0, 120) } : {}),
       ...(st.guardianPhone?.trim() ? { parentPhone: st.guardianPhone.trim().slice(0, 10) } : {}),
+      ...(st.paymentMode?.trim() && VALID_PAYMENT_MODES.has(st.paymentMode.trim().toUpperCase())
+        ? { paymentMode: st.paymentMode.trim().toUpperCase() }
+        : {}),
     });
   }
 

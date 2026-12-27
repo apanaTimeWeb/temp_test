@@ -9,6 +9,7 @@ export const MANAGER_DASHBOARD_OVERVIEW_ROUTES = {
   NEW_ADMISSION: '/frontend_manager/manager_members/members_new_admission',
   CRM_ENQUIRIES: '/frontend_manager/manager_members/members_enquiries',
   FINANCE_COLLECT_FEE: '/frontend_manager/manager_finance/finance_collect_fee',
+  FINANCE_PAYMENT_PROMISES: '/frontend_manager/manager_finance/finance_payment_promises',
   FINANCE_RENEWALS: '/frontend_manager/manager_finance/finance_renewals',
   COMMUNICATION_COMPLAINTS: '/frontend_manager/manager_communication/communication_complaints',
   ENGAGEMENT_ATTENDANCE: '/frontend_manager/manager_attendance/attendance_daily',

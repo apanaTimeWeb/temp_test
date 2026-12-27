@@ -46,6 +46,8 @@ export function mapManagerDirectoryRows(data: unknown): ManagerMembersDirectoryR
       isFrozen: typeof r.isFrozen === 'boolean' ? r.isFrozen : undefined,
       securityDeposit: typeof r.securityDeposit === 'number' ? r.securityDeposit : undefined,
       securityDepositMinor: typeof r.securityDepositMinor === 'number' ? r.securityDepositMinor : undefined,
+      feeStatus: typeof r.feeStatus === 'string' && r.feeStatus.trim() ? r.feeStatus.trim().toUpperCase() : undefined,
+      dueFeeMinor: typeof r.dueFeeMinor === 'number' && Number.isFinite(r.dueFeeMinor) ? Math.max(0, Math.trunc(r.dueFeeMinor)) : undefined,
       documents: Array.isArray(r.documents) ? (r.documents as ManagerMembersDirectoryRecord['documents']) : undefined,
     };
   });

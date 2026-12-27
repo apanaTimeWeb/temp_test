@@ -21,9 +21,11 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(EMPTY_TWO_FACTOR_CONFIG);
   const [orgMfaRequired, setOrgMfaRequired] = useState(false);
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
+  const [activeSessionsTotal, setActiveSessionsTotal] = useState(0);
   const [loginHistory, setLoginHistory] = useState<ManagerLoginHistoryEntry[]>([]);
   const [loginHistoryTotal, setLoginHistoryTotal] = useState(0);
   const [historyPage, setHistoryPage] = useState(1);
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const historyLimit = 50;
   const [scope, setScope] = useState<{ libraryId?: string; branchId: string | null; userId: string; role: string }>({
     libraryId, branchId: null, userId: 'active-manager', role: 'manager',
@@ -61,7 +63,10 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
         qrPayload: !next.enabled && prev.qrPayload ? prev.qrPayload : next.qrPayload,
       }));
     }
-    if (Array.isArray(d.activeSessions)) setActiveSessions(d.activeSessions);
+    if (Array.isArray(d.activeSessions)) {
+      setActiveSessions(d.activeSessions);
+      setActiveSessionsTotal(d.activeSessionsTotal ?? d.activeSessions.length);
+    }
     if (Array.isArray(d.loginHistory)) {
       setLoginHistory(d.loginHistory);
       setLoginHistoryTotal(d.loginHistoryTotal ?? d.loginHistory.length);
@@ -101,8 +106,9 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   const verifyAndEnableMfa = useCallback(async (totpCode: string) => {
     if (verifyMfaMutation.isPending) return false;
     try {
-      await verifyMfaMutation.mutateAsync(totpCode);
-      setTwoFactor((prev) => ({ ...prev, enabled: true, secretKey: '', qrPayload: '' }));
+      const data = await verifyMfaMutation.mutateAsync(totpCode);
+      setBackupCodes(Array.isArray(data.backupCodes) ? data.backupCodes : []);
+      setTwoFactor((prev) => ({ ...prev, enabled: true, secretKey: '', qrPayload: '', backupCodesRemaining: data.backupCodes?.length ?? prev.backupCodesRemaining }));
       return true;
     } catch { return false; }
   }, [verifyMfaMutation]);
@@ -111,10 +117,13 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     if (disableMfaMutation.isPending) return false;
     try {
       await disableMfaMutation.mutateAsync(totpCode);
-      setTwoFactor((prev) => ({ ...prev, enabled: false, secretKey: '', qrPayload: '', lastVerified: undefined }));
+      setBackupCodes([]);
+      setTwoFactor((prev) => ({ ...prev, enabled: false, secretKey: '', qrPayload: '', backupCodesRemaining: 0, lastVerified: undefined }));
       return true;
     } catch { return false; }
   }, [disableMfaMutation]);
+
+  const clearBackupCodes = useCallback(() => setBackupCodes([]), []);
 
   const revokeSession = useCallback(async (sessionId: string) => {
     if (revokeSessionMutation.isPending) return false;
@@ -127,7 +136,7 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, [logoutAllMutation]);
 
   return {
-    profile, twoFactor, orgMfaRequired, activeSessions, loginHistory, loginHistoryTotal,
+    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
     historyPage, setHistoryPage, historyLimit,
     isLoading: query.isPending, isError: query.isError, refetch: query.refetch,
     isSettingUpMfa: setupMfaMutation.isPending,

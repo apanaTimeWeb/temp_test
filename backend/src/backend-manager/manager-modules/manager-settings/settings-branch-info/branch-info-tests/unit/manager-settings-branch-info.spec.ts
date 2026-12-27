@@ -134,7 +134,8 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('INSERT INTO public.admin_branch_settings')) return [{ id: ROW_ID, revision: 2 }];
-        if (sql.includes('FROM public.branches b') && sql.includes('LEFT JOIN public.admin_branch_settings bs')) return [SAMPLE_ROW];
+        if (sql.includes('FROM public.admin_shifts')) return [{ id: 's-1', name: 'Morning Shift', startTime: '06:00', endTime: '12:00', capacity: 50, active: true }];
+        if (sql.includes('FROM public.branches b') && sql.includes('LEFT JOIN public.admin_branch_settings bs')) return [{ ...SAMPLE_ROW, weeklyHolidays: 'Sunday', liveSeatsCount: 12 }];
         if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
         if (sql.includes('FOR UPDATE')) return [{ id: ROW_ID, branch_id: BR_A, timing_label: '6 AM - 10 PM', wifi_security: 'WPA', revision: 1 }];
         return [];
@@ -153,6 +154,10 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
     assert.equal(res.data.wifiPassword, null);
     assert.equal(res.data.hasWifiPassword, true);
     assert.equal(res.data.totalCapacity, 0);
+    assert.equal(res.data.weeklyHolidays, 'Sunday');
+    assert.equal(res.data.liveSeatsCount, 12);
+    assert.equal(res.data.liveShifts?.length, 1);
+    assert.equal(res.data.shiftsCount, 1);
 
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_branch_settings') && q.sql.includes('ON CONFLICT (library_id, branch_id)')), true);
     assert.equal(queries.some((q) => q.sql.includes('UPDATE public.branches') && q.sql.includes('working_hours = CASE WHEN')), true);

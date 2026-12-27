@@ -259,6 +259,8 @@ import { SuperadminSecurityPoliciesSeedDefaults1796600000154 } from '@/backend-s
 import { ManagerCoreRestoreDroppedEnumLabels1796600000155 } from '@/backend-manager/manager-core/manager-migrations/1796600000155-ManagerCore-RestoreDroppedEnumLabels.js';
 import { ManagerCoreEnsureSubscriptionRevisionColumn1796600000156 } from '@/backend-manager/manager-core/manager-migrations/1796600000156-ManagerCore-EnsureSubscriptionRevisionColumn.js';
 import { ManagerCoreContractColumnsAndTables1796600000165 } from '@/backend-manager/manager-core/manager-migrations/1796600000165-ManagerCore-ContractColumnsAndTables.js';
+import { ManagerCoreListBColumns1796600000166 } from '@/backend-manager/manager-core/manager-migrations/1796600000166-ManagerCore-ListBColumns.js';
+import { ManagerCoreRemainingSchemaColumns1796600000167 } from '@/backend-manager/manager-core/manager-migrations/1796600000167-ManagerCore-RemainingSchemaColumns.js';
 import { ManagerMembersAlumniPartialUniqueActiveMember1796600000157 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000157-ManagerMembersAlumni-PartialUniqueActiveMember.js';
 import { ManagerFinanceCollectFeeAddFinesPaidMinor1796600000158 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-migrations/1796600000158-ManagerFinanceCollectFee-AddFinesPaidMinor.js';
 import { ManagerFinanceFinesPaymentsAddPaidInvariantAndJoinTable1796600000159 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000159-ManagerFinanceFinesPayments-AddPaidInvariantAndJoinTable.js';
@@ -535,4 +537,6 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   ManagerAccountingDailySettlementPartialUniqueAndColumns1796600000163,
   ManagerAssetsRegisterPartialUniqueAndChecks1796600000164,
   ManagerCoreContractColumnsAndTables1796600000165,
+  ManagerCoreListBColumns1796600000166,
+  ManagerCoreRemainingSchemaColumns1796600000167,
 ] as const;

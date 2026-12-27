@@ -163,8 +163,10 @@ export function ManagerSettingsBranchInfoWifiModal({
       setIsEditing(false);
       return;
     }
-    const ok = await onUpdateWifi({ ssid: ssid.trim(), password, security });
+    const nextPassword = security === 'nopass' ? '' : password;
+    const ok = await onUpdateWifi({ ssid: ssid.trim(), password: nextPassword, security });
     if (ok === false) return;
+    setPassword(nextPassword);
     setIsEditing(false);
   };
 

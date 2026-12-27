@@ -121,6 +121,8 @@
         "all_shifts": "सभी शिफ्ट",
         "morning": "सुबह",
         "afternoon": "दोपहर",
+        "evening": "शाम",
+        "full_day": "पूरा दिन",
         "night": "रात",
         "vacant": "खाली",
         "maintenance": "रखरखाव",
@@ -255,6 +257,7 @@
         "offer_immediate_desc": "शाम 6 बजे तक आरक्षित",
         "retarget_step_3": "3. लाइव WhatsApp ऑफ़र संदेश पूर्वावलोकन",
         "retarget_wa_preview_tag": "WhatsApp पूर्वावलोकन • भेजने हेतु तैयार",
+        "retarget_manual_dispatch_notice": "केवल मैन्युअल प्रेषण: WhatsApp ड्राफ़्ट खोलता है या टेक्स्ट कॉपी करता है। सर्वर पर कोई अभियान लॉग सहेजा नहीं जाता।",
         "retarget_broadcast_btn": "सभी को साझा करें ({count})",
         "retarget_send_wa_btn": "{name} को WhatsApp ऑफ़र ड्राफ़्ट खोलें",
         "status_under_maintenance_label": "रखरखाव में",
@@ -267,14 +270,14 @@
         "toast_retarget_copied": "रीटारगेटिंग WhatsApp ऑफ़र कॉपी किया गया।",
         "toast_retarget_missing_phone": "WhatsApp नहीं खुल सकता: इस लीड का मान्य फ़ोन नंबर नहीं है।",
         "toast_retarget_draft_opened": "{name} के लिए WhatsApp ऑफ़र ड्राफ़्ट खोला गया।",
-        "toast_retarget_broadcast_notice": "{count} मेल खाने वाली लीड्स के लिए संदेश ड्राफ़्ट कॉपी किया गया (स्वचालित बल्क सेंड उपलब्ध नहीं)।",
+        "toast_retarget_broadcast_notice": "{count} मेल खाने वाली लीड्स के लिए ड्राफ़्ट कॉपी हुआ — भेजा गया के रूप में लॉग नहीं हुआ। भेजने व लॉग करने के लिए WhatsApp खोलें।",
         "toast_retarget_copy_failed": "संदेश क्लिपबोर्ड पर कॉपी नहीं हो सका। कृपया मैन्युअल रूप से कॉपी करें।",
         "overbooked_badge": "ओवरबुक (+{count})",
         "vacant_seats_count": "{count} खाली",
         "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
         "any_shift": "कोई भी शिफ्ट",
         "unassigned_seats_notice": "शाखा की {count} सक्रिय सीट(ें) किसी शिफ्ट को आवंटित नहीं हैं और शिफ्ट कुल से अलग हैं।",
-        "retarget_copy_broadcast_btn": "सभी के लिए ड्राफ़्ट कॉपी करें ({count})"
+        "retarget_copy_broadcast_btn": "ड्राफ़्ट कॉपी (लॉग नहीं) ({count})"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

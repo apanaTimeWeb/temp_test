@@ -12,6 +12,11 @@ import { useCallback, useRef } from 'react';
 interface UseRenewalsTransfersParams {
   filter: string;
   searchQuery: string;
+  planFilter?: string;
+  shiftFilter?: string;
+  dueFilter?: string;
+  dateFrom?: string;
+  dateTo?: string;
   refetch: () => Promise<unknown>;
   setFeedbackMsg: (msg: string | null) => void;
 }
@@ -19,20 +24,33 @@ interface UseRenewalsTransfersParams {
 export function useManagerFinanceRenewalsTransfers({
   filter,
   searchQuery,
+  planFilter,
+  shiftFilter,
+  dueFilter,
+  dateFrom,
+  dateTo,
   refetch,
   setFeedbackMsg,
 }: UseRenewalsTransfersParams) {
   const importKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const handleExportCsv = useCallback(async () => {
-    const res = await exportManagerRenewalsReport({ filter, search: searchQuery.trim() || undefined });
+    const res = await exportManagerRenewalsReport({
+      filter,
+      search: searchQuery.trim() || undefined,
+      plan: planFilter && planFilter !== 'all' ? planFilter : undefined,
+      shift: shiftFilter && shiftFilter !== 'all' ? shiftFilter : undefined,
+      due: dueFilter === 'due_only' ? 'due_only' : undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+    });
     if (!res.success) {
       setFeedbackMsg(res.message || 'CSV export failed or requires export plan entitlement.');
       return;
     }
     downloadServerRenewalsCsv(res.data.filename, res.data.csv);
     setFeedbackMsg(`Exported ${res.data.count} renewal records via server export.`);
-  }, [filter, searchQuery, setFeedbackMsg]);
+  }, [filter, searchQuery, planFilter, shiftFilter, dueFilter, dateFrom, dateTo, setFeedbackMsg]);
 
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

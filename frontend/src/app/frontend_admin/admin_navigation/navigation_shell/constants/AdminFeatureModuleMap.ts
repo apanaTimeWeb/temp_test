@@ -29,6 +29,7 @@ export const ADMIN_FEATURE_ROUTE_MAPPINGS: readonly AdminFeatureRouteMapping[] =
   { href: ADMIN_ROUTES.ACCOUNTS_FINANCIAL_REPORTS, moduleId: 'admin:accounting-financial-reports' },
   { href: ADMIN_ROUTES.ACCOUNTS_SEAT_GAP_REPORT, moduleId: 'admin:accounting-seat-gap-report' },
   { href: ADMIN_ROUTES.ASSETS_REGISTER, moduleId: 'admin:assets-register' },
+  { href: ADMIN_ROUTES.ASSETS_MAINTENANCE, moduleId: 'admin:assets-register' },
   { href: ADMIN_ROUTES.COMMUNICATION_NOTICES, moduleId: 'admin:communication-notices' },
   { href: ADMIN_ROUTES.COMMUNICATION_COMPLAINTS, moduleId: 'admin:communication-complaints' },
   { href: ADMIN_ROUTES.COMMUNICATION_NOTIFICATION_CENTER, moduleId: 'admin:communication-notification-center' },

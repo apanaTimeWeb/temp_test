@@ -14,16 +14,17 @@ export function ManagerMembersAlumniTableRow({
 }) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
   const cleanPhone = alumnus.phone.replace(/\D/g, '');
-  const formattedPhone = cleanPhone.length === 10 ? `${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}` : alumnus.phone;
+  const maskedPhone = cleanPhone.length >= 6 ? `${cleanPhone.slice(0, 2)}****${cleanPhone.slice(-4)}` : cleanPhone ? '••••' : '—';
+  const displayAlumniId = alumnus.smartId?.trim() || (alumnus.id.length > 16 ? `${alumnus.id.slice(0, 8)}…` : alumnus.id);
 
   return (
     <tr className="border-b border-border last:border-0 hover:bg-surface-hover motion-safe:transition-colors">
-      <td className="py-3 px-4 font-mono font-bold text-primary-text text-xs align-middle whitespace-nowrap">{alumnus.id}</td>
+      <td className="py-3 px-4 font-mono font-bold text-primary-text text-xs align-middle whitespace-nowrap" title={alumnus.id}>{displayAlumniId}</td>
       <td className="py-3 px-4 font-semibold text-text-primary text-xs align-middle whitespace-nowrap">{alumnus.name}</td>
       <td className="py-3 px-4 font-mono text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
           <Phone size={13} className="text-info-text shrink-0" aria-hidden="true" />
-          <span>{formattedPhone}</span>
+          <span>{maskedPhone}</span>
         </span>
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap">

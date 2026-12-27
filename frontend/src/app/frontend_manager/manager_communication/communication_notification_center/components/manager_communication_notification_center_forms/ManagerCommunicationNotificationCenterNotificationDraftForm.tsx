@@ -91,7 +91,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
         const parts = [s.seat ? `${tUi('seat_prefix')} ${s.seat}` : '', masked].filter(Boolean);
         return {
           value: s.id,
-          label: `${s.name} (${s.id})`,
+          label: `${s.name} (${s.memberCode ?? s.id})`,
           subLabel: parts.join(' · ') || undefined,
           badge: s.status,
         };
@@ -163,8 +163,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             options={recipientOptions}
             value={recipientOptions.find((o) => o.label === recipientValue || o.value === recipientValue)?.value}
             onChange={(val) => {
-              const matched = recipientOptions.find((o) => o.value === val);
-              setValue('recipient', matched ? matched.label : val, { shouldDirty: true, shouldValidate: true });
+              setValue('recipient', val, { shouldDirty: true, shouldValidate: true });
             }}
             placeholder={tUi('recipient_search_placeholder')}
             searchPlaceholder={tUi('recipient_search_input_placeholder')}

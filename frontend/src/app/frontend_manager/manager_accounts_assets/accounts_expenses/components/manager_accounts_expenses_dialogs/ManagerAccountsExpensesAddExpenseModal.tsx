@@ -27,12 +27,18 @@ interface Props {
   onAddExpense: (expense: Expense, amount: number) => Promise<boolean> | boolean | void;
 }
 
-const DEFAULT_VALUES: ManagerAccountsExpensesAddExpenseModalFormData = {
+function getTodayIstDate(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
+const buildDefaultValues = (): ManagerAccountsExpensesAddExpenseModalFormData => ({
+  expenseDate: getTodayIstDate(),
   category: CATEGORIES[0], description: '', amount: '', mode: 'cash', source: 'petty_cash',
   paidBy: '', voucherNo: '', vendorName: '', receiptUrl: '', notes: '',
-};
+});
 
 const FIELD_ORDER: Array<{ name: keyof ManagerAccountsExpensesAddExpenseModalFormData; id: string }> = [
+  { name: 'expenseDate', id: 'expense-date-input' },
   { name: 'category', id: 'expense-category-select' },
   { name: 'description', id: 'expense-description-input' },
   { name: 'amount', id: 'expense-amount-input' },
@@ -55,7 +61,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
   const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting, isDirty } } =
     useForm<ManagerAccountsExpensesAddExpenseModalFormData>({
       resolver: zodResolver(managerAccountsExpensesAddExpenseModalSchema),
-      defaultValues: DEFAULT_VALUES,
+      defaultValues: buildDefaultValues(),
     });
 
   const busy = isSubmitting || isCreating;
@@ -66,13 +72,13 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
     if (busy) return;
     if (isDirty) { setShowDiscardConfirm(true); return; }
     setShowDiscardConfirm(false);
-    reset(DEFAULT_VALUES);
+    reset(buildDefaultValues());
     onClose();
   }, [busy, isDirty, reset, onClose]);
 
   const confirmDiscard = useCallback(() => {
     setShowDiscardConfirm(false);
-    reset(DEFAULT_VALUES);
+    reset(buildDefaultValues());
     onClose();
   }, [reset, onClose]);
 
@@ -80,7 +86,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
   const dialogRef = useManagerAccountsExpensesDialogA11y(isOpen, requestClose, busy);
 
   useEffect(() => {
-    if (!isOpen) { setShowDiscardConfirm(false); reset(DEFAULT_VALUES); }
+    if (!isOpen) { setShowDiscardConfirm(false); reset(buildDefaultValues()); }
   }, [isOpen, reset]);
 
   useEffect(() => {
@@ -107,7 +113,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
     const trimmedVoucher = data.voucherNo?.trim() ?? '';
     const newExpense: Expense = {
       id: Date.now(),
-      date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+      date: data.expenseDate?.trim() || getTodayIstDate(),
       category: data.category,
       description: data.description.trim(),
       amount: parseManagerExpensesDecimalToMinor(data.amount, 2),
@@ -120,7 +126,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
       ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
     };
     const ok = await onAddExpense(newExpense, amt);
-    if (ok !== false) { setShowDiscardConfirm(false); reset(DEFAULT_VALUES); onClose(); }
+    if (ok !== false) { setShowDiscardConfirm(false); reset(buildDefaultValues()); onClose(); }
   };
 
   return (
@@ -168,14 +174,31 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
         )}
 
         <form onSubmit={handleSubmit(onSubmit, handleInvalid)} className="p-5 sm:p-6 space-y-4" noValidate>
-          <div>
-            <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
-              {tUi('expense_category')} <span className="text-danger-text">*</span>
-            </label>
-            <select id="expense-category-select" {...register('category')} className={`${INPUT_CLASS} cursor-pointer`}>
-              {categoryOptions.map((c) => <option key={c} value={c}>{formatCategoryLabel(c)}</option>)}
-            </select>
-            {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="expense-date-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('date')} <span className="text-danger-text">*</span>
+              </label>
+              <input
+                id="expense-date-input"
+                type="date"
+                max={getTodayIstDate()}
+                {...register('expenseDate')}
+                aria-invalid={Boolean(errors.expenseDate)}
+                className={INPUT_CLASS}
+              />
+              {errors.expenseDate && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.expenseDate.message)}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('expense_category')} <span className="text-danger-text">*</span>
+              </label>
+              <select id="expense-category-select" {...register('category')} className={`${INPUT_CLASS} cursor-pointer`}>
+                {categoryOptions.map((c) => <option key={c} value={c}>{formatCategoryLabel(c)}</option>)}
+              </select>
+              {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
+            </div>
           </div>
 
           <div>

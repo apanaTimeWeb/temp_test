@@ -69,8 +69,20 @@ export const MANAGER_ASSETS_REGISTER_EVENTS = {
   DELETED: 'ASSETS.REGISTER.DELETED',
 } as const;
 
+export const MANAGER_ASSET_CATEGORY_VALUES = [
+  'AC_HVAC',
+  'INVERTER_POWER',
+  'FURNITURE',
+  'WATER_PURIFIER',
+  'CCTV_SECURITY',
+  'NETWORK_HARDWARE',
+  'ELECTRONICS',
+  'OTHER',
+] as const;
+
 export const MANAGER_ASSETS_REGISTER_MESSAGES = {
   LISTED: 'Assets loaded successfully.',
+  KPIS_RETRIEVED: 'Asset register KPIs loaded successfully.',
   EXPORTED: 'Assets CSV exported successfully.',
   CREATED: 'Asset registered successfully.',
   UPDATED: 'Asset updated successfully.',

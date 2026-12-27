@@ -146,7 +146,11 @@ export function ManagerSettingsBranchInfoWifiCard({
               </div>
             </div>
             <span className="font-mono font-bold text-warning text-xs truncate block mt-0.5">
-              {showPagePassword ? (wifiConfig.password || '—') : '••••••••••••'}
+              {!wifiConfig.password
+                ? (wifiConfig.security === 'nopass' ? tUi('wifi_open_network_label') : '—')
+                : showPagePassword
+                  ? wifiConfig.password
+                  : '••••••••••••'}
             </span>
           </div>
         </div>

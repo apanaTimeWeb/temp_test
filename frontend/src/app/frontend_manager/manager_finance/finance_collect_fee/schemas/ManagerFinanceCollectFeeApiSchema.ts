@@ -45,6 +45,7 @@ export const ManagerFinanceCollectFeeSubmitResponseSchema = z.object({
   remainingDueMinor: z.coerce.number().optional(),
   feeStatus: z.string().optional(),
   paymentDate: z.string().optional(),
+  promiseId: z.string().nullable().optional(),
 }).strict();
 
 export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
@@ -54,8 +55,10 @@ export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
   planId: z.string().nullable().optional(),
   planName: z.string().nullable().optional(),
   planPriceMinor: z.coerce.number().optional(),
+  planDurationDays: z.coerce.number().int().positive().nullable().optional(),
   dueFeeMinor: z.coerce.number().optional(),
   openFineMinor: z.coerce.number().optional(),
+  lockerRentMinor: z.coerce.number().nonnegative().optional(),
   currency: z.string().nullable().optional(),
   expiryDate: z.string().nullable().optional(),
 }).strict();

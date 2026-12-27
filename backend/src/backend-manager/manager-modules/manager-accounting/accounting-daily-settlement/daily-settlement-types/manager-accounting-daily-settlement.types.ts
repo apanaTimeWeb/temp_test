@@ -35,6 +35,8 @@ export interface ManagerDailySettlementKpiRow {
   readonly totalBankCollectedMinor?: string | number;
   readonly totalExpensesMinor: string | number;
   readonly pendingCount: string | number;
+  readonly pendingApprovalCount?: string | number;
+  readonly discrepancyCount?: string | number;
   readonly settledCount: string | number;
   readonly currency?: string;
 }
@@ -42,6 +44,7 @@ export interface ManagerDailySettlementKpiRow {
 export interface ManagerDailySettlementListFilters {
   readonly branchId?: string;
   readonly date?: string;
+  readonly allDates?: boolean;
   readonly status?: ManagerDailySettlementStatusFilter;
   readonly page?: number;
   readonly limit?: number;

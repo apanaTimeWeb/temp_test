@@ -78,6 +78,7 @@ const MANAGER_SUBMODULE_TUPLES: readonly SubmoduleTuple[] = [
   ['manager:finance-fines-payments', 'finance-fines-payments', 'finance', 'Fines & Payments', 'mod_finance', false, 'finance', 'Professional', 'Wallet'],
   ['manager:finance-auto-suspend', 'finance-auto-suspend', 'finance', 'Auto Suspend', 'mod_finance', false, 'finance', 'Professional', 'Wallet'],
   ['manager:attendance-daily', 'attendance-daily', 'attendance', 'Daily Attendance', 'mod_attendance', true, 'operations', 'Starter', 'Fingerprint'],
+  ['manager:attendance-staff', 'attendance-staff', 'attendance', 'Staff Attendance', 'mod_attendance', false, 'operations', 'Professional', 'Users'],
   ['manager:attendance-monthly-history', 'attendance-monthly-history', 'attendance', 'Monthly History', 'mod_attendance', false, 'operations', 'Professional', 'Fingerprint'],
   ['manager:attendance-absentee-report', 'attendance-absentee-report', 'attendance', 'Absentee Report', 'mod_attendance', false, 'operations', 'Professional', 'Fingerprint'],
   ['manager:attendance-qr-scanner', 'attendance-qr-scanner', 'attendance', 'QR Scanner', 'mod_barcode_qr', false, 'operations', 'Professional', 'QrCode'],

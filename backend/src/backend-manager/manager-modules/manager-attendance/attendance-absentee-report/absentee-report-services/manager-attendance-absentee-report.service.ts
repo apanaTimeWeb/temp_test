@@ -23,7 +23,7 @@ import {
   ManagerAttendanceAbsenteeReportValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
 import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-mappers/manager-attendance-absentee-report.mapper.js';
-import { recordAbsenteeAuditAndOutbox } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-audit.helper.js';
+import { recordAbsenteeAuditAndOutbox, recordAbsenteeWhatsappLogTx } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-audit.helper.js';
 import { ManagerAttendanceAbsenteeReportReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-read.repository.js';
 import { ManagerAttendanceAbsenteeReportRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report.repository.js';
 
@@ -170,6 +170,15 @@ export class ManagerAttendanceAbsenteeReportService {
             if (item.parentNotified) continue;
             const updated = await this.repository.notifyParent(em, validLibraryId, item.memberId, businessDate, item.branchId);
             const message = `Absentee alert: ${updated.smartId} has been absent for ${updated.daysAbsent} consecutive days.`;
+            const logId = randomUUID();
+            await recordAbsenteeWhatsappLogTx(em, {
+              id: logId,
+              libraryId: validLibraryId,
+              branchId: updated.branchId,
+              memberId: updated.memberId,
+              recipientPhone: updated.parentPhone,
+              messageContent: message,
+            });
             await recordAbsenteeAuditAndOutbox(em, {
               libraryId: validLibraryId, branchId: updated.branchId, actorId: validActorId, actorRole, requestId,
               operation: 'ABSENTEE_PARENT_ALERT_SENT', eventType: MANAGER_ABSENTEE_REPORT_EVENTS.PARENT_NOTIFIED, memberId: updated.memberId,
@@ -180,7 +189,7 @@ export class ManagerAttendanceAbsenteeReportService {
                 channel: 'WHATSAPP',
                 recipientPhone: updated.parentPhone ?? '',
                 message,
-                logId: randomUUID(),
+                logId,
               },
               detail: `Batch absentee parent alert recorded for ${updated.smartId}`,
             });
@@ -214,6 +223,14 @@ export class ManagerAttendanceAbsenteeReportService {
         const businessDate = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
         const updated = await this.repository.notifyParent(em, validLibraryId, validMemberId, businessDate, jwtBranchId);
         const message = note ?? `Absentee alert: ${updated.smartId} has been absent for ${updated.daysAbsent} consecutive days.`;
+        await recordAbsenteeWhatsappLogTx(em, {
+          id: requestId,
+          libraryId: validLibraryId,
+          branchId: updated.branchId,
+          memberId: updated.memberId,
+          recipientPhone: updated.parentPhone,
+          messageContent: message,
+        });
         await recordAbsenteeAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: updated.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'ABSENTEE_PARENT_NOTIFIED', eventType: MANAGER_ABSENTEE_REPORT_EVENTS.PARENT_NOTIFIED, memberId: updated.memberId,

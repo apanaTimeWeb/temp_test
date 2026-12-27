@@ -5,9 +5,11 @@ import { TOKEN_BADGE_MAP } from '@/app/frontend_manager/manager_communication/co
 import { ManagerCommunicationWhatsappTemplatesCustomPersonaCard } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesCustomPersonaCard';
 import { ManagerCommunicationWhatsappTemplatesPreviewDiagnostics } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesPreviewDiagnostics';
 import {
+  buildDefaultSampleProfiles,
   createDefaultCustomProfile,
   DEFAULT_SAMPLE_PROFILES,
   KNOWN_VARIABLE_ALIASES,
+  resolvePreviewLibraryName,
   STANDARD_VARIABLES,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesPreviewConstants';
 import type {
@@ -36,11 +38,13 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
   ManagerCommunicationWhatsappTemplatesVariablePreviewProps
 > = ({ body, onUpdateBody, className = '' }) => {
   const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
-  const [selectedProfileId, setSelectedProfileId] = useState<string>('rahul');
+  const [selectedProfileId, setSelectedProfileId] = useState<string>('sample_a');
   const [highlightVariables, setHighlightVariables] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [showCustomInputs, setShowCustomInputs] = useState<boolean>(false);
-  const [customProfile, setCustomProfile] = useState<StudentSampleProfile>(() => createDefaultCustomProfile());
+  const liveLibraryName = useMemo(() => resolvePreviewLibraryName(), []);
+  const sampleProfiles = useMemo(() => buildDefaultSampleProfiles(liveLibraryName), [liveLibraryName]);
+  const [customProfile, setCustomProfile] = useState<StudentSampleProfile>(() => createDefaultCustomProfile(liveLibraryName));
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => () => {
@@ -49,8 +53,8 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
 
   const activeProfile = useMemo(() => {
     if (selectedProfileId === 'custom') return customProfile;
-    return DEFAULT_SAMPLE_PROFILES.find((p) => p.id === selectedProfileId) || DEFAULT_SAMPLE_PROFILES[0];
-  }, [selectedProfileId, customProfile]);
+    return sampleProfiles.find((p) => p.id === selectedProfileId) || sampleProfiles[0];
+  }, [selectedProfileId, customProfile, sampleProfiles]);
 
   const diagnostics = useMemo(() => analyzeVariables(body), [body]);
   const renderedText = useMemo(() => renderTemplatePreviewText(body, activeProfile), [body, activeProfile]);
@@ -180,7 +184,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
           <User size={12} aria-hidden="true" />
           <span>{tUi('preview_persona_label')}</span>
         </span>
-        {DEFAULT_SAMPLE_PROFILES.map((profile) => {
+        {sampleProfiles.map((profile) => {
           const isSelected = selectedProfileId === profile.id;
           return (
             <button

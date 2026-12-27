@@ -31,11 +31,12 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
+  CreateManagerSecurityDepositDto,
   DeductManagerSecurityDepositDto,
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
-import type { ManagerDepositActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
+import type { ManagerDepositActorContext, ManagerDepositMemberOption } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
 @Injectable()
 export class ManagerFinanceSecurityDepositsService {
@@ -111,6 +112,54 @@ export class ManagerFinanceSecurityDepositsService {
         data: { filename: `manager-security-deposits-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
         requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK,
       };
+    });
+  }
+
+  /** Lists active branch-scoped members for the standalone Collect Deposit picker. */
+  async listMemberOptions(
+    libraryId: string | undefined,
+    search: string | undefined,
+    branchId: string | undefined,
+    actor: ManagerDepositActorContext = {},
+  ): Promise<ApiSuccess<ManagerDepositMemberOption[]>> {
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedDepositsBranch(branchId, actor);
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => ({
+      success: true,
+      message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSITS_LISTED,
+      data: await this.readRepo.listMemberOptions(ds.manager, validLibraryId, sanitizeDepositsText(search, MANAGER_SECURITY_DEPOSITS_LIMITS.SEARCH_MAX), scopedBranchId),
+      requestId: resolveDepositsRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
+  }
+
+  /** Collects a new HELD security deposit atomically with balanced ledger, audit, and outbox. */
+  async createDeposit(
+    libraryId: string | undefined,
+    dto: CreateManagerSecurityDepositDto,
+    actor: ManagerDepositActorContext = {},
+  ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const validMemberId = assertDepositsUuid(dto.memberId, 'memberId');
+    const mode = normalizeDepositRefundMode(dto.mode);
+    const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const tenantToday = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        if (dto.collectedDate && dto.collectedDate > tenantToday) {
+          throw new ManagerFinanceSecurityDepositsValidationException('Collection date cannot be in the future');
+        }
+        return this.repository.createDeposit(em, validLibraryId, {
+          memberId: validMemberId,
+          depositAmountMinor: dto.depositAmountMinor,
+          mode,
+          collectedDate: dto.collectedDate ?? tenantToday,
+          seatCode: sanitizeDepositsText(dto.seatCode, 32),
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_CREATED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.CREATED };
     });
   }
 

@@ -2,6 +2,7 @@ import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/me
 import { format, isValid, parseISO } from 'date-fns';
 import { enIN, hi } from 'date-fns/locale';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 /** Safe date-only formatting for the displayed blacklist history. */
 export function formatAdminBlacklistDate(value: string | undefined, locale: string): string {
@@ -101,5 +102,11 @@ export function openBlacklistWhatsAppNotice(record: AdminBlacklistRecord, opts?:
   const message = `*${opts?.title ?? 'OFFICIAL EXPULSION & BLACKLIST NOTICE'}*\n\n${opts?.body ?? defaultBody}`;
   const popup = window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   if (popup) popup.opener = null;
+  recordAdminManualWhatsappDispatch({
+    recipientPhone: cleanPhone,
+    messageContent: message,
+    messageType: 'blacklist_notice',
+    branchId: record.branchId,
+  });
   return true;
 }

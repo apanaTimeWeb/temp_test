@@ -109,6 +109,8 @@ export const ManagerDailySettlementKpisSchema = z
     netClosingBalance: z.coerce.number().optional(),
     netExpectedCashMinor: z.coerce.number().optional(),
     pendingCount: z.coerce.number().optional(),
+    pendingApprovalCount: z.coerce.number().optional(),
+    discrepancyCount: z.coerce.number().optional(),
     settledCount: z.coerce.number().optional(),
     currency: z.string().optional(),
   })
@@ -121,9 +123,20 @@ export const ManagerDailySettlementKpisSchema = z
     totalExpenses: raw.totalExpensesMinor ?? raw.totalExpenses ?? 0,
     netClosingBalance: raw.netExpectedCashMinor ?? raw.netClosingBalance ?? 0,
     pendingCount: raw.pendingCount ?? 0,
+    pendingApprovalCount: raw.pendingApprovalCount,
+    discrepancyCount: raw.discrepancyCount,
     settledCount: raw.settledCount ?? 0,
     ...(raw.currency ? { currency: raw.currency } : {}),
   }));
+
+export const ManagerDailySettlementShiftOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  startTime: z.string().optional().default(''),
+  endTime: z.string().optional().default(''),
+});
+
+export const ManagerDailySettlementShiftsListSchema = z.array(ManagerDailySettlementShiftOptionSchema);
 
 export const ManagerDailySettlementExportCsvSchema = z
   .object({
@@ -174,5 +187,6 @@ export const ManagerDailySettlementHandoverFormSchema = z.object({
 });
 
 export type ManagerDailySettlementKpis = z.infer<typeof ManagerDailySettlementKpisSchema>;
+export type ManagerDailySettlementShiftOption = z.infer<typeof ManagerDailySettlementShiftOptionSchema>;
 export type ManagerDailySettlementExportCsvResult = z.infer<typeof ManagerDailySettlementExportCsvSchema>;
 export type ManagerDailySettlementHandoverFormValues = z.infer<typeof ManagerDailySettlementHandoverFormSchema>;

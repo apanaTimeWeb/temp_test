@@ -51,37 +51,52 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
 
         {/* Inline Custom Date Inputs if Custom Range is active */}
         {timeHorizon === 'custom' && (
-          <div className="menq-inset-bar flex items-center gap-2 flex-wrap text-xs p-1.5 rounded-xl border">
-            <label className="flex items-center gap-1.5 text-text-secondary">
-              <span className="text-xs font-medium text-text-secondary">From:</span>
-              <input id="membersenquiriestimehorizonbar_input_1_1" name="input_1_1" maxLength={100}
-                type="date"
-                value={customStartDate}
-                onChange={(e) => setCustomStartDate(e.target.value)}
-                className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary-text outline-none focus:border-primary"
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-text-secondary">
-              <span className="text-xs font-medium text-text-secondary">To:</span>
-              <input id="membersenquiriestimehorizonbar_input_2_2" name="input_2_2" maxLength={100}
-                type="date"
-                value={customEndDate}
-                onChange={(e) => setCustomEndDate(e.target.value)}
-                className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary-text outline-none focus:border-primary"
-              />
-            </label>
-            {(customStartDate || customEndDate) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCustomStartDate('');
-                  setCustomEndDate('');
-                }}
-                className="p-1 text-text-secondary hover:text-danger motion-safe:transition-colors"
-                title="Clear custom dates"
-              >
-                <X size={13} />
-              </button>
+          <div className="flex flex-col gap-1">
+            <div className="menq-inset-bar flex items-center gap-2 flex-wrap text-xs p-1.5 rounded-xl border">
+              <label className="flex items-center gap-1.5 text-text-secondary">
+                <span className="text-xs font-medium text-text-secondary">From:</span>
+                <input
+                  id="membersenquiriestimehorizonbar_input_1_1"
+                  name="input_1_1"
+                  maxLength={100}
+                  type="date"
+                  value={customStartDate}
+                  max={customEndDate || undefined}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary-text outline-none focus:border-primary"
+                />
+              </label>
+              <label className="flex items-center gap-1.5 text-text-secondary">
+                <span className="text-xs font-medium text-text-secondary">To:</span>
+                <input
+                  id="membersenquiriestimehorizonbar_input_2_2"
+                  name="input_2_2"
+                  maxLength={100}
+                  type="date"
+                  value={customEndDate}
+                  min={customStartDate || undefined}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary-text outline-none focus:border-primary"
+                />
+              </label>
+              {(customStartDate || customEndDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomStartDate('');
+                    setCustomEndDate('');
+                  }}
+                  className="p-1 text-text-secondary hover:text-danger motion-safe:transition-colors"
+                  title="Clear custom dates"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+            {customStartDate && customEndDate && customStartDate > customEndDate && (
+              <p className="text-xs text-danger-text font-medium" role="alert">
+                Start date cannot be after end date.
+              </p>
             )}
           </div>
         )}

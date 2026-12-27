@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerFinanceSecurityDepositsLoadingState } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/ManagerFinanceSecurityDepositsLoadingState';
+import ManagerFinanceSecurityDepositsCollectModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsCollectModal';
 import ManagerFinanceSecurityDepositsDeductionModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsDeductionModal';
 import ManagerFinanceSecurityDepositsHeader from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsHeader';
 import { ManagerFinanceSecurityDepositsKpis } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsKpis';
@@ -34,7 +35,9 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const { formatCurrency } = useManagerSecurityDepositsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
-  const { depositsList, refundDeposit, deductDeposit, exportDepositsCsv, isLoading, error, refetch } = useManagerFinanceSecurityDepositsData();
+  const { depositsList, collectDeposit, refundDeposit, deductDeposit, exportDepositsCsv, isCollecting, isLoading, error, refetch } = useManagerFinanceSecurityDepositsData();
+  const [isCollectOpen, setIsCollectOpen] = useState(false);
+  const todayIso = useMemo(() => formatDepositsLocalIsoDate(new Date()), []);
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
@@ -46,7 +49,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   const [refundTarget, setRefundTarget] = useState<ManagerFinanceSecurityDepositsSampleDeposit | null>(null);
-  const [refundMode, setRefundMode] = useState<'cash' | 'upi'>('upi');
+  const [refundMode, setRefundMode] = useState<'cash' | 'upi' | 'bank'>('upi');
   const [refundRef, setRefundRef] = useState('');
   const [deductionTarget, setDeductionTarget] = useState<ManagerFinanceSecurityDepositsSampleDeposit | null>(null);
   const [deductionAmount, setDeductionAmount] = useState('');
@@ -205,6 +208,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
       <ManagerFinanceSecurityDepositsHeader
         title={tManagerUi('security_deposits')}
         subtitle={tManagerUi('review_student_security_deposit_records')}
+        onCollectDeposit={() => setIsCollectOpen(true)}
         onExportCsv={() => {
           void exportDepositsCsv({
             status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -262,6 +266,18 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
         translateStatus={(s) => tManagerUi(s)}
       />
 
+      <ManagerFinanceSecurityDepositsCollectModal
+        isOpen={isCollectOpen}
+        onClose={() => setIsCollectOpen(false)}
+        isSubmitting={isCollecting}
+        todayIso={todayIso}
+        onConfirmCollect={async (payload) => {
+          const res = await collectDeposit(payload);
+          if (!res.ok) return false;
+          showToast(`Security deposit of ${formatDepositInr(payload.amountMajor)} collected via ${payload.mode}!`);
+          return true;
+        }}
+      />
       <ManagerFinanceSecurityDepositsRefundModal refundTarget={refundTarget} onClose={() => setRefundTarget(null)} refundMode={refundMode} onRefundModeChange={setRefundMode} refundRef={refundRef} onRefundRefChange={setRefundRef} onConfirmRefund={confirmRefund} />
       <ManagerFinanceSecurityDepositsDeductionModal deductionTarget={deductionTarget} onClose={() => setDeductionTarget(null)} deductionReason={deductionReason} onDeductionReasonChange={setDeductionReason} deductionAmount={deductionAmount} onDeductionAmountChange={setDeductionAmount} onConfirmDeduction={confirmDeduction} />
     </div>

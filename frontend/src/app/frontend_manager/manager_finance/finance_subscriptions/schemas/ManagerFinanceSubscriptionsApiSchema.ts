@@ -28,9 +28,27 @@ export const ManagerFinanceSubscriptionItemSchema = z.object({
   dueAmountMinor: z.coerce.number().optional(),
   currency: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
+  memberStatus: z.string().nullable().optional(),
 }).strict();
 
 export const ManagerFinanceSubscriptionsListSchema = z.union([
   z.array(ManagerFinanceSubscriptionItemSchema),
   z.object({ items: z.array(ManagerFinanceSubscriptionItemSchema) }).strict(),
 ]);
+
+export const ManagerFinanceSubscriptionOptionsSchema = z.object({
+  plans: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    durationDays: z.coerce.number(),
+    priceMinor: z.coerce.number(),
+    currency: z.string(),
+    branchApplicability: z.string().nullable().optional(),
+  }).strict()),
+  shifts: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+  }).strict()),
+}).strict();
+
+export type ManagerFinanceSubscriptionOptions = z.infer<typeof ManagerFinanceSubscriptionOptionsSchema>;

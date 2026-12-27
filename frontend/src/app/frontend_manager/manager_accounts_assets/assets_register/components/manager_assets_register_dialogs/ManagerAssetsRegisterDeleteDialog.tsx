@@ -59,7 +59,7 @@ export function ManagerAssetsRegisterDeleteDialog({
               {tUi('delete_modal_title')}
             </h3>
             <p className="text-xs text-text-secondary mt-0.5 truncate">
-              #{pendingDeleteAsset.id} — {pendingDeleteAsset.name}
+              {pendingDeleteAsset.assetCode ? `${pendingDeleteAsset.assetCode} — ` : ''}{pendingDeleteAsset.name}
             </p>
           </div>
         </div>

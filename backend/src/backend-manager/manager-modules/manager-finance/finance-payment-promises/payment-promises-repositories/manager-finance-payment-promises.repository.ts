@@ -56,8 +56,9 @@ export class ManagerFinancePaymentPromisesRepository {
     const member = memberRows[0];
     if (!member) throw new ManagerFinancePaymentPromisesNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinancePaymentPromisesForbiddenException('Cross-branch access denied');
-    if ((member.status ?? '').toUpperCase() === 'BLOCKED' || (await isPtpMemberBlacklistedTx(manager, libraryId, member.branch_id, member.id, member.phone, input.businessDate))) {
-      throw new ManagerFinancePaymentPromisesConflictException('Blocked or blacklisted member cannot create a payment promise');
+    const memberStatus = (member.status ?? '').toUpperCase();
+    if (memberStatus === 'BLOCKED' || memberStatus === 'EXPIRED' || (await isPtpMemberBlacklistedTx(manager, libraryId, member.branch_id, member.id, member.phone, input.businessDate))) {
+      throw new ManagerFinancePaymentPromisesConflictException('Blocked, expired, or blacklisted member cannot create a payment promise');
     }
     const dueBig = parseSafePtpMinor(member.due_fee_minor_text ?? '0', 'due_fee_minor');
     if (dueBig <= 0n) throw new ManagerFinancePaymentPromisesConflictException('Member has no pending due balance for a payment promise');

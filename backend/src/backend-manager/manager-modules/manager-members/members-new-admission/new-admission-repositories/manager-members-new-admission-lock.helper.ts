@@ -5,6 +5,7 @@ import {
   ManagerNewAdmissionConflictException,
   ManagerNewAdmissionForbiddenException,
   ManagerNewAdmissionNotFoundException,
+  ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { SQL_CHECK_ENQUIRY, SQL_CHECK_SHIFT, SQL_QUERY_1, SQL_QUERY_2 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
 import { parseRupeeToMinorBigInt } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-money.helper.js';
@@ -25,6 +26,11 @@ export interface LockedAdmissionContext {
   readonly extraShiftMonthlyMinor: bigint;
   readonly shiftCount: number;
   readonly extraIds: string[];
+}
+
+/** True only when seat code or zone explicitly designates a reserved/private cabin desk. */
+export function isReservedCabinSeat(seatCode?: string | null, zoneLabel?: string | null): boolean {
+  return /\b(cabin|reserved|private)\b/i.test(`${seatCode ?? ''} ${zoneLabel ?? ''}`);
 }
 
 export async function lockAndValidateAdmission(
@@ -108,7 +114,8 @@ export async function computeAuthoritativeGrossMinor(
   manager: EntityManager, libraryId: string, branchId: string, durationDays: number,
   effectivePlanPriceMinor: string | number | null | undefined,
   primaryShiftMonthlyMinor: bigint, extraShiftMonthlyMinor: bigint, shiftCount: number,
-  hasLocker: boolean, hasSeat: boolean, registrationFeeMinor: number,
+  hasLocker: boolean, hasReservedCabinSeat: boolean, registrationFeeMinor: number,
+  waiveRegistrationFee = false,
 ): Promise<bigint> {
   const months = BigInt(Math.max(1, Math.round(durationDays / 30)));
   const ruleRows = (await manager.query(
@@ -120,11 +127,13 @@ export async function computeAuthoritativeGrossMinor(
     ? BigInt(effectivePlanPriceMinor)
     : 0n;
   const totalShiftMonthly = primaryShiftMonthlyMinor + extraShiftMonthlyMinor;
+  const multiPct = shiftCount >= 2 ? Math.min(100, Math.max(0, Math.round(Number(cfg?.multiShiftDiscountPercent) || 0))) : 0;
   let baseMinor: bigint;
   if (rawPlan > 0n) {
-    baseMinor = rawPlan + extraShiftMonthlyMinor * months;
+    const extraTotal = extraShiftMonthlyMinor * months;
+    const extraComboDisc = multiPct > 0 ? (extraTotal * BigInt(multiPct) + 50n) / 100n : 0n;
+    baseMinor = rawPlan + extraTotal - extraComboDisc;
   } else if (totalShiftMonthly > 0n) {
-    const multiPct = shiftCount >= 2 ? Math.min(100, Math.max(0, Math.round(Number(cfg?.multiShiftDiscountPercent) || 0))) : 0;
     const effMonthly = totalShiftMonthly - (totalShiftMonthly * BigInt(multiPct) + 50n) / 100n;
     baseMinor = effMonthly * months;
     const tiers = Array.isArray(cfg?.durationTiers) ? cfg.durationTiers : [];
@@ -146,6 +155,13 @@ export async function computeAuthoritativeGrossMinor(
     const effRent = hasPolicy ? BigInt(polRows[0].rent as string) : parseRupeeToMinorBigInt(cfg?.lockerMonthlyFee);
     lockerMinor = (effRent >= 0n ? effRent : 0n) * months;
   }
-  const seatSurchargeMinor = hasSeat ? parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee) * months : 0n;
-  return baseMinor + lockerMinor + seatSurchargeMinor + BigInt(Math.max(0, Math.trunc(registrationFeeMinor)));
+  const seatSurchargeMinor = hasReservedCabinSeat ? parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee) * months : 0n;
+  const submittedRegMinor = BigInt(Math.max(0, Math.trunc(registrationFeeMinor)));
+  const defaultRegMinor = parseRupeeToMinorBigInt(cfg?.defaultRegistrationFee);
+  if (defaultRegMinor > 0n && submittedRegMinor < defaultRegMinor && !waiveRegistrationFee) {
+    throw new ManagerNewAdmissionValidationException(
+      'Registration fee cannot be lower than the configured library default without an explicit waiver.',
+    );
+  }
+  return baseMinor + lockerMinor + seatSurchargeMinor + submittedRegMinor;
 }

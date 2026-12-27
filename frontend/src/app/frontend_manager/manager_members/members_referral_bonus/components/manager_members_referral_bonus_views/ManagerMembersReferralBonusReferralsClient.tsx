@@ -41,6 +41,21 @@ export function ManagerMembersReferralBonusReferralsClient() {
     const t = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
     return () => window.clearTimeout(t);
   }, [searchQuery]);
+  const invalidCustomRange = Boolean(timeHorizon === 'custom' && customStartDate && customEndDate && customStartDate > customEndDate);
+  const dateRange = useMemo(() => {
+    if (timeHorizon === 'all' || invalidCustomRange) return {};
+    const now = new Date();
+    const todayIso = formatReferralLocalIsoDate(now);
+    if (timeHorizon === 'today') return { dateFrom: todayIso, dateTo: todayIso };
+    if (timeHorizon === 'this_week') {
+      return { dateFrom: formatReferralLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)), dateTo: todayIso };
+    }
+    if (timeHorizon === 'this_month') {
+      const monthEnd = formatReferralLocalIsoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      return { dateFrom: `${todayIso.slice(0, 7)}-01`, dateTo: monthEnd };
+    }
+    return { ...(customStartDate ? { dateFrom: customStartDate } : {}), ...(customEndDate ? { dateTo: customEndDate } : {}) };
+  }, [timeHorizon, customStartDate, customEndDate, invalidCustomRange]);
   const {
     records,
     meta: referralMeta,
@@ -56,6 +71,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
     search: debouncedSearch || undefined,
     status: statusFilter !== 'All' ? statusFilter : undefined,
     method: methodFilter === 'UPI Cash' ? 'CASH_UPI' : methodFilter === 'Fee Discount' ? 'FEE_ADJUSTMENT' : undefined,
+    ...dateRange,
   });
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -98,6 +114,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
       if (timeHorizon === 'this_week') return dateStr >= weekStartIso && dateStr <= todayIso;
       if (timeHorizon === 'this_month') return dateStr.startsWith(monthPrefix);
       if (timeHorizon === 'custom') {
+        if (customStartDate && customEndDate && customStartDate > customEndDate) return false;
         if (customStartDate && dateStr < customStartDate) return false;
         if (customEndDate && dateStr > customEndDate) return false;
         return true;
@@ -132,13 +149,10 @@ export function ManagerMembersReferralBonusReferralsClient() {
     });
   }, [filteredRows, sortField, sortDirection]);
 
-  const isClientDateFiltered = timeHorizon !== 'all';
-  const totalRows = isClientDateFiltered ? sortedRows.length : referralMeta.total;
+  const totalRows = invalidCustomRange ? 0 : referralMeta.total;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
-  const paginatedRows = isClientDateFiltered
-    ? sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize)
-    : sortedRows;
+  const paginatedRows = invalidCustomRange ? [] : sortedRows;
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
@@ -254,7 +268,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
         </div>
       )}
 
-      <ManagerMembersReferralBonusTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filteredRows.length} />
+      <ManagerMembersReferralBonusTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={(h) => { setTimeHorizon(h); setPage(0); }} customStartDate={customStartDate} onCustomStartDateChange={(d) => { setCustomStartDate(d); setPage(0); }} customEndDate={customEndDate} onCustomEndDateChange={(d) => { setCustomEndDate(d); setPage(0); }} activeCount={invalidCustomRange ? 0 : filteredRows.length} />
       <ManagerMembersReferralBonusKpis records={timeFilteredRecords} isError={isError} timeHorizonLabel={timeHorizonLabel} statusFilter={statusFilter} onSelectStatusFilter={(status) => { setStatusFilter(status); setPage(0); }} />
       <ManagerMembersReferralBonusTable
         filteredRows={filteredRows} paginatedRows={paginatedRows} totalRows={totalRows}

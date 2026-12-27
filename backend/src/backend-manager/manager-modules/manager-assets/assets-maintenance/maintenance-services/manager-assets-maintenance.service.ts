@@ -41,6 +41,7 @@ import type {
 import type {
   ManagerAssetMaintenanceActorContext,
   ManagerAssetMaintenanceExportResult,
+  ManagerAssetMaintenanceKpisResult,
   ManagerAssetOptionItem,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
 
@@ -117,8 +118,26 @@ export class ManagerAssetsMaintenanceService {
     const mappedStatus = query.status ? MANAGER_ASSET_MAINTENANCE_STATUS_MAP[query.status] : undefined;
     const ds = this.assertDb();
     try {
-      const result = await this.readRepository.listLogs(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page: query.page, limit: query.limit });
+      const result = await this.readRepository.listLogs(ds.manager, validLibraryId, {
+        branchId: validBranchId, status: mappedStatus, priority: query.priority, maintenanceType: query.maintenanceType,
+        search: query.search?.trim() || undefined, page: query.page, limit: query.limit,
+      });
       return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /**
+   * Returns exact SQL-aggregated KPI summary scoped to verified JWT libraryId and branch scope.
+   */
+  async getKpis(libraryId: string | undefined, branchId?: string, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<ManagerAssetMaintenanceKpisResult>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(branchId, actor);
+    const ds = this.assertDb();
+    try {
+      const data = await this.readRepository.getKpis(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.KPIS_RETRIEVED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }
@@ -137,7 +156,10 @@ export class ManagerAssetsMaintenanceService {
       let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS) {
-        const batch = await this.readRepository.listLogs(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page, limit: MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE });
+        const batch = await this.readRepository.listLogs(ds.manager, validLibraryId, {
+          branchId: validBranchId, status: mappedStatus, priority: query.priority, maintenanceType: query.maintenanceType,
+          search: query.search?.trim() || undefined, page, limit: MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE,
+        });
         totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
@@ -206,7 +228,21 @@ export class ManagerAssetsMaintenanceService {
     try {
       const data = await ds.transaction(async (em) => {
         const today = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
-        const outcome = await this.repository.updateStatus(em, validLibraryId, validId, nextStatus, dto.costMinor, validActorId, today, jwtBranchId, dto.mode);
+        const outcome = await this.repository.updateStatus(
+          em,
+          validLibraryId,
+          validId,
+          nextStatus,
+          dto.costMinor,
+          validActorId,
+          today,
+          jwtBranchId,
+          dto.mode,
+          {
+            autoPostToExpenses: dto.autoPostToExpenses,
+            isPettyCashRequest: dto.isPettyCashRequest,
+          },
+        );
         await recordMaintenanceAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: outcome.log.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'ASSET_MAINTENANCE_STATUS_UPDATED', eventType: MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED,

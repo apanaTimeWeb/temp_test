@@ -22,18 +22,7 @@ import { toast } from 'sonner';
 
 export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanceAutoSuspendRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
-  const {
-    config,
-    suspended,
-    restoreStudent,
-    suspendStudent,
-    exportAutoSuspendCsvReport,
-    isLoading,
-    isRestoring,
-    isSuspending,
-    error,
-    refetch,
-  } = useManagerFinanceAutoSuspendData();
+  const { config, suspended, restoreStudent, suspendStudent, exportAutoSuspendCsvReport, isLoading, isRestoring, isSuspending, error, refetch } = useManagerFinanceAutoSuspendData();
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<string, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
@@ -149,20 +138,28 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             <ShieldAlert size={18} className="text-text-primary" aria-hidden="true" />
             <span>{tManagerUi('policy_configuration')}</span>
           </div>
-          <button
-            type="button"
-            className="fin-badge fin-badge--neutral cursor-not-allowed opacity-60"
-            disabled
-            title={tManagerUi('save_unavailable_verified_api_contract_not_supplied')}
-          >
-            {tManagerUi('edit')}
-          </button>
+          <button type="button" className="fin-badge fin-badge--neutral cursor-not-allowed opacity-60" disabled title={tManagerUi('managed_by_admin_policy_readonly')}>{tManagerUi('edit')}</button>
         </div>
         <p className="text-sm text-text-secondary leading-relaxed">
           {tManagerUi('students_are_automatically_suspended_after')}{' '}
           <strong className="text-text-primary font-bold">{config?.daysBeforeSuspend}</strong>{' '}
           {tManagerUi('days_of_non_payment_past_due_date')}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
+            Rule: <strong className="text-text-primary">{config?.ruleEnabled === false ? 'Disabled' : 'Enabled'}</strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
+            Max Absent Days: <strong className="text-text-primary">{config?.maxConsecutiveAbsentDays ?? '—'}</strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
+            Release Seat/Locker: <strong className="text-text-primary">{config?.releaseSeatOnSuspend === undefined ? '—' : config.releaseSeatOnSuspend ? 'Yes' : 'No'}</strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
+            WhatsApp Warning: <strong className="text-text-primary">{config?.sendWhatsappWarning === undefined ? '—' : config.sendWhatsappWarning ? 'On' : 'Off'}</strong>
+          </span>
+          <span className="text-text-secondary ml-auto">{tManagerUi('managed_by_admin_policy_readonly')}</span>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-border bg-card shadow-card p-5 sm:p-6 space-y-4">
@@ -175,6 +172,16 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
                 <span className="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true" />
                 {tManagerUi('active_suspensions_count', { count: filtered.filter((s) => !s.status || s.status === 'SUSPENDED').length })}
               </span>
+              {filtered.some((s) => s.status && s.status !== 'SUSPENDED' && !s.hasActivePaymentPromise) && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-border">
+                  {tManagerUi('at_risk_eligible_count', { count: filtered.filter((s) => s.status && s.status !== 'SUSPENDED' && !s.hasActivePaymentPromise).length })}
+                </span>
+              )}
+              {filtered.some((s) => s.hasActivePaymentPromise) && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border">
+                  {tManagerUi('payment_promise_count', { count: filtered.filter((s) => s.hasActivePaymentPromise).length })}
+                </span>
+              )}
             </div>
             <p className="text-xs text-text-secondary mt-1">{tManagerUi('suspended_students_subtitle')}</p>
           </div>
@@ -200,10 +207,17 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
               }),
             );
             if (!result.opened) {
-              toast.error(tManagerUi('toast_wa_no_valid_phone'), { id: 'autosuspend-bulk-wa-error' });
+              toast.error(
+                (result.blockedCount ?? 0) > 0
+                  ? `Browser blocked ${result.blockedCount} WhatsApp tab(s). Please allow popups.`
+                  : tManagerUi('toast_wa_no_valid_phone'),
+                { id: 'autosuspend-bulk-wa-error' },
+              );
               return;
             }
-            toast.success(tManagerUi('toast_bulk_wa_opened', { name: result.studentName ?? '', skipped: result.skippedNoPhone }), { id: 'autosuspend-bulk-wa-success' });
+            const suffix = (result.blockedCount ?? 0) > 0 ? ` (${result.blockedCount} blocked by browser)` : '';
+            const skipped = result.skippedNoPhone > 0 ? ` (${result.skippedNoPhone} skipped — no phone)` : '';
+            toast.success(`Opened ${result.openedCount ?? 0} of ${result.reachableCount ?? 0} WhatsApp reminder(s)${suffix}${skipped}.`, { id: 'autosuspend-bulk-wa-success' });
           }}
         />
 

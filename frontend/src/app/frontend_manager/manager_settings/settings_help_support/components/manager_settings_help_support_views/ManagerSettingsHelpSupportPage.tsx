@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { ManagerSettingsHelpSupportLoadingState } from '@/app/frontend_manager/manager_settings/settings_help_support/components/ManagerSettingsHelpSupportLoadingState';
 import { ManagerSettingsHelpSupportTicketForm } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_forms/ManagerSettingsHelpSupportTicketForm';
 import { ManagerSettingsHelpSupportTabs } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_sections/ManagerSettingsHelpSupportTabs';
 import { ManagerSettingsHelpSupportAnnouncements } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportAnnouncements';
@@ -15,7 +16,10 @@ import {
 } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTicketsTable';
 import { MANAGER_HELP_SUPPORT_TABS } from '@/app/frontend_manager/manager_settings/settings_help_support/constants/ManagerSettingsHelpSupportConstants';
 import { useManagerHelpSupportPageState } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportPageState';
-import { formatHelpSupportLocalIsoDate } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
+import {
+  formatHelpSupportLocalIsoDate,
+  normalizeHelpSupportCategoryKey,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
 
 export default function ManagerSettingsHelpSupportPage() {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
@@ -26,7 +30,7 @@ export default function ManagerSettingsHelpSupportPage() {
     ticketTab, setTicketTab,
     myTickets, serverMeta, serverPage, setServerPage,
     announcements, systemStatus, isSystemStatusError,
-    isError, refetch,
+    isLoading, isError, refetch,
   } = useManagerHelpSupportPageState();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -49,8 +53,9 @@ export default function ManagerSettingsHelpSupportPage() {
 
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const normalizedFilter = categoryFilter === 'all' ? 'all' : normalizeHelpSupportCategoryKey(categoryFilter);
     return myTickets.filter((t) => {
-      const matchCat = categoryFilter === 'all' || t.category.toLowerCase() === categoryFilter.toLowerCase();
+      const matchCat = normalizedFilter === 'all' || normalizeHelpSupportCategoryKey(t.category) === normalizedFilter;
       const matchStatus = statusFilter === 'all' || t.status.toLowerCase() === statusFilter.toLowerCase();
       const matchPriority = priorityFilter === 'all' || t.priority.toLowerCase() === priorityFilter.toLowerCase();
       const matchQ =
@@ -91,9 +96,15 @@ export default function ManagerSettingsHelpSupportPage() {
       const safeText = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
       return `"${safeText.replace(/"/g, '""')}"`;
     };
-    const headers = ['Ticket ID', 'Subject', 'Category', 'Priority', 'Status', 'Date'].map(escapeCsvCell).join(',') + '\n';
+    const headers = [
+      'Ticket ID', 'Subject', 'Description', 'Category', 'Priority', 'Status',
+      'Date', 'Replies Count', 'Resolution Notes', 'Attachment Name',
+    ].map(escapeCsvCell).join(',') + '\n';
     const rows = sortedTickets
-      .map((t) => [t.id, t.subject, t.category, t.priority, t.status, t.date].map(escapeCsvCell).join(','))
+      .map((t) => [
+        t.id, t.subject, t.description ?? '', t.category, t.priority, t.status,
+        t.date, t.repliesCount ?? 0, t.resolutionNotes ?? '', t.attachmentName ?? '',
+      ].map(escapeCsvCell).join(','))
       .join('\n');
     const blob = new Blob([`\uFEFF${headers}${rows}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -112,6 +123,15 @@ export default function ManagerSettingsHelpSupportPage() {
     setPriorityFilter('all');
     setPage(0);
   };
+
+  if (isLoading) {
+    return <ManagerSettingsHelpSupportLoadingState />;
+  }
+
+  const isPlatformOperational = Boolean(
+    systemStatus?.databaseConnected &&
+    (systemStatus.services ?? []).every((svc) => svc.status === 'OPERATIONAL'),
+  );
 
   return (
     <div data-testid="manager_settings_help_support-page" className="mgr-page-animate relative space-y-4">
@@ -156,8 +176,8 @@ export default function ManagerSettingsHelpSupportPage() {
         <div data-testid="manager_settings_help_support-status-bar" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-xs" aria-label={tManagerUi('platform_status_label')}>
           <span className="font-semibold text-text-primary">
             {tManagerUi('platform_status_label')}:{' '}
-            <span className={systemStatus.databaseConnected ? 'text-success' : 'text-warning'}>
-              {systemStatus.databaseConnected ? tManagerUi('status_operational') : tManagerUi('status_degraded')}
+            <span className={isPlatformOperational ? 'text-success' : 'text-warning'}>
+              {isPlatformOperational ? tManagerUi('status_operational') : tManagerUi('status_degraded')}
             </span>
           </span>
           <div className="flex flex-wrap items-center gap-2">

@@ -30,7 +30,7 @@ export const MANAGER_ATTENDANCE_DAILY_HTTP_STATUS = {
   GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
-export const DAILY_SHIFT_KEYS = ['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
+export const DAILY_SHIFT_KEYS = ['All', 'Morning', 'Afternoon', 'Evening', 'Full Day'] as const;
 export const DAILY_VALID_BACKEND_STATUSES = [
   'PRESENT',
   'ABSENT',

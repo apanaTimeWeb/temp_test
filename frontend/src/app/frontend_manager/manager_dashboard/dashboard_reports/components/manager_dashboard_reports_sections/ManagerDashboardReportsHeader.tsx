@@ -12,6 +12,7 @@ interface ManagerDashboardReportsHeaderProps {
   isCustomMode: boolean;
   customStartDate: string;
   customEndDate: string;
+  dateValidationError?: string | null;
   isFetching: boolean;
   onRefresh: () => void;
   onExportCsv: () => void;
@@ -24,6 +25,7 @@ export function ManagerDashboardReportsHeader({
   isCustomMode,
   customStartDate,
   customEndDate,
+  dateValidationError,
   isFetching,
   onRefresh,
   onExportCsv,
@@ -149,29 +151,40 @@ export function ManagerDashboardReportsHeader({
         </div>
 
         {isCustomMode ? (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
-            <label htmlFor="manager-reports-start-date" className="text-text-secondary font-medium ps-1">{tManagerUi('date_from')}</label>
-            <input
-              id="manager-reports-start-date"
-              name="startDate"
-              type="date"
-              max={customEndDate || undefined}
-              aria-label={tManagerUi('date_from')}
-              value={customStartDate}
-              onChange={(e) => onUpdateParams({ startDate: e.target.value || undefined })}
-              className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            />
-            <label htmlFor="manager-reports-end-date" className="text-text-secondary font-medium">{tManagerUi('date_to')}</label>
-            <input
-              id="manager-reports-end-date"
-              name="endDate"
-              type="date"
-              min={customStartDate || undefined}
-              aria-label={tManagerUi('date_to')}
-              value={customEndDate}
-              onChange={(e) => onUpdateParams({ endDate: e.target.value || undefined })}
-              className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            />
+          <div className="flex flex-col items-stretch sm:items-end gap-1.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
+              <label htmlFor="manager-reports-start-date" className="text-text-secondary font-medium ps-1">{tManagerUi('date_from')}</label>
+              <input
+                id="manager-reports-start-date"
+                name="startDate"
+                type="date"
+                max={customEndDate || undefined}
+                aria-label={tManagerUi('date_from')}
+                aria-invalid={Boolean(dateValidationError)}
+                aria-describedby={dateValidationError ? 'manager-reports-date-error' : undefined}
+                value={customStartDate}
+                onChange={(e) => onUpdateParams({ startDate: e.target.value || undefined })}
+                className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+              <label htmlFor="manager-reports-end-date" className="text-text-secondary font-medium">{tManagerUi('date_to')}</label>
+              <input
+                id="manager-reports-end-date"
+                name="endDate"
+                type="date"
+                min={customStartDate || undefined}
+                aria-label={tManagerUi('date_to')}
+                aria-invalid={Boolean(dateValidationError)}
+                aria-describedby={dateValidationError ? 'manager-reports-date-error' : undefined}
+                value={customEndDate}
+                onChange={(e) => onUpdateParams({ endDate: e.target.value || undefined })}
+                className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+            </div>
+            {dateValidationError && (
+              <p id="manager-reports-date-error" role="alert" className="text-badge font-semibold text-danger-text">
+                {dateValidationError}
+              </p>
+            )}
           </div>
         ) : (
           <div className="text-caption text-text-secondary flex items-center gap-1.5">

@@ -16,6 +16,9 @@ export interface ManagerAlumniActorContext {
 export interface ManagerAlumniListFilters {
   readonly branchId?: string;
   readonly search?: string;
+  readonly year?: number;
+  readonly status?: ManagerAlumniStatusValue;
+  readonly examStatus?: 'UPSC' | 'Banking' | 'CA' | 'PSC' | 'Technical';
   readonly page?: number;
   readonly limit?: number;
 }
@@ -24,6 +27,7 @@ export interface ManagerAlumniSqlRow {
   readonly id: string;
   readonly branch_id: string;
   readonly member_id: string;
+  readonly member_code?: string | null;
   readonly name: string;
   readonly phone: string | null;
   readonly left_date: string;
@@ -34,6 +38,7 @@ export interface ManagerAlumniSqlRow {
   readonly testimonial: string | null;
   readonly deposit_settlement_status: string;
   readonly deposit_amount_minor_text: string;
+  readonly live_held_deposit_minor_text?: string | null;
   readonly currency: string;
 }
 

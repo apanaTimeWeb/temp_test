@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerReceiptRecord } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { toast } from 'sonner';
 
 const LOCAL_PHONE_LEN = 10;
@@ -79,13 +80,19 @@ export function shareReceiptViaWhatsApp(r: ManagerReceiptRecord, formatCurrency:
     toast.error('Valid 10-digit phone number required for WhatsApp.', { id: 'fines-share-whatsapp-invalid' });
     return false;
   }
-  const text = encodeURIComponent(`Hello ${r.member}, your Library fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`);
+  const rawText = `Hello ${r.member}, your Library fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`;
+  const text = encodeURIComponent(rawText);
   const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
   if (!popup) {
     toast.error('Popup blocked. Please allow popups for WhatsApp.', { id: 'fines-share-whatsapp-blocked' });
     return false;
   }
   popup.opener = null;
+  recordManualWhatsappDispatch({
+    recipientPhone: targetPhone,
+    messageContent: rawText,
+    messageType: 'receipt',
+  });
   toast.success(`WhatsApp receipt link opened for ${r.member}`, { id: 'fines-share-whatsapp' });
   return true;
 }

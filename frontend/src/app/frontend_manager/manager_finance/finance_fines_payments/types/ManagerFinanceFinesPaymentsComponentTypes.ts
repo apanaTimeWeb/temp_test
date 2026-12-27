@@ -39,6 +39,7 @@ export interface PendingFineRow {
   amount: number;
   status: string;
   date: string;
+  addToRenewal?: boolean;
 }
 
 export interface PaymentHistoryRow {

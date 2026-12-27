@@ -5,10 +5,14 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { MANAGER_WHATSAPP_TEMPLATES_EVENTS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
+import {
+  MANAGER_WHATSAPP_TEMPLATES_EVENTS,
+  MANAGER_WHATSAPP_TEMPLATE_DEFAULTS,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import {
   ManagerCommunicationWhatsappTemplatesConflictException,
   ManagerCommunicationWhatsappTemplatesNotFoundException,
+  ManagerCommunicationWhatsappTemplatesValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
 import {
   ManagerCommunicationWhatsappTemplatesMapper,
@@ -43,12 +47,12 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     actor: ManagerWhatsappTemplatesActorContext,
   ): Promise<ManagerWhatsappTemplateDomain> {
     const locked = (await manager.query(
-      `SELECT id, title, dispatch_mode::text AS "dispatchMode", revision
+      `SELECT id, title, body, dispatch_mode::text AS "dispatchMode", revision
          FROM public.admin_whatsapp_templates
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, id],
-    )) as Array<{ id: string; title: string; dispatchMode: string; revision: number }>;
+    )) as Array<{ id: string; title: string; body?: string | null; dispatchMode: string; revision: number }>;
 
     const current = locked[0];
     if (!current) {
@@ -56,6 +60,26 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     }
     if (Number(current.revision) !== input.expectedRevision) {
       throw new ManagerCommunicationWhatsappTemplatesConflictException('Template was modified by another user; refresh and try again');
+    }
+    // Validate balanced {{placeholder}} braces and preserve existing required placeholders.
+    const nextBody = String(input.body ?? '');
+    const strippedPairs = nextBody.replaceAll(/\{\{[a-zA-Z0-9_.]+\}\}/g, '').replaceAll(/\{[a-zA-Z0-9_.]+\}/g, '');
+    if (strippedPairs.includes('{') || strippedPairs.includes('}')) {
+      throw new ManagerCommunicationWhatsappTemplatesValidationException('Template contains malformed or unclosed placeholder braces');
+    }
+    if (current.body) {
+      const extractTokens = (text: string): Set<string> => {
+        const matches = text.match(/\{\{[a-zA-Z0-9_.]+\}\}|\{[a-zA-Z0-9_.]+\}/g) ?? [];
+        return new Set(matches);
+      };
+      const existingTokens = extractTokens(current.body);
+      const nextTokens = extractTokens(nextBody);
+      const missing = Array.from(existingTokens).filter((tok) => !nextTokens.has(tok));
+      if (missing.length > 0) {
+        throw new ManagerCommunicationWhatsappTemplatesValidationException(
+          `Template is missing required placeholder(s): ${missing.join(', ')}`,
+        );
+      }
     }
 
     const updatedRaw = await manager.query(
@@ -97,6 +121,49 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     return domain;
   }
 
+  async resetTemplateToDefault(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    actor: ManagerWhatsappTemplatesActorContext,
+  ): Promise<ManagerWhatsappTemplateDomain> {
+    const locked = (await manager.query(
+      `SELECT id, template_key AS "templateKey", title, body, dispatch_mode::text AS "dispatchMode", revision
+         FROM public.admin_whatsapp_templates
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id],
+    )) as Array<{ id: string; templateKey: string; title: string; body: string; dispatchMode: string; revision: number }>;
+
+    const current = locked[0];
+    if (!current) throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
+    const defaultBody = MANAGER_WHATSAPP_TEMPLATE_DEFAULTS[current.templateKey];
+    if (!defaultBody) {
+      throw new ManagerCommunicationWhatsappTemplatesValidationException(`No canonical default body exists for template key: ${current.templateKey}`);
+    }
+
+    const updatedRaw = await manager.query(
+      `UPDATE public.admin_whatsapp_templates
+          SET body = $3, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING ${WHATSAPP_TEMPLATE_SELECT_COLUMNS}`,
+      [libraryId, id, defaultBody],
+    );
+    const row = unwrapReturningRows<ManagerWhatsappTemplateRow>(updatedRaw)[0];
+    if (!row) throw new ManagerCommunicationWhatsappTemplatesConflictException('Template revision conflict; refresh and try again');
+    const domain = ManagerCommunicationWhatsappTemplatesMapper.toDomain(row);
+
+    await recordTemplateAuditAndOutbox(manager, {
+      actor, libraryId, resourceType: 'admin_whatsapp_templates', resourceId: domain.id, aggregateId: domain.id,
+      operation: 'WHATSAPP_TEMPLATE_RESET_DEFAULT', eventType: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
+      detail: `Reset WhatsApp template ${domain.templateKey} to canonical default`,
+      oldValue: { title: current.title, revision: current.revision },
+      newValue: { title: domain.title, revision: domain.revision, resetToDefault: true },
+      payload: { templateId: domain.id, templateKey: domain.templateKey, revision: domain.revision, resetToDefault: true },
+    });
+    return domain;
+  }
+
   async sendTestMessage(
     manager: EntityManager,
     libraryId: string,
@@ -116,13 +183,22 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
       throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
     }
 
+    const libRows = (await manager.query(
+      `SELECT NULLIF(BTRIM(name), '') AS "libraryName"
+         FROM public.libraries
+        WHERE id = $1::uuid AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ libraryName?: string | null }>;
+    const resolvedLibraryName = libRows[0]?.libraryName?.trim() || 'Library';
+
     // Always render server-side from approved DB template body (ignore any client-supplied renderedMessage to prevent spoofing).
     const rendered = renderWhatsappTemplatePreview(tpl.body, {
       studentName: 'Test Student',
       amount: 'INR 1,200',
       dueDate: '2026-01-31',
       planName: 'Sample Plan',
-      libraryName: 'Sample Library',
+      libraryName: resolvedLibraryName,
       seat: 'S-01',
       phone: maskPhoneForAudit(input.phone),
     });

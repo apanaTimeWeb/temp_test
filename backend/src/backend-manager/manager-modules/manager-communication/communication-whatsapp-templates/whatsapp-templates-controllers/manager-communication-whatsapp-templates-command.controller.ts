@@ -85,6 +85,23 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
   }
 
   @UseInterceptors(IdempotencyInterceptor)
+  @Roles(ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/reset-default')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Reset a library-wide WhatsApp message template to canonical default (Admin/Owner only)' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Reset WhatsApp template envelope' })
+  resetTemplateToDefault(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
+    return this.service.resetTemplateToDefault(libraryId, id, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
   @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':id/test')

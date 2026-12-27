@@ -34,6 +34,7 @@ export interface AlumniStudentOption {
 export type MembersAlumniRow = {
   id: string;
   memberId?: string;
+  smartId?: string;
   name: string;
   phone: string;
   leftDate: string;

@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Mode filter tabs, debounced search input, reset button, and CSV export triggers.
 import { MANAGER_EXPENSES_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
-import { Building, CreditCard, Download, FileSpreadsheet, Loader2, RotateCcw, Search, Smartphone, Wallet, X } from 'lucide-react';
+import { Building, CreditCard, FileSpreadsheet, Loader2, RotateCcw, Search, Smartphone, Wallet, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAccountsExpensesToolbarProps {
@@ -14,7 +14,7 @@ interface ManagerAccountsExpensesToolbarProps {
   searchedCount: number;
   totalCount: number;
   timeHorizonLabel: string;
-  onExportCsv: () => void;
+  onExportCsv?: () => void;
   onExportServerCsv: () => void;
   isExportingCsv?: boolean;
 }
@@ -37,7 +37,6 @@ export function ManagerAccountsExpensesToolbar({
   searchedCount,
   totalCount,
   timeHorizonLabel,
-  onExportCsv,
   onExportServerCsv,
   isExportingCsv = false,
 }: ManagerAccountsExpensesToolbarProps) {
@@ -121,15 +120,6 @@ export function ManagerAccountsExpensesToolbar({
               horizon: timeHorizonLabel,
             })}
           </span>
-
-          <button
-            type="button"
-            onClick={onExportCsv}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-          >
-            <Download size={18} strokeWidth={2} aria-hidden="true" />
-            <span>{tUi('export_csv')}</span>
-          </button>
 
           <button
             type="button"

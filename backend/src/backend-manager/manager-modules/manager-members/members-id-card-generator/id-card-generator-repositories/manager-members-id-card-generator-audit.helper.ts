@@ -36,9 +36,12 @@ export const CANDIDATE_SELECT_SQL = `
   CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
         AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
        THEN bs.wifi_ssid ELSE NULL END AS "wifiSsid",
+  NULL::text AS "wifiPassword",
   CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
         AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
-       THEN bs.wifi_password ELSE NULL END AS "wifiPassword",
+        AND NULLIF(BTRIM(bs.wifi_ssid), '') IS NOT NULL
+        AND NULLIF(BTRIM(bs.wifi_password), '') IS NOT NULL
+       THEN true ELSE false END AS "wifiConfigured",
   COALESCE(NULLIF(BTRIM(bs.support_phone), ''), NULLIF(BTRIM(b.phone), ''), l.contact_phone) AS "helpdeskPhone",
   m.parent_phone AS "emergencyPhone",
   COALESCE(sub.plan_name, m.category, 'Monthly') AS plan,
@@ -51,6 +54,14 @@ export const CANDIDATE_SELECT_SQL = `
        THEN '/api/v1/manager/members/new-admission/' || m.id::text || '/photo'
        ELSE NULL END AS "photoUrl"
 `;
+
+/** Single-member authorized projection (GET /:id only) to render WPA Wi-Fi QR without leaking credentials in bulk /candidates. */
+export const CANDIDATE_SELECT_WITH_WIFI_SQL = CANDIDATE_SELECT_SQL.replace(
+  'NULL::text AS "wifiPassword",',
+  `CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
+        AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
+       THEN bs.wifi_password ELSE NULL END AS "wifiPassword",`,
+);
 
 export const CANDIDATE_JOINS_SQL = `
   FROM public.admin_members m

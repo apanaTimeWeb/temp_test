@@ -27,12 +27,29 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   };
 }
 
+const LOOKUP_PAGE_LIMIT = 100;
+const LOOKUP_MAX_PAGES = 5;
+
 export async function lookupManagerCollectFeeStudents(query: string): Promise<ApiResponse<CollectFeeLookupPayload>> {
-  const res = await apiFetch<unknown>(MANAGER_FINANCE_COLLECT_FEE_API.STUDENT_LOOKUP(query.trim()));
-  if (!res.success) return res;
-  const parsed = ManagerFinanceCollectFeeLookupResponseSchema.safeParse(res.data);
-  if (!parsed.success) return invalidContractResponse<CollectFeeLookupPayload>(res.requestId);
-  return { ...res, data: parsed.data };
+  const cleanQuery = query.trim();
+  const firstRes = await apiFetch<unknown>(MANAGER_FINANCE_COLLECT_FEE_API.STUDENT_LOOKUP(cleanQuery, 1, LOOKUP_PAGE_LIMIT));
+  if (!firstRes.success) return firstRes;
+  const firstParsed = ManagerFinanceCollectFeeLookupResponseSchema.safeParse(firstRes.data);
+  if (!firstParsed.success) return invalidContractResponse<CollectFeeLookupPayload>(firstRes.requestId);
+  if (!Array.isArray(firstParsed.data) || firstParsed.data.length < LOOKUP_PAGE_LIMIT) {
+    return { ...firstRes, data: firstParsed.data };
+  }
+  const merged: Array<Record<string, unknown>> = [...(firstParsed.data as Array<Record<string, unknown>>)];
+  const totalPages = typeof firstRes.meta?.totalPages === 'number' ? firstRes.meta.totalPages : LOOKUP_MAX_PAGES;
+  for (let page = 2; page <= Math.min(totalPages, LOOKUP_MAX_PAGES); page += 1) {
+    const nextRes = await apiFetch<unknown>(MANAGER_FINANCE_COLLECT_FEE_API.STUDENT_LOOKUP(cleanQuery, page, LOOKUP_PAGE_LIMIT));
+    if (!nextRes.success) break;
+    const nextParsed = ManagerFinanceCollectFeeLookupResponseSchema.safeParse(nextRes.data);
+    if (!nextParsed.success || !Array.isArray(nextParsed.data) || nextParsed.data.length === 0) break;
+    merged.push(...(nextParsed.data as Array<Record<string, unknown>>));
+    if (nextParsed.data.length < LOOKUP_PAGE_LIMIT) break;
+  }
+  return { ...firstRes, data: merged as CollectFeeLookupPayload };
 }
 
 export async function fetchManagerCollectFeeStudentPlan(
@@ -75,12 +92,18 @@ export async function submitManagerCollectFee(
     paymentDate?: string;
     billingMonth?: string;
     monthsToRenew?: number;
+    collectionType?: 'monthly' | 'dues' | 'fine' | 'partial' | 'locker';
+    periodStart?: string;
+    periodEnd?: string;
+    targetAmountMinor?: number;
+    promisedDate?: string;
     couponId?: string;
     couponCode?: string;
     promiseId?: string;
     mode: string;
     txnId?: string;
     remark?: string;
+    compositeItems?: Array<{ id: string; label: string; amountMinor: number }>;
   },
   idempotencyKey: string,
 ): Promise<ApiResponse<CollectFeeSubmitPayloadResponse>> {

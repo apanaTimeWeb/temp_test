@@ -55,6 +55,7 @@ export async function queryServerCashbookSummary(
          FROM public.admin_security_deposits d
         WHERE d.library_id = $1::uuid AND d.branch_id = $2::uuid
           AND d.collected_date = $3::date AND UPPER(d.currency) = $4::text
+          AND UPPER(COALESCE(d.mode, 'CASH')) = 'CASH'
           AND d.deleted_at IS NULL`,
       [libraryId, branchId, settlementDate, resolvedCurrency],
     ) as Promise<Array<{ deposit_count?: number; cash_deposits_minor?: string }>>,

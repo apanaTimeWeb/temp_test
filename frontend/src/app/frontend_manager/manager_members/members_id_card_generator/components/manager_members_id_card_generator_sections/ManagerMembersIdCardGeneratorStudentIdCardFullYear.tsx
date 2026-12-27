@@ -146,7 +146,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
           </div>
           <div className="fy-detail fy-d-plan">
             <div className="fy-detail-label">Plan</div>
-            <div className="fy-detail-value">Full Year</div>
+            <div className="fy-detail-value" title={data.plan || 'Full Year'}>{data.plan || 'Full Year'}</div>
           </div>
           <div className="fy-detail fy-d-locker">
             <div className="fy-detail-label">Locker</div>

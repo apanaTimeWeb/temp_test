@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Render the canonical group-admission feature view with incoming route context.
 // DATA FLOW: Next.js route page -> Main -> GroupPage.
 import { ManagerMembersGroupAdmissionBulkModal } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_dialogs/ManagerMembersGroupAdmissionBulkModal';
+import { ManagerMembersGroupAdmissionDetailModal } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_dialogs/ManagerMembersGroupAdmissionDetailModal';
 import { ManagerMembersGroupAdmissionManualModal, type GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import { ManagerMembersGroupAdmissionLoadingState } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_states/ManagerMembersGroupAdmissionLoadingState';
 import {
@@ -13,24 +14,29 @@ import type { GroupBatchSubmitMeta } from '@/app/frontend_manager/manager_member
 import { useManagerMembersGroupAdmissionData } from '@/app/frontend_manager/manager_members/members_group_admission/hooks/useManagerMembersGroupAdmissionData';
 import type { ManagerMembersGroupAdmissionGroupPageRouteProps } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionComponentTypes';
 import { sanitizeManagerGroupAdmissionCsvCell } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
-import { formatGroupAdmissionInr } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { Download, FileSpreadsheet, Plus, Upload, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [sortField, setSortField] = useState<GroupSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => window.clearTimeout(t);
+  }, [searchQuery]);
   const { recentGroups, meta: batchMeta, admissionOptions, submitManualBatch, refreshAll, isLoading, isError, error, isSubmitting } =
-    useManagerMembersGroupAdmissionData({ branchId: null }, { page: page + 1, limit: pageSize });
+    useManagerMembersGroupAdmissionData({ branchId: null }, { page: page + 1, limit: pageSize, search: debouncedSearch || undefined });
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
+  const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
 
   const toggleSort = (field: GroupSortField) => {
     if (sortField === field) {
@@ -47,10 +53,11 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
 
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    if (!q || q === debouncedSearch.toLowerCase()) return recentGroups;
     return recentGroups.filter(
-      (g) => !q || g.batchId.toLowerCase().includes(q) || g.batchName.toLowerCase().includes(q) || g.shift.toLowerCase().includes(q)
+      (g) => g.batchId.toLowerCase().includes(q) || g.batchName.toLowerCase().includes(q) || g.shift.toLowerCase().includes(q)
     );
-  }, [recentGroups, searchQuery]);
+  }, [recentGroups, searchQuery, debouncedSearch]);
 
   const sortedGroups = useMemo(() => {
     if (!sortField) return filteredGroups;
@@ -64,20 +71,23 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
     });
   }, [filteredGroups, sortField, sortDirection]);
 
-  const isClientFiltered = searchQuery.trim().length > 0;
-  const totalRows = isClientFiltered ? sortedGroups.length : batchMeta.total;
+  const totalRows = batchMeta.total;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
-  const paginatedGroups = isClientFiltered
-    ? sortedGroups.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize)
-    : sortedGroups;
+  const paginatedGroups = sortedGroups;
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
   const downloadTemplate = () => {
+    const livePlans = admissionOptions?.plans ?? [];
+    const liveShifts = admissionOptions?.shifts ?? [];
+    const plan1 = livePlans[0]?.name ?? 'Monthly Plan';
+    const plan2 = livePlans[1]?.name ?? plan1;
+    const shift1 = liveShifts[0]?.name ?? 'Morning Shift';
+    const shift2 = liveShifts[1]?.name ?? shift1;
     const headers = ['Name', 'Phone', 'Email', 'Plan', 'Shift'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
-    const sampleRow1 = ['Student One', '9000000001', 'student1@example.invalid', `Pro Monthly (${formatGroupAdmissionInr(1500)}/mo)`, 'Morning (06:00 AM – 02:00 PM)'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
-    const sampleRow2 = ['Student Two', '9000000002', 'student2@example.invalid', `Basic Monthly (${formatGroupAdmissionInr(1000)}/mo)`, 'Evening (02:00 PM – 10:00 PM)'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
+    const sampleRow1 = ['Student One', '9000000001', 'student1@example.invalid', plan1, shift1].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
+    const sampleRow2 = ['Student Two', '9000000002', 'student2@example.invalid', plan2, shift2].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
     const csv = `\uFEFF${headers}\n${sampleRow1}\n${sampleRow2}\n`;
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
@@ -146,7 +156,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           </div>
           <div>
             <h3 className="text-primary-text font-bold text-base sm:text-lg mb-1">{tManagerUi('bulk_upload_excel_csv')}</h3>
-            <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV or Excel format to register multiple candidates at once.</p>
+            <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV format (.csv, max 2 MB, up to 100 members) to register multiple candidates at once.</p>
           </div>
           <button type="button" onClick={() => setShowBulkModal(true)} className="mgr-btn-primary min-h-11 mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <FileSpreadsheet size={16} className="text-on-primary shrink-0" />
@@ -194,6 +204,13 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           setPageSize(newSize);
           setPage(0);
         }}
+        onSelectBatch={(batchId) => setSelectedBatchId(batchId)}
+      />
+
+      {/* Batch Detail Modal */}
+      <ManagerMembersGroupAdmissionDetailModal
+        batchId={selectedBatchId}
+        onClose={() => setSelectedBatchId(null)}
       />
 
       {/* Bulk Upload Modal */}

@@ -70,11 +70,18 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
               <article key={item.studentId} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-bold text-sm text-text-primary truncate">{displayValue(item.studentName)}</p>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <p className="font-bold text-sm text-text-primary truncate">{displayValue(item.studentName)}</p>
+                      {item.memberStatus?.toUpperCase() === 'EXPIRED' && (
+                        <span data-testid={`monthly-history-expired-badge-${item.studentId}`} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold border border-warning bg-warning-bg text-warning-text">
+                          {tUi('status_expired')}
+                        </span>
+                      )}
+                    </div>
                     <p className="font-mono text-xs text-text-secondary">{displayValue(item.smartId)}</p>
                   </div>
                   <span className="text-xs font-semibold px-2 py-0.5 rounded bg-primary-subtle text-primary-text border border-border shrink-0">
-                    {item.shift ? tUi('shift_badge', { shift: item.shift }) : '—'}
+                    {item.shift ? (/shift|शिफ्ट/i.test(item.shift) ? item.shift : tUi('shift_badge', { shift: item.shift })) : '—'}
                   </span>
                 </div>
                 <div className="space-y-1">
@@ -167,9 +174,16 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                           {item.studentName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <span className="font-bold text-text-primary block leading-tight">
-                            {displayValue(item.studentName)}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-text-primary leading-tight">
+                              {displayValue(item.studentName)}
+                            </span>
+                            {item.memberStatus?.toUpperCase() === 'EXPIRED' && (
+                              <span data-testid={`monthly-history-expired-badge-desktop-${item.studentId}`} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold border border-warning bg-warning-bg text-warning-text">
+                                {tUi('status_expired')}
+                              </span>
+                            )}
+                          </div>
                           <span className="font-mono text-xs text-text-secondary mt-0.5 block">
                             {displayValue(item.smartId)}
                           </span>
@@ -179,7 +193,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                     <td className="py-3 px-4">
                       <div className="space-y-0.5">
                         <span className="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
-                          {item.shift ? tUi('shift_badge', { shift: item.shift }) : '—'}
+                          {item.shift ? (/shift|शिफ्ट/i.test(item.shift) ? item.shift : tUi('shift_badge', { shift: item.shift })) : '—'}
                         </span>
                         <span className="block text-xs text-text-secondary font-mono">
                           {displayValue(item.seat)}

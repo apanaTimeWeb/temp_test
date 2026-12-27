@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Concern-split parameterized SQL read repository for shift seat gap report and matching waitlist leads (Rules 7, 0G, 29, 95).
+// RESPONSIBILITY: Concern-split parameterized SQL read repository for physical seat gap report (Admin parity) and matching waitlist leads.
 // FLOW: ManagerAccountingSeatGapReportService -> ManagerAccountingSeatGapReportReadRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
+import { MANAGER_SEAT_GAP_DEFAULT_CURRENCY } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-constants/manager-accounting-seat-gap-report.constants.js';
 import { ManagerAccountingSeatGapReportMapper } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report.mapper.js';
 import { resolveSeatGapBusinessDate } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-repositories/manager-accounting-seat-gap-report-audit.helper.js';
 
@@ -11,16 +12,16 @@ import type {
   ManagerSeatGapLeadItem,
   ManagerSeatGapLeadListResult,
   ManagerSeatGapReportListResult,
-  ShiftGapSqlRow,
+  SeatGapSqlRow,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-types/manager-accounting-seat-gap-report.types.js';
 
 /**
- * [Scope: TENANT_DB] Read-only queries across admin_shifts, admin_members, and admin_enquiries.
+ * [Scope: TENANT_DB] Read-only queries across physical admin_seats, admin_shifts, admin_members, manager_seat_allocation_history, and admin_enquiries.
  */
 @Injectable()
 export class ManagerAccountingSeatGapReportReadRepository {
   /**
-   * Lists shift-wise capacity vs active branch-scoped occupancy and revenue gap with total count and deterministic order.
+   * Lists physical FREE/MAINTENANCE/BROKEN seats with real gapDays and BigInt estimated revenue loss (MGR-28.1 parity with Admin).
    */
   async getSeatGapReport(
     manager: EntityManager,
@@ -28,70 +29,90 @@ export class ManagerAccountingSeatGapReportReadRepository {
     branchId?: string,
     pagination?: { page?: number; limit?: number },
   ): Promise<ManagerSeatGapReportListResult> {
-    const params: unknown[] = [libraryId];
-    let branchFilter = '';
+    const businessDate = await resolveSeatGapBusinessDate(manager, libraryId);
+    const params: unknown[] = [libraryId, businessDate, MANAGER_SEAT_GAP_DEFAULT_CURRENCY];
+    let branchParam: string | null = null;
     if (branchId) {
       params.push(branchId);
-      branchFilter = ` AND sh.branch_id = $${params.length}::uuid`;
+      branchParam = `$${params.length}::uuid`;
     }
     const page = Math.max(1, Number(pagination?.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(pagination?.limit ?? 50)));
     const offset = (page - 1) * limit;
-    const businessDate = await resolveSeatGapBusinessDate(manager, libraryId);
-    const dateIdx = params.length + 1;
-    const limitIdx = params.length + 2;
-    const offsetIdx = params.length + 3;
+    const limitIdx = params.length + 1;
+    const offsetIdx = params.length + 2;
 
-    const [countRows, rows] = await Promise.all([
-      manager.query(
-        `SELECT COUNT(*)::int AS total FROM public.admin_shifts sh
-          WHERE sh.library_id = $1::uuid AND sh.active = true AND sh.deleted_at IS NULL${branchFilter}`,
-        params,
-      ) as Promise<Array<{ total: number }>>,
-      manager.query(
-        `SELECT
-          sh.id::text AS shift_id,
-          sh.name AS shift_name,
-          sh.branch_id::text AS branch_id,
-          (sh.start_time || ' - ' || sh.end_time) AS timing,
-          CASE WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt ELSE COALESCE(sh.capacity, 0) END::int AS total_capacity,
-          COUNT(m.id) FILTER (
-            WHERE m.deleted_at IS NULL
-              AND m.status = 'ACTIVE'
-              AND (m.expiry_date IS NULL OR m.expiry_date >= $${dateIdx}::date)
-          )::int AS occupied_seats,
-          COALESCE(unassigned.cnt, 0)::int AS unassigned_branch_seats,
-          COALESCE(sh.monthly_price_minor, 0)::text AS monthly_rate_minor,
-          sh.currency,
-          COALESCE(sh.active, true) AS is_active
-         FROM public.admin_shifts sh
-         LEFT JOIN (
-           SELECT library_id, branch_id, shift_id, COUNT(*)::int AS cnt
-             FROM public.admin_seats
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'BROKEN' AND shift_id IS NOT NULL
-            GROUP BY library_id, branch_id, shift_id
-         ) seat_cap
-           ON seat_cap.shift_id = sh.id AND seat_cap.library_id = sh.library_id AND seat_cap.branch_id = sh.branch_id
-         LEFT JOIN (
-           SELECT library_id, branch_id, COUNT(*)::int AS cnt
-             FROM public.admin_seats
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'BROKEN' AND shift_id IS NULL
-            GROUP BY library_id, branch_id
-         ) unassigned
-           ON unassigned.library_id = sh.library_id AND unassigned.branch_id = sh.branch_id
-         LEFT JOIN public.admin_members m
-           ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
-        WHERE sh.library_id = $1::uuid AND sh.active = true AND sh.deleted_at IS NULL${branchFilter}
-        GROUP BY sh.id, sh.name, sh.branch_id, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency, sh.active, seat_cap.cnt, unassigned.cnt
-        ORDER BY sh.start_time ASC, sh.id ASC
-        LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`,
-        [...params, businessDate, limit, offset],
-      ) as Promise<ShiftGapSqlRow[]>,
-    ]);
+    const todayExpr = `$2::date`;
+    const activeExpiryExpr = `LEAST(lm.max_expiry_date::date, ${todayExpr})`;
+    const historyReleasedExpr = `LEAST(shist.max_released_date::date, ${todayExpr})`;
+    const lastOccExpr = `CASE WHEN s.status::text IN ('MAINTENANCE', 'BROKEN') AND s.last_maintenance_date IS NOT NULL THEN LEAST(s.last_maintenance_date::date, ${todayExpr}) ELSE COALESCE(GREATEST(${activeExpiryExpr}, ${historyReleasedExpr}), s.created_at::date) END`;
+    const seatBranchFilter = branchParam ? ` AND s.branch_id = ${branchParam}` : '';
+    const subBranchFilter = branchParam ? ` AND branch_id = ${branchParam}` : '';
 
+    const sql = `
+      WITH currency_ref AS (
+        SELECT COALESCE(
+          (SELECT MAX(sh0.currency) FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL),
+          (SELECT MAX(p.currency) FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL),
+          $3::text
+        ) AS currency
+      ),
+      shist AS (
+        SELECT seat_id, branch_id,
+               MAX(COALESCE(occupied_till, updated_at::date)) AS max_released_date
+          FROM public.manager_seat_allocation_history
+         WHERE library_id = $1::uuid
+           AND deleted_at IS NULL
+           AND status::text IN ('RELEASED', 'COMPLETED')${subBranchFilter}
+         GROUP BY seat_id, branch_id
+      ),
+      lm AS (
+        SELECT seat_id, branch_id, MAX(expiry_date) AS max_expiry_date
+          FROM public.admin_members
+         WHERE library_id = $1::uuid
+           AND deleted_at IS NULL
+           AND seat_id IS NOT NULL${subBranchFilter}
+         GROUP BY seat_id, branch_id
+      )
+      SELECT
+        s.id::text AS seat_id,
+        s.seat_code AS seat_code,
+        s.branch_id::text AS branch_id,
+        s.shift_id::text AS shift_id,
+        sh.name AS shift_name,
+        CASE WHEN sh.start_time IS NOT NULL AND sh.end_time IS NOT NULL THEN (sh.start_time || ' - ' || sh.end_time) ELSE NULL END AS timing,
+        s.zone_label AS floor_label,
+        ${lastOccExpr}::text AS last_occupied_date,
+        GREATEST(0, (${todayExpr} - ${lastOccExpr}))::int AS gap_days,
+        COALESCE(
+          sh.monthly_price_minor,
+          (SELECT ROUND(AVG(shb.monthly_price_minor))::bigint
+             FROM public.admin_shifts shb
+            WHERE shb.library_id = s.library_id AND shb.branch_id = s.branch_id
+              AND shb.active = true AND shb.deleted_at IS NULL AND shb.monthly_price_minor > 0),
+          0
+        )::text AS monthly_rate_minor,
+        s.status::text AS seat_status,
+        COALESCE(sh.currency, currency_ref.currency) AS currency,
+        COUNT(*) OVER()::int AS total_count
+      FROM public.admin_seats s
+      CROSS JOIN currency_ref
+      LEFT JOIN public.admin_shifts sh
+        ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id
+       AND sh.active = true AND sh.deleted_at IS NULL
+      LEFT JOIN shist ON shist.seat_id = s.id AND shist.branch_id = s.branch_id
+      LEFT JOIN lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
+      WHERE s.library_id = $1::uuid
+        AND s.deleted_at IS NULL
+        AND s.status::text IN ('FREE', 'MAINTENANCE', 'BROKEN')${seatBranchFilter}
+      ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC
+      LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`;
+
+    const rows = (await manager.query(sql, [...params, limit, offset])) as SeatGapSqlRow[];
+    const total = rows[0]?.total_count !== undefined ? Number(rows[0].total_count) : rows.length;
     return {
       items: rows.map((row) => ManagerAccountingSeatGapReportMapper.toDomain(row)),
-      total: Number(countRows[0]?.total ?? 0),
+      total: Math.max(rows.length, total),
       page,
       limit,
     };

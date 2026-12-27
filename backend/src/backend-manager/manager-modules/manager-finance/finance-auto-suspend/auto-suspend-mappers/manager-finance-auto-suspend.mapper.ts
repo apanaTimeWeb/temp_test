@@ -37,6 +37,7 @@ export class ManagerFinanceAutoSuspendMapper {
       dueFeeMinor: parseSafeDueMinor(row.dueFeeMinorText),
       consecutiveAbsentDays: Number(row.consecutiveAbsentDays ?? 0),
       expiryDate: row.expiryDate ?? null,
+      hasActivePaymentPromise: Boolean(row.hasActivePaymentPromise),
       reason: row.reason,
     };
   }

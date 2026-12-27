@@ -72,6 +72,7 @@ export interface ManagerDailySettlementQueryScope {
 
 export interface ManagerDailySettlementListParams {
   date?: string;
+  allDates?: boolean;
   branchId?: string;
   status?: ManagerDailySettlementBackendStatus;
   page?: number;
@@ -96,6 +97,8 @@ export interface HandoverConfirmationData {
   discrepancy: number;
   ownerName: string;
   managerName: string;
+  shiftName?: string;
+  settlementDate?: string;
   bankReferenceNumber?: string;
   managerNotes?: string;
 }

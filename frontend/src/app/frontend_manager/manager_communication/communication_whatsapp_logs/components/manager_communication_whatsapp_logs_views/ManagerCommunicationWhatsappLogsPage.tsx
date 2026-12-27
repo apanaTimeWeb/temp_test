@@ -6,6 +6,7 @@ import { ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog } from '@/app/
 import { ManagerCommunicationWhatsappLogsLoadingState } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/ManagerCommunicationWhatsappLogsLoadingState';
 import ManagerCommunicationWhatsappLogsNativeTable from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_table_parts/ManagerCommunicationWhatsappLogsNativeTable';
 import { ManagerCommunicationWhatsappLogsFilterBar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsFilterBar';
+import { ManagerCommunicationWhatsappLogsHubNav } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsHubNav';
 import { ManagerCommunicationWhatsappLogsKpis } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsKpis';
 import { ManagerCommunicationWhatsappLogsSectionErrorBoundary } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsSectionErrorBoundary';
 import {
@@ -37,9 +38,6 @@ export default function ManagerCommunicationWhatsappLogsPage(
 ) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_logs.ui');
   const tErrors = useTranslations('manager.manager_whatsapp_logs.errors');
-  const { logs: sourceLogs, refreshLogs, resendLog, isLoading, isResending, errorKey } =
-    useManagerCommunicationWhatsappLogsData();
-
   const [typeFilter, setTypeFilter] = useState('All');
   const [channelFilter, setChannelFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -55,6 +53,29 @@ export default function ManagerCommunicationWhatsappLogsPage(
     const timeout = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(timeout);
   }, [search]);
+
+  const dispatchModeParam =
+    channelFilter === 'Server API (1x Auto)'
+      ? 'AUTO_API_SINGLE'
+      : channelFilter === 'WhatsApp Web (Free)'
+        ? 'MANUAL_FREE_WEB'
+        : undefined;
+  const statusParam =
+    statusFilter === 'All'
+      ? undefined
+      : statusFilter === 'Pending'
+        ? 'QUEUED'
+        : statusFilter.toUpperCase();
+
+  const { logs: sourceLogs, refreshLogs, resendLog, isLoading, isResending, errorKey } =
+    useManagerCommunicationWhatsappLogsData({
+      ...(statusParam ? { status: statusParam } : {}),
+      ...(typeFilter !== 'All' ? { messageType: typeFilter } : {}),
+      ...(dispatchModeParam ? { dispatchMode: dispatchModeParam } : {}),
+      ...(dateFrom ? { dateFrom } : {}),
+      ...(dateTo ? { dateTo } : {}),
+      ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+    });
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
   const filtered = useMemo(() => {
@@ -88,7 +109,11 @@ export default function ManagerCommunicationWhatsappLogsPage(
     setActionErrorKey(null);
     try {
       const res = await exportManagerWhatsappLogsReport({
-        ...(statusFilter !== 'All' ? { status: statusFilter.toUpperCase() } : {}),
+        ...(statusParam ? { status: statusParam } : {}),
+        ...(typeFilter !== 'All' ? { messageType: typeFilter } : {}),
+        ...(dispatchModeParam ? { dispatchMode: dispatchModeParam } : {}),
+        ...(dateFrom ? { dateFrom } : {}),
+        ...(dateTo ? { dateTo } : {}),
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
       });
       if (!res.success) {
@@ -116,6 +141,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
   const totalCount = sourceLogs.length;
   const deliveredCount = sourceLogs.filter((l) => l.status === 'Delivered' || l.status === 'Read').length;
   const sentCount = sourceLogs.filter((l) => l.status === 'Sent').length;
+  const pendingCount = sourceLogs.filter((l) => l.status === 'Pending').length;
   const failedCount = sourceLogs.filter((l) => l.status === 'Failed').length;
 
   const handleResendLog = useCallback(
@@ -138,10 +164,12 @@ export default function ManagerCommunicationWhatsappLogsPage(
     [tManagerUi, handleResendLog, isResending],
   );
 
-  if (isLoading && sourceLogs.length === 0) return <ManagerCommunicationWhatsappLogsLoadingState />;
+  if (isLoading && sourceLogs.length === 0 && !hasActiveFilters) return <ManagerCommunicationWhatsappLogsLoadingState />;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12" data-testid="manager_whatsapp_logs-page" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      <ManagerCommunicationWhatsappLogsHubNav />
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -169,7 +197,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
         </div>
       </div>
 
-      <ManagerCommunicationWhatsappLogsKpis totalCount={totalCount} deliveredCount={deliveredCount} sentCount={sentCount} failedCount={failedCount} isError={Boolean(errorKey)} isLoading={isLoading} tManagerUi={tManagerUi} />
+      <ManagerCommunicationWhatsappLogsKpis totalCount={totalCount} deliveredCount={deliveredCount} sentCount={sentCount} pendingCount={pendingCount} failedCount={failedCount} isError={Boolean(errorKey)} isLoading={isLoading} tManagerUi={tManagerUi} />
 
       <ManagerCommunicationWhatsappLogsFilterBar search={search} setSearch={setSearch} typeFilter={typeFilter} setTypeFilter={setTypeFilter} channelFilter={channelFilter} setChannelFilter={setChannelFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} tManagerUi={tManagerUi} />
 

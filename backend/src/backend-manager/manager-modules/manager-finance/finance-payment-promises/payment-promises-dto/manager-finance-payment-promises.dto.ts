@@ -128,4 +128,9 @@ export class MarkPaymentPromisePaidDto {
   @IsString()
   @MaxLength(MANAGER_PAYMENT_PROMISES_LIMITS.TXN_ID_MAX)
   txnId?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-26', description: 'Optional settlement date (YYYY-MM-DD); defaults to tenant business date' })
+  @IsOptional()
+  @IsDateString()
+  paymentDate?: string;
 }

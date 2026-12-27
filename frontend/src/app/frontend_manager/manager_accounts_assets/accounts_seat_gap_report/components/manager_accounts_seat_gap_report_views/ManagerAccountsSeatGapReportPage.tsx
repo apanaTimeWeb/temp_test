@@ -14,7 +14,6 @@ import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_acco
 import { useManagerAccountsSeatGapReportFilters } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportFilters';
 import type { GapRow, GapSortField } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
-import { exportSeatGapReportCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportCsv';
 import {
   filterGapRowsByTimeHorizon,
   matchesShiftBucket,
@@ -96,10 +95,18 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
-  const handleExportCsv = () => {
-    exportSeatGapReportCsv(sortedRows);
-    toast.success(tUi('toast_csv_exported'), { id: 'manager-seat-gap-export-csv' });
-  };
+  const shiftOptions = useMemo(() => {
+    const base = [
+      { id: 'all', label: tUi('all_shifts'), count: data.gapList.length },
+      { id: 'Morning', label: tUi('morning'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length },
+      { id: 'Afternoon', label: tUi('afternoon'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length },
+      { id: 'Evening', label: tUi('evening'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Evening')).length },
+      { id: 'Full Day', label: tUi('full_day'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Full Day')).length },
+    ];
+    const nightCount = data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length;
+    if (nightCount > 0) base.push({ id: 'Night', label: tUi('night'), count: nightCount });
+    return base;
+  }, [data.gapList, tUi]);
 
   const vacantRows = visible.filter((r) => r.status === 'vacant');
   const totalLoss = vacantRows.reduce((s, r) => s + r.revenueLoss, 0);
@@ -130,7 +137,6 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
         isRefreshing={data.isFetching}
         isExportingCsv={data.isExportingCsv}
         onPrint={() => window.print()}
-        onExportCsv={handleExportCsv}
         onExportServerCsv={() => void data.exportServerCsv()}
         onRefresh={() => void data.refetchReport()}
       />
@@ -180,10 +186,13 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           searchQuery={filters.searchQuery}
           onSearchChange={(q) => { filters.setSearchQuery(q); setPage(0); }}
           floors={floors}
+          shiftOptions={shiftOptions}
           counts={{
             all: data.gapList.length,
             morning: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length,
             afternoon: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length,
+            evening: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Evening')).length,
+            fullDay: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Full Day')).length,
             night: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length,
           }}
           onResetFilters={handleResetFilters}

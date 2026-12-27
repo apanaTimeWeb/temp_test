@@ -57,11 +57,21 @@ export class ManagerMembersReferralBonusService {
       if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerMembersReferralBonusNotFoundException('Branch not found');
       }
+      const dateFrom = query.dateFrom?.trim().slice(0, 10);
+      const dateTo = query.dateTo?.trim().slice(0, 10);
+      if ((dateFrom && !/^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) || (dateTo && !/^\d{4}-\d{2}-\d{2}$/.test(dateTo))) {
+        throw new ManagerMembersReferralBonusValidationException('Invalid date filter format (expected YYYY-MM-DD)');
+      }
+      if (dateFrom && dateTo && dateFrom > dateTo) {
+        throw new ManagerMembersReferralBonusValidationException('dateFrom must be on or before dateTo');
+      }
       const { items, total, page, limit } = await this.repository.listReferrals(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
         status: query.status,
         method: query.method,
         search: query.search,
+        dateFrom,
+        dateTo,
         page: query.page,
         limit: query.limit,
       });
@@ -114,7 +124,7 @@ export class ManagerMembersReferralBonusService {
     return runRefOp(async () => ({
       success: true, message: MANAGER_MEMBERS_REFERRAL_BONUS_MESSAGES.CREATED,
       data: await ds.transaction((em) => this.repository.createReferralBonus(em, validLibraryId, {
-        referrerMemberId, referredMemberId, referredMemberName, bonusMinor: dto.bonusMinor,
+        referrerMemberId, referredMemberId, referredMemberName, bonusMinor: dto.bonusMinor, plannedMethod: dto.plannedMethod,
       }, scopedActor)),
       requestId: resolveRefRequestId(actor), statusCode: HttpStatus.CREATED,
     }));

@@ -16,7 +16,7 @@ import {
   renewalMinorToSafeNumber,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
-import { autoReleaseSeatsTx, releaseSingleSeatTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
+import { autoReleaseSeatsTx, releaseSingleSeatTx, resolveRenewalActorDisplayName } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
 import {
   assertCurrencyAndDiscount,
   lockMemberForRenewalTx,
@@ -72,7 +72,7 @@ export class ManagerFinanceRenewalsRepository {
     const newTotalDueBig = combinedPayableBig > feePaymentBig ? combinedPayableBig - feePaymentBig : 0n;
     const cycleDueBig = totalBig > feePaymentBig ? totalBig - feePaymentBig : 0n;
     const receiptNumber = `RCP-REN-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
-    const receivedBy = actor.actorId?.trim() || 'Manager';
+    const receivedBy = await resolveRenewalActorDisplayName(manager, libraryId, actor.actorId);
 
     await manager.query(
       `UPDATE public.admin_members
@@ -103,13 +103,33 @@ export class ManagerFinanceRenewalsRepository {
         planPriceBig.toString(), discountBig.toString(), totalBig.toString(), feePaymentBig.toString(), cycleDueBig.toString(), currency,
       ],
     );
+    let planName: string | null = null;
+    const planNameRows = (await manager.query(
+      `SELECT name FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, plan.id],
+    )) as Array<{ name?: string }>;
+    planName = planNameRows[0]?.name ?? null;
+    let shiftName: string | null = null;
+    if (member.shift_id) {
+      const shiftRows = (await manager.query(
+        `SELECT name FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, member.branch_id, member.shift_id],
+      )) as Array<{ name?: string }>;
+      shiftName = shiftRows[0]?.name ?? null;
+    }
     await manager.query(
       `INSERT INTO public.admin_payments (
         id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-        late_fee_minor, currency, mode, received_by, status, remark
+        late_fee_minor, currency, mode, received_by, status, remark,
+        plan_name, shift_name, period_start, period_end
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, $12::bigint, $8,
-        $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11)`,
-      [paymentId, libraryId, member.branch_id, receiptNumber, memberId, input.businessDate, feePaymentBig.toString(), currency, input.paymentMode, receivedBy, input.remark, fineTotalBig.toString()],
+        $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11,
+        $13, $14, $15::date, $16::date)`,
+      [
+        paymentId, libraryId, member.branch_id, receiptNumber, memberId, input.businessDate,
+        feePaymentBig.toString(), currency, input.paymentMode, receivedBy, input.remark, fineTotalBig.toString(),
+        planName, shiftName, baseStart, newExpiryDate,
+      ],
     );
     if (paidBig > 0n) {
       const journalId = randomUUID();
@@ -169,8 +189,8 @@ export class ManagerFinanceRenewalsRepository {
     return { memberId, sent: true };
   }
 
-  releaseSeat(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
-    return releaseSingleSeatTx(manager, libraryId, memberId, actor);
+  releaseSeat(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext, businessDate?: string): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
+    return releaseSingleSeatTx(manager, libraryId, memberId, actor, businessDate);
   }
 
   autoReleaseSeats(manager: EntityManager, libraryId: string, businessDate: string, actor: ManagerRenewalsActorContext): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {

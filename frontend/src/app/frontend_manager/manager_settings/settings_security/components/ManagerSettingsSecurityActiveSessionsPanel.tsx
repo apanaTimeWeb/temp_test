@@ -2,19 +2,21 @@
 
 import type { ManagerActiveSession } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import { AlertTriangle, CheckCircle2, Clock, Globe, Laptop, Loader2, LogOut, MapPin, Monitor, Smartphone } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Globe, Laptop, Loader2, LogOut, MapPin, Monitor, Search, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 interface ManagerSettingsSecurityActiveSessionsPanelProps {
   sessions: ManagerActiveSession[];
+  totalCount?: number;
   onRevokeSession: (sessionId: string) => Promise<boolean> | void;
   onLogoutAllOtherSessions: () => Promise<boolean> | void;
 }
 
 export function ManagerSettingsSecurityActiveSessionsPanel({
   sessions,
+  totalCount,
   onRevokeSession,
   onLogoutAllOtherSessions,
 }: ManagerSettingsSecurityActiveSessionsPanelProps) {
@@ -23,6 +25,9 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
   const [confirmRevokeTarget, setConfirmRevokeTarget] = useState<ManagerActiveSession | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [isRevokingAll, setIsRevokingAll] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   useModalScrollLock(showLogoutAllModal || Boolean(confirmRevokeTarget));
 
   useEffect(() => {
@@ -65,6 +70,28 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
   };
 
   const otherSessionsCount = sessions.filter((s) => !s.isCurrent).length;
+  const totalSessions = totalCount !== undefined && totalCount > sessions.length ? totalCount : sessions.length;
+
+  const filteredSessions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return sessions;
+    return sessions.filter((s) =>
+      (s.device ?? '').toLowerCase().includes(q) ||
+      (s.browser ?? '').toLowerCase().includes(q) ||
+      (s.os ?? '').toLowerCase().includes(q) ||
+      (s.ip ?? '').toLowerCase().includes(q) ||
+      (s.location ?? '').toLowerCase().includes(q),
+    );
+  }, [sessions, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredSessions.length / pageSize));
+  const effectivePage = Math.min(Math.max(0, page), totalPages - 1);
+  const startItem = filteredSessions.length === 0 ? 0 : effectivePage * pageSize + 1;
+  const endItem = Math.min((effectivePage + 1) * pageSize, filteredSessions.length);
+  const paginatedSessions = useMemo(
+    () => filteredSessions.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize),
+    [filteredSessions, effectivePage, pageSize],
+  );
 
   return (
     <div data-testid="manager_settings_security-sessions-panel" className="space-y-4">
@@ -72,7 +99,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
         <div>
           <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
             <Monitor size={18} className="text-warning" />
-            <span>{tUi('sessions_heading')} ({sessions.length})</span>
+            <span>{tUi('sessions_heading')} ({totalSessions})</span>
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">{tUi('sessions_subheading')}</p>
         </div>
@@ -89,11 +116,35 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
         )}
       </div>
 
-      {sessions.length === 0 ? (
+      {sessions.length > 0 && (
+        <div className="relative max-w-sm">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
+            placeholder={tUi('col_device_browser')}
+            aria-label={tUi('col_device_browser')}
+            className="min-h-11 w-full rounded-lg border border-border bg-surface pl-9 pr-9 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => { setSearchQuery(''); setPage(0); }}
+              aria-label={tUi('btn_cancel')}
+              className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
+            >
+              <X size={13} />
+            </button>
+          )}
+        </div>
+      )}
+
+      {filteredSessions.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-text-secondary">{tUi('no_active_sessions')}</div>
       ) : (
         <div className="grid grid-cols-1 gap-2.5">
-          {sessions.map((session) => (
+          {paginatedSessions.map((session) => (
             <div key={session.id} className={`rounded-xl border p-3.5 sm:p-4 ${session.isCurrent ? 'border-success bg-success-bg shadow-sm' : 'mgr-sec-session-card'}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -139,6 +190,43 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {filteredSessions.length > pageSize && (
+        <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-text-secondary">
+          <div className="flex items-center gap-3">
+            <span>{startItem}–{endItem} / {filteredSessions.length}</span>
+            <select
+              aria-label={tUi('rows_label')}
+              value={pageSize}
+              onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
+              className="min-h-11 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-text-primary cursor-pointer"
+            >
+              {[10, 20, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={effectivePage <= 0}
+              aria-label={tUi('previous_batch')}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning-text disabled:opacity-30 text-xs font-semibold cursor-pointer"
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <span className="text-xs text-text-secondary px-1 font-mono">{effectivePage + 1} / {totalPages}</span>
+            <button
+              type="button"
+              disabled={effectivePage >= totalPages - 1}
+              aria-label={tUi('next_batch')}
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning-text disabled:opacity-30 text-xs font-semibold cursor-pointer"
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 

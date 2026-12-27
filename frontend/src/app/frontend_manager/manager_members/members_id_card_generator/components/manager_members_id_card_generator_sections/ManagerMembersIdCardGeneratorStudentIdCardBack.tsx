@@ -25,9 +25,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
   const brandName = (data.brandName ?? '').trim() || (data.branch ?? '').trim() || 'Library Branch';
   const branchLabel = (data.branch ?? '').trim() || '—';
   const isWifiEligible =
-    data.status !== 'Blocked' &&
-    data.status !== 'Expired' &&
-    data.status !== 'Suspended' &&
+    data.status === 'Active' &&
     Boolean((data.wifiSsid ?? '').trim()) &&
     Boolean((data.wifiPassword ?? '').trim());
   const helpdeskPhone = (data.helpdeskPhone ?? '').trim() || '—';
@@ -115,7 +113,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
             ) : (
               <div className="my-auto px-1 leading-tight">
                 <div className="text-xs font-bold text-text-secondary" data-testid="id-card-wifi-disabled">
-                  {data.status === 'Blocked' || data.status === 'Expired' || data.status === 'Suspended'
+                  {data.status !== 'Active'
                     ? 'Wi-Fi Disabled'
                     : 'Not Configured'}
                 </div>

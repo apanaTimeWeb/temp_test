@@ -41,6 +41,7 @@ export const managerCrmEnquirySchema = z.object({
   status: z.enum(MANAGER_CRM_STATUS_VALUES),
   source: z.string().nullable().optional(),
   handledBy: z.object({ name: z.string().nullable().optional() }).nullable().optional(),
+  enquiryDate: z.string().nullable().optional(),
   createdAt: z.string(),
   preferredBranch: z.string().nullable().optional(),
   followUps: z.array(managerCrmFollowUpSchema).nullable().optional(),

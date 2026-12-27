@@ -9,6 +9,7 @@ import {
   MANAGER_AUTO_SUSPEND_MESSAGES,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
 import { ManagerFinanceAutoSuspendForbiddenException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+import { checkAutoSuspendKioskAccess } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-kiosk.helper.js';
 import { ManagerFinanceAutoSuspendReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-read.repository.js';
 import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend.repository.js';
 import {
@@ -27,10 +28,12 @@ import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerFinanceAutoSuspendItemDomain,
+  ManagerFinanceAutoSuspendKioskCheckResultDomain,
   ManagerFinanceAutoSuspendListPayloadDomain,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 import type {
   ManagerAutoSuspendActionDto,
+  ManagerAutoSuspendKioskCheckDto,
   ManagerAutoSuspendQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import type {
@@ -189,6 +192,29 @@ export class ManagerFinanceAutoSuspendService {
         data: await ds.transaction((em) =>
           this.repository.reinstateMember(em, validLibraryId, validId, businessDate, reason, actor),
         ),
+        requestId: resolveAutoSuspendRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async checkKioskAccess(
+    libraryId: string | undefined,
+    dto: ManagerAutoSuspendKioskCheckDto,
+    actor: ManagerAutoSuspendActorContext = {},
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendKioskCheckResultDomain>> {
+    const validLibraryId = assertAutoSuspendUuid(libraryId, 'libraryId');
+    const validMemberId = assertAutoSuspendUuid(dto.memberId, 'memberId');
+    const actorBranchId = actor.actorBranchId ? assertAutoSuspendUuid(actor.actorBranchId, 'actorBranchId') : undefined;
+    const ds = assertAutoSuspendDb(this.dataSource);
+
+    return runAutoSuspendOp(async () => {
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const data = await checkAutoSuspendKioskAccess(ds.manager, validLibraryId, validMemberId, businessDate, actorBranchId);
+      return {
+        success: true,
+        message: 'KIOSK_CHECK_COMPLETED',
+        data,
         requestId: resolveAutoSuspendRequestId(actor),
         statusCode: HttpStatus.OK,
       };

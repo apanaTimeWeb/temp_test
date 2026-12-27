@@ -44,7 +44,7 @@ export function ManagerMembersAlumniTable({
   setSearchQuery,
   yearFilter,
   setYearFilter,
-  yearOptions = ['2026', '2025', '2024'],
+  yearOptions = [],
   examFilter,
   setExamFilter,
   statusFilter,
@@ -177,6 +177,7 @@ export function ManagerMembersAlumniTable({
                 <option value="Cleared Exam">{tManagerUi('status_cleared_exam')}</option>
                 <option value="Employed">{tManagerUi('status_employed')}</option>
                 <option value="Higher Studies">{tManagerUi('status_higher_studies')}</option>
+                <option value="Other">Other</option>
               </select>
             </div>
 

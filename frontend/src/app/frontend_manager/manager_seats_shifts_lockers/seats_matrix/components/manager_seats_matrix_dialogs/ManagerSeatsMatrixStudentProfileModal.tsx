@@ -3,8 +3,9 @@
 import { ManagerSeatsMatrixStudentPhotoLightbox } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentPhotoLightbox';
 import { ManagerSeatsMatrixStudentProfileBento } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileBento';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { RegisteredStudentCandidate, SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { CheckCircle2, ExternalLink, GraduationCap, MessageCircle, ShieldCheck, X, ZoomIn } from 'lucide-react';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -12,6 +13,7 @@ export interface ManagerSeatsMatrixStudentProfileModalProps {
   isOpen: boolean;
   seat: SeatData | null;
   candidates?: RegisteredStudentCandidate[];
+  shifts?: SeatMatrixBranchShift[];
   defaultCountryCode?: string;
   onClose: () => void;
   onNavigateToDirectory?: (smartId: string) => void;
@@ -32,6 +34,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
   isOpen,
   seat,
   candidates = [],
+  shifts = [],
   defaultCountryCode,
   onClose,
   onNavigateToDirectory,
@@ -67,7 +70,15 @@ export function ManagerSeatsMatrixStudentProfileModal({
 
   const gender = candidate?.gender || seat.studentGender || '—';
   const targetExam = candidate?.exam?.trim() || '—';
-  const shiftDisplay = shift !== '—' ? `${shift} Shift` : '—';
+  const matchedShift = shift !== '—'
+    ? shifts.find((sh) => sh.name.trim().toLowerCase() === shift.toLowerCase())
+    : undefined;
+  const shiftDisplay =
+    matchedShift?.startTime && matchedShift?.endTime
+      ? `${matchedShift.startTime} – ${matchedShift.endTime}`
+      : shift !== '—'
+        ? (shift.toLowerCase().includes('shift') ? shift : `${shift} Shift`)
+        : '—';
 
   const rawPhone = (candidate?.phone ?? '').replace(/\D/g, '');
   const waPhone = buildWhatsappPhone(rawPhone, defaultCountryCode);
@@ -161,6 +172,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                   href={`https://wa.me/${waPhone}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => recordManualWhatsappDispatch({ recipientPhone: waPhone, messageContent: `Seat ${seatId} student contact initiated`, messageType: 'notice' })}
                   className="inline-flex items-center gap-1.5 px-3.5 min-h-11 rounded-xl text-xs font-bold bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer"
                 >
                   <MessageCircle size={14} /> Send WhatsApp

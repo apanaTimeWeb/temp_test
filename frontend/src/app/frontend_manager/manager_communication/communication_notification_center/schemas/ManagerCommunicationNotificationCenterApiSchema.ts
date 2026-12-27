@@ -58,7 +58,8 @@ export const ManagerNotificationMembersListSchema = z
   .transform((payload) => {
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((row) => ({
-      id: String(row.memberCode ?? row.id ?? ''),
+      id: String(row.id ?? row.memberCode ?? ''),
+      ...(row.memberCode ? { memberCode: String(row.memberCode) } : {}),
       name: row.name,
       phone: row.phone ?? '',
       seat: row.seatCode ?? row.seat ?? undefined,

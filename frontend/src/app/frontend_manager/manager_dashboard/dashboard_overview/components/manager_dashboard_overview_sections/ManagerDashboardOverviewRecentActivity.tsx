@@ -47,6 +47,34 @@ export function ManagerDashboardOverviewRecentActivity({
     }
   };
 
+  const getMemberStatusBadge = (status: string) => {
+    switch (status.toUpperCase()) {
+      case 'ACTIVE':
+        return 'bg-success-bg text-success-text border-border';
+      case 'EXPIRED':
+      case 'PENDING':
+        return 'bg-warning-bg text-warning-text border-border';
+      case 'SUSPENDED':
+      case 'BLOCKED':
+        return 'bg-danger-bg text-danger-text border-border';
+      default:
+        return 'bg-card text-text-secondary border-border';
+    }
+  };
+
+  const localizeMemberStatus = (status: string) => {
+    const normalized = status.toUpperCase();
+    const keys: Record<string, string> = {
+      ACTIVE: 'recent_member_status_active',
+      EXPIRED: 'recent_member_status_expired',
+      SUSPENDED: 'recent_member_status_suspended',
+      BLOCKED: 'recent_member_status_blocked',
+      PENDING: 'recent_member_status_pending',
+      INACTIVE: 'recent_member_status_inactive',
+    };
+    return keys[normalized] ? tManagerUi(keys[normalized]) : status;
+  };
+
   const localizeStatus = (value: string) => {
     const keys: Record<string, string> = {
       New: 'recent_status_new',
@@ -126,12 +154,20 @@ export function ManagerDashboardOverviewRecentActivity({
                 <tbody className="divide-y divide-border">
                   {admissions.map((row, index) => (
                     <tr key={`${row.smartId}-${index}`} className="hover:bg-surface-hover motion-safe:transition-colors">
-                      <td className="w-5/12 py-3 truncate font-semibold text-text-primary">
-                        <div className="flex items-center gap-2">
+                      <td className="w-5/12 py-3 font-semibold text-text-primary">
+                        <div className="flex items-center gap-2 min-w-0">
                           <div className="w-6 h-6 rounded-full bg-warning-bg text-warning-text font-bold text-xs flex items-center justify-center shrink-0">
                             {row.name.charAt(0)}
                           </div>
                           <span className="truncate">{row.name}</span>
+                          {row.status && (
+                            <span
+                              data-testid="manager-dashboard-recent-admission-status"
+                              className={`inline-flex shrink-0 px-1.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide border ${getMemberStatusBadge(row.status)}`}
+                            >
+                              {localizeMemberStatus(row.status)}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="w-4/12 py-3">

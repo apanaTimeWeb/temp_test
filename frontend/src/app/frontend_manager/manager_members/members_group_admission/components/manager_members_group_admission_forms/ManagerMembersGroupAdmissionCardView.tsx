@@ -1,9 +1,10 @@
 'use client';
 import { ManagerMembersGroupAdmissionCardExtraFields } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionCardExtraFields';
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
-import { ALL_SEAT_OPTIONS, isAdjacentSeat } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
+import { isAdjacentSeat } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { Armchair, Clock, CreditCard, GraduationCap, Phone, Trash2, User } from 'lucide-react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useTranslations } from 'next-intl';
 
 interface ManagerMembersGroupAdmissionCardViewProps {
   manualRows: GroupStudentEntry[];
@@ -22,7 +23,8 @@ export function ManagerMembersGroupAdmissionCardView({
   planOptions,
   seatOptions,
 }: ManagerMembersGroupAdmissionCardViewProps) {
-  const effectiveSeats = seatOptions ?? ALL_SEAT_OPTIONS;
+  const tManagerUi = useTranslations('manager.manager_group_admission.ui');
+  const effectiveSeats = seatOptions ?? [];
   return (
     <div className="space-y-4">
       {manualRows.map((row, index) => (
@@ -65,7 +67,7 @@ export function ManagerMembersGroupAdmissionCardView({
                     updateStudent(
                       index,
                       'name',
-                      e.target.value.replace(/[^a-zA-Z\s.-]/g, '').slice(0, 50)
+                      e.target.value.replace(/[^\p{L}\p{M}\s.-]/gu, '').slice(0, 50)
                     )
                   }
                 />
@@ -123,7 +125,7 @@ export function ManagerMembersGroupAdmissionCardView({
               <label className="text-xs font-medium text-text-secondary block mb-1">Target Exam (Optional)</label>
               <div className="mgr-input-icon-wrap">
                 <GraduationCap size={15} className="mgr-input-icon text-text-secondary" />
-                <input id="membersgroupadmissioncardview_e_g_upsc_neet_1" name="e_g_upsc_neet_1"
+                <input id={`grp-card-exam-${row.id}`} name={`memberPreparationFor_${index}`}
                   type="text"
                   maxLength={60}
                   className="mgr-input mgr-input-with-icon text-xs"
@@ -135,7 +137,7 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-xs font-medium text-text-secondary block mb-1">Shift Selection (Multi-Shift Available)</label>
+              <label htmlFor={`grp-card-shift-${row.id}`} className="text-xs font-medium text-text-secondary block mb-1">{tManagerUi('shift_selection')}</label>
               <div className="mgr-input-icon-wrap">
                 <Clock size={15} className="mgr-input-icon text-text-secondary" />
                 <select
@@ -155,14 +157,17 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-text-secondary block mb-1">Membership Plan</label>
+              <label className="text-xs font-medium text-text-secondary block mb-1">Membership Plan (Batch)</label>
               <div className="mgr-input-icon-wrap">
                 <CreditCard size={15} className="mgr-input-icon text-text-secondary" />
                 <select
                   id={`grp-card-plan-${row.id}`}
                   name={`memberPlan_${index}`}
-                  className="mgr-select mgr-input-with-icon text-xs"
+                  className="mgr-select mgr-input-with-icon text-xs opacity-70 cursor-not-allowed"
                   value={row.plan}
+                  disabled
+                  aria-disabled="true"
+                  title="Plan is controlled by the batch plan selector above"
                   onChange={(e) => updateStudent(index, 'plan', e.target.value)}
                 >
                   {planOptions.map((opt) => (
@@ -188,7 +193,7 @@ export function ManagerMembersGroupAdmissionCardView({
                   { value: 'Any Seat', label: 'Any Available Seat' },
                   ...effectiveSeats.map((st): ComboboxOption => ({ value: st, label: st })),
                 ]}
-                value={row.seatPreference || `S-${String(index + 1).padStart(2, '0')}`}
+                value={row.seatPreference || 'Any Seat'}
                 onChange={(val) => updateStudent(index, 'seatPreference', val)}
                 placeholder="Select seat..."
                 searchPlaceholder="Search seat..."

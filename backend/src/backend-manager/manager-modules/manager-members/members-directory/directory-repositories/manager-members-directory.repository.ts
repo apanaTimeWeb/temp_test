@@ -79,14 +79,17 @@ export class ManagerMembersDirectoryRepository {
     const businessDate = await this.readRepo.resolveTenantBusinessDate(manager, libraryId);
     const refs = await resolveBranchScopedMemberRefs(manager, libraryId, member.branch_id, member.seat_id, member.locker_id, dto);
     const nextStatus = dto.status ? (dto.status === 'ON_LEAVE' ? 'SUSPENDED' : dto.status) : null;
-    const deptValue = dto.department ?? dto.preparationFor ?? dto.college ?? null;
+    const deptValue = dto.department ?? null;
     const resolvedParentEmail = dto.parentEmail
       ?? (dto.guardian && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dto.guardian) ? dto.guardian : null);
     const resolvedGuardianName = dto.guardian && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dto.guardian) ? dto.guardian.trim().slice(0, 120) : null;
     await manager.query(
       `UPDATE public.admin_members
           SET name = COALESCE($3, name), phone = COALESCE($4, phone), email = COALESCE($5, email),
-              address = COALESCE($6, address), department = COALESCE($7, department), dob = COALESCE($8::date, dob),
+              address = COALESCE($6, address), department = COALESCE($7, department),
+              college = COALESCE($23, college), preparation_for = COALESCE($24, preparation_for),
+              remarks = COALESCE($25, remarks), floor = COALESCE($26, floor),
+              dob = COALESCE($8::date, dob),
               gender = COALESCE($9, gender), parent_email = COALESCE($10, parent_email), parent_phone = COALESCE($11, parent_phone),
               guardian_name = COALESCE($22, guardian_name),
               expiry_date = COALESCE($12::date, expiry_date), category = COALESCE($13, category),
@@ -101,7 +104,7 @@ export class ManagerMembersDirectoryRepository {
         deptValue, dto.dob?.slice(0, 10) ?? null, dto.gender ?? null, resolvedParentEmail,
         dto.emergencyContact ?? null, dto.expiryDate?.slice(0, 10) ?? null, dto.type ?? null,
         refs.planId, refs.shiftId, refs.seatId, refs.lockerId, memberId, nextStatus, refs.clearSeat, refs.clearLocker,
-        resolvedGuardianName,
+        resolvedGuardianName, dto.college ?? null, dto.preparationFor ?? null, dto.remarks ?? null, dto.floor ?? null,
       ],
     );
     const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;

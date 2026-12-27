@@ -68,6 +68,35 @@ export class ManagerFinanceFinesPaymentsReadRepository {
       : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   }
 
+  /** Lists active branch-scoped member options for issuing a manual fine. */
+  async listMemberCandidates(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    search?: string,
+  ): Promise<Array<{ id: string; name: string; smartId: string; status: string }>> {
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'BLOCKED'`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (search?.trim()) {
+      const escaped = search.trim().replaceAll(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (name ILIKE $${params.length} ESCAPE '\\' OR COALESCE(member_code, '') ILIKE $${params.length} ESCAPE '\\')`;
+    }
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(member_code, '') AS "smartId", status::text AS status
+         FROM public.admin_members
+        WHERE ${where}
+        ORDER BY name ASC, id ASC
+        LIMIT 200`,
+      params,
+    )) as Array<{ id: string; name: string; smartId: string; status: string }>;
+    return rows;
+  }
+
   /** Lists fines with branch-scoped joins, BigInt text casts, COUNT(*), and deterministic tie-breaker. */
   async listFines(
     manager: EntityManager,
@@ -167,7 +196,22 @@ export class ManagerFinanceFinesPaymentsReadRepository {
               COALESCE(p.late_fee_minor, 0)::bigint::text AS "lateFeeMinorText",
               COALESCE(p.currency, 'INR') AS currency,
               p.mode::text AS mode, p.status::text AS status, p.payment_date::text AS "paymentDate",
-              p.received_by AS "receivedBy", p.remark
+              COALESCE(
+                (SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st
+                  WHERE st.library_id = p.library_id AND st.deleted_at IS NULL
+                    AND p.received_by ~* '^[0-9a-f-]{36}$'
+                    AND (st.id::text = p.received_by OR st.master_user_id::text = p.received_by)
+                  LIMIT 1),
+                (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u
+                  WHERE u.deleted_at IS NULL AND p.received_by ~* '^[0-9a-f-]{36}$'
+                    AND u.id::text = p.received_by
+                  LIMIT 1),
+                (SELECT NULLIF(BTRIM(u.email), '') FROM public.users u
+                  WHERE u.deleted_at IS NULL AND p.received_by ~* '^[0-9a-f-]{36}$'
+                    AND u.id::text = p.received_by
+                  LIMIT 1),
+                p.received_by
+              ) AS "receivedBy", p.remark
         ${joins}
         WHERE ${where}
         ORDER BY p.payment_date DESC, p.created_at DESC, p.id DESC

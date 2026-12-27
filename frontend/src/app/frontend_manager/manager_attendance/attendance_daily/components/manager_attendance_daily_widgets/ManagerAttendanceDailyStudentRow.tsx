@@ -59,14 +59,16 @@ export function ManagerAttendanceDailyStudentRow({
         </div>
         <div className="text-xs text-text-secondary mt-0.5 flex items-center gap-1.5 flex-wrap">
           <span className="font-mono">{displayValue(student.smartId)}</span>
-          {student.shift && (
-            <>
-              <span>·</span>
-              <span>
-                {shiftMap[student.shift] ?? student.shift} {tUi('shift_dbd79b')}
-              </span>
-            </>
-          )}
+          {student.shift && (() => {
+            const label = shiftMap[student.shift] ?? student.shift;
+            const hasShiftWord = /shift|शिफ्ट/i.test(label);
+            return (
+              <>
+                <span>·</span>
+                <span>{hasShiftWord ? label : `${label} ${tUi('shift_dbd79b')}`}</span>
+              </>
+            );
+          })()}
           {student.seat && (
             <>
               <span>·</span>

@@ -56,3 +56,38 @@ export type ManagerAttendanceQrScannerErrorKey =
   | 'SERVER_ERROR'
   | 'RECENT_LOAD_FAILED'
   | 'SCAN_FAILED';
+
+export type ManagerAttendanceQrCameraScanMode = 'CHECK_IN' | 'CHECK_OUT';
+
+export type ManagerAttendanceQrCameraStatus =
+  | 'idle'
+  | 'starting'
+  | 'scanning'
+  | 'unsupported'
+  | 'permission_denied'
+  | 'insecure_context'
+  | 'camera_error';
+
+export type ManagerAttendanceQrCameraUploadFeedbackKey =
+  | 'camera_upload_no_qr_found'
+  | 'camera_upload_failed'
+  | 'camera_upload_unsupported';
+
+export interface QrBarcodeDetectionResult {
+  rawValue?: string;
+}
+
+export interface QrBarcodeDetectorInstance {
+  detect(source: ImageBitmapSource): Promise<QrBarcodeDetectionResult[]>;
+}
+
+export type QrBarcodeDetectorConstructor = new (options?: {
+  formats?: string[];
+}) => QrBarcodeDetectorInstance;
+
+export interface ManagerAttendanceQrCameraPanelProps {
+  onScanDecoded?: (decodedValue: string) => void;
+  scanMode?: ManagerAttendanceQrCameraScanMode;
+  onScanModeChange?: (mode: ManagerAttendanceQrCameraScanMode) => void;
+  isBusy?: boolean;
+}

@@ -9,6 +9,7 @@ import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from
 
 export interface ManagerSeatsMatrixModalsProps {
   visible: SeatData[];
+  allSeats?: SeatData[];
   candidates?: RegisteredStudentCandidate[];
   shifts?: SeatMatrixBranchShift[];
   selectedSeat: SeatData | null;
@@ -30,6 +31,7 @@ export interface ManagerSeatsMatrixModalsProps {
 /** Modal cluster for Seat Matrix: add seat, seat manage dialog, swap dialog, and student profile preview. */
 export function ManagerSeatsMatrixModals({
   visible,
+  allSeats,
   candidates = [],
   shifts = [],
   selectedSeat,
@@ -76,7 +78,7 @@ export function ManagerSeatsMatrixModals({
       <ManagerSeatsMatrixSwapModal
         isOpen={isSwapModalOpen}
         sourceSeat={swapSourceSeat}
-        allSeats={visible}
+        allSeats={allSeats ?? visible}
         onClose={() => {
           setIsSwapModalOpen(false);
           setSwapSourceSeat(null);
@@ -88,6 +90,7 @@ export function ManagerSeatsMatrixModals({
         isOpen={Boolean(profileSeat)}
         seat={profileSeat}
         candidates={candidates}
+        shifts={shifts}
         onClose={() => setProfileSeat(null)}
         onNavigateToDirectory={(smartId) => {
           setProfileSeat(null);

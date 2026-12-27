@@ -17,6 +17,7 @@ const RawSecurityDepositSchema = z.object({
   deductionAmountMinor: z.coerce.number().optional(),
   deductionReason: z.string().nullable().optional(),
   seatCode: z.string().nullable().optional(),
+  lostKeyFeeMinor: z.coerce.number().nullable().optional(),
   status: z.string().optional().default('held'),
   refundedDate: z.string().nullable().optional(),
 }).strict();
@@ -49,6 +50,10 @@ function normalizeRow(row: z.infer<typeof RawSecurityDepositSchema>, fallbackInd
     deductionReason: row.deductionReason ?? undefined,
     status: normalizeStatus(row.status),
     refundedDate: row.refundedDate ?? undefined,
+    seatCode: row.seatCode ?? undefined,
+    lostKeyFeeMajor: typeof row.lostKeyFeeMinor === 'number' && Number.isFinite(row.lostKeyFeeMinor) && row.lostKeyFeeMinor > 0
+      ? Math.round(row.lostKeyFeeMinor) / 100
+      : undefined,
   };
 }
 
@@ -73,3 +78,14 @@ export const ManagerFinanceSecurityDepositsExportCsvSchema = z.object({
 }).strict();
 
 export type ManagerFinanceSecurityDepositsExportCsvResult = z.infer<typeof ManagerFinanceSecurityDepositsExportCsvSchema>;
+
+export const ManagerFinanceSecurityDepositMemberOptionSchema = z.object({
+  id: z.string(),
+  smartId: z.string().nullable().optional().default(''),
+  name: z.string(),
+  seatCode: z.string().nullable().optional(),
+  currency: z.string().nullable().optional().default('INR'),
+}).strict();
+
+export const ManagerFinanceSecurityDepositMemberOptionsSchema = z.array(ManagerFinanceSecurityDepositMemberOptionSchema);
+export type ManagerFinanceSecurityDepositMemberOption = z.infer<typeof ManagerFinanceSecurityDepositMemberOptionSchema>;

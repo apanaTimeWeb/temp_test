@@ -56,14 +56,15 @@ export class ManagerAccountingExpensesReadRepository {
     return rows[0] ?? null;
   }
 
-  async listActiveCategories(manager: EntityManager, libraryId: string): Promise<Array<{ id: string; name: string }>> {
+  async listActiveCategories(manager: EntityManager, libraryId: string): Promise<Array<{ id: string; name: string; budgetMinor?: string; currency?: string }>> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, name FROM public.admin_expense_categories
+      `SELECT id::text AS id, name, COALESCE(budget_minor, 0)::bigint::text AS "budgetMinor", COALESCE(NULLIF(BTRIM(currency), ''), 'INR') AS currency
+         FROM public.admin_expense_categories
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND COALESCE(is_active, true) = true
         ORDER BY name ASC, id ASC LIMIT 200`,
       [libraryId],
-    )) as Array<{ id: string; name: string }>;
-    return rows.map((r) => ({ id: r.id, name: r.name }));
+    )) as Array<{ id: string; name: string; budgetMinor?: string; currency?: string }>;
+    return rows.map((r) => ({ id: r.id, name: r.name, budgetMinor: r.budgetMinor ?? '0', currency: r.currency ?? 'INR' }));
   }
 
   async existsByVoucherNo(manager: EntityManager, libraryId: string, voucherNo: string): Promise<boolean> {
@@ -100,6 +101,10 @@ export class ManagerAccountingExpensesReadRepository {
     if (query.status) {
       params.push([...MANAGER_EXPENSE_STATUS_ALIAS_MAP[query.status]]);
       where += ` AND status::text = ANY($${params.length}::text[])`;
+    }
+    if (query.mode) {
+      params.push(query.mode.trim().toUpperCase());
+      where += ` AND UPPER(mode::text) = $${params.length}`;
     }
     if (query.category?.trim()) {
       params.push(query.category.trim());

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_RENEWALS_FILTERS,
@@ -57,6 +57,36 @@ export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(MANAGER_RENEWALS_LIMITS.SEARCH_MAX)
   search?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  plan?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  shift?: string;
+
+  @ApiPropertyOptional({ enum: ['all', 'due_only'] })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @IsOptional()
+  @IsIn(['all', 'due_only'])
+  due?: 'all' | 'due_only';
+
+  @ApiPropertyOptional({ example: '2026-01-01' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  dateTo?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

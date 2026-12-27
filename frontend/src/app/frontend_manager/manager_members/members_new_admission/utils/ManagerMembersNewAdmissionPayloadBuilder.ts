@@ -52,6 +52,8 @@ export function buildLiveAdmissionPayload(
   if (values.locker && !matchedLocker?.id) return null;
 
   const regFeeMinor = params.registrationFeeNum && params.registrationFeeNum > 0 ? parseAdmissionRupeesToMinor(params.registrationFeeNum) : 0;
+  const defaultRegFeeMinor = parseAdmissionRupeesToMinor(Math.max(0, Number(liveOptions.pricingRules?.defaultRegistrationFee) || 0));
+  const waiveRegistrationFee = defaultRegFeeMinor > 0 && regFeeMinor < defaultRegFeeMinor;
   const manualDiscMinor = params.manualDiscountNum && params.manualDiscountNum > 0 ? parseAdmissionRupeesToMinor(params.manualDiscountNum) : undefined;
   const feePaidMinor = Math.max(0, parseAdmissionRupeesToMinor(params.amountPaidNum));
 
@@ -63,8 +65,14 @@ export function buildLiveAdmissionPayload(
     gender: values.gender || undefined,
     dob: values.dob || undefined,
     address: values.address || undefined,
+    parentName: values.parentName?.trim() || undefined,
     parentPhone: values.parentPhone || undefined,
-    department: values.preparationFor?.trim() || values.college?.trim() || undefined,
+    category: values.preparationFor?.trim() ? values.preparationFor.trim().slice(0, 64) : undefined,
+    department: values.college?.trim() || values.preparationFor?.trim() || undefined,
+    bloodGroup: values.bloodGroup?.trim() ? values.bloodGroup.trim().slice(0, 16) : undefined,
+    medicalIssues: values.medicalIssues?.trim() ? values.medicalIssues.trim().slice(0, 500) : undefined,
+    disability: values.disability?.trim() ? values.disability.trim().slice(0, 255) : undefined,
+    remarks: values.remarks?.trim() || undefined,
     shiftId: primaryShiftId,
     additionalShiftIds: additionalShiftIds.length > 0 ? additionalShiftIds : undefined,
     seatId: matchedSeat.id,
@@ -73,6 +81,7 @@ export function buildLiveAdmissionPayload(
     amountPaidMinor: feePaidMinor,
     dueFeeMinor: params.balanceDue > 0 ? parseAdmissionRupeesToMinor(params.balanceDue) : 0,
     registrationFeeMinor: regFeeMinor > 0 ? regFeeMinor : undefined,
+    ...(waiveRegistrationFee ? { waiveRegistrationFee: true } : {}),
     securityDepositMinor: params.secDepositNum > 0 ? parseAdmissionRupeesToMinor(params.secDepositNum) : 0,
     paymentMode: values.paymentMode,
     paymentType: params.isPartial ? 'partial' : 'full',

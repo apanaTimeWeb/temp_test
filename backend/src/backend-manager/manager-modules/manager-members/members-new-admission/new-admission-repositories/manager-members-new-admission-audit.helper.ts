@@ -39,7 +39,7 @@ export async function insertAdmissionFinancialsAndEnquiry(
     readonly shiftId: string; readonly seatCode: string | null; readonly joinDate: string; readonly expiryDate: string;
     readonly amountPaidMinor: bigint; readonly dueMinor: bigint; readonly discountMinor: bigint; readonly securityDepositMinor: bigint;
     readonly currency: string; readonly paymentMode: string; readonly appliedCouponId: string | null;
-    readonly promiseDueDate?: string; readonly promiseRemarks: string | null; readonly enquiryId?: string;
+    readonly promiseDueDate?: string; readonly promiseRemarks: string | null; readonly paymentRemarks?: string | null; readonly enquiryId?: string;
     readonly actorId: string | null; readonly outboxEvents: AdmissionOutboxEventItem[];
   },
 ): Promise<{ receiptNumber: string; paymentStatus: 'PAID' | 'PENDING' }> {
@@ -58,6 +58,7 @@ export async function insertAdmissionFinancialsAndEnquiry(
   await manager.query(SQL_QUERY_5, [
     paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.appliedCouponId,
     input.joinDate, input.amountPaidMinor.toString(), input.currency, input.paymentMode, input.actorId ?? 'Front Desk', paymentStatus,
+    (input.paymentRemarks ?? '').trim().slice(0, 250) || null,
   ]);
   // Balanced accrual double-entry: DR AR / CR Revenue (gross), DR Discount / CR AR, DR Cash / CR AR.
   await postJournalPair(manager, { libraryId: input.libraryId, branchId: input.branchId, sourceType: 'ADMISSION', sourceId: paymentId, entryDate: input.joinDate, debitAccount: 'ACCOUNTS_RECEIVABLE', creditAccount: 'MEMBER_FEE_REVENUE', amountMinor: baseMinor, currency: input.currency });
@@ -82,6 +83,43 @@ export async function insertAdmissionFinancialsAndEnquiry(
     input.outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.ENQUIRY_UPDATED, aggregateId: input.enquiryId, payload: { enquiryId: input.enquiryId, memberId: input.memberId, branchId: input.branchId, status: 'CONVERTED' } });
   }
   return { receiptNumber, paymentStatus };
+}
+
+/** Auto-credits referrer ONLY when admin_library_pricing_rules.config.defaultReferralBonus > 0. */
+export async function applyConfiguredReferralBonusOnAdmissionTx(
+  manager: EntityManager,
+  input: {
+    readonly libraryId: string; readonly branchId: string; readonly referrerMemberId: string;
+    readonly referredMemberName: string; readonly currency: string; readonly joinDate: string;
+    readonly bonusMinor: bigint; readonly outboxEvents: AdmissionOutboxEventItem[];
+  },
+): Promise<string | null> {
+  if (input.bonusMinor <= 0n) return null;
+  const referralId = randomUUID();
+  const points = Number((input.bonusMinor + 50n) / 100n);
+  await manager.query(
+    `INSERT INTO public.admin_referrals (
+       id, library_id, branch_id, referrer_member_id, referred_member_names,
+       bonus_earned_minor, redeemed_minor, balance_minor, currency, planned_method
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::bigint, 0, $6::bigint, $7, 'CASH_UPI')`,
+    [referralId, input.libraryId, input.branchId, input.referrerMemberId, JSON.stringify([input.referredMemberName]), input.bonusMinor.toString(), input.currency],
+  );
+  await manager.query(
+    `UPDATE public.admin_members
+        SET referral_points = COALESCE(referral_points, 0) + $3, revision = revision + 1, updated_at = NOW()
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
+    [input.libraryId, input.branchId, points, input.referrerMemberId],
+  );
+  await postJournalPair(manager, {
+    libraryId: input.libraryId, branchId: input.branchId, sourceType: 'REFERRAL_BONUS', sourceId: referralId,
+    entryDate: input.joinDate, debitAccount: 'REFERRAL_PROMOTION_EXPENSE', creditAccount: 'MEMBER_REFERRAL_LIABILITY',
+    amountMinor: input.bonusMinor, currency: input.currency,
+  });
+  input.outboxEvents.push({
+    eventType: 'FINANCE.REFERRAL.CREATED', aggregateId: referralId,
+    payload: { referralId, branchId: input.branchId, referrerMemberId: input.referrerMemberId, bonusMinor: input.bonusMinor.toString() },
+  });
+  return referralId;
 }
 
 export async function recordAdmissionAuditAndOutbox(

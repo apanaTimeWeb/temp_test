@@ -55,7 +55,7 @@ export class ManagerCommunicationNotificationCenterReadRepository {
     return branchId;
   }
 
-  /** Lists tenant-scoped notifications. Inbox strictly enforces MANAGER target_roles; history shows tenant/branch records. */
+  /** Lists tenant-scoped notifications. Inbox merges active published admin_notices targeting MANAGER with admin_notifications. */
   async listNotifications(
     manager: EntityManager,
     libraryId: string,
@@ -64,51 +64,92 @@ export class ManagerCommunicationNotificationCenterReadRepository {
     const params: unknown[] = [libraryId];
     const userId = toUuidOrNull(filters.userId);
     const isHistoryView = filters.view === 'history';
-    let userJoin = '';
-    let whereSql = `n.library_id = $1::uuid AND n.deleted_at IS NULL`;
-    if (!isHistoryView) {
-      whereSql += ` AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb`;
-    }
-    if (userId && !isHistoryView) {
-      params.push(userId);
-      userJoin = ` LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $${params.length}::uuid`;
-      whereSql += ` AND nr.dismissed_at IS NULL`;
-    }
-    if (filters.branchId) {
-      params.push(filters.branchId);
-      whereSql += isHistoryView
-        ? ` AND n.branch_id = $${params.length}::uuid`
-        : ` AND (n.branch_id = $${params.length}::uuid OR n.branch_id IS NULL)`;
-    }
-    const selectCols = userId && !isHistoryView ? NOTIFICATION_SELECT_COLUMNS_USER : NOTIFICATION_SELECT_COLUMNS;
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX));
     const offset = (page - 1) * limit;
 
+    if (isHistoryView) {
+      let whereSql = `n.library_id = $1::uuid AND n.deleted_at IS NULL`;
+      if (filters.branchId) {
+        params.push(filters.branchId);
+        whereSql += ` AND n.branch_id = $${params.length}::uuid`;
+      }
+      const countRows = (await manager.query(
+        `SELECT COUNT(*)::int AS total FROM public.admin_notifications n WHERE ${whereSql}`,
+        params,
+      )) as Array<{ total: number | string }>;
+      const total = Number(countRows[0]?.total ?? 0);
+      const rowParams = [...params, limit, offset];
+      const rows = (await manager.query(
+        `SELECT ${NOTIFICATION_SELECT_COLUMNS} FROM public.admin_notifications n WHERE ${whereSql}
+          ORDER BY n.created_at DESC, n.id DESC LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+        rowParams,
+      )) as ManagerNotificationRow[];
+      return { items: rows.map((row) => ManagerCommunicationNotificationCenterMapper.toDomain(row)), total, page, limit };
+    }
+
+    let notifJoin = '';
+    let notifWhere = `n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb`;
+    let noticeJoin = '';
+    let noticeReadExpr = 'false';
+    let noticeWhere = `an.library_id = $1::uuid AND an.deleted_at IS NULL AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED' AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)`;
+    if (userId) {
+      params.push(userId);
+      const uIdx = `$${params.length}::uuid`;
+      notifJoin = ` LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ${uIdx}`;
+      notifWhere += ` AND nr.dismissed_at IS NULL`;
+      noticeJoin = ` LEFT JOIN public.admin_notice_reads anr ON anr.notice_id = an.id AND anr.library_id = an.library_id AND anr.user_id = ${uIdx}`;
+      noticeReadExpr = '(anr.id IS NOT NULL)';
+    }
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      const bIdx = `$${params.length}::uuid`;
+      notifWhere += ` AND (n.branch_id = ${bIdx} OR n.branch_id IS NULL)`;
+      noticeWhere += ` AND (an.branch_id = ${bIdx} OR an.branch_id IS NULL)`;
+    }
+    const notifSelect = userId ? NOTIFICATION_SELECT_COLUMNS_USER : NOTIFICATION_SELECT_COLUMNS;
+    const noticeSelect = `an.id, an.branch_id AS "branchId", an.title, an.message, 'Platform Notice'::text AS category,
+      CASE UPPER(COALESCE(an.priority::text, 'MEDIUM'))
+        WHEN 'URGENT' THEN 'URGENT'
+        WHEN 'HIGH' THEN 'HIGH'
+        WHEN 'LOW' THEN 'LOW'
+        ELSE 'MEDIUM'
+      END AS priority,
+      'In-App'::text AS icon, '/manager/communication/notification-center'::text AS "actionLink",
+      ${noticeReadExpr} AS "isRead", an.revision,
+      COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) AS "targetRoles",
+      an.created_at::text AS "createdAt"`;
+
+    const unionSql = `SELECT ${notifSelect} FROM public.admin_notifications n${notifJoin} WHERE ${notifWhere}
+      UNION ALL
+      SELECT ${noticeSelect} FROM public.admin_notices an${noticeJoin} WHERE ${noticeWhere}`;
+
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_notifications n${userJoin} WHERE ${whereSql}`,
+      `SELECT COUNT(*)::int AS total FROM (${unionSql}) inbox_rows`,
       params,
     )) as Array<{ total: number | string }>;
     const total = Number(countRows[0]?.total ?? 0);
 
     const rowParams = [...params, limit, offset];
     const rows = (await manager.query(
-      `SELECT ${selectCols} FROM public.admin_notifications n${userJoin} WHERE ${whereSql}
-        ORDER BY n.created_at DESC, n.id DESC LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      `SELECT id, "branchId", title, message, category, priority, icon, "actionLink", "isRead", revision, "targetRoles", "createdAt"
+         FROM (${unionSql}) inbox_rows
+        ORDER BY "createdAt" DESC, id DESC
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
       rowParams,
     )) as ManagerNotificationRow[];
 
     return { items: rows.map((row) => ManagerCommunicationNotificationCenterMapper.toDomain(row)), total, page, limit };
   }
 
-  /** Lists tenant/branch-scoped member options with SQL-masked phones, search, and capped limit. */
+  /** Lists active tenant/branch-scoped member options with SQL-masked phones, search, and capped limit. */
   async listMemberOptions(
     manager: EntityManager,
     libraryId: string,
     filters: ManagerNotificationMemberOptionsFilters = {},
   ): Promise<ManagerNotificationMemberOption[]> {
     const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'`;
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;

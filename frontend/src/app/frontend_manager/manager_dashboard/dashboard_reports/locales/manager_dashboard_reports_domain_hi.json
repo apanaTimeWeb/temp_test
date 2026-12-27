@@ -85,9 +85,10 @@
         "page_of": "पृष्ठ {page} / {total}",
         "col_shift_tier": "शिफ्ट श्रेणी",
         "col_shift_hours": "शिफ्ट समय",
-        "col_students_enrolled": "नामांकित छात्र",
+        "col_students_enrolled": "सक्रिय नामांकित",
+        "total_members_inline": "कुल {total}",
         "col_monthly_fee": "मासिक शुल्क",
-        "col_gross_monthly_revenue": "कुल मासिक राजस्व",
+        "col_gross_monthly_revenue": "शुद्ध राजस्व (रिफंड के बाद)",
         "col_collection_rate": "संग्रह दर",
         "period_monthly": "मासिक",
         "period_weekly": "साप्ताहिक",
@@ -108,7 +109,12 @@
         "status_pending": "लंबित",
         "status_open": "खुला",
         "status_in_progress": "प्रगति में",
-        "status_completed": "पूर्ण"
+        "status_completed": "पूर्ण",
+        "status_maintenance": "रखरखाव",
+        "status_broken": "खराब",
+        "date_error_incomplete": "कस्टम अवधि के लिए प्रारंभ और समाप्ति दोनों तिथियाँ चुनें।",
+        "date_error_inverted": "प्रारंभ तिथि समाप्ति तिथि के बाद नहीं हो सकती।",
+        "date_error_future": "समाप्ति तिथि भविष्य में नहीं हो सकती।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

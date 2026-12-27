@@ -106,5 +106,5 @@ export function useManagerSeatsMatrix(libraryId?: string) {
     return true;
   };
 
-  return { ...query, visible, branchShifts, freeCount, session, activeTab, setActiveTab, selectedSeat, setSelectedSeat, updateSeat, addSeat, swapSeats };
+  return { ...query, seats, visible, branchShifts, freeCount, session, activeTab, setActiveTab, selectedSeat, setSelectedSeat, updateSeat, addSeat, swapSeats };
 }

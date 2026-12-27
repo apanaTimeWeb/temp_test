@@ -8,11 +8,8 @@ export function ManagerSettingsHelpSupportTabs({ tabs, activeTab, onSelect }: Ma
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
   const getTabLabel = (name: string) => {
     switch (name) {
-      case 'Help Center': return tManagerUi('tab_help_center');
-      case 'Documentation': return tManagerUi('tab_documentation');
       case 'Support Tickets': return tManagerUi('tab_support_tickets');
       case 'Announcements': return tManagerUi('tab_announcements');
-      case 'System Status': return tManagerUi('tab_system_status');
       default: return name;
     }
   };

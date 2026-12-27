@@ -91,7 +91,7 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
         <ManagerSettingsSecurityMain />
       </ManagerSettingsSecurityHarness>,
     );
-    expect(screen.getByTestId('manager_settings_security-password-form')).toBeInTheDocument();
+    expect(await screen.findByTestId('manager_settings_security-password-form')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('manager_settings_security-tab-2fa'));
     expect(screen.getByTestId('manager_settings_security-2fa-panel')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('manager_settings_security-tab-sessions'));
@@ -106,7 +106,7 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
         <ManagerSettingsSecurityMain initialTab="2fa" />
       </ManagerSettingsSecurityHarness>,
     );
-    fireEvent.click(screen.getByTestId('manager_settings_security-btn-enable-2fa'));
+    fireEvent.click(await screen.findByTestId('manager_settings_security-btn-enable-2fa'));
     const qrSvg = await screen.findByTestId('manager_settings_security-2fa-qr');
     expect(qrSvg.querySelector('rect.fill-white')).not.toBeNull();
 

@@ -153,4 +153,28 @@ describe('ManagerSettingsHelpSupport behavioral unit suite', () => {
     assert.equal(status.data.services.length, 1);
     assert.equal(status.data.services[0].name, 'PostgreSQL Database Connectivity');
   });
+
+  it('lists platform announcements from superadmin_communication_notices_records targeted to MANAGER', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const repo = new ManagerSettingsHelpSupportRepository();
+    const fakeEm = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        if (sql.includes('superadmin_communication_notices_records')) {
+          return [{ id: 'n-1', title: 'Platform Update', message: 'Maintenance window', priority: 'STANDARD', createdAt: '2026-12-26' }];
+        }
+        return [];
+      },
+    };
+    const fakeDs = { isInitialized: true, manager: fakeEm };
+    const service = new ManagerSettingsHelpSupportService(fakeDs as never, repo);
+    const res = await service.listAnnouncements(LIB_ID, { page: 1, limit: 100 }, { actorBranchId: BR_A, actorId: ACTOR_ID });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.data.length, 1);
+    assert.equal(queries.some((q) => q.sql.includes('public.admin_notices')), false);
+    assert.equal(queries.some((q) => q.sql.includes('public.superadmin_communication_notices_records') && q.sql.includes('["MANAGER"]')), true);
+  });
 });

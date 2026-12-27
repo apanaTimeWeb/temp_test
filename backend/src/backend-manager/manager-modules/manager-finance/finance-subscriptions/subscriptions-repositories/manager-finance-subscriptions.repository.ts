@@ -23,6 +23,7 @@ import {
   lockMemberForSubscriptionTx,
   releaseMemberResourcesOnCancelTx,
   resolvePlanForSubscriptionTx,
+  resolveSubscriptionActorDisplayName,
   resolveTargetShiftTx,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-write.helper.js';
 
@@ -111,11 +112,13 @@ export class ManagerFinanceSubscriptionsRepository {
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
       [libraryId, sub.branch_id, newEnd, paidBig.toString(), nextMemberDueBig.toString(), sub.member_id],
     );
+    const receivedBy = await resolveSubscriptionActorDisplayName(manager, libraryId, actor.actorId);
     const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
       libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-SUB',
       businessDate: input.businessDate, amountMinorText: paidBig.toString(), currency,
-      mode: input.paymentMode, referenceNo: input.referenceNo, receivedBy: actor.actorId?.trim() || 'Manager',
+      mode: input.paymentMode, referenceNo: input.referenceNo, receivedBy,
       remark: `Subscription renewed (${input.months} month(s))`,
+      planName: plan.name, periodStart: newStart, periodEnd: newEnd,
     });
     await recordSubscriptionAuditAndOutbox(manager, {
       actor, libraryId, resourceId: id, operation: 'FINANCE_SUBSCRIPTION_RENEWED',
@@ -165,11 +168,13 @@ export class ManagerFinanceSubscriptionsRepository {
       { eventType: MANAGER_SUBSCRIPTIONS_EVENTS.UPDATED, aggregateId: id, payload: { memberId: sub.member_id, branchId: sub.branch_id, newPlanId: plan.id, newPlanName: plan.name, newShiftId: shift.id, newShiftName: shift.name, netPayableMinor: Number(payableBig) } },
     ];
     if (payableBig > 0n) {
+      const receivedBy = await resolveSubscriptionActorDisplayName(manager, libraryId, actor.actorId);
       const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
         libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-UPG',
         businessDate: input.businessDate, amountMinorText: payableBig.toString(), currency,
-        mode: input.paymentMode, referenceNo: null, receivedBy: actor.actorId?.trim() || 'Manager',
+        mode: input.paymentMode, referenceNo: null, receivedBy,
         remark: `Pro-rata upgrade to ${plan.name} (${shift.name})`,
+        planName: plan.name, shiftName: shift.name, periodStart: input.businessDate, periodEnd: sub.end_date,
       });
       outboxEvents.push({ eventType: MANAGER_SUBSCRIPTIONS_EVENTS.PAYMENT_CREATED, aggregateId: paymentId, payload: { memberId: sub.member_id, branchId: sub.branch_id, amountMinor: Number(payableBig), mode: input.paymentMode, receiptNumber, currency } });
     }

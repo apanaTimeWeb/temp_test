@@ -13,7 +13,7 @@ import { useLocale, useTranslations } from 'next-intl';
 const STATUS_CLASS: Record<LockerStatus, string> = {
   Free: 'ss-badge ss-badge--success',
   Occupied: 'ss-badge ss-badge--danger',
-  Maintenance: 'ss-badge ss-badge--warning',
+  Maintenance: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-highlight text-text-secondary border border-border',
   Expired: 'ss-badge bg-warning-bg text-warning border border-warning',
 };
 
@@ -59,7 +59,7 @@ export function LockerStatusCell(props: { value?: unknown; data?: Locker }) {
 export function KeyNumberCell(props: { data?: Locker }) {
   const data = props.data as Locker;
   if (!data) return null;
-  const keyTag = data.keyNumber || `KEY-${data.lockerId}`;
+  const keyTag = data.keyNumber?.trim() || '—';
   return (
     <div className="flex items-center gap-1.5 text-xs font-mono">
       <span className="font-bold text-text-primary flex items-center gap-1">
@@ -123,6 +123,7 @@ interface GetLockerColumnsOptions {
   onSetFreeTarget: (locker: Locker) => void;
   onSelectLocker?: (locker: Locker) => void;
   onReportLostKey?: (locker: Locker) => void;
+  onMarkAvailable?: (locker: Locker) => void;
 }
 
 export function getLockerColumns({
@@ -131,6 +132,7 @@ export function getLockerColumns({
   onSetFreeTarget,
   onSelectLocker,
   onReportLostKey,
+  onMarkAvailable,
 }: GetLockerColumnsOptions): ColDef<Locker>[] {
   return [
     { field: 'lockerId', headerName: tManagerUi('locker'), flex: 0.9, cellRenderer: LockerIdCell },
@@ -208,9 +210,22 @@ export function getLockerColumns({
               </div>
             )}
             {data.status === 'Maintenance' && (
-              <span className="text-xs font-medium text-warning px-2 py-0.5 rounded-full bg-warning-subtle">
-                In Service
-              </span>
+              onMarkAvailable ? (
+                <button
+                  type="button"
+                  data-testid="manager-locker-table-mark-free-btn"
+                  onClick={() => onMarkAvailable(data)}
+                  className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success-text border border-success hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+                  title="Mark maintenance locker as Free / Available"
+                >
+                  <Unlock size={13} />
+                  <span>Mark Free</span>
+                </button>
+              ) : (
+                <span className="text-xs font-medium text-text-secondary px-2 py-0.5 rounded-full bg-surface-highlight border border-border">
+                  In Service
+                </span>
+              )
             )}
           </div>
         );

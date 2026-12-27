@@ -40,7 +40,15 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
   const autoReleaseKeyRef = useRef<string | null>(null);
 
   const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'subscriptions'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager_dashboard_overview'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'collect_fee'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_matrix'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_history'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'fines_payments'] }),
+    ]);
     if (refreshRenewals) await refreshRenewals();
   };
   const fail = (tag: string, code: ActionErrorCode, res: { statusCode: number; errorCode: string; requestId: string }) => {

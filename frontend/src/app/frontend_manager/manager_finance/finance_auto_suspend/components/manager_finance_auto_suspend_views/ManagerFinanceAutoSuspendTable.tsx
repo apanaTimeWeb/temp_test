@@ -106,7 +106,7 @@ export default function ManagerFinanceAutoSuspendTable({
   return (
     <>
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[850px]">
+        <table className="w-full min-w-[760px]">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
               {renderSortableHeader('studentName', labels.student)}
@@ -141,9 +141,27 @@ export default function ManagerFinanceAutoSuspendTable({
                 const rowKey = s.backendId ?? String(s.id);
                 return (
                 <tr key={rowKey} className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-14 motion-safe:transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-text-primary text-sm">{s.studentName}</div>
+                  <td className="py-2.5 px-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-text-primary text-sm">{s.studentName}</span>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border border-border ${!s.status || s.status === 'SUSPENDED' ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`}>
+                        {tManagerUi(!s.status || s.status === 'SUSPENDED' ? 'status_suspended' : 'status_at_risk_due')}
+                      </span>
+                      {s.hasActivePaymentPromise && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border" title={tManagerUi('payment_promise_active_hint')}>
+                          {tManagerUi('badge_payment_promise')}
+                        </span>
+                      )}
+                    </div>
                     <div className="text-xs text-text-secondary font-mono">{s.smartId}</div>
+                    {s.reason && (
+                      <div className="mt-0.5 text-xs text-text-secondary">
+                        {s.reason}
+                        {typeof s.dueFeeMinor === 'number' && s.dueFeeMinor > 0
+                          ? ` • ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(s.dueFeeMinor / 100)}`
+                          : ''}
+                      </div>
+                    )}
                   </td>
                   <td className="py-3 px-4 font-medium text-text-primary text-sm">{s.seat}</td>
                   <td className="py-3 px-4">
@@ -158,7 +176,7 @@ export default function ManagerFinanceAutoSuspendTable({
                       {labels.daysSuffix}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-xs text-text-secondary">{s.suspendedSince || '—'}</td>
+                  <td className="py-2.5 px-3 text-xs text-text-secondary">{s.status === 'SUSPENDED' ? (s.suspendedSince || '—') : 'Not suspended'}</td>
                   <td className="py-3 px-4">
                     <div className="flex items-center justify-end gap-2">
                       {onTestKioskScan && (
@@ -192,7 +210,7 @@ export default function ManagerFinanceAutoSuspendTable({
                           disabled={isMutating}
                           onClick={() => onSuspendStudent(s)}
                           className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                          title={tManagerUi('title_suspend_student', { name: s.studentName })}
+                          title={s.hasActivePaymentPromise ? tManagerUi('payment_promise_active_hint') : tManagerUi('title_suspend_student', { name: s.studentName })}
                         >
                           <Ban size={13} aria-hidden="true" />
                           <span>{tManagerUi('btn_suspend')}</span>

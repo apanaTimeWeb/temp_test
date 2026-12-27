@@ -114,7 +114,8 @@ describe('manager_communication_notification_center.api contracts', () => {
     const res = await fetchManagerNotificationMembers();
     expect(res.success).toBe(true);
     if (res.success) {
-      expect(res.data[0].id).toBe('LIB-1001');
+      expect(res.data[0].id).toBe('mem-1');
+      expect(res.data[0].memberCode).toBe('LIB-1001');
       expect(res.data[0].seat).toBe('A-10');
     }
   });

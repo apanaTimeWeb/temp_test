@@ -64,6 +64,7 @@ export class ManagerFinanceSubscriptionsMapper {
       dueAmountMinor: subMinorToSafeNumber(parseSafeSubMinor(row.dueAmountMinorText, 'dueAmountMinor'), 'dueAmountMinor'),
       currency: row.currency || 'INR',
       status: row.status,
+      ...(row.memberStatus ? { memberStatus: row.memberStatus } : {}),
     };
   }
 }

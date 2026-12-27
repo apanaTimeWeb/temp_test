@@ -37,7 +37,7 @@ const buildMeta = (raw: unknown, count: number, page: number, limit: number): Al
   return { total, page: effPage, limit: effLimit, totalPages: typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / effLimit)) };
 };
 /** DATA FLOW: Tenant scope -> TanStack Query v5 paginated alumni query -> idempotent POST/DELETE mutations -> cache reconciliation. */
-export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantScope = {}, options?: { page?: number; limit?: number; search?: string }) {
+export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantScope = {}, options?: { page?: number; limit?: number; search?: string; year?: string; status?: string; examStatus?: string }) {
   const tErrors = useTranslations('manager.manager_alumni.errors');
   const queryClient = useQueryClient();
   const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
@@ -51,7 +51,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
   const page = Math.max(1, options?.page ?? 1);
   const limit = Math.max(1, Math.min(100, options?.limit ?? DEFAULT_ALUMNI_LIMIT));
   const search = options?.search?.trim() || undefined;
-  const listParams = useMemo(() => ({ page, limit, ...(search ? { search } : {}) }), [page, limit, search]);
+  const listParams = useMemo(() => ({ page, limit, ...(search ? { search } : {}), ...(options?.year ? { year: options.year } : {}), ...(options?.status ? { status: options.status } : {}), ...(options?.examStatus ? { examStatus: options.examStatus } : {}) }), [page, limit, search, options?.year, options?.status, options?.examStatus]);
 
   const recordsQuery = useQuery({
     queryKey: [...recordsKey, listParams] as const,

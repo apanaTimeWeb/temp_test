@@ -27,6 +27,11 @@ export interface CollectFeeSubmitPayload {
   paymentDate?: string;
   billingMonth?: string;
   monthsToRenew?: number;
+  collectionType?: 'monthly' | 'dues' | 'fine' | 'partial' | 'locker';
+  periodStart?: string;
+  periodEnd?: string;
+  targetAmountMinor?: number;
+  promisedDate?: string;
   couponId?: string;
   couponCode?: string;
   promiseId?: string;
@@ -97,6 +102,7 @@ export function useManagerFinanceCollectFeeData(
       const signature = JSON.stringify({
         memberId: payload.memberId, amountMinor: payload.amountMinor, lateFeeMinor: payload.lateFeeMinor ?? 0,
         paymentDate: payload.paymentDate ?? '', billingMonth: payload.billingMonth ?? '', monthsToRenew: payload.monthsToRenew ?? 1,
+        collectionType: payload.collectionType ?? '', targetAmountMinor: payload.targetAmountMinor ?? 0, promisedDate: payload.promisedDate ?? '',
         couponId: payload.couponId ?? '', couponCode: payload.couponCode ?? '', promiseId: payload.promiseId ?? '',
         mode: payload.mode, txnId: payload.txnId ?? '',
       });
@@ -108,7 +114,18 @@ export function useManagerFinanceCollectFeeData(
         remainingDueMinor: res.data.remainingDueMinor, feeStatus: res.data.feeStatus, paymentDate: res.data.paymentDate,
       };
     },
-    onSuccess: async () => { submitKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS.all(tenantScope) }); },
+    onSuccess: async () => {
+      submitKeyRef.current = null;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS.all(tenantScope) }),
+        queryClient.invalidateQueries({ queryKey: ['manager_dashboard_overview'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'subscriptions'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'renewals'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'payment_promises'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'fines_payments'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'trust_scores'] }),
+      ]);
+    },
     onError: (err) => toast.error(resolveError(err, 'SUBMIT_FAILED'), { id: 'collect-fee-submit-error' }),
   });
   const submitCollection = useCallback(async (payload: CollectFeeSubmitPayload) => {

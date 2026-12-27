@@ -14,10 +14,7 @@ import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_at
 import { useManagerAttendanceDailyDebounce } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyDebounce';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
-import {
-  exportManagerAttendanceDailyCsv,
-  formatDailyLocalIsoDate,
-} from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import { formatDailyLocalIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
 import { isStudentInTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyMapping';
 import {
   resolveDailyAttendanceErrorMessage,
@@ -49,7 +46,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   const shiftLabel = (value: string) => {
     const map: Record<string, string> = {
-      All: tUi('all'),
+      All: tUi('all_shifts'),
       Morning: tUi('morning'),
       Afternoon: tUi('afternoon'),
       Evening: tUi('evening'),
@@ -99,13 +96,6 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   const dateLabel = date === todayStr ? tUi('date_today') : date === yesterdayStr ? tUi('date_yesterday') : date;
 
-  const handleExportCsv = () => {
-    exportManagerAttendanceDailyCsv(filtered, dateLabel, [
-      tUi('col_smart_id'), tUi('col_name'), tUi('col_shift'), tUi('col_status'), tUi('in'), tUi('out'),
-    ]);
-    toast.success(tUi('toast_csv_exported'), { id: 'attendance-daily-export-csv' });
-  };
-
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
     toast.success(tUi('toast_print_sent'), { id: 'attendance-daily-print' });
@@ -135,7 +125,6 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
         isSyncing={data.isFetching}
         isExportingServerCsv={data.isExportingCsv}
         onSync={() => void handleSync()}
-        onExportCsv={handleExportCsv}
         onExportServerCsv={() => void data.exportServerCsv()}
         onPrint={handlePrint}
       />
@@ -175,7 +164,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
               searchQuery={searchQuery} setSearchQuery={setSearchQuery} shift={shift} setShift={setShift}
               shiftOptions={Array.from(new Set(data.students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
               present={present} absent={absent} late={late} startItem={startItem} endItem={endItem} totalRows={totalRows}
-              onExportCsv={handleExportCsv} onResetPage={() => setPage(0)}
+              onResetPage={() => setPage(0)}
             />
           </ManagerAttendanceDailySectionErrorBoundary>
 

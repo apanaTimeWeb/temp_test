@@ -96,11 +96,14 @@ export function buildOverviewLiveShift(
 
 export function buildOverviewMetricsSlice(counts: OverviewCountsRow, range: OverviewDateRange, includeCashDrawer: boolean) {
   const totalMembers = Number(counts.total_members ?? 0);
+  const allMembers = counts.all_members_count !== undefined ? Number(counts.all_members_count) : totalMembers;
+  const membersTrend = allMembers > totalMembers ? `${totalMembers} active · ${allMembers} total` : `${totalMembers} active`;
   const todayAttendance = Number(counts.today_attendance ?? 0);
   const newEnquiriesToday = Number(counts.new_enquiries_today ?? 0);
   const totalSeats = Number(counts.total_seats ?? 0);
   const occupiedSeats = Number(counts.occupied_seats ?? 0);
   const openEnquiriesCount = Number(counts.open_enquiries_count ?? 0);
+  const paymentPromisesCount = Number(counts.payment_promises_count ?? 0);
   const rangeDays = computeInclusiveDays(range.startDate, range.endDate);
   const attendanceDenom = totalMembers * rangeDays;
   const capacityPct = attendanceDenom > 0 ? Math.min(100, Math.round((todayAttendance / attendanceDenom) * 100)) : 0;
@@ -116,7 +119,7 @@ export function buildOverviewMetricsSlice(counts: OverviewCountsRow, range: Over
     : undefined;
   return {
     kpiData: [
-      { title: 'Total Members', value: totalMembers, trend: `${totalMembers} active`, icon: 'Users' as const },
+      { title: 'Total Members', value: totalMembers, trend: membersTrend, icon: 'Users' as const },
       { title: rangeDays > 1 ? 'Period Attendance' : 'Today Attendance', value: todayAttendance, trend: rangeDays > 1 ? `${capacityPct}% avg daily` : `${capacityPct}% capacity`, icon: 'CalendarCheck' as const },
       { title: 'New Inquiries', value: openEnquiriesCount, trend: rangeDays > 1 ? `+${newEnquiriesToday} in period` : `+${newEnquiriesToday} today`, icon: 'Phone' as const },
       { title: 'Seats Occupied', value: `${occupiedSeats}/${totalSeats}`, trend: `${seatOccPct}% occupied`, icon: 'Armchair' as const },
@@ -125,6 +128,7 @@ export function buildOverviewMetricsSlice(counts: OverviewCountsRow, range: Over
       { title: 'Fees due today' as const, count: String(Number(counts.fees_due_count ?? 0)) },
       { title: 'Renewals due' as const, count: String(Number(counts.renewals_due_count ?? 0)) },
       { title: 'New enquiries' as const, count: String(openEnquiriesCount) },
+      ...(paymentPromisesCount > 0 ? [{ title: 'Payment promises' as const, count: String(paymentPromisesCount) }] : []),
     ],
     operationalAlerts: {
       dropoutRiskCount: Number(counts.dropout_risk_count ?? 0),

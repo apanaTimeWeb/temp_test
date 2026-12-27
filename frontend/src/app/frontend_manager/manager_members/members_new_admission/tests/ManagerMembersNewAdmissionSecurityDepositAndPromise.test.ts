@@ -48,8 +48,8 @@ describe('Manager Members New Admission - Security Deposit & Partial Payment (To
     expect(paymentSource).toContain('admission-security-deposit');
     expect(paymentSource).toContain('Refundable Security Deposit');
     expect(paymentSource).toContain('100% Refundable on Exit');
-    expect(paymentSource).toContain('formatAdmissionInr(500)} Standard Desk');
-    expect(paymentSource).toContain('formatAdmissionInr(1000)} Desk + Locker');
+    expect(paymentSource).toContain('formatAdmissionInr(stdDeposit)} Standard Desk');
+    expect(paymentSource).toContain('formatAdmissionInr(lockerDeposit)} Desk + Locker');
     expect(paymentSource).toContain('formatAdmissionInr(0)} None');
   });
 

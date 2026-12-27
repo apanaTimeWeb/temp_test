@@ -123,8 +123,8 @@ describe('ManagerDashboardOverview unit suite', () => {
       }
       if (sql.includes('AS total_members')) {
         return [{
-          total_members: 10, today_attendance: 6, new_enquiries_today: 2, total_seats: 20,
-          occupied_seats: 12, fees_due_count: 3, renewals_due_count: 1, open_enquiries_count: 4,
+          total_members: 10, all_members_count: 11, today_attendance: 6, new_enquiries_today: 2, total_seats: 20,
+          occupied_seats: 12, fees_due_count: 3, payment_promises_count: 2, renewals_due_count: 1, open_enquiries_count: 4,
           dropout_risk_count: 1, facility_tickets_count: 2, overstay_count: 0,
           cash_minor_text: '0', digital_minor_text: '0', settlement_verified: true,
         }];
@@ -200,8 +200,11 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.ok(countsSql.includes('out_time IS NULL'));
     assert.ok(countsSql.includes('AT TIME ZONE'));
     assert.ok(countsSql.includes('::bigint::text'));
+    assert.ok(countsSql.includes('all_members_count'));
+    assert.ok(countsSql.includes('public.manager_payment_promises'));
     const drawerSql = queries.find((q) => q.sql.includes('FULL OUTER JOIN ref'))!.sql;
     assert.ok(drawerSql.includes('public.admin_refunds'));
+    assert.ok(drawerSql.includes('public.admin_expenses'));
     assert.ok(drawerSql.includes('GROUP BY UPPER'));
   });
 

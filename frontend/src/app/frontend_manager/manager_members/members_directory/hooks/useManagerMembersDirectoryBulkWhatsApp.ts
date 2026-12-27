@@ -4,6 +4,7 @@ import { useCallback,useMemo,useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { normalizeDirectoryWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export function useManagerMembersDirectoryBulkWhatsApp(
   allMembers: ManagerMembersDirectoryRecord[],
@@ -48,11 +49,17 @@ export function useManagerMembersDirectoryBulkWhatsApp(
       toast.error(`Valid phone number missing for ${member.name}.`, { id: `members-directory-wa-invalid-${member.id}` });
       return;
     }
-    const text = encodeURIComponent(
-      `Hello ${member.name}, this is Central Library Management regarding your membership (${member.id} • ${member.type} Plan). How may we assist you today? — Central Library Administration`
-    );
+    const displayId = member.smartId?.trim() || member.id;
+    const rawMessage = `Hello ${member.name}, this is our library management team regarding your membership (${displayId} • ${member.type} Plan). How may we assist you today?`;
+    const text = encodeURIComponent(rawMessage);
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'notice',
+      memberId: member.id,
+    });
   }, []);
 
   return {

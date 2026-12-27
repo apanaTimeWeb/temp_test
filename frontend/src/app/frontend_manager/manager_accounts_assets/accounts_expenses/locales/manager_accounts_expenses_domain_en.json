@@ -279,6 +279,8 @@
         "validation_paid_by_too_long": "Name must be 120 characters or fewer.",
         "validation_voucher_too_long": "Voucher number must be 64 characters or fewer.",
         "validation_notes_too_long": "Notes must be 500 characters or fewer.",
+        "pending_approval_summary": "Realized only • Pending approval: {amount} ({count})",
+        "truncated_ledger_notice": "Showing the latest {shown} of {total} expenses. Narrow filters or export Server CSV for all rows.",
         "receipt": "Receipt URL"
       },
       "errors": {

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import { MANAGER_MEMBERS_ALUMNI_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
@@ -30,6 +30,25 @@ export class ManagerMembersAlumniListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(MANAGER_MEMBERS_ALUMNI_LIMITS.SEARCH_MAX)
   search?: string;
+
+  @ApiPropertyOptional({ description: '4-digit exit year filter (YYYY)' })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @Matches(/^\d{4}$/, { message: 'year must be a 4-digit year' })
+  year?: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  status?: string;
+
+  @ApiPropertyOptional({ enum: ['UPSC', 'Banking', 'CA', 'PSC', 'Technical'] })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsIn(['UPSC', 'Banking', 'CA', 'PSC', 'Technical'])
+  examStatus?: 'UPSC' | 'Banking' | 'CA' | 'PSC' | 'Technical';
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

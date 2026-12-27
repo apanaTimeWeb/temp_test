@@ -45,7 +45,7 @@ export class ManagerFinanceRenewalsReadRepository {
     const params: unknown[] = [libraryId, filters.businessDate];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.expiry_date IS NOT NULL AND m.status::text <> 'BLOCKED'`;
     if (filters.filter === 'expired') {
-      where += ` AND m.expiry_date < $2::date`;
+      where += ` AND (m.expiry_date < $2::date OR m.status::text = 'EXPIRED')`;
     } else if (filters.filter === 'expiring_7') {
       where += ` AND m.expiry_date <= ($2::date + 7)`;
     } else if (filters.filter === 'expiring_15') {
@@ -57,6 +57,26 @@ export class ManagerFinanceRenewalsReadRepository {
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.shift) {
+      params.push(filters.shift);
+      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
+    }
+    if (filters.plan) {
+      const escapedPlan = filters.plan.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escapedPlan}%`);
+      where += ` AND COALESCE(p.name, 'Standard') ILIKE $${params.length} ESCAPE '\\'`;
+    }
+    if (filters.due === 'due_only') {
+      where += ` AND COALESCE(m.due_fee_minor, p.price_minor, 0) > 0`;
+    }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      where += ` AND m.expiry_date >= $${params.length}::date`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      where += ` AND m.expiry_date <= $${params.length}::date`;
     }
     if (filters.search) {
       const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
@@ -77,7 +97,7 @@ export class ManagerFinanceRenewalsReadRepository {
     const limit = Math.min(MANAGER_RENEWALS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
+      `SELECT COUNT(*)::int AS total ${RENEWAL_JOINS_SQL} WHERE ${where}`,
       params,
     )) as Array<{ total: number | string }>;
 

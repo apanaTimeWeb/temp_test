@@ -12,6 +12,7 @@ const PendingFineRowSchema = z.object({
   amount: z.coerce.number(),
   status: z.string(),
   date: z.string(),
+  addToRenewal: z.boolean().optional(),
 }).strict();
 
 const PaymentHistoryRowSchema = z.object({
@@ -65,6 +66,7 @@ export const ManagerFinanceFineDomainSchema = z.object({
   waiveReason: z.string().nullable().optional().default(null),
   status: z.string().optional().default('Pending'),
   paidAt: z.string().nullable().optional().default(null),
+  addToRenewal: z.boolean().optional().default(false),
 }).strict();
 
 function formatModeLabel(mode: string | null | undefined): string {
@@ -148,6 +150,7 @@ export const ManagerFinanceFinesPaymentsListSchema = z
           amount: remaining,
           status: normalizedStatus === 'PARTIAL' ? 'Partially Paid' : 'Pending',
           date: row.dueDate ?? '',
+          addToRenewal: Boolean(row.addToRenewal),
         });
       }
     }
@@ -161,5 +164,18 @@ export const ManagerFinanceFinesExportCsvSchema = z.object({
   count: z.coerce.number(),
 }).strict();
 
+export const ManagerFinanceFinesKpisSchema = z.object({
+  todaysCollectionMinor: z.coerce.number(),
+  totalPendingFinesMinor: z.coerce.number(),
+  overdueFinesMinor: z.coerce.number(),
+  lostKeyChargesMinor: z.coerce.number(),
+  damageChargesMinor: z.coerce.number(),
+  pendingCount: z.coerce.number(),
+  partiallyPaidCount: z.coerce.number(),
+  paidCount: z.coerce.number(),
+  receiptsCount: z.coerce.number(),
+}).strict();
+
 export type ManagerFinanceFineDomainRecord = z.infer<typeof ManagerFinanceFineDomainSchema>;
 export type ManagerFinanceFinesExportCsvResult = z.infer<typeof ManagerFinanceFinesExportCsvSchema>;
+export type ManagerFinanceFinesKpisResult = z.infer<typeof ManagerFinanceFinesKpisSchema>;

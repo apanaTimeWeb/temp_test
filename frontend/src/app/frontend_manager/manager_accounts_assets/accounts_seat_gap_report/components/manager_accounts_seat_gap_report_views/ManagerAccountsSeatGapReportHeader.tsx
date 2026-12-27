@@ -1,13 +1,13 @@
 'use client';
 // RESPONSIBILITY: Page header bar with print, local CSV export, server CSV export, and refresh triggers.
-import { Download, FileSpreadsheet, Loader2, Printer, RefreshCw } from 'lucide-react';
+import { FileSpreadsheet, Loader2, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAccountsSeatGapReportHeaderProps {
   isRefreshing: boolean;
   isExportingCsv: boolean;
   onPrint: () => void;
-  onExportCsv: () => void;
+  onExportCsv?: () => void;
   onExportServerCsv: () => void;
   onRefresh: () => void;
 }
@@ -16,7 +16,6 @@ export function ManagerAccountsSeatGapReportHeader({
   isRefreshing,
   isExportingCsv,
   onPrint,
-  onExportCsv,
   onExportServerCsv,
   onRefresh,
 }: ManagerAccountsSeatGapReportHeaderProps) {
@@ -55,15 +54,6 @@ export function ManagerAccountsSeatGapReportHeader({
             <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           )}
           <span>{tUi('refresh_report')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onExportCsv}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-        >
-          <Download size={18} strokeWidth={2} aria-hidden="true" />
-          <span>{tUi('export_csv')}</span>
         </button>
 
         <button

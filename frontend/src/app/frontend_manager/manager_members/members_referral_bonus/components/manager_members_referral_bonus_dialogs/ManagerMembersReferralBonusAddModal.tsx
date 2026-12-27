@@ -245,6 +245,9 @@ export function ManagerMembersReferralBonusAddModal({
                   <option value="UPI Cash">UPI Cash</option>
                 </select>
               </div>
+              <p className="text-xs text-text-secondary mt-1">
+                Final payout mode (Fee Adjustment / Cash-UPI) is confirmed when approving the payout voucher.
+              </p>
             </div>
           </div>
 

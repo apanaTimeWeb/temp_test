@@ -82,8 +82,13 @@ export function ManagerSeatsHistoryAuditModal({
       .filter((row) => {
         if (row.seatNo !== selectedSeat) return false;
         if (cutoffStr) {
-          // If occupiedTill is on/after cutoff OR occupiedFrom is on/after cutoff
-          const isWithinHorizon = !row.occupiedTill || row.occupiedTill >= cutoffStr || row.occupiedFrom >= cutoffStr;
+          const fromIso = /^\d{4}-\d{2}-\d{2}/.test(row.occupiedFrom) ? row.occupiedFrom.slice(0, 10) : '';
+          const isOngoing =
+            !row.occupiedTill ||
+            row.occupiedTill === 'Present' ||
+            !/^\d{4}-\d{2}-\d{2}/.test(row.occupiedTill);
+          const tillIso = isOngoing ? '' : row.occupiedTill.slice(0, 10);
+          const isWithinHorizon = isOngoing || tillIso >= cutoffStr || fromIso >= cutoffStr;
           if (!isWithinHorizon) return false;
         }
         if (q) {
@@ -217,7 +222,7 @@ export function ManagerSeatsHistoryAuditModal({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between text-xs text-text-secondary pt-1 border-t border-border">
-                  <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill}</span>
+                  <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill || 'Ongoing'}</span>
                   <span className="flex items-center gap-1 font-mono"><Clock size={11} className="text-text-secondary" />Duration: {occ.duration}</span>
                 </div>
               </div>

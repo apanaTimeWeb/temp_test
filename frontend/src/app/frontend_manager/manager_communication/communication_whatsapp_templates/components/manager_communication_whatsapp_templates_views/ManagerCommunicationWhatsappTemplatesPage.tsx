@@ -5,6 +5,8 @@ import { ManagerCommunicationWhatsappTemplatesLoadingState } from '@/app/fronten
 import { TEMPLATE_CONFIGS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
 import { ManagerCommunicationWhatsappTemplatesEditorCard } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesEditorCard';
 import { ManagerCommunicationWhatsappTemplatesHeader } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesHeader';
+import { ManagerCommunicationWhatsappTemplatesHubNav } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesHubNav';
+import { ManagerCommunicationWhatsappTemplatesResetModal } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesResetModal';
 import { ManagerCommunicationWhatsappTemplatesSectionErrorBoundary } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesSectionErrorBoundary';
 import { ManagerCommunicationWhatsappTemplatesSidebar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesSidebar';
 import { ManagerCommunicationWhatsappTemplatesTestModal } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesTestModal';
@@ -50,8 +52,10 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
     templates,
     canEdit,
     saveTemplate,
+    resetTemplateDefault,
     sendTest,
     isSaving,
+    isResettingDefault,
     isSendingTest,
     isLoading,
     errorKey,
@@ -61,6 +65,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   const [activeId, setActiveId] = useState('welcome');
   const [draftBodies, setDraftBodies] = useState<Record<string, string>>({});
   const [showTest, setShowTest] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [testPhone, setTestPhone] = useState('');
   const [toastFeedback, setToastFeedback] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -145,6 +150,24 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
     }, 4000);
   };
 
+  const handleResetDefaultConfirm = async () => {
+    if (!canEdit || !active || isResettingDefault) return;
+    try {
+      await resetTemplateDefault(active.id);
+    } catch {
+      return;
+    }
+    setDraftBodies((prev) => {
+      const next = { ...prev };
+      delete next[active.id];
+      return next;
+    });
+    setShowResetConfirm(false);
+    const msg = tUi('toast_template_reset_default', { name: templateLabel(active) });
+    toast.success(msg, { id: 'manager-wa-tpl-reset-default' });
+    setToastFeedback(msg);
+  };
+
   const handleTest = async () => {
     if (!active || isSendingTest) return;
     const clean = testPhone.replace(/\D/g, '');
@@ -167,6 +190,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   if (errorKey && templates.length === 0) {
     return (
       <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-testid="manager_whatsapp_templates-error-state" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+        <ManagerCommunicationWhatsappTemplatesHubNav />
         <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
             <AlertCircle size={16} aria-hidden="true" />
@@ -183,6 +207,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   if (!active) {
     return (
       <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-testid="manager_whatsapp_templates-empty-state" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+        <ManagerCommunicationWhatsappTemplatesHubNav />
         <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-text-secondary">
           {tUi('empty_templates')}
         </div>
@@ -192,13 +217,8 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   return (
     <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-testid="manager_whatsapp_templates-page" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
-      <ManagerCommunicationWhatsappTemplatesHeader
-        toastFeedback={toastFeedback}
-        onOpenTestModal={() => setShowTest(true)}
-        onSave={() => void handleSave()}
-        isSaving={isSaving}
-        canEdit={canEdit}
-      />
+      <ManagerCommunicationWhatsappTemplatesHubNav />
+      <ManagerCommunicationWhatsappTemplatesHeader toastFeedback={toastFeedback} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <ManagerCommunicationWhatsappTemplatesSidebar
@@ -218,9 +238,19 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
               label={templateLabel(active)}
               textareaRef={textareaRef}
               isSaving={isSaving}
+              isResettingDefault={isResettingDefault}
+              isDirty={activeBody !== active.body}
               canEdit={canEdit}
               onBodyChange={updateBody}
               onInsertVar={insertVar}
+              onResetDraft={() => {
+                setDraftBodies((prev) => {
+                  const next = { ...prev };
+                  delete next[active.id];
+                  return next;
+                });
+              }}
+              onResetDefault={() => setShowResetConfirm(true)}
               onOpenTest={() => setShowTest(true)}
               onSave={() => void handleSave()}
             />
@@ -228,6 +258,14 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
           </ManagerCommunicationWhatsappTemplatesSectionErrorBoundary>
         </div>
       </div>
+
+      <ManagerCommunicationWhatsappTemplatesResetModal
+        isOpen={showResetConfirm}
+        templateLabel={templateLabel(active)}
+        isResetting={isResettingDefault}
+        onCancel={() => setShowResetConfirm(false)}
+        onConfirm={() => void handleResetDefaultConfirm()}
+      />
 
       <ManagerCommunicationWhatsappTemplatesTestModal
         isOpen={showTest}

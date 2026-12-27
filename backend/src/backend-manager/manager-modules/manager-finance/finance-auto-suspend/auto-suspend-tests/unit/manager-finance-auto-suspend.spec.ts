@@ -167,10 +167,10 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
         const isReinstate = same.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs'));
         return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, phone: '9876543210', status: isReinstate ? 'SUSPENDED' : 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
       }
+      if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow({ status: 'SUSPENDED', seatCode: null })];
       if (sql.includes('FROM public.manager_payment_promises')) return [];
       if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ release_seat_on_suspend: true }];
-      if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow({ status: 'SUSPENDED', seatCode: null })];
       return [];
     });
 
@@ -242,5 +242,36 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
       throw new Error('pg fail');
     });
     await assert.rejects(() => failing.service.listQueue(LIB_ID, {}), ManagerFinanceAutoSuspendTransactionFailedException);
+  });
+
+  it('evaluates live POST /kiosk-check for blacklisted, suspended, expired promise-exempt, and active members', async () => {
+    const makeKiosk = (member: Record<string, unknown>, blacklisted = false, hasPromise = false) =>
+      makeService(async (sql) => {
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-27' }];
+        if (sql.includes('FROM public.admin_members')) return [member];
+        if (sql.includes('FROM public.admin_blacklist_entries')) return blacklisted ? [{ id: 'bl-1' }] : [];
+        if (sql.includes('FROM public.manager_payment_promises')) return hasPromise ? [{ id: 'pp-1' }] : [];
+        return [];
+      });
+
+    const bl = await makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_A, phone: '9876543210', status: 'ACTIVE', expiry_date: '2027-01-31', suspended_since: null, consecutive_absent_days: 0 }, true).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A });
+    assert.equal(bl.data.allowed, false);
+    assert.equal(bl.data.reason, 'BLACKLISTED');
+    assert.equal(bl.data.isBlacklisted, true);
+
+    const susp = await makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_A, phone: '9876543210', status: 'SUSPENDED', expiry_date: '2026-12-20', suspended_since: '2026-12-21', consecutive_absent_days: 4 }).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A });
+    assert.equal(susp.data.allowed, false);
+    assert.equal(susp.data.reason, 'MEMBER_SUSPENDED');
+    assert.equal(susp.data.daysOverdue, 7);
+
+    const exempt = await makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_A, phone: '9876543210', status: 'EXPIRED', expiry_date: '2026-12-24', suspended_since: null, consecutive_absent_days: 0 }, false, true).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A });
+    assert.equal(exempt.data.allowed, true);
+    assert.equal(exempt.data.reason, 'PAYMENT_PROMISE_EXEMPTION');
+    assert.equal(exempt.data.hasActivePaymentPromise, true);
+
+    await assert.rejects(
+      () => makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_B, phone: '9876543210', status: 'ACTIVE', expiry_date: '2027-01-31', suspended_since: null, consecutive_absent_days: 0 }).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A }),
+      ManagerFinanceAutoSuspendForbiddenException,
+    );
   });
 });

@@ -65,13 +65,13 @@ export const SQL_QUERY_5 = `INSERT INTO public.admin_members (
           id, library_id, branch_id, member_code, name, email, phone,
           plan_id, shift_id, seat_id, locker_id, status, fee_status,
           join_date, expiry_date, total_paid_minor, due_fee_minor, currency, admission_group_id,
-          gender, dob, department, address, parent_phone
+          gender, dob, department, address, parent_phone, blood_group, guardian_name
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
           $8::uuid, $9::uuid, $10::uuid, $11::uuid,
           'ACTIVE'::public.admin_members_status_enum, $17::public.admin_members_fee_status_enum,
           $12::date, $13::date, $14::bigint, $18::bigint, $15, $16::uuid,
-          $19, $20::date, $21, $22, $23
+          $19, $20::date, $21, $22, $23, $24, $25
         )`;
 
 export const SQL_OCCUPY_SEAT = `UPDATE public.admin_seats

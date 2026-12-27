@@ -337,4 +337,26 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     assert.equal(emptyClear.data.affectedCount, 0);
     assert.equal(noop.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs')), false);
   });
+
+  it('fans out ALL_STUDENTS WHATSAPP notifications into QUEUED MANUAL_FREE_WEB admin_whatsapp_logs rows', async () => {
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('INSERT INTO public.admin_notifications')) {
+        return [makeNotificationRow({ branchId: BRANCH_A, channel: 'WhatsApp', title: 'ALL_STUDENTS' })];
+      }
+      return [];
+    });
+    const res = await service.sendNotification(
+      LIB_ID,
+      { branchId: BRANCH_A, recipient: 'ALL_STUDENTS', type: 'General Notice', channel: 'WhatsApp', message: 'Library opens at 6 AM tomorrow.' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' },
+    );
+    assert.equal(res.statusCode, 201);
+    const waInserts = queries.filter((q) => q.sql.includes('INSERT INTO public.admin_whatsapp_logs'));
+    assert.equal(waInserts.length, 1);
+    assert.ok(waInserts[0].sql.includes("FROM public.admin_members m"));
+    assert.ok(waInserts[0].sql.includes("'QUEUED'::public.admin_whatsapp_logs_status_enum"));
+    assert.ok(waInserts[0].sql.includes("'MANUAL_FREE_WEB'"));
+    assert.equal(waInserts[0].sql.includes('admin_whatsapp_logs_dispatch_mode_enum'), false);
+  });
 });

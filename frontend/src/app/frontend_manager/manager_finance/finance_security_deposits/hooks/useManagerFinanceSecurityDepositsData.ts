@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: Tenant scope (library/branch/user) -> TanStack Query v5 security deposits -> finance_security_deposits.api -> backend.
 
-import { deductManagerSecurityDeposit, exportManagerSecurityDepositsReport, fetchManagerSecurityDeposits, refundManagerSecurityDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
+import { createManagerSecurityDeposit, deductManagerSecurityDeposit, exportManagerSecurityDepositsReport, fetchManagerSecurityDeposits, refundManagerSecurityDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
 import { MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.query_keys';
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { resolveDepositsErrorKey, type DepositsErrorMessageKey } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsFormatting';
@@ -35,6 +35,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
   const currentUser = getCurrentUser('manager');
   const refundKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const deductKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const collectKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const scope = useMemo(() => ({
     libraryId: libraryId ?? currentUser?.libraryId ?? currentUser?.tenantId,
     branchId: currentUser?.branchId ?? null,
@@ -135,10 +136,36 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
     return { ok: true, count: res.data.count };
   }, [tErrors]);
 
+  const collectMutation = useMutation({
+    mutationFn: async (vars: { memberId: string; amountMajor: number; mode: string; seatCode?: string; collectedDate?: string }) => {
+      if (!Number.isFinite(vars.amountMajor) || vars.amountMajor <= 0) throw new DepositRequestError('LOAD_FAILED');
+      const depositAmountMinor = majorToMinorInt(vars.amountMajor);
+      if (depositAmountMinor < 1) throw new DepositRequestError('LOAD_FAILED');
+      const fp = `${vars.memberId}|${depositAmountMinor}|${vars.mode}|${vars.seatCode ?? ''}|${vars.collectedDate ?? ''}`;
+      if (collectKeyRef.current?.fp !== fp) collectKeyRef.current = { fp, key: createIdempotencyKey() };
+      const res = await createManagerSecurityDeposit({ memberId: vars.memberId, depositAmountMinor, mode: vars.mode, seatCode: vars.seatCode, collectedDate: vars.collectedDate }, collectKeyRef.current.key);
+      if (!res.success) {
+        logger.warn('manager_security_deposits.collect_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
+        throw new DepositRequestError(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      }
+      return res.data;
+    },
+    onSuccess: async () => { collectKeyRef.current = null; await invalidateAll(); },
+  });
+
+  const collectDeposit = useCallback(async (vars: { memberId: string; amountMajor: number; mode: string; seatCode?: string; collectedDate?: string }): Promise<{ ok: boolean; error?: string }> => {
+    try { await collectMutation.mutateAsync(vars); return { ok: true }; }
+    catch (err) {
+      const msg = tErrors(err instanceof DepositRequestError ? err.code : 'LOAD_FAILED');
+      toast.error(msg, { id: 'security-deposits-collect-error' });
+      return { ok: false, error: msg };
+    }
+  }, [collectMutation, tErrors]);
+
   return {
-    depositsList: query.data ?? EMPTY_DEPOSITS, setDepositsList, refundDeposit, deductDeposit, exportDepositsCsv,
+    depositsList: query.data ?? EMPTY_DEPOSITS, setDepositsList, collectDeposit, refundDeposit, deductDeposit, exportDepositsCsv,
     isLoading: query.isPending, isFetching: query.isFetching,
-    isRefunding: refundMutation.isPending, isDeducting: deductMutation.isPending,
+    isCollecting: collectMutation.isPending, isRefunding: refundMutation.isPending, isDeducting: deductMutation.isPending,
     error: query.error ? tErrors(query.error instanceof DepositRequestError ? query.error.code : 'LOAD_FAILED') : null,
     refetch: query.refetch,
   };

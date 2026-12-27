@@ -7,16 +7,19 @@ import { ManagerAttendanceStaffRosterTable } from '@/app/frontend_manager/manage
 import { useManagerAttendanceStaffData } from '@/app/frontend_manager/manager_attendance/attendance_staff/hooks/useManagerAttendanceStaffData';
 import { useManagerAttendanceStaffMutations } from '@/app/frontend_manager/manager_attendance/attendance_staff/hooks/useManagerAttendanceStaffMutations';
 import { todayTenantIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_staff/utils/ManagerAttendanceStaffHelpers';
-import { CalendarCheck, CalendarOff, RotateCcw } from 'lucide-react';
+import { CalendarCheck, CalendarOff, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 type ActiveTab = 'roster' | 'leaves';
+const ROSTER_PAGE_SIZE = 20;
 
 export function ManagerAttendanceStaffPage() {
   const t = useTranslations('manager.manager_attendance_staff');
   const [date, setDate] = useState(() => todayTenantIsoDate());
   const [activeTab, setActiveTab] = useState<ActiveTab>('roster');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   const {
     scope,
@@ -35,6 +38,24 @@ export function ManagerAttendanceStaffPage() {
 
   const rosterError = rosterQuery.isError || attendanceQuery.isError;
   const kpiPending = rosterQuery.isPending || attendanceQuery.isPending;
+
+  const filteredRoster = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return roster;
+    return roster.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.staffCode ?? '').toLowerCase().includes(q) ||
+        (s.roleLabel ?? '').toLowerCase().includes(q),
+    );
+  }, [roster, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRoster.length / ROSTER_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRoster = useMemo(
+    () => filteredRoster.slice((safePage - 1) * ROSTER_PAGE_SIZE, safePage * ROSTER_PAGE_SIZE),
+    [filteredRoster, safePage],
+  );
 
   return (
     <ManagerAttendanceStaffErrorBoundary
@@ -60,7 +81,10 @@ export function ManagerAttendanceStaffPage() {
               name="attendanceDate"
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setPage(1);
+              }}
               data-testid="manager_attendance_staff-date-input"
               className="mt-1 min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
@@ -174,13 +198,68 @@ export function ManagerAttendanceStaffPage() {
             {t('states.empty_roster')}
           </div>
         ) : (
-          <ManagerAttendanceStaffRosterTable
-            date={date}
-            roster={roster}
-            byStaffId={byStaffId}
-            isPending={punchMutation.isPending}
-            onPunch={(payload) => punchMutation.mutate(payload)}
-          />
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="relative w-full max-w-sm">
+                <Search size={16} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                <input
+                  id="mgr-staff-att-search"
+                  name="staffSearch"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={t('search_placeholder')}
+                  aria-label={t('search_aria')}
+                  data-testid="manager_attendance_staff-search-input"
+                  className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                />
+              </div>
+              <span className="text-xs text-text-secondary font-mono">
+                {t('pagination.showing', { count: pagedRoster.length, total: filteredRoster.length })}
+              </span>
+            </div>
+            {filteredRoster.length === 0 ? (
+              <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-text-secondary">
+                {t('states.no_search_matches')}
+              </div>
+            ) : (
+              <ManagerAttendanceStaffRosterTable
+                date={date}
+                roster={pagedRoster}
+                byStaffId={byStaffId}
+                isPending={punchMutation.isPending}
+                onPunch={(payload) => punchMutation.mutate(payload)}
+              />
+            )}
+            {totalPages > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-secondary">
+                <span>{t('pagination.page_of', { page: safePage, total: totalPages })}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    data-testid="manager_attendance_staff-prev-page"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="min-h-11 rounded-md border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  >
+                    {t('pagination.previous')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    data-testid="manager_attendance_staff-next-page"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="min-h-11 rounded-md border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  >
+                    {t('pagination.next')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </section>
     </ManagerAttendanceStaffErrorBoundary>

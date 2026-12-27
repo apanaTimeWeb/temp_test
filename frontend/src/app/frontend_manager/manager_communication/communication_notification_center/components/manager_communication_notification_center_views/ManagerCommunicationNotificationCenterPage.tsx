@@ -3,6 +3,7 @@
 
 import { ManagerCommunicationNotificationCenterNotificationDraftForm } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterNotificationDraftForm';
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
+import { ManagerCommunicationNotificationCenterHubNav } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_views/ManagerCommunicationNotificationCenterHubNav';
 import { ManagerCommunicationNotificationCenterMyNotificationsSection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterMyNotificationsSection';
 import { ManagerCommunicationNotificationCenterNotificationHistorySection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterNotificationHistorySection';
 import { ManagerCommunicationNotificationCenterSectionErrorBoundary } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterSectionErrorBoundary';
@@ -70,6 +71,8 @@ export default function ManagerCommunicationNotificationCenterPage({
       data-route-view={view}
       data-route-id={id}
     >
+      <ManagerCommunicationNotificationCenterHubNav />
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
@@ -83,17 +86,19 @@ export default function ManagerCommunicationNotificationCenterPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setIsFlyerModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 cursor-pointer text-xs sm:text-sm shadow-card"
-            title={tUi('open_flyer_generator_title')}
-          >
-            <Printer size={15} aria-hidden="true" />
-            <span>{tUi('print_noticeboard_flyer_btn')}</span>
-          </button>
-        </div>
+        {activeTab !== 'member_notifications' && (
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setIsFlyerModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 cursor-pointer text-xs sm:text-sm shadow-card"
+              title={tUi('open_flyer_generator_title')}
+            >
+              <Printer size={15} aria-hidden="true" />
+              <span>{tUi('print_noticeboard_flyer_btn')}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div

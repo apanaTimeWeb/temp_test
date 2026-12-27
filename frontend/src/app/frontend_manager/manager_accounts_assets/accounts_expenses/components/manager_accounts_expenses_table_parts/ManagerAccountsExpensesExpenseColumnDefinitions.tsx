@@ -23,9 +23,13 @@ export function createManagerExpensesExpenseColumnDefinitions(
   formatCurrency: CurrencyFormatter,
   onViewDetails?: (expense: ManagerAccountsExpensesExpenseSample) => void,
   onRequestDelete?: (expense: ManagerAccountsExpensesExpenseSample) => void,
+  canDeleteExpense?: (expense: ManagerAccountsExpensesExpenseSample) => boolean,
 ): NativeColumn<ManagerAccountsExpensesExpenseSample>[] {
-  const isPendingApproval = (exp?: ManagerAccountsExpensesExpenseSample | null) =>
-    !exp?.status || exp.status.toUpperCase() === 'PENDING_APPROVAL';
+  const isDeletable = (exp?: ManagerAccountsExpensesExpenseSample | null) => {
+    if (!exp) return false;
+    if (canDeleteExpense) return canDeleteExpense(exp);
+    return !exp.status || exp.status.toUpperCase() === 'PENDING_APPROVAL';
+  };
   const statusBadgeClass = (raw?: string) => {
     const s = (raw ?? 'PENDING_APPROVAL').toUpperCase();
     if (s === 'APPROVED' || s === 'PAID' || s === 'SETTLED') return 'bg-success-bg text-success-text border-success';
@@ -136,7 +140,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
               </button>
             )}
 
-            {onRequestDelete && isPendingApproval(expense) ? (
+            {onRequestDelete && isDeletable(expense) ? (
               <button
                 type="button"
                 onClick={() => onRequestDelete(expense)}

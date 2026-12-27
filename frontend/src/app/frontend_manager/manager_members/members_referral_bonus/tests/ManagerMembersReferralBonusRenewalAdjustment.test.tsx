@@ -66,7 +66,7 @@ describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
       expect(result.success).toBe(true);
       expect(result.netFee).toBe(1300);
       expect(localStorage.getItem('manager_referral_renewals_ledger')).toBeNull();
-      expect(dispatchSpy).toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
 

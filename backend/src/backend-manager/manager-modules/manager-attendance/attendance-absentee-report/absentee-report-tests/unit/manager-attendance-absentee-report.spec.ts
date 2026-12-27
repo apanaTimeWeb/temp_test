@@ -105,8 +105,8 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
     assert.equal(empty.meta.totalPages, 0);
     assert.match(sqls[1], /LEFT JOIN LATERAL/);
     assert.match(sqls[1], /sh\.branch_id = m\.branch_id/);
-    assert.equal(sqls[1].includes('m.email AS parent_email'), false);
-    assert.match(sqls[1], /NULL::text AS parent_email/);
+    assert.equal(sqls[1].includes(' m.email AS parent_email'), false);
+    assert.match(sqls[1], /COALESCE\(NULLIF\(BTRIM\(m\.parent_email\), ''\), m\.email\) AS parent_email/);
 
     await assert.rejects(
       () => makeService(em).listAbsentees(LIB_ID, { branchId: OTHER_BRANCH_ID }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
@@ -149,6 +149,12 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
     assert.equal(payload.channel, 'WHATSAPP');
     assert.equal(payload.recipientPhone, '9876543210');
     assert.equal(Boolean(payload.message && payload.logId), true);
+    const waLog = calls.find((c) => c.sql.includes('INSERT INTO public.admin_whatsapp_logs'));
+    assert.ok(waLog, 'Expected direct admin_whatsapp_logs insert on notifyParent');
+    assert.match(waLog.sql, /'QUEUED'::public\.admin_whatsapp_logs_status_enum/);
+    assert.match(waLog.sql, /'MANUAL_FREE_WEB'/);
+    assert.equal(waLog.sql.includes('dispatch_mode_enum'), false);
+    assert.equal(waLog.params[4], '9876543210');
 
     // Existing PRESENT/LATE row today returns 0 rows on guarded upsert -> throws 409 Conflict!
     const emPresent = {
@@ -208,6 +214,9 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
 
     const batch = await svc.sendAlerts(LIB_ID, { minDays: 2 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(batch.data.notifiedCount, 102);
+    const batchWaLogs = calls.filter((c) => c.sql.includes('INSERT INTO public.admin_whatsapp_logs'));
+    assert.equal(batchWaLogs.length, 102);
+    assert.equal(batchWaLogs.every((c) => !c.sql.includes('dispatch_mode_enum')), true);
 
     await assert.rejects(
       () => makeService({ query: async () => [] } as unknown as EntityManager).setExcusedLeave(LIB_ID, MEMBER_ID, { excused: false }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
@@ -233,5 +242,23 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
 
     const rag = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { format: 'rag' })) as { format: string };
     assert.equal(rag.format, 'rag');
+  });
+
+  it('includes parent_email fallback, stops hiding on_leave members with 0 consecutive days, and excludes NULL last_seen under bounded horizons', async () => {
+    const sqls: string[] = [];
+    const em = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-27' }];
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const svc = makeService(em);
+    await svc.listAbsentees(LIB_ID, { leaveStatus: 'on_leave', timeHorizon: 'this_week', minDays: 3 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const joined = sqls.join('\n');
+    assert.match(joined, /COALESCE\(NULLIF\(BTRIM\(m\.parent_email\), ''\), m\.email\) AS parent_email/);
+    assert.equal(joined.includes('consecutive_absent_days, 0) >= $2::int'), false);
+    assert.match(joined, /q\.last_seen IS NOT NULL AND/);
   });
 });

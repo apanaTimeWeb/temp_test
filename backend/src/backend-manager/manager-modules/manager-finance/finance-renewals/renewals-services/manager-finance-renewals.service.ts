@@ -73,6 +73,11 @@ export class ManagerFinanceRenewalsService {
       const res = await this.readRepo.listRenewals(ds.manager, validLibraryId, {
         branchId: scopedBranchId, filter, daysAhead: query.daysAhead ?? MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_DEFAULT,
         search: sanitizeRenewalsText(query.search, MANAGER_RENEWALS_LIMITS.SEARCH_MAX),
+        plan: sanitizeRenewalsText(query.plan, 120),
+        shift: sanitizeRenewalsText(query.shift, 120),
+        due: query.due,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
         page: query.page, limit: query.limit, businessDate,
       });
       return {
@@ -93,6 +98,11 @@ export class ManagerFinanceRenewalsService {
     const scopedBranchId = resolveScopedRenewalsBranch(query.branchId, actor);
     const filter = normalizeRenewalFilter(query.filter);
     const search = sanitizeRenewalsText(query.search, MANAGER_RENEWALS_LIMITS.SEARCH_MAX);
+    const plan = sanitizeRenewalsText(query.plan, 120);
+    const shift = sanitizeRenewalsText(query.shift, 120);
+    const due = query.due;
+    const dateFrom = query.dateFrom;
+    const dateTo = query.dateTo;
     const daysAhead = query.daysAhead ?? MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_DEFAULT;
     const ds = assertRenewalsDb(this.dataSource);
     return runRenewalsOp(async () => {
@@ -104,7 +114,7 @@ export class ManagerFinanceRenewalsService {
       let page = 1;
       while (collected.length < MANAGER_RENEWALS_LIMITS.EXPORT_MAX_ROWS) {
         const chunk = await this.readRepo.listRenewals(ds.manager, validLibraryId, {
-          branchId: scopedBranchId, filter, search, daysAhead, page, limit: MANAGER_RENEWALS_LIMITS.LIST_LIMIT_MAX, businessDate,
+          branchId: scopedBranchId, filter, search, plan, shift, due, dateFrom, dateTo, daysAhead, page, limit: MANAGER_RENEWALS_LIMITS.LIST_LIMIT_MAX, businessDate,
         });
         collected.push(...chunk.items);
         if (chunk.items.length < MANAGER_RENEWALS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
@@ -164,7 +174,7 @@ export class ManagerFinanceRenewalsService {
     }));
   }
 
-  /** Releases an overdue member's seat atomically. */
+  /** Releases an overdue member's seat atomically using tenant library business date. */
   async releaseSeat(libraryId: string | undefined, id: string, actor: ManagerRenewalsActorContext = {}): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
     const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
     const validId = assertRenewalsUuid(id, 'id');
@@ -172,7 +182,10 @@ export class ManagerFinanceRenewalsService {
     const ds = assertRenewalsDb(this.dataSource);
     return runRenewalsOp(async () => ({
       success: true, message: MANAGER_RENEWALS_MESSAGES.SEAT_RELEASED,
-      data: await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validId, scopedActor)),
+      data: await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.releaseSeat(em, validLibraryId, validId, scopedActor, businessDate);
+      }),
       requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK,
     }));
   }

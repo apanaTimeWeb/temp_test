@@ -13,6 +13,7 @@ import type {
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 const CATEGORY_COLORS = ['primary', 'purple', 'warning'] as const;
 
@@ -120,12 +121,20 @@ export function useAdminMembersDirectoryDerived(
     persistRenewalReminder(key, hasWhatsAppPhone ? 'WHATSAPP' : 'IN_APP');
     if (hasWhatsAppPhone && target) {
       if (typeof window !== 'undefined') {
+        const message = `Hello ${target.name}, your ${target.plan} membership is due for renewal. Please renew soon.`;
         const popup = window.open(
-          `https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${target.name}, your ${target.plan} membership is due for renewal. Please renew soon.`)}`,
+          `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
           '_blank',
           'noopener,noreferrer',
         );
         if (popup) popup.opener = null;
+        recordAdminManualWhatsappDispatch({
+          recipientPhone: phone,
+          messageContent: message,
+          messageType: 'member_renewal',
+          memberId: target.id,
+          branchId: target.branchId,
+        });
       }
     } else {
       toast.success(t('RENEWAL_REMINDER_QUEUED', { name: displayName }), { id: 'admin-members-renewal-reminder' });

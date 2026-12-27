@@ -25,4 +25,5 @@ export interface ManagerFinanceFineDomain {
   waiveReason: string | null;
   status: string;
   paidAt: string | null;
+  addToRenewal?: boolean;
 }

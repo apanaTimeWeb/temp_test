@@ -73,6 +73,13 @@ export class CreateManagerComplaintDto {
   @IsUUID()
   memberId?: string;
 
+  @ApiPropertyOptional({ maxLength: 120, description: 'Optional walk-in complainant name when no memberId is selected' })
+  @Transform(({ value }) => sanitizeText(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  studentName?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()

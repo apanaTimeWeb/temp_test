@@ -12,8 +12,10 @@ export interface ManagerFinanceRenewalsFilterBarProps {
   onSearchQueryChange: (q: string) => void;
   shiftFilter: string;
   onShiftFilterChange: (s: string) => void;
+  shiftOptions?: string[];
   planFilter: string;
   onPlanFilterChange: (p: string) => void;
+  planOptions?: string[];
   dueFilter: string;
   onDueFilterChange: (d: string) => void;
   onResetFilters: () => void;
@@ -30,8 +32,10 @@ export default function ManagerFinanceRenewalsFilterBar({
   onSearchQueryChange,
   shiftFilter,
   onShiftFilterChange,
+  shiftOptions = [],
   planFilter,
   onPlanFilterChange,
+  planOptions = [],
   dueFilter,
   onDueFilterChange,
   onResetFilters,
@@ -94,11 +98,9 @@ export default function ManagerFinanceRenewalsFilterBar({
           className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Shifts</option>
-          <option value="Morning">Morning</option>
-          <option value="Afternoon">Afternoon</option>
-          <option value="Evening">Evening</option>
-          <option value="Night">Night</option>
-          <option value="Full Day">Full Day</option>
+          {shiftOptions.map((opt) => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
         </select>
 
         <select
@@ -110,9 +112,9 @@ export default function ManagerFinanceRenewalsFilterBar({
           className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Plans</option>
-          <option value="Basic">Basic</option>
-          <option value="Premium">Premium</option>
-          <option value="Elite">Elite</option>
+          {planOptions.map((opt) => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
         </select>
 
         <select

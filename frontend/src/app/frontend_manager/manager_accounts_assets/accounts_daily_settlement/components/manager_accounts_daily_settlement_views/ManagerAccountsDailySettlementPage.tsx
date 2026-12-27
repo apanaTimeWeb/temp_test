@@ -179,8 +179,8 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
             searchQuery={filters.searchQuery} setSearchQuery={filters.setSearchQuery}
             statusFilter={filters.statusFilter} setStatusFilter={filters.setStatusFilter}
             shiftFilter={filters.shiftFilter} setShiftFilter={filters.setShiftFilter}
+            availableShifts={data.availableShifts}
             hasActiveFilters={filters.hasActiveFilters} onResetFilters={filters.resetFilters}
-            onExportCsv={() => { void data.exportServerCsv(); }} isExporting={data.isExporting}
             counts={{ all: horizonEntries.length, settled: settledCount, pending: pendingCount, variance: varianceCount }}
           />
           {data.isError ? (
@@ -216,13 +216,17 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
       <ManagerAccountsDailySettlementConfirmModal isOpen={Boolean(pendingSettlementShift)} shiftName={pendingSettlementShift} isSubmitting={data.isSettling} onConfirm={() => { void handleConfirmSettleShift(); }} onCancel={() => { if (!data.isSettling) setPendingSettlementShift(null); }} />
       <ManagerAccountsDailySettlementDetailsModal isOpen={Boolean(selectedAuditEntry)} entry={selectedAuditEntry} dateScopeLabel={dateScopeLabel} formatCurrency={formatCurrency} onClose={() => setSelectedAuditEntry(null)} onSettleShift={(shiftName) => setPendingSettlementShift(shiftName)} />
       <ManagerAccountsDailySettlementDenominationAndHandoverModal
-        isOpen={isDenominationModalOpen} entry={activeDenominationEntry} branchLabel={data.branchLabel} defaultManagerName={data.sessionManagerName}
+        isOpen={isDenominationModalOpen} entry={activeDenominationEntry}
+        availableShifts={data.availableShifts}
+        defaultSettlementDate={filters.queryDate || filters.settlementDate}
+        branchLabel={data.branchLabel} defaultManagerName={data.sessionManagerName}
         formatCurrency={formatCurrency} onClose={() => setIsDenominationModalOpen(false)}
-        onConfirmSettlement={async ({ handoverToOwner, retainedFloat, ownerName, managerName, bankReferenceNumber, managerNotes }) => {
-          const targetShift = activeDenominationEntry?.shift;
+        onConfirmSettlement={async ({ handoverToOwner, retainedFloat, ownerName, managerName, shiftName, settlementDate: chosenDate, bankReferenceNumber, managerNotes }) => {
+          const targetShift = activeDenominationEntry?.shift || shiftName;
           if (!targetShift) { toast.error(tUi('denom_no_entry_warning'), { id: 'manager-settlement-missing-shift' }); return false; }
           const cur = activeDenominationEntry?.currency ?? 'INR';
           const settled = await data.confirmSettleShift(targetShift, {
+            settlementDate: activeDenominationEntry?.settlementDate || chosenDate || filters.queryDate || undefined,
             actualHandoverCashMinor: Math.max(0, toManagerDailySettlementMinorUnits(handoverToOwner, cur, locale)),
             retainedFloatMinor: Math.max(0, toManagerDailySettlementMinorUnits(Number.isFinite(retainedFloat) ? retainedFloat : 0, cur, locale)),
             managerName: managerName || ownerName, bankReferenceNumber, managerNotes,

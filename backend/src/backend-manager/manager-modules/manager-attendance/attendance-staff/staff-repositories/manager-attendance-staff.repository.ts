@@ -14,6 +14,8 @@ import {
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-constants/manager-attendance-staff.constants.js';
 import {
   queryActiveStaffRoster,
+  queryBranchBelongsToLibrary,
+  queryDefaultLibraryBranchId,
   queryStaffAttendanceByDate,
   queryStaffLeaves,
   toStaffDateOnly,
@@ -44,6 +46,14 @@ function unwrapRows<T>(result: unknown): T[] {
 
 @Injectable()
 export class ManagerAttendanceStaffRepository {
+  branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    return queryBranchBelongsToLibrary(manager, libraryId, branchId);
+  }
+
+  resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | null> {
+    return queryDefaultLibraryBranchId(manager, libraryId);
+  }
+
   listActiveRoster(manager: EntityManager, libraryId: string, branchId: string, page: number, limit: number): Promise<ManagerStaffPagedResult<ManagerStaffRosterItem>> {
     return queryActiveStaffRoster(manager, libraryId, branchId, page, limit);
   }

@@ -29,6 +29,10 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerWhatsappLogsParams {
   branchId?: string;
   status?: string;
+  messageType?: string;
+  dispatchMode?: string;
+  dateFrom?: string;
+  dateTo?: string;
   search?: string;
 }
 
@@ -37,6 +41,10 @@ function buildQueryString(params?: FetchManagerWhatsappLogsParams, page = 1): st
   if (page > 1) query.set('page', String(page));
   if (params?.branchId?.trim()) query.set('branchId', params.branchId.trim());
   if (params?.status?.trim()) query.set('status', params.status.trim());
+  if (params?.messageType?.trim()) query.set('messageType', params.messageType.trim());
+  if (params?.dispatchMode?.trim()) query.set('dispatchMode', params.dispatchMode.trim());
+  if (params?.dateFrom?.trim()) query.set('dateFrom', params.dateFrom.trim());
+  if (params?.dateTo?.trim()) query.set('dateTo', params.dateTo.trim());
   if (params?.search?.trim()) query.set('search', params.search.trim());
   return `?${query.toString()}`;
 }

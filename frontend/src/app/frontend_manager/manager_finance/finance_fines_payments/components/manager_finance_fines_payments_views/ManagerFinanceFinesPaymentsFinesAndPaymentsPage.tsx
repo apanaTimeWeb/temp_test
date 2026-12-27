@@ -2,20 +2,17 @@
 
 import { ManagerFinanceFinesPaymentsLoadingState } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/ManagerFinanceFinesPaymentsLoadingState';
 import { ManagerFinanceFinesPaymentsActionModal, type FineActionTarget } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsActionModal';
+import { ManagerFinanceFinesPaymentsIssueModal } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsIssueModal';
 import ManagerFinanceFinesPaymentsDashboardTab from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsDashboardTab';
 import ManagerFinanceFinesPaymentsHeaderBanner from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsHeaderBanner';
 import ManagerFinanceFinesPaymentsReceiptModal from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsReceiptModal';
-import {
-  buildHistoryCols,
-  buildPendingCols,
-  buildReceiptsCols,
-} from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTableColumns';
+import { buildHistoryCols, buildPendingCols, buildReceiptsCols } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTableColumns';
 import ManagerFinanceFinesPaymentsTablesSection from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTablesSection';
 import ManagerFinanceFinesPaymentsTabsBar from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTabsBar';
-import ManagerFinanceFinesPaymentsTimeHorizonBar, {
-  type ManagerFinanceTimeHorizon,
-} from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
+import ManagerFinanceFinesPaymentsTimeHorizonBar, { type ManagerFinanceTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
+import { setManagerFineRenewalFlag } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
 import { MANAGER_FINANCE_FINES_PAYMENTS_ROUTES } from '@/app/frontend_manager/manager_finance/finance_fines_payments/config/manager_finance_fines_payments.url_config';
+import { createIdempotencyKey } from '@/lib/api';
 import { useManagerFinesPaymentsFormatting } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/ManagerFinanceFinesPaymentsFormattingHook';
 import { useManagerFinanceFinesPaymentsPageData } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/useManagerFinanceFinesPaymentsPageData';
 import type { ManagerFinanceFinesPaymentsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_fines_payments/types/ManagerFinanceFinesPaymentsComponentTypes';
@@ -61,13 +58,14 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
   const [receiptModeFilter, setReceiptModeFilter] = useState('all');
   const [fineTypeFilter, setFineTypeFilter] = useState('all');
   const [historyModeFilter, setHistoryModeFilter] = useState('all');
-  const [renewalAddedFines, setRenewalAddedFines] = useState<Set<string>>(new Set());
+  const [localRenewalAdded, setLocalRenewalAdded] = useState<Set<string>>(new Set());
   const [actionTarget, setActionTarget] = useState<FineActionTarget | null>(null);
+  const [isIssueOpen, setIsIssueOpen] = useState(false);
 
   const {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
-    page, setPage, pageSize, setPageSize, finesTotal, ledgerTotal,
-    timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
+    page, setPage, pageSize, setPageSize, finesTotal, ledgerTotal, kpisCounts,
+    timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, horizonPending, horizonHistory, horizonReceipts, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
     dashboardKpis, isLoading, isFetching, error, refetch, waiveFine, collectFine, isWaiving, isCollecting,
     handleExportReceiptsCsv, handleExportPendingFinesCsv, handleExportHistoryCsv,
     handleShareWhatsApp, handleShareEmail, handleShareSms, translateFineType, translatePaymentMode,
@@ -82,22 +80,27 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     }
   }, [refetch, tManagerUi]);
 
-  const handleAddToRenewal = useCallback((fine: { id: string; member: string; amount: number }) => {
-    setRenewalAddedFines((prev) => new Set(prev).add(fine.id));
-    const qs = new URLSearchParams({ name: fine.member, fineId: fine.id });
-    toast.info(`Opening Renewals for ${fine.member} with fine ${fine.id} (${formatCurrency(fine.amount)}).`, {
-      id: 'fines-add-renewal-nav',
-    });
-    router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);
+  const renewalAddedFines = useMemo(() => {
+    const next = new Set(localRenewalAdded);
+    for (const f of livePendingFines) if (f.addToRenewal) next.add(f.id);
+    return next;
+  }, [livePendingFines, localRenewalAdded]);
+  const handleAddToRenewal = useCallback(async (fine: { id: string; member: string; amount: number }) => {
+    setLocalRenewalAdded((prev) => new Set(prev).add(fine.id));
+    try {
+      const res = await setManagerFineRenewalFlag(fine.id, true, createIdempotencyKey());
+      if (!res.success) { throw new Error(res.message || 'Failed to flag fine for renewal.'); }
+      const qs = new URLSearchParams({ name: fine.member, fineId: fine.id });
+      toast.info(`Opening Renewals for ${fine.member} with fine ${fine.id} (${formatCurrency(fine.amount)}).`, { id: 'fines-add-renewal-nav' });
+      router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);
+    } catch (err) {
+      setLocalRenewalAdded((prev) => { const next = new Set(prev); next.delete(fine.id); return next; });
+      toast.error(err instanceof Error && err.message ? err.message : 'Failed to flag fine for renewal. Please retry.', { id: 'fines-renewal-flag-error' });
+    }
   }, [formatCurrency, router]);
 
-  const handleCollectFine = useCallback((fine: { id: string; member: string; amount: number }) => {
-    setActionTarget({ kind: 'collect', fine });
-  }, []);
-
-  const handleWaiveFine = useCallback((fine: { id: string; member: string; amount: number }) => {
-    setActionTarget({ kind: 'waive', fine });
-  }, []);
+  const handleCollectFine = useCallback((fine: { id: string; member: string; amount: number }) => setActionTarget({ kind: 'collect', fine }), []);
+  const handleWaiveFine = useCallback((fine: { id: string; member: string; amount: number }) => setActionTarget({ kind: 'waive', fine }), []);
 
   const handleSubmitCollect = useCallback(async (payload: { id: string; member: string; amountPaidMinor: number; paymentMode: 'CASH' | 'UPI' | 'CARD' | 'BANK'; referenceId?: string }) => {
     try {
@@ -169,16 +172,16 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
         ...tab,
         count:
           tab.id === 'pending'
-            ? livePendingFines.filter((f) => f.status === 'Pending').length
+            ? (kpisCounts ? kpisCounts.pending : horizonPending.filter((f) => f.status === 'Pending').length)
             : tab.id === 'partiallyPaid'
-              ? livePendingFines.filter((f) => f.status === 'Partially Paid').length
+              ? (kpisCounts ? kpisCounts.partiallyPaid : horizonPending.filter((f) => f.status === 'Partially Paid').length)
               : tab.id === 'paid'
-                ? liveHistoryRows.length
+                ? (kpisCounts ? kpisCounts.paid : horizonHistory.length)
                 : tab.id === 'receipts'
-                  ? receiptRows.length
+                  ? (kpisCounts ? kpisCounts.receipts : horizonReceipts.length)
                   : null,
       })),
-    [livePendingFines, liveHistoryRows.length, receiptRows.length]
+    [kpisCounts, horizonPending, horizonHistory.length, horizonReceipts.length]
   );
 
   if (isLoading && livePendingFines.length === 0 && liveHistoryRows.length === 0 && receiptRows.length === 0) {
@@ -194,7 +197,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     >
       <ManagerFinanceFinesPaymentsHeaderBanner
         receiptsCount={filteredReceiptRows.length} timeHorizonLabel={timeHorizonLabel} isSyncing={isFetching}
-        onSyncLedger={() => void handleSyncLedger()} onViewReceipts={() => setActiveTab('receipts')}
+        onSyncLedger={() => void handleSyncLedger()} onViewReceipts={() => setActiveTab('receipts')} onIssueFine={() => setIsIssueOpen(true)}
         financeLabel={tManagerUi('finance')} finesPaymentsTitle={tManagerUi('fines_payments')}
         scopeDescription={tManagerUi('manage_fine_collections_view_pending_dues_and_request_re_7b6cc6')}
         warningNotice={tManagerUi('this_page_displays_sample_financial_records_for_layout_r_04f8ef')}
@@ -226,7 +229,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
             timeHorizonLabel={timeHorizonLabel}
             kpis={dashboardKpis}
             getKpiLabel={(k) => tManagerUi(k)}
-            receipts={receiptRows}
+            receipts={horizonReceipts}
             onSelectKpi={(targetTab, filterType) => {
               setActiveTab(targetTab);
               setFineTypeFilter(filterType);
@@ -264,7 +267,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
             nextPageLabel={tManagerUi('next_page')}
             serverPage={page}
             serverPageSize={pageSize}
-            serverTotal={activeTab === 'receipts' || activeTab === 'paid' ? ledgerTotal : finesTotal}
+            serverTotal={activeTab === 'receipts' ? ledgerTotal : finesTotal}
             onServerPageChange={setPage}
             onServerPageSizeChange={setPageSize}
           />
@@ -279,6 +282,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
         onSubmitCollect={handleSubmitCollect}
         onSubmitWaive={handleSubmitWaive}
       />
+      <ManagerFinanceFinesPaymentsIssueModal isOpen={isIssueOpen} onClose={() => setIsIssueOpen(false)} onCreated={async () => { await refetch(); }} />
 
       <ManagerFinanceFinesPaymentsReceiptModal
         receipt={selectedReceipt}

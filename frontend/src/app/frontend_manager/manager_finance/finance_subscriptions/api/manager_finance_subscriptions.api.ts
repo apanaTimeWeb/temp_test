@@ -1,7 +1,9 @@
 import { MANAGER_FINANCE_SUBSCRIPTIONS_API } from '@/app/frontend_manager/manager_finance/finance_subscriptions/config/manager_finance_subscriptions.url_config';
 import {
   ManagerFinanceSubscriptionItemSchema,
+  ManagerFinanceSubscriptionOptionsSchema,
   ManagerFinanceSubscriptionsListSchema,
+  type ManagerFinanceSubscriptionOptions,
 } from '@/app/frontend_manager/manager_finance/finance_subscriptions/schemas/ManagerFinanceSubscriptionsApiSchema';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -55,6 +57,7 @@ function normalizeSubscriptionRow(
     due: typeof r.due === 'number' ? r.due : Number(r.dueAmountMinor ?? 0),
     daysLeft: typeof r.daysLeft === 'number' ? r.daysLeft : computedDaysLeft,
     status,
+    ...(r.memberStatus ? { memberStatus: String(r.memberStatus) } : {}),
   };
 }
 
@@ -63,6 +66,8 @@ export interface FetchManagerSubscriptionsParams {
   limit?: number;
   status?: string;
   search?: string;
+  plan?: string;
+  shift?: string;
 }
 
 function buildSubQueryString(params?: FetchManagerSubscriptionsParams): string {
@@ -70,6 +75,8 @@ function buildSubQueryString(params?: FetchManagerSubscriptionsParams): string {
   const query = new URLSearchParams();
   if (params.status) query.set('status', params.status);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.plan?.trim()) query.set('plan', params.plan.trim());
+  if (params.shift?.trim()) query.set('shift', params.shift.trim());
   if (params.page !== undefined) query.set('page', String(params.page));
   if (params.limit !== undefined) query.set('limit', String(params.limit));
   const qs = query.toString();
@@ -128,6 +135,8 @@ export async function renewManagerSubscription(
 export async function upgradeManagerSubscription(
   id: string,
   body: {
+    targetPlanId?: string;
+    targetShiftId?: string;
     newPlanName: string;
     newShiftName: string;
     netPayableMinor: number;
@@ -144,6 +153,14 @@ export async function upgradeManagerSubscription(
   const parsed = ManagerFinanceSubscriptionItemSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<SubscriptionListRecord>(res.requestId);
   return { ...res, data: normalizeSubscriptionRow(parsed.data, new Date().setHours(0, 0, 0, 0)) };
+}
+
+export async function fetchManagerSubscriptionOptions(): Promise<ApiResponse<ManagerFinanceSubscriptionOptions>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_SUBSCRIPTIONS_API.OPTIONS, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSubscriptionOptionsSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<ManagerFinanceSubscriptionOptions>(res.requestId);
+  return { ...res, data: parsed.data };
 }
 
 export async function cancelManagerSubscription(

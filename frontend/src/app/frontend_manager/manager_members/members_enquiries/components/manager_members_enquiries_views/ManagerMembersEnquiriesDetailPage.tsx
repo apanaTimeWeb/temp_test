@@ -17,7 +17,15 @@ import { managerCrmFollowUpDraftSchema,type ManagerMembersEnquiriesFollowUpFormD
 import type { ManagerMembersEnquiriesDetailPageProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
-import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import {
+  cleanManagerEnquiriesWhatsAppPhone,
+  getManagerEnquiriesDemoPassMessage,
+  getManagerEnquiriesDemoPassWhatsAppUrl,
+  getManagerEnquiriesLocalDateInputMinimum,
+  getManagerEnquiriesLocationMessage,
+  getManagerEnquiriesLocationWhatsAppUrl,
+} from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
@@ -98,22 +106,36 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
 
   const handleSendDemoPass = () => {
     const url = getManagerEnquiriesDemoPassWhatsAppUrl(enquiry, branchProfile);
-    if (!url) {
+    const phone = cleanManagerEnquiriesWhatsAppPhone(enquiry.phone);
+    if (!url || !phone) {
       toast.error(`Valid phone number missing for ${enquiry.name}.`, { id: `enquiry-wa-invalid-${enquiry.id}` });
       return;
     }
     const win = window.open(url, '_blank', 'noopener,noreferrer');
     if (win) win.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: phone,
+      messageContent: getManagerEnquiriesDemoPassMessage(enquiry, branchProfile),
+      messageType: 'enquiry_demo_pass',
+      branchId: branchProfile?.branchId ?? tenantScope.branchId ?? undefined,
+    });
   };
 
   const handleSendLocation = () => {
     const url = getManagerEnquiriesLocationWhatsAppUrl(enquiry, branchProfile);
-    if (!url) {
+    const phone = cleanManagerEnquiriesWhatsAppPhone(enquiry.phone);
+    if (!url || !phone) {
       toast.error(`Valid phone number missing for ${enquiry.name}.`, { id: `enquiry-wa-invalid-${enquiry.id}` });
       return;
     }
     const win = window.open(url, '_blank', 'noopener,noreferrer');
     if (win) win.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: phone,
+      messageContent: getManagerEnquiriesLocationMessage(enquiry, branchProfile),
+      messageType: 'enquiry_location',
+      branchId: branchProfile?.branchId ?? tenantScope.branchId ?? undefined,
+    });
   };
   const nextFollowUpLabel = enquiry.isOverdue ? tManagerUi('overdue') : enquiry.isToday ? tManagerUi('today') : enquiry.isUpcoming ? tManagerUi('upcoming') : tManagerUi('not_scheduled');
   const nextFollowUpClass = enquiry.isOverdue ? 'crm-followup-date-overdue' : enquiry.isToday ? 'crm-followup-date-today' : 'crm-followup-date-upcoming';
@@ -159,6 +181,10 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             currentStatusLabel={tManagerUi('current_status')}
             updateLabel={tManagerUi('update')}
             onChangeStatus={async (nextStatus) => {
+              if (nextStatus === 'Lost') {
+                setIsLostModalOpen(true);
+                return;
+              }
               setIsUpdatingStatus(true);
               try {
                 const ok = await changeStatus(nextStatus);

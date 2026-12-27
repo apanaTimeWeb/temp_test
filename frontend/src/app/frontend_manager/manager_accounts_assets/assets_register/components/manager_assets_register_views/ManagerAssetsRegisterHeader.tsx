@@ -1,23 +1,21 @@
 'use client';
-// RESPONSIBILITY: Page header with print, client CSV, server CSV export, and add-asset trigger.
+// RESPONSIBILITY: Page header with print, unified server CSV export (INR major units), and add-asset trigger.
 
-import { Download, FileSpreadsheet, Loader2, Plus, Printer } from 'lucide-react';
+import { Download, Loader2, Plus, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAssetsRegisterHeaderProps {
   onPrint: () => void;
-  onExportClientCsv: () => void;
-  onExportServerCsv: () => void;
+  onExportCsv: () => void;
   onOpenAddModal: () => void;
-  isExportingServerCsv: boolean;
+  isExportingCsv: boolean;
 }
 
 export function ManagerAssetsRegisterHeader({
   onPrint,
-  onExportClientCsv,
-  onExportServerCsv,
+  onExportCsv,
   onOpenAddModal,
-  isExportingServerCsv,
+  isExportingCsv,
 }: ManagerAssetsRegisterHeaderProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
 
@@ -43,27 +41,17 @@ export function ManagerAssetsRegisterHeader({
 
         <button
           type="button"
-          onClick={onExportClientCsv}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-          title={tUi('export_csv_title')}
-        >
-          <Download size={16} strokeWidth={2} aria-hidden="true" />
-          <span>{tUi('export_csv')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onExportServerCsv}
-          disabled={isExportingServerCsv}
+          onClick={onExportCsv}
+          disabled={isExportingCsv}
           className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           title={tUi('server_csv_title')}
         >
-          {isExportingServerCsv ? (
+          {isExportingCsv ? (
             <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
           ) : (
-            <FileSpreadsheet size={16} strokeWidth={2} aria-hidden="true" />
+            <Download size={16} strokeWidth={2} aria-hidden="true" />
           )}
-          <span>{tUi('server_csv')}</span>
+          <span>{tUi('export_csv')}</span>
         </button>
 
         <button

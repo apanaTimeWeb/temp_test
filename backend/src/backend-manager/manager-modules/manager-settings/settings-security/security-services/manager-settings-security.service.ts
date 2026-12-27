@@ -89,16 +89,16 @@ export class ManagerSettingsSecurityService {
 
   async verifyMfa(
     libraryId: string | undefined, actor: ManagerSecurityActorContext, dto: VerifyManagerMfaDto,
-  ): Promise<ApiSuccess<{ enabled: boolean }>> {
+  ): Promise<ApiSuccess<{ enabled: boolean; backupCodes: string[] }>> {
     const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
     const validUserId = toSecurityUuidOrNull(actor.actorId);
     if (!validUserId) throw new ManagerSettingsSecurityUnauthorizedException('AUTH.ACTOR.MISSING');
     const ds = assertSecurityDb(this.dataSource);
     return runSecurityOp(async () => {
-      const ok = await ds.transaction((em) => this.repository.enableActorMfa(em, validLibraryId, actor, validUserId, dto.totpCode));
-      if (!ok) throw new ManagerSettingsSecurityNotFoundException('User account not found');
+      const backupCodes = await ds.transaction((em) => this.repository.enableActorMfa(em, validLibraryId, actor, validUserId, dto.totpCode));
+      if (!backupCodes) throw new ManagerSettingsSecurityNotFoundException('User account not found');
       await this.repository.invalidateUserAfterCommit(validUserId);
-      return { success: true, message: 'MANAGER.SECURITY.MFA_ENABLED', data: { enabled: true }, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
+      return { success: true, message: 'MANAGER.SECURITY.MFA_ENABLED', data: { enabled: true, backupCodes }, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
     });
   }
 

@@ -89,15 +89,17 @@ export function ManagerCommunicationNotificationCenterAlertCard({
               {notification.isRead ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
             </button>
 
-            <button
-              type="button"
-              onClick={(e) => onDelete(notification.id, e)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-danger-text hover:border-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
-              title={tUi('dismiss_alert')}
-              aria-label={tUi('dismiss_alert')}
-            >
-              <Trash2 size={15} aria-hidden="true" />
-            </button>
+            {notification.tag !== 'Platform Notice' && (
+              <button
+                type="button"
+                onClick={(e) => onDelete(notification.id, e)}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-danger-text hover:border-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+                title={tUi('dismiss_alert')}
+                aria-label={tUi('dismiss_alert')}
+              >
+                <Trash2 size={15} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       </div>

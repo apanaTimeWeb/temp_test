@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Real 2-step TOTP setup/verify/disable state machine synchronized across public.users and public.user_mfa_enrollments.
 // FLOW: ManagerSettingsSecurityRepository -> manager-settings-security-mfa.helper.ts -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { ServiceUnavailableException } from '@nestjs/common';
 
@@ -60,12 +60,28 @@ export async function beginActorMfaSetup(
   };
 }
 
-/** [Scope: MASTER_DB] Verifies RFC 6238 TOTP code against PENDING secret and activates MFA atomically. */
+const MFA_BACKUP_CODE_COUNT = 8;
+
+function generateBackupCodes(count = MFA_BACKUP_CODE_COUNT): string[] {
+  const codes: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const hex = randomBytes(5).toString('hex').toUpperCase();
+    codes.push(`${hex.slice(0, 5)}-${hex.slice(5, 10)}`);
+  }
+  return codes;
+}
+
+function hashBackupCode(code: string): string {
+  return createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+}
+
+/** [Scope: MASTER_DB] Verifies RFC 6238 TOTP code against PENDING secret, activates MFA, and rotates 8 one-time backup codes atomically. */
 export async function verifyAndEnableActorMfa(
   manager: EntityManager,
   actorUserId: string,
   totpCode: string,
-): Promise<boolean> {
+  libraryId?: string,
+): Promise<string[] | null> {
   const rows = (await manager.query(
     `SELECT status, secret_ref FROM public.user_mfa_enrollments
       WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
@@ -93,7 +109,7 @@ export async function verifyAndEnableActorMfa(
       [actorUserId, rawSecret.startsWith('v1:') ? rawSecret : protectMfaSecretForStorage(secret)],
     ),
   );
-  if (userRows.length === 0) return false;
+  if (userRows.length === 0) return null;
 
   await manager.query(
     `UPDATE public.user_mfa_enrollments
@@ -101,7 +117,25 @@ export async function verifyAndEnableActorMfa(
       WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL`,
     [actorUserId],
   );
-  return true;
+
+  const backupCodes = generateBackupCodes(MFA_BACKUP_CODE_COUNT);
+  await manager.query(
+    `DELETE FROM public.user_mfa_backup_codes WHERE user_id = $1::uuid AND used_at IS NULL`,
+    [actorUserId],
+  );
+  const valuesSql: string[] = [];
+  const params: unknown[] = [actorUserId, libraryId ?? null];
+  for (const code of backupCodes) {
+    params.push(randomUUID(), hashBackupCode(code));
+    const idx = params.length;
+    valuesSql.push(`($${idx - 1}::uuid, $1::uuid, $2::uuid, $${idx}::varchar, NULL, NOW())`);
+  }
+  await manager.query(
+    `INSERT INTO public.user_mfa_backup_codes (id, user_id, library_id, code_hash, used_at, created_at)
+     VALUES ${valuesSql.join(', ')}`,
+    params,
+  );
+  return backupCodes;
 }
 
 /** [Scope: MASTER_DB] Verifies current TOTP code (when secret exists) and disables MFA cleanly. */

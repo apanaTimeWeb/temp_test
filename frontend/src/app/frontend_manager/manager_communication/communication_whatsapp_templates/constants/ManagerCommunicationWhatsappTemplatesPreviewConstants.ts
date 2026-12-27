@@ -1,61 +1,75 @@
 import type { StudentSampleProfile } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
+import { getCurrentUser } from '@/lib/auth';
 
 const formatInrSample = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 
+/** Resolves the signed-in manager's real library/branch name without fabricated fallback text. */
+export function resolvePreviewLibraryName(): string {
+  const user = getCurrentUser('manager');
+  const lib = typeof user?.libraryName === 'string' ? user.libraryName.trim() : '';
+  const br = typeof user?.branchName === 'string' ? user.branchName.trim() : '';
+  return lib || br || '—';
+}
+
 export const PREVIEW_SAMPLE_AMOUNT = formatInrSample(1000);
 export const CUSTOM_AMOUNT_PLACEHOLDER = `e.g. ${formatInrSample(1200)}`;
 
-export const DEFAULT_SAMPLE_PROFILES: StudentSampleProfile[] = [
-  {
-    id: 'rahul',
-    label: 'Rahul Sharma',
-    badge: 'General Member',
-    name: 'Rahul Sharma',
-    amount: formatInrSample(1000),
-    duedate: '15-Apr-2026',
-    planname: 'Monthly Morning Plan',
-    libraryname: 'Central Study Hub - Branch 1',
-    phone: '[Sample Mobile]',
-    seat: 'Seat S-03 (Hall A)',
-  },
-  {
-    id: 'priya',
-    label: 'Priya Patel',
-    badge: 'Due Fees / 24x7',
-    name: 'Priya Patel',
-    amount: formatInrSample(1500),
-    duedate: '10-May-2026',
-    planname: 'Full Day 24x7 Reserve',
-    libraryname: 'Central Study Hub - Branch 2',
-    phone: '[Sample Mobile]',
-    seat: 'Cabin C-09 (Quiet Zone)',
-  },
-  {
-    id: 'vikram',
-    label: 'Vikramaditya C. Rao',
-    badge: 'Quarterly VIP',
-    name: 'Vikramaditya C. Rao',
-    amount: formatInrSample(2400),
-    duedate: '01-Jun-2026',
-    planname: 'Quarterly Premium Plan',
-    libraryname: 'Central Study Hub - Branch 1',
-    phone: '[Sample Mobile]',
-    seat: 'Seat D-22 (AC Hall B)',
-  },
-];
+export function buildDefaultSampleProfiles(libraryLabel?: string): StudentSampleProfile[] {
+  const resolvedLibrary = libraryLabel?.trim() || resolvePreviewLibraryName();
+  return [
+    {
+      id: 'sample_a',
+      label: 'Sample Student A',
+      badge: 'General Member',
+      name: 'Sample Student A',
+      amount: formatInrSample(1000),
+      duedate: 'DD-MMM-YYYY',
+      planname: 'Monthly Plan',
+      libraryname: resolvedLibrary,
+      phone: '[Sample Mobile]',
+      seat: 'Seat A-01',
+    },
+    {
+      id: 'sample_b',
+      label: 'Sample Student B',
+      badge: 'Renewal / Full Day',
+      name: 'Sample Student B',
+      amount: formatInrSample(1500),
+      duedate: 'DD-MMM-YYYY',
+      planname: 'Full Day Plan',
+      libraryname: resolvedLibrary,
+      phone: '[Sample Mobile]',
+      seat: 'Cabin B-02',
+    },
+    {
+      id: 'sample_c',
+      label: 'Sample Student C',
+      badge: 'Quarterly Plan',
+      name: 'Sample Student C',
+      amount: formatInrSample(2400),
+      duedate: 'DD-MMM-YYYY',
+      planname: 'Quarterly Plan',
+      libraryname: resolvedLibrary,
+      phone: '[Sample Mobile]',
+      seat: 'Seat C-03',
+    },
+  ];
+}
 
-export const createDefaultCustomProfile = (): StudentSampleProfile => ({
+export const DEFAULT_SAMPLE_PROFILES: StudentSampleProfile[] = buildDefaultSampleProfiles('—');
+
+export const createDefaultCustomProfile = (libraryLabel?: string): StudentSampleProfile => ({
   id: 'custom',
   label: 'Custom Student',
   badge: 'Custom Persona',
-  name: 'Rohit Verma',
+  name: 'Sample Student',
   amount: formatInrSample(1200),
-  duedate: '25-Apr-2026',
-  planname: 'Morning Shift (6 AM - 2 PM)',
-  libraryname: 'Central Study Hub - Branch 1',
+  duedate: 'DD-MMM-YYYY',
+  planname: 'Morning Shift',
+  libraryname: libraryLabel?.trim() || resolvePreviewLibraryName(),
   phone: '[Sample Mobile]',
-  seat: 'Seat S-14 (Hall A)',
+  seat: 'Seat S-01',
 });
 
 export const KNOWN_VARIABLE_ALIASES: Record<string, string> = {

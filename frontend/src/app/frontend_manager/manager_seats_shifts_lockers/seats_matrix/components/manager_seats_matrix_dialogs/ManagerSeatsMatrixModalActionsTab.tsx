@@ -270,6 +270,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           isOpen={isProfileModalOpen}
           seat={selectedSeat}
           candidates={candidates}
+          shifts={shifts}
           onClose={() => setIsProfileModalOpen(false)}
           onNavigateToDirectory={(smartId) => {
             setIsProfileModalOpen(false);

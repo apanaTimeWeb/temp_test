@@ -7,6 +7,7 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 import { AdminMembersDirectoryConflictException, AdminMembersDirectoryTransactionFailedException } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 import { mapMemberRow } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
 import { assertAdminApplicantNotBlacklisted } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-blacklist.helper.js';
+import { closeActiveSeatHistoryTx, insertActiveSeatHistoryTx } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-seat-history.helper.js';
 import { syncSubscriptionOnMemberUpdate } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-subscription-sync.helper.js';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
@@ -55,6 +56,11 @@ export async function insertMemberAndClaimResources(manager: EntityManager, inpu
       [input.libraryId, input.branchId, input.seatId],
     )) as Array<{ id: string }>;
     if (!seatRows[0]) throw new AdminMembersDirectoryConflictException('Requested seat is unavailable');
+    await insertActiveSeatHistoryTx(manager, {
+      libraryId: input.libraryId, branchId: input.branchId, seatId: input.seatId, memberId,
+      shiftId: input.shiftId, lockerId: input.lockerId, planId: input.planId,
+      startDate: input.joinDate, endDate: input.expiryDate, reason: 'Admin Admission',
+    });
   }
   if (input.lockerId) {
     const lockerRows = extractReturningRows(await manager.query(
@@ -100,11 +106,12 @@ export async function insertMemberAndClaimResources(manager: EntityManager, inpu
 
 export async function updateMemberRecord(manager: EntityManager, libraryId: string, memberId: string, patch: MemberUpdatePatch, branchId?: string): Promise<AdminMembersDirectoryDomain | null> {
   const curRows = (await manager.query(
-    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id, locker_id::text AS locker_id, expiry_date::text AS expiry_date
+    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id, locker_id::text AS locker_id,
+            shift_id::text AS shift_id, plan_id::text AS plan_id, expiry_date::text AS expiry_date
        FROM public.admin_members
       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
     [libraryId, memberId, branchId ?? null],
-  )) as Array<{ branch_id: string; seat_id: string | null; locker_id: string | null; expiry_date: string | null }>;
+  )) as Array<{ branch_id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null; plan_id: string | null; expiry_date: string | null }>;
   const cur = curRows[0];
   if (!cur) return null;
   if (patch.planId) {
@@ -118,10 +125,18 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   if (patch.seatId !== undefined && patch.seatId !== cur.seat_id) {
     if (cur.seat_id) {
       await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, cur.seat_id]);
+      await closeActiveSeatHistoryTx(manager, libraryId, cur.branch_id, memberId);
     }
     if (patch.seatId) {
       const seatRows = extractReturningRows(await manager.query(`UPDATE public.admin_seats SET status = 'OCCUPIED'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE'::public.admin_seats_status_enum AND deleted_at IS NULL RETURNING id::text AS id`, [libraryId, cur.branch_id, patch.seatId])) as Array<{ id: string }>;
       if (!seatRows[0]) throw new AdminMembersDirectoryConflictException('Requested seat is unavailable');
+      await insertActiveSeatHistoryTx(manager, {
+        libraryId, branchId: cur.branch_id, seatId: patch.seatId, memberId,
+        shiftId: patch.shiftId ?? cur.shift_id ?? null,
+        lockerId: patch.lockerId !== undefined ? patch.lockerId : cur.locker_id,
+        planId: patch.planId ?? cur.plan_id ?? null,
+        startDate: null, endDate: patch.expiryDate ?? cur.expiry_date ?? null, reason: 'Admin Seat Change',
+      });
     }
   }
   if (patch.lockerId !== undefined && patch.lockerId !== cur.locker_id) {
@@ -155,9 +170,10 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
 
 export async function softDeleteMemberRecord(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<boolean> {
   const prevRows = (await manager.query(
-    `SELECT seat_id::text AS seat_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
+    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
     [libraryId, memberId, branchId ?? null],
-  )) as Array<{ seat_id?: string | null }>;
+  )) as Array<{ branch_id?: string | null; seat_id?: string | null }>;
+  const prevBranchId = prevRows[0]?.branch_id ?? branchId ?? null;
   const prevSeatId = prevRows[0]?.seat_id ?? null;
   if (prevRows[0]) {
     const heldRows = (await manager.query(`SELECT id FROM public.admin_security_deposits WHERE library_id = $1::uuid AND member_id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`, [libraryId, memberId])) as Array<{ id: string }>;
@@ -172,6 +188,9 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
   if (!rows[0]) return false;
   if (prevSeatId) {
     await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, prevSeatId]);
+  }
+  if (prevBranchId) {
+    await closeActiveSeatHistoryTx(manager, libraryId, prevBranchId, memberId);
   }
   await manager.query(`UPDATE public.admin_lockers SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
   await manager.query(`UPDATE public.manager_member_subscriptions SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum, deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);

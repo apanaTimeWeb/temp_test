@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerSettingsBranchInfoLoadingState } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/ManagerSettingsBranchInfoLoadingState';
 import { ManagerSettingsBranchInfoWifiModal } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_modals/ManagerSettingsBranchInfoWifiModal';
 import '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_styles/ManagerSettingsBranchInfoStyles.css';
 import { ManagerSettingsBranchInfoContactsAndAudit } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_views/ManagerSettingsBranchInfoContactsAndAudit';
@@ -23,7 +24,7 @@ import { toast } from 'sonner';
 /** Main branch information dashboard view with live Wi-Fi QR standee and clipboard actions. */
 export default function ManagerSettingsBranchInfoPage() {
   const tManagerUi = useTranslations('manager.manager_branch_info.ui');
-  const { branchData, isError, isWifiError, isSaving, refetch, saveWifiSettings } = useManagerBranchInfoForm();
+  const { branchData, isLoading, isError, isWifiError, isSaving, refetch, saveWifiSettings } = useManagerBranchInfoForm();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const [isWifiModalOpen, setIsWifiModalOpen] = useState(false);
@@ -93,7 +94,7 @@ export default function ManagerSettingsBranchInfoPage() {
       `• ${tManagerUi('support_phone')}: ${branchData.supportPhone || '—'}`,
       `• ${tManagerUi('support_email')}: ${branchData.supportEmail || '—'}`,
       `• ${tManagerUi('wifi_ssid')}: ${wifiConfig.ssid || '—'}`,
-      `• ${tManagerUi('wifi_password')}: ${wifiConfig.password || '—'}`,
+      `• ${tManagerUi('wifi_password')}: ${tManagerUi('wifi_password_omitted')}`,
       `• ${tManagerUi('manager_name')}: ${branchData.managerName || '—'}`,
       `• ${tManagerUi('establishment_date')}: ${branchData.establishmentDate || '—'}`,
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
@@ -110,6 +111,10 @@ export default function ManagerSettingsBranchInfoPage() {
       toast.error(tManagerUi('clipboard_failed'), { id: 'copy-all-branch-summary-error' });
     }
   };
+
+  if (isLoading) {
+    return <ManagerSettingsBranchInfoLoadingState />;
+  }
 
   return (
     <div

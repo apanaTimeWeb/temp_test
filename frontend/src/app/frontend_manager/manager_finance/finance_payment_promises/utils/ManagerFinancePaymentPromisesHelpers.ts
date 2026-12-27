@@ -1,5 +1,6 @@
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { sanitizeManagerPaymentPromisesCsvCell } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesCsv';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface PromiseWhatsAppLaunchResult { ok: boolean; reason?: 'missing_phone' | 'invalid_phone' | 'popup_blocked'; }
 
@@ -88,12 +89,16 @@ export function openPromiseWhatsAppReminder(
   const normalized = normalizeWhatsAppPhone(promise.phone, defaultCountryCode);
   if ('reason' in normalized) return { ok: false, reason: normalized.reason };
   const formattedAmt = formatPromiseInr(promiseMinorToMajor(promise.promisedAmount));
-  const msg = encodeURIComponent(
-    `Hello ${promise.studentName}, gentle reminder from Library regarding your committed fee payment of ${formattedAmt} due on ${promise.expectedDate}. Please clear dues to maintain seat access. Thank you!`,
-  );
+  const rawMsg = `Hello ${promise.studentName}, gentle reminder from Library regarding your committed fee payment of ${formattedAmt} due on ${promise.expectedDate}. Please clear dues to maintain seat access. Thank you!`;
+  const msg = encodeURIComponent(rawMsg);
   const popup = window.open(`https://wa.me/${normalized.digits}?text=${msg}`, '_blank', 'noopener,noreferrer');
   if (!popup) return { ok: false, reason: 'popup_blocked' };
   popup.opener = null;
+  recordManualWhatsappDispatch({
+    recipientPhone: normalized.digits,
+    messageContent: rawMsg,
+    messageType: 'ptp',
+  });
   return { ok: true };
 }
 

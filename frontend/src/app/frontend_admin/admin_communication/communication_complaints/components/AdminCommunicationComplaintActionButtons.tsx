@@ -2,14 +2,19 @@
 
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import type { Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { CheckCircle2, Clock, Eye, MessageCircle, RotateCcw, ShieldAlert } from 'lucide-react';
+
+function buildComplaintWhatsappMessage(c: Complaint): string {
+  return c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED
+    ? `Hello ${c.student}, your library grievance (${c.id}: "${c.title}") has been marked RESOLVED by ${c.resolvedBy || 'Library Admin'}. Note: ${c.resolvedNote || 'Issue has been addressed'}.`
+    : `Hello ${c.student}, regarding your library grievance (${c.id}: "${c.title}"): our administration is actively addressing this issue.`;
+}
 
 function buildComplaintWhatsappHref(c: Complaint): string {
   const cleanDigits = (c.studentPhone ?? '').replace(/\D/g, '');
   const phone = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
-  const waMsg = c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED
-    ? `Hello ${c.student}, your library grievance (${c.id}: "${c.title}") has been marked RESOLVED by ${c.resolvedBy || 'Library Admin'}. Note: ${c.resolvedNote || 'Issue has been addressed'}.`
-    : `Hello ${c.student}, regarding your library grievance (${c.id}: "${c.title}"): our administration is actively addressing this issue.`;
+  const waMsg = buildComplaintWhatsappMessage(c);
   return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}` : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
 }
 
@@ -45,6 +50,16 @@ export function AdminCommunicationComplaintActionButtons({
           href={buildComplaintWhatsappHref(complaint)}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => {
+            if (complaint.studentPhone) {
+              recordAdminManualWhatsappDispatch({
+                recipientPhone: complaint.studentPhone,
+                messageContent: buildComplaintWhatsappMessage(complaint),
+                messageType: 'complaint',
+                branchId: complaint.branchId,
+              });
+            }
+          }}
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
           title={t('COMPLAINT_WHATSAPP_TITLE', { student: complaint.student, phone: complaint.studentPhone })}
           aria-label={t('COMPLAINT_WHATSAPP_ARIA', { student: complaint.student })}

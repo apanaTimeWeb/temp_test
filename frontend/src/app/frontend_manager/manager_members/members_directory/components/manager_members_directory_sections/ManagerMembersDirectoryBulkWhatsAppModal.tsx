@@ -4,7 +4,9 @@ import { CheckCircle2,MessageSquare,Send,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { maskManagerMemberPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryPrivacy';
 import { normalizeDirectoryWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface ManagerMembersDirectoryBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -16,15 +18,15 @@ interface ManagerMembersDirectoryBulkWhatsAppModalProps {
 const DIRECTORY_TEMPLATES = [
   {
     label: 'General Notice',
-    text: 'Hello {name}, this is an official announcement from Central Library. Please be informed that library hours will remain standard this week. Happy studying! — Central Library Administration',
+    text: 'Hello {name}, this is an official announcement from our library. Please be informed that library hours will remain standard this week. Happy studying!',
   },
   {
     label: 'Membership Status',
-    text: 'Hello {name}, your library membership ({type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access. — Central Library Administration',
+    text: 'Hello {name}, your library membership ({id} • {type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access.',
   },
   {
     label: 'Seat Allotment Update',
-    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits. — Central Library Administration',
+    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits.',
   },
 ];
 
@@ -49,11 +51,12 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
   if (!isOpen || members.length === 0) return null;
 
   const personalize = (template: string, member: ManagerMembersDirectoryRecord) => {
+    const displayId = member.smartId?.trim() || member.id;
     return template
       .replace(/{name}/gi, member.name)
-      .replace(/{id}/gi, member.id)
+      .replace(/{id}/gi, displayId)
       .replace(/{type}/gi, member.type)
-      .replace(/{seat}/gi, member.seat || 'S-01')
+      .replace(/{seat}/gi, member.seat || 'General Study')
       .replace(/{shift}/gi, member.shift || 'General Shift')
       .replace(/{expiry}/gi, member.expiryDate || 'N/A');
   };
@@ -64,13 +67,20 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
       toast.error(`Valid phone number missing for ${member.name}.`, { id: `manager-members-bulk-wa-invalid-${member.id}` });
       return;
     }
-    const body = encodeURIComponent(personalize(messageTemplate, member));
+    const rawMessage = personalize(messageTemplate, member);
+    const body = encodeURIComponent(rawMessage);
 
     const url = `https://wa.me/${targetPhone}?text=${body}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       popup.opener = null;
     }
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'notice',
+      memberId: member.id,
+    });
 
     setOpenedKeys((prev) => {
       const next = new Set(prev);
@@ -197,7 +207,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                       {m.name}
                     </p>
                     <p className="text-xs text-text-secondary mt-0.5">
-                      <span className="font-mono">{m.id}</span> • {m.type} • +91 {m.phone} • Status: {m.status}
+                      <span className="font-mono">{m.smartId?.trim() || (m.id.length > 16 ? `${m.id.slice(0, 8)}…` : m.id)}</span> • {m.type} • {maskManagerMemberPhone(m.phone)} • Status: {m.status}
                     </p>
                   </div>
 

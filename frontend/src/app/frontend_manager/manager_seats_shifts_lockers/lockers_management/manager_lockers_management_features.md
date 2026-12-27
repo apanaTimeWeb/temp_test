@@ -23,7 +23,7 @@ Non-scope: backend implementation, backend authorization enforcement, database p
 - Primary sidebar destination: **Lockers**.
 - Canonical entry: `/frontend_manager/manager_seats_shifts_lockers/lockers_management`.
 - URL builder: `config/manager_lockers_management.url_config.ts` (`MANAGER_LOCKERS_ROUTES.root`).
-- Canonical route: `/frontend_manager/manager_seats_shifts_lockers/seats_matrix?view=lockers`.
+- Canonical route: `/frontend_manager/manager_seats_shifts_lockers/lockers_management`.
 - Compatibility: legacy owner roots are not included as active route owners in this release. The active feature implementation is owned by this canonical leaf; callers must use its canonical route.
 - View contract: this module's Main renders its assigned primary view; the canonical sidebar does not route to sibling destinations through this module.
 

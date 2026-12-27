@@ -17,6 +17,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import {
   Building2, Clock, Cpu, IndianRupee, MapPin, Pencil, Phone, Printer,
   Share2, ShieldCheck, Tag, Trash2, Wrench, X,
@@ -64,11 +65,12 @@ export function AdminAssetsRegisterDetailModal({
   };
 
   const handleShareWhatsApp = () => {
-    const text = encodeURIComponent(
-      `*Library Capital Asset Spec Sheet*\nAsset: ${displayValue(asset.name)}\nTag: ${displayValue(asset.assetCode)}\nBranch: ${displayValue(asset.branchName)} (${displayValue(asset.locationWithinBranch)})\nCategory: ${categoryLabel}\nPurchase Cost: ${formatPaiseToRupees(asset.purchaseCost)}\nWarranty Expiry: ${formatAssetDate(asset.warrantyExpiryDate)}\nAMC Status: ${amcStatusLabel}\nLast Serviced: ${formatAssetDate(asset.lastServiceDate)}\nVendor: ${displayValue(asset.vendorName)} (${displayValue(asset.vendorContact)})\nStatus: ${statusLabel}`
-    );
-    const popup = window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    const rawText = `*Library Capital Asset Spec Sheet*\nAsset: ${displayValue(asset.name)}\nTag: ${displayValue(asset.assetCode)}\nBranch: ${displayValue(asset.branchName)} (${displayValue(asset.locationWithinBranch)})\nCategory: ${categoryLabel}\nPurchase Cost: ${formatPaiseToRupees(asset.purchaseCost)}\nWarranty Expiry: ${formatAssetDate(asset.warrantyExpiryDate)}\nAMC Status: ${amcStatusLabel}\nLast Serviced: ${formatAssetDate(asset.lastServiceDate)}\nVendor: ${displayValue(asset.vendorName)} (${displayValue(asset.vendorContact)})\nStatus: ${statusLabel}`;
+    const popup = window.open(`https://wa.me/?text=${encodeURIComponent(rawText)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    if (asset.vendorContact) {
+      recordAdminManualWhatsappDispatch({ recipientPhone: asset.vendorContact, messageContent: rawText, messageType: 'asset_vendor', branchId: asset.branchId });
+    }
   };
 
   const statusCls =

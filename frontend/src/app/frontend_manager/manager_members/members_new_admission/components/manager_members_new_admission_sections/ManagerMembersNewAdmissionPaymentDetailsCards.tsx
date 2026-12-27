@@ -10,6 +10,7 @@ interface SecurityDepositCardProps {
   setValue?: UseFormSetValue<ManagerMembersNewAdmissionAdmissionFormValues>;
   watchedSecurityDeposit: string;
   watchedLocker?: string;
+  defaultSecurityDeposit?: number;
 }
 
 export function ManagerMembersNewAdmissionSecurityDepositCard({
@@ -17,7 +18,10 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
   setValue,
   watchedSecurityDeposit,
   watchedLocker,
+  defaultSecurityDeposit,
 }: SecurityDepositCardProps) {
+  const stdDeposit = Math.max(0, Math.round(defaultSecurityDeposit ?? 500));
+  const lockerDeposit = stdDeposit > 0 ? stdDeposit * 2 : 1000;
   return (
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-primary bg-surface space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -40,8 +44,8 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
         <div className="flex items-center gap-1.5 text-xs">
           {[
             { val: '0', label: `${formatAdmissionInr(0)} None`, active: !watchedSecurityDeposit || watchedSecurityDeposit === '0' },
-            { val: '500', label: `${formatAdmissionInr(500)} Standard Desk`, active: watchedSecurityDeposit === '500' },
-            { val: '1000', label: `${formatAdmissionInr(1000)} Desk + Locker`, active: watchedSecurityDeposit === '1000' },
+            { val: String(stdDeposit), label: `${formatAdmissionInr(stdDeposit)} Standard Desk`, active: watchedSecurityDeposit === String(stdDeposit) },
+            { val: String(lockerDeposit), label: `${formatAdmissionInr(lockerDeposit)} Desk + Locker`, active: watchedSecurityDeposit === String(lockerDeposit) },
           ].map((preset) => (
             <button
               key={preset.val}
@@ -70,13 +74,13 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
             step="1"
             onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
             className="mgr-input mgr-input-with-icon"
-            placeholder="500"
+            placeholder={String(stdDeposit)}
           />
         </div>
         {watchedLocker && (
           <div className="text-xs text-warning-text bg-warning-bg border border-warning px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
             <Info size={14} />
-            <span>Personal locker allotted — {formatAdmissionInr(500)} or {formatAdmissionInr(1000)} security deposit recommended.</span>
+            <span>Personal locker allotted — {formatAdmissionInr(stdDeposit)} or {formatAdmissionInr(lockerDeposit)} security deposit recommended.</span>
           </div>
         )}
       </div>

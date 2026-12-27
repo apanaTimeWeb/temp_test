@@ -100,11 +100,19 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
 
     const good = plainToInstance(CreateManagerAssetDto, {
       name: '<b>AC</b>',
-      category: 'Appliance',
+      category: 'ac_hvac',
       purchaseCostMinor: 5000,
     });
     assert.equal(good.name, 'AC');
+    assert.equal(good.category, 'AC_HVAC');
     assert.equal((await validate(good)).length, 0);
+
+    const invalidCat = plainToInstance(CreateManagerAssetDto, {
+      name: 'AC',
+      category: 'UNKNOWN_CATEGORY',
+      purchaseCostMinor: 5000,
+    });
+    assert.equal((await validate(invalidCat)).some((e) => e.property === 'category'), true);
 
     const q = plainToInstance(ManagerAssetsRegisterQueryDto, { status: 'under-maintenance', format: 'rag' });
     assert.equal(q.status, 'UNDER_MAINTENANCE');
@@ -166,7 +174,7 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     const res = await cmd.createAsset(
       LIB_ID,
       { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
-      { name: 'Split AC', category: 'Appliance', purchaseCostMinor: 4500000, status: 'MAINTENANCE', warrantyExpiryDate: '2027-12-21' },
+      { name: 'Split AC', category: 'AC_HVAC', purchaseCostMinor: 4500000, status: 'MAINTENANCE', warrantyExpiryDate: '2027-12-21' },
     );
     assert.equal(res.statusCode, HttpStatus.CREATED);
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_assets'));
@@ -187,7 +195,7 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
       },
     } as unknown as EntityManager;
     await assert.rejects(
-      () => makeService(emDup).createAsset(LIB_ID, { name: 'AC', category: 'Appliance', purchaseCostMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      () => makeService(emDup).createAsset(LIB_ID, { name: 'AC', category: 'AC_HVAC', purchaseCostMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerAssetsRegisterConflictException,
     );
 
@@ -200,15 +208,27 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
       },
     } as unknown as EntityManager;
     await assert.rejects(
-      () => makeService(emChk).createAsset(LIB_ID, { name: 'AC', category: 'Appliance', purchaseCostMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      () => makeService(emChk).createAsset(LIB_ID, { name: 'AC', category: 'AC_HVAC', purchaseCostMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerAssetsRegisterValidationException,
     );
   });
 
-  it('blocks deleting or retiring assets with open maintenance logs (409 CONFLICT) and validates book/warranty bounds', async () => {
-    const emOpenMaint = {
+  it('blocks deleting non-disposed assets and deleting/retiring assets with open maintenance logs (409 CONFLICT)', async () => {
+    const emOperational = {
       query: async (sql: string) => {
         if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, branchId: BRANCH_ID, assetCode: 'AST-001', name: 'AC', status: 'OPERATIONAL', purchase_date: '2026-01-01', purchase_cost_minor: '500000', current_book_value_minor: '400000' }];
+        if (sql.includes('manager_asset_maintenance_logs')) return [{ open_count: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emOperational).deleteAsset(LIB_ID, ASSET_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsRegisterConflictException,
+    );
+
+    const emOpenMaint = {
+      query: async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, branchId: BRANCH_ID, assetCode: 'AST-001', name: 'AC', status: 'DISPOSED', purchase_date: '2026-01-01', purchase_cost_minor: '500000', current_book_value_minor: '400000' }];
         if (sql.includes('manager_asset_maintenance_logs')) return [{ open_count: 2 }];
         return [];
       },
@@ -231,15 +251,16 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     );
   });
 
-  it('updates expanded metadata fields with FOR UPDATE + enum cast + revision bump, soft-deletes cleanly, and throws 404 when missing', async () => {
+  it('updates expanded metadata fields with FOR UPDATE + enum cast + revision bump, soft-deletes DISPOSED asset cleanly, and throws 404 when missing', async () => {
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
-        if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, branchId: BRANCH_ID, assetCode: 'AST-001', name: 'Split AC', status: 'OPERATIONAL', purchase_date: '2026-01-01', purchase_cost_minor: '4500000', current_book_value_minor: '4500000' }];
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, branchId: BRANCH_ID, assetCode: 'AST-001', asset_code: 'AST-001', name: 'Split AC', currency: 'INR', vendor_name: 'LG', status: 'DISPOSED', purchase_date: '2026-01-01', purchase_cost_minor: '4500000', current_book_value_minor: '4500000' }];
         if (sql.includes('manager_asset_maintenance_logs')) return [{ open_count: 0 }];
         if (sql.includes('FROM public.admin_assets') && sql.includes('LIMIT 1')) return [mockAssetRow({ status: 'UNDER_REPAIR' })];
-        if (sql.includes('deleted_at = NOW()')) return [[{ id: ASSET_ID, branchId: BRANCH_ID, assetCode: 'AST-001', status: 'UNDER_REPAIR' }]];
+        if (sql.includes('deleted_at = NOW()')) return [[{ id: ASSET_ID, branchId: BRANCH_ID, assetCode: 'AST-001', status: 'DISPOSED' }]];
         return [];
       },
     } as unknown as EntityManager;
@@ -247,6 +268,9 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
 
     const upd = await svc.updateAsset(LIB_ID, ASSET_ID, { status: 'MAINTENANCE', category: 'Electronics', vendorName: 'LG' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(upd.data.status, 'UNDER_REPAIR');
+    const maintIns = calls.find((c) => c.sql.includes('INSERT INTO public.manager_asset_maintenance_logs'));
+    assert.ok(maintIns, 'flipping to UNDER_REPAIR must insert an initial OPEN maintenance ticket');
+    assert.match(maintIns.sql, /'OPEN'::public\.manager_asset_maintenance_logs_status_enum/);
     const updSql = calls.find((c) => c.sql.includes('UPDATE public.admin_assets') && c.sql.includes('revision = revision + 1') && !c.sql.includes('deleted_at = NOW()'));
     assert.match(updSql?.sql ?? '', /::public\.admin_assets_status_enum/);
     assert.match(updSql?.sql ?? '', /category = \$/);
@@ -287,5 +311,41 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
 
     const rag = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { format: 'rag' })) as { format: string };
     assert.equal(rag.format, 'rag');
+  });
+
+  it('supports GET /kpis SQL aggregation and category/search/status-alias filters', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('operational_count')) {
+          return [{ total_assets: 12, operational_count: 8, maintenance_required_count: 1, under_repair_count: 2, disposed_count: 1, total_book_value_minor: '9500000', currency: 'INR' }];
+        }
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [mockAssetRow({ category: 'AC_HVAC' })];
+      },
+    } as unknown as EntityManager;
+    const qCtrl = new ManagerAssetsRegisterQueryController(makeService(em));
+    const kpis = (await qCtrl.getKpis(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      {},
+    )) as { data: { totalAssets: number; underRepairCount: number; totalBookValueMinor: string; currency: string } };
+    assert.equal(kpis.data.totalAssets, 12);
+    assert.equal(kpis.data.underRepairCount, 2);
+    assert.equal(kpis.data.totalBookValueMinor, '9500000');
+    assert.equal(kpis.data.currency, 'INR');
+
+    await qCtrl.listAssets(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { status: 'OPERATIONAL', category: 'AC_HVAC', search: 'Daikin_1' },
+    );
+    const listCall = calls.find((c) => c.sql.includes('ASSET_REGISTER') || (c.sql.includes('ORDER BY created_at DESC')));
+    assert.match(listCall?.sql ?? '', /IN \('OPERATIONAL', 'ACTIVE'\)/);
+    assert.match(listCall?.sql ?? '', /category = \$/);
+    assert.match(listCall?.sql ?? '', /ILIKE \$\d+ ESCAPE/);
+    assert.equal(listCall?.params.includes('AC_HVAC'), true);
+    assert.equal(listCall?.params.includes('%Daikin\\_1%'), true);
   });
 });

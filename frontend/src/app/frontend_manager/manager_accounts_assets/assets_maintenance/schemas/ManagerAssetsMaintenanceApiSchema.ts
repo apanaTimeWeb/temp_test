@@ -55,6 +55,7 @@ function normalizeLog(row: z.infer<typeof RawMaintenanceLogSchema>, idx: number)
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
     backendId: rawBackendId,
     ...(row.assetId ? { assetId: row.assetId } : {}),
+    ...(row.expenseId !== undefined ? { expenseId: row.expenseId } : {}),
     assetName: row.assetName,
     issue: row.issue,
     reportedDate: row.reportedDate?.trim() ?? '',
@@ -108,10 +109,20 @@ export const ManagerAssetsMaintenanceExportCsvSchema = z.object({
   truncated: z.boolean().optional(),
 }).strict();
 
+export const ManagerAssetsMaintenanceKpisSchema = z.object({
+  totalLogs: z.coerce.number().int().min(0),
+  pendingCount: z.coerce.number().int().min(0),
+  inProgressCount: z.coerce.number().int().min(0),
+  completedCount: z.coerce.number().int().min(0),
+  completedCostMinor: z.string(),
+  currency: z.string().min(1),
+}).strict();
+
 export const ManagerAssetsMaintenanceDeleteSchema = z.object({
   id: z.string().optional(),
   deleted: z.boolean().optional(),
 }).strict();
 
+export type ManagerAssetsMaintenanceKpisResult = z.infer<typeof ManagerAssetsMaintenanceKpisSchema>;
 export type ManagerAssetsMaintenanceExportCsvResult = z.infer<typeof ManagerAssetsMaintenanceExportCsvSchema>;
 export type ManagerAssetsMaintenanceDeleteResult = z.infer<typeof ManagerAssetsMaintenanceDeleteSchema>;

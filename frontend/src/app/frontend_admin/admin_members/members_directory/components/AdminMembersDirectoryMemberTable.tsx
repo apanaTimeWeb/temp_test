@@ -18,6 +18,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Mail, MessageSquare, Pencil, Rota
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 const STATUS_TRANSLATION_KEYS = {
   Active: 'STATUS_ACTIVE',
@@ -264,8 +265,18 @@ export default function AdminMembersMemberTable({
                             const digits = (member.phone || '').replace(/\D/g, '');
                             const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                             const phone = clean.length === 10 ? `91${clean}` : clean;
-                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Library admin!`)}`, '_blank', 'noopener,noreferrer');
+                            const message = `Hello ${member.name}, greetings from Library admin!`;
+                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
                             if (popup) popup.opener = null;
+                            if (phone) {
+                              recordAdminManualWhatsappDispatch({
+                                recipientPhone: phone,
+                                messageContent: message,
+                                messageType: 'member_direct',
+                                memberId: member.id,
+                                branchId: member.branchId,
+                              });
+                            }
                           }}
                         ><MessageSquare size={17} strokeWidth={2} aria-hidden="true" /></button>
                         {onDeleteMember && <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}><Trash2 size={15} strokeWidth={2} aria-hidden="true" /></button>}

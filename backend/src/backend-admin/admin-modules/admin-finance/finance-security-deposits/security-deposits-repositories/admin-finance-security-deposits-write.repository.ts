@@ -35,27 +35,11 @@ export async function insertDepositAndLedger(
   manager: EntityManager,
   input: DepositCreateInput,
 ): Promise<AdminFinanceSecurityDepositDomain> {
-  const rows = extractReturningRows(
-    await manager.query(
-      `INSERT INTO public.admin_security_deposits
-         (id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor,
-          currency, collected_by, collected_date, seat_code, status, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8::date, $9,
-               'HELD'::public.admin_security_deposits_status_enum, 0)
-       RETURNING ${RETURNING_DEPOSIT_COLS}`,
-      [
-        randomUUID(),
-        input.libraryId,
-        input.branchId,
-        input.memberId,
-        String(input.depositAmountMinor),
-        input.currency,
-        input.collectedBy,
-        input.collectedDate,
-        input.seatCode,
-      ],
-    ),
-  ) as DepositSqlRow[];
+  const rows = extractReturningRows(await manager.query(
+    `INSERT INTO public.admin_security_deposits (id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status, revision)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8::date, $9, 'HELD'::public.admin_security_deposits_status_enum, 0) RETURNING ${RETURNING_DEPOSIT_COLS}`,
+    [randomUUID(), input.libraryId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
+  )) as DepositSqlRow[];
   if (!rows[0]) throw new AdminFinanceDepositsTransactionFailedException();
   if (BigInt(input.depositAmountMinor) > 0n) {
     const journalId = randomUUID();
@@ -71,11 +55,29 @@ export async function insertDepositAndLedger(
   return mapDepositRow(rows[0]);
 }
 
+async function resolveRefundActorName(manager: EntityManager, libraryId: string, actorId?: string, processedBy?: string): Promise<string> {
+  const direct = processedBy?.trim();
+  if (direct) return direct.slice(0, 120);
+  const raw = actorId?.trim() ?? '';
+  if (!raw) return 'Admin';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) return raw.slice(0, 120);
+  const staff = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS name FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL AND (id = $2::uuid OR master_user_id = $2::uuid) LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ name?: string | null }>;
+  if (staff[0]?.name) return staff[0].name.slice(0, 120);
+  const users = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [raw],
+  )) as Array<{ name?: string | null }>;
+  return users[0]?.name?.slice(0, 120) || 'Admin';
+}
+
 export async function settleDepositAndLedger(
   manager: EntityManager,
   libraryId: string,
   depositId: string,
-  input: DepositSettleInput,
+  input: DepositSettleInput & { readonly actorId?: string; readonly processedBy?: string },
   branchId?: string,
 ): Promise<AdminFinanceSecurityDepositDomain | null> {
   const isFinal = input.status === 'REFUNDED' || input.status === 'FORFEITED';
@@ -132,11 +134,19 @@ export async function settleDepositAndLedger(
       const netRefund = totalMinor > deductionMinor ? totalMinor - deductionMinor : 0n;
       if (netRefund > 0n) {
         const creditAccount = ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT[(input.refundMode ?? 'CASH').trim().toUpperCase()] ?? 'CASH_RECEIPTS';
+        const processedByName = await resolveRefundActorName(manager, libraryId, input.actorId, input.processedBy);
         await manager.query(
           `INSERT INTO public.ledger_entries
              (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
            VALUES ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, $4, 'CREDIT', $5::bigint, $6)`,
           [randomUUID(), libraryId, journalId, creditAccount, netRefund.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
+        );
+        await manager.query(
+          `INSERT INTO public.admin_refunds (
+             id, library_id, branch_id, member_id, security_deposit_id, deposit_held_minor, deduction_amount_minor,
+             refund_amount_minor, currency, payment_method, transaction_utr, processed_date, reason, processed_by, status
+           ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::bigint, $7::bigint, $8::bigint, $9, $10, $11, $12::date, $13, $14, 'PROCESSED'::public.admin_refunds_status_enum)`,
+          [randomUUID(), libraryId, settled.branch_id, settled.member_id, settled.id, totalMinor.toString(), deductionMinor.toString(), netRefund.toString(), settled.currency, (input.refundMode ?? 'CASH').trim().toUpperCase(), input.transactionRef ?? null, entryDate, input.deductionReason ?? 'Security deposit refund', processedByName],
         );
       }
       if (deductionMinor > 0n) {
@@ -148,6 +158,14 @@ export async function settleDepositAndLedger(
         );
       }
     }
+    await manager.query(
+      `UPDATE public.manager_alumni_records
+          SET deposit_settlement_status = $4::public.manager_alumni_records_deposit_settlement_status_enum,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND deleted_at IS NULL`,
+      [libraryId, settled.branch_id, settled.member_id, input.status === 'FORFEITED' ? 'SETTLED' : 'REFUNDED'],
+    );
   }
   return mapDepositRow(settled);
 }

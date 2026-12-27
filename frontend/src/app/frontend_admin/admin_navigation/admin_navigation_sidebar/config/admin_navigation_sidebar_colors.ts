@@ -48,6 +48,7 @@ export const ADMIN_NAV_SUBMODULE_COLORS: Record<string, AdminNavColorMeta> = {
   SUBMODULE_ACCOUNTS_FINANCIAL_REPORTS: { badgeClass: 'admin-nav-tint-orchid' },
   SUBMODULE_ACCOUNTS_SEAT_GAP_REPORT: { badgeClass: 'admin-nav-tint-purple' },
   SUBMODULE_ASSETS_REGISTER: { badgeClass: 'admin-nav-tint-blue' },
+  SUBMODULE_ASSETS_MAINTENANCE: { badgeClass: 'admin-nav-tint-amber' },
 
   // Communication
   SUBMODULE_COMMUNICATION_NOTICES: { badgeClass: 'admin-nav-tint-gold' },

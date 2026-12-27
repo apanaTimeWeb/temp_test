@@ -22,6 +22,7 @@ export const ManagerStudentSchema = z.object({
   college: z.string().optional(),
   wifiSsid: z.string().optional(),
   wifiPassword: z.string().optional(),
+  wifiConfigured: z.boolean().optional(),
   helpdeskPhone: z.string().optional(),
   emergencyPhone: z.string().optional(),
   cardId: z.string().optional(),

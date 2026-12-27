@@ -4,13 +4,15 @@ import { ManagerSettingsSecurityTwoFactorSetup } from '@/app/frontend_manager/ma
 import type { ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { generateSecurityQrMatrix, generateSecurityQrSvgPath } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityQr';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import { AlertTriangle, Loader2, ShieldAlert, ShieldCheck, Smartphone } from 'lucide-react';
+import { AlertTriangle, Check, Copy, KeyRound, Loader2, ShieldAlert, ShieldCheck, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface ManagerSettingsSecurityTwoFactorPanelProps {
   twoFactor: ManagerTwoFactorConfig;
+  backupCodes?: string[];
+  onClearBackupCodes?: () => void;
   isSettingUpMfa?: boolean;
   isVerifyingMfa?: boolean;
   isDisablingMfa?: boolean;
@@ -19,9 +21,11 @@ interface ManagerSettingsSecurityTwoFactorPanelProps {
   onDisable: (totpCode?: string) => Promise<boolean>;
 }
 
-/** Real 2-step TOTP enrollment/disable panel without fake backup codes or secret leaks. */
+/** Real 2-step TOTP enrollment/disable panel showing one-time recovery codes returned on verify. */
 export function ManagerSettingsSecurityTwoFactorPanel({
   twoFactor,
+  backupCodes = [],
+  onClearBackupCodes,
   isSettingUpMfa = false,
   isVerifyingMfa = false,
   isDisablingMfa = false,
@@ -35,11 +39,16 @@ export function ManagerSettingsSecurityTwoFactorPanel({
   const [disableCode, setDisableCode] = useState('');
   const [verificationError, setVerificationError] = useState('');
   const [copiedSecret, setCopiedSecret] = useState(false);
+  const [copiedCodes, setCopiedCodes] = useState(false);
   const [showDisableModal, setShowDisableModal] = useState(false);
   const secretTimerRef = useRef<number | null>(null);
+  const codesTimerRef = useRef<number | null>(null);
   useModalScrollLock(showDisableModal);
 
-  useEffect(() => () => { if (secretTimerRef.current !== null) window.clearTimeout(secretTimerRef.current); }, []);
+  useEffect(() => () => {
+    if (secretTimerRef.current !== null) window.clearTimeout(secretTimerRef.current);
+    if (codesTimerRef.current !== null) window.clearTimeout(codesTimerRef.current);
+  }, []);
   useEffect(() => {
     if (!showDisableModal) return;
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowDisableModal(false); };
@@ -87,6 +96,23 @@ export function ManagerSettingsSecurityTwoFactorPanel({
     setVerificationCode('');
   };
 
+  const handleCopyBackupCodes = async () => {
+    if (backupCodes.length === 0) return;
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      toast.error(tUi('clipboard_failed'), { id: 'manager-security-copy-codes-err' });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(backupCodes.join('\n'));
+      setCopiedCodes(true);
+      toast.success(tUi('codes_copied_toast'), { id: 'manager-security-copy-codes' });
+      if (codesTimerRef.current !== null) window.clearTimeout(codesTimerRef.current);
+      codesTimerRef.current = window.setTimeout(() => { setCopiedCodes(false); codesTimerRef.current = null; }, 2000);
+    } catch {
+      toast.error(tUi('clipboard_failed'), { id: 'manager-security-copy-codes-err' });
+    }
+  };
+
   const handleConfirmDisable = async () => {
     const clean = disableCode.replace(/\s+/g, '');
     const ok = await onDisable(clean || undefined);
@@ -129,6 +155,44 @@ export function ManagerSettingsSecurityTwoFactorPanel({
           )}
         </div>
       </div>
+
+      {twoFactor.enabled && backupCodes.length > 0 && (
+        <div
+          role="region"
+          aria-label={tUi('backup_codes_title')}
+          data-testid="manager_settings_security-backup-codes-card"
+          className="rounded-xl border border-warning bg-warning-bg p-4 space-y-3"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <KeyRound size={18} className="text-warning-text shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <h4 className="text-sm font-bold text-text-primary">{tUi('backup_codes_title')}</h4>
+                <p className="text-xs text-text-secondary mt-0.5">{tUi('backup_codes_desc')}</p>
+                <p className="text-xs font-semibold text-warning-text mt-1">{tUi('backup_codes_once_warning')}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button type="button" data-testid="manager_settings_security-btn-copy-backup-codes" onClick={() => void handleCopyBackupCodes()} className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer">
+                {copiedCodes ? <Check size={14} className="text-success-text" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                <span>{tUi('btn_copy_all_codes')}</span>
+              </button>
+              {onClearBackupCodes && (
+                <button type="button" data-testid="manager_settings_security-btn-dismiss-backup-codes" onClick={onClearBackupCodes} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+                  {tUi('btn_codes_saved_done')}
+                </button>
+              )}
+            </div>
+          </div>
+          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {backupCodes.map((code) => (
+              <li key={code} className="rounded-lg border border-border bg-card px-3 py-2 text-center font-mono text-xs font-bold tracking-wider text-text-primary select-all">
+                {code}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {!twoFactor.enabled && isSettingUp && (
         <ManagerSettingsSecurityTwoFactorSetup

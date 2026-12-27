@@ -31,6 +31,7 @@ export interface ManagerDashboardOverviewHeaderBarProps {
   onCustomStartDateChange: (val: string) => void;
   customEndDate: string;
   onCustomEndDateChange: (val: string) => void;
+  dateValidationError?: string | null;
   branchName?: string;
   liveHeadcount?: number;
   totalCapacity?: number;
@@ -104,6 +105,7 @@ export interface ManagerDashboardOverviewOperationalAlertsProps {
 
 export interface ManagerDashboardOverviewBirthdayWidgetProps {
   birthdays?: ManagerDashboardOverviewBirthdayStudent[];
+  branchId?: string | null;
 }
 
 export type ManagerDashboardOverviewTrendTone = 'up' | 'down' | 'neutral';

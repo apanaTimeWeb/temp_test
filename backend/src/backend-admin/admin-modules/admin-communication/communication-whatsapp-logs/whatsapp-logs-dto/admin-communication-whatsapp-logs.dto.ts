@@ -15,9 +15,10 @@ import {
 import type { AdminWhatsappDeliveryStatusType } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
 export class AdminCommunicationWhatsappLogCreateDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', description: 'Optional branch UUID; defaults to authenticated branch or library primary branch' })
+  @IsOptional()
   @IsUUID()
-  branchId!: string;
+  branchId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()

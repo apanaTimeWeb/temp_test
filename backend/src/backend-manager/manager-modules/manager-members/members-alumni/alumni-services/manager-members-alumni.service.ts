@@ -59,9 +59,14 @@ export class ManagerMembersAlumniService {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerMembersAlumniNotFoundException('Branch not found');
       }
+      const yearNum = query.year && /^\d{4}$/.test(query.year) ? Number(query.year) : undefined;
+      const statusVal = query.status && query.status.trim().toUpperCase() !== 'ALL' ? normalizeAlumniCurrentStatus(query.status) : undefined;
       const res = await this.readRepo.listAlumni(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
         search: sanitizeAlumniText(query.search, MANAGER_MEMBERS_ALUMNI_LIMITS.SEARCH_MAX),
+        year: yearNum,
+        status: statusVal,
+        examStatus: query.examStatus,
         page: query.page,
         limit: query.limit,
       });

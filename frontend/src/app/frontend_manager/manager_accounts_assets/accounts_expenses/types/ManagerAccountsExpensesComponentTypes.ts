@@ -14,6 +14,7 @@ export type ManagerAccountsExpensesExpenseSample = {
   id: number;
   backendId?: string;
   branchId?: string | null;
+  requestedBy?: string | null;
   date: string;
   category: string;
   description: string;
@@ -50,6 +51,7 @@ export interface ManagerExpensesListQueryParams {
   limit?: number;
   branchId?: string;
   status?: string;
+  mode?: string;
   category?: string;
   search?: string;
   dateFrom?: string;
@@ -89,6 +91,7 @@ export type ManagerAccountsExpensesExpenseSummaryCardsProps = {
     counterDrawerCash: (count: number) => string;
     bankOwnerAccount: string;
     directBankUpi: (count: number) => string;
+    pendingApprovalSummary?: (amount: string, count: number) => string;
   };
   timeHorizonLabel?: string;
 };
@@ -103,6 +106,7 @@ export type Labels = {
   status?: string;
   actions: string;
   deleteUnavailable: string;
+  deleteOwnerOnly?: string;
   pettyCashBadge: string;
   bankOwnerBadge: string;
   viewVoucherLabel: (description: string) => string;
@@ -161,6 +165,7 @@ export type ManagerAccountsExpensesExpenseLedgerProps = {
   onResetFilters?: () => void;
   onViewDetails?: (expense: ManagerAccountsExpensesExpenseSample) => void;
   onRequestDelete?: (expense: ManagerAccountsExpensesExpenseSample) => void;
+  canDeleteExpense?: (expense: ManagerAccountsExpensesExpenseSample) => boolean;
   formatCurrency?: CurrencyFormatter;
 };
 

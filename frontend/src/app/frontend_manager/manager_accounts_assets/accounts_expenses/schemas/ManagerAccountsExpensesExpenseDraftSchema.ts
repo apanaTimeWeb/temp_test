@@ -42,6 +42,15 @@ export type ManagerAccountsExpensesExpenseDraft = z.infer<typeof managerAccounti
 
 /** Modal create-expense schema returning i18n keys for all validation messages. */
 export const managerAccountsExpensesAddExpenseModalSchema = z.object({
+  expenseDate: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
+      'validation_date_required',
+    )
+    .optional()
+    .default(''),
   category: z
     .string()
     .trim()

@@ -123,6 +123,7 @@ describe('ManagerFinanceCollectFee unit suite', () => {
       query: async (sql: string, params?: unknown[]) => {
         executed.push({ sql, params });
         if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FROM public.admin_staff st')) return [{ display_name: 'Priya Manager' }];
         if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
           return [{ id: MEMBER_ID, branch_id: BRANCH_ID, due_fee_minor_text: '120000', total_paid_minor_text: '0', currency: 'INR', revision: 1 }];
         }
@@ -150,7 +151,7 @@ describe('ManagerFinanceCollectFee unit suite', () => {
     const payInsert = executed.find((e) => e.sql.includes('INSERT INTO public.admin_payments'));
     assert.ok(payInsert);
     assert.equal(payInsert.params?.[10], 'BANK');
-    assert.equal(payInsert.params?.[12], ACTOR_ID);
+    assert.equal(payInsert.params?.[12], 'Priya Manager');
 
     const ledgerInsert = executed.find((e) => e.sql.includes('INSERT INTO public.ledger_entries'));
     assert.ok(ledgerInsert);
@@ -273,5 +274,73 @@ describe('ManagerFinanceCollectFee unit suite', () => {
     const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;
     const errService = new ManagerFinanceCollectFeeService(errDs, readRepo, repo);
     await assert.rejects(() => errService.lookupStudents(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceCollectFeeTransactionFailedException);
+  });
+
+  it('routes collectionType=fine amount into lateFeeMinor so open fines settle FIFO without reducing tuition due', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const repo = new ManagerFinanceCollectFeeRepository(readRepo);
+    const executed: Array<{ sql: string; params?: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, plan_id: null, shift_id: null, locker_id: null, expiry_date: '2026-12-31', status: 'ACTIVE', phone: '9999999999', due_fee_minor_text: '120000', total_paid_minor_text: '0', currency: 'INR', revision: 1 }];
+        }
+        if (sql.includes('FROM public.manager_fines') && sql.includes('FOR UPDATE')) {
+          return [{ id: COUPON_ID, amount_minor_text: '25000', waived_minor_text: '0', paid_minor_text: '0', currency: 'INR' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const receipt = await repo.collectFee(
+      em,
+      LIB_ID,
+      { memberId: MEMBER_ID, amountMinor: 25000, lateFeeMinor: 0, mode: 'UPI', collectionType: 'fine', receivedBy: 'Manager', remark: 'Late fine', businessDate: '2026-12-21' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID },
+    );
+
+    assert.equal(receipt.amountMinor, 0);
+    assert.equal(receipt.lateFeeMinor, 25000);
+    assert.equal(receipt.remainingDueMinor, 120000);
+    const fineUpdate = executed.find((e) => e.sql.includes('UPDATE public.manager_fines'));
+    assert.ok(fineUpdate);
+    assert.equal(fineUpdate.params?.[3], '25000');
+    assert.equal(fineUpdate.params?.[4], 'PAID');
+  });
+
+  it('auto-fulfills matching open payment promises FIFO when promiseId is omitted and amountBig > 0n', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const repo = new ManagerFinanceCollectFeeRepository(readRepo);
+    const executed: Array<{ sql: string; params?: unknown[] }> = [];
+    const PTP_1 = '99999999-9999-4999-8999-999999999999';
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, plan_id: null, shift_id: null, locker_id: null, expiry_date: '2026-12-31', status: 'ACTIVE', phone: '9999999999', due_fee_minor_text: '120000', total_paid_minor_text: '0', currency: 'INR', revision: 1 }];
+        }
+        if (sql.includes('FROM public.manager_payment_promises') && sql.includes('IN (\'PENDING\', \'OVERDUE\')')) {
+          return [{ id: PTP_1, promised_amount_minor: '50000' }];
+        }
+        if (sql.includes('FROM public.manager_payment_promises') && sql.includes('FOR UPDATE')) {
+          return [{ id: PTP_1, promised_minor_text: '50000' }];
+        }
+        if (sql.includes('COUNT(*)::int AS total')) {
+          return [{ total: 1, changed: 0, fulfilled: 1, broken: 0 }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    await repo.collectFee(
+      em,
+      LIB_ID,
+      { memberId: MEMBER_ID, amountMinor: 60000, lateFeeMinor: 0, mode: 'UPI', receivedBy: 'Priya Manager', remark: 'Fee', businessDate: '2026-12-21' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID },
+    );
+
+    assert.ok(executed.some((e) => e.sql.includes('UPDATE public.manager_payment_promises') && e.params?.[3] === PTP_1));
+    assert.ok(executed.some((e) => e.sql.includes('INSERT INTO public.manager_member_trust_scores')));
   });
 });

@@ -84,8 +84,8 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <h2 id="kyc-modal-title" className="text-base font-bold text-primary-text">
                   {member.name}
                 </h2>
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface font-semibold text-primary-text border border-border">
-                  {member.id}
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface font-semibold text-primary-text border border-border" title={member.id}>
+                  {member.smartId?.trim() || (member.id.length > 16 ? `${member.id.slice(0, 8)}…` : member.id)}
                 </span>
                 <span
                   className={`text-xs px-2 py-0.5 rounded-full font-bold ${
@@ -138,7 +138,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   <Armchair size={14} /> Assigned Seat:
                 </span>
                 <span className="font-bold text-primary-text font-mono text-sm bg-primary-subtle px-2 py-0.5 rounded">
-                  {member.seat || 'S-01 (General)'}
+                  {member.seat || 'General Study'}
                 </span>
               </div>
 
@@ -147,7 +147,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   <Clock size={14} /> Shift Timing:
                 </span>
                 <span className="font-semibold text-primary-text">
-                  {member.shift || 'Morning (06:00 AM – 02:00 PM)'}
+                  {member.shift || '—'}
                 </span>
               </div>
 
@@ -156,7 +156,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   <GraduationCap size={14} /> Target Exam:
                 </span>
                 <span className="font-semibold text-primary-text">
-                  {member.preparationFor || 'UPSC Civil Services'}
+                  {member.preparationFor || member.department || '—'}
                 </span>
               </div>
 
@@ -165,7 +165,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   <Phone size={14} /> Student Contact:
                 </span>
                 <span className="font-mono text-primary-text font-semibold">
-                  +91 {maskManagerMemberPhone(member.phone)}
+                  {maskManagerMemberPhone(member.phone)}
                 </span>
               </div>
 
@@ -248,7 +248,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
       {/* Lightboxes */}
       <ManagerMembersDirectoryDocLightbox
         isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview}
-        memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate}
+        memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate}
       />
     </div>
   );

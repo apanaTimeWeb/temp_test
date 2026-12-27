@@ -10,6 +10,8 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
+const KIOSK_PIN_DIGITS_RE = /^\d{4,6}$/;
+
 export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Record<string, string | number>) => string) {
   const [isKioskMode, setIsKioskMode] = useState(false);
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
@@ -19,7 +21,7 @@ export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Reco
 
   useEffect(() => {
     const persisted = readKioskLockState();
-    if (persisted.locked) {
+    if (persisted.locked && persisted.pinHash) {
       setIsKioskMode(true);
       setSessionPinHash(persisted.pinHash);
     }
@@ -29,13 +31,13 @@ export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Reco
 
   const handleLaunchKiosk = useCallback(async () => {
     const trimmedPin = sessionLockPin.trim();
-    if (trimmedPin.length > 0 && trimmedPin.length < MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MIN) {
+    if (!KIOSK_PIN_DIGITS_RE.test(trimmedPin)) {
       toast.error(tUi('toast_pin_too_short', { min: MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MIN }), {
-        id: 'qr-scanner-session-pin-short',
+        id: 'qr-scanner-session-pin-invalid',
       });
       return;
     }
-    const hash = trimmedPin.length >= MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MIN ? await hashKioskPin(trimmedPin) : null;
+    const hash = await hashKioskPin(trimmedPin);
     setSessionPinHash(hash);
     setSessionLockPin('');
     setUnlockPin('');
@@ -52,7 +54,7 @@ export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Reco
   );
 
   const handleUnlockKiosk = useCallback(async () => {
-    if (!hasSessionPin || (await verifyOverridePin(unlockPin))) {
+    if (hasSessionPin && (await verifyOverridePin(unlockPin))) {
       setIsKioskMode(false);
       setIsUnlockModalOpen(false);
       setSessionPinHash(null);

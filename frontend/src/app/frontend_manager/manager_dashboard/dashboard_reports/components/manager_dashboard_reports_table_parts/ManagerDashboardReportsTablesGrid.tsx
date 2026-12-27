@@ -84,6 +84,8 @@ export function ManagerDashboardReportsTablesGrid({
       OPEN: tManagerUi('status_open'),
       IN_PROGRESS: tManagerUi('status_in_progress'),
       COMPLETED: tManagerUi('status_completed'),
+      MAINTENANCE: tManagerUi('status_maintenance'),
+      BROKEN: tManagerUi('status_broken'),
     } as Record<string, string>)[raw] ?? (raw || '—');
   }, [tManagerUi]);
 
@@ -98,8 +100,8 @@ export function ManagerDashboardReportsTablesGrid({
         cellRenderer: (p) => statusLabel(p.value ?? p.data?.priority ?? ''),
         cellClass: (p) => {
           const st = String(p.value ?? '').toUpperCase();
-          if (st === 'PENDING' || st === 'OPEN' || p.data?.priority === 'High') return 'mgr-cell-danger';
-          if (st === 'IN_PROGRESS' || p.data?.priority === 'Medium') return 'mgr-cell-warning';
+          if (st === 'PENDING' || st === 'OPEN' || st === 'BROKEN' || p.data?.priority === 'High') return 'mgr-cell-danger';
+          if (st === 'IN_PROGRESS' || st === 'MAINTENANCE' || p.data?.priority === 'Medium') return 'mgr-cell-warning';
           return 'mgr-cell-info';
         },
       },
@@ -111,7 +113,18 @@ export function ManagerDashboardReportsTablesGrid({
     () => [
       { field: 'shift', headerName: tManagerUi('col_shift_tier'), cellClass: 'mgr-cell-primary font-bold' },
       { field: 'timing', headerName: tManagerUi('col_shift_hours'), cellClass: 'mgr-cell-secondary font-mono' },
-      { field: 'studentsCount', headerName: tManagerUi('col_students_enrolled') },
+      {
+        field: 'studentsCount',
+        headerName: tManagerUi('col_students_enrolled'),
+        cellRenderer: (p) => {
+          const activeCount = Number(p.value ?? 0);
+          const totalCount = p.data?.totalMembersCount;
+          if (typeof totalCount === 'number' && totalCount > activeCount) {
+            return `${activeCount} (${tManagerUi('total_members_inline', { total: totalCount })})`;
+          }
+          return String(activeCount);
+        },
+      },
       {
         field: 'monthlyRate',
         headerName: tManagerUi('col_monthly_fee'),
@@ -132,16 +145,27 @@ export function ManagerDashboardReportsTablesGrid({
       {
         field: 'collectionRate',
         headerName: tManagerUi('col_collection_rate'),
-        cellRenderer: (p) => (
-          <span className="font-semibold text-success-text">
-            {String(p.value)}
-          </span>
-        ),
+        cellRenderer: (p) => {
+          if (p.value === null || p.value === undefined || String(p.value).trim() === '') {
+            return <span className="font-semibold text-text-secondary">—</span>;
+          }
+          const pct = Number.parseFloat(String(p.value)) || 0;
+          const tone =
+            pct >= 85 ? 'text-success-text' : pct >= 50 ? 'text-warning-text' : 'text-danger-text';
+          return <span className={`font-semibold ${tone}`}>{String(p.value)}</span>;
+        },
       },
       {
         field: 'marginRating',
         headerName: tManagerUi('col_profitability_margin'),
         cellRenderer: (p) => {
+          if (p.value === null || p.value === undefined || String(p.value).trim() === '') {
+            return (
+              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold border bg-surface text-text-secondary border-border">
+                —
+              </span>
+            );
+          }
           const val = String(p.value);
           const colorClass =
             val === 'High'

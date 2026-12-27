@@ -14,8 +14,11 @@ export const DIR_SELECT_SQL = `
   m.join_date::text AS join_date, m.expiry_date::text AS expiry_date,
   s.seat_code, sh.name AS shift_name, lk.locker_code,
   m.address, m.dob::text AS dob, m.gender, m.department,
+  m.college, m.preparation_for, m.remarks, m.floor,
   m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
   ref.name AS referred_by_name, m.documents,
+  m.fee_status::text AS fee_status,
+  COALESCE(m.due_fee_minor, 0)::bigint::text AS due_fee_minor,
   COALESCE((SELECT SUM(d.deposit_amount_minor - d.deduction_amount_minor)
               FROM public.admin_security_deposits d
              WHERE d.library_id = m.library_id AND d.branch_id = m.branch_id

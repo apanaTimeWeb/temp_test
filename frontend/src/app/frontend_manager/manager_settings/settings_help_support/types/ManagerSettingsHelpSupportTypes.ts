@@ -1,8 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type ManagerSettingsHelpSupportTabName = 'Help Center' | 'Documentation' | 'Support Tickets' | 'Announcements' | 'System Status';
+export type ManagerSettingsHelpSupportTabName = 'Support Tickets' | 'Announcements';
 export type ManagerSettingsHelpSupportTicketTab = 'My Tickets' | 'Create Ticket';
-export type ManagerSettingsHelpSupportDocumentationCategory = 'All' | 'Student Management';
 
 export type ManagerSettingsHelpSupportMessageRole =
   | 'tenant_admin'

@@ -94,7 +94,7 @@
 
 .mgr-grid-height-228 { max-height: 228px; overflow: auto; }
 .mgr-grid-height-260 { max-height: 260px; overflow: auto; }
-.mgr-grid-height-280 { max-height: 280px; overflow: auto; }
+.mgr-grid-height-280 { max-height: 420px; overflow: auto; }
 
 @layer components {
   .mgr-reports-theme.mgr-page,

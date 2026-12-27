@@ -19,6 +19,7 @@ import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/mana
 import type {
   ManagerDepositActorContext,
   ManagerDepositListFilters,
+  ManagerDepositMemberOption,
   ManagerDepositSqlRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
@@ -90,6 +91,38 @@ export class ManagerFinanceSecurityDepositsReadRepository {
       page,
       limit,
     };
+  }
+
+  /** Lists active branch-scoped members for the standalone Collect Deposit picker. */
+  async listMemberOptions(
+    manager: EntityManager,
+    libraryId: string,
+    search: string | undefined,
+    branchId: string | undefined,
+  ): Promise<ManagerDepositMemberOption[]> {
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text <> 'BLOCKED'`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (search?.trim()) {
+      const escaped = search.trim().replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
+    }
+    const rows = (await manager.query(
+      `SELECT m.id::text AS id, COALESCE(m.member_code, '') AS "smartId", m.name,
+              st.seat_code AS "seatCode", COALESCE(m.currency, 'INR') AS currency
+         FROM public.admin_members m
+         LEFT JOIN public.admin_seats st
+           ON st.id = m.seat_id AND st.library_id = m.library_id AND st.branch_id = m.branch_id AND st.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY m.name ASC, m.id ASC
+        LIMIT 50`,
+      params,
+    )) as ManagerDepositMemberOption[];
+    return rows;
   }
 
   /** Fetches a single security deposit within tenant and branch scope. */

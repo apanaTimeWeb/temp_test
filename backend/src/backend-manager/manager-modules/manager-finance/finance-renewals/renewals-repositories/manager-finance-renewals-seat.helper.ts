@@ -13,10 +13,41 @@ import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceRenewalReleaseSeatResultDomain } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
 import type { ManagerRenewalsActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-types/manager-finance-renewals.types.js';
 
+const ACTOR_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Resolves a verified actor UUID into a human display name for admin_payments.received_by. */
+export async function resolveRenewalActorDisplayName(
+  manager: EntityManager,
+  libraryId: string,
+  actorId: string | undefined,
+): Promise<string> {
+  const raw = actorId?.trim() ?? '';
+  if (!raw) return 'Manager';
+  if (!ACTOR_UUID_RE.test(raw)) return raw.slice(0, 120);
+  const staffRows = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS "displayName"
+       FROM public.admin_staff
+      WHERE library_id = $1::uuid AND deleted_at IS NULL
+        AND (id = $2::uuid OR master_user_id = $2::uuid)
+      LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ displayName?: string | null }>;
+  if (staffRows[0]?.displayName) return staffRows[0].displayName.slice(0, 120);
+  const userRows = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS "displayName"
+       FROM public.users
+      WHERE id = $1::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [raw],
+  )) as Array<{ displayName?: string | null }>;
+  return userRows[0]?.displayName?.slice(0, 120) || 'Manager';
+}
+
 async function releaseMemberSeatAndExpireSubTx(
   manager: EntityManager,
   libraryId: string,
   member: { id: string; branch_id: string; seat_id: string | null },
+  businessDate?: string,
 ): Promise<void> {
   if (member.seat_id) {
     // Only mark seat FREE when no other ACTIVE member occupies the same seat (e.g. different shift).
@@ -30,6 +61,15 @@ async function releaseMemberSeatAndExpireSubTx(
                AND other.id <> $4::uuid AND other.status::text = 'ACTIVE' AND other.deleted_at IS NULL
           )`,
       [libraryId, member.branch_id, member.seat_id, member.id],
+    );
+    await manager.query(
+      `UPDATE public.manager_seat_allocation_history
+          SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+              occupied_till = COALESCE($4::date, (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date),
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.id, businessDate ?? null],
     );
   }
   await manager.query(
@@ -54,6 +94,7 @@ export async function releaseSingleSeatTx(
   libraryId: string,
   memberId: string,
   actor: ManagerRenewalsActorContext,
+  businessDate?: string,
 ): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
   const rows = (await manager.query(
     `SELECT id, branch_id, seat_id, status::text AS status FROM public.admin_members
@@ -68,7 +109,7 @@ export async function releaseSingleSeatTx(
   if ((member.status ?? '').toUpperCase() === 'BLOCKED') {
     throw new ManagerFinanceRenewalsConflictException('Blocked member status cannot be downgraded to EXPIRED');
   }
-  await releaseMemberSeatAndExpireSubTx(manager, libraryId, member);
+  await releaseMemberSeatAndExpireSubTx(manager, libraryId, member, businessDate);
   await recordRenewalAuditAndOutbox(manager, {
     actor, libraryId, resourceType: 'admin_members', resourceId: memberId,
     operation: 'FINANCE_SEAT_RELEASED', detail: `Released overdue member seat ${member.seat_id ?? 'none'}`,
@@ -102,7 +143,7 @@ export async function autoReleaseSeatsTx(
 
   const memberIds: string[] = [];
   for (const candidate of candidates) {
-    await releaseMemberSeatAndExpireSubTx(manager, libraryId, candidate);
+    await releaseMemberSeatAndExpireSubTx(manager, libraryId, candidate, businessDate);
     memberIds.push(candidate.id);
   }
   await recordRenewalAuditAndOutbox(manager, {

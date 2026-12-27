@@ -48,6 +48,7 @@ export const MANAGER_ASSETS_MAINTENANCE_EVENTS = {
 
 export const MANAGER_ASSETS_MAINTENANCE_MESSAGES = {
   LISTED: 'messages.manager_assets_maintenance.listed',
+  KPIS_RETRIEVED: 'messages.manager_assets_maintenance.kpisRetrieved',
   OPTIONS_LISTED: 'messages.manager_assets_maintenance.optionsListed',
   EXPORTED: 'messages.manager_assets_maintenance.exported',
   CREATED: 'messages.manager_assets_maintenance.created',

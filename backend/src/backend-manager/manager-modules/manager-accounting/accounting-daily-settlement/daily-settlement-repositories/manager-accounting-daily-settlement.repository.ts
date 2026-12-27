@@ -94,6 +94,11 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         ? ManagerDailySettlementStatus.PENDING_APPROVAL
         : ManagerDailySettlementStatus.DISCREPANCY_FLAGGED;
 
+    const resolvedManagerName =
+      dto.managerName?.trim() ||
+      (await this.resolveActorDisplayName(manager, actorId)) ||
+      null;
+
     let id: string;
     if (current) {
       id = current.id;
@@ -120,7 +125,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
           WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $19::uuid
             AND status <> 'APPROVED' AND deleted_at IS NULL`,
         [
-          libraryId, id, actorId, dto.managerName?.trim() || null,
+          libraryId, id, actorId, resolvedManagerName,
           opening.toString(), cashCollected.toString(), upiCollected.toString(),
           cardCollected.toString(), bankCollected.toString(), expensesPaid.toString(),
           expectedClosing.toString(), actualHandover.toString(), retainedFloat.toString(),
@@ -147,7 +152,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         )`,
         [
           id, libraryId, branchId, settlementDate, shiftName.trim(), actorId,
-          dto.managerName?.trim() || 'Branch Manager',
+          resolvedManagerName,
           opening.toString(), cashCollected.toString(), upiCollected.toString(),
           cardCollected.toString(), bankCollected.toString(), expensesPaid.toString(),
           expectedClosing.toString(), actualHandover.toString(), retainedFloat.toString(),

@@ -95,7 +95,10 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       if (sql.includes('FROM public.admin_referrals r') && sql.includes('jsonb_array_elements_text')) {
         return [];
       }
-      if (sql.includes('FROM public.admin_referrals r')) {
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
         return [{
           id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
           referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '0',
@@ -166,7 +169,10 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) {
         return [{ id: REF_ID, branch_id: BRANCH_A, redeemed_minor: '0', balance_minor: '50000', currency: 'INR' }];
       }
-      if (sql.includes('FROM public.admin_referrals r')) {
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
         return [{
           id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
           referred_member_names: ['Kiran'], bonus_earned_minor: '50050', redeemed_minor: '20000',
@@ -219,7 +225,10 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-22' }];
       if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) return [{ id: REF_ID, branch_id: BRANCH_A, currency: 'INR' }];
       if (sql.includes('FROM public.admin_referral_payout_vouchers') && sql.includes('FOR UPDATE')) return [{ id: ACTOR_ID, amount_minor: '20000', currency: 'INR' }];
-      if (sql.includes('FROM public.admin_referrals r')) {
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
         return [{
           id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
           referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '0',
@@ -280,5 +289,36 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       () => new ManagerMembersReferralBonusService(hasVoucher.ds, repo).deleteReferralBonus(LIB_ID, REF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
       ManagerMembersReferralBonusValidationException,
     );
+  });
+
+  it('persists plannedMethod on createReferralBonus and exposes display fallback in mapper', async () => {
+    const repo = new ManagerMembersReferralBonusRepository();
+    const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+        return [{ id: MEMBER_ID, branch_id: BRANCH_A, currency: 'INR', status: 'ACTIVE' }];
+      }
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-27' }];
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
+        return [{
+          id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
+          referred_member_names: ['Kiran'], bonus_earned_minor: '25000', redeemed_minor: '0',
+          balance_minor: '25000', currency: 'INR', created_at: '2026-12-27T10:00:00Z',
+          planned_method: 'CASH_UPI', latest_voucher_id: null, latest_mode: null, latest_notes: null,
+        }];
+      }
+      return [];
+    });
+    const res = await new ManagerMembersReferralBonusService(ds, repo).createReferralBonus(
+      LIB_ID,
+      { referrerMemberId: MEMBER_ID, referredMemberName: 'Kiran', bonusMinor: 25000, plannedMethod: 'CASH_UPI' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A },
+    );
+    const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_referrals'));
+    assert.equal(ins?.params[7], 'CASH_UPI');
+    assert.equal(res.data.plannedMethod, 'CASH_UPI');
+    assert.equal(res.data.method, 'UPI Cash');
   });
 });

@@ -27,7 +27,7 @@ const ManagerDashboardOverviewSeatDataSchema = z.object({
 
 const ManagerDashboardOverviewActionItemSchema = z
   .object({
-    title: z.enum(['Fees due today', 'Renewals due', 'New enquiries']),
+    title: z.enum(['Fees due today', 'Renewals due', 'New enquiries', 'Payment promises']),
     count: z.string().regex(/^\d+$/),
   })
   .transform((item) => {
@@ -46,6 +46,11 @@ const ManagerDashboardOverviewActionItemSchema = z
         countClass: 'mgr-badge mgr-badge--info',
         showRenew: false,
         href: MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES,
+      },
+      'Payment promises': {
+        countClass: 'mgr-badge mgr-badge--warning',
+        showRenew: false,
+        href: MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_PAYMENT_PROMISES,
       },
     } as const;
     return { ...item, ...config[item.title] };
@@ -103,6 +108,7 @@ export const ManagerDashboardOverviewDataSchema = z.object({
       name: z.string().trim().min(1),
       smartId: z.string().trim().min(1),
       shift: z.string().trim().min(1),
+      status: z.string().trim().optional(),
     }),
   ),
   recentEnquiries: z.array(

@@ -7,6 +7,7 @@ import {
   checkWhatsappLogBranchOwnership,
   checkWhatsappLogMemberOwnership,
   checkWhatsappLogTemplateOwnership,
+  findDefaultWhatsappLogBranchId,
   getAdminWhatsappLogByIdForUpdate,
   listAdminWhatsappLogs,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs-read.repository.js';
@@ -42,6 +43,10 @@ export class AdminCommunicationWhatsappLogsRepository {
 
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     return checkWhatsappLogBranchOwnership(manager, libraryId, branchId);
+  }
+
+  resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | null> {
+    return findDefaultWhatsappLogBranchId(manager, libraryId);
   }
 
   memberBelongsToBranch(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {

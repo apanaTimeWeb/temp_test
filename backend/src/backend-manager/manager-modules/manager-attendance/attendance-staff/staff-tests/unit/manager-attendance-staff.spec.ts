@@ -40,6 +40,26 @@ describe('ManagerAttendanceStaff (U29)', () => {
     assert.equal(adminRes.meta?.limit, 100);
   });
 
+  it('safely resolves default library branch when manager JWT branchId is null and rejects cross-tenant branchId', async () => {
+    const repo = {
+      resolveDefaultBranchId: async (_em: EntityManager, lib: string) => (lib === LIB ? BR : null),
+      branchBelongsToLibrary: async (_em: EntityManager, lib: string, br: string) => lib === LIB && br === BR,
+      listActiveRoster: async (_em: EntityManager, _lib: string, br: string) => {
+        assert.equal(br, BR);
+        return { items: [], total: 0, page: 1, limit: 100 };
+      },
+    } as unknown as ManagerAttendanceStaffRepository;
+    const svc = new ManagerAttendanceStaffService(makeDs(), repo);
+
+    const fallbackRes = await svc.listRoster(LIB, {}, { actorId: STAFF, branchId: undefined, actorRole: 'MANAGER' });
+    assert.equal(fallbackRes.success, true);
+
+    await assert.rejects(
+      () => svc.listRoster(LIB, { branchId: BR_OTHER }, { actorId: STAFF, branchId: undefined, actorRole: 'MANAGER' }),
+      ForbiddenException,
+    );
+  });
+
   it('rejects punch when staff member is outside manager branch', async () => {
     const repo = { getActiveBranchStaff: async () => null } as unknown as ManagerAttendanceStaffRepository;
     const svc = new ManagerAttendanceStaffService(makeDs(), repo);

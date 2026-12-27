@@ -25,6 +25,8 @@ export interface ManagerMembersDirectoryRecord {
   locker?: string;
   securityDeposit?: number;
   securityDepositMinor?: number;
+  feeStatus?: string;
+  dueFeeMinor?: number;
   address?: string;
   dob?: string;
   gender?: string;
@@ -67,6 +69,7 @@ export interface ManagerMembersDirectoryKpiSectionProps {
   activeTab?: string;
   onSelectTab?: (tab: ManagerMembersDirectoryTab) => void;
   timeHorizonLabel?: string;
+  subKpisLoadedPageOnly?: boolean;
 }
 
 export type ManagerMembersDirectoryTab = 'All Members' | 'Active Members' | 'Expired Members' | 'Suspended Members' | 'Add Member' | 'Member Profile' | 'Membership Renewal';

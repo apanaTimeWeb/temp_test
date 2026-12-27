@@ -16,6 +16,8 @@ import { toast } from 'sonner';
 
 const EMPTY_PROMISES: ManagerFinancePaymentPromisesPaymentPromiseSample[] = [];
 const EMPTY_CANDIDATES: ManagerFinancePaymentPromiseCandidate[] = [];
+const LIST_PAGE_LIMIT = 100;
+const LIST_MAX_PAGES = 10;
 
 class RequestError extends Error {
   constructor(public readonly code: PromiseErrorMessageKey) { super(code); this.name = 'RequestError'; }
@@ -36,20 +38,32 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
   }), [libraryId, currentUser?.libraryId, currentUser?.tenantId, currentUser?.branchId, currentUser?.userId]);
   const listKey = MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.list(scope);
   const errorText = useCallback((code: PromiseErrorMessageKey) => tErrors(code), [tErrors]);
-  const invalidateAll = () => queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.all });
+  const invalidateAll = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.all }),
+    queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'trust_scores'] }),
+    queryClient.invalidateQueries({ queryKey: ['manager_dashboard_overview'] }),
+    queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'collect_fee'] }),
+    queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'subscriptions'] }),
+  ]);
 
   const query = useQuery({
     queryKey: listKey,
     staleTime: 30_000,
     queryFn: async (): Promise<ManagerFinancePaymentPromisesPaymentPromiseSample[]> => {
-      const res = await fetchManagerPaymentPromises();
-      if (!res.success) {
-        logger.warn('manager_payment_promises.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-        toast.error(errorText(key), { id: 'payment-promises-load-error' });
-        throw new RequestError(key);
+      const collected: ManagerFinancePaymentPromisesPaymentPromiseSample[] = [];
+      for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
+        const res = await fetchManagerPaymentPromises({ page, limit: LIST_PAGE_LIMIT });
+        if (!res.success) {
+          logger.warn('manager_payment_promises.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
+          const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
+          toast.error(errorText(key), { id: 'payment-promises-load-error' });
+          throw new RequestError(key);
+        }
+        collected.push(...res.data);
+        const totalPages = res.meta?.totalPages;
+        if (res.data.length < LIST_PAGE_LIMIT || (typeof totalPages === 'number' && page >= totalPages)) break;
       }
-      return res.data;
+      return collected;
     },
   });
 

@@ -3,17 +3,25 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { MANAGER_ASSETS_MAINTENANCE_DEFAULT_TIMEZONE } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import {
+  MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY,
+  MANAGER_ASSETS_MAINTENANCE_DEFAULT_TIMEZONE,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 import { ManagerAssetsMaintenanceMapper } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
 import type {
+  ManagerAssetMaintenanceKpisResult,
   ManagerAssetMaintenanceListFilters,
   ManagerAssetMaintenanceListResult,
   ManagerAssetMaintenanceRow,
   ManagerAssetOptionItem,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
+
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}
 
 export const MAINTENANCE_SELECT_COLS = `
   l.id::text AS id, l.branch_id::text AS "branchId", l.asset_id::text AS "assetId",
@@ -22,7 +30,10 @@ export const MAINTENANCE_SELECT_COLS = `
   l.expense_id::text AS "expenseId", l.issue,
   l.reported_date::text AS "reportedDate", l.scheduled_date::text AS "scheduledDate",
   l.completed_date::text AS "completedDate", l.vendor_name AS "vendorName",
-  l.cost_minor::text AS "costMinor", l.currency, l.status::text AS status`;
+  l.cost_minor::text AS "costMinor", l.currency, l.status::text AS status,
+  l.priority, l.maintenance_type AS "maintenanceType",
+  l.auto_post_to_expenses AS "autoPostToExpenses",
+  l.expense_payment_source AS "expensePaymentSource"`;
 
 /**
  * [Scope: TENANT_DB] Read-only queries across manager_asset_maintenance_logs, admin_assets, and libraries timezone.
@@ -58,8 +69,25 @@ export class ManagerAssetsMaintenanceReadRepository {
       where += ` AND l.branch_id = $${params.length}::uuid`;
     }
     if (query.status) {
-      params.push(query.status);
-      where += ` AND l.status::text = $${params.length}::text`;
+      if (query.status === 'PENDING') {
+        where += ` AND l.status::text IN ('PENDING', 'OPEN')`;
+      } else {
+        params.push(query.status);
+        where += ` AND l.status::text = $${params.length}::text`;
+      }
+    }
+    if (query.priority) {
+      params.push(query.priority);
+      where += ` AND l.priority = $${params.length}::text`;
+    }
+    if (query.maintenanceType) {
+      params.push(query.maintenanceType);
+      where += ` AND l.maintenance_type = $${params.length}::text`;
+    }
+    if (query.search?.trim()) {
+      params.push(`%${escapeLikePattern(query.search.trim())}%`);
+      const idx = `$${params.length}`;
+      where += ` AND (COALESCE(a.name, '') ILIKE ${idx} ESCAPE '\\' OR COALESCE(a.asset_code, '') ILIKE ${idx} ESCAPE '\\' OR l.issue ILIKE ${idx} ESCAPE '\\' OR COALESCE(l.vendor_name, '') ILIKE ${idx} ESCAPE '\\')`;
     }
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
@@ -149,5 +177,49 @@ export class ManagerAssetsMaintenanceReadRepository {
       params,
     )) as Array<{ cnt: number }>;
     return Number(rows[0]?.cnt ?? 0);
+  }
+
+  /** Computes exact SQL-aggregated maintenance KPIs scoped to libraryId and branchId. */
+  async getKpis(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerAssetMaintenanceKpisResult> {
+    const params: unknown[] = [libraryId, MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY];
+    let branchSql = '';
+    if (branchId) {
+      params.push(branchId);
+      branchSql = ` AND branch_id = $${params.length}::uuid`;
+    }
+    const rows = (await manager.query(
+      `SELECT
+         COUNT(*)::int AS total_logs,
+         COUNT(*) FILTER (WHERE status::text IN ('PENDING', 'OPEN'))::int AS pending_count,
+         COUNT(*) FILTER (WHERE status::text = 'IN_PROGRESS')::int AS in_progress_count,
+         COUNT(*) FILTER (WHERE status::text = 'COMPLETED')::int AS completed_count,
+         CASE WHEN COUNT(DISTINCT currency) FILTER (WHERE status::text = 'COMPLETED') > 1 THEN '0'
+              ELSE COALESCE(SUM(cost_minor) FILTER (WHERE status::text = 'COMPLETED'), 0)::text END AS completed_cost_minor,
+         CASE WHEN COUNT(DISTINCT currency) FILTER (WHERE status::text = 'COMPLETED') > 1 THEN 'MIXED'
+              ELSE COALESCE(MAX(currency) FILTER (WHERE status::text = 'COMPLETED'), $2::text) END AS currency
+       FROM public.manager_asset_maintenance_logs
+       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchSql}`,
+      params,
+    )) as Array<{
+      total_logs?: number;
+      pending_count?: number;
+      in_progress_count?: number;
+      completed_count?: number;
+      completed_cost_minor?: string;
+      currency?: string;
+    }>;
+    const row = rows[0];
+    return {
+      totalLogs: Number(row?.total_logs ?? 0),
+      pendingCount: Number(row?.pending_count ?? 0),
+      inProgressCount: Number(row?.in_progress_count ?? 0),
+      completedCount: Number(row?.completed_count ?? 0),
+      completedCostMinor: String(row?.completed_cost_minor ?? '0'),
+      currency: row?.currency ?? MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY,
+    };
   }
 }

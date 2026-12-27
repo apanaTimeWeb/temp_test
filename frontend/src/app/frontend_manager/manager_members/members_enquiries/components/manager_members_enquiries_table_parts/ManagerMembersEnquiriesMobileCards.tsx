@@ -130,10 +130,20 @@ export function ManagerMembersEnquiriesMobileCards({
   return (
     <div className="crm-mobile-enquiry-list flex flex-col gap-3 p-3">
       {paginated.map((enq, idx) => {
-        const cleanDigits = enq.phone.replace(/\D/g, '');
+        const isConvertDisabled = enq.status === 'Converted' || enq.status === 'Lost';
+        const isSelected = selectedIds.includes(enq.id);
         return (
           <article className="crm-mobile-enquiry-card menq-surface-card border rounded-2xl p-4 shadow-md motion-safe:transition-all hover:border-primary" key={`mobile-${enq.id}`}>
             <div className="flex items-center gap-2.5 pb-2">
+              {onToggleSelectOne && (
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => onToggleSelectOne(enq.id)}
+                  aria-label={`Select enquiry ${enq.name}`}
+                  className="h-4 w-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+                />
+              )}
               <button type="button" className="crm-mobile-enquiry-main flex-1 text-left cursor-pointer" onClick={() => onOpenDetails(enq.id)}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
@@ -202,9 +212,12 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* Convert Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary-text border border-primary hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
-                aria-label={tManagerUi('convert_to_admission')}
-                title={tManagerUi('convert_to_admission')}
+                disabled={isConvertDisabled}
+                className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary-text border border-primary motion-safe:transition-all shadow-sm ${
+                  isConvertDisabled ? 'opacity-40 cursor-not-allowed' : 'hover:opacity-90 cursor-pointer'
+                }`}
+                aria-label={enq.status === 'Converted' ? tManagerUi('already_converted') : enq.status === 'Lost' ? tManagerUi('already_marked_lost') : tManagerUi('convert_to_admission')}
+                title={enq.status === 'Converted' ? tManagerUi('already_converted') : enq.status === 'Lost' ? tManagerUi('already_marked_lost') : tManagerUi('convert_to_admission')}
                 onClick={(e) => onQuickConvert(e, enq)}
               >
                 <CheckCircle size={14} />

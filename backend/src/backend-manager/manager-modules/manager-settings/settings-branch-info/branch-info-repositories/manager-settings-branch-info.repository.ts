@@ -18,7 +18,11 @@ import {
 } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { ManagerBranchInfoDomain, ManagerBranchInfoWifiCredentialsDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
+import type {
+  ManagerBranchInfoDomain,
+  ManagerBranchInfoShiftItem,
+  ManagerBranchInfoWifiCredentialsDomain,
+} from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
 import type { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
 import type { ManagerBranchInfoActorContext, ManagerBranchInfoRow } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-types/manager-settings-branch-info.types.js';
 
@@ -45,7 +49,9 @@ export class ManagerSettingsBranchInfoRepository {
         ) AS "managerName",
         COALESCE(NULLIF(bs.timing_label, ''), b.working_hours) AS "timingLabel",
         COALESCE(NULLIF(bs.timing_label, ''), b.working_hours) AS "workingHours",
+        b.weekly_holidays AS "weeklyHolidays",
         COALESCE(bs.total_capacity, b.capacity, 0) AS "totalCapacity",
+        (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = b.library_id AND s.branch_id = b.id AND s.deleted_at IS NULL) AS "liveSeatsCount",
         bs.total_floors AS "totalFloors", b.shifts_count AS "shiftsCount",
         COALESCE(NULLIF(bs.establishment_date, ''), b.opening_date::text) AS "establishmentDate",
         (COALESCE(bs.created_at, b.created_at) AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), $2))::date::text AS "profileCreatedDate",
@@ -64,7 +70,15 @@ export class ManagerSettingsBranchInfoRepository {
       params,
     )) as ManagerBranchInfoRow[];
     if (!rows[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
-    return ManagerSettingsBranchInfoMapper.toDomain(rows[0]);
+    const shiftRows = (await manager.query(
+      `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime",
+              COALESCE(capacity, 0)::int AS capacity, COALESCE(active, true) AS active
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND active = true
+        ORDER BY start_time ASC, name ASC`,
+      [libraryId, rows[0].branchId],
+    )) as ManagerBranchInfoShiftItem[];
+    return ManagerSettingsBranchInfoMapper.toDomain(rows[0], Array.isArray(shiftRows) ? shiftRows : []);
   }
 
   async getWifiCredentials(

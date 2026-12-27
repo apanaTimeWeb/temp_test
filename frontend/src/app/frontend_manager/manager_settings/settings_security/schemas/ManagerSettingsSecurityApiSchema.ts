@@ -69,6 +69,7 @@ export const ManagerSettingsSecuritySettingsSchema = z.object({
   mfaRequired: z.boolean().optional(),
   twoFactor: ManagerSecurityTwoFactorApiSchema.optional(),
   activeSessions: z.array(ManagerSecurityActiveSessionApiSchema).optional(),
+  activeSessionsTotal: z.number().int().min(0).optional(),
   loginHistory: z.array(ManagerSecurityLoginHistoryApiSchema).optional(),
   loginHistoryTotal: z.number().int().min(0).optional(),
 });
@@ -80,6 +81,7 @@ export const ManagerSettingsSecurityMfaSetupResponseSchema = z.object({
 
 export const ManagerSettingsSecurityMfaToggleResponseSchema = z.object({
   enabled: z.boolean(),
+  backupCodes: z.array(z.string()).optional(),
 });
 
 export const ManagerSettingsSecurityPasswordChangeResponseSchema = z.object({

@@ -29,11 +29,37 @@ export type ManagerAssetsRegisterAsset = {
   currentValue: number;
   currency?: string;
   location: string;
+  amcStatus?: string;
   status: ManagerAssetsRegisterStatus;
   vendorName?: string;
   serialNumber?: string;
   notes?: string;
 };
+
+export interface ManagerAssetsRegisterUpdatePayload {
+  name?: string;
+  category?: string;
+  locationWithinBranch?: string;
+  purchaseDate?: string;
+  warrantyExpiryDate?: string;
+  purchaseCostMinor?: number;
+  currentBookValueMinor?: number;
+  currency?: string;
+  vendorName?: string;
+  serialNumber?: string;
+  status?: string;
+  notes?: string;
+}
+
+export interface ManagerAssetsRegisterKpis {
+  totalAssets: number;
+  operationalCount: number;
+  maintenanceRequiredCount: number;
+  underRepairCount: number;
+  disposedCount: number;
+  totalBookValueMinor: string;
+  currency: string;
+}
 
 export type ManagerAssetsRegisterSortField =
   | 'name'
@@ -47,6 +73,8 @@ export type ManagerAssetsRegisterSortField =
 export interface ManagerAssetsRegisterQueryParams {
   branchId?: string;
   status?: string;
+  category?: string;
+  search?: string;
   page?: number;
   limit?: number;
 }

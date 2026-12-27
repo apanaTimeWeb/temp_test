@@ -51,3 +51,31 @@ export function nextHelpSupportIdempotencyKey(ref: { current: { fp: string; key:
   ref.current = { fp, key };
   return key;
 }
+
+/** Normalizes cross-portal support ticket categories (Manager/Admin/Superadmin) into filterable canonical keys. */
+export function normalizeHelpSupportCategoryKey(raw: string | undefined | null): string {
+  const clean = (raw ?? '').trim().toLowerCase();
+  if (clean === 'billing' || clean === 'billing issue' || clean === 'finance') return 'billing';
+  if (clean === 'technical' || clean === 'technical issue' || clean === 'tech' || clean === 'bug' || clean === 'bug report') return 'technical';
+  if (clean === 'feature' || clean === 'feature request') return 'feature';
+  if (clean === 'account' || clean === 'account access' || clean === 'account access issue') return 'account';
+  if (clean === 'general' || clean === 'other' || clean === 'support' || clean === '') return 'general';
+  return clean;
+}
+
+/** Resolves a canonical category translation key or returns null if unknown. */
+export function resolveHelpSupportCategoryLabelKey(raw: string | undefined | null):
+  | 'billing_payments'
+  | 'technical_issue'
+  | 'feature_request'
+  | 'account_settings'
+  | 'general_inquiry'
+  | null {
+  const key = normalizeHelpSupportCategoryKey(raw);
+  if (key === 'billing') return 'billing_payments';
+  if (key === 'technical') return 'technical_issue';
+  if (key === 'feature') return 'feature_request';
+  if (key === 'account') return 'account_settings';
+  if (key === 'general') return 'general_inquiry';
+  return null;
+}

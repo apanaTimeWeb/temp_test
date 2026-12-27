@@ -19,7 +19,7 @@ import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend
 import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
 import { parseAdmissionRupeesToMinor } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,8 +33,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [kycDocFile, setKycDocFile] = useState<File | null>(null);
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
+  const seededFeeBranchRef = useRef<string | null>(null);
 
-  const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
+  const { register, watch, setValue, reset, formState: { errors, isDirty } } = form;
   const router = useRouter();
   const searchParams = useSearchParams();
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
@@ -144,6 +145,20 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   }, [watchedPlan, planOptions, setValue]);
 
   useEffect(() => {
+    const rules = liveOptions.pricingRules;
+    if (!liveBranchId || !rules || seededFeeBranchRef.current === liveBranchId) return;
+    seededFeeBranchRef.current = liveBranchId;
+    const currentReg = (watchedRegFee ?? '').trim();
+    const currentDep = (watchedSecDeposit ?? '').trim();
+    if (!currentReg && Number.isFinite(rules.defaultRegistrationFee) && rules.defaultRegistrationFee >= 0) {
+      setValue('registrationFee', String(Math.round(rules.defaultRegistrationFee)), { shouldDirty: false, shouldValidate: false });
+    }
+    if (!currentDep && Number.isFinite(rules.defaultSecurityDeposit) && rules.defaultSecurityDeposit >= 0) {
+      setValue('securityDeposit', String(Math.round(rules.defaultSecurityDeposit)), { shouldDirty: false, shouldValidate: false });
+    }
+  }, [liveBranchId, liveOptions.pricingRules, watchedRegFee, watchedSecDeposit, setValue]);
+
+  useEffect(() => {
     if (watchedPaymentType !== 'partial' && calcResult.finalPayable >= 0 && liveBranchId) {
       setValue('amountPaid', String(calcResult.finalPayable), { shouldValidate: true });
     }
@@ -183,11 +198,25 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const submit = form.handleSubmit(
     (values) => runSubmit(values),
     (validationErrors) => {
-      const firstValidation = Object.values(validationErrors).find((item) => Boolean(item?.message));
-      const text = typeof firstValidation?.message === 'string' && firstValidation.message.trim()
-        ? firstValidation.message
+      const firstEntry = Object.entries(validationErrors).find(([, item]) => Boolean(item?.message));
+      const text = typeof firstEntry?.[1]?.message === 'string' && firstEntry[1].message.trim()
+        ? firstEntry[1].message
         : tManagerUi('admission_could_not_be_completed_please_try_again');
       toast.error(text, { id: 'new-admission-validation-error' });
+      const fieldIdMap: Record<string, string> = {
+        fullName: 'admission-full-name', phone: 'admission-phone', email: 'admission-email',
+        gender: 'admission-gender', dob: 'admission-dob', parentPhone: 'admission-parent-phone',
+        shift: 'admission-shift', seat: 'admission-seat', plan: 'admission-plan',
+        paymentMode: 'admission-payment-mode', amountPaid: 'admission-amount',
+      };
+      const targetId = firstEntry ? fieldIdMap[firstEntry[0]] : undefined;
+      const targetEl = targetId
+        ? document.getElementById(targetId)
+        : document.querySelector<HTMLElement>('[aria-invalid="true"]');
+      if (targetEl) {
+        targetEl.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        targetEl.focus({ preventScroll: true });
+      }
     },
   );
 
@@ -217,9 +246,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
               <ManagerMembersNewAdmissionAdmissionPersonalSection register={register} errors={errors} setValue={setValue} watch={watch} branchName={liveBranchName} referrerOptions={referrerOptions} onPhotoFileChange={setPhotoFile} />
               <ManagerMembersNewAdmissionAdmissionEnrollmentSection register={register} errors={errors} setValue={setValue} watch={watch} selectedShifts={selectedShifts} onToggleShift={handleToggleShift} watchedShift={watchedShift} liveShifts={liveShifts} effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee} floorOptions={floorOptions} seatOptions={seatOptions} lockerOptions={lockerOptions} />
               <ManagerMembersNewAdmissionAdmissionDocumentSection setValue={setValue} watch={watch} onDocumentFileChange={setKycDocFile} />
-              <ManagerMembersNewAdmissionAdmissionPaymentSection register={register} errors={errors} setValue={setValue} watch={watch} planOptions={planOptions} effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee} finalPayable={calcResult.finalPayable} watchedLocker={watchedLocker} couponStatus={couponStatus} couponMessage={couponMessage} appliedCouponCode={appliedCoupon?.code ?? null} onApplyCoupon={() => void handleApplyCoupon()} onClearCoupon={handleClearCoupon} />
+              <ManagerMembersNewAdmissionAdmissionPaymentSection register={register} errors={errors} setValue={setValue} watch={watch} planOptions={planOptions} effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee} finalPayable={calcResult.finalPayable} watchedLocker={watchedLocker} couponStatus={couponStatus} couponMessage={couponMessage} appliedCouponCode={appliedCoupon?.code ?? null} onApplyCoupon={() => void handleApplyCoupon()} onClearCoupon={handleClearCoupon} defaultRegistrationFee={liveOptions.pricingRules?.defaultRegistrationFee} defaultSecurityDeposit={liveOptions.pricingRules?.defaultSecurityDeposit} />
             </div>
-            <ManagerMembersNewAdmissionAdmissionSummary smartIdPreview="LIB-NEW" plan={watchedPlan} shift={watchedShift} seat={watchedSeat || ''} locker={watchedLocker || ''} baseAmountMinor={baseAmountMinor} discountMinor={discountMinor} totalPayableMinor={totalPayableMinor} amountPaidMinor={amountPaidMinor} currency="INR" pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)} isSubmitting={isSubmitting} canSubmit={isValid && !isSubmitting} hasUnsavedChanges={isDirty} breakdown={calcResult.breakdown} />
+            <ManagerMembersNewAdmissionAdmissionSummary smartIdPreview="SM-AUTO" plan={watchedPlan} shift={watchedShift} seat={watchedSeat || ''} locker={watchedLocker || ''} baseAmountMinor={baseAmountMinor} discountMinor={discountMinor} totalPayableMinor={totalPayableMinor} amountPaidMinor={amountPaidMinor} currency="INR" pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)} isSubmitting={isSubmitting} canSubmit={!isSubmitting} hasUnsavedChanges={isDirty} breakdown={calcResult.breakdown} />
           </div>
         </form>
       </div>

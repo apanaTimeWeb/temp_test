@@ -5,6 +5,7 @@ export const MANAGER_ASSETS_MAINTENANCE_ROUTES = { root: ROOT } as const;
 
 export const MANAGER_ASSETS_MAINTENANCE_API = {
   LIST: '/api/v1/manager/assets/maintenance' as const,
+  KPIS: '/api/v1/manager/assets/maintenance/kpis' as const,
   CREATE: '/api/v1/manager/assets/maintenance' as const,
   UPDATE_STATUS: (id: string) => `/api/v1/manager/assets/maintenance/${encodeURIComponent(id)}/status` as const,
   DELETE: (id: string) => `/api/v1/manager/assets/maintenance/${encodeURIComponent(id)}` as const,

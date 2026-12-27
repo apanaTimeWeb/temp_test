@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Toaster } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnquiriesEnquiryDetailPageViewProps) {
   const t = useTranslations('ADMIN_ENQUIRIES');
@@ -81,9 +82,10 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
     );
   }
 
-  const cleanPhoneDigits = enquiry.phone.replace(/\D/g, '');
+  const cleanPhoneDigits = (enquiry.phone ?? '').replace(/\D/g, '');
   const waPhone = cleanPhoneDigits.length === 10 ? `91${cleanPhoneDigits}` : cleanPhoneDigits.startsWith('0') ? `91${cleanPhoneDigits.slice(1)}` : cleanPhoneDigits;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(`Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`)}`;
+  const whatsappMessage = `Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`;
+  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <div className="space-y-6">
@@ -117,7 +119,22 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
               {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
             </Link>
           )}
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2.5 text-xs font-semibold text-success-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              if (waPhone) {
+                recordAdminManualWhatsappDispatch({
+                  recipientPhone: waPhone,
+                  messageContent: whatsappMessage,
+                  messageType: 'enquiry_followup',
+                  branchId: enquiry.branchId,
+                });
+              }
+            }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2.5 text-xs font-semibold text-success-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
             <MessageSquare size={15} strokeWidth={2} aria-hidden="true" />
             Quick WhatsApp
             <ExternalLink size={12} className="opacity-70" aria-hidden="true" />

@@ -55,13 +55,18 @@ export class ManagerMembersEnquiriesService {
     const scopedBranchId = resolveScopedEnqBranch(query.branchId, actor);
     const status = normalizeEnqStatus(query.status);
     const search = sanitizeEnqText(query.search, MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX);
+    const dateFrom = query.dateFrom ? assertValidEnqDate(query.dateFrom, 'dateFrom') : undefined;
+    const dateTo = query.dateTo ? assertValidEnqDate(query.dateTo, 'dateTo') : undefined;
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new ManagerMembersEnquiriesValidationException('dateFrom must be on or before dateTo');
+    }
     const ds = assertEnqDb(this.dataSource);
     return runEnqOp(async () => {
       if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerMembersEnquiriesNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listEnquiries(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, status, search, page: query.page, limit: query.limit,
+        branchId: scopedBranchId, status, search, dateFrom, dateTo, page: query.page, limit: query.limit,
       });
       return {
         success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LISTED, data: items,

@@ -91,7 +91,7 @@ export class ManagerSettingsSecurityCommandController {
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,
     @Body() dto: VerifyManagerMfaDto,
-  ): Promise<ApiSuccess<{ enabled: boolean }>> {
+  ): Promise<ApiSuccess<{ enabled: boolean; backupCodes: string[] }>> {
     return this.service.verifyMfa(libraryId, extractActor(req), dto);
   }
 

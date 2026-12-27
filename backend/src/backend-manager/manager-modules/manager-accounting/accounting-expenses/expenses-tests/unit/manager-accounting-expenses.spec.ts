@@ -238,7 +238,7 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
         if (sql.includes('FOR UPDATE')) {
-          return [{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '250000' }];
+          return [{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '250000', requestedBy: ACTOR_ID }];
         }
         if (sql.includes('UPDATE public.admin_expenses')) {
           return [[{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '250000' }]];
@@ -272,6 +272,35 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
       () => makeService(approvedEm).deleteExpense(LIB_ID, EXPENSE_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerAccountingExpensesConflictException,
     );
+
+    // MGR-26.3: Admin-owned PENDING_APPROVAL (requestedBy=null) blocked for Manager with 403 Forbidden
+    const adminOwnedEm = {
+      query: async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) {
+          return [{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '520000', requestedBy: null }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(adminOwnedEm).deleteExpense(LIB_ID, EXPENSE_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID, roles: ['MANAGER'] }),
+      ManagerAccountingExpensesForbiddenException,
+    );
+
+    // Admin role IS permitted to delete Admin-owned PENDING_APPROVAL
+    const adminDelEm = {
+      query: async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) {
+          return [{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '520000', requestedBy: null }];
+        }
+        if (sql.includes('UPDATE public.admin_expenses')) {
+          return [[{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '520000' }]];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const adminDel = await makeService(adminDelEm).deleteExpense(LIB_ID, EXPENSE_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID, roles: ['ADMIN'] });
+    assert.equal(adminDel.data.deleted, true);
 
     const csv = await svc.exportCsv(LIB_ID, { category: 'Electricity', search: 'bill' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
@@ -320,5 +349,16 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
     await makeService(blankEm).createExpense(LIB_ID, { categoryName: 'Tea', description: 'Tea', amountMinor: 100, mode: ManagerExpensePaymentMode.CASH, voucherNo: '   ', expenseDate: '2026-12-21' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     const blankIns = blankVoucherCalls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
     assert.match(String(blankIns?.params[12]), /^EXP-20261221-[0-9A-F]{6}$/);
+  });
+
+  it('returns budgetMinor and currency from listActiveCategories', async () => {
+    const readRepo = new ManagerAccountingExpensesReadRepository();
+    const em = {
+      query: async () => [{ id: CATEGORY_ID, name: 'Electricity', budgetMinor: '500000', currency: 'INR' }],
+    } as unknown as EntityManager;
+    const cats = await readRepo.listActiveCategories(em, LIB_ID);
+    assert.equal(cats.length, 1);
+    assert.equal(cats[0].budgetMinor, '500000');
+    assert.equal(cats[0].currency, 'INR');
   });
 });

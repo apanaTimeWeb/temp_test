@@ -6,6 +6,7 @@ import {
   normalizeIdCardWhatsAppPhone,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
 import { CheckCircle2, MessageSquare, Printer, Send, ShieldCheck, X } from 'lucide-react';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -55,21 +56,27 @@ export function ManagerMembersIdCardBulkDispatchModal({
     const displayPhone = `+${targetPhone}`;
     const orgLabel = (student.brandName ?? '').trim() || (student.branch ?? '').trim() || 'Library Administration';
 
-    const message = encodeURIComponent(
+    const rawMessage =
       `Hello ${student.name},\nYour Library Smart ID Card is ready! 🪪\n\n` +
       `• Smart ID: ${student.smartId}\n` +
       `• Shift: ${student.shift}\n` +
       `• Assigned Seat: ${student.seat}\n` +
       `• Plan: ${student.plan}\n\n` +
       `${customNote}\n\n` +
-      `— ${orgLabel}`
-    );
+      `— ${orgLabel}`;
+    const message = encodeURIComponent(rawMessage);
 
     const url = `https://wa.me/${targetPhone}?text=${message}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       popup.opener = null;
     }
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'id_card',
+      memberId: student.id,
+    });
 
     setOpenedKeys((prev) => {
       const next = new Set(prev);

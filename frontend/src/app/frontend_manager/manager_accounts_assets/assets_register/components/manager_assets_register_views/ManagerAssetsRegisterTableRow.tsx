@@ -3,7 +3,7 @@
 
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { displayValue } from '@/lib/display_value';
-import { Archive, Calendar, CheckCircle2, Eye, MapPin, Trash2, Wrench } from 'lucide-react';
+import { Archive, Calendar, CheckCircle2, Eye, MapPin, Pencil, Trash2, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAssetsRegisterTableRowProps {
@@ -12,6 +12,7 @@ interface ManagerAssetsRegisterTableRowProps {
   categoryLabel: (category: string) => string;
   statusLabel: (status: ManagerAssetsRegisterAsset['status']) => string;
   onViewDetails?: (asset: ManagerAssetsRegisterAsset) => void;
+  onEditAsset?: (asset: ManagerAssetsRegisterAsset) => void;
   onToggleStatus?: (asset: ManagerAssetsRegisterAsset) => void;
   onDeleteAsset?: (id: number) => void;
   isBusy?: boolean;
@@ -23,6 +24,7 @@ export function ManagerAssetsRegisterTableRow({
   categoryLabel,
   statusLabel,
   onViewDetails,
+  onEditAsset,
   onToggleStatus,
   onDeleteAsset,
   isBusy = false,
@@ -30,11 +32,11 @@ export function ManagerAssetsRegisterTableRow({
   const tUi = useTranslations('manager.manager_assets_register.ui');
 
   const categoryColor =
-    a.category === 'Appliance'
+    a.category === 'AC_HVAC' || a.category === 'WATER_PURIFIER' || a.category === 'Appliance'
       ? 'bg-info-bg text-info-text border-info'
-      : a.category === 'Electronics'
+      : a.category === 'ELECTRONICS' || a.category === 'NETWORK_HARDWARE' || a.category === 'Electronics'
         ? 'bg-primary-subtle text-primary-text border-primary'
-        : a.category === 'Furniture'
+        : a.category === 'FURNITURE' || a.category === 'INVERTER_POWER' || a.category === 'Furniture'
           ? 'bg-warning-bg text-warning-text border-warning'
           : 'bg-success-bg text-success-text border-success';
 
@@ -48,7 +50,7 @@ export function ManagerAssetsRegisterTableRow({
         <div className="flex flex-col">
           <span className="font-semibold text-text-primary text-xs">{displayValue(a.name)}</span>
           <span className="text-xs text-text-secondary font-mono">
-            {a.assetCode ? a.assetCode : tUi('row_id_prefix', { id: String(a.id).slice(-4) })}
+            {displayValue(a.assetCode)}
           </span>
         </div>
       </td>
@@ -141,12 +143,24 @@ export function ManagerAssetsRegisterTableRow({
               )}
             </button>
           )}
-          {onDeleteAsset && (
+          {onEditAsset && (
             <button
               type="button"
               disabled={isBusy}
+              onClick={() => onEditAsset(a)}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              aria-label={tUi('edit_aria', { name: a.name })}
+            >
+              <Pencil size={15} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+          {onDeleteAsset && (
+            <button
+              type="button"
+              disabled={isBusy || a.status !== 'disposed'}
+              title={a.status !== 'disposed' ? tUi('delete_requires_disposed') : undefined}
               onClick={() => onDeleteAsset(a.id)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-danger-text hover:bg-danger-bg motion-safe:transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-danger-text hover:bg-danger-bg motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               aria-label={tUi('delete_aria', { name: a.name })}
             >
               <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
