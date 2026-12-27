@@ -160,4 +160,54 @@ describe('ManagerAttendanceStaff (U29)', () => {
     assert.equal(leaves.items[0]?.staffName, 'Deleted staff');
     assert.ok(sqls.every((s) => !s.includes('INNER JOIN')));
   });
+
+  it('supports explicit HttpStatus.OK and PII-redacted ?format=rag on all three GET endpoints', async () => {
+    const httpCodes = [
+      Reflect.getMetadata('__httpCode__', ManagerAttendanceStaffQueryController.prototype.listAttendance),
+      Reflect.getMetadata('__httpCode__', ManagerAttendanceStaffQueryController.prototype.listRoster),
+      Reflect.getMetadata('__httpCode__', ManagerAttendanceStaffQueryController.prototype.listLeaves),
+    ];
+    assert.deepEqual(httpCodes, [200, 200, 200]);
+
+    const stubService = {
+      listAttendance: async () => ({
+        success: true,
+        message: 'ok',
+        data: [{ id: STAFF, staffId: STAFF, staffName: 'Secret Name', attendanceDate: '2026-12-25', status: 'PRESENT', checkInAt: null, checkOutAt: null, totalHours: '0', shiftName: null, note: 'private phone 9876543210' }],
+        requestId: LIB,
+        statusCode: 200,
+      }),
+      listRoster: async () => ({
+        success: true,
+        message: 'ok',
+        data: [{ id: STAFF, staffCode: 'STF-SECRET', name: 'Secret Name', roleLabel: 'Desk', status: 'ACTIVE' }],
+        requestId: LIB,
+        statusCode: 200,
+      }),
+      listLeaves: async () => ({
+        success: true,
+        message: 'ok',
+        data: [{ id: STAFF, staffId: STAFF, staffName: 'Secret Name', fromDate: '2026-12-26', toDate: '2026-12-27', leaveType: 'CASUAL', daysCount: 2, reason: 'private reason', status: 'PENDING' }],
+        requestId: LIB,
+        statusCode: 200,
+      }),
+    } as unknown as ManagerAttendanceStaffService;
+    const headers: Record<string, string> = {};
+    const res = { setHeader: (k: string, v: string) => { headers[k] = v; } } as unknown as import('express').Response;
+    const ctrl = new ManagerAttendanceStaffQueryController(stubService);
+    const req = { tenantContext: { libraryId: LIB, actorId: STAFF, branchId: BR, roles: ['MANAGER'] } };
+
+    const attRag = await ctrl.listAttendance(LIB, req, { format: 'rag' }, res);
+    const rosterRag = await ctrl.listRoster(LIB, req, { format: 'rag' }, res);
+    const leavesRag = await ctrl.listLeaves(LIB, req, { format: 'rag' }, res);
+    assert.equal(headers['Content-Type'], 'text/markdown; charset=utf-8');
+    for (const md of [attRag, rosterRag, leavesRag]) {
+      assert.equal(typeof md, 'string');
+      assert.equal(String(md).includes('Secret Name'), false);
+      assert.equal(String(md).includes('9876543210'), false);
+      assert.equal(String(md).includes('STF-SECRET'), false);
+      assert.equal(String(md).includes('private reason'), false);
+      assert.equal(String(md).includes(STAFF), false);
+    }
+  });
 });

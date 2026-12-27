@@ -17,11 +17,16 @@ const SAMPLE_NOTIFICATIONS = [
   { id: 'mgr-notif-4', title: 'Member Attendance Notice', description: 'Biometric scan sync completed for Morning Shift.', time: '1d ago', category: 'Attendance', priority: 'info', isRead: true, branchName: 'Central Library' },
 ];
 
-const { toastMock } = vi.hoisted(() => {
+const { toastMock, routerRefreshMock } = vi.hoisted(() => {
   const toastMock = { info: vi.fn(), error: vi.fn(), success: vi.fn() };
-  return { toastMock };
+  return { toastMock, routerRefreshMock: vi.fn() };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: routerRefreshMock, push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/frontend_manager/manager_dashboard/dashboard_overview',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => <button type="button">Theme</button> }));
 
 function renderHeader(props: { collapsed?: boolean; onMobileOpen?: () => void } = {}) {
@@ -42,6 +47,8 @@ function renderHeader(props: { collapsed?: boolean; onMobileOpen?: () => void } 
 describe('ManagerNavigationNavigationHeader notification dropdown contract', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    routerRefreshMock.mockReset();
+    document.cookie = 'NEXT_LOCALE=en; path=/; max-age=3600';
     vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValue({
       success: true,
       message: 'OK',
@@ -224,5 +231,20 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
         { id: 'AUTH.ACCESS.FORBIDDEN' },
       );
     });
+  });
+
+  it('switches NEXT_LOCALE cookie and refreshes router via compact header toggle and profile menu toggle', () => {
+    renderHeader();
+
+    const compactToggle = screen.getByTestId('manager_navigation-language-toggle');
+    fireEvent.click(compactToggle);
+    expect(document.cookie).toContain('NEXT_LOCALE=hi');
+    expect(routerRefreshMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('manager-account-menu-trigger'));
+    const menuHiBtn = screen.getByTestId('manager_navigation-language-toggle-hi');
+    fireEvent.click(menuHiBtn);
+    expect(document.cookie).toContain('NEXT_LOCALE=hi');
+    expect(routerRefreshMock).toHaveBeenCalledTimes(2);
   });
 });

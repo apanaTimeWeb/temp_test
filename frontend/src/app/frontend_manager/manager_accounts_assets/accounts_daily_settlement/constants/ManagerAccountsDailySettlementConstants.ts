@@ -59,19 +59,6 @@ export const SETTLEMENT_ERROR_CODES = {
 } as const;
 
 /** Preserved module-local option constants (non-API UI compatibility). */
-export const MANAGER_ACCOUNTING_EXPENSE_CATEGORIES = [
-  'Electricity',
-  'Utilities',
-  'Maintenance',
-  'Stationery',
-  'Internet',
-  'Cleaning',
-  'Salary',
-  'Rent',
-  'Miscellaneous',
-] as const;
-
 export const MANAGER_ACCOUNTING_PAYMENT_MODES = ['cash', 'upi', 'card', 'bank'] as const;
 
-export type ManagerAccountsDailySettlementExpenseCategory = (typeof MANAGER_ACCOUNTING_EXPENSE_CATEGORIES)[number];
 export type ManagerAccountsDailySettlementPaymentMode = (typeof MANAGER_ACCOUNTING_PAYMENT_MODES)[number];

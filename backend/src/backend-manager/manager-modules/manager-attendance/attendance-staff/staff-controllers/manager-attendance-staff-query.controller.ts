@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Read-only controller for manager staff attendance (S23 #1b).
-// FLOW: HTTP GET -> ManagerAttendanceStaffQueryController -> Service
+// RESPONSIBILITY: Read-only controller for manager staff attendance supporting canonical JSON and ?format=rag projections (S23 #1b, Rule 117).
+// FLOW: HTTP GET -> ManagerAttendanceStaffQueryController -> Service -> ApiSuccess | text/markdown
 
-import { Controller, Get, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, Res, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -22,7 +22,13 @@ import {
   ManagerStaffAttendanceQueryDto,
   ManagerStaffListQueryDto,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-dto/manager-attendance-staff.dto.js';
+import {
+  mapManagerStaffAttendanceToRag,
+  mapManagerStaffLeavesToRag,
+  mapManagerStaffRosterToRag,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-mappers/manager-attendance-staff-rag.mapper.js';
 import { ManagerAttendanceStaffService } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-services/manager-attendance-staff.service.js';
+import type { Response } from 'express';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 
 interface ReqWithTenant {
@@ -50,35 +56,56 @@ export class ManagerAttendanceStaffQueryController {
   constructor(private readonly service: ManagerAttendanceStaffService) {}
 
   @Get()
+  @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_STAFF_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List staff attendance records for a date in the manager branch' })
-  listAttendance(
+  async listAttendance(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ReqWithTenant,
     @Query() query: ManagerStaffAttendanceQueryDto,
-  ): Promise<ApiSuccess<ManagerStaffAttendanceRecord[]>> {
-    return this.service.listAttendance(libraryId, query, getActor(req));
+    @Res({ passthrough: true }) res?: Response,
+  ): Promise<ApiSuccess<ManagerStaffAttendanceRecord[]> | string> {
+    const result = await this.service.listAttendance(libraryId, query, getActor(req));
+    if (query.format === 'rag') {
+      res?.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      return mapManagerStaffAttendanceToRag(result.data);
+    }
+    return result;
   }
 
   @Get('roster')
+  @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_STAFF_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active staff roster for the manager branch' })
-  listRoster(
+  async listRoster(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ReqWithTenant,
     @Query() query: ManagerStaffListQueryDto,
-  ): Promise<ApiSuccess<ManagerStaffRosterItem[]>> {
-    return this.service.listRoster(libraryId, query, getActor(req));
+    @Res({ passthrough: true }) res?: Response,
+  ): Promise<ApiSuccess<ManagerStaffRosterItem[]> | string> {
+    const result = await this.service.listRoster(libraryId, query, getActor(req));
+    if (query.format === 'rag') {
+      res?.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      return mapManagerStaffRosterToRag(result.data);
+    }
+    return result;
   }
 
   @Get('leaves')
+  @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_STAFF_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List staff leave requests for the manager branch' })
-  listLeaves(
+  async listLeaves(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ReqWithTenant,
     @Query() query: ManagerStaffListQueryDto,
-  ): Promise<ApiSuccess<ManagerStaffLeaveRecord[]>> {
-    return this.service.listLeaves(libraryId, query, getActor(req));
+    @Res({ passthrough: true }) res?: Response,
+  ): Promise<ApiSuccess<ManagerStaffLeaveRecord[]> | string> {
+    const result = await this.service.listLeaves(libraryId, query, getActor(req));
+    if (query.format === 'rag') {
+      res?.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      return mapManagerStaffLeavesToRag(result.data);
+    }
+    return result;
   }
 }

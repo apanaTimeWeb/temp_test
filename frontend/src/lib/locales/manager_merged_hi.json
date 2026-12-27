@@ -12958,7 +12958,10 @@
         "notifications_error": "अभी सूचनाएँ लोड नहीं हो सकीं।",
         "shell_error_title": "नेविगेशन में कुछ गलत हुआ",
         "shell_error_description": "अप्रत्याशित प्रदर्शन त्रुटि आई। जारी रखने के लिए इस भाग को पुनः लोड करें।",
-        "shell_error_reload": "दृश्य पुनः लोड करें"
+        "shell_error_reload": "दृश्य पुनः लोड करें",
+        "language_label": "भाषा:",
+        "switch_to_english": "अंग्रेज़ी में बदलें",
+        "switch_to_hindi": "हिंदी में बदलें"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

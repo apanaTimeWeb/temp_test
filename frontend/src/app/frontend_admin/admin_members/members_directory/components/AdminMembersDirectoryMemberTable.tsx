@@ -250,7 +250,7 @@ export default function AdminMembersMemberTable({
                     <td className="px-4 py-3 text-text-primary font-medium">{displayValue(member.plan)}</td>
                     <td className="px-4 py-3 text-text-primary font-medium">{member.seat ? `Seat ${member.seat}` : '—'}</td>
                     <td className="px-4 py-3 text-text-secondary">{expiryLabel(member.expiryDate)}</td>
-                    <td className="sticky end-0 z-10 border-s border-border bg-card group-hover:bg-surface-hover px-4 py-3 motion-safe:transition-colors">
+                    <td className="px-4 py-3">
                       <div className="flex flex-col items-start gap-1">
                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(member.status)}`}>{statusLabel(member.status)}</span>
                         {member.feeStatus && member.feeStatus.toUpperCase() !== 'PAID' ? <span className="inline-flex items-center rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-[11px] font-semibold text-warning-text">{member.feeStatus}</span> : null}

@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import {
   MANAGER_ATTENDANCE_STAFF_LEAVE_TYPES,
   MANAGER_ATTENDANCE_STAFF_MAX_LEAVE_DAYS,
@@ -36,6 +36,11 @@ export class ManagerStaffListQueryDto {
   @Min(1)
   @Max(MANAGER_ATTENDANCE_STAFF_MAX_LIMIT)
   declare limit?: number;
+
+  @ApiPropertyOptional({ enum: ['rag'], description: 'Set to rag for PII-redacted markdown output' })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
 }
 
 export class ManagerStaffAttendanceQueryDto extends ManagerStaffListQueryDto {

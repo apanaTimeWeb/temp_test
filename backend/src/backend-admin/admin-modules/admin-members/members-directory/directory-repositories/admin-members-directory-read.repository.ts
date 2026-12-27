@@ -137,7 +137,25 @@ export async function queryMemberFormOptions(
   const seatOrder = includeMemberId ? `(status <> 'FREE'::public.admin_seats_status_enum) DESC, seat_code ASC, id ASC` : `seat_code ASC, id ASC`;
   const lockerOrder = includeMemberId ? `(status <> 'FREE'::public.admin_lockers_status_enum) DESC, locker_code ASC, id ASC` : `locker_code ASC, id ASC`;
   const planBranchClause = branchId
-    ? ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(branch_applicability)) = LOWER(BTRIM($2)) OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL LIMIT 1), ''))`
+    ? ` AND (
+          branch_applicability IS NULL
+          OR UPPER(TRIM(branch_applicability)) IN ('ALL', 'ALL BRANCHES')
+          OR EXISTS (
+            SELECT 1 FROM unnest(string_to_array(branch_applicability, ',')) AS tok
+             WHERE NULLIF(LOWER(BTRIM(tok)), '') IS NOT NULL
+               AND (
+                 LOWER(BTRIM(tok)) = LOWER(BTRIM($2))
+                 OR EXISTS (
+                   SELECT 1 FROM public.branches b
+                    WHERE b.library_id = $1::uuid
+                      AND b.id = $2::uuid
+                      AND b.deleted_at IS NULL
+                      AND NULLIF(BTRIM(b.name), '') IS NOT NULL
+                      AND LOWER(BTRIM(tok)) = LOWER(BTRIM(b.name))
+                 )
+               )
+          )
+        )`
     : '';
   const [plans, shifts, seats, lockers] = await Promise.all([
     manager.query(

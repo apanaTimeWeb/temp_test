@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { ADMIN_DOMAIN_EVENT_TYPES, assertRegisteredEvent } from '@/core/event-registry.constants.js';
+import { isWhatsappProviderConfigured } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-write.helper.js';
 import { MANAGER_WHATSAPP_LOGS_EVENTS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerCommunicationWhatsappLogsQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-controllers/manager-communication-whatsapp-logs-query.controller.js';
 import { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
@@ -247,5 +249,39 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
       throw new Error('pg timeout');
     });
     await assert.rejects(() => failing.service.listLogs(LIB_ID, {}), ManagerCommunicationWhatsappLogsTransactionFailedException);
+  });
+
+  it('aligns WhatsApp config check with CoreWhatsappCloudAdapter env vars and registers all 7 outbox event types', () => {
+    const prevToken = process.env.WHATSAPP_ACCESS_TOKEN;
+    const prevPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const prevApiUrl = process.env.WHATSAPP_API_URL;
+    try {
+      process.env.WHATSAPP_ACCESS_TOKEN = 'tok-test';
+      delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+      process.env.WHATSAPP_API_URL = 'https://legacy.example/wa';
+      assert.equal(isWhatsappProviderConfigured(), false);
+
+      process.env.WHATSAPP_PHONE_NUMBER_ID = '123456789';
+      delete process.env.WHATSAPP_API_URL;
+      assert.equal(isWhatsappProviderConfigured(), true);
+    } finally {
+      if (prevToken === undefined) delete process.env.WHATSAPP_ACCESS_TOKEN; else process.env.WHATSAPP_ACCESS_TOKEN = prevToken;
+      if (prevPhoneId === undefined) delete process.env.WHATSAPP_PHONE_NUMBER_ID; else process.env.WHATSAPP_PHONE_NUMBER_ID = prevPhoneId;
+      if (prevApiUrl === undefined) delete process.env.WHATSAPP_API_URL; else process.env.WHATSAPP_API_URL = prevApiUrl;
+    }
+
+    const expectedEvents = [
+      'ADMIN.SETTINGS_PROFILE.ACCOUNT_UPDATED',
+      'ADMIN.STAFF_PAYROLL.AUTO_GENERATED',
+      'ADMIN.SETTINGS_SUPPORT.TICKET_CLOSED',
+      'ADMIN.SETTINGS_SUPPORT.TICKET_REOPENED',
+      'ADMIN.SETTINGS_SECURITY.MFA_ENABLED',
+      'ADMIN.SETTINGS_SECURITY.MFA_DISABLED',
+      'COMMUNICATION.NOTIFICATION.UNREAD',
+    ] as const;
+    for (const evt of expectedEvents) {
+      assert.ok(ADMIN_DOMAIN_EVENT_TYPES.includes(evt), `missing in ADMIN_DOMAIN_EVENT_TYPES: ${evt}`);
+      assert.doesNotThrow(() => assertRegisteredEvent(evt, 1));
+    }
   });
 });

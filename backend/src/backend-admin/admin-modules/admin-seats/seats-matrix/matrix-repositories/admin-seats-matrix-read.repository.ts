@@ -68,14 +68,20 @@ export async function queryMatrixOptions(
     ? ` AND (
           mp.branch_applicability IS NULL
           OR UPPER(TRIM(mp.branch_applicability)) IN ('ALL', 'ALL BRANCHES')
-          OR mp.branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\'
           OR EXISTS (
-            SELECT 1 FROM public.branches b
-             WHERE b.id = $2::uuid
-               AND b.library_id = $1::uuid
-               AND b.deleted_at IS NULL
-               AND NULLIF(BTRIM(b.name), '') IS NOT NULL
-               AND mp.branch_applicability ILIKE '%' || REPLACE(REPLACE(REPLACE(BTRIM(b.name), '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' ESCAPE '\\'
+            SELECT 1 FROM unnest(string_to_array(mp.branch_applicability, ',')) AS tok
+             WHERE NULLIF(LOWER(BTRIM(tok)), '') IS NOT NULL
+               AND (
+                 LOWER(BTRIM(tok)) = LOWER(BTRIM($2))
+                 OR EXISTS (
+                   SELECT 1 FROM public.branches b
+                    WHERE b.id = $2::uuid
+                      AND b.library_id = $1::uuid
+                      AND b.deleted_at IS NULL
+                      AND NULLIF(BTRIM(b.name), '') IS NOT NULL
+                      AND LOWER(BTRIM(tok)) = LOWER(BTRIM(b.name))
+                 )
+               )
           )
         )`
     : '';

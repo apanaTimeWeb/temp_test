@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Render the manager navigation header with branch pill, theme toggle, notifications popover, and profile menu.
 
+import { ManagerNavigationLanguageToggle } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationLanguageToggle';
 import { ManagerNavigationNotificationsPopover } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNotificationsPopover';
 import { ManagerNavigationSidebarLogoutModal } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationSidebarLogoutModal';
 import { useManagerNavigationNotifications } from '@/app/frontend_manager/manager_navigation/navigation/hooks/useManagerNavigationNotifications';
@@ -119,6 +120,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
         </div>
 
         <div className="mgr-header-right">
+          <ManagerNavigationLanguageToggle className="hidden sm:inline-flex" />
           <ThemeToggle />
 
           <ManagerNavigationNotificationsPopover
@@ -201,6 +203,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
                       {tManagerUi('status_online')}
                     </span>
                   </div>
+                  <ManagerNavigationLanguageToggle variant="menu" />
                 </div>
 
                 <div className="mgr-profile-dropdown-divider" />

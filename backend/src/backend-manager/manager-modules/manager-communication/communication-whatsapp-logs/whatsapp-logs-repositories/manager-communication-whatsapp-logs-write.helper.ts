@@ -11,6 +11,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
 import { WHATSAPP_LOG_SELECT_COLUMNS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-audit.helper.js';
 
+import { isWhatsappCloudConfigured } from '@/core/notifications/adapters/core-whatsapp-cloud.adapter.js';
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerWhatsappLogRow,
@@ -19,7 +20,7 @@ import type {
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
 
 export function isWhatsappProviderConfigured(): boolean {
-  return Boolean(process.env.WHATSAPP_API_URL?.trim() && process.env.WHATSAPP_ACCESS_TOKEN?.trim());
+  return isWhatsappCloudConfigured(process.env);
 }
 
 export function assertResendableWhatsappSource(

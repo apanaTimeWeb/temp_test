@@ -12958,7 +12958,10 @@
         "notifications_error": "Could not load notifications right now.",
         "shell_error_title": "Something went wrong in navigation",
         "shell_error_description": "An unexpected display error occurred. Reload this section to continue.",
-        "shell_error_reload": "Reload view"
+        "shell_error_reload": "Reload view",
+        "language_label": "Language:",
+        "switch_to_english": "Switch to English",
+        "switch_to_hindi": "Switch to Hindi"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
