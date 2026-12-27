@@ -1,3 +1,8 @@
+import {
+  MANUAL_DURATION_DEFAULT_DAYS,
+  MANUAL_PLAN_VALUE,
+  isShiftBoundAdmissionPlan,
+} from '@/app/frontend_manager/manager_members/members_new_admission/constants/ManagerMembersNewAdmissionManualMode';
 import type { LiveAdmissionOptionsState } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
 import type { CalculationResult, ShiftPriceConfig } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionPricingTypes';
@@ -9,7 +14,12 @@ export function isReservedCabinSeatOption(seatCode?: string | null, zoneLabel?: 
   return /\b(cabin|reserved|private)\b/i.test(`${seatCode ?? ''} ${zoneLabel ?? ''}`);
 }
 
-/** Computes live plan options and fee breakdown from DB pricing rules (security deposit kept separate from fee payable). */
+/** Exact BigInt pro-rata helper matching BE computeAuthoritativeGrossMinor: (monthlyMinor * days + 15) / 30. */
+function proRateMinor(monthlyMinor: bigint, days: bigint): bigint {
+  return (monthlyMinor * days + 15n) / 30n;
+}
+
+/** Computes live plan options and fee breakdown from DB pricing rules with exact BE minor-unit parity. */
 export function computeLiveAdmissionPricing(params: {
   liveOptions: LiveAdmissionOptionsState;
   liveShifts: ShiftPriceConfig[];
@@ -18,11 +28,12 @@ export function computeLiveAdmissionPricing(params: {
   watchedSeat: string;
   watchedLocker: string;
   lockerMonthlyFee: number;
+  durationDays?: number;
   manualDiscount: number;
   registrationFee: number;
   securityDeposit: number;
 }): { planOptions: DynamicPlanOption[]; calcResult: CalculationResult } {
-  const { liveOptions, liveShifts, selectedShifts, watchedPlan, watchedSeat, watchedLocker, lockerMonthlyFee, manualDiscount, registrationFee, securityDeposit } = params;
+  const { liveOptions, liveShifts, selectedShifts, watchedPlan, watchedSeat, watchedLocker, lockerMonthlyFee, durationDays: rawManualDays, manualDiscount, registrationFee, securityDeposit } = params;
   const pricingRules = liveOptions.pricingRules ?? null;
   const monthlyLockerFee = Boolean(watchedLocker) ? lockerMonthlyFee : 0;
   const matchedSeatObj = watchedSeat
@@ -35,58 +46,105 @@ export function computeLiveAdmissionPricing(params: {
     isReservedCabin && pricingRules && pricingRules.reservedSeatMonthlyFee > 0
       ? Math.round(pricingRules.reservedSeatMonthlyFee)
       : 0;
-  const monthlyBaseShiftFee = selectedShifts.reduce((acc, sName) => acc + (liveShifts.find((s) => s.id === sName || s.name === sName)?.monthlyPrice ?? 0), 0);
-  const extraShiftMonthlyFee = selectedShifts.slice(1).reduce((acc, sName) => acc + (liveShifts.find((s) => s.id === sName || s.name === sName)?.monthlyPrice ?? 0), 0);
+
+  const shiftByKey = (sName: string) => liveShifts.find((s) => s.id === sName || s.name === sName);
+  const primaryShiftMinor = BigInt(Math.round((shiftByKey(selectedShifts[0] ?? '')?.monthlyPrice ?? 0) * 100));
+  const extraShiftMinor = selectedShifts.slice(1).reduce((acc, sName) => acc + BigInt(Math.round((shiftByKey(sName)?.monthlyPrice ?? 0) * 100)), 0n);
+  const totalShiftMonthlyMinor = primaryShiftMinor + extraShiftMinor;
+  const monthlyBaseShiftFee = Number(totalShiftMonthlyMinor) / 100;
   const multiShiftDiscountPercent =
     selectedShifts.length >= 2 && pricingRules && pricingRules.multiShiftDiscountPercent > 0
       ? Math.min(100, Math.max(0, Math.round(Number(pricingRules.multiShiftDiscountPercent) || 0)))
       : 0;
 
   const planOptions: DynamicPlanOption[] = liveOptions.plans.map((p) => {
-    const months = Math.max(1, Math.round((p.durationDays || 30) / 30));
+    const days = Math.max(1, Math.trunc(p.durationDays || 30));
+    const months = Math.max(1, Math.round(days / 30));
     const planPrice = Number((resolveClientPlanShiftMinor(p.priceMinor ?? 0, p.shiftRatesMinor, selectedShifts[0]) / 100).toFixed(2));
-    const baseAmount = planPrice > 0 ? planPrice : monthlyBaseShiftFee * months;
-    return { id: p.id, label: p.name, months, totalAmount: Number((baseAmount + monthlyLockerFee * months).toFixed(2)), savingsText: p.durationLabel || `${p.durationDays} days` };
+    const baseAmount = planPrice > 0 ? planPrice : Number(proRateMinor(totalShiftMonthlyMinor, BigInt(days))) / 100;
+    const lockerTotal = Number(proRateMinor(BigInt(Math.round(monthlyLockerFee * 100)), BigInt(days))) / 100;
+    return { id: p.id, label: p.name, months, totalAmount: Number((baseAmount + lockerTotal).toFixed(2)), savingsText: p.durationLabel || `${days} days` };
   });
 
-  const matchedPlan = liveOptions.plans.find((p) => p.name === watchedPlan) ?? liveOptions.plans[0];
-  const durationMonths = matchedPlan ? Math.max(1, Math.round((matchedPlan.durationDays || 30) / 30)) : 1;
-  const dbPlanRupees = matchedPlan
-    ? Number((resolveClientPlanShiftMinor(matchedPlan.priceMinor ?? 0, matchedPlan.shiftRatesMinor, selectedShifts[0]) / 100).toFixed(2))
-    : 0;
-  const hasDbPlanPrice = dbPlanRupees > 0;
-  // Matches BE computeAuthoritativeGrossMinor: apply multi-shift combo discount to extra shifts on fixed DB plans, or total shifts when shift-derived.
-  const comboBaseRupees = hasDbPlanPrice ? extraShiftMonthlyFee * durationMonths : monthlyBaseShiftFee * durationMonths;
-  const comboDiscountTotalMinor = multiShiftDiscountPercent > 0
-    ? Math.floor((Math.round(comboBaseRupees * 100) * multiShiftDiscountPercent + 50) / 100)
-    : 0;
-  const comboDiscountTotal = Number((comboDiscountTotalMinor / 100).toFixed(2));
-  const comboDiscountMonthly = Number((comboDiscountTotal / durationMonths).toFixed(2));
-  const effectiveMonthlyShiftFee = hasDbPlanPrice
-    ? Number(((dbPlanRupees + extraShiftMonthlyFee * durationMonths - comboDiscountTotal) / durationMonths).toFixed(2))
-    : Math.max(0, Number(((monthlyBaseShiftFee * durationMonths - comboDiscountTotal) / durationMonths).toFixed(2)));
+  const isManualMode = !watchedPlan || watchedPlan === MANUAL_PLAN_VALUE;
+  const matchedPlan = isManualMode
+    ? undefined
+    : liveOptions.plans.find((p) => p.name === watchedPlan || p.id === watchedPlan);
+  const activeDays = matchedPlan
+    ? Math.max(1, Math.trunc(matchedPlan.durationDays || 30))
+    : Math.min(730, Math.max(1, Math.trunc(rawManualDays || MANUAL_DURATION_DEFAULT_DAYS)));
+  const activeDaysBig = BigInt(activeDays);
+  const durationMonths = Number((activeDays / 30).toFixed(2));
+  const isWholeMonths = activeDays >= 30 && activeDays % 30 === 0;
+  const wholeMonths = isWholeMonths ? activeDays / 30 : 0;
 
-  const shiftTenureRupees = hasDbPlanPrice ? dbPlanRupees + extraShiftMonthlyFee * durationMonths : monthlyBaseShiftFee * durationMonths;
-  const effectiveShiftTenureRupees = Number(Math.max(0, shiftTenureRupees - comboDiscountTotal).toFixed(2));
-  const grossTenureFee = Number((shiftTenureRupees + monthlySeatSurcharge * durationMonths + monthlyLockerFee * durationMonths).toFixed(2));
-  const netBeforeTenure = Number((effectiveShiftTenureRupees + monthlySeatSurcharge * durationMonths + monthlyLockerFee * durationMonths).toFixed(2));
+  const dbPlanMinor = matchedPlan
+    ? BigInt(Math.round(resolveClientPlanShiftMinor(matchedPlan.priceMinor ?? 0, matchedPlan.shiftRatesMinor, selectedShifts[0])))
+    : 0n;
+  const hasDbPlanPrice = dbPlanMinor > 0n;
+  const shiftBound = isShiftBoundAdmissionPlan(matchedPlan);
 
-  // Avoid double-discounting fixed DB plans; apply duration tier only when pricing is shift-derived.
-  const matchedDurationTier = !hasDbPlanPrice ? pricingRules?.durationTiers.find((t) => t.months === durationMonths && t.discountPercent > 0) : undefined;
-  const tenureDiscountPercent = matchedDurationTier ? Math.min(100, Math.max(0, Number(matchedDurationTier.discountPercent) || 0)) : 0;
-  const tenureDiscountAmount = tenureDiscountPercent > 0 ? Math.round((netBeforeTenure * tenureDiscountPercent) / 100) : 0;
-  const manualDiscountAmount = Math.max(0, manualDiscount);
+  let baseMinor: bigint;
+  let shiftTenureMinor: bigint;
+  let comboDiscountTotalMinor = 0n;
+  let tenureDiscountPercent = 0;
+
+  if (hasDbPlanPrice) {
+    if (shiftBound) {
+      // Shift-bound plan: flat authoritative offer price (no extra-shift double charge).
+      shiftTenureMinor = dbPlanMinor;
+      baseMinor = dbPlanMinor;
+    } else {
+      const extraTotalMinor = proRateMinor(extraShiftMinor, activeDaysBig);
+      comboDiscountTotalMinor = multiShiftDiscountPercent > 0 ? (extraTotalMinor * BigInt(multiShiftDiscountPercent) + 50n) / 100n : 0n;
+      shiftTenureMinor = dbPlanMinor + extraTotalMinor;
+      baseMinor = shiftTenureMinor - comboDiscountTotalMinor;
+    }
+  } else {
+    shiftTenureMinor = proRateMinor(totalShiftMonthlyMinor, activeDaysBig);
+    comboDiscountTotalMinor = multiShiftDiscountPercent > 0 ? (shiftTenureMinor * BigInt(multiShiftDiscountPercent) + 50n) / 100n : 0n;
+    baseMinor = shiftTenureMinor - comboDiscountTotalMinor;
+    const tier = isWholeMonths
+      ? pricingRules?.durationTiers.find((t) => t.months === wholeMonths && t.discountPercent > 0)
+      : undefined;
+    tenureDiscountPercent = tier ? Math.min(100, Math.max(0, Math.round(Number(tier.discountPercent) || 0))) : 0;
+  }
+
+  const lockerMinor = proRateMinor(BigInt(Math.round(monthlyLockerFee * 100)), activeDaysBig);
+  const seatSurchargeMinor = proRateMinor(BigInt(Math.round(monthlySeatSurcharge * 100)), activeDaysBig);
+  const netBeforeTenureMinor = baseMinor + lockerMinor + seatSurchargeMinor;
+  const tenureDiscountMinor = tenureDiscountPercent > 0 ? ((netBeforeTenureMinor * BigInt(tenureDiscountPercent) + 5000n) / 10000n) * 100n : 0n;
+
   const regFee = Math.max(0, registrationFee);
   const secDep = Math.max(0, securityDeposit);
-  // Security deposit is a refundable liability tracked separately from fee payable (never booked as fee revenue).
+  const manualDiscountAmount = Math.max(0, manualDiscount);
+  const grossTenureFee = Number((shiftTenureMinor + seatSurchargeMinor + lockerMinor)) / 100;
+  const comboDiscountTotal = Number(comboDiscountTotalMinor) / 100;
+  const comboDiscountMonthly = Number((comboDiscountTotal / Math.max(0.01, durationMonths)).toFixed(2));
+  const effectiveMonthlyShiftFee = Number(((Number(baseMinor) / 100) / Math.max(0.01, durationMonths)).toFixed(2));
+  const tenureDiscountAmount = Number(tenureDiscountMinor) / 100;
+  const netBeforeTenure = Number(netBeforeTenureMinor) / 100;
   const finalPayable = Number(Math.max(0, netBeforeTenure + regFee - tenureDiscountAmount - manualDiscountAmount).toFixed(2));
 
   const breakdown = buildAdmissionBreakdown({
-    selectedShifts, durationMonths,
-    monthlyBaseShiftFee: hasDbPlanPrice ? Number((shiftTenureRupees / durationMonths).toFixed(2)) : monthlyBaseShiftFee,
-    comboDiscountMonthly, multiShiftDiscountPercent,
-    monthlySeatSurcharge, monthlyLockerFee, registrationFeeAmount: regFee, securityDepositAmount: secDep,
-    tenureDiscountAmount, tenureDiscountPercent, manualDiscountAmount,
+    selectedShifts,
+    durationMonths,
+    durationDays: activeDays,
+    monthlyBaseShiftFee: Number(((Number(shiftTenureMinor) / 100) / Math.max(0.01, durationMonths)).toFixed(2)),
+    shiftTotalOverride: Number(shiftTenureMinor) / 100,
+    comboDiscountTotalOverride: comboDiscountTotal,
+    lockerTotalOverride: Number(lockerMinor) / 100,
+    seatSurchargeTotalOverride: Number(seatSurchargeMinor) / 100,
+    comboDiscountMonthly,
+    multiShiftDiscountPercent: shiftBound ? 0 : multiShiftDiscountPercent,
+    monthlySeatSurcharge,
+    monthlyLockerFee,
+    registrationFeeAmount: regFee,
+    securityDepositAmount: secDep,
+    tenureDiscountAmount,
+    tenureDiscountPercent,
+    manualDiscountAmount,
+    planLabel: matchedPlan?.name,
   });
 
   return {
@@ -94,7 +152,8 @@ export function computeLiveAdmissionPricing(params: {
     calcResult: {
       monthlyBaseShiftFee, comboDiscountMonthly, effectiveMonthlyShiftFee, monthlyLockerFee, monthlySeatSurcharge,
       totalMonthlyRate: Number((effectiveMonthlyShiftFee + monthlySeatSurcharge + monthlyLockerFee).toFixed(2)),
-      durationMonths, durationLabel: matchedPlan?.name ?? '', grossTenureFee, tenureDiscountPercent, tenureDiscountAmount,
+      durationMonths, durationLabel: matchedPlan ? matchedPlan.name : `${activeDays} days (Manual)`,
+      grossTenureFee, tenureDiscountPercent, tenureDiscountAmount,
       registrationFeeAmount: regFee, securityDepositAmount: secDep,
       netBeforeManualDiscount: Math.max(0, netBeforeTenure - tenureDiscountAmount),
       manualDiscountAmount, finalPayable, breakdown,

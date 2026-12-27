@@ -4,8 +4,10 @@
 import { Injectable } from '@nestjs/common';
 
 import {
+  countValidTenantShifts,
   hasActivePlanSubscribers,
   lockPlanForUpdate,
+  queryPlanShiftOptions,
   queryPlansKpis,
   queryPlansList,
   queryPricingRules,
@@ -22,6 +24,7 @@ import {
 import type { EntityManager } from 'typeorm';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlanShiftOptionDomain,
   AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
@@ -67,6 +70,14 @@ export class AdminMembersPlansRepository {
   /** Reads tenant pricing rules JSON config. */
   getPricingRules(manager: EntityManager, libraryId: string): Promise<AdminMembersPricingRulesDomain | null> {
     return queryPricingRules(manager, libraryId);
+  }
+  /** Lists active tenant shifts directly for plan shift-binding UI (zero cross-submodule coupling). */
+  listShiftOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminMembersPlanShiftOptionDomain[]> {
+    return queryPlanShiftOptions(manager, libraryId, branchId);
+  }
+  /** Counts how many supplied shift UUIDs belong to active tenant shifts. */
+  countValidShifts(manager: EntityManager, libraryId: string, shiftIds: string[]): Promise<number> {
+    return countValidTenantShifts(manager, libraryId, shiftIds);
   }
   /** Upserts tenant pricing rules config using partial unique library_id constraint. */
   upsertPricingRules(manager: EntityManager, libraryId: string, config: AdminMembersPricingRulesDomain): Promise<{ id: string; config: AdminMembersPricingRulesDomain }> {

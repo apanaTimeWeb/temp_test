@@ -3,7 +3,7 @@
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
-import { Building2, CheckCircle, Pencil, Power, Trash2 } from 'lucide-react';
+import { Building2, CheckCircle, Clock, Pencil, Power, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminMembersPlansPlanCardProps {
@@ -58,10 +58,20 @@ export function AdminMembersPlansPlanCard({
           </span>
         </div>
 
-        <div className="mt-3 flex items-baseline gap-1">
+        <div className="mt-3 flex flex-wrap items-baseline gap-2">
           <span className="text-2xl sm:text-3xl font-extrabold text-text-primary" aria-label={t('PRICE')}>
             {formatAdminPlansPrice(plan.price, plan.currencyCode, plan.amountUnit, locale)}
           </span>
+          {plan.comparePrice && plan.comparePrice > plan.price ? (
+            <>
+              <span className="text-xs font-medium text-text-secondary line-through">
+                {formatAdminPlansPrice(plan.comparePrice, plan.currencyCode, plan.amountUnit, locale)}
+              </span>
+              <span className="rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
+                {t('SAVE_AMOUNT', { amount: formatAdminPlansPrice(plan.comparePrice - plan.price, plan.currencyCode, plan.amountUnit, locale) })}
+              </span>
+            </>
+          ) : null}
           <span className="text-xs text-text-secondary">/ {t('DURATION_DAYS', { count: plan.durationDays })}</span>
         </div>
 
@@ -75,6 +85,18 @@ export function AdminMembersPlansPlanCard({
           <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${branchBadgeClass}`}>
             <Building2 size={11} className="shrink-0" aria-hidden="true" />
             <span>{branchLabel}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+            <Clock size={11} className="shrink-0 text-primary-text" aria-hidden="true" />
+            <span>
+              {!plan.applicableShiftIds || plan.applicableShiftIds.length === 0
+                ? t('SHIFT_BINDING_ALL_BADGE')
+                : plan.shiftSelectionMode === 'ALL_COMBO'
+                  ? t('SHIFT_CARD_COMBO', { count: plan.applicableShiftIds.length })
+                  : plan.shiftSelectionMode === 'ANY_ONE'
+                    ? t('SHIFT_CARD_ANY_ONE', { count: plan.applicableShiftIds.length })
+                    : t('SHIFT_CARD_ANY_SUBSET', { count: plan.applicableShiftIds.length })}
+            </span>
           </span>
         </div>
 

@@ -13,4 +13,5 @@ export const ADMIN_MEMBERS_PLANS_API = {
   KPIS: '/api/v1/admin/members/plans/kpis',
   DETAIL: (id: string): string => `/api/v1/admin/members/plans/${encodeURIComponent(id)}`,
   PRICING_RULES: '/api/v1/admin/members/plans/pricing-rules',
+  SHIFTS: '/api/v1/admin/members/plans/shifts',
 } as const;

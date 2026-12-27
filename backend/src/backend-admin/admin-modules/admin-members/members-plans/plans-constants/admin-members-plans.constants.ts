@@ -6,6 +6,8 @@ export const ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY = 'INR' as const;
 export const ADMIN_MEMBERS_PLANS_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const PLAN_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
+export const PLAN_SHIFT_SELECTION_MODES = ['ALL_SHIFTS', 'ANY_ONE', 'ALL_COMBO', 'ANY_SUBSET'] as const;
+export type PlanShiftSelectionMode = (typeof PLAN_SHIFT_SELECTION_MODES)[number];
 export const PLAN_FORMATS = ['json', 'rag'] as const;
 export const PLAN_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const PLAN_CURRENCY_RE = /^[A-Z]{3}$/;
@@ -19,6 +21,7 @@ export const ADMIN_MEMBERS_PLANS_MESSAGES = {
   DELETED: 'ADMIN.MEMBERS_PLAN_DELETED',
   PRICING_RULES_RETRIEVED: 'ADMIN.MEMBERS_PRICING_RULES_RETRIEVED',
   PRICING_RULES_SAVED: 'ADMIN.MEMBERS_PRICING_RULES_SAVED',
+  SHIFTS_LISTED: 'ADMIN.MEMBERS_PLANS_SHIFTS_LISTED',
 } as const;
 
 export const ADMIN_MEMBERS_PLANS_ERRORS = {

@@ -23,6 +23,8 @@ export interface ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps {
   floorOptions?: ComboboxOption[];
   seatOptions?: ComboboxOption[];
   lockerOptions?: ComboboxOption[];
+  eligibleShiftIds?: string[] | null;
+  shiftsLockedByPlan?: boolean;
 }
 
 export interface DynamicPlanOption {
@@ -49,6 +51,8 @@ export interface ManagerMembersNewAdmissionAdmissionPaymentSectionProps {
   onClearCoupon?: () => void;
   defaultRegistrationFee?: number;
   defaultSecurityDeposit?: number;
+  durationDays?: number;
+  selectedPlanLabel?: string;
 }
 
 export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {

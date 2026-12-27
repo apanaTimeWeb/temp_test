@@ -263,6 +263,7 @@ import { ManagerCoreListBColumns1796600000166 } from '@/backend-manager/manager-
 import { ManagerCoreRemainingSchemaColumns1796600000167 } from '@/backend-manager/manager-core/manager-migrations/1796600000167-ManagerCore-RemainingSchemaColumns.js';
 import { ManagerCoreBackfillDepositMode1796600000168 } from '@/backend-manager/manager-core/manager-migrations/1796600000168-ManagerCore-BackfillDepositMode.js';
 import { CoreIdentityAddLoginAttemptLocation1796600000169 } from '@/core/identity/migrations/master/1796600000169-CoreIdentity-AddLoginAttemptLocation.js';
+import { AdminMembersPlansAddShiftBindingAndComparePrice1796600000170 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-migrations/1796600000170-AdminMembersPlans-AddShiftBindingAndComparePrice.js';
 import { ManagerMembersAlumniPartialUniqueActiveMember1796600000157 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000157-ManagerMembersAlumni-PartialUniqueActiveMember.js';
 import { ManagerFinanceCollectFeeAddFinesPaidMinor1796600000158 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-migrations/1796600000158-ManagerFinanceCollectFee-AddFinesPaidMinor.js';
 import { ManagerFinanceFinesPaymentsAddPaidInvariantAndJoinTable1796600000159 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000159-ManagerFinanceFinesPayments-AddPaidInvariantAndJoinTable.js';
@@ -543,4 +544,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   ManagerCoreRemainingSchemaColumns1796600000167,
   ManagerCoreBackfillDepositMode1796600000168,
   CoreIdentityAddLoginAttemptLocation1796600000169,
+  AdminMembersPlansAddShiftBindingAndComparePrice1796600000170,
 ] as const;

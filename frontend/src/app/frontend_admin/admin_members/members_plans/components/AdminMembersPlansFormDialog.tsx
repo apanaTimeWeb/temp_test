@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminMembersPlansPreviewCard } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPreviewCard';
+import { AdminMembersPlansShiftBindingSection } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansShiftBindingSection';
 import { AdminMembersPlansShiftRateSection } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansShiftRateSection';
 import useAdminMembersPlansUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansUnsavedChangesGuard';
 import { AdminPlansFormSchema, type AdminPlansFormValues } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
@@ -19,10 +20,13 @@ import { useForm } from 'react-hook-form';
 const EMPTY: AdminPlansFormValues = {
   name: '',
   price: '',
+  comparePrice: '',
   duration: '',
   durationDays: '',
   features: '',
   branchApplicability: 'All Branches',
+  applicableShiftIds: [],
+  shiftSelectionMode: 'ALL_SHIFTS',
   morningRate: '',
   afternoonRate: '',
   eveningRate: '',
@@ -65,8 +69,15 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
   const selectedBranchApplicability = watch('branchApplicability') || 'All Branches';
   const watchedName = watch('name');
   const watchedPrice = watch('price');
+  const watchedComparePrice = watch('comparePrice') || '';
   const watchedDurationDays = watch('durationDays');
   const watchedFeatures = watch('features') || '';
+  const watchedShiftIds = watch('applicableShiftIds') ?? [];
+  const watchedShiftMode = watch('shiftSelectionMode') ?? 'ALL_SHIFTS';
+  const resolvedBranchId = useMemo(() => {
+    if (selectedBranchApplicability === 'All Branches' || selectedBranchApplicability === 'ALL') return null;
+    return branches.find((b) => b.name === selectedBranchApplicability || b.id === selectedBranchApplicability)?.id ?? null;
+  }, [branches, selectedBranchApplicability]);
 
   const parsedFeatures = useMemo(() => watchedFeatures.split('\n').map((f) => f.trim()).filter(Boolean), [watchedFeatures]);
 
@@ -110,8 +121,15 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
       ? (!editingPlan.branchApplicability || editingPlan.branchApplicability === 'ALL' ? 'All Branches' : editingPlan.branchApplicability)
       : (!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
     reset(editingPlan ? {
-      name: editingPlan.name, price: String(editingPlan.price), duration: editingPlan.duration, durationDays: String(editingPlan.durationDays),
-      features: editingPlan.features.join('\n'), branchApplicability: initialBranch,
+      name: editingPlan.name,
+      price: String(editingPlan.price),
+      comparePrice: editingPlan.comparePrice !== undefined && editingPlan.comparePrice !== null ? String(editingPlan.comparePrice) : '',
+      duration: editingPlan.duration,
+      durationDays: String(editingPlan.durationDays),
+      features: editingPlan.features.join('\n'),
+      branchApplicability: initialBranch,
+      applicableShiftIds: editingPlan.applicableShiftIds ?? [],
+      shiftSelectionMode: editingPlan.shiftSelectionMode ?? 'ALL_SHIFTS',
       morningRate: editingPlan.morningRate ?? '',
       afternoonRate: editingPlan.afternoonRate ?? '',
       eveningRate: editingPlan.eveningRate ?? '',
@@ -166,7 +184,15 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
               {branchOptionsList.map((branchOpt) => {
                 const isSelected = selectedBranchApplicability === branchOpt.value;
                 return (
-                  <button key={branchOpt.value} type="button" onClick={() => setValue('branchApplicability', branchOpt.value, { shouldDirty: true })}
+                  <button key={branchOpt.value} type="button" onClick={() => {
+                    if (branchOpt.value !== selectedBranchApplicability) {
+                      setValue('branchApplicability', branchOpt.value, { shouldDirty: true });
+                      if (branchOpt.value !== 'All Branches' && watchedShiftIds.length > 0) {
+                        setValue('applicableShiftIds', [], { shouldDirty: true });
+                        setValue('shiftSelectionMode', 'ALL_SHIFTS', { shouldDirty: true });
+                      }
+                    }
+                  }}
                     className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-start motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-primary bg-primary text-on-primary' : 'border-border'}`}>
@@ -194,11 +220,15 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="admin-plan-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('PRICE')} <span className="text-danger-text">*</span></label>
               <input id="admin-plan-price" required min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" aria-invalid={Boolean(errors.price)} {...register('price')} placeholder={t('PRICE_PLACEHOLDER')} />
               {errors.price && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.price.message)}</p>}
+            </div>
+            <div>
+              <label htmlFor="admin-plan-compare-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{tOr('COMPARE_PRICE_LABEL', 'Regular Price (Optional)')}</label>
+              <input id="admin-plan-compare-price" min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" {...register('comparePrice')} placeholder={tOr('COMPARE_PRICE_PLACEHOLDER', 'e.g. 600')} />
             </div>
             <div>
               <label htmlFor="admin-plan-duration-days" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('VALIDITY_DAYS')} <span className="text-danger-text">*</span></label>
@@ -227,6 +257,17 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
             <input maxLength={40} id="admin-plan-duration" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-invalid={Boolean(errors.duration)} {...register('duration')} placeholder={t('DURATION_PLACEHOLDER')} />
             {errors.duration && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.duration.message)}</p>}
           </div>
+
+          <AdminMembersPlansShiftBindingSection
+            selectedBranchId={resolvedBranchId}
+            selectedShiftIds={watchedShiftIds}
+            shiftSelectionMode={watchedShiftMode}
+            onChangeShiftIds={(ids) => setValue('applicableShiftIds', ids, { shouldDirty: true })}
+            onChangeMode={(mode) => setValue('shiftSelectionMode', mode, { shouldDirty: true })}
+            planPriceMajor={watchedPrice}
+            comparePriceMajor={watchedComparePrice}
+            durationDays={watchedDurationDays}
+          />
 
           <AdminMembersPlansShiftRateSection register={register} />
 

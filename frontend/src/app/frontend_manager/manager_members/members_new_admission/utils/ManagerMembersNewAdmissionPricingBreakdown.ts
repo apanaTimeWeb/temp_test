@@ -3,7 +3,12 @@ import type { BreakdownItem } from '@/app/frontend_manager/manager_members/membe
 interface BuildAdmissionBreakdownInput {
   selectedShifts: string[];
   durationMonths: number;
+  durationDays?: number;
   monthlyBaseShiftFee: number;
+  shiftTotalOverride?: number;
+  comboDiscountTotalOverride?: number;
+  lockerTotalOverride?: number;
+  seatSurchargeTotalOverride?: number;
   comboDiscountMonthly: number;
   multiShiftDiscountPercent: number;
   monthlySeatSurcharge: number;
@@ -13,34 +18,40 @@ interface BuildAdmissionBreakdownInput {
   tenureDiscountAmount: number;
   tenureDiscountPercent: number;
   manualDiscountAmount: number;
+  planLabel?: string;
 }
 
 /** Builds an itemized fee breakdown list for admission calculation results. */
 export function buildAdmissionBreakdown(input: BuildAdmissionBreakdownInput): BreakdownItem[] {
   const breakdown: BreakdownItem[] = [];
-  if (input.selectedShifts.length > 0) {
-    breakdown.push({
-      label: `Shift Base Fee (${input.selectedShifts.join(' + ')}) × ${input.durationMonths} mo`,
-      amount: input.monthlyBaseShiftFee * input.durationMonths,
-    });
+  const daysText = input.durationDays ? `${input.durationDays}d` : `${input.durationMonths} mo`;
+  const shiftAmount = input.shiftTotalOverride ?? input.monthlyBaseShiftFee * input.durationMonths;
+  const comboAmount = input.comboDiscountTotalOverride ?? input.comboDiscountMonthly * input.durationMonths;
+  const seatAmount = input.seatSurchargeTotalOverride ?? input.monthlySeatSurcharge * input.durationMonths;
+  const lockerAmount = input.lockerTotalOverride ?? input.monthlyLockerFee * input.durationMonths;
+  if (input.selectedShifts.length > 0 || shiftAmount > 0) {
+    const label = input.planLabel
+      ? `Plan Fee (${input.planLabel} · ${daysText})`
+      : `Shift Base Fee (${input.selectedShifts.join(' + ')}) × ${daysText}`;
+    breakdown.push({ label, amount: Number(shiftAmount.toFixed(2)) });
   }
-  if (input.comboDiscountMonthly > 0) {
+  if (comboAmount > 0) {
     breakdown.push({
       label: `Multi-Shift Combo Discount (${input.multiShiftDiscountPercent}%)`,
-      amount: input.comboDiscountMonthly * input.durationMonths,
+      amount: Number(comboAmount.toFixed(2)),
       isNegative: true,
     });
   }
-  if (input.monthlySeatSurcharge > 0) {
+  if (seatAmount > 0) {
     breakdown.push({
-      label: `Reserved Cabin Desk Surcharge × ${input.durationMonths} mo`,
-      amount: input.monthlySeatSurcharge * input.durationMonths,
+      label: `Reserved Cabin Desk Surcharge × ${daysText}`,
+      amount: Number(seatAmount.toFixed(2)),
     });
   }
-  if (input.monthlyLockerFee > 0) {
+  if (lockerAmount > 0) {
     breakdown.push({
-      label: `Personal Locker Allotment × ${input.durationMonths} mo`,
-      amount: input.monthlyLockerFee * input.durationMonths,
+      label: `Personal Locker Allotment × ${daysText}`,
+      amount: Number(lockerAmount.toFixed(2)),
     });
   }
   if (input.registrationFeeAmount > 0) {

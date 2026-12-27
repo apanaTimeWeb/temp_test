@@ -96,15 +96,17 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const { plan, seat, shiftName, primaryShiftMonthlyMinor, extraShiftMonthlyMinor, shiftCount, extraIds } =
       await lockAndValidateAdmission(manager, libraryId, dto, branchExists);
     const joinDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
-    const durationDays = plan.duration_days || 30;
+    const durationDays = plan ? (plan.duration_days || 30) : Math.max(1, Math.min(730, Math.trunc(dto.durationDays ?? 30)));
     const expiryDate = addUtcDaysIso(joinDate, durationDays);
-    const effectivePlanPriceMinor = resolvePlanShiftPriceMinor(plan.price_minor, plan.shift_rates_minor, shiftName);
-    const currency = (plan.currency || 'INR').toUpperCase();
+    const effectivePlanPriceMinor = plan ? resolvePlanShiftPriceMinor(plan.price_minor, plan.shift_rates_minor, shiftName) : null;
+    const isShiftBoundPlan = Boolean(plan && Array.isArray(plan.applicable_shift_ids) && plan.applicable_shift_ids.length > 0 && String(plan.shift_selection_mode ?? 'ALL_SHIFTS').toUpperCase() !== 'ALL_SHIFTS');
+    const currency = (plan?.currency || 'INR').toUpperCase();
     const expectedGrossMinor = await computeAuthoritativeGrossMinor(
       manager, libraryId, dto.branchId, durationDays, effectivePlanPriceMinor,
       primaryShiftMonthlyMinor, extraShiftMonthlyMinor, shiftCount,
       Boolean(dto.lockerId), isReservedCabinSeat(seat.seat_code, seat.zone_label), dto.registrationFeeMinor ?? 0,
       Boolean(dto.waiveRegistrationFee),
+      isShiftBoundPlan,
     );
     const outboxEvents: AdmissionOutboxEventItem[] = [];
     const hasCoupon = Boolean(dto.couponId || dto.couponCode?.trim());
@@ -140,7 +142,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const rawInserted: unknown = await manager.query(SQL_QUERY_3, [
       memberId, libraryId, dto.branchId, memberCode, dto.fullName.trim(),
       dto.email?.trim().toLowerCase() || `${memberCode.toLowerCase()}@placeholder.invalid`, dto.phone.trim(),
-      dto.planId, dto.shiftId, dto.seatId, dto.lockerId ?? null, feeStatus, joinDate, expiryDate,
+      dto.planId ?? null, dto.shiftId, dto.seatId, dto.lockerId ?? null, feeStatus, joinDate, expiryDate,
       paidBig.toString(), dueBig.toString(), currency, dto.category?.trim() || null,
       dto.department?.trim() || null, dto.address?.trim() || null, dto.dob || null, dto.gender?.trim() || null,
       dto.parentPhone?.trim() || null, dto.parentEmail?.trim().toLowerCase() || null,
@@ -160,7 +162,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.LOCKER_UPDATED, aggregateId: dto.lockerId, payload: { lockerId: dto.lockerId, memberId, branchId: dto.branchId, status: 'OCCUPIED' } });
     }
     const { receiptNumber, paymentStatus } = await insertAdmissionFinancialsAndEnquiry(manager, {
-      libraryId, branchId: dto.branchId, memberId, planId: dto.planId, shiftId: dto.shiftId,
+      libraryId, branchId: dto.branchId, memberId, planId: dto.planId ?? null, shiftId: dto.shiftId,
       seatCode: seat.seat_code ?? null, joinDate, expiryDate, amountPaidMinor: paidBig, dueMinor: dueBig,
       discountMinor: discountBig, securityDepositMinor: depositBig, currency, paymentMode, appliedCouponId,
       promiseDueDate: dto.promiseDueDate, promiseRemarks: dto.promiseRemarks ?? null, paymentRemarks: dto.remarks?.trim() || null, enquiryId: dto.enquiryId, actorId: actorUuid, outboxEvents,
@@ -179,7 +181,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     }
     await recordAdmissionAuditAndOutbox(manager, {
       actor, libraryId, resourceId: memberId, detail: 'New member admitted',
-      newValue: { branchId: dto.branchId, planId: dto.planId, seatId: dto.seatId, lockerId: dto.lockerId ?? null, additionalShiftIds: extraIds, referralId, registrationFeeWaived: Boolean(dto.waiveRegistrationFee), amountPaidMinor: paidBig.toString(), dueMinor: dueBig.toString(), paymentStatus, paymentRemarks: dto.remarks?.trim() || null, promiseRemarks: dueBig > 0n && !dto.promiseDueDate ? (dto.promiseRemarks ?? null) : null, receiptNumber, businessDate: joinDate },
+      newValue: { branchId: dto.branchId, planId: dto.planId ?? null, durationDays, seatId: dto.seatId, lockerId: dto.lockerId ?? null, additionalShiftIds: extraIds, referralId, registrationFeeWaived: Boolean(dto.waiveRegistrationFee), amountPaidMinor: paidBig.toString(), dueMinor: dueBig.toString(), paymentStatus, paymentRemarks: dto.remarks?.trim() || null, promiseRemarks: dueBig > 0n && !dto.promiseDueDate ? (dto.promiseRemarks ?? null) : null, receiptNumber, businessDate: joinDate },
       outboxEvents,
     });
     return ManagerMembersNewAdmissionMapper.toMemberDomain(insertedRows[0]);

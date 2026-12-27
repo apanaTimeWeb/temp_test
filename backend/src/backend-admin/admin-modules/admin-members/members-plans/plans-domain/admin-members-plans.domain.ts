@@ -13,9 +13,23 @@ export interface AdminMembersPlanDomain {
   readonly shiftRatesMinor: Record<string, number> | null;
   readonly multiShiftDiscount: string | null;
   readonly branchApplicability: string | null;
+  readonly applicableShiftIds: string[];
+  readonly shiftSelectionMode: string;
+  readonly comparePriceMinor: string | null;
   readonly status: string;
   readonly subscribers?: number;
   readonly createdAt: string;
+}
+
+export interface AdminMembersPlanShiftOptionDomain {
+  readonly id: string;
+  readonly branchId: string;
+  readonly branchName: string | null;
+  readonly name: string;
+  readonly startTime: string;
+  readonly endTime: string;
+  readonly monthlyPriceMinor: string;
+  readonly active: boolean;
 }
 
 export interface AdminMembersShiftPriceRuleDomain {

@@ -3,7 +3,7 @@
 import type { ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
-import { Check, Clock, FileText, IndianRupee } from 'lucide-react';
+import { Check, Clock, FileText, IndianRupee, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -22,6 +22,8 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
   floorOptions,
   seatOptions,
   lockerOptions,
+  eligibleShiftIds,
+  shiftsLockedByPlan = false,
 }: ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const watchedShift = propWatchedShift ?? (watch ? watch('shift') : '');
@@ -71,9 +73,19 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
               <Clock size={16} className="text-primary-text" />
               <span>Shift Selection (Multiple Allowed)</span>
             </span>
-            <span className="text-xs text-text-secondary font-normal">
-              {selectedShifts.length > 1 ? `Multi-Shift (${selectedShifts.length} selected)` : 'Select one or more shifts'}
-            </span>
+            {shiftsLockedByPlan ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-highlight px-2 py-0.5 text-xs font-semibold text-text-secondary">
+                <Lock size={11} aria-hidden="true" /> Locked by Plan
+              </span>
+            ) : (
+              <span className="text-xs text-text-secondary font-normal">
+                {eligibleShiftIds && eligibleShiftIds.length > 0
+                  ? 'Only plan-eligible shifts selectable'
+                  : selectedShifts.length > 1
+                    ? `Multi-Shift (${selectedShifts.length} selected)`
+                    : 'Select one or more shifts'}
+              </span>
+            )}
           </label>
 
           {shiftsToRender.length === 0 ? (
@@ -84,16 +96,23 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {shiftsToRender.map((shift) => {
                 const isSelected = selectedShifts.includes(shift.id);
+                const isAllowed = !eligibleShiftIds || eligibleShiftIds.length === 0 || eligibleShiftIds.includes(shift.id) || eligibleShiftIds.includes(shift.name);
+                const isDisabled = shiftsLockedByPlan || !isAllowed;
                 return (
                   <button
                     type="button"
                     key={shift.id}
-                    onClick={() => handleToggleShift(shift.id)}
+                    disabled={isDisabled}
+                    onClick={() => { if (!isDisabled) handleToggleShift(shift.id); }}
                     aria-pressed={isSelected}
-                    className={`p-3 rounded-xl border text-left flex flex-col justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none cursor-pointer ${
-                      isSelected
-                        ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring'
-                        : 'border-border bg-card hover:bg-floating'
+                    className={`p-3 rounded-xl border text-start flex flex-col justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none ${
+                      isDisabled
+                        ? isSelected
+                          ? 'border-border-focus bg-primary-subtle opacity-90 cursor-not-allowed'
+                          : 'border-border bg-surface opacity-45 cursor-not-allowed'
+                        : isSelected
+                          ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring cursor-pointer'
+                          : 'border-border bg-card hover:bg-floating cursor-pointer'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full mb-1">

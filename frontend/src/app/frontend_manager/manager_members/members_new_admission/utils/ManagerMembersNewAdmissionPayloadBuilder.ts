@@ -1,3 +1,7 @@
+import {
+  MANUAL_PLAN_VALUE,
+  parseAdmissionDurationDays,
+} from '@/app/frontend_manager/manager_members/members_new_admission/constants/ManagerMembersNewAdmissionManualMode';
 import type { LiveAdmissionOptionsState } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import { parseAdmissionRupeesToMinor } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
@@ -40,16 +44,20 @@ export function buildLiveAdmissionPayload(
   const matchedSeat = rawSeat
     ? liveOptions.availableSeats.find((s) => s.seatCode === rawSeat || s.id === rawSeat || s.seatCode.replace(/^S-0*/i, '') === cleanSeat)
     : undefined;
-  const planQuery = (values.plan ?? '').trim().toLowerCase();
-  const matchedPlan = planQuery
-    ? liveOptions.plans.find((p) => p.name.toLowerCase() === planQuery || p.id.toLowerCase() === planQuery || p.name.toLowerCase().includes(planQuery) || planQuery.includes(p.name.toLowerCase()))
+  const planQuery = (values.plan ?? '').trim();
+  const isManualMode = !planQuery || planQuery === MANUAL_PLAN_VALUE;
+  const planQueryLower = planQuery.toLowerCase();
+  const matchedPlan = !isManualMode
+    ? liveOptions.plans.find((p) => p.name.toLowerCase() === planQueryLower || p.id.toLowerCase() === planQueryLower || p.name.toLowerCase().includes(planQueryLower) || planQueryLower.includes(p.name.toLowerCase()))
     : undefined;
   const matchedLocker = values.locker
     ? liveOptions.availableLockers.find((l) => l.lockerCode === values.locker || l.id === values.locker)
     : undefined;
 
-  if (!liveBranchId || !primaryShiftId || !matchedSeat?.id || !matchedPlan?.id) return null;
+  if (!liveBranchId || !primaryShiftId || !matchedSeat?.id) return null;
+  if (!isManualMode && !matchedPlan?.id) return null;
   if (values.locker && !matchedLocker?.id) return null;
+  const durationDays = isManualMode ? parseAdmissionDurationDays(values.durationDays, 30) : undefined;
 
   const regFeeMinor = params.registrationFeeNum && params.registrationFeeNum > 0 ? parseAdmissionRupeesToMinor(params.registrationFeeNum) : 0;
   const defaultRegFeeMinor = parseAdmissionRupeesToMinor(Math.max(0, Number(liveOptions.pricingRules?.defaultRegistrationFee) || 0));
@@ -77,7 +85,8 @@ export function buildLiveAdmissionPayload(
     additionalShiftIds: additionalShiftIds.length > 0 ? additionalShiftIds : undefined,
     seatId: matchedSeat.id,
     lockerId: matchedLocker?.id || undefined,
-    planId: matchedPlan.id,
+    planId: matchedPlan?.id || undefined,
+    durationDays,
     amountPaidMinor: feePaidMinor,
     dueFeeMinor: params.balanceDue > 0 ? parseAdmissionRupeesToMinor(params.balanceDue) : 0,
     registrationFeeMinor: regFeeMinor > 0 ? regFeeMinor : undefined,

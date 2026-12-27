@@ -92,13 +92,31 @@ export default function AdminPlansPage() {
     if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * divisor);
     if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * divisor);
 
+    const rawCompare = values.comparePrice?.trim();
+    const comparePriceNum = rawCompare && Number.isFinite(Number(rawCompare)) && Number(rawCompare) >= 0 ? Number(rawCompare) : null;
+    const priceMinor = Math.round(Number(values.price) * divisor);
+    const comparePriceMinor = comparePriceNum !== null ? Math.round(comparePriceNum * divisor) : null;
+    if (comparePriceMinor !== null && comparePriceMinor < priceMinor) {
+      toast.error(tOr('COMPARE_PRICE_TOO_LOW', 'Regular price must be greater than or equal to offer price.'), { id: 'admin-plans-compare-price-err' });
+      return;
+    }
+    const applicableShiftIds = Array.from(new Set((values.applicableShiftIds ?? []).filter(Boolean)));
+    const shiftSelectionMode: 'ALL_SHIFTS' | 'ANY_ONE' | 'ALL_COMBO' | 'ANY_SUBSET' = applicableShiftIds.length === 0
+      ? 'ALL_SHIFTS'
+      : applicableShiftIds.length === 1
+        ? 'ANY_ONE'
+        : (values.shiftSelectionMode && values.shiftSelectionMode !== 'ALL_SHIFTS' ? values.shiftSelectionMode : 'ANY_SUBSET');
+
     const basePayload = {
       name: values.name.trim(),
-      priceMinor: Math.round(Number(values.price) * divisor),
+      priceMinor,
+      comparePriceMinor,
       durationLabel: values.duration.trim(),
       durationDays: Number(values.durationDays),
       features: values.features.split('\n').map((feature) => feature.trim()).filter(Boolean),
       branchApplicability: values.branchApplicability || 'All Branches',
+      applicableShiftIds,
+      shiftSelectionMode,
     };
     const hasShiftRates = Object.keys(shiftRatesMinor).length > 0;
     const callbacks = {

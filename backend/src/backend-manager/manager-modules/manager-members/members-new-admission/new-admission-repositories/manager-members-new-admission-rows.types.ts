@@ -7,6 +7,9 @@ export interface PlanLookupRow {
   duration_days: number;
   currency: string;
   shift_rates_minor?: Record<string, number> | null;
+  applicable_shift_ids?: string[] | null;
+  shift_selection_mode?: string | null;
+  compare_price_minor?: string | null;
 }
 
 export interface SeatLookupRow {
