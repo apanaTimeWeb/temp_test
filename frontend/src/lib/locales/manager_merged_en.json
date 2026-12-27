@@ -443,7 +443,7 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable": "Only pending approval expenses can be deleted.",
+        "delete_unavailable": "Only pending approval expenses created by you (or an Admin) can be deleted.",
         "spent": "Spent:",
         "budget": "Budget:",
         "used": "% used",
@@ -9398,7 +9398,7 @@
         "no_records_found": "No records available.",
         "renewals": "Renewals",
         "track_upcoming_and_overdue_membership_renewals": "Track upcoming and overdue membership renewals.",
-        "renewals_queue_displays_sample_membership_records_for_l_36ae94": "Renewals queue displays sample membership records for layout preview. Mutations are disabled until verified backend contract is supplied.",
+        "renewals_queue_displays_sample_membership_records_for_l_36ae94": "Live renewals queue synced with your branch memberships and due dates.",
         "no_renewals_found": "No renewal records found.",
         "whatsapp_popup_blocked": "Browser blocked the WhatsApp popup. Please allow popups and retry.",
         "whatsapp_invalid_phone": "No valid phone number recorded for this student.",
@@ -16580,7 +16580,9 @@
         "punch_in": "Punch In",
         "punch_out": "Punch Out",
         "mark_absent": "Mark Absent",
-        "retry": "Retry"
+        "retry": "Retry",
+        "mark_late": "Mark Late",
+        "mark_on_leave": "Mark Leave"
       },
       "statuses": {
         "PRESENT": "Present",
@@ -16620,7 +16622,8 @@
         "loading_leaves": "Loading leave requests…",
         "empty_leaves": "No leave requests submitted for this branch yet.",
         "not_found_title": "Staff Attendance Page Not Found",
-        "not_found_body": "The requested staff attendance view could not be found."
+        "not_found_body": "The requested staff attendance view could not be found.",
+        "no_search_matches": "No staff members match your search query."
       },
       "errors": {
         "load_failed": "Unable to load branch staff attendance right now.",
@@ -16633,6 +16636,14 @@
         "punch_error": "Unable to save attendance",
         "leave_saved": "Leave request submitted",
         "leave_error": "Unable to submit leave request"
+      },
+      "search_placeholder": "Search staff name, code, or role…",
+      "search_aria": "Search staff members",
+      "pagination": {
+        "showing": "Showing {count} of {total} staff",
+        "page_of": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next"
       }
     }
   },

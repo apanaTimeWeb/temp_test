@@ -66,7 +66,7 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable": "Only pending approval expenses can be deleted.",
+        "delete_unavailable": "Only pending approval expenses created by you (or an Admin) can be deleted.",
         "spent": "Spent:",
         "budget": "Budget:",
         "used": "% used",

@@ -84,7 +84,7 @@ export async function postGroupMemberPaymentAndLedger(
   if (p.baseMinor <= 0n && p.paidMinor <= 0n && p.dueMinor <= 0n) return null;
   const paymentId = randomUUID();
   const receiptNumber = `${p.receiptBase}-${String(p.memberIndex + 1).padStart(2, '0')}`;
-  const status: 'PAID' | 'PENDING' = p.dueMinor > 0n ? 'PENDING' : 'PAID';
+  const status: 'PAID' | 'PENDING' = p.paidMinor > 0n ? 'PAID' : (p.dueMinor > 0n ? 'PENDING' : 'PAID');
   const cashAccount = CASH_ACCOUNT_BY_MODE[String(p.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS';
   await manager.query(SQL_QUERY_7, [
     paymentId, p.libraryId, p.branchId, receiptNumber, p.memberId, p.joinDate,

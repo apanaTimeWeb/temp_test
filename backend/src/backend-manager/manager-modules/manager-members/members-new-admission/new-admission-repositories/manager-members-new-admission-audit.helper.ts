@@ -45,7 +45,7 @@ export async function insertAdmissionFinancialsAndEnquiry(
 ): Promise<{ receiptNumber: string; paymentStatus: 'PAID' | 'PENDING' }> {
   const totalMinor = input.amountPaidMinor + input.dueMinor;
   const baseMinor = totalMinor + input.discountMinor;
-  const paymentStatus: 'PAID' | 'PENDING' = input.dueMinor > 0n ? 'PENDING' : 'PAID';
+  const paymentStatus: 'PAID' | 'PENDING' = input.amountPaidMinor > 0n ? 'PAID' : (input.dueMinor > 0n ? 'PENDING' : 'PAID');
   const cashAccount = CASH_ACCOUNT_BY_MODE[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS';
 
   await manager.query(SQL_QUERY_4, [

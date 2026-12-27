@@ -172,7 +172,8 @@ describe('ManagerMembersNewAdmission unit suite', () => {
       amountPaidMinor: 50000, dueFeeMinor: 80000, discountMinor: 20000, couponId: COUPON_ID, couponCode: 'SAVE200', paymentMode: 'cash',
     }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
     const payInsert = partialDb.calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
-    assert.equal(payInsert?.params[11], 'PENDING');
+    // Partial payment records collected cash/UPI as PAID (so Daily Settlement counts it) while keeping member fee_status=DUE and posting balanced AR + discount entries
+    assert.equal(payInsert?.params[11], 'PAID');
 
     // Tampered revenue bypass (₹1 for ₹1,500 plan) MUST throw 400
     await assert.rejects(() => partialSvc.admitMember(LIB_ID, {

@@ -6,7 +6,7 @@ import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { z } from 'zod';
 
-const HISTORY_PAGE_LIMIT = 200;
+const HISTORY_PAGE_LIMIT = 100;
 const HISTORY_MAX_PAGES = 10;
 
 const recordSchema = z.record(z.string(), z.unknown());

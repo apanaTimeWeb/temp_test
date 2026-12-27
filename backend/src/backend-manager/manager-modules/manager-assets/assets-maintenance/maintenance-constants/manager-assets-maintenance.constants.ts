@@ -47,13 +47,13 @@ export const MANAGER_ASSETS_MAINTENANCE_EVENTS = {
 } as const;
 
 export const MANAGER_ASSETS_MAINTENANCE_MESSAGES = {
-  LISTED: 'messages.manager_assets_maintenance.listed',
-  KPIS_RETRIEVED: 'messages.manager_assets_maintenance.kpisRetrieved',
-  OPTIONS_LISTED: 'messages.manager_assets_maintenance.optionsListed',
-  EXPORTED: 'messages.manager_assets_maintenance.exported',
-  CREATED: 'messages.manager_assets_maintenance.created',
-  UPDATED: 'messages.manager_assets_maintenance.updated',
-  DELETED: 'messages.manager_assets_maintenance.deleted',
+  LISTED: 'Asset maintenance logs loaded successfully.',
+  KPIS_RETRIEVED: 'Asset maintenance KPIs loaded successfully.',
+  OPTIONS_LISTED: 'Asset options loaded successfully.',
+  EXPORTED: 'Asset maintenance CSV exported successfully.',
+  CREATED: 'Asset maintenance ticket created successfully.',
+  UPDATED: 'Asset maintenance status updated successfully.',
+  DELETED: 'Asset maintenance ticket deleted successfully.',
 } as const;
 
 export const MANAGER_ASSETS_MAINTENANCE_ERRORS = {

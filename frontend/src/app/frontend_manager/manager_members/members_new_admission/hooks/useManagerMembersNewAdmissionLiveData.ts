@@ -106,12 +106,27 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       { success: true; data: NewAdmissionCouponValidationPayload; message: string } | { success: false; message: string }
     > => {
       if (!liveBranchId) return { success: false, message: tErrors('OPTIONS_MISSING') };
-      const res = await validateManagerNewAdmissionCoupon({ branchId: liveBranchId, code: code.trim().toUpperCase(), amountMinor: Math.max(0, Math.round(amountMinor)) });
-      if (!res.success) {
-        logger.warn('Coupon validation failed', { status: res.statusCode, code: res.errorCode });
-        return { success: false, message: tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
+      try {
+        const res = await validateManagerNewAdmissionCoupon({ branchId: liveBranchId, code: code.trim().toUpperCase(), amountMinor: Math.max(0, Math.round(amountMinor)) });
+        if (!res.success) {
+          logger.warn('Coupon validation failed', { status: res.statusCode, code: res.errorCode });
+          return { success: false, message: tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
+        }
+        return { success: true, data: res.data, message: `Coupon ${res.data.code} validated.` };
+      } catch (err) {
+        const status = typeof err === 'object' && err !== null && 'statusCode' in err && typeof err.statusCode === 'number'
+          ? err.statusCode
+          : typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number'
+            ? err.status
+            : undefined;
+        const errorCode = typeof err === 'object' && err !== null && 'errorCode' in err && typeof err.errorCode === 'string'
+          ? err.errorCode
+          : typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
+            ? err.code
+            : undefined;
+        logger.warn('Coupon validation request threw', { status, errorCode });
+        return { success: false, message: tErrors(resolveAdmissionErrorKey(status, errorCode, 'SUBMIT_FAILED')) };
       }
-      return { success: true, data: res.data, message: `Coupon ${res.data.code} validated.` };
     },
     [liveBranchId, tErrors],
   );

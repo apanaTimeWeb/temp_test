@@ -132,11 +132,11 @@ describe('ManagerMembersGroupAdmission unit suite', () => {
     assert.ok(calls.some((c) => c.sql.includes('FROM public.admin_membership_plans') && c.sql.includes('FOR UPDATE')));
     assert.ok(calls.some((c) => c.sql.includes('FROM public.admin_shifts') && c.sql.includes('FOR UPDATE')));
     assert.ok(calls.some((c) => c.sql.includes('RETURNING') && c.sql.includes('created_at::text')));
-    // Per-member payment rows (2 rows, NOT 1 row attached only to member[0]!) + PENDING status due to balance
+    // Per-member payment rows (2 rows, NOT 1 row attached only to member[0]!); collected partial payment is PAID so Daily Settlement counts it
     const payInserts = calls.filter((c) => c.sql.includes('INSERT INTO public.admin_payments'));
     assert.equal(payInserts.length, 2);
-    assert.equal(payInserts[0].params[11], 'PENDING');
-    assert.equal(payInserts[1].params[11], 'PENDING');
+    assert.equal(payInserts[0].params[11], 'PAID');
+    assert.equal(payInserts[1].params[11], 'PAID');
     assert.equal(payInserts[0].params[6], '50000');
     assert.equal(payInserts[1].params[6], '50000');
     // Balanced accrual ledger: 3 pairs per member (AR/Rev, Disc/AR, Cash/AR) = 6 inserts

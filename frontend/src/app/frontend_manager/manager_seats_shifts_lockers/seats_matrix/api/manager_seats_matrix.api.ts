@@ -16,7 +16,7 @@ import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { z } from 'zod';
 
-const MATRIX_PAGE_LIMIT = 200;
+const MATRIX_PAGE_LIMIT = 100;
 const MATRIX_MAX_PAGES = 10;
 
 export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey: string) {
@@ -159,7 +159,7 @@ function normalizeCandidateShift(raw?: string): ShiftType {
 }
 
 export async function fetchManagerSeatMatrixCandidates(): Promise<RegisteredStudentCandidate[]> {
-  const raw = await fetchAllPagedRecords(MANAGER_SEATS_MATRIX_API.CANDIDATES, 200);
+  const raw = await fetchAllPagedRecords(MANAGER_SEATS_MATRIX_API.CANDIDATES, 100);
   return raw.map((item) => ({
     id: requiredString(item, 'id'),
     name: requiredString(item, 'name'),

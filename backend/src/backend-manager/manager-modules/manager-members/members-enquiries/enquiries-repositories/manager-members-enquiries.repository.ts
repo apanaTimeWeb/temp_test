@@ -109,7 +109,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     if (actor.actorBranchId && row.branch_id !== actor.actorBranchId) throw new ManagerMembersEnquiriesForbiddenException('Cross-branch access denied');
     assertEnquiryTransitionAllowed(row.status, input.status);
     await manager.query(
-      `UPDATE public.admin_enquiries SET status = $4, lost_reason = CASE WHEN $4 = 'LOST' THEN COALESCE($5, lost_reason) ELSE NULL END,
+      `UPDATE public.admin_enquiries SET status = $4::varchar, lost_reason = CASE WHEN $4::varchar = 'LOST' THEN COALESCE($5::varchar, lost_reason) ELSE NULL END,
           revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
       [libraryId, row.branch_id, enquiryId, input.status, input.reason],

@@ -91,7 +91,7 @@ export async function fulfillPaymentPromiseTx(
   const debitAccount = DEBIT_ACCOUNT_MAP[String(mode).toUpperCase()] ?? 'CASH_RECEIPTS';
 
   await manager.query(
-    `UPDATE public.manager_payment_promises SET status = 'FULFILLED'::public.manager_payment_promises_status_enum, fulfilled_date = $3::date, revision = revision + 1, updated_at = NOW()
+    `UPDATE public.manager_payment_promises SET status = 'FULFILLED'::public.manager_payment_promises_status_enum, fulfilled_date = $3::date, updated_at = NOW()
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
     [libraryId, promise.branch_id, businessDate, promise.id],
   );

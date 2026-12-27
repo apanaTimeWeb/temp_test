@@ -239,7 +239,11 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
               expiryFilter={expiryFilter} setExpiryFilter={(val) => { setExpiryFilter(val); setPage(0); }}
               hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters}
               sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
-              onSelectMemberProfile={(memberId) => { setProfileSearch(memberId); setActiveTab('Member Profile'); }}
+              onSelectMemberProfile={(memberId) => {
+                const selected = sortedMembers.find((item) => item.id === memberId);
+                setProfileSearch(selected?.smartId?.trim() || memberId);
+                setActiveTab('Member Profile');
+              }}
               selectedIds={selectedIds} onToggleSelectOne={toggleSelectOne} onToggleSelectAll={toggleSelectAll}
               onOpenBulkWhatsApp={() => setIsModalOpen(true)} bulkWhatsAppLoadedCount={selectedMembers.length > 0 ? selectedMembers.length : sortedMembers.length} onQuickWhatsApp={quickWhatsApp}
               page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}

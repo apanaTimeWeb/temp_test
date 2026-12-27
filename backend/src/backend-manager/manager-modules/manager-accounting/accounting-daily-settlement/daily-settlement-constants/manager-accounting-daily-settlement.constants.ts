@@ -59,10 +59,10 @@ export const MANAGER_DAILY_SETTLEMENT_EVENTS = {
 } as const;
 
 export const MANAGER_DAILY_SETTLEMENT_MESSAGES = {
-  LISTED: 'messages.manager_accounting_daily_settlement.listed',
-  KPIS_LOADED: 'messages.manager_accounting_daily_settlement.kpisLoaded',
-  EXPORTED: 'messages.manager_accounting_daily_settlement.exported',
-  SETTLED: 'messages.manager_accounting_daily_settlement.settled',
+  LISTED: 'Daily settlements loaded successfully.',
+  KPIS_LOADED: 'Daily settlement KPIs loaded successfully.',
+  EXPORTED: 'Daily settlements CSV exported successfully.',
+  SETTLED: 'Shift daily settlement submitted successfully.',
 } as const;
 
 export const MANAGER_DAILY_SETTLEMENT_ERRORS = {

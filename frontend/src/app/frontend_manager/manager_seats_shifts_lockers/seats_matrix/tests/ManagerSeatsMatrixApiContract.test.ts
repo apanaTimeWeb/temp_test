@@ -47,7 +47,7 @@ describe('manager_seats_matrix.api contract', () => {
 
     const rows = await fetchManagerSeatsMatrix();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.SEAT_MATRIX}?page=1&limit=200`);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.SEAT_MATRIX}?page=1&limit=100`);
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe('S-1');
     expect(rows[0].status).toBe('occupied');
@@ -132,7 +132,7 @@ describe('manager_seats_matrix.api contract', () => {
 
     const candidates = await fetchManagerSeatMatrixCandidates();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.CANDIDATES}?page=1&limit=200`);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.CANDIDATES}?page=1&limit=100`);
     expect(candidates).toHaveLength(1);
     expect(candidates[0]).toMatchObject({
       id: 'mem-uuid-1',

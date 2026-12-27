@@ -123,7 +123,7 @@ export abstract class ManagerMembersIdCardGeneratorReadRepository {
   ): Promise<{ items: ManagerIdCardCandidateDto[]; total: number; page: number; limit: number }> {
     const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
     const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
-    const limit = Math.min(MANAGER_ID_CARD_LIMITS.CANDIDATES_MAX, Math.max(1, Number(opts?.limit ?? MANAGER_ID_CARD_LIMITS.CANDIDATES_MAX)));
+    const limit = Math.min(MANAGER_ID_CARD_LIMITS.LIST_LIMIT_MAX, Math.max(1, Number(opts?.limit ?? MANAGER_ID_CARD_LIMITS.LIST_LIMIT_MAX)));
     const page = Math.max(1, Number(opts?.page ?? 1));
     const offset = (page - 1) * limit;
     const countRows = (await manager.query(

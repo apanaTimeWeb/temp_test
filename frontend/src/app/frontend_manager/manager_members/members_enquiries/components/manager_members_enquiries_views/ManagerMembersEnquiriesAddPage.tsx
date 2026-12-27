@@ -131,7 +131,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               {errors.phone && <p id="enq-phone-error" className="crm-error text-danger mt-1" role="alert">{errors.phone.message}</p>}
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <input
                 id="enq-shift"
                 type="text"
@@ -142,14 +142,14 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               />
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <select id="enq-source" className="mgr-select w-full" {...register('source')}>
                 <option value="">{tManagerUi('how_did_they_find_us')}</option>
                 {MANAGER_CRM_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
               </select>
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <input
                 id="enq-handled-by"
                 type="text"
@@ -160,7 +160,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               />
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <textarea maxLength={1000} id="enq-notes" rows={2} className="mgr-input w-full resize-none" {...register('notes')} />
             </div>
           </div>

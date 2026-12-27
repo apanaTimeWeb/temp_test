@@ -67,9 +67,16 @@ export class ManagerMembersDirectoryReadRepository {
       baseWhere += ` AND m.branch_id = $${baseParams.length}::uuid`;
     }
     if (filters.search) {
-      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      const trimmedSearch = filters.search.trim();
+      const escaped = trimmedSearch.replace(/[%_\\]/g, '\\$&');
       baseParams.push(`%${escaped}%`);
-      baseWhere += ` AND (m.name ILIKE $${baseParams.length} ESCAPE '\\' OR m.phone ILIKE $${baseParams.length} ESCAPE '\\' OR m.member_code ILIKE $${baseParams.length} ESCAPE '\\')`;
+      const likeIdx = baseParams.length;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedSearch)) {
+        baseParams.push(trimmedSearch.toLowerCase());
+        baseWhere += ` AND (m.name ILIKE $${likeIdx} ESCAPE '\\' OR m.phone ILIKE $${likeIdx} ESCAPE '\\' OR m.member_code ILIKE $${likeIdx} ESCAPE '\\' OR m.id = $${baseParams.length}::uuid)`;
+      } else {
+        baseWhere += ` AND (m.name ILIKE $${likeIdx} ESCAPE '\\' OR m.phone ILIKE $${likeIdx} ESCAPE '\\' OR m.member_code ILIKE $${likeIdx} ESCAPE '\\')`;
+      }
     }
     if (filters.plan) {
       baseParams.push(filters.plan);

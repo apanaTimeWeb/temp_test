@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerMembersEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import { maskManagerEnquiriesPhone } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { AlertTriangle,Check,X,XCircle } from 'lucide-react';
 import { useEffect,useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -102,7 +103,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
           <div>
             <span className="text-text-secondary">Candidate: </span>
             <span className="font-semibold text-primary-text">{enquiry.name}</span>
-            <span className="text-text-secondary font-mono ml-2">({enquiry.phone})</span>
+            <span className="text-text-secondary font-mono ml-2">({maskManagerEnquiriesPhone(enquiry.phone)})</span>
           </div>
           {enquiry.shift && (
             <span className="text-primary-text bg-primary-subtle border border-primary px-2 py-0.5 rounded-md text-xs">

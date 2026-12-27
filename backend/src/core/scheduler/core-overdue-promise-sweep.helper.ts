@@ -11,7 +11,6 @@ export async function runOverduePromiseBrokenSweep(dataSource: DataSource): Prom
       `WITH overdue AS (
          UPDATE public.manager_payment_promises pp
             SET status = 'BROKEN'::public.manager_payment_promises_status_enum,
-                revision = pp.revision + 1,
                 updated_at = CURRENT_TIMESTAMP
            FROM public.libraries l
           WHERE l.id = pp.library_id

@@ -26,7 +26,7 @@ describe('manager_seats_history.api contract', () => {
 
     const rows = await fetchManagerSeatsHistory();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_HISTORY_API.HISTORY}?page=1&limit=200`);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_HISTORY_API.HISTORY}?page=1&limit=100`);
     expect(rows).toHaveLength(2);
     expect(rows[0].seatNo).toBe('A-12');
     expect(rows[0].reason).toBe('Admission');

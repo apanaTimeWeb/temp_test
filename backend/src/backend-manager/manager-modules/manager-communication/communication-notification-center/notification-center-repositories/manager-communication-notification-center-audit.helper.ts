@@ -17,13 +17,13 @@ import type {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const NOTIFICATION_SELECT_COLUMNS = `
-  id, branch_id AS "branchId", title, message, category, priority,
+  id, branch_id AS "branchId", title, message, category, priority::text AS priority,
   icon, action_link AS "actionLink", is_read AS "isRead", revision,
   target_roles AS "targetRoles", created_at::text AS "createdAt"
 `;
 
 export const NOTIFICATION_SELECT_COLUMNS_USER = `
-  n.id, n.branch_id AS "branchId", n.title, n.message, n.category, n.priority,
+  n.id, n.branch_id AS "branchId", n.title, n.message, n.category, n.priority::text AS priority,
   n.icon, n.action_link AS "actionLink", COALESCE(nr.is_read, false) AS "isRead", n.revision,
   n.target_roles AS "targetRoles", n.created_at::text AS "createdAt"
 `;
