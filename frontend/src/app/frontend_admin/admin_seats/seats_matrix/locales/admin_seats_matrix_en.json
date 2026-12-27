@@ -135,7 +135,7 @@
     "toastBulkBranchRequired": "Select a branch before generating seats.",
     "toastBulkCreated": "Created {count} seat(s) in branch.",
     "toastBulkFailed": "{count} seat(s) failed: {error}",
-    "headerTitleAll": "Smart Library Network · Seat Matrix",
+    "headerTitleAll": "Library Management · Seat Matrix",
     "headerTitleBranch": "{branch} · Floor Plan & Seat Matrix",
     "headerSubtitle": "Visual desk layout, 4-shift real-time occupancy (Morning, Afternoon, Evening, Night), and student allocations",
     "viewFloorPlan": "Floor Plan",

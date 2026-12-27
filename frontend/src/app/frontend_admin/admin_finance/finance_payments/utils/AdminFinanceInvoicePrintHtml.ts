@@ -25,7 +25,7 @@ export function generateInvoicePrintHtml(payment: AdminFinancePayment, calcs: In
     <!DOCTYPE html><html><head><title>Tax Invoice - ${escapeInvoiceHtml(calcs.invoiceNumber)}</title><style>${ADMIN_FINANCE_INVOICE_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="logo-area">SMART LIBRARY NETWORK</div><div style="color: #64748b; font-size: 12px; margin-top: 3px;">Branch: ${escapeInvoiceHtml(payment.branch || '—')} · Tax Invoice (SAC 999293)</div></div>
+          <div><div class="logo-area">LIBRARY MANAGEMENT</div><div style="color: #64748b; font-size: 12px; margin-top: 3px;">Branch: ${escapeInvoiceHtml(payment.branch || '—')} · Tax Invoice (SAC 999293)</div></div>
           <div style="text-align: right;"><span class="badge">ORIGINAL TAX INVOICE</span><div style="font-size: 16px; font-weight: bold; margin-top: 6px;">${escapeInvoiceHtml(calcs.invoiceNumber)}</div><div style="color: #64748b; font-size: 12px;">Date: ${escapeInvoiceHtml(formatDate(payment.date))}</div></div>
         </div>
         <div class="info-grid">

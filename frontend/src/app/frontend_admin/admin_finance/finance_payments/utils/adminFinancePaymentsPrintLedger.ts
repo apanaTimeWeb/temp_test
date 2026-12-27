@@ -39,7 +39,7 @@ export function printFinancePaymentsLedger(
   printWindow.opener = null;
   const dateStr = escapeLedgerHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Fee Collections & Payments Ledger</title><style>${LEDGER_PRINT_CSS}</style></head>
+    <!DOCTYPE html><html><head><title>Library Management - Fee Collections & Payments Ledger</title><style>${LEDGER_PRINT_CSS}</style></head>
       <body>
         <div class="header">
           <div><div class="title">Library Network · Payments & Receipts Ledger</div><div class="subtitle">Scope: ${escapeLedgerHtml(branchLabel)} · Range: ${escapeLedgerHtml(timeRangeLabel)} · Records: ${visible.length}</div></div>

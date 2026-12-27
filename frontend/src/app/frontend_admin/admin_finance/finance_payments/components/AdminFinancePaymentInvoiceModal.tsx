@@ -66,7 +66,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
       (payment.txnId ? `Txn ID: ${payment.txnId}\n` : '') +
       `Status: Paid & Verified\n` +
       `---------------------------------\n` +
-      `Smart Library Network Accounts`;
+      `Library Management Accounts`;
     const waUrl = buildWhatsAppLink(payment.studentPhone, text);
     const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;

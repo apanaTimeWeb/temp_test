@@ -106,7 +106,7 @@ export function printComplaintsReport(filtered: Complaint[], branchLabel: string
       .open { background: #fee2e2; color: #b91c1c; } .in-prog { background: #fef3c7; color: #b45309; } .resolved { background: #dcfce7; color: #15803d; }
     </style></head>
     <body>
-      <div class="header"><div><div class="title">SMART LIBRARY NETWORK - GRIEVANCES REPORT</div><div>Branch: ${escapeComplaintHtml(branchLabel)}</div></div>
+      <div class="header"><div><div class="title">LIBRARY MANAGEMENT - GRIEVANCES REPORT</div><div>Branch: ${escapeComplaintHtml(branchLabel)}</div></div>
       <div style="text-align: right;"><div>Date: ${escapeComplaintHtml(new Date().toLocaleDateString('en-IN'))}</div><div>Total Tickets: ${filtered.length}</div></div></div>
       <table><thead><tr><th>Ticket ID</th><th>Student Name</th><th>Seat/Room</th><th>Subject</th><th>Category</th><th>Status</th><th>Date Logged</th><th>Resolution</th></tr></thead>
       <tbody>${filtered.map((c) => `<tr><td><strong>${escapeComplaintHtml(formatTicketRef(c.id))}</strong></td><td>${escapeComplaintHtml(c.student)}</td><td>${escapeComplaintHtml(c.seatNumber ?? '-')}</td><td>${escapeComplaintHtml(c.title)}</td><td>${escapeComplaintHtml(c.category ?? 'General')}</td><td><span class="badge ${c.status === 'Open' ? 'open' : c.status === 'In Progress' ? 'in-prog' : 'resolved'}">${escapeComplaintHtml(c.status)}</span></td><td>${escapeComplaintHtml(c.date)}</td><td>${c.status === 'Resolved' ? `${escapeComplaintHtml(c.resolvedNote)} (By ${escapeComplaintHtml(maskActor(c.resolvedBy) || 'Staff Member')})` : 'Pending'}</td></tr>`).join('')}</tbody></table>

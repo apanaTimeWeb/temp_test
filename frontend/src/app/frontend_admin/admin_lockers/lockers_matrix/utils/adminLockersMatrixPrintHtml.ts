@@ -47,10 +47,10 @@ export function printLockersMatrixRoster(
     }
   };
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Locker Allotment & Custody Roster</title><style>${LOCKER_ROSTER_CSS}</style></head>
+    <!DOCTYPE html><html><head><title>Library Management - Locker Allotment & Custody Roster</title><style>${LOCKER_ROSTER_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="title">Smart Library Network · Locker Asset Custody & Allotment Roster</div><div class="subtitle">Branch: ${escapeLockerHtml(activeBranchFilter)} · Total Lockers: ${visibleLockers.length} · Free: ${stats.free} · Occupied: ${stats.occupied}</div></div>
+          <div><div class="title">Library Management · Locker Asset Custody & Allotment Roster</div><div class="subtitle">Branch: ${escapeLockerHtml(activeBranchFilter)} · Total Lockers: ${visibleLockers.length} · Free: ${stats.free} · Occupied: ${stats.occupied}</div></div>
           <div style="font-size: 11px; text-align: right; color: #475569;"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Custodian:</strong> Front Desk Administration</div></div>
         </div>
         <div class="policy"><strong>Active Policy:</strong> Monthly Rent: ${escapeLockerHtml(fmtMoney(pricingPolicy.monthlyRent))} · Key Security Deposit: ${escapeLockerHtml(fmtMoney(pricingPolicy.securityDeposit))} (Refundable) · Lost Key Replacement: ${escapeLockerHtml(fmtMoney(pricingPolicy.lostKeyFee))}</div>

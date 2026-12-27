@@ -152,7 +152,7 @@
     "PARDON_LIFT_BAN": "Pardon / Lift Ban",
     "BAN_ALERT_NETWORK_TITLE": "Network-Wide Bar Enforced",
     "BAN_ALERT_BRANCH_TITLE": "Branch Bar Enforced",
-    "BAN_ALERT_NETWORK_DESC": "Student is strictly prohibited from admission, seat reservation, or turnstile entry across ALL smart library network branches.",
+    "BAN_ALERT_NETWORK_DESC": "Student is strictly prohibited from admission, seat reservation, or turnstile entry across ALL library branches.",
     "BAN_ALERT_BRANCH_DESC": "Student is prohibited from entering {branch}.",
     "DOSSIER_OFFICER": "Sanctioning Officer",
     "DOSSIER_VACATED_SEAT": "Vacated Seat",

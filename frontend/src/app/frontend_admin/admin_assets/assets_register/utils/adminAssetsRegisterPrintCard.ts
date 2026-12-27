@@ -26,7 +26,7 @@ export function buildAssetDetailPrintHtml(asset: AdminAssetRecord): string {
     <!DOCTYPE html><html><head><title>Asset Specification Card - ${escapeAssetHtml(asset.assetCode)}</title><style>${ASSET_CARD_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="logo">SMART LIBRARY NETWORK</div><div style="font-size: 11px; color: #64748b;">Central Capital Infrastructure Division · Branch: ${escapeAssetHtml(asset.branchName)}</div></div>
+          <div><div class="logo">LIBRARY MANAGEMENT</div><div style="font-size: 11px; color: #64748b;">Central Capital Infrastructure Division · Branch: ${escapeAssetHtml(asset.branchName)}</div></div>
           <div style="text-align: right;"><span class="badge" style="background:#e0e7ff; color:#3730a3;">ASSET HEALTH CARD</span><div style="font-size: 13px; font-weight: bold; margin-top: 4px;">Tag: ${escapeAssetHtml(asset.assetCode)}</div><div style="font-size: 10px; color: #64748b;">Status: ${escapeAssetHtml(asset.status)}</div></div>
         </div>
         <div style="margin-bottom: 12px;">

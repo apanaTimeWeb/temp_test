@@ -48,10 +48,10 @@ export function printAdminMembersRoster(members: readonly AdminMembersMember[], 
     minute: '2-digit',
   }));
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Member Directory Roster</title><style>${ROSTER_PRINT_CSS}</style></head>
+    <!DOCTYPE html><html><head><title>Library Management - Member Directory Roster</title><style>${ROSTER_PRINT_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="title">Smart Library Network · Member Roster</div><div class="subtitle">Scope: ${escapeHtml(branchName)} · Total Records: ${members.length}</div></div>
+          <div><div class="title">Library Management · Member Roster</div><div class="subtitle">Scope: ${escapeHtml(branchName)} · Total Records: ${members.length}</div></div>
           <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div>
         </div>
         <table>

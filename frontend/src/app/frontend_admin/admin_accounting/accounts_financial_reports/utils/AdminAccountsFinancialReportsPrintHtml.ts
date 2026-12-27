@@ -51,7 +51,7 @@ export function printFinancialReport(spec: FinancialReportExportSpec): void {
   const totalMargin = spec.totalIncomeMinor > 0 ? ((totalProfitMinor / spec.totalIncomeMinor) * 100).toFixed(1) : '0.0';
 
   const html = `
-    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Financial Report - Smart Library Network</title><style>${PRINT_STYLES}</style></head>
+    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Financial Report - Library Management</title><style>${PRINT_STYLES}</style></head>
     <body>
       <div class="header">
         <div><div class="logo-title">SMART LIBRARY SYSTEM</div><div class="subtitle">Official Executive Financial Statement & P&L Audit</div></div>

@@ -19,7 +19,7 @@ export function downloadPaymentInvoicePdf(payment: AdminFinancePayment): void {
   const { invoiceNumber, totalAmount, taxableAmount, cgst, sgst } = calculateInvoiceAmounts(payment);
 
   const blob = buildSimplePdfBlob({
-    title: 'SMART LIBRARY NETWORK - GST TAX INVOICE',
+    title: 'LIBRARY MANAGEMENT - GST TAX INVOICE',
     subtitle: `Branch: ${payment.branch || '—'} | Tax Invoice (SAC 999293)`,
     themeColor: [0.03, 0.45, 0.65],
     meta: [
@@ -50,7 +50,7 @@ export function downloadPaymentReceiptPdf(payment: AdminFinancePayment): void {
     ? resolvePaymentMajorAmount(payment.lateFee, ccy, payment.amountUnit ?? 'major')
     : 0;
   const blob = buildSimplePdfBlob({
-    title: 'SMART LIBRARY NETWORK - OFFICIAL RECEIPT',
+    title: 'LIBRARY MANAGEMENT - OFFICIAL RECEIPT',
     subtitle: `Branch: ${payment.branch || '—'} | Study Desk & Membership`,
     themeColor: [0.02, 0.47, 0.34],
     meta: [

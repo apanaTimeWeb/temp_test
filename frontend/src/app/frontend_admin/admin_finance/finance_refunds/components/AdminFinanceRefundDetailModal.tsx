@@ -41,7 +41,7 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
     printWindow.opener = null;
     printWindow.document.open();
     printWindow.document.write(buildRefundDetailPrintHtml(refund, {
-      orgTitle: tl('REF_PRINT_ORG', 'SMART LIBRARY NETWORK'),
+      orgTitle: tl('REF_PRINT_ORG', 'LIBRARY MANAGEMENT'),
       feeRefundType: tl('REF_BADGE_FEE', 'Fee Refund'),
       depositRefundType: tl('REF_BADGE_DEPOSIT', 'Security Deposit Refund'),
       voucherBadge: tl('REF_PRINT_BADGE', 'REFUND SETTLEMENT VOUCHER'),
