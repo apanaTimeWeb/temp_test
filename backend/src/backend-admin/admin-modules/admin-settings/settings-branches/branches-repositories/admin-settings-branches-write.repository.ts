@@ -48,22 +48,22 @@ export class AdminSettingsBranchesWriteRepository {
     const rows = extractReturningRows(
       await manager.query(
         `INSERT INTO public.admin_branch_settings
-           (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
+           (id, library_id, branch_id, manager_name, timing_label, total_capacity, locker_capacity, status, support_phone, support_email, address_override)
          VALUES
-           ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::integer, $7::text::public.admin_branch_settings_status_enum, $8, $9, $10)
+           ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::integer, $14::integer, $7::text::public.admin_branch_settings_status_enum, $8, $9, $10)
          RETURNING branch_id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                    $11::text AS name, $12::text AS code, $13::text AS city,
                    address_override AS address, support_phone AS phone, support_email AS email,
-                   manager_name, timing_label, total_capacity, status::text AS status, updated_at`,
+                   manager_name, timing_label, total_capacity, locker_capacity, status::text AS status, updated_at`,
         [
           randomUUID(), input.libraryId, input.branchId, input.managerName, input.timingLabel,
           input.totalCapacity, input.status, input.phone, input.email, input.address,
-          input.name, input.code, input.city,
+          input.name, input.code, input.city, input.lockerCapacity ?? 0,
         ],
       ),
     ) as AdminSettingsBranchDbRow[];
     if (!rows[0]) throw new AdminSettingsBranchesTransactionFailedException();
-    return this.mapper.toDomain({ ...rows[0], active_seat_count: 0 });
+    return this.mapper.toDomain({ ...rows[0], active_seat_count: 0, active_locker_count: 0 });
   }
 
   /** Upserts branch operational settings preserving live public.branches defaults on first write and allowing explicit null clears. */
@@ -76,9 +76,10 @@ export class AdminSettingsBranchesWriteRepository {
     const rows = extractReturningRows(
       await manager.query(
         `INSERT INTO public.admin_branch_settings
-           (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
+           (id, library_id, branch_id, manager_name, timing_label, total_capacity, locker_capacity, status, support_phone, support_email, address_override)
          SELECT
            $1::uuid, b.library_id, b.id, $4, COALESCE($5, b.working_hours), COALESCE($6::integer, b.capacity, 0),
+           COALESCE($16::integer, 0),
            COALESCE(
              $7::text::public.admin_branch_settings_status_enum,
              CASE WHEN LOWER(COALESCE(b.status, 'active')) = 'active' THEN 'ACTIVE'::public.admin_branch_settings_status_enum ELSE 'INACTIVE'::public.admin_branch_settings_status_enum END
@@ -92,6 +93,7 @@ export class AdminSettingsBranchesWriteRepository {
            manager_name = CASE WHEN $11::boolean THEN EXCLUDED.manager_name ELSE admin_branch_settings.manager_name END,
            timing_label = CASE WHEN $12::boolean THEN $5 ELSE admin_branch_settings.timing_label END,
            total_capacity = CASE WHEN $6::integer IS NOT NULL THEN EXCLUDED.total_capacity ELSE admin_branch_settings.total_capacity END,
+           locker_capacity = CASE WHEN $16::integer IS NOT NULL THEN $16::integer ELSE admin_branch_settings.locker_capacity END,
            status = CASE WHEN $7::text IS NOT NULL THEN $7::text::public.admin_branch_settings_status_enum ELSE admin_branch_settings.status END,
            support_phone = CASE WHEN $13::boolean THEN EXCLUDED.support_phone ELSE admin_branch_settings.support_phone END,
            support_email = CASE WHEN $14::boolean THEN EXCLUDED.support_email ELSE admin_branch_settings.support_email END,
@@ -107,11 +109,11 @@ export class AdminSettingsBranchesWriteRepository {
                    COALESCE(support_email, (SELECT b.email FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS email,
                    manager_name,
                    COALESCE(timing_label, (SELECT b.working_hours FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS timing_label,
-                   total_capacity, status::text AS status, updated_at`,
+                   total_capacity, locker_capacity, status::text AS status, updated_at`,
         [
           randomUUID(), input.libraryId, input.branchId, input.managerName ?? null, input.timingLabel ?? null,
           input.totalCapacity, input.status, input.phone ?? null, input.email ?? null, input.address ?? null,
-          hasManager, hasTiming, hasPhone, hasEmail, hasAddress,
+          hasManager, hasTiming, hasPhone, hasEmail, hasAddress, input.lockerCapacity ?? null,
         ],
       ),
     ) as AdminSettingsBranchDbRow[];

@@ -202,9 +202,12 @@ describe('AdminSeatsMatrix unit suite', () => {
     const planQuery = queries.find((q) => q.sql.includes('FROM public.admin_membership_plans'));
     assert.ok(planQuery);
     assert.equal(planQuery.sql.includes("IN ('ALL', 'ALL BRANCHES')"), true);
+    assert.equal(planQuery.sql.includes("unnest(string_to_array(mp.branch_applicability, ','))"), true);
+    assert.equal(planQuery.sql.includes('LOWER(BTRIM(tok)) = LOWER(BTRIM($2))'), true);
     assert.equal(planQuery.sql.includes('FROM public.branches b'), true);
     assert.equal(planQuery.sql.includes('BTRIM(b.name)'), true);
-    assert.equal(planQuery.sql.includes("branch_applicability ILIKE '%' || $2 || '%'"), true);
+    assert.equal(planQuery.sql.includes('LOWER(BTRIM(tok)) = LOWER(BTRIM(b.name))'), true);
+    assert.equal(planQuery.sql.includes('ILIKE'), false);
     assert.deepEqual(planQuery.params, [LIB_ID, BRANCH_ID]);
   });
 

@@ -233,14 +233,14 @@ export default function SuperadminPlansPromotionsCreateModal({
                   {planOptions.map((plan) => {
                     const checked = selectedPlanIds.some((id) => id.toLowerCase() === plan.id.toLowerCase());
                     return (
-                      <label key={plan.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 text-xs text-text-primary cursor-pointer min-h-11">
+                      <label key={plan.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 text-xs text-text-primary cursor-pointer min-h-11">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => togglePlan(plan.id)}
                           className="h-4 w-4 accent-primary cursor-pointer shrink-0"
                         />
-                        <span className="truncate font-medium">{plan.name}</span>
+                        <span className="min-w-0 break-words font-medium">{plan.name}</span>
                       </label>
                     );
                   })}

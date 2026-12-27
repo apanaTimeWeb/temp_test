@@ -1,12 +1,13 @@
 'use client';
 // RESPONSIBILITY: Superadmin Create Library Account modal orchestrating Org, Admin, live DB Plan Picker, and real backend creation with error retention.
 // FLOW: SuperadminLibrariesOverviewPageClient -> SuperadminLibrariesCreateAccountModal -> onLibraryCreated -> backend receipt
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, ChevronLeft, ChevronRight, Layers, ShieldCheck, UserCheck, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { useSuperadminLibrariesOverviewConfirm } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverviewConfirm';
 import SuperadminLibrariesCreateStepOrganization from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepOrganization';
 import SuperadminLibrariesCreateStepAdmin from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepAdmin';
 import SuperadminLibrariesCreateStepPlanPicker from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepPlanPicker';
@@ -54,10 +55,33 @@ export default function SuperadminLibrariesCreateAccountModal({
   const [stepError, setStepError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const confirmAction = useSuperadminLibrariesOverviewConfirm();
   useEffect(() => { setMounted(true); }, []);
   useModalScrollLock(Boolean(isOpen && mounted));
 
-  const handleClose = useCallback(() => {
+  const hasUnsavedChanges = useMemo(() => {
+    if (provisioningResult) return false;
+    return (
+      org.libraryName.trim() !== '' ||
+      org.legalBusinessName.trim() !== '' ||
+      org.ownerName.trim() !== '' ||
+      org.contactNumber.trim() !== '' ||
+      org.emailAddress.trim() !== '' ||
+      org.address.trim() !== '' ||
+      org.city.trim() !== '' ||
+      org.state.trim() !== '' ||
+      org.pincode.trim() !== '' ||
+      (org.taxRegistrationNumber ?? '').trim() !== '' ||
+      (org.website ?? '').trim() !== '' ||
+      admin.adminName.trim() !== '' ||
+      admin.adminEmail.trim() !== '' ||
+      admin.mobileNumber.trim() !== '' ||
+      (admin.tempPassword ?? '').trim() !== '' ||
+      planSelection.planId !== ''
+    );
+  }, [admin, org, planSelection.planId, provisioningResult]);
+
+  const forceClose = useCallback(() => {
     setStep(1);
     setOrg(INITIAL_ORG_STATE);
     setAdmin(INITIAL_ADMIN_STATE);
@@ -69,9 +93,30 @@ export default function SuperadminLibrariesCreateAccountModal({
     onClose();
   }, [onClose]);
 
+  const handleClose = useCallback(async () => {
+    if (isExecuting) return;
+    if (hasUnsavedChanges) {
+      const ok = await confirmAction(
+        'You have unsaved details in the New Library form. Discard changes and close?',
+        {
+          title: 'Discard Unsaved Library Details?',
+          confirmLabel: 'Discard & Close',
+          cancelLabel: 'Keep Editing',
+          destructive: true,
+        },
+      );
+      if (!ok) return;
+    }
+    forceClose();
+  }, [confirmAction, forceClose, hasUnsavedChanges, isExecuting]);
+
   useEffect(() => {
     if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') handleClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('dialog[data-superadmin-confirm][open]')) return;
+      void handleClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, handleClose]);
@@ -144,7 +189,7 @@ export default function SuperadminLibrariesCreateAccountModal({
   const modalContent = (
     <div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !hasUnsavedChanges) void handleClose(); }}
     >
       <div
         className="relative w-full max-w-4xl rounded-2xl border border-border bg-card shadow-dialog text-text-primary max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
@@ -169,7 +214,7 @@ export default function SuperadminLibrariesCreateAccountModal({
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={() => void handleClose()}
             aria-label="Close modal"
             className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0 min-h-11 min-w-11 flex items-center justify-center"
           >
@@ -241,7 +286,7 @@ export default function SuperadminLibrariesCreateAccountModal({
               isExecuting={isExecuting}
               submitError={submitError}
               onExecuteProvisioning={() => void handleExecute()}
-              onDone={handleClose}
+              onDone={forceClose}
             />
           )}
         </div>
@@ -270,7 +315,7 @@ export default function SuperadminLibrariesCreateAccountModal({
             ) : (
               <button
                 type="button"
-                onClick={handleClose}
+                onClick={() => void handleClose()}
                 className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer min-h-11"
               >
                 Cancel

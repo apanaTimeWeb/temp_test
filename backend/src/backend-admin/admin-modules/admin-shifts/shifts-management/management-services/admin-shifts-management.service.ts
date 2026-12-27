@@ -152,7 +152,7 @@ export class AdminShiftsManagementService {
         if (!branchOk) throw new AdminShiftsManagementNotFoundException();
         const created = await this.writeRepository.createShift(manager, {
           libraryId: validLibraryId, branchId, name: dto.name.trim(), startTime: dto.startTime,
-          endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, currency: dto.currency ?? ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY, capacity: dto.capacity ?? 60,
+          endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, currency: dto.currency ?? ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY, capacity: dto.capacity ?? 0,
         });
         await this.recordMutation(manager, {
           libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SHIFTS_MANAGEMENT_EVENTS.CREATED,
@@ -197,7 +197,7 @@ export class AdminShiftsManagementService {
             throw new AdminShiftsManagementConflictException('Cannot deactivate a shift with active assigned members');
           }
         }
-        if (dto.capacity !== undefined && existing.occupancy !== undefined && dto.capacity < existing.occupancy) {
+        if (dto.capacity !== undefined && dto.capacity > 0 && existing.occupancy !== undefined && dto.capacity < existing.occupancy) {
           throw new AdminShiftsManagementConflictException(`Cannot shrink shift capacity (${dto.capacity}) below active occupancy (${existing.occupancy})`);
         }
         const updated = await this.writeRepository.updateShift(

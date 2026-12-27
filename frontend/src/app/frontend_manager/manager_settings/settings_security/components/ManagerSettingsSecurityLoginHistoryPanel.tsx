@@ -13,6 +13,15 @@ interface ManagerSettingsSecurityLoginHistoryPanelProps {
   onServerPageChange?: (page: number) => void;
 }
 
+function toLocalIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (Number.isNaN(dt.getTime())) return null;
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function ManagerSettingsSecurityLoginHistoryPanel({
   history,
   serverTotal,
@@ -22,10 +31,21 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
 }: ManagerSettingsSecurityLoginHistoryPanelProps) {
   const tUi = useTranslations('manager.manager_settings_security.ui');
   const [filter, setFilter] = useState<'all' | 'success' | 'failed'>('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  const filteredHistory = useMemo(() => (filter === 'all' ? history : history.filter((item) => item.status === filter)), [history, filter]);
+  const filteredHistory = useMemo(() => history.filter((item) => {
+    if (filter !== 'all' && item.status !== filter) return false;
+    if (dateFrom || dateTo) {
+      const d = toLocalIsoDate(item.timestamp);
+      if (!d) return false;
+      if (dateFrom && d < dateFrom) return false;
+      if (dateTo && d > dateTo) return false;
+    }
+    return true;
+  }), [history, filter, dateFrom, dateTo]);
   const totalPages = Math.max(1, Math.ceil(filteredHistory.length / pageSize));
   const effectivePage = Math.min(Math.max(0, page), totalPages - 1);
   const startItem = filteredHistory.length === 0 ? 0 : effectivePage * pageSize + 1;
@@ -63,6 +83,24 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           </button>
         </div>
       </div>
+
+      {history.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>From</span>
+            <input type="date" data-testid="manager_settings_security-history-date-from" aria-label="Filter login history date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>To</span>
+            <input type="date" data-testid="manager_settings_security-history-date-to" aria-label="Filter login history date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button type="button" data-testid="manager_settings_security-history-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+              Clear Dates
+            </button>
+          )}
+        </div>
+      )}
 
       {filteredHistory.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-6 text-center">

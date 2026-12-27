@@ -92,7 +92,7 @@ export function useManagerAccountsDailySettlementData(settlementDate: string, li
     },
   });
 
-  const entries = query.data ?? [];
+  const entries = useMemo(() => query.data ?? [], [query.data]);
   const availableShifts = useMemo(() => {
     const names = (shiftsQuery.data ?? []).map((s) => s.name.trim()).filter(Boolean);
     if (names.length > 0) return names;

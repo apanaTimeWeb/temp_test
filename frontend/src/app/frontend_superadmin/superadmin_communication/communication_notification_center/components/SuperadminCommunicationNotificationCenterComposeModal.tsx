@@ -39,7 +39,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
       idempotencyKeyRef.current = null;
       return;
     }
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsComposeOpen(false); };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) setIsComposeOpen(false); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isComposeOpen, setIsComposeOpen]);
@@ -117,7 +117,8 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
     <div
       className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) setIsComposeOpen(false);
+        const hasDraft = Boolean(watch('title')?.trim() || watch('message')?.trim());
+        if (e.target === e.currentTarget && !hasDraft) setIsComposeOpen(false);
       }}
     >
       <div

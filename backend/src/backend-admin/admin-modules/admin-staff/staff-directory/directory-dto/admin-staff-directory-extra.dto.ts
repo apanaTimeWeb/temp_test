@@ -8,6 +8,7 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsISO4217CurrencyCode,
   IsObject,
   IsOptional,
   IsString,
@@ -61,6 +62,13 @@ export class AdminStaffDirectoryUpdateDto {
   @Matches(/^\d{1,18}$/)
   baseSalaryMinor?: string;
 
+  @ApiPropertyOptional({ example: 'INR' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter uppercase ISO-4217 code' })
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
+  currency?: string;
+
   @ApiPropertyOptional({ type: () => AdminStaffBankDetailsDto })
   @IsOptional()
   @IsObject()
@@ -89,6 +97,18 @@ export class AdminStaffDirectoryListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(40)
   roleLabel?: string;
+
+  @ApiPropertyOptional({ example: '2026-01-01', description: 'Filter staff created on or after YYYY-MM-DD' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateFrom must be YYYY-MM-DD' })
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31', description: 'Filter staff created on or before YYYY-MM-DD' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateTo must be YYYY-MM-DD' })
+  dateTo?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

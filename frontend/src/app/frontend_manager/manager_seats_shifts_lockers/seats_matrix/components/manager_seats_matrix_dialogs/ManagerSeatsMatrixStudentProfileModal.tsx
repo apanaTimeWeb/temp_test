@@ -5,6 +5,7 @@ import { ManagerSeatsMatrixStudentProfileBento } from '@/app/frontend_manager/ma
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
 import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { CheckCircle2, ExternalLink, GraduationCap, MessageCircle, ShieldCheck, X, ZoomIn } from 'lucide-react';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -75,7 +76,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
     : undefined;
   const shiftDisplay =
     matchedShift?.startTime && matchedShift?.endTime
-      ? `${matchedShift.startTime} – ${matchedShift.endTime}`
+      ? `${formatTime12h(matchedShift.startTime)} – ${formatTime12h(matchedShift.endTime)}`
       : shift !== '—'
         ? (shift.toLowerCase().includes('shift') ? shift : `${shift} Shift`)
         : '—';

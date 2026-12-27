@@ -38,7 +38,7 @@ export function SuperadminDataOverviewMain() {
     handleDownloadBackup,
   } = useSuperadminDataOverview();
 
-  if (isLoading) {
+  if (isLoading && !isQuickBackupModalOpen) {
     return <SuperadminDataOverviewSkeleton />;
   }
 

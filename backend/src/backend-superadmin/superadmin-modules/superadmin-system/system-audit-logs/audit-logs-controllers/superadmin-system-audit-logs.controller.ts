@@ -42,6 +42,8 @@ export class SuperadminSystemAuditLogsController {
   @ApiQuery({ name: 'actorId', required: false, type: String })
   @ApiQuery({ name: 'libraryId', required: false, type: String })
   @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'dateFrom', required: false, type: String })
+  @ApiQuery({ name: 'dateTo', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })

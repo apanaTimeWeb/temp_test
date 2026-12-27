@@ -17,6 +17,7 @@ export function buildLiveAdmissionDerivedData(params: {
   watchedPlan: string;
   watchedSeat?: string;
   watchedLocker: string;
+  durationDays?: number;
   manualDiscount: number;
   registrationFee: number;
   securityDeposit: number;
@@ -29,7 +30,7 @@ export function buildLiveAdmissionDerivedData(params: {
   planOptions: DynamicPlanOption[];
   calcResult: CalculationResult;
 } {
-  const { liveOptions, watchedFloor, selectedShifts, watchedPlan, watchedSeat = '', watchedLocker, manualDiscount, registrationFee, securityDeposit } = params;
+  const { liveOptions, watchedFloor, selectedShifts, watchedPlan, watchedSeat = '', watchedLocker, durationDays, manualDiscount, registrationFee, securityDeposit } = params;
   const pricingRules = liveOptions.pricingRules ?? null;
 
   const uniqueZones = Array.from(
@@ -93,6 +94,7 @@ export function buildLiveAdmissionDerivedData(params: {
     watchedSeat,
     watchedLocker,
     lockerMonthlyFee,
+    durationDays,
     manualDiscount,
     registrationFee,
     securityDeposit,

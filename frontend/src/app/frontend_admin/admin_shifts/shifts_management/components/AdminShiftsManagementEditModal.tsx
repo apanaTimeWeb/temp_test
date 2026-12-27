@@ -3,6 +3,7 @@
 
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { getAdminShiftsManagementCurrencySymbol } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { formatShiftTime12h } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementTime';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -21,6 +22,20 @@ export interface AdminShiftsManagementEditModalProps {
 
 const EMPTY_BRANCHES: readonly { id: string; name: string }[] = [];
 
+function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, '');
+  const dotIndex = cleaned.indexOf('.');
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, '');
+}
+
+function parseDecimalInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '.') return null;
+  const num = Number(trimmed);
+  return Number.isFinite(num) ? num : null;
+}
+
 export function AdminShiftsManagementEditModal({
   isOpen,
   onClose,
@@ -35,8 +50,9 @@ export function AdminShiftsManagementEditModal({
   const [name, setName] = useState('');
   const [startTime, setStartTime] = useState('06:00');
   const [endTime, setEndTime] = useState('14:00');
-  const [monthlyPrice, setMonthlyPrice] = useState(700);
-  const [capacity, setCapacity] = useState(24);
+  const [monthlyPrice, setMonthlyPrice] = useState('700');
+  const [hasCustomCapacity, setHasCustomCapacity] = useState(false);
+  const [capacity, setCapacity] = useState('');
   const [branchName, setBranchName] = useState('All Branches');
   const [active, setActive] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -47,8 +63,10 @@ export function AdminShiftsManagementEditModal({
       setName(shift.name);
       setStartTime(shift.startTime || '06:00');
       setEndTime(shift.endTime || '14:00');
-      setMonthlyPrice(shift.monthlyPrice ?? 0);
-      setCapacity(shift.capacity || 24);
+      setMonthlyPrice(String(shift.monthlyPrice ?? 0));
+      const initialCap = Number(shift.capacity);
+      setHasCustomCapacity(initialCap > 0);
+      setCapacity(initialCap > 0 ? String(initialCap) : '');
       setBranchName(shift.branchName || branches[0]?.name || 'All Branches');
       setActive(shift.active);
       setConfirmDiscard(false);
@@ -73,7 +91,10 @@ export function AdminShiftsManagementEditModal({
 
   if (!isOpen || !shift) return null;
 
-  const isDirty = name !== shift.name || startTime !== (shift.startTime || '06:00') || endTime !== (shift.endTime || '14:00') || Number(monthlyPrice) !== Number(shift.monthlyPrice ?? 0) || Number(capacity) !== Number(shift.capacity || 24) || active !== shift.active;
+  const parsedMonthlyPrice = parseDecimalInput(monthlyPrice);
+  const parsedCapacity = capacity === '' ? null : Number(capacity);
+  const initialHasCustomCap = Number(shift.capacity) > 0;
+  const isDirty = name !== shift.name || startTime !== (shift.startTime || '06:00') || endTime !== (shift.endTime || '14:00') || parsedMonthlyPrice !== Number(shift.monthlyPrice ?? 0) || hasCustomCapacity !== initialHasCustomCap || (hasCustomCapacity && parsedCapacity !== Number(shift.capacity)) || active !== shift.active;
   const requestClose = () => { if (!isSaving) { if (isDirty) setConfirmDiscard(true); else onClose(); } };
   const confirmClose = () => { setConfirmDiscard(false); onClose(); };
 
@@ -85,14 +106,26 @@ export function AdminShiftsManagementEditModal({
       if (nameInput) nameInput.focus();
       return;
     }
+    if (parsedMonthlyPrice === null || parsedMonthlyPrice < 0 || parsedMonthlyPrice > 1000000) {
+      toast.error('Please enter a valid monthly fee between 0 and 1,000,000.', { id: 'admin-shifts-edit-invalid' });
+      const feeInput = document.getElementById('edit-shift-fee');
+      if (feeInput) feeInput.focus();
+      return;
+    }
+    if (hasCustomCapacity && (parsedCapacity === null || !Number.isInteger(parsedCapacity) || parsedCapacity < 1 || parsedCapacity > 5000)) {
+      toast.error('Please enter a custom slot limit between 1 and 5,000.', { id: 'admin-shifts-edit-invalid' });
+      const capInput = document.getElementById('edit-shift-capacity');
+      if (capInput) capInput.focus();
+      return;
+    }
 
     const updated: AdminShiftsShift = {
       ...shift,
       name: name.trim(),
       startTime,
       endTime,
-      monthlyPrice: Math.max(0, Number(monthlyPrice)),
-      capacity: Math.max(1, Number(capacity)),
+      monthlyPrice: parsedMonthlyPrice,
+      capacity: hasCustomCapacity && parsedCapacity !== null ? parsedCapacity : 0,
       branchName,
       active,
     };
@@ -196,7 +229,7 @@ export function AdminShiftsManagementEditModal({
             <div className="flex items-center gap-2">
               <Clock size={14} className="text-primary-text" aria-hidden="true" />
               <span className="text-text-secondary font-medium">
-                {getLabel('editModalSlotDuration', 'Slot Duration:')} <strong className="text-text-primary">{t('hoursDurationLabel', { hours: durationHours })}</strong>
+                {getLabel('editModalSlotDuration', 'Slot Duration:')} <strong className="text-text-primary">{formatShiftTime12h(startTime)} → {formatShiftTime12h(endTime)} ({t('hoursDurationLabel', { hours: durationHours })})</strong>
               </span>
             </div>
             {isOvernight && (
@@ -206,38 +239,28 @@ export function AdminShiftsManagementEditModal({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-3">
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-fee" className="text-xs font-semibold text-text-secondary flex items-center gap-1">
                 <Banknote size={13} className="text-success-text" aria-hidden="true" />
                 <span>{t('monthlyFeeLabel', { currency: currencySymbol })}</span>
               </label>
-              <input
-                id="edit-shift-fee"
-                type="number"
-                min={0}
-                max={1000000}
-                step="0.01"
-                value={monthlyPrice}
-                onChange={(e) => setMonthlyPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
-                required
-              />
+              <input id="edit-shift-fee" type="text" inputMode="decimal" value={monthlyPrice} onChange={(e) => setMonthlyPrice(sanitizeDecimalInput(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" required />
             </div>
-            <div className="space-y-1.5">
-              <label htmlFor="edit-shift-capacity" className="text-xs font-semibold text-text-secondary">
-                {getLabel('editModalCapacityLabel', 'Desk Capacity (Seats)')}
+            <div className="rounded-xl border border-border bg-surface-highlight p-3 space-y-2.5">
+              <label className="flex min-h-11 cursor-pointer items-start gap-2.5">
+                <input id="edit-shift-custom-capacity-toggle" data-testid="admin_shifts_management-edit-custom-capacity-toggle" type="checkbox" checked={hasCustomCapacity} onChange={(e) => { const checked = e.target.checked; setHasCustomCapacity(checked); if (checked && (parsedCapacity === null || parsedCapacity <= 0)) setCapacity('30'); }} className="mt-1 h-4 w-4 accent-primary" />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-text-primary">{getLabel('customCapacityToggle', 'Set custom slot limit (optional)')}</span>
+                  <span className="block text-xs text-text-secondary">{getLabel('customCapacityHint', 'Unchecked = auto (uses this branch\'s physical seats)')}</span>
+                </span>
               </label>
-              <input
-                id="edit-shift-capacity"
-                type="number"
-                min={1}
-                max={5000}
-                value={capacity}
-                onChange={(e) => setCapacity(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
-                required
-              />
+              {hasCustomCapacity && (
+                <div className="space-y-1.5">
+                  <label htmlFor="edit-shift-capacity" className="text-xs font-semibold text-text-secondary">{getLabel('customCapacityInputLabel', 'Custom Slot Limit')}</label>
+                  <input id="edit-shift-capacity" data-testid="admin_shifts_management-edit-capacity-input" type="text" inputMode="numeric" value={capacity} onChange={(e) => setCapacity(e.target.value.replace(/[^0-9]/g, ''))} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" required />
+                </div>
+              )}
             </div>
           </div>
 

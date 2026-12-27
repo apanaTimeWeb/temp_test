@@ -17,7 +17,7 @@ describe('formValidationFocus & FormInvalidFocusObserver', () => {
     render(
       <form id="test-form">
         <div className="mgr-form-field">
-          <button type="button" id="gender-trigger" aria-haspopup="listbox" aria-invalid="true">
+          <button type="button" id="gender-trigger" role="combobox" aria-controls="gender-listbox" aria-expanded="false" aria-haspopup="listbox" aria-invalid="true">
             Select Gender...
           </button>
           <p id="gender-trigger-error" role="alert">
@@ -126,6 +126,9 @@ describe('formValidationFocus & FormInvalidFocusObserver', () => {
               <button
                 type="button"
                 id="async-branch-combobox"
+                role="combobox"
+                aria-controls="async-branch-listbox"
+                aria-expanded="false"
                 aria-haspopup="listbox"
                 aria-invalid={hasError}
               >

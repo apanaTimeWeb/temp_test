@@ -91,9 +91,10 @@ export function useManagerMembersNewAdmissionSubmit(params: {
             else docKeyRef.current = null;
           }
         }
+        const planLabel = values.plan && values.plan !== '__MANUAL__' ? values.plan : `Manual (${values.durationDays || '30'}d)`;
         const baseMsg = isPartial
           ? `Admission registered for ${values.fullName}. Token: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
-          : `Admission registered for ${values.fullName}. Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`;
+          : `Admission registered for ${values.fullName}. Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${planLabel}, Mode: ${values.paymentMode}.`;
         const fullMsg = uploadWarnings.length > 0 ? `${baseMsg} (Upload failed for ${uploadWarnings.join(' & ')}; retry from profile.)` : baseMsg;
         params.onSuccess(studentData, fullMsg);
         if (uploadWarnings.length > 0) {

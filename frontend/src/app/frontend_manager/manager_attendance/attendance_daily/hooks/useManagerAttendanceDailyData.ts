@@ -65,7 +65,7 @@ export function useManagerAttendanceDailyData(
     },
   });
 
-  const students = rosterQuery.data?.students ?? [];
+  const students = useMemo(() => rosterQuery.data?.students ?? [], [rosterQuery.data?.students]);
   const businessTime = rosterQuery.data?.businessTime;
   const mutations = useManagerAttendanceDailyMutations(date, students, scope, businessTime);
   const { markStudentSingle } = mutations;

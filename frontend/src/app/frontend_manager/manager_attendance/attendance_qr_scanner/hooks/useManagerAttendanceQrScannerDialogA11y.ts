@@ -26,7 +26,7 @@ export function useManagerAttendanceQrScannerDialogA11y(
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && onClose) {
+      if (event.key === 'Escape' && !event.defaultPrevented && onClose) {
         event.preventDefault();
         onClose();
         return;

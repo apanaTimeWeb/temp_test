@@ -19,6 +19,8 @@ export interface UseSuperadminSystemAuditLogsFilters {
   actorId?: string;
   libraryId?: string;
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
   limit?: number;
 }
@@ -29,6 +31,8 @@ export function useSuperadminSystemAuditLogs(filters?: UseSuperadminSystemAuditL
   const actorId = filters?.actorId?.trim() || undefined;
   const libraryId = filters?.libraryId?.trim() || undefined;
   const rawSearch = filters?.search ?? '';
+  const dateFrom = filters?.dateFrom?.trim() || undefined;
+  const dateTo = filters?.dateTo?.trim() || undefined;
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 
@@ -40,8 +44,8 @@ export function useSuperadminSystemAuditLogs(filters?: UseSuperadminSystemAuditL
 
   const cacheScope = useMemo(() => readSystemAuditLogsCacheScope(), []);
   const queryFilters = useMemo(
-    () => ({ action, actorId, libraryId, search: debouncedSearch, page, limit }),
-    [action, actorId, libraryId, debouncedSearch, page, limit],
+    () => ({ action, actorId, libraryId, search: debouncedSearch, dateFrom, dateTo, page, limit }),
+    [action, actorId, libraryId, debouncedSearch, dateFrom, dateTo, page, limit],
   );
 
   const logsQuery = useQuery({

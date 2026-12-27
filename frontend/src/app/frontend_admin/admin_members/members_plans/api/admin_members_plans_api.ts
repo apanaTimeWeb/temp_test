@@ -1,6 +1,6 @@
 import { ADMIN_MEMBERS_PLANS_API } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
-import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
+import type { AdminPlanShiftOption, AdminPlansPlan, AdminPlanShiftSelectionMode } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { AdminPlansApiResponseSchema } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
@@ -47,10 +47,17 @@ function mapApiPlanRecord(plan: Record<string, unknown>): AdminPlansPlan {
   const shiftRates = (plan.shiftRatesMinor && typeof plan.shiftRatesMinor === 'object')
     ? (plan.shiftRatesMinor as Record<string, number>)
     : undefined;
+  const rawCompareMinor = plan.comparePriceMinor !== undefined && plan.comparePriceMinor !== null ? Number(plan.comparePriceMinor) : NaN;
+  const comparePrice = Number.isSafeInteger(rawCompareMinor) && rawCompareMinor >= 0 ? rawCompareMinor / minorDivisor : null;
+  const applicableShiftIds = Array.isArray(plan.applicableShiftIds) ? plan.applicableShiftIds.map((id) => String(id)).filter(Boolean) : [];
+  const rawShiftMode = typeof plan.shiftSelectionMode === 'string' ? plan.shiftSelectionMode.toUpperCase() : 'ALL_SHIFTS';
+  const shiftSelectionMode: AdminPlanShiftSelectionMode =
+    rawShiftMode === 'ANY_ONE' || rawShiftMode === 'ALL_COMBO' || rawShiftMode === 'ANY_SUBSET' ? rawShiftMode : 'ALL_SHIFTS';
   return {
     id: String(plan.id),
     name: displayValue(plan.name),
     price: rawPrice,
+    ...(comparePrice !== null ? { comparePrice } : {}),
     currencyCode: safeCurrency,
     amountUnit: typeof plan.amountUnit === 'string' ? (plan.amountUnit as 'minor' | 'major') : 'major',
     duration: typeof plan.durationLabel === 'string' && plan.durationLabel.trim() ? plan.durationLabel : String(durationDays),
@@ -59,6 +66,8 @@ function mapApiPlanRecord(plan: Record<string, unknown>): AdminPlansPlan {
     status,
     subscribers: typeof plan.subscribers === 'number' ? plan.subscribers : 0,
     ...(typeof plan.branchApplicability === 'string' && plan.branchApplicability ? { branchApplicability: plan.branchApplicability } : {}),
+    applicableShiftIds,
+    shiftSelectionMode,
     ...(typeof plan.multiShiftDiscount === 'string' && plan.multiShiftDiscount ? { multiShiftDiscount: plan.multiShiftDiscount } : {}),
     ...(shiftRates?.morning !== undefined ? { morningRate: String(shiftRates.morning / minorDivisor) } : {}),
     ...(shiftRates?.afternoon !== undefined ? { afternoonRate: String(shiftRates.afternoon / minorDivisor) } : {}),
@@ -131,12 +140,15 @@ export async function createAdminPlan(
   payload: {
     name: string;
     priceMinor: number;
+    comparePriceMinor?: number | null;
     durationLabel: string;
     durationDays: number;
     features?: string[];
     shiftRatesMinor?: Record<string, number>;
     multiShiftDiscount?: string;
     branchApplicability?: string;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: AdminPlanShiftSelectionMode;
   },
   idempotencyKey: string
 ): Promise<AdminPlansPlan> {
@@ -147,7 +159,7 @@ export async function createAdminPlan(
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
 }
-export async function updateAdminPlan(id: string, payload: { name?: string; priceMinor?: number; durationLabel?: string; durationDays?: number; features?: string[]; shiftRatesMinor?: Record<string, number> | null; multiShiftDiscount?: string; branchApplicability?: string; status?: 'ACTIVE' | 'INACTIVE' }, idempotencyKey: string): Promise<AdminPlansPlan> {
+export async function updateAdminPlan(id: string, payload: { name?: string; priceMinor?: number; comparePriceMinor?: number | null; durationLabel?: string; durationDays?: number; features?: string[]; shiftRatesMinor?: Record<string, number> | null; multiShiftDiscount?: string; branchApplicability?: string; applicableShiftIds?: string[]; shiftSelectionMode?: AdminPlanShiftSelectionMode; status?: 'ACTIVE' | 'INACTIVE' }, idempotencyKey: string): Promise<AdminPlansPlan> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(detailFn(id), { method: 'PATCH', idempotencyKey, body: JSON.stringify(payload) });
@@ -160,6 +172,29 @@ export async function deleteAdminPlan(id: string, idempotencyKey: string): Promi
   if (!detailFn) throw new AdminPlansApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), { method: 'DELETE', idempotencyKey });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to delete plan');
+}
+
+export async function fetchAdminPlanShiftOptions(branchId?: string | null): Promise<AdminPlanShiftOption[]> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_PLANS_API.SHIFTS}${qs}`, { method: 'GET' });
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: boolean }).success === false) {
+    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to load shift options');
+  }
+  const data = res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res;
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      id: String(item.id ?? ''),
+      branchId: String(item.branchId ?? ''),
+      branchName: typeof item.branchName === 'string' ? item.branchName : null,
+      name: String(item.name ?? ''),
+      startTime: String(item.startTime ?? ''),
+      endTime: String(item.endTime ?? ''),
+      monthlyPriceMinor: String(item.monthlyPriceMinor ?? '0'),
+      active: Boolean(item.active ?? true),
+    }))
+    .filter((item) => Boolean(item.id && item.name));
 }
 
 export async function fetchAdminPricingRules(): Promise<LibraryPricingConfig | null> {

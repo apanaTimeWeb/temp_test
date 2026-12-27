@@ -213,6 +213,7 @@ export class AdminSettingsBranchesService {
     const normalizedManager = dto.managerName !== undefined ? (dto.managerName.trim() || null) : null;
     const normalizedAddress = dto.address !== undefined ? (dto.address.trim() || null) : null;
     const totalCapacity = dto.totalCapacity ?? 0;
+    const lockerCapacity = dto.lockerCapacity ?? 0;
     const status = dto.status ?? 'ACTIVE';
 
     const requestId = randomUUID();
@@ -239,6 +240,7 @@ export class AdminSettingsBranchesService {
           managerName: normalizedManager,
           timingLabel: normalizedTiming,
           totalCapacity,
+          lockerCapacity,
           status,
         });
         await this.writeRepository.writeAuditLog(manager, {
@@ -296,6 +298,7 @@ export class AdminSettingsBranchesService {
     const normalizedAddress = dto.address !== undefined ? (dto.address.trim() || null) : undefined;
     const hasAnyField =
       normalizedManager !== undefined || normalizedTiming !== undefined || dto.totalCapacity !== undefined ||
+      dto.lockerCapacity !== undefined ||
       dto.status !== undefined || normalizedPhone !== undefined || normalizedEmail !== undefined || normalizedAddress !== undefined;
     if (!hasAnyField) {
       throw new AdminSettingsBranchesValidationException('At least one field is required to update branch settings');
@@ -314,6 +317,7 @@ export class AdminSettingsBranchesService {
           managerName: normalizedManager,
           timingLabel: normalizedTiming,
           totalCapacity: dto.totalCapacity ?? null,
+          lockerCapacity: dto.lockerCapacity ?? null,
           status: dto.status ?? null,
           phone: normalizedPhone,
           email: normalizedEmail,
@@ -322,8 +326,8 @@ export class AdminSettingsBranchesService {
         await this.writeRepository.writeAuditLog(manager, {
           libraryId: validLibraryId, actorId, actorRole, operation: ADMIN_SETTINGS_BRANCHES_EVENTS.UPDATED,
           resourceId: saved.id, requestId,
-          oldValue: prev ? { status: prev.status ?? null, totalCapacity: Number(prev.total_capacity ?? 0), managerName: prev.manager_name ?? null, timingLabel: prev.timing_label ?? null } : null,
-          newValue: { branchId: validBranchId, status: saved.status, totalCapacity: saved.totalCapacity, managerName: saved.managerName, timingLabel: saved.timingLabel },
+          oldValue: prev ? { status: prev.status ?? null, totalCapacity: Number(prev.total_capacity ?? 0), lockerCapacity: Number(prev.locker_capacity ?? 0), managerName: prev.manager_name ?? null, timingLabel: prev.timing_label ?? null } : null,
+          newValue: { branchId: validBranchId, status: saved.status, totalCapacity: saved.totalCapacity, lockerCapacity: saved.lockerCapacity ?? 0, managerName: saved.managerName, timingLabel: saved.timingLabel },
         });
         await this.writeRepository.writeOutboxEvent(manager, {
           eventType: ADMIN_SETTINGS_BRANCHES_EVENTS.UPDATED, aggregateId: saved.id,

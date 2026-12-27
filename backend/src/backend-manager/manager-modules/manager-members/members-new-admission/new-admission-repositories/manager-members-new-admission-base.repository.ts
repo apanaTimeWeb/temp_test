@@ -112,7 +112,10 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     const plansRaw = (await manager.query(
       `SELECT id, price_minor::bigint::text AS "priceMinor", duration_days AS "durationDays",
               COALESCE(duration_label, '') AS "durationLabel", name,
-              shift_rates_minor AS "shiftRatesMinor"
+              shift_rates_minor AS "shiftRatesMinor",
+              applicable_shift_ids AS "applicableShiftIds",
+              shift_selection_mode AS "shiftSelectionMode",
+              compare_price_minor::bigint::text AS "comparePriceMinor"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
           AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL

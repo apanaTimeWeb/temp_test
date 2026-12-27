@@ -41,7 +41,12 @@ export class AdminShiftsGapReadRepository {
               s.name AS shift_name, s.start_time, s.end_time,
               CASE
                 WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt
-                ELSE LEAST(s.capacity, COALESCE(seat_cap.physical_cnt, 0))
+                WHEN COALESCE(s.capacity, 0) > 0 THEN
+                  CASE
+                    WHEN COALESCE(seat_cap.physical_cnt, 0) > 0 THEN LEAST(s.capacity, seat_cap.physical_cnt)
+                    ELSE s.capacity
+                  END
+                ELSE COALESCE(seat_cap.physical_cnt, 0)
               END AS capacity,
               s.monthly_price_minor::text AS monthly_price_minor, s.currency,
               COUNT(m.id)::int AS occupied_seats

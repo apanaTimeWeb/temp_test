@@ -33,8 +33,8 @@ export function AdminLockersMatrixBulkGenerateModal({
       : (branches[0]?.id ?? '');
   const [branchId, setBranchId] = useState(initialBranch);
   const [prefix, setPrefix] = useState('L-');
-  const [startNum, setStartNum] = useState(1);
-  const [endNum, setEndNum] = useState(20);
+  const [startNumStr, setStartNumStr] = useState('1');
+  const [endNumStr, setEndNumStr] = useState('20');
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +48,10 @@ export function AdminLockersMatrixBulkGenerateModal({
     }
   }, [isOpen, defaultBranchId, branches]);
 
-  const count = Math.max(0, endNum - startNum + 1);
+  const startNum = startNumStr.trim() === '' ? NaN : Number(startNumStr);
+  const endNum = endNumStr.trim() === '' ? NaN : Number(endNumStr);
+  const hasValidRange = Number.isInteger(startNum) && Number.isInteger(endNum) && startNum >= 1 && endNum >= startNum;
+  const count = hasValidRange ? endNum - startNum + 1 : 0;
   const cleanPrefix = prefix.trim().toUpperCase();
   const formatCode = (n: number) => {
     const padded = n < 100 ? String(n).padStart(2, '0') : String(n);
@@ -72,7 +75,7 @@ export function AdminLockersMatrixBulkGenerateModal({
       setValidationError('Please select a target branch before generating lockers.');
       return;
     }
-    if (!Number.isInteger(startNum) || !Number.isInteger(endNum) || startNum < 1 || endNum < startNum) {
+    if (!hasValidRange) {
       setValidationError('End number must be greater than or equal to start number (minimum 1).');
       return;
     }
@@ -149,8 +152,8 @@ export function AdminLockersMatrixBulkGenerateModal({
                 type="button"
                 onClick={() => {
                   setPrefix(preset.p);
-                  setStartNum(preset.s);
-                  setEndNum(preset.e);
+                  setStartNumStr(String(preset.s));
+                  setEndNumStr(String(preset.e));
                   setValidationError(null);
                 }}
                 className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
@@ -181,13 +184,14 @@ export function AdminLockersMatrixBulkGenerateModal({
               </label>
               <input
                 id="bulk-locker-start"
-                type="number"
-                min={1}
-                max={9999}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={4}
                 required
-                value={startNum}
-                onChange={(e) => { setStartNum(Number(e.target.value)); setValidationError(null); }}
-                className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none"
+                value={startNumStr}
+                onChange={(e) => { setStartNumStr(e.target.value.replace(/\D/g, '').slice(0, 4)); setValidationError(null); }}
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
               />
             </div>
             <div>
@@ -196,13 +200,14 @@ export function AdminLockersMatrixBulkGenerateModal({
               </label>
               <input
                 id="bulk-locker-end"
-                type="number"
-                min={1}
-                max={9999}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={4}
                 required
-                value={endNum}
-                onChange={(e) => { setEndNum(Number(e.target.value)); setValidationError(null); }}
-                className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none"
+                value={endNumStr}
+                onChange={(e) => { setEndNumStr(e.target.value.replace(/\D/g, '').slice(0, 4)); setValidationError(null); }}
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
               />
             </div>
           </div>

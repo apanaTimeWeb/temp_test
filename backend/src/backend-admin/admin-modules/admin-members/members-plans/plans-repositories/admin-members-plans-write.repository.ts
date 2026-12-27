@@ -25,7 +25,8 @@ import type {
 const PLAN_RETURNING_COLS = `
   id::text AS id, library_id::text AS library_id, name, price_minor::text AS price_minor, currency,
   duration_label, duration_days, features, shift_rates_minor, multi_shift_discount,
-  branch_applicability, status::text AS status, created_at`;
+  branch_applicability, applicable_shift_ids, shift_selection_mode,
+  compare_price_minor::text AS compare_price_minor, status::text AS status, created_at`;
 
 export async function insertPlanRecord(
   manager: EntityManager,
@@ -35,15 +36,18 @@ export async function insertPlanRecord(
     await manager.query(
       `INSERT INTO public.admin_membership_plans
          (id, library_id, name, price_minor, currency, duration_label, duration_days, features,
-          shift_rates_minor, multi_shift_discount, branch_applicability, status, revision)
+          shift_rates_minor, multi_shift_discount, branch_applicability,
+          applicable_shift_ids, shift_selection_mode, compare_price_minor, status, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4::bigint, $5, $6, $7::int, $8::jsonb,
-               $9::jsonb, $10, $11, 'ACTIVE'::public.admin_membership_plans_status_enum, 0)
+               $9::jsonb, $10, $11, $12::jsonb, $13, $14::bigint, 'ACTIVE'::public.admin_membership_plans_status_enum, 0)
        RETURNING ${PLAN_RETURNING_COLS}`,
       [
         randomUUID(), input.libraryId, input.name, String(input.priceMinor), input.currency,
         input.durationLabel, input.durationDays, JSON.stringify(input.features),
         input.shiftRatesMinor ? JSON.stringify(input.shiftRatesMinor) : null,
         input.multiShiftDiscount, input.branchApplicability,
+        JSON.stringify(input.applicableShiftIds), input.shiftSelectionMode,
+        input.comparePriceMinor !== null ? String(input.comparePriceMinor) : null,
       ],
     ),
   ) as AdminMembershipPlanDbRow[];
@@ -69,6 +73,9 @@ export async function updatePlanRecord(
               multi_shift_discount = CASE WHEN $13::boolean THEN $9 ELSE multi_shift_discount END,
               branch_applicability = COALESCE($10, branch_applicability),
               status = COALESCE($11::public.admin_membership_plans_status_enum, status),
+              applicable_shift_ids = CASE WHEN $14::boolean THEN $15::jsonb ELSE applicable_shift_ids END,
+              shift_selection_mode = CASE WHEN $16::boolean THEN $17 ELSE shift_selection_mode END,
+              compare_price_minor = CASE WHEN $18::boolean THEN $19::bigint ELSE compare_price_minor END,
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
@@ -83,6 +90,12 @@ export async function updatePlanRecord(
         patch.branchApplicability ?? null, patch.status ?? null,
         patch.shiftRatesMinor !== undefined,
         patch.multiShiftDiscount !== undefined,
+        patch.applicableShiftIds !== undefined,
+        patch.applicableShiftIds !== undefined ? JSON.stringify(patch.applicableShiftIds) : '[]',
+        patch.shiftSelectionMode !== undefined,
+        patch.shiftSelectionMode ?? 'ALL_SHIFTS',
+        patch.comparePriceMinor !== undefined,
+        patch.comparePriceMinor !== undefined && patch.comparePriceMinor !== null ? String(patch.comparePriceMinor) : null,
       ],
     ),
   ) as AdminMembershipPlanDbRow[];

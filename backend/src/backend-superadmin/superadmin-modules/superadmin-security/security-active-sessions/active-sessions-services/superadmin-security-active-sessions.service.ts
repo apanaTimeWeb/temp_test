@@ -88,6 +88,13 @@ export class SuperadminSecurityActiveSessionsService {
       );
     }
     const { format: _format, ...repoQuery } = parsed.data;
+    if (repoQuery.dateFrom && repoQuery.dateTo && repoQuery.dateFrom > repoQuery.dateTo) {
+      throw new SuperadminSecurityActiveSessionsValidationException(
+        ERROR_CODES.INVALID_QUERY,
+        'dateFrom must be on or before dateTo.',
+        'errors.invalidQuery',
+      );
+    }
     const result = await this.repo.findPageAsync(repoQuery);
     return {
       total: result.meta.total,

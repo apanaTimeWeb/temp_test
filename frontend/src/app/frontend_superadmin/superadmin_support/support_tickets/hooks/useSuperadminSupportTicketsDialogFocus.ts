@@ -40,7 +40,7 @@ export function useSuperadminSupportTicketsDialogFocus({
     focusableElements()[0]?.focus();
 
     const handleDialogKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         void requestClose();
         return;

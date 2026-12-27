@@ -19,6 +19,7 @@ import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-me
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlanShiftOptionDomain,
   AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
@@ -75,5 +76,20 @@ export class AdminMembersPlansQueryController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Pricing rules retrieved' })
   getPricingRules(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminMembersPricingRulesDomain | null>> {
     return this.service.getPricingRules(libraryId);
+  }
+
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
+  @ApiOperation({ summary: 'List active tenant shifts for membership plan shift binding' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
+  @ApiQuery({ name: 'branchId', required: false, description: 'Optional branch UUID filter' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active shift options listed' })
+  listShiftOptions(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<AdminMembersPlanShiftOptionDomain[]>> {
+    return this.service.listShiftOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
   }
 }

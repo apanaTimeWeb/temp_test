@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import { SUPERADMIN_SYSTEM_AUDIT_LOGS_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-constants/superadmin-system-audit-logs-constants.js';
 
@@ -36,6 +36,18 @@ export class SuperadminSystemAuditLogsFilterDto {
   @IsString()
   @MaxLength(SUPERADMIN_SYSTEM_AUDIT_LOGS_LIMITS.MAX_SEARCH_LENGTH)
   search?: string;
+
+  @ApiPropertyOptional({ description: 'Filter logs on or after date (YYYY-MM-DD).', example: '2026-01-01' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateFrom must be YYYY-MM-DD' })
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ description: 'Filter logs on or before date (YYYY-MM-DD).', example: '2026-12-31' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateTo must be YYYY-MM-DD' })
+  dateTo?: string;
 
   @ApiPropertyOptional({ default: SUPERADMIN_SYSTEM_AUDIT_LOGS_LIMITS.DEFAULT_PAGE, minimum: 1, maximum: SUPERADMIN_SYSTEM_AUDIT_LOGS_LIMITS.MAX_PAGE })
   @IsOptional()

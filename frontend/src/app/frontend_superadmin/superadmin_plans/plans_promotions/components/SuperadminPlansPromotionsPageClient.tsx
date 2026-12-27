@@ -51,7 +51,7 @@ export default function SuperadminPlansPromotionsPageClient() {
     };
   }, [showModal, requestClosePromo]);
 
-  if (vm.isLoading) {
+  if (vm.isLoading && !vm.showModal) {
     return <SuperadminPlansPromotionsListSkeleton />;
   }
 

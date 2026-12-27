@@ -127,7 +127,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="add-maintenance-title" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="add-maintenance-title" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) requestClose(); }}>
       <div ref={dialogRef} tabIndex={-1} className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto focus:outline-none">
         <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-3 min-w-0">

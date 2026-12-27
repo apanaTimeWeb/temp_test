@@ -4,7 +4,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { ADMIN_LOCKERS_MATRIX_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
-import { AdminLockersMatrixTransactionFailedException } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
+import {
+  AdminLockersMatrixConflictException,
+  AdminLockersMatrixTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -37,6 +40,20 @@ export async function insertLockerRecord(
   branchId: string,
   lockerCode: string,
 ): Promise<AdminLockersMatrixDomain> {
+  await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${libraryId.toLowerCase()}:LOCKERS`]);
+  const capRows = (await manager.query(
+    `SELECT COALESCE(locker_capacity, 0)::int AS locker_capacity,
+            (SELECT COUNT(*)::int FROM public.admin_lockers l WHERE l.library_id = $1::uuid AND l.branch_id = $2::uuid AND l.deleted_at IS NULL) AS current_count
+       FROM public.admin_branch_settings
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, branchId],
+  )) as Array<{ locker_capacity: number; current_count: number }>;
+  const maxCap = Number(capRows[0]?.locker_capacity ?? 0);
+  const currentCount = Number(capRows[0]?.current_count ?? 0);
+  if (maxCap > 0 && currentCount + 1 > maxCap) {
+    throw new AdminLockersMatrixConflictException(`Branch locker capacity limit (${maxCap}) reached.`);
+  }
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_lockers (id, library_id, branch_id, locker_code, status, revision)

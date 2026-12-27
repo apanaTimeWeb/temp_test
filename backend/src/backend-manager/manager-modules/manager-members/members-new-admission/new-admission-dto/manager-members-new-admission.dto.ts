@@ -63,7 +63,8 @@ export class CreateManagerNewAdmissionDto {
   @IsOptional() @IsArray() @ArrayMaxSize(10) @IsUUID('4', { each: true }) additionalShiftIds?: string[];
   @ApiProperty({ format: 'uuid' }) @IsUUID() seatId!: string;
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() lockerId?: string;
-  @ApiProperty({ format: 'uuid' }) @IsUUID() planId!: string;
+  @ApiPropertyOptional({ format: 'uuid', description: 'Optional membership plan UUID; omit for manual shift-based admission.' }) @IsOptional() @IsUUID() planId?: string;
+  @ApiPropertyOptional({ minimum: 1, maximum: 730, description: 'Custom validity days used only in manual (no-plan) mode; defaults to 30.' }) @Type(() => Number) @IsOptional() @IsInt() @Min(1) @Max(730) durationDays?: number;
   @ApiProperty({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) amountPaidMinor!: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) dueFeeMinor?: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) registrationFeeMinor?: number;

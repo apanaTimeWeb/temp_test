@@ -10,9 +10,12 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
     id: z.string().min(1),
     name: z.string(),
     priceMinor: z.coerce.number(),
+    comparePriceMinor: z.coerce.number().nullable().optional().default(null),
     durationDays: z.coerce.number(),
     durationLabel: z.string().optional().default(''),
     shiftRatesMinor: z.record(z.string(), z.coerce.number()).nullable().optional().default(null),
+    applicableShiftIds: z.array(z.string()).optional().default([]),
+    shiftSelectionMode: z.enum(['ALL_SHIFTS', 'ANY_ONE', 'ALL_COMBO', 'ANY_SUBSET']).optional().default('ALL_SHIFTS'),
   })).default([]),
   shifts: z.array(z.object({
     id: z.string().min(1),

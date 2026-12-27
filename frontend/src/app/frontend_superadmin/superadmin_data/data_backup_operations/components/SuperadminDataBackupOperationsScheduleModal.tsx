@@ -93,7 +93,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) {
+      if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) {
         e.preventDefault();
         handleModalClose();
       }

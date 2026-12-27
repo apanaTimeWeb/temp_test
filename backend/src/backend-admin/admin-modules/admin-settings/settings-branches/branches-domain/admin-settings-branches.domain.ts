@@ -17,6 +17,8 @@ export interface AdminSettingsBranchDomain {
   readonly timingLabel: string | null;
   readonly totalCapacity: number;
   readonly activeSeatCount?: number;
+  readonly lockerCapacity?: number;
+  readonly activeLockerCount?: number;
   readonly status: 'ACTIVE' | 'INACTIVE';
   readonly updatedAt: string;
 }

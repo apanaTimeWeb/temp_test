@@ -12,6 +12,11 @@ interface SuperadminAuditLogsOverviewToolbarProps {
   onSearchChange: (val: string) => void;
   actionFilter: string;
   onActionFilterChange: (val: string) => void;
+  dateFrom: string;
+  onDateFromChange: (val: string) => void;
+  dateTo: string;
+  onDateToChange: (val: string) => void;
+  onClearDates: () => void;
   hasActiveFilters: boolean;
   onResetFilters: () => void;
   filteredCount: number;
@@ -29,6 +34,11 @@ export default function SuperadminAuditLogsOverviewToolbar({
   onSearchChange,
   actionFilter,
   onActionFilterChange,
+  dateFrom,
+  onDateFromChange,
+  dateTo,
+  onDateToChange,
+  onClearDates,
   hasActiveFilters,
   onResetFilters,
   filteredCount,
@@ -84,6 +94,41 @@ export default function SuperadminAuditLogsOverviewToolbar({
             </option>
           ))}
         </select>
+
+        <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+          <span>From</span>
+          <input
+            type="date"
+            id="superadmin-audit-logs-date-from"
+            data-testid="superadmin-audit-logs-date-from"
+            aria-label="Filter audit logs date from"
+            value={dateFrom}
+            onChange={(e) => onDateFromChange(e.target.value)}
+            className="sa-input min-h-11 rounded-xl border border-border bg-input px-2.5 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-focus"
+          />
+        </label>
+        <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+          <span>To</span>
+          <input
+            type="date"
+            id="superadmin-audit-logs-date-to"
+            data-testid="superadmin-audit-logs-date-to"
+            aria-label="Filter audit logs date to"
+            value={dateTo}
+            onChange={(e) => onDateToChange(e.target.value)}
+            className="sa-input min-h-11 rounded-xl border border-border bg-input px-2.5 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-focus"
+          />
+        </label>
+        {(dateFrom || dateTo) && (
+          <button
+            type="button"
+            data-testid="superadmin-audit-logs-clear-dates"
+            onClick={onClearDates}
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
+          >
+            Clear Dates
+          </button>
+        )}
 
         {hasActiveFilters && (
           <button

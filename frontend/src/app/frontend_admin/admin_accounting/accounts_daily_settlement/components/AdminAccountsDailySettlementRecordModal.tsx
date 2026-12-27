@@ -14,10 +14,11 @@ import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { getCurrentUser } from '@/lib/auth';
+import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -42,7 +43,7 @@ const isValidMoney = (raw: string, ccy: string) => parseMajorUnitsToMinor(raw, n
 
 export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, defaultBranchId, defaultDate, branches, onClose, onConfirm }: Props) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_CREATE');
-  const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
+  const tl = useCallback((k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f), [t]);
   const schema = useMemo(() => z.object({
     branchId: z.string().trim().regex(UUID_RE, tl('VAL_BRANCH', 'Valid branch UUID is required.')),
     settlementDate: z.string().trim().regex(ISO_DATE_RE, tl('VAL_DATE', 'Date must be YYYY-MM-DD.')),
@@ -59,7 +60,7 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
     for (const f of ['openingCash', 'cashCollected', 'upiCollected', 'expensesPaid', 'actualHandoverCash'] as const) {
       if (!isValidMoney(v[f], v.currency)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [f], message: tl('VAL_AMOUNT', 'Enter a valid non-negative amount.') });
     }
-  }), [t]);
+  }), [tl]);
 
   const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting: formBusy } } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -76,7 +77,8 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
   }, [isOpen, defaultBranchId, defaultDate, branches, reset]);
 
   const busy = isSubmitting || formBusy;
-  const currency = normalizeSettlementCurrency(watch('currency'));
+  const watchedCurrency = (watch('currency') ?? '').trim().toUpperCase();
+  const currency = normalizeSettlementCurrency(watchedCurrency);
   const step = getSettlementCurrencySpec(currency).decimals === 0 ? '1' : `0.${'0'.repeat(getSettlementCurrencySpec(currency).decimals - 1)}1`;
 
   const onSubmit = handleSubmit(async (v) => {
@@ -132,7 +134,14 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
             </div>
             <div className="space-y-1">
               <label htmlFor="rec-ccy" className="block text-xs font-semibold text-text-primary">{tl('CURRENCY', 'Currency')}</label>
-              <input id="rec-ccy" maxLength={3} {...register('currency')} className={`${inputCls(Boolean(errors.currency))} font-mono uppercase`} />
+              <select id="rec-ccy" {...register('currency')} className={`${inputCls(Boolean(errors.currency))} font-mono uppercase cursor-pointer`}>
+                {CORE_CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>{opt.label}</option>
+                ))}
+                {watchedCurrency && !hasCoreCurrencyOption(watchedCurrency) && (
+                  <option value={watchedCurrency}>{watchedCurrency}</option>
+                )}
+              </select>
               {errEl('rec-ccy-err', errors.currency?.message)}
             </div>
             <div className="space-y-1">

@@ -39,7 +39,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isSaving) onClose(); };
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !isSaving) onClose(); };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose, isSaving]);

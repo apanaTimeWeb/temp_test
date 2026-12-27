@@ -143,9 +143,9 @@ export default function AdminMembersEnquiriesDetailModal({
 
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-border bg-surface-highlight p-3">
+            <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3">
               <span className="text-xs font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={13} className="text-success-text" aria-hidden="true" /> {tOr('DETAIL_BRANCH', 'Branch')}</span>
-              <p className="mt-1 text-sm font-semibold text-success-text truncate">{resolvedEnquiry.preferredBranch || '—'}</p>
+              <p className="mt-1 min-w-0 break-words text-sm font-semibold text-success-text">{resolvedEnquiry.preferredBranch || '—'}</p>
             </div>
             <div className="rounded-xl border border-border bg-surface-highlight p-3">
               <span className="text-xs font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={13} className="text-info-text" aria-hidden="true" /> {tOr('DETAIL_SHIFT', 'Shift')}</span>

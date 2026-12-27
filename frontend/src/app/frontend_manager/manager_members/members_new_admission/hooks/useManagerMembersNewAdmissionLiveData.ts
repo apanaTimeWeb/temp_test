@@ -24,7 +24,17 @@ import { useCallback, useMemo, useRef } from 'react';
 import { toast } from '@/lib/toast';
 
 export interface LiveAdmissionOptionsState {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string; shiftRatesMinor?: Record<string, number> | null }>;
+  plans: Array<{
+    id: string;
+    name: string;
+    priceMinor: number;
+    comparePriceMinor?: number | null;
+    durationDays: number;
+    durationLabel: string;
+    shiftRatesMinor?: Record<string, number> | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: 'ALL_SHIFTS' | 'ANY_ONE' | 'ALL_COMBO' | 'ANY_SUBSET';
+  }>;
   shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
   availableSeats: Array<{ id: string; seatCode: string; zoneLabel?: string | null; shiftId?: string | null }>;
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber?: string | null }>;
@@ -70,7 +80,13 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         throw Object.assign(new Error('LOAD_FAILED'), { status: optRes.statusCode, code: optRes.errorCode });
       }
       return {
-        plans: optRes.data.plans.map((p) => ({ ...p, shiftRatesMinor: p.shiftRatesMinor ?? null })), shifts: optRes.data.shifts, availableSeats: optRes.data.availableSeats,
+        plans: optRes.data.plans.map((p) => ({
+          ...p,
+          comparePriceMinor: p.comparePriceMinor ?? null,
+          shiftRatesMinor: p.shiftRatesMinor ?? null,
+          applicableShiftIds: Array.isArray(p.applicableShiftIds) ? p.applicableShiftIds : [],
+          shiftSelectionMode: p.shiftSelectionMode ?? 'ALL_SHIFTS',
+        })), shifts: optRes.data.shifts, availableSeats: optRes.data.availableSeats,
         availableLockers: optRes.data.availableLockers, referrers: optRes.data.referrers ?? [],
         lockerPolicy: optRes.data.lockerPolicy ?? null, pricingRules: optRes.data.pricingRules ?? null,
       };
@@ -140,7 +156,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         return {
           memberId: String(data.id ?? ''),
           fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
-          seat: values.seat || 'General Study', shift: values.shift, plan: values.plan, paymentMode: values.paymentMode,
+          seat: values.seat || 'General Study', shift: values.shift, plan: values.plan || '__MANUAL__', paymentMode: values.paymentMode,
           amountPaid: String(params.amountPaidNum), totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),
           isPartialPayment: params.isPartial, promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
           securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,

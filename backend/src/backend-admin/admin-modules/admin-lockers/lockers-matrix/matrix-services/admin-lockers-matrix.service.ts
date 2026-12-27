@@ -30,7 +30,7 @@ import { AdminLockersMatrixBulkWriteRepository } from '@/backend-admin/admin-mod
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminLockerPolicyDomain, AdminLockersBulkResultDomain, AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type { AdminLockerPolicyDomain, AdminLockersBulkDeleteResultDomain, AdminLockersBulkResultDomain, AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 import type { AdminLockersActorContext } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-types/admin-lockers-matrix.types.js';
 
 @Injectable()
@@ -166,6 +166,41 @@ export class AdminLockersMatrixService {
           payload: { libraryId: validLibraryId, branchId, totalCreated: result.totalCreated, skippedCodes: result.skippedCodes },
         });
         return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.BULK_CREATED, data: result, requestId, statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Bulk soft-deletes unoccupied FREE lockers in a branch range (max 200 per batch); skips occupied/maintenance lockers. */
+  async bulkDeleteLockers(libraryId: string | undefined, rawInput: unknown, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockersBulkDeleteResultDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminLockersBulkCreateDto, rawInput);
+    if (dto.endNumber < dto.startNumber) throw new AdminLockersMatrixValidationException('End number must be greater than or equal to start number.');
+    const count = dto.endNumber - dto.startNumber + 1;
+    if (count > 200) throw new AdminLockersMatrixValidationException('Maximum 200 lockers can be deleted in a single batch.');
+    const cleanPrefix = (dto.prefix ?? 'L-').trim().toUpperCase();
+    const width = Math.max(2, dto.padWidth ?? 2);
+    const codes = Array.from({ length: count }, (_, idx) => {
+      const num = dto.startNumber + idx;
+      const padded = num < Math.pow(10, width) ? String(num).padStart(width, '0') : String(num);
+      return cleanPrefix ? `${cleanPrefix}${padded}` : padded;
+    });
+    const branchId = dto.branchId.toLowerCase();
+    const requestId = randomUUID();
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
+        if (!this.bulkWriteRepository) throw new AdminLockersMatrixTransactionFailedException();
+        const result = await this.bulkWriteRepository.bulkDeleteLockers(manager, validLibraryId, branchId, codes);
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.BULK_DELETED, resourceType: 'admin_locker_batch', resourceId: branchId, requestId,
+          oldValue: { requestedRangeCount: codes.length }, newValue: { totalDeleted: result.totalDeleted, skippedCount: result.skippedCodes.length },
+          payload: { libraryId: validLibraryId, branchId, totalDeleted: result.totalDeleted, skippedCodes: result.skippedCodes },
+        });
+        return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.BULK_DELETED, data: result, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
       this.mapPgError(err);

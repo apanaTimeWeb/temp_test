@@ -179,6 +179,8 @@ export function SearchableCombobox({
 
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation();
       setIsOpen(false);
       setSearch('');
     } else if (e.key === 'ArrowDown') {
@@ -196,7 +198,8 @@ export function SearchableCombobox({
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`} onKeyDown={handleKeyDown}>
-      {/* Trigger Button */}
+      {/* Trigger Button (keeps button role for consumer test compatibility; aria-invalid supports FormInvalidFocusObserver) */}
+      {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
       <button
         type="button"
         id={comboboxId}

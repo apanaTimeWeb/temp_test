@@ -126,11 +126,21 @@ export function escapeLikePattern(raw: string): string {
 export function buildActiveSessionWhere(query: {
   scope: 'all' | 'superadmin' | 'library_admin';
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }): { whereSql: string; params: unknown[] } {
   const whereParts: string[] = [ACTIVE_SESSION_PREDICATE_SQL];
   const params: unknown[] = [];
   if (query.scope === 'superadmin') whereParts.push(SUPERADMIN_SCOPE_SQL);
   else if (query.scope === 'library_admin') whereParts.push(`NOT ${SUPERADMIN_SCOPE_SQL}`);
+  if (query.dateFrom?.trim()) {
+    params.push(query.dateFrom.trim());
+    whereParts.push(`us.created_at::date >= $${params.length}::date`);
+  }
+  if (query.dateTo?.trim()) {
+    params.push(query.dateTo.trim());
+    whereParts.push(`us.created_at::date <= $${params.length}::date`);
+  }
   if (query.search?.trim()) {
     params.push(`%${escapeLikePattern(query.search.trim())}%`);
     const idx = params.length;

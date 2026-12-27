@@ -11,6 +11,7 @@ import {
   maskAdminStaffDirectoryPhone,
 } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
 import { exportStaffDirectoryCsv, exportStaffDirectoryExcel, printStaffDirectoryRoster } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
+import { AdminStaffDirectoryAvatar } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryAvatar';
 import { AdminStaffDirectoryEditDialog } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryEditDialog';
 import { AdminStaffDirectoryResetPasswordDialog } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryResetPasswordDialog';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
@@ -27,7 +28,7 @@ import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 type ManagerSortField = 'name' | 'email' | 'branch' | 'lastActive' | 'status';
 
-export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onEditProfile, isSavingProfile, onResetPassword, isResettingPassword, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
+export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onEditProfile, onUploadPhoto, dateFrom = '', dateTo = '', onDateFromChange, onDateToChange, isSavingProfile, onResetPassword, isResettingPassword, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<ManagerSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'email', 'branch', 'lastActive', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
@@ -158,9 +159,26 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const tableContent = (
     <div>
       <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
-          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-52 max-w-md">
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </div>
+          {onDateFromChange && onDateToChange && (
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+                <span>From</span>
+                <input type="date" data-testid="admin_staff_directory-date-from" value={dateFrom} onChange={(e) => { onDateFromChange(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+              </label>
+              <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+                <span>To</span>
+                <input type="date" data-testid="admin_staff_directory-date-to" value={dateTo} onChange={(e) => { onDateToChange(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+              </label>
+              {(dateFrom || dateTo) && (
+                <button type="button" onClick={() => { onDateFromChange(''); onDateToChange(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">Clear Dates</button>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => printStaffDirectoryRoster(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title={t('PRINT_ROSTER')}><Printer size={14} className="text-text-secondary" /><span>{t('PRINT_ROSTER')}</span></button>
@@ -177,9 +195,12 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
             {visibleManagers.map((manager) => (
               <article key={manager.id} className="rounded-lg border border-border p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <button type="button" className="break-words font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectManager(manager)}>{manager.name}</button>
-                    <p className="text-xs text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</p>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <AdminStaffDirectoryAvatar name={manager.name} photoUrl={manager.photoUrl} sizeClass="h-10 w-10 text-xs" />
+                    <div className="min-w-0">
+                      <button type="button" className="break-words font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectManager(manager)}>{manager.name}</button>
+                      <p className="text-xs text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</p>
+                    </div>
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES[manager.status]}`}>{statusLabels[manager.status]}</span>
                 </div>
@@ -214,8 +235,13 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
                 {visibleManagers.map((manager) => (
                   <tr key={manager.id} className="group h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
                     <th scope="row" className="px-2.5 py-3 font-medium text-text-primary">
-                      <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectManager(manager)}>{manager.name}</button>
-                      <span className="block text-xs font-normal text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</span>
+                      <div className="flex items-center gap-2.5">
+                        <AdminStaffDirectoryAvatar name={manager.name} photoUrl={manager.photoUrl} />
+                        <div className="min-w-0">
+                          <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectManager(manager)}>{manager.name}</button>
+                          <span className="block text-xs font-normal text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</span>
+                        </div>
+                      </div>
                     </th>
                     <td className="px-2.5 py-3"><span className="block">{maskAdminStaffDirectoryEmail(manager.email)}</span><span className="text-text-secondary">{maskAdminStaffDirectoryPhone(manager.phone)}</span></td>
                     <td className="px-2.5 py-3">{manager.branch}</td>
@@ -255,7 +281,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
       )}
 
       <AdminStaffDirectoryResetPasswordDialog manager={pendingResetPassword} onClose={() => setPendingResetPassword(null)} onSubmit={onResetPassword} isPending={isResettingPassword} />
-      {onEditProfile && <AdminStaffDirectoryEditDialog manager={pendingEdit} isSaving={Boolean(isSavingProfile)} onClose={() => setPendingEdit(null)} onSave={onEditProfile} />}
+      {onEditProfile && <AdminStaffDirectoryEditDialog manager={pendingEdit} isSaving={Boolean(isSavingProfile)} onClose={() => setPendingEdit(null)} onSave={onEditProfile} onUploadPhoto={onUploadPhoto} />}
 
       <Dialog open={Boolean(pendingDelete)} onOpenChange={(open) => { if (!open) setPendingDelete(null); }}>
         <DialogContent className="space-y-4">

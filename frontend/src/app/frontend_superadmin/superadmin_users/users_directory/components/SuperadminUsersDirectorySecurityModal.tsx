@@ -35,7 +35,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
   useModalScrollLock(mounted);
   useEffect(() => {
     if (!mounted) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !sec.isBusy) onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !sec.isBusy) onClose(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [mounted, sec.isBusy, onClose]);
@@ -84,7 +84,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
   return createPortal(
     <div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-200"
-      onMouseDown={(e) => { if (e.target === e.currentTarget && !sec.isBusy) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !sec.isBusy && (isLocked || !lockReason.trim())) onClose(); }}
     >
       <div
         role="dialog"

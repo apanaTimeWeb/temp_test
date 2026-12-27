@@ -9,9 +9,8 @@ import { MANAGER_ADMISSION_PAYMENT_MODE_OPTIONS } from '@/app/frontend_manager/m
 import type { ManagerMembersNewAdmissionAdmissionPaymentSectionProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
-import { IndianRupee, MessageSquare, Tag } from 'lucide-react';
+import { IndianRupee, Lock, MessageSquare, Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
 
 export type { ManagerMembersNewAdmissionAdmissionPaymentSectionProps };
 
@@ -31,6 +30,8 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   onClearCoupon,
   defaultRegistrationFee,
   defaultSecurityDeposit,
+  durationDays = 30,
+  selectedPlanLabel,
 }: ManagerMembersNewAdmissionAdmissionPaymentSectionProps) {
   const stdRegFee = Math.max(0, Math.round(defaultRegistrationFee ?? 200));
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
@@ -44,16 +45,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   const totalDue = finalPayable || 0;
   const currentPaid = Number(watchedAmountPaid) || 0;
   const balanceDue = Math.max(0, totalDue - currentPaid);
-
-  const comboboxPlanOptions = useMemo(
-    () =>
-      (planOptions ?? []).map((opt) => ({
-        value: opt.label,
-        label: `${opt.label} — ${formatAdmissionInr(opt.totalAmount)}`,
-        badge: opt.savingsText || undefined,
-      })),
-    [planOptions],
-  );
+  const displayPlanText = selectedPlanLabel || (watchedPlan && watchedPlan !== '__MANUAL__' ? watchedPlan : `Manual / Without Plan (${durationDays} days)`);
 
   return (
     <section className="mgr-card" aria-labelledby="manager-students-admission-payment">
@@ -72,17 +64,24 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
       <div className="mgr-card-body">
         <div className="mgr-form-grid">
           <div className="mgr-form-field">
-            <label className="mgr-label mgr-label-required" htmlFor="admission-plan">{tManagerUi('subscription_plan')}</label>
-            <SearchableCombobox
-              id="admission-plan"
-              options={comboboxPlanOptions}
-              value={watchedPlan}
-              onChange={(val) => setValue?.('plan', val, { shouldValidate: true, shouldDirty: true })}
-              placeholder="Select Subscription Duration..."
-              searchPlaceholder="Search plans..."
-              aria-invalid={Boolean(errors.plan)}
-              aria-describedby={errors.plan ? 'admission-plan-error' : undefined}
-            />
+            <label className="mgr-label flex items-center justify-between" htmlFor="admission-plan-summary">
+              <span>{tManagerUi('subscription_plan')}</span>
+              <a href="#manager-admission-plan-mode-title" className="text-xs font-semibold text-primary-text hover:underline">
+                Change at top
+              </a>
+            </label>
+            <div className="mgr-input-icon-wrap">
+              <Lock size={16} strokeWidth={2} className="mgr-input-icon text-text-secondary" aria-hidden="true" />
+              <input
+                id="admission-plan-summary"
+                type="text"
+                readOnly
+                value={displayPlanText}
+                aria-invalid={Boolean(errors.plan)}
+                aria-describedby={errors.plan ? 'admission-plan-error' : undefined}
+                className="mgr-input mgr-input-with-icon bg-floating cursor-not-allowed text-xs font-semibold text-text-primary"
+              />
+            </div>
             {errors.plan && <p id="admission-plan-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.plan.message}</p>}
           </div>
 

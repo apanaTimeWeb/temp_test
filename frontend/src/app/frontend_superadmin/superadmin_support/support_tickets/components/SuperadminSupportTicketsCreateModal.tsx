@@ -47,7 +47,7 @@ export default function SuperadminSupportTicketsCreateModal({ isOpen, onClose, o
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
     if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') void requestClose(); };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) void requestClose(); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, requestClose]);
@@ -95,8 +95,8 @@ export default function SuperadminSupportTicketsCreateModal({ isOpen, onClose, o
   const descError = errors.desc?.message ? t(`COPY.${errors.desc.message}`) : undefined;
 
   return createPortal(
-    <div className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-base" onClick={(e) => { if (e.target === e.currentTarget) void requestClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="create-ticket-title" className="w-full max-w-xl rounded-2xl border border-border bg-overlay shadow-dialog flex flex-col max-h-[90vh] my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-base" onMouseDown={(e) => { if (e.target === e.currentTarget) void requestClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="create-ticket-title" className="w-full max-w-xl rounded-2xl border border-border bg-overlay shadow-dialog flex flex-col max-h-[90vh] my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out">
         <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 shrink-0 bg-surface">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-primary-text shrink-0"><Ticket size={20} /></div>

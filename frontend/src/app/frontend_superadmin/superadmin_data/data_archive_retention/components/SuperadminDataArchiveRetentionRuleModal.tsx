@@ -25,7 +25,7 @@ export function SuperadminDataArchiveRetentionRuleModal({ isOpen, mode, rule, on
   const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
   useModalScrollLock(isOpen);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<RetentionRuleFormData>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<RetentionRuleFormData>({
     resolver: zodResolver(RetentionRuleFormSchema),
     defaultValues: {
       entityType: 'SECURITY_AUDIT_TRAILS', description: '', retentionPeriodDays: 365,
@@ -56,7 +56,7 @@ export function SuperadminDataArchiveRetentionRuleModal({ isOpen, mode, rule, on
   React.useEffect(() => {
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isSaving) { e.preventDefault(); onClose(); } };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !isSaving) { e.preventDefault(); onClose(); } };
     window.addEventListener('keydown', onKeyDown);
     return () => { window.removeEventListener('keydown', onKeyDown); if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus(); };
   }, [isOpen, isSaving, onClose]);
@@ -73,7 +73,7 @@ export function SuperadminDataArchiveRetentionRuleModal({ isOpen, mode, rule, on
       aria-modal="true"
       aria-labelledby="rule-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-xs"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSaving) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSaving && !isDirty) onClose(); }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         <div className="flex items-center justify-between p-5 border-b border-border">

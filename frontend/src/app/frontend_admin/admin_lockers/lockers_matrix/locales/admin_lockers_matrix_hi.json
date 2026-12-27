@@ -371,6 +371,26 @@
     "lockerFilterAll": "सभी लॉकर",
     "lockerLegendLabel": "संकेत:",
     "lockerGovernanceTitle": "मुख्यालय परिसंपत्ति शासन एवं डेस्क संचालन सीमा",
-    "lockerGovernanceDesc": "लॉकर शाखा-स्तरीय अभिरक्षा वाली भौतिक परिसंपत्तियाँ हैं। चाबी सौंपना, प्रवेश पर लॉकर आवंटन और जमानत राशि शाखा प्रबंधक द्वारा संचालित की जाती है। केंद्रीय एडमिन नेटवर्क इन्वेंट्री, उपयोग अनुपात और निर्धारित रखरखाव ऑडिट की निगरानी करता है।"
+    "lockerGovernanceDesc": "लॉकर शाखा-स्तरीय अभिरक्षा वाली भौतिक परिसंपत्तियाँ हैं। चाबी सौंपना, प्रवेश पर लॉकर आवंटन और जमानत राशि शाखा प्रबंधक द्वारा संचालित की जाती है। केंद्रीय एडमिन नेटवर्क इन्वेंट्री, उपयोग अनुपात और निर्धारित रखरखाव ऑडिट की निगरानी करता है।",
+    "lockerBulkDeleteBtn": "थोक में हटाएँ",
+    "lockerBulkDeleteTitle": "रेंज के अनुसार खाली (FREE) लॉकर हटाएँ",
+    "lockerBulkDeleteModalTitle": "लॉकर थोक में हटाएँ (X से Y तक)",
+    "lockerBulkDeleteModalSubtitle": "केवल खाली (FREE) लॉकर सुरक्षित रूप से हटाता है; आवंटित लॉकर छोड़े जाएँगे।",
+    "lockerBulkDeleteBranch": "लक्षित शाखा *",
+    "lockerBulkDeleteBranchPh": "शाखा चुनें...",
+    "lockerBulkDeleteBranchSearch": "शाखा खोजें...",
+    "lockerBulkDeletePrefix": "प्रीफ़िक्स",
+    "lockerBulkDeleteFrom": "शुरुआती नंबर *",
+    "lockerBulkDeleteTo": "अंतिम नंबर *",
+    "lockerBulkDeletePreview": "पूर्वावलोकन: लोड सूची में {count} खाली लॉकर",
+    "lockerBulkDeleteSkipped": "{count} आवंटित/रखरखाव लॉकर सुरक्षित रूप से छोड़े जाएँगे।",
+    "lockerBulkDeleteServerCheckNote": "वर्तमान सूची में कोई खाली लॉकर नहीं दिखा; सर्वर पूरी शाखा रेंज की सुरक्षित जाँच करेगा।",
+    "lockerBulkDeleteConfirmLabel": "पुष्टि के लिए DELETE लिखें *",
+    "lockerBulkDeleting": "हटाया जा रहा है…",
+    "lockerBulkDeleteSubmit": "{count} खाली लॉकर हटाएँ",
+    "lockerBulkDeleteErrBranch": "कृपया एक लक्षित शाखा चुनें।",
+    "lockerBulkDeleteErrRange": "अंतिम नंबर शुरुआती नंबर के बराबर या उससे बड़ा होना चाहिए (न्यूनतम 1)।",
+    "lockerBulkDeleteErrMax": "एक बैच में अधिकतम 200 लॉकर हटाए जा सकते हैं।",
+    "lockerBulkDeleteErrConfirm": "थोक में हटाने की पुष्टि के लिए DELETE लिखें।"
   }
 }

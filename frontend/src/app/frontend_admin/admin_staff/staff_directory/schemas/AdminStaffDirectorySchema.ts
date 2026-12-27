@@ -21,6 +21,7 @@ export const AdminStaffDirectoryApiRecordSchema = z.object({
   baseSalaryMinor: z.string().optional(),
   currency: z.string().optional(),
   bankDetails: AdminStaffDirectoryBankDetailsSchema.nullable().optional(),
+  photoUrl: z.string().nullable().optional(),
   status: z.enum(['Active', 'Suspended', 'Deactivated']),
   lastActive: z.string().trim().min(1),
 });
@@ -119,5 +120,5 @@ export interface AdminStaffDirectoryBankDetails {
   bankName?: string;
 }
 export interface AdminStaffDirectoryManager {
-  id: string; branchId?: string; staffCode?: string | null; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: AdminStaffDirectoryBankDetails | null;
+  id: string; branchId?: string; staffCode?: string | null; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string; baseSalaryMinor?: string; currency?: string; photoUrl?: string | null; bankDetails?: AdminStaffDirectoryBankDetails | null;
 }

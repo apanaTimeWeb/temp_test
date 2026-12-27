@@ -58,7 +58,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
     if (!isOpen) return;
     openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {

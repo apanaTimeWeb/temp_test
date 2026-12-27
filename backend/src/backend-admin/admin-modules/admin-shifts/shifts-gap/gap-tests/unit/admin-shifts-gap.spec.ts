@@ -100,7 +100,9 @@ describe('AdminShiftsGap unit suite', () => {
     assert.equal(res.items[1].occupancyPercent, 0);
     assert.ok(sqls[1].includes("m.status = 'ACTIVE'::public.admin_members_status_enum"));
     assert.ok(sqls[1].includes('(st.shift_id IS NULL OR st.shift_id = s.id)'));
-    assert.ok(sqls[1].includes('LEAST(s.capacity, COALESCE(seat_cap.physical_cnt, 0))'));
+    assert.ok(sqls[1].includes('WHEN COALESCE(s.capacity, 0) > 0 THEN'));
+    assert.ok(sqls[1].includes('LEAST(s.capacity, seat_cap.physical_cnt)'));
+    assert.ok(sqls[1].includes('ELSE COALESCE(seat_cap.physical_cnt, 0)'));
     assert.ok(sqls[1].includes('seat_cap.cnt, seat_cap.physical_cnt'));
     assert.ok(sqls[1].includes('ORDER BY s.start_time ASC, s.id ASC'));
   });

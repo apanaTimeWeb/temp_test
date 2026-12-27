@@ -2,6 +2,7 @@
 
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { formatAdminShiftsManagementCurrency } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { formatShiftTime12h } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementTime';
 import { Building2, Clock, Edit3, Moon, Power, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -41,8 +42,9 @@ export function AdminShiftsManagementCard({
   const duration = getShiftDurationHours(shift.startTime, shift.endTime);
   const overnight = isShiftOvernight(shift.startTime, shift.endTime);
   const branchBadgeClass = getBranchBadgeClass();
-  const isOverbooked = shift.capacity > 0 && shift.occupancy > shift.capacity;
-  const occupancyPct = Math.min(100, Math.max(0, Math.round((shift.occupancy / Math.max(1, shift.capacity)) * 100)));
+  const hasCustomCap = shift.capacity > 0;
+  const isOverbooked = hasCustomCap && shift.occupancy > shift.capacity;
+  const occupancyPct = hasCustomCap ? Math.min(100, Math.max(0, Math.round((shift.occupancy / shift.capacity) * 100))) : 0;
 
   return (
     <div className={`min-w-0 rounded-xl border border-border bg-card p-4 motion-safe:transition-colors hover:border-border-focus${!shift.active ? ' opacity-75' : ''}`}>
@@ -78,7 +80,7 @@ export function AdminShiftsManagementCard({
           <div>
             <p className="text-xs sm:text-sm font-semibold text-text-primary flex items-center gap-1.5">
               <Clock size={13} className="text-primary-text" aria-hidden="true" />
-              <span>{shift.startTime} → {shift.endTime}</span>
+              <span>{formatShiftTime12h(shift.startTime)} → {formatShiftTime12h(shift.endTime)}</span>
             </p>
             <p className="text-xs text-text-secondary font-mono mt-0.5">{t('hoursDurationLabel', { hours: duration })}</p>
           </div>
@@ -92,14 +94,22 @@ export function AdminShiftsManagementCard({
             <p className="text-xs text-text-secondary">{t('occupancy')}</p>
             <p className="text-sm font-semibold tabular-nums text-text-primary">
               {t('studentsCount', { count: shift.occupancy })}
-              <span className="font-mono text-xs text-text-secondary"> {t('desksSlashUnit', { capacity: shift.capacity })}</span>
+              {hasCustomCap && (
+                <span className="font-mono text-xs text-text-secondary"> {t('desksSlashUnit', { capacity: shift.capacity })}</span>
+              )}
             </p>
           </div>
-          <div className="w-24 h-2 overflow-hidden rounded-full bg-surface-highlight" role="progressbar" aria-valuenow={occupancyPct} aria-valuemin={0} aria-valuemax={100}>
-            <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" className="h-full w-full block">
-              <rect x={0} y={0} width={occupancyPct} height={8} rx={4} className={isOverbooked ? 'fill-danger' : 'fill-primary'} />
-            </svg>
-          </div>
+          {hasCustomCap ? (
+            <div className="w-24 h-2 overflow-hidden rounded-full bg-surface-highlight" role="progressbar" aria-valuenow={occupancyPct} aria-valuemin={0} aria-valuemax={100}>
+              <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" className="h-full w-full block">
+                <rect x={0} y={0} width={occupancyPct} height={8} rx={4} className={isOverbooked ? 'fill-danger' : 'fill-primary'} />
+              </svg>
+            </div>
+          ) : (
+            <span className="rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
+              {t('customCapacityAutoBadge')}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">

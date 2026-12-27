@@ -9,6 +9,7 @@ import {
 import type { EntityManager } from 'typeorm';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlanShiftOptionDomain,
   AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
@@ -47,7 +48,8 @@ export async function queryPlansList(
   const rows = (await manager.query(
     `SELECT p.id::text AS id, p.library_id::text AS library_id, p.name, p.price_minor::text AS price_minor, p.currency,
             p.duration_label, p.duration_days, p.features, p.shift_rates_minor, p.multi_shift_discount,
-            p.branch_applicability, p.status::text AS status,
+            p.branch_applicability, p.applicable_shift_ids, p.shift_selection_mode,
+            p.compare_price_minor::text AS compare_price_minor, p.status::text AS status,
             (SELECT COUNT(*)::int FROM public.admin_members am
               WHERE am.library_id = p.library_id AND am.plan_id = p.id
                 AND am.status = 'ACTIVE'::public.admin_members_status_enum AND am.deleted_at IS NULL) AS subscribers,
@@ -104,7 +106,8 @@ export async function lockPlanForUpdate(
   const rows = (await manager.query(
     `SELECT p.id::text AS id, p.library_id::text AS library_id, p.name, p.price_minor::text AS price_minor, p.currency,
             p.duration_label, p.duration_days, p.features, p.shift_rates_minor, p.multi_shift_discount,
-            p.branch_applicability, p.status::text AS status, p.created_at
+            p.branch_applicability, p.applicable_shift_ids, p.shift_selection_mode,
+            p.compare_price_minor::text AS compare_price_minor, p.status::text AS status, p.created_at
        FROM public.admin_membership_plans p
       WHERE p.library_id = $1::uuid AND p.id = $2::uuid AND p.deleted_at IS NULL
       FOR UPDATE OF p`,
@@ -142,4 +145,47 @@ export async function queryPricingRules(
     [libraryId],
   )) as Array<{ config: AdminMembersPricingRulesDomain }>;
   return rows[0]?.config ?? null;
+}
+
+/** Reads active tenant shifts directly from same-DB public.admin_shifts for plan binding (zero cross-submodule coupling). */
+export async function queryPlanShiftOptions(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+): Promise<AdminMembersPlanShiftOptionDomain[]> {
+  const params: unknown[] = [libraryId];
+  let branchSql = '';
+  if (branchId) {
+    params.push(branchId);
+    branchSql = ` AND s.branch_id = $2::uuid`;
+  }
+  const rows = (await manager.query(
+    `SELECT s.id::text AS id, s.branch_id::text AS "branchId", b.name AS "branchName",
+            s.name, COALESCE(s.start_time, '') AS "startTime", COALESCE(s.end_time, '') AS "endTime",
+            COALESCE(s.monthly_price_minor, 0)::bigint::text AS "monthlyPriceMinor",
+            COALESCE(s.active, true) AS active
+       FROM public.admin_shifts s
+       LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+      WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL AND s.active = true${branchSql}
+      ORDER BY b.name ASC NULLS LAST, s.start_time ASC, s.name ASC, s.id ASC
+      LIMIT 200`,
+    params,
+  )) as AdminMembersPlanShiftOptionDomain[];
+  return rows;
+}
+
+/** Verifies every supplied shift UUID belongs to an active non-deleted shift in this tenant. */
+export async function countValidTenantShifts(
+  manager: EntityManager,
+  libraryId: string,
+  shiftIds: string[],
+): Promise<number> {
+  if (shiftIds.length === 0) return 0;
+  const rows = (await manager.query(
+    `SELECT COUNT(DISTINCT id)::int AS cnt
+       FROM public.admin_shifts
+      WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true AND id = ANY($2::uuid[])`,
+    [libraryId, shiftIds],
+  )) as Array<{ cnt: number }>;
+  return Number(rows[0]?.cnt ?? 0);
 }

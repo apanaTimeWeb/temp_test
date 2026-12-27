@@ -101,6 +101,29 @@ export async function bulkGenerateAdminLockersMatrix(
   };
 }
 
+export async function bulkDeleteAdminLockersMatrix(
+  payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number },
+  idempotencyKey: string,
+): Promise<{ totalDeleted: number; deletedCodes: string[]; skippedCodes: string[] }> {
+  const res = await apiFetch<{ totalDeleted?: number; deletedCodes?: string[]; skippedCodes?: string[] }>(
+    ADMIN_LOCKERS_MATRIX_API.BULK_DELETE,
+    {
+      method: 'POST',
+      idempotencyKey,
+      body: JSON.stringify(payload),
+    },
+  );
+  if (!res.success) {
+    throwLockerApiError(res, 'Failed to bulk delete lockers');
+  }
+  const data = (res.data ?? {}) as { totalDeleted?: number; deletedCodes?: string[]; skippedCodes?: string[] };
+  return {
+    totalDeleted: Number(data.totalDeleted ?? 0),
+    deletedCodes: Array.isArray(data.deletedCodes) ? data.deletedCodes : [],
+    skippedCodes: Array.isArray(data.skippedCodes) ? data.skippedCodes : [],
+  };
+}
+
 export async function updateAdminLockerMatrix(
   lockerId: string,
   patch: {

@@ -7,6 +7,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { createIdempotencyKey } from '@/lib/api';
+import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { Users2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -88,7 +89,7 @@ export function AdminFinanceReferralsCreateModal({ isOpen, defaultBranchId, bran
           <div><label htmlFor="refc-names" className="admin-label">{tl('REFERRED_NAMES_LABEL', 'Referred Student Names (comma-separated)')}</label><input id="refc-names" value={referredNames} onChange={(e) => setReferredNames(e.target.value)} placeholder="e.g. Rohan Verma, Sneha Singh" className="admin-input min-h-11" /></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="refc-bonus" className="admin-label">{t('BONUS_EARNED')} ({currency}) *</label><input id="refc-bonus" type="number" step="0.01" min="0" value={bonusAmount} onChange={(e) => setBonusAmount(e.target.value)} className="admin-input font-mono min-h-11 tabular-nums" required /></div>
-            <div><label htmlFor="refc-currency" className="admin-label">{tl('CURRENCY_LABEL', 'Currency')}</label><input id="refc-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))} maxLength={3} className="admin-input font-mono min-h-11" /></div>
+            <div><label htmlFor="refc-currency" className="admin-label">{tl('CURRENCY_LABEL', 'Currency')}</label><select id="refc-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className="admin-input font-mono min-h-11 cursor-pointer">{CORE_CURRENCY_OPTIONS.map((opt) => (<option key={opt.code} value={opt.code}>{opt.label}</option>))}{currency && !hasCoreCurrencyOption(currency) && (<option value={currency}>{currency}</option>)}</select></div>
           </div>
           <div className="flex justify-end gap-2 border-t border-border pt-3">
             <button type="button" disabled={isSaving} onClick={onClose} className="admin-btn-ghost min-h-11">{tl('CANCEL_BTN', 'Cancel')}</button>

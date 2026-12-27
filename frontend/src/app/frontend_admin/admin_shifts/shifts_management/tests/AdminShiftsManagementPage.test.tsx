@@ -151,9 +151,31 @@ describe('AdminShiftsManagementPage', () => {
           name: 'Evening Focus',
           startTime: '06:00',
           endTime: '12:00',
-          capacity: 24,
+          capacity: 0,
           monthlyFeeMinor: 70000,
         }),
+        expect.any(String),
+      );
+    });
+  });
+
+  it('reveals optional custom slot limit input only when checkbox is ticked', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Morning Slot' })).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('admin_shifts-page-control-add-shift'));
+    expect(screen.queryByTestId('admin_shifts_management-add-capacity-input')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('admin_shifts_management-add-custom-capacity-toggle'));
+    const input = screen.getByTestId('admin_shifts_management-add-capacity-input') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    fireEvent.change(input, { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText(/Shift Title/i), { target: { value: 'Night Cap' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create Shift/i }));
+
+    await waitFor(() => {
+      expect(vi.mocked(createAdminShift)).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Night Cap', capacity: 30 }),
         expect.any(String),
       );
     });

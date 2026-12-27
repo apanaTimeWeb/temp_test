@@ -42,24 +42,27 @@ export default function AdminSeatsMatrixBulkGenerateModal({
     }
   }, [isOpen, defaultBranchName, firstBranchName]);
   const [prefix, setPrefix] = useState('');
-  const [startNum, setStartNum] = useState(1);
-  const [endNum, setEndNum] = useState(50);
+  const [startNumStr, setStartNumStr] = useState('1');
+  const [endNumStr, setEndNumStr] = useState('50');
   const [defaultStatus, setDefaultStatus] = useState<DefaultSeatStatus>('free');
   const [hallCategory, setHallCategory] = useState('Standard Dedicated');
 
-  const totalSeatsToGenerate = Math.max(0, endNum - startNum + 1);
+  const startNum = startNumStr.trim() === '' ? NaN : Number(startNumStr);
+  const endNum = endNumStr.trim() === '' ? NaN : Number(endNumStr);
+  const hasValidRange = Number.isInteger(startNum) && Number.isInteger(endNum) && startNum >= 1 && endNum >= startNum;
+  const totalSeatsToGenerate = hasValidRange ? endNum - startNum + 1 : 0;
 
   const applyPreset = (presetPrefix: string, start: number, end: number, cat: string) => {
     setPrefix(presetPrefix);
-    setStartNum(start);
-    setEndNum(end);
+    setStartNumStr(String(start));
+    setEndNumStr(String(end));
     setHallCategory(cat);
   };
 
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (endNum < startNum) {
-      toast.error('End number must be greater than or equal to start number.', { id: 'admin-seats-bulk-invalid-range' });
+    if (!hasValidRange) {
+      toast.error('Enter valid start and end seat numbers (end must be ≥ start).', { id: 'admin-seats-bulk-invalid-range' });
       return;
     }
     if (totalSeatsToGenerate > 200) {
@@ -213,14 +216,18 @@ export default function AdminSeatsMatrixBulkGenerateModal({
 
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-start" className="text-xs font-semibold text-text-secondary">From Seat Number</label>
-              <input id="bulk-seat-start" type="number" min={1} max={9999} value={startNum} onChange={(e) => setStartNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" />
+              <input id="bulk-seat-start" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} value={startNumStr} onChange={(e) => setStartNumStr(e.target.value.replace(/\D/g, '').slice(0, 4))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" />
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-end" className="text-xs font-semibold text-text-secondary">To Seat Number</label>
-              <input id="bulk-seat-end" type="number" min={startNum} max={9999} value={endNum} onChange={(e) => setEndNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" />
+              <input id="bulk-seat-end" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} value={endNumStr} onChange={(e) => setEndNumStr(e.target.value.replace(/\D/g, '').slice(0, 4))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" />
             </div>
           </div>
+
+          <p className="text-xs text-text-secondary">
+            Safety limit: maximum <strong>200 seats</strong> per batch. For more seats, run another batch with the next range (e.g. 201–400).
+          </p>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2">
             <div className="flex items-center justify-between text-xs">

@@ -38,7 +38,19 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
   shift: z.string().min(1, 'Select a shift'),
   seat: z.string().min(1, 'Select a seat'),
   locker: z.string().optional(),
-  plan: z.string().min(1, 'Select a plan'),
+  plan: z.string().optional(),
+  durationDays: z
+    .string()
+    .optional()
+    .refine((val) => {
+      if (!val || !val.trim()) return true;
+      if (!/^\d+$/.test(val.trim())) return false;
+      const n = Number(val.trim());
+      return Number.isSafeInteger(n) && n >= 1 && n <= 730;
+    }, {
+      message: 'Duration days must be a whole number between 1 and 730',
+    })
+    .or(z.literal('')),
   registrationFee: z.string().optional(),
   securityDeposit: z.string().optional(),
   couponCode: z.string().max(40).optional(),

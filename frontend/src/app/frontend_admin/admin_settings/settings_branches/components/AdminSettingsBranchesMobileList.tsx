@@ -1,7 +1,7 @@
 'use client';
 
 import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
-import { Clock, Edit3, MapPin, Power, Users } from 'lucide-react';
+import { Clock, Edit3, KeyRound, MapPin, Power, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminSettingsBranchesMobileListProps {
@@ -38,6 +38,12 @@ export function AdminSettingsBranchesMobileList({
                       {branch.activeSeatCount !== undefined ? `${branch.activeSeatCount} / ${branch.totalCapacity}` : branch.totalCapacity} {t('SEATS_SUFFIX')}
                     </span>
                   ) : null}
+                  <span className="inline-flex items-center gap-1 text-xs text-info-text font-medium">
+                    <KeyRound size={12} aria-hidden="true" />{' '}
+                    {branch.lockerCapacity && branch.lockerCapacity > 0
+                      ? `${branch.activeLockerCount ?? 0} / ${branch.lockerCapacity} Lockers`
+                      : `${branch.activeLockerCount ?? 0} Lockers`}
+                  </span>
                 </div>
               </div>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 border ${isActive ? 'bg-success-bg text-success-text border-success' : 'bg-danger-bg text-danger-text border-danger'}`}>

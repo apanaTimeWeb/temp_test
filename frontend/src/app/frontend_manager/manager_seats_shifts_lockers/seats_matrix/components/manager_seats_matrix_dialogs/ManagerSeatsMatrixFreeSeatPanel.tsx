@@ -1,6 +1,7 @@
 'use client';
 
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { CheckCircle, UserPlus, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
@@ -163,7 +164,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                   {shifts.map((shift) => (
                     <option key={shift.id} value={shift.name}>
                       {shift.name}
-                      {shift.startTime && shift.endTime ? ` (${shift.startTime} – ${shift.endTime})` : ''}
+                      {shift.startTime && shift.endTime ? ` (${formatTime12h(shift.startTime)} – ${formatTime12h(shift.endTime)})` : ''}
                     </option>
                   ))}
                   {studentShift && !shifts.some((s) => s.name === studentShift) && (

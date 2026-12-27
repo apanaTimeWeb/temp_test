@@ -45,7 +45,7 @@ export function SuperadminDataExportManagementExportModal({
   const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   useModalScrollLock(isOpen);
-  const { register, handleSubmit, watch, control, reset, formState: { errors } } = useForm<CreateExportFormData>({
+  const { register, handleSubmit, watch, control, reset, formState: { errors, isDirty } } = useForm<CreateExportFormData>({
     resolver: zodResolver(CreateExportSchema),
     defaultValues: {
       scope: initialScope, tenantId: initialTenantId ?? tenants[0]?.id ?? '', branchId: initialBranchId ?? '',
@@ -69,7 +69,7 @@ export function SuperadminDataExportManagementExportModal({
   React.useEffect(() => {
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isSubmitting) { e.preventDefault(); onClose(); } };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) { e.preventDefault(); onClose(); } };
     window.addEventListener('keydown', onKeyDown);
     return () => { window.removeEventListener('keydown', onKeyDown); if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus(); };
   }, [isOpen, isSubmitting, onClose]);
@@ -82,7 +82,7 @@ export function SuperadminDataExportManagementExportModal({
       aria-modal="true"
       aria-labelledby="export-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting && !isDirty) onClose(); }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         <div className="flex items-center justify-between p-5 border-b border-border">

@@ -8,6 +8,7 @@ import {
 } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix_api';
 import type { SeatAllocationInput } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixSeatDetailModal';
 import { ADMIN_SEATS_MATRIX_UUID_PATTERN } from '@/app/frontend_admin/admin_seats/seats_matrix/constants/admin_seats_matrix.constants';
+import { useAdminSeatsMatrixBulkDeleteMutation } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixBulkDeleteMutation';
 import { useAdminSeatsMatrixStatusMutations } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixStatusMutations';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
@@ -37,8 +38,9 @@ export function useAdminSeatsMatrixMutations() {
   };
   const allocateKeyRef = useRef<FingerprintedKey>(null);
   const vacateKeyRef = useRef<FingerprintedKey>(null);
-  const { toggleMaintenance, quickShiftChange, bulkGenerateSeats, isStatusMutating } =
+  const { toggleMaintenance, quickShiftChange, bulkGenerateSeats, isStatusMutating, isBulkGenerating, bulkProgress } =
     useAdminSeatsMatrixStatusMutations();
+  const { bulkDeleteSeats, isBulkDeleting } = useAdminSeatsMatrixBulkDeleteMutation();
 
   const invalidateSeatPeers = () => {
     ([['admin', 'seats', 'management'], ['admin_lockers_matrix'], ['admin', 'shifts', 'gap'], ['admin_dashboard_overview']] as const).forEach((k) => void queryClient.invalidateQueries({ queryKey: k }));
@@ -138,6 +140,10 @@ export function useAdminSeatsMatrixMutations() {
     toggleMaintenance,
     quickShiftChange,
     bulkGenerateSeats,
-    isMutating: allocateMutation.isPending || vacateMutation.isPending || isStatusMutating,
+    bulkDeleteSeats,
+    isBulkGenerating,
+    isBulkDeleting,
+    bulkProgress,
+    isMutating: allocateMutation.isPending || vacateMutation.isPending || isStatusMutating || isBulkDeleting,
   };
 }

@@ -20,6 +20,8 @@ export interface FetchSystemAuditLogsParams {
   actorId?: string;
   libraryId?: string;
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
   limit?: number;
 }
@@ -44,6 +46,8 @@ export async function fetchSystemAuditLogs(
   if (params?.actorId?.trim()) qs.set('actorId', params.actorId.trim());
   if (params?.libraryId?.trim()) qs.set('libraryId', params.libraryId.trim());
   if (params?.search?.trim()) qs.set('search', params.search.trim());
+  if (params?.dateFrom?.trim()) qs.set('dateFrom', params.dateFrom.trim());
+  if (params?.dateTo?.trim()) qs.set('dateTo', params.dateTo.trim());
   if (params?.page) qs.set('page', String(params.page));
   if (params?.limit) qs.set('limit', String(params.limit));
 

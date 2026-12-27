@@ -25,3 +25,10 @@ export interface AdminSeatsMatrixOptionsDomain {
   readonly plans: ReadonlyArray<{ id: string; name: string; durationDays: number }>;
   readonly lockers: ReadonlyArray<{ id: string; lockerCode: string }>;
 }
+
+export interface AdminSeatsMatrixBulkDeleteResultDomain {
+  readonly deletedIds: string[];
+  readonly deletedCodes: string[];
+  readonly skippedCodes: string[];
+  readonly totalDeleted: number;
+}

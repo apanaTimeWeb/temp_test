@@ -7,6 +7,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { createIdempotencyKey } from '@/lib/api';
+import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -99,7 +100,7 @@ export function AdminFinanceRefundCreateModal({ isOpen, defaultBranchId, branche
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="ref-amount" className="admin-label">{tl('REF_AMOUNT_LABEL', 'Refund Amount')} ({currency}) *</label><input id="ref-amount" type="number" step="0.01" min="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} className="admin-input font-mono min-h-11" required /></div>
-            <div><label htmlFor="ref-currency" className="admin-label">{t('CSV_CURRENCY')}</label><input id="ref-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))} maxLength={3} className="admin-input font-mono min-h-11" /></div>
+            <div><label htmlFor="ref-currency" className="admin-label">{t('CSV_CURRENCY')}</label><select id="ref-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className="admin-input font-mono min-h-11 cursor-pointer">{CORE_CURRENCY_OPTIONS.map((opt) => (<option key={opt.code} value={opt.code}>{opt.label}</option>))}{currency && !hasCoreCurrencyOption(currency) && (<option value={currency}>{currency}</option>)}</select></div>
           </div>
           <div><label htmlFor="ref-reason" className="admin-label">{tl('REF_REASON_LABEL', 'Reason')} *</label><textarea id="ref-reason" rows={2} maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} className="admin-textarea" required /></div>
           <div className="flex justify-end gap-2 border-t border-border pt-3">

@@ -1,16 +1,42 @@
 'use client';
-// RESPONSIBILITY: Optional employment, compensation & masked bank-details inputs aligned with BE staff directory DTO.
+// RESPONSIBILITY: Optional employment, compensation (Rupees input converted to minor units on submit), currency dropdown & masked bank-details inputs aligned with BE staff directory DTO.
 
 import type { AdminStaffDirectoryCreateManagerFormValues } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import { useTranslations } from 'next-intl';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
+export const ADMIN_STAFF_ROLE_OPTIONS = [
+  'Branch Manager',
+  'Manager',
+  'Librarian',
+  'Receptionist',
+  'Accountant',
+  'Shift Supervisor',
+  'Security Guard',
+  'Support Staff',
+] as const;
+
+export const ADMIN_STAFF_CURRENCY_OPTIONS = [
+  { code: 'INR', label: 'INR (₹ Indian Rupee)' },
+  { code: 'USD', label: 'USD ($ US Dollar)' },
+  { code: 'EUR', label: 'EUR (€ Euro)' },
+  { code: 'GBP', label: 'GBP (£ British Pound)' },
+  { code: 'AED', label: 'AED (UAE Dirham)' },
+] as const;
+
 interface AdminStaffDirectoryEmploymentFieldsProps {
   register: UseFormRegister<AdminStaffDirectoryCreateManagerFormValues>;
   errors: FieldErrors<AdminStaffDirectoryCreateManagerFormValues>;
+  salaryRupees: string;
+  onSalaryRupeesChange: (val: string) => void;
 }
 
-export function AdminStaffDirectoryEmploymentFields({ register, errors }: AdminStaffDirectoryEmploymentFieldsProps) {
+export function AdminStaffDirectoryEmploymentFields({
+  register,
+  errors,
+  salaryRupees,
+  onSalaryRupeesChange,
+}: AdminStaffDirectoryEmploymentFieldsProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   return (
     <fieldset className="space-y-4 rounded-xl border border-border bg-surface-highlight p-4">
@@ -19,42 +45,62 @@ export function AdminStaffDirectoryEmploymentFields({ register, errors }: AdminS
       </legend>
       <div className="admin-shared-card-grid">
         <div>
-          <label htmlFor="admin-staff-users-code" className="admin-label">{t('STAFF_CODE')}</label>
-          <input id="admin-staff-users-code" type="text" maxLength={32} className="admin-input font-mono" placeholder={t('STAFF_CODE_PLACEHOLDER')} {...register('staffCode')} />
+          <label htmlFor="admin-staff-users-role-label" className="admin-label">{t('ROLE_LABEL')}</label>
+          <select
+            id="admin-staff-users-role-label"
+            data-testid="admin_staff_directory-role-select"
+            className="admin-input min-h-11"
+            {...register('roleLabel')}
+          >
+            {ADMIN_STAFF_ROLE_OPTIONS.map((role) => (
+              <option key={role} value={role}>{role}</option>
+            ))}
+          </select>
         </div>
         <div>
-          <label htmlFor="admin-staff-users-role-label" className="admin-label">{t('ROLE_LABEL')}</label>
-          <input id="admin-staff-users-role-label" type="text" maxLength={40} className="admin-input" placeholder={t('ROLE_LABEL_PLACEHOLDER')} {...register('roleLabel')} />
+          <label htmlFor="admin-staff-users-code" className="admin-label">{t('STAFF_CODE')} <span className="font-normal normal-case text-text-secondary">(Optional)</span></label>
+          <input id="admin-staff-users-code" type="text" maxLength={32} className="admin-input font-mono" placeholder="Auto / e.g. STF-001 (Optional)" {...register('staffCode')} />
         </div>
       </div>
       <div className="admin-shared-card-grid">
         <div>
-          <label htmlFor="admin-staff-users-salary" className="admin-label">{t('BASE_SALARY_MINOR')}</label>
+          <label htmlFor="admin-staff-users-salary" className="admin-label">Monthly Base Salary</label>
           <input
             id="admin-staff-users-salary"
+            data-testid="admin_staff_directory-salary-rupees-input"
             type="text"
-            inputMode="numeric"
-            maxLength={18}
+            inputMode="decimal"
+            maxLength={12}
             className="admin-input font-mono"
-            placeholder={t('BASE_SALARY_PLACEHOLDER')}
-            {...register('baseSalaryMinor', { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 18); } })}
+            placeholder="e.g. 25000"
+            value={salaryRupees}
+            onChange={(e) => {
+              const cleaned = e.target.value.replace(/[^0-9.]/g, '');
+              const parts = cleaned.split('.');
+              const next = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : cleaned;
+              onSalaryRupeesChange(next.slice(0, 12));
+            }}
             aria-invalid={Boolean(errors.baseSalaryMinor)}
-            aria-describedby={errors.baseSalaryMinor ? 'admin-staff-users-salary-error' : undefined}
+            aria-describedby="admin-staff-users-salary-hint"
           />
+          <p id="admin-staff-users-salary-hint" className="mt-1 text-xs text-text-secondary">
+            Enter amount in major currency (e.g. 25000 for ₹25,000); converted to minor units automatically.
+          </p>
           {errors.baseSalaryMinor && <p id="admin-staff-users-salary-error" className="admin-error" role="alert">{errors.baseSalaryMinor.message}</p>}
         </div>
         <div>
-          <label htmlFor="admin-staff-users-currency" className="admin-label">{t('CURRENCY')}</label>
-          <input
+          <label htmlFor="admin-staff-users-currency" className="admin-label">Currency</label>
+          <select
             id="admin-staff-users-currency"
-            type="text"
-            maxLength={3}
-            className="admin-input font-mono uppercase"
-            placeholder="INR"
-            {...register('currency', { onChange: (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); } })}
+            data-testid="admin_staff_directory-currency-select"
+            className="admin-input min-h-11 font-mono"
+            {...register('currency')}
             aria-invalid={Boolean(errors.currency)}
-            aria-describedby={errors.currency ? 'admin-staff-users-currency-error' : undefined}
-          />
+          >
+            {ADMIN_STAFF_CURRENCY_OPTIONS.map((c) => (
+              <option key={c.code} value={c.code}>{c.label}</option>
+            ))}
+          </select>
           {errors.currency && <p id="admin-staff-users-currency-error" className="admin-error" role="alert">{errors.currency.message}</p>}
         </div>
       </div>
@@ -96,3 +142,4 @@ export function AdminStaffDirectoryEmploymentFields({ register, errors }: AdminS
   );
 }
 export default AdminStaffDirectoryEmploymentFields;
+

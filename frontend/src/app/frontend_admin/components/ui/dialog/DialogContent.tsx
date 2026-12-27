@@ -61,6 +61,7 @@ export function DialogContent({ className = '', children, ...surfaceProps }: Dia
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (event.defaultPrevented) return;
         event.preventDefault();
         onOpenChangeRef.current(false);
         return;

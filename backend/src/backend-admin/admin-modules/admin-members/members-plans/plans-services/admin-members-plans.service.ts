@@ -36,6 +36,7 @@ import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlanShiftOptionDomain,
   AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
@@ -85,6 +86,33 @@ export class AdminMembersPlansService {
       if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || !Number.isInteger(v)) {
         throw new AdminMembersPlansValidationException(`Invalid shiftRatesMinor.${k}; expected non-negative integer`);
       }
+    }
+  }
+
+  private normalizeShiftBinding(
+    shiftIds: string[] | undefined,
+    requestedMode: string | undefined,
+  ): { applicableShiftIds: string[]; shiftSelectionMode: string } {
+    const unique = Array.from(new Set((shiftIds ?? []).map((id) => id.trim().toLowerCase()).filter(Boolean)));
+    if (unique.length === 0) return { applicableShiftIds: [], shiftSelectionMode: 'ALL_SHIFTS' };
+    if (unique.length === 1) return { applicableShiftIds: unique, shiftSelectionMode: 'ANY_ONE' };
+    const mode = requestedMode === 'ANY_ONE' || requestedMode === 'ALL_COMBO' || requestedMode === 'ANY_SUBSET'
+      ? requestedMode
+      : 'ANY_SUBSET';
+    return { applicableShiftIds: unique, shiftSelectionMode: mode };
+  }
+
+  private assertComparePrice(priceMinor: number, comparePriceMinor: number | null | undefined): void {
+    if (comparePriceMinor !== undefined && comparePriceMinor !== null && comparePriceMinor < priceMinor) {
+      throw new AdminMembersPlansValidationException('comparePriceMinor must be greater than or equal to priceMinor');
+    }
+  }
+
+  private async assertShiftsExist(manager: EntityManager, libraryId: string, shiftIds: string[]): Promise<void> {
+    if (shiftIds.length === 0) return;
+    const validCount = await this.repository.countValidShifts(manager, libraryId, shiftIds);
+    if (validCount !== shiftIds.length) {
+      throw new AdminMembersPlansValidationException('One or more selected shifts do not exist or are inactive');
     }
   }
 
@@ -153,15 +181,21 @@ export class AdminMembersPlansService {
     const dto = this.validateDto(AdminMembersPlanCreateDto, rawInput);
     if (!dto.name.trim() || !dto.durationLabel.trim()) throw new AdminMembersPlansValidationException('Plan name and durationLabel must not be blank');
     this.assertShiftRates(dto.shiftRatesMinor);
+    const binding = this.normalizeShiftBinding(dto.applicableShiftIds, dto.shiftSelectionMode);
+    const comparePriceMinor = dto.comparePriceMinor ?? null;
+    this.assertComparePrice(dto.priceMinor, comparePriceMinor);
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
+        await this.assertShiftsExist(manager, validLibraryId, binding.applicableShiftIds);
         const created = await this.repository.createPlan(manager, {
           libraryId: validLibraryId, name: dto.name.trim(), priceMinor: dto.priceMinor, currency: dto.currency ?? ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY,
           durationLabel: dto.durationLabel.trim(), durationDays: dto.durationDays, features: dto.features ?? [],
           shiftRatesMinor: dto.shiftRatesMinor ?? null, multiShiftDiscount: dto.multiShiftDiscount?.trim() ?? null,
           branchApplicability: dto.branchApplicability?.trim() ?? 'ALL',
+          applicableShiftIds: binding.applicableShiftIds, shiftSelectionMode: binding.shiftSelectionMode,
+          comparePriceMinor,
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_PLANS_EVENTS.CREATED,
@@ -191,10 +225,27 @@ export class AdminMembersPlansService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validPlanId);
         if (!existing) throw new AdminMembersPlansNotFoundException('Membership plan not found');
+        const nextPriceMinor = dto.priceMinor ?? Number(existing.price_minor);
+        const nextComparePrice = dto.comparePriceMinor !== undefined
+          ? dto.comparePriceMinor
+          : (existing.compare_price_minor !== null && existing.compare_price_minor !== undefined ? Number(existing.compare_price_minor) : null);
+        if (dto.comparePriceMinor !== undefined && dto.comparePriceMinor !== null) {
+          this.assertComparePrice(nextPriceMinor, nextComparePrice);
+        }
+        const shouldUpdateBinding = dto.applicableShiftIds !== undefined || dto.shiftSelectionMode !== undefined;
+        const binding = shouldUpdateBinding
+          ? this.normalizeShiftBinding(
+              dto.applicableShiftIds !== undefined ? dto.applicableShiftIds : (Array.isArray(existing.applicable_shift_ids) ? existing.applicable_shift_ids : []),
+              dto.shiftSelectionMode ?? existing.shift_selection_mode ?? undefined,
+            )
+          : null;
+        if (binding) await this.assertShiftsExist(manager, validLibraryId, binding.applicableShiftIds);
         const updated = await this.repository.updatePlan(manager, validLibraryId, validPlanId, {
           name: dto.name?.trim(), priceMinor: dto.priceMinor, durationLabel: dto.durationLabel?.trim(),
           durationDays: dto.durationDays, features: dto.features, shiftRatesMinor: dto.shiftRatesMinor,
           multiShiftDiscount: dto.multiShiftDiscount?.trim(), branchApplicability: dto.branchApplicability?.trim(), status: dto.status,
+          ...(binding ? { applicableShiftIds: binding.applicableShiftIds, shiftSelectionMode: binding.shiftSelectionMode } : {}),
+          ...(dto.comparePriceMinor !== undefined ? { comparePriceMinor: dto.comparePriceMinor } : {}),
         });
         if (!updated) throw new AdminMembersPlansNotFoundException('Membership plan not found');
         await this.emitAuditAndOutbox(manager, {
@@ -238,6 +289,16 @@ export class AdminMembersPlansService {
     } catch (err) {
       this.mapPgError(err);
     }
+  }
+
+  /** Lists active tenant shifts directly for plan shift-binding checkboxes (optional branch filter). */
+  async listShiftOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersPlanShiftOptionDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    try {
+      const data = await this.repository.listShiftOptions(this.assertDb().manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_MEMBERS_PLANS_MESSAGES.SHIFTS_LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err, 'read'); }
   }
 
   /** Reads tenant pricing rules JSON configuration. */

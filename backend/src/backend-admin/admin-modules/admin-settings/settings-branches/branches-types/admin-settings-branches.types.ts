@@ -13,6 +13,7 @@ export interface CreateBranchInput {
   readonly managerName: string | null;
   readonly timingLabel: string | null;
   readonly totalCapacity: number;
+  readonly lockerCapacity?: number;
   readonly status: 'ACTIVE' | 'INACTIVE';
 }
 
@@ -22,6 +23,7 @@ export interface UpsertBranchSettingInput {
   readonly managerName?: string | null;
   readonly timingLabel?: string | null;
   readonly totalCapacity: number | null;
+  readonly lockerCapacity?: number | null;
   readonly status: 'ACTIVE' | 'INACTIVE' | null;
   readonly phone?: string | null;
   readonly email?: string | null;

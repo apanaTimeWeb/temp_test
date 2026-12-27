@@ -26,6 +26,7 @@ export interface AdminStaffSqlRow {
   currency: string;
   last_active_at: Date | string | null;
   bank_details: AdminStaffBankDetailsDomain | null;
+  photo_storage_key?: string | null;
   revision: number;
   created_at: Date | string;
   updated_at: Date | string;
@@ -59,6 +60,7 @@ export function mapAdminStaffRowToDomain(row: AdminStaffSqlRow): AdminStaffDirec
       ? row.last_active_at instanceof Date ? row.last_active_at.toISOString() : String(row.last_active_at)
       : null,
     bankDetails: row.bank_details ?? null,
+    photoUrl: row.photo_storage_key ? `/api/v1/admin/staff_users/${encodeURIComponent(row.id)}/photo` : null,
     revision: Number(row.revision ?? 1),
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),

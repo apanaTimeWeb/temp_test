@@ -19,7 +19,8 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
 > = ({ isOpen, onClose, onCreateKey, isGenerating = false }) => {
   const [keyName, setKeyName] = useState('');
   const [roleScope, setRoleScope] = useState('Platform Developer');
-  const [rateLimitRpm, setRateLimitRpm] = useState(300);
+  const [rateLimitRpm, setRateLimitRpm] = useState('300');
+  const [rateLimitError, setRateLimitError] = useState<string | null>(null);
   const [newIpInput, setNewIpInput] = useState('');
   const [ipList, setIpList] = useState<string[]>([]);
 
@@ -39,11 +40,17 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!keyName.trim()) return;
+    const parsedRpm = rateLimitRpm === '' ? NaN : Number(rateLimitRpm);
+    if (!Number.isInteger(parsedRpm) || parsedRpm < 10 || parsedRpm > 5000) {
+      setRateLimitError('Rate limit must be between 10 and 5000 requests/min.');
+      return;
+    }
+    setRateLimitError(null);
     onCreateKey({
       name: keyName.trim(),
       roleScope,
       ipAllowlist: ipList,
-      rateLimitRpm,
+      rateLimitRpm: parsedRpm,
     });
     setKeyName('');
     onClose();
@@ -106,13 +113,20 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
                 Rate Limit (Requests / Min)
               </label>
               <input
-                type="number"
-                min={10}
-                max={5000}
+                type="text"
+                inputMode="numeric"
+                required
+                aria-invalid={Boolean(rateLimitError)}
                 value={rateLimitRpm}
-                onChange={(e) => setRateLimitRpm(Number(e.target.value))}
+                onChange={(e) => {
+                  setRateLimitRpm(e.target.value.replace(/[^0-9]/g, ''));
+                  setRateLimitError(null);
+                }}
                 className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
+              {rateLimitError && (
+                <p role="alert" className="mt-1 text-xs text-danger-text">{rateLimitError}</p>
+              )}
             </div>
           </div>
 

@@ -38,7 +38,7 @@ export function useManagerSettingsHelpSupportConfirm() {
     const getFocusable = () => Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
     (getFocusable()[0] ?? dialog).focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); settle(false); return; }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); settle(false); return; }
       if (event.key !== 'Tab') return;
       const items = getFocusable();
       if (!items.length) { event.preventDefault(); dialog.focus(); return; }

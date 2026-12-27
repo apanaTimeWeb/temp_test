@@ -20,6 +20,8 @@ export interface ActiveSessionPageQuery {
   readonly limit: number;
   readonly scope: ActiveSessionScope;
   readonly search?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
 }
 
 export interface ActiveSessionPaginationMeta {

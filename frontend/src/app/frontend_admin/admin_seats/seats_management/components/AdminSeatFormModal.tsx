@@ -3,6 +3,7 @@
 import type { AdminSeatShiftOption } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.api';
 import { ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS } from '@/app/frontend_admin/admin_seats/seats_management/constants/AdminSeatsManagementConstants';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
@@ -81,7 +82,7 @@ export function AdminSeatFormModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -128,7 +129,7 @@ export function AdminSeatFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-seat-form-title"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm"
       data-testid="admin-seat-form-modal"
     >
@@ -205,7 +206,7 @@ export function AdminSeatFormModal({
               <option value="">{t('noDefaultShift')}</option>
               {branchShifts.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {`${s.name} (${s.startTime}–${s.endTime})`}
+                  {`${s.name} (${formatTime12h(s.startTime)}–${formatTime12h(s.endTime)})`}
                 </option>
               ))}
             </select>

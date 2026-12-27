@@ -109,7 +109,7 @@ export function ManagerAssetsRegisterEditModal({
       aria-modal="true"
       aria-labelledby="edit-asset-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSaving) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSaving) onClose(); }}
     >
       <div
         ref={dialogRef}

@@ -19,6 +19,9 @@ const AdminPlansApiPlanSchema = z.object({
   shiftRatesMinor: z.record(z.string(), z.number()).nullable().optional(),
   multiShiftDiscount: z.string().nullable().optional(),
   branchApplicability: z.string().nullable().optional(),
+  applicableShiftIds: z.array(z.string()).optional(),
+  shiftSelectionMode: z.enum(['ALL_SHIFTS', 'ANY_ONE', 'ALL_COMBO', 'ANY_SUBSET']).optional(),
+  comparePriceMinor: z.union([z.string(), z.number()]).nullable().optional(),
   isActive: z.boolean().optional(),
   status: z.string().optional(),
   subscribers: z.number().int().nonnegative().safe().optional(),
@@ -30,17 +33,23 @@ export const AdminPlansApiResponseSchema = z.array(AdminPlansApiPlanSchema);
  * Frontend-only validation for the Admin Plans form.
  * The schema validates user-entered plan drafts; persistence is owned by the page and only simulated in explicit local demo mode.
  */
+export const ADMIN_PLAN_SHIFT_MODES = ['ALL_SHIFTS', 'ANY_ONE', 'ALL_COMBO', 'ANY_SUBSET'] as const;
+export type AdminPlanShiftSelectionMode = (typeof ADMIN_PLAN_SHIFT_MODES)[number];
+
 export const AdminPlansFormSchema = z.object({
   name: z.string().trim().min(2, 'VALIDATION.NAME_TOO_SHORT').max(80, 'VALIDATION.NAME_TOO_LONG'),
   price: z.string().trim()
     .min(1, 'VALIDATION.PRICE_REQUIRED')
     .refine((value) => value.length > 0 && Number.isFinite(Number(value)) && Number(value) >= 0, 'VALIDATION.PRICE_INVALID'),
+  comparePrice: z.string().trim().optional(),
   duration: z.string().trim().min(1, 'VALIDATION.DURATION_REQUIRED').max(40, 'VALIDATION.DURATION_TOO_LONG'),
   durationDays: z.string().trim()
     .min(1, 'VALIDATION.DURATION_DAYS_REQUIRED')
     .refine((value) => /^\d+$/.test(value) && Number(value) >= 1 && Number.isSafeInteger(Number(value)), 'VALIDATION.DURATION_DAYS_INVALID'),
   features: z.string().max(4000, 'VALIDATION.FEATURES_TOO_LONG'),
   branchApplicability: z.string().optional(),
+  applicableShiftIds: z.array(z.string()).optional(),
+  shiftSelectionMode: z.enum(ADMIN_PLAN_SHIFT_MODES).optional(),
   morningRate: z.string().optional(),
   afternoonRate: z.string().optional(),
   eveningRate: z.string().optional(),
@@ -59,6 +68,7 @@ export interface AdminPlansPlan {
   id: string;
   name: string;
   price: number;
+  comparePrice?: number | null;
   currencyCode?: string;
   amountUnit?: AdminPlansPlanAmountUnit;
   duration: string;
@@ -67,10 +77,23 @@ export interface AdminPlansPlan {
   status: AdminPlansStatus;
   subscribers: number;
   branchApplicability?: string;
+  applicableShiftIds?: string[];
+  shiftSelectionMode?: AdminPlanShiftSelectionMode;
   morningRate?: string;
   afternoonRate?: string;
   eveningRate?: string;
   nightRate?: string;
   fullDayRate?: string;
   multiShiftDiscount?: string;
+}
+
+export interface AdminPlanShiftOption {
+  id: string;
+  branchId: string;
+  branchName: string | null;
+  name: string;
+  startTime: string;
+  endTime: string;
+  monthlyPriceMinor: string;
+  active: boolean;
 }

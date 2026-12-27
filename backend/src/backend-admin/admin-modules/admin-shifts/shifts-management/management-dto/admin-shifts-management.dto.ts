@@ -40,10 +40,10 @@ export class AdminShiftsCreateRequestDto {
   @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 
-  @ApiPropertyOptional({ default: 60, minimum: 1, maximum: 5000 })
+  @ApiPropertyOptional({ default: 0, minimum: 0, maximum: 5000, description: '0 = auto (use branch physical seats); >0 = optional custom slot cap' })
   @IsOptional()
   @IsInt()
-  @Min(1)
+  @Min(0)
   @Max(5000)
   declare capacity?: number;
 }
@@ -74,10 +74,10 @@ export class AdminShiftsUpdateRequestDto {
   @Min(0)
   declare monthlyFeeMinor?: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ minimum: 0, maximum: 5000, description: '0 = auto (use branch physical seats); >0 = optional custom slot cap' })
   @IsOptional()
   @IsInt()
-  @Min(1)
+  @Min(0)
   @Max(5000)
   declare capacity?: number;
 

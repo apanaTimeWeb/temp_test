@@ -16,6 +16,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera, Check, Copy, MessageSquare, Printer, ShieldCheck, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -24,7 +25,7 @@ import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and provisions a branch manager account via live staff directory mutation. */
-export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate, onDirtyChange, onCreatedFlowComplete }: AdminStaffDirectoryCreateManagerFormProps) {
+export default function AdminStaffDirectoryCreateManagerForm({ onCreate, onUploadPhoto, canCreate, onDirtyChange, onCreatedFlowComplete }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const router = useRouter();
   const { branches } = useAdminBranch();
@@ -32,12 +33,37 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [createdManagerCreds, setCreatedManagerCreds] = useState<ManagerAppointmentCreds | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
+  const [salaryRupees, setSalaryRupees] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const createdBranchIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);
+  useEffect(() => () => {
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+  }, [photoPreviewUrl]);
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setPhotoError(t.has('PHOTO_ERR_TYPE') ? t('PHOTO_ERR_TYPE') : 'Please choose a PNG, JPG, or WEBP image.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setPhotoError(t.has('PHOTO_ERR_SIZE') ? t('PHOTO_ERR_SIZE') : 'Image must be 2 MB or smaller.');
+      return;
+    }
+    setPhotoError(null);
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoFile(file);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
+  };
 
   const schema = useMemo(
     () => createAdminStaffDirectoryCreateManagerSchema({
@@ -60,7 +86,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
 
   const form = useForm<AdminStaffDirectoryCreateManagerFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active', staffCode: '', roleLabel: '', baseSalaryMinor: '', currency: 'INR', bankName: '', accountNoMasked: '', ifsc: '' },
+    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active', staffCode: '', roleLabel: 'Branch Manager', baseSalaryMinor: '', currency: 'INR', bankName: '', accountNoMasked: '', ifsc: '' },
     mode: 'onBlur',
   });
   const passwordSetup = form.watch('passwordSetup');
@@ -83,10 +109,20 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         data-testid="admin_staff_directory-AdminStaffDirectoryCreateManagerForm-form-001"
         onSubmit={form.handleSubmit(async (values) => {
           // AD-U28-B03: the browser never generates a password; the server returns the one-time credential once.
-          const outcome = await onCreate(values);
+          const trimmedRupees = salaryRupees.trim();
+          const baseSalaryMinor = trimmedRupees && Number.isFinite(Number(trimmedRupees)) && Number(trimmedRupees) >= 0
+            ? String(Math.round(Number(trimmedRupees) * 100))
+            : '';
+          const outcome = await onCreate({ ...values, baseSalaryMinor });
           const result = typeof outcome === 'string' ? outcome : outcome.status;
           const tempPassword = typeof outcome === 'string' ? '' : (outcome.temporaryPassword ?? '');
+          const createdStaffId = typeof outcome === 'string' ? undefined : outcome.createdStaffId;
           if (result === 'created') {
+            let photoUploadFailed = false;
+            if (photoFile && createdStaffId && onUploadPhoto) {
+              const photoOk = await onUploadPhoto(createdStaffId, photoFile);
+              photoUploadFailed = !photoOk;
+            }
             const rawBranch = values.branchId;
             createdBranchIdRef.current = rawBranch || undefined;
             const branchName = branches.find((b) => b.id === rawBranch)?.name || '—';
@@ -94,8 +130,17 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
               fullName: values.fullName.trim(), username: values.username.trim(),
               tempPassword, branchName, phone: values.phone.trim(), email: values.email.trim(),
             });
-            toast.success(t('CREATE_SUCCESS', { name: values.fullName.trim() }), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-1' });
+            if (photoUploadFailed) {
+              toast.error(t.has('PHOTO_UPLOAD_AFTER_CREATE_FAILED') ? t('PHOTO_UPLOAD_AFTER_CREATE_FAILED') : 'Manager created, but profile photo upload failed. You can upload it from Edit Profile.', { id: 'admin_staff-staff_directory-photo-create-warning' });
+            } else {
+              toast.success(t('CREATE_SUCCESS', { name: values.fullName.trim() }), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-1' });
+            }
             form.reset();
+            setSalaryRupees('');
+            if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+            setPhotoFile(null);
+            setPhotoPreviewUrl(null);
+            setPhotoError(photoUploadFailed ? (t.has('PHOTO_UPLOAD_AFTER_CREATE_FAILED') ? t('PHOTO_UPLOAD_AFTER_CREATE_FAILED') : 'Profile photo upload failed. Retry from Edit Profile.') : null);
           } else if (result === 'duplicate') {
             toast.error(t('CREATE_DUPLICATE_ERROR'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-2' });
           } else if (!canCreate) {
@@ -107,9 +152,29 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         noValidate
         className="admin-shared-stack"
       >
-        <div className="flex items-center gap-6">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-dashed border-border bg-floating"><Camera size={18} strokeWidth={2} aria-hidden="true" /></div>
-          <div><div className="text-sm font-semibold text-primary-text">{t('PHOTO_TITLE')}</div><div className="text-xs text-text-secondary">{t('PHOTO_UNAVAILABLE')}</div></div>
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-dashed border-border bg-floating">
+            {photoPreviewUrl ? (
+              <Image src={photoPreviewUrl} alt="Selected profile preview" fill sizes="80px" unoptimized className="object-cover" />
+            ) : (
+              <Camera size={18} strokeWidth={2} aria-hidden="true" />
+            )}
+          </div>
+          <div className="space-y-1.5 min-w-0">
+            <div className="text-sm font-semibold text-primary-text">{t('PHOTO_TITLE')}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="admin-staff-users-photo" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-within:ring-2 focus-within:ring-focus-ring">
+                <Camera size={14} aria-hidden="true" />
+                <span>{photoFile ? 'Change Photo' : 'Upload Photo'}</span>
+                <input id="admin-staff-users-photo" data-testid="admin_staff_directory-photo-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelect} className="sr-only" />
+              </label>
+              {photoFile && (
+                <button type="button" onClick={() => { if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl); setPhotoFile(null); setPhotoPreviewUrl(null); setPhotoError(null); }} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">Remove</button>
+              )}
+            </div>
+            <div className="text-xs text-text-secondary">PNG, JPG, or WEBP (max 2 MB)</div>
+            {photoError && <p role="alert" className="text-xs font-medium text-danger-text">{photoError}</p>}
+          </div>
         </div>
 
         <div className="admin-shared-card-grid">
@@ -198,7 +263,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           </select>
         </div>
 
-        <AdminStaffDirectoryEmploymentFields register={form.register} errors={errors} />
+        <AdminStaffDirectoryEmploymentFields register={form.register} errors={errors} salaryRupees={salaryRupees} onSalaryRupeesChange={setSalaryRupees} />
 
         <div className="mt-4 flex justify-end">
           <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> {t('FORM_SUBMIT_ADD')}</button>

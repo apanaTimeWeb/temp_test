@@ -9,6 +9,7 @@ import type {
   ManagerMembersIdCardGeneratorStudentIdCardProps,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 export type { IdCardData, IdCardSide, ManagerMembersIdCardGeneratorStudentIdCardProps };
@@ -132,9 +133,12 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
         <div className="card-profile">
           <div className="card-photo">
             {data.avatar ? (
-              <img
+              <Image
                 src={data.avatar}
                 alt={data.name}
+                width={96}
+                height={96}
+                unoptimized
                 className="w-full h-full object-cover rounded-[inherit]"
                 referrerPolicy="no-referrer"
               />

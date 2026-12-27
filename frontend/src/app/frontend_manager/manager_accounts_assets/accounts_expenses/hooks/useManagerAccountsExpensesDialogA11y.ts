@@ -36,7 +36,7 @@ export function useManagerAccountsExpensesDialogA11y(
     }, 0);
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         if (disableClose) return;
         event.preventDefault();
         onClose();

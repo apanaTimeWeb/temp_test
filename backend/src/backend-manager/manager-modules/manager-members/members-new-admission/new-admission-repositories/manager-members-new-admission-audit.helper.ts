@@ -35,7 +35,7 @@ async function postJournalPair(
 export async function insertAdmissionFinancialsAndEnquiry(
   manager: EntityManager,
   input: {
-    readonly libraryId: string; readonly branchId: string; readonly memberId: string; readonly planId: string;
+    readonly libraryId: string; readonly branchId: string; readonly memberId: string; readonly planId: string | null;
     readonly shiftId: string; readonly seatCode: string | null; readonly joinDate: string; readonly expiryDate: string;
     readonly amountPaidMinor: bigint; readonly dueMinor: bigint; readonly discountMinor: bigint; readonly securityDepositMinor: bigint;
     readonly currency: string; readonly paymentMode: string; readonly appliedCouponId: string | null;

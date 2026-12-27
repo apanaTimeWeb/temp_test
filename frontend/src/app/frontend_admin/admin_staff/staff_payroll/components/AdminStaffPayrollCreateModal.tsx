@@ -22,6 +22,7 @@ import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
+import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
@@ -83,6 +84,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
   });
 
   const activeBranch = (watch('branchId') || defaultBranch).trim();
+  const watchedCurrency = (watch('currency') ?? '').trim().toUpperCase();
 
   useEffect(() => {
     if (!isOpen) {
@@ -216,7 +218,14 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
             </div>
             <div>
               <label htmlFor="payroll-ccy" className="block text-xs font-semibold text-text-secondary">Currency</label>
-              <input id="payroll-ccy" type="text" maxLength={3} aria-invalid={Boolean(errors.currency)} aria-describedby={errors.currency ? 'payroll-ccy-err' : undefined} {...register('currency')} className="mt-1 min-h-11 w-full sm:w-28 rounded-md border border-border bg-input px-3 text-sm text-text-primary uppercase" />
+              <select id="payroll-ccy" aria-invalid={Boolean(errors.currency)} aria-describedby={errors.currency ? 'payroll-ccy-err' : undefined} {...register('currency')} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary uppercase cursor-pointer">
+                {CORE_CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>{opt.label}</option>
+                ))}
+                {watchedCurrency && !hasCoreCurrencyOption(watchedCurrency) && (
+                  <option value={watchedCurrency}>{watchedCurrency}</option>
+                )}
+              </select>
               {errors.currency ? <p id="payroll-ccy-err" role="alert" className="mt-1 text-xs text-danger-text">{errors.currency.message}</p> : null}
             </div>
           </div>

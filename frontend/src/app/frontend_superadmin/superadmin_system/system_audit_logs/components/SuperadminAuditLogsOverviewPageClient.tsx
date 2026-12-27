@@ -24,6 +24,8 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_AUDIT_LOGS');
   const [actionFilter, setActionFilter] = useState('All Actions');
   const [searchTerm, setSearchTerm] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState<number>(SUPERADMIN_AUDIT_LOGS_DEFAULT_PAGE_SIZE);
   const [urlReady, setUrlReady] = useState(false);
@@ -41,6 +43,8 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   } = useSuperadminSystemAuditLogs({
     action: actionFilter,
     search: searchTerm,
+    dateFrom,
+    dateTo,
     page: pageIndex + 1,
     limit: pageSize,
   });
@@ -48,18 +52,31 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const handleResetFilters = useCallback(() => {
     setSearchTerm('');
     setActionFilter('All Actions');
+    setDateFrom('');
+    setDateTo('');
+  }, []);
+
+  const handleClearDates = useCallback(() => {
+    setDateFrom('');
+    setDateTo('');
+    setPageIndex(0);
   }, []);
 
   const handlePrint = useCallback(() => {
     window.print();
   }, []);
 
-  const hasActiveFilters = searchTerm.trim() !== '' || actionFilter !== 'All Actions';
+  const hasActiveFilters = searchTerm.trim() !== '' || actionFilter !== 'All Actions' || dateFrom !== '' || dateTo !== '';
 
   useEffect(() => {
+    const isoDateRe = /^\d{4}-\d{2}-\d{2}$/;
     const params = new URLSearchParams(window.location.search);
     const initialAction = params.get('action') ?? 'All Actions';
+    const initialFrom = params.get('dateFrom') ?? '';
+    const initialTo = params.get('dateTo') ?? '';
     setActionFilter(SUPERADMIN_AUDIT_LOGS_OVERVIEW_PAGE_CLIENT_ACTION_OPTIONS.includes(initialAction) ? initialAction : 'All Actions');
+    setDateFrom(isoDateRe.test(initialFrom) ? initialFrom : '');
+    setDateTo(isoDateRe.test(initialTo) ? initialTo : '');
     setSearchTerm('');
     const parsedPage = Number.parseInt(params.get('page') ?? '1', 10);
     const parsedPageSize = Number.parseInt(params.get('pageSize') ?? String(SUPERADMIN_AUDIT_LOGS_DEFAULT_PAGE_SIZE), 10);
@@ -69,9 +86,13 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     const handlePopState = () => {
       const next = new URLSearchParams(window.location.search);
       const nextAction = next.get('action') ?? 'All Actions';
+      const nextFrom = next.get('dateFrom') ?? '';
+      const nextTo = next.get('dateTo') ?? '';
       const nextPage = Number.parseInt(next.get('page') ?? '1', 10);
       const nextPageSize = Number.parseInt(next.get('pageSize') ?? String(SUPERADMIN_AUDIT_LOGS_DEFAULT_PAGE_SIZE), 10);
       setActionFilter(SUPERADMIN_AUDIT_LOGS_OVERVIEW_PAGE_CLIENT_ACTION_OPTIONS.includes(nextAction) ? nextAction : 'All Actions');
+      setDateFrom(isoDateRe.test(nextFrom) ? nextFrom : '');
+      setDateTo(isoDateRe.test(nextTo) ? nextTo : '');
       setPageIndex(Number.isFinite(nextPage) && nextPage > 0 ? nextPage - 1 : 0);
       setPageSize(SUPERADMIN_AUDIT_LOGS_PAGE_SIZE_OPTIONS.includes(nextPageSize as (typeof SUPERADMIN_AUDIT_LOGS_PAGE_SIZE_OPTIONS)[number]) ? nextPageSize : SUPERADMIN_AUDIT_LOGS_DEFAULT_PAGE_SIZE);
       setSearchTerm('');
@@ -85,17 +106,21 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     const url = new URL(window.location.href);
     if (actionFilter === 'All Actions') url.searchParams.delete('action');
     else url.searchParams.set('action', actionFilter);
+    if (dateFrom) url.searchParams.set('dateFrom', dateFrom);
+    else url.searchParams.delete('dateFrom');
+    if (dateTo) url.searchParams.set('dateTo', dateTo);
+    else url.searchParams.delete('dateTo');
     url.searchParams.delete('search');
     if (pageIndex > 0) url.searchParams.set('page', String(pageIndex + 1));
     else url.searchParams.delete('page');
     if (pageSize !== SUPERADMIN_AUDIT_LOGS_DEFAULT_PAGE_SIZE) url.searchParams.set('pageSize', String(pageSize));
     else url.searchParams.delete('pageSize');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [actionFilter, pageIndex, pageSize, urlReady]);
+  }, [actionFilter, dateFrom, dateTo, pageIndex, pageSize, urlReady]);
 
   useEffect(() => {
     if (!urlReady) return;
-    const filterKey = `${actionFilter}\u0000${searchTerm}`;
+    const filterKey = `${actionFilter}\u0000${searchTerm}\u0000${dateFrom}\u0000${dateTo}`;
     if (previousFilterKeyRef.current === null) {
       previousFilterKeyRef.current = filterKey;
       return;
@@ -104,7 +129,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
       previousFilterKeyRef.current = filterKey;
       setPageIndex(0);
     }
-  }, [actionFilter, searchTerm, urlReady]);
+  }, [actionFilter, searchTerm, dateFrom, dateTo, urlReady]);
 
   const filtered = remoteAuditLogs;
 
@@ -160,6 +185,11 @@ export default function SuperadminAuditLogsOverviewPageClient() {
             onSearchChange={setSearchTerm}
             actionFilter={actionFilter}
             onActionFilterChange={setActionFilter}
+            dateFrom={dateFrom}
+            onDateFromChange={setDateFrom}
+            dateTo={dateTo}
+            onDateToChange={setDateTo}
+            onClearDates={handleClearDates}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
             filteredCount={total}

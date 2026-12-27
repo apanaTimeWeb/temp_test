@@ -44,6 +44,7 @@ describe('admin_seats_matrix audit enhancements', () => {
     ]);
     expect(ADMIN_SEATS_MATRIX_ROUTES.ROOT).toBe('/admin/admin_seats/seats_matrix');
     expect(Object.keys(ADMIN_SEATS_MATRIX_API).sort()).toEqual([
+      'BULK_DELETE',
       'LIST',
       'OPTIONS',
       'SEATS',

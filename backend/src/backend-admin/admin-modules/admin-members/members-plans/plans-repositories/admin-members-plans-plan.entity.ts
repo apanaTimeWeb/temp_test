@@ -10,6 +10,8 @@ export enum AdminMembershipPlanStatus {
   INACTIVE = 'INACTIVE',
 }
 
+export type AdminMembershipPlanShiftMode = 'ALL_SHIFTS' | 'ANY_ONE' | 'ALL_COMBO' | 'ANY_SUBSET';
+
 /**
  * TENANT_DB schema for tenant membership plans and shift-specific rates.
  */
@@ -18,6 +20,8 @@ export enum AdminMembershipPlanStatus {
 @Index('IDX_adm_mem_plans_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_mem_plans_price_nonneg', 'price_minor >= 0')
 @Check('CHK_adm_mem_plans_days_pos', 'duration_days > 0')
+@Check('CHK_adm_mem_plans_shift_mode', "shift_selection_mode IN ('ALL_SHIFTS', 'ANY_ONE', 'ALL_COMBO', 'ANY_SUBSET')")
+@Check('CHK_adm_mem_plans_compare_price_nonneg', 'compare_price_minor IS NULL OR compare_price_minor >= 0')
 export class AdminMembersPlansPlanEntity extends BaseTenantEntity {
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Membership plan name.' })
   declare name: string;
@@ -45,6 +49,15 @@ export class AdminMembersPlansPlanEntity extends BaseTenantEntity {
 
   @Column({ name: 'branch_applicability', type: 'varchar', length: 120, nullable: true, comment: 'ALL or specific branch IDs.' })
   declare branchApplicability: string | null;
+
+  @Column({ name: 'applicable_shift_ids', type: 'jsonb', default: () => "'[]'", comment: 'Bound admin_shifts UUIDs; empty array means all shifts.' })
+  declare applicableShiftIds: string[];
+
+  @Column({ name: 'shift_selection_mode', type: 'varchar', length: 16, default: 'ALL_SHIFTS', comment: 'ALL_SHIFTS, ANY_ONE, ALL_COMBO, or ANY_SUBSET.' })
+  declare shiftSelectionMode: AdminMembershipPlanShiftMode;
+
+  @Column({ name: 'compare_price_minor', type: 'bigint', nullable: true, comment: 'Optional regular price in minor units for savings display.' })
+  declare comparePriceMinor: string | null;
 
   @Column({ name: 'status', type: 'enum', enum: AdminMembershipPlanStatus, default: AdminMembershipPlanStatus.ACTIVE, comment: 'Plan availability status.' })
   declare status: AdminMembershipPlanStatus;

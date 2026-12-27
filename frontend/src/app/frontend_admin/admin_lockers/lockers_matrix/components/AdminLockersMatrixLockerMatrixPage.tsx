@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminLockersLockerMatrixPage component owned by admin_lockers; responsibility folder: admin_lockers_components_views.
 
+import { AdminLockersMatrixBulkDeleteModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixBulkDeleteModal';
 import { AdminLockersMatrixBulkGenerateModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixBulkGenerateModal';
 import { AdminLockersMatrixDetailModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDetailModal';
 import { AdminLockersMatrixDisplayViews } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDisplayViews';
@@ -38,7 +39,7 @@ export function AdminLockersLockerMatrixPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { allocateLocker, vacateLocker, setMaintenanceStatus, deleteLocker, createLocker, bulkCreateLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers } = useAdminLockersMatrixMutations();
+  const { allocateLocker, vacateLocker, setMaintenanceStatus, deleteLocker, createLocker, bulkCreateLockers, bulkDeleteLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers, isBulkDeletingLockers } = useAdminLockersMatrixMutations();
 
   const { branches, selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -53,6 +54,7 @@ export function AdminLockersLockerMatrixPage() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isBulkOpen, setIsBulkOpen] = useState(false);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
   const [newLockerCode, setNewLockerCode] = useState('');
 
   const policyQuery = useAdminLockerPolicy(selectedBranchId);
@@ -166,6 +168,7 @@ export function AdminLockersLockerMatrixPage() {
           })
         }
         onOpenBulk={() => setIsBulkOpen(true)}
+        onOpenBulkDelete={() => setIsBulkDeleteOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         pricingPolicy={pricingPolicy}
         hasVisibleLockers={visibleLockers.length > 0}
@@ -278,6 +281,17 @@ export function AdminLockersLockerMatrixPage() {
         isSubmitting={isBulkGeneratingLockers}
         onGenerate={(payload) => {
           bulkCreateLockers(payload, () => setIsBulkOpen(false));
+        }}
+      />
+      <AdminLockersMatrixBulkDeleteModal
+        isOpen={isBulkDeleteOpen}
+        onClose={() => setIsBulkDeleteOpen(false)}
+        branches={branches}
+        defaultBranchId={selectedBranchId}
+        lockers={lockers}
+        isSubmitting={isBulkDeletingLockers}
+        onDeleteRange={(payload) => {
+          bulkDeleteLockers(payload, () => setIsBulkDeleteOpen(false));
         }}
       />
     </div>

@@ -54,8 +54,7 @@ export function useSuperadminBillingRevenueReportsConfirm() {
       confirmBtn.textContent = confirmLabel;
 
       const handleEscape = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation();
           finish(false);
         }
       };

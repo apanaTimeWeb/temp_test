@@ -131,7 +131,7 @@ export default function ManagerSettingsHelpSupportPage() {
     setPage(0);
   };
 
-  if (isLoading) {
+  if (isLoading && ticketTab !== 'Create Ticket') {
     return <ManagerSettingsHelpSupportLoadingState />;
   }
 

@@ -7,6 +7,7 @@ ManagerMembersIdCardGeneratorStudentIdCardProps
 import { ManagerMembersIdCardGeneratorBarcodeStripes, ManagerMembersIdCardGeneratorQrSvg } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorQrSvgs';
 import { ManagerMembersIdCardGeneratorSideToggle } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorSideToggle';
 import { ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack';
+import Image from 'next/image';
 import { useEffect,useState } from 'react';
 
 function maskPhone(phone?: string | null): string {
@@ -113,7 +114,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
           <div className="qtr-photo-frame">
             <div className="qtr-photo">
               {data.avatar ? (
-                <img src={data.avatar} alt={data.name} className="w-full h-full object-cover rounded-[inherit]" referrerPolicy="no-referrer" />
+                <Image src={data.avatar} alt={data.name} width={96} height={96} unoptimized className="w-full h-full object-cover rounded-[inherit]" referrerPolicy="no-referrer" />
               ) : (
                 initials
               )}

@@ -4,6 +4,9 @@ import { parseSafeAdmissionMinor } from '@/backend-manager/manager-modules/manag
 export interface RawPlanRow {
   id: string; name: string; priceMinor: string; durationDays: number; durationLabel: string;
   shiftRatesMinor?: Record<string, unknown> | null;
+  applicableShiftIds?: unknown;
+  shiftSelectionMode?: string | null;
+  comparePriceMinor?: string | null;
 }
 
 export interface RawShiftRow {
@@ -31,10 +34,21 @@ export function buildAdmissionOptionsPayload(params: {
           if (Number.isSafeInteger(n) && n >= 0) sanitizedRates[k] = n;
         }
       }
+      const rawMode = typeof p.shiftSelectionMode === 'string' ? p.shiftSelectionMode.toUpperCase() : 'ALL_SHIFTS';
+      const shiftSelectionMode = rawMode === 'ANY_ONE' || rawMode === 'ALL_COMBO' || rawMode === 'ANY_SUBSET' ? rawMode : 'ALL_SHIFTS';
+      const applicableShiftIds = Array.isArray(p.applicableShiftIds)
+        ? p.applicableShiftIds.map((id) => String(id).trim()).filter(Boolean)
+        : [];
+      const comparePriceMinor = p.comparePriceMinor !== undefined && p.comparePriceMinor !== null && /^\d+$/.test(String(p.comparePriceMinor))
+        ? parseSafeAdmissionMinor(String(p.comparePriceMinor))
+        : null;
       return {
         id: p.id, name: p.name, priceMinor: parseSafeAdmissionMinor(p.priceMinor),
+        comparePriceMinor,
         durationDays: p.durationDays, durationLabel: p.durationLabel,
         shiftRatesMinor: Object.keys(sanitizedRates).length > 0 ? sanitizedRates : null,
+        applicableShiftIds,
+        shiftSelectionMode,
       };
     }),
     shifts: shiftsRaw.map((s) => ({ ...s, monthlyPriceMinor: parseSafeAdmissionMinor(s.monthlyPriceMinor) })),

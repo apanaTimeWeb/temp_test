@@ -30,6 +30,15 @@ import {
 import type { NotificationRecord } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { createIdempotencyKey } from '@/lib/api';
 
+function toLocalIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (Number.isNaN(dt.getTime())) return null;
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function SuperadminCommunicationNotificationCenterLogsTable() {
   const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   const { data: notifications, isLoading, isError, refetch } = useSuperadminNotificationsQuery();
@@ -41,6 +50,8 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [channelFilter, setChannelFilter] = useState('ALL');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -65,9 +76,15 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
         const m4 = item.failureReason?.toLowerCase().includes(q) ?? false;
         if (!m1 && !m2 && !m3 && !m4) return false;
       }
+      if (dateFrom || dateTo) {
+        const d = toLocalIsoDate(item.createdAt);
+        if (!d) return false;
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo && d > dateTo) return false;
+      }
       return true;
     });
-  }, [notifications, statusFilter, channelFilter, debouncedSearch]);
+  }, [notifications, statusFilter, channelFilter, debouncedSearch, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
@@ -162,6 +179,20 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
             <option value="SMS">SMS</option>
             <option value="WHATSAPP">WhatsApp</option>
           </select>
+
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>From</span>
+            <input type="date" id="notif-logs-date-from" data-testid="notif-logs-date-from" aria-label="Filter delivery logs date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-xl border border-border bg-input px-2.5 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring" />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>To</span>
+            <input type="date" id="notif-logs-date-to" data-testid="notif-logs-date-to" aria-label="Filter delivery logs date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-xl border border-border bg-input px-2.5 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring" />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button type="button" data-testid="notif-logs-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-2.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+              Clear Dates
+            </button>
+          )}
         </div>
       </div>
 

@@ -42,6 +42,8 @@ function mapBranchRow(r: Record<string, unknown>): AdminSettingsBranchRecord {
     address: displayValue(r.address), timing: displayValue(r.timing ?? r.timingLabel),
     totalCapacity: Number(r.totalCapacity ?? 0),
     ...(r.activeSeatCount !== undefined && r.activeSeatCount !== null ? { activeSeatCount: Number(r.activeSeatCount) } : {}),
+    lockerCapacity: Number(r.lockerCapacity ?? 0),
+    ...(r.activeLockerCount !== undefined && r.activeLockerCount !== null ? { activeLockerCount: Number(r.activeLockerCount) } : {}),
     status: String(r.status ?? 'ACTIVE').toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active',
   };
 }
@@ -137,6 +139,7 @@ export function useAdminSettingsBranchesData() {
       name: values.name.trim(),
       city: values.city.trim(),
       totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
+      lockerCapacity: Math.max(0, Math.round(Number(values.lockerCapacity) || 0)),
       status: values.status === 'Inactive' ? 'INACTIVE' : 'ACTIVE',
       ...(values.code.trim() ? { code: values.code.trim().toUpperCase() } : {}),
       ...(values.manager.trim() ? { managerName: values.manager.trim() } : {}),
@@ -172,6 +175,7 @@ export function useAdminSettingsBranchesData() {
     const dtoPayload = {
       managerName: values.manager.trim(), timingLabel: values.timing.trim(),
       totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
+      lockerCapacity: Math.max(0, Math.round(Number(values.lockerCapacity) || 0)),
       status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
       phone: cleanPhone,
       email: cleanEmail,

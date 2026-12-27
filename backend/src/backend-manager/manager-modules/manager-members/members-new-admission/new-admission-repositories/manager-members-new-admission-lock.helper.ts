@@ -19,7 +19,7 @@ import type {
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
 
 export interface LockedAdmissionContext {
-  readonly plan: PlanLookupRow;
+  readonly plan: PlanLookupRow | null;
   readonly seat: SeatLookupRow;
   readonly shiftName: string | null;
   readonly primaryShiftMonthlyMinor: bigint;
@@ -67,26 +67,53 @@ export async function lockAndValidateAdmission(
     )) as Array<{ id: string }>;
     if (dupRows[0]) throw new ManagerNewAdmissionConflictException('An active member with this phone number already exists');
   }
-  const planRows = (await manager.query(
-    `SELECT id, price_minor::text, duration_days, currency, shift_rates_minor FROM public.admin_membership_plans
-      WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
-        AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
-          OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
-          OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
-          OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
-      LIMIT 1 FOR UPDATE`,
-    [libraryId, dto.planId, dto.branchId],
-  )) as PlanLookupRow[];
-  const plan = planRows[0];
-  if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
+  let plan: PlanLookupRow | null = null;
+  if (dto.planId) {
+    const planRows = (await manager.query(
+      `SELECT id, price_minor::text, duration_days, currency, shift_rates_minor,
+              applicable_shift_ids, shift_selection_mode, compare_price_minor::text
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
+        LIMIT 1 FOR UPDATE`,
+      [libraryId, dto.planId, dto.branchId],
+    )) as PlanLookupRow[];
+    plan = planRows[0] ?? null;
+    if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
+  }
   const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string; name?: string; monthly_price_minor?: string }>;
   if (!shiftRows[0]) throw new ManagerNewAdmissionNotFoundException('Active shift not found in branch');
-  const extraIds = (dto.additionalShiftIds ?? []).filter((id) => id !== dto.shiftId);
+  const extraIds = Array.from(new Set((dto.additionalShiftIds ?? []).filter((id) => id !== dto.shiftId)));
   let extraShiftMonthlyMinor = 0n;
   for (const sId of extraIds) {
     const eRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, sId])) as Array<{ id: string; monthly_price_minor?: string }>;
     if (!eRows[0]) throw new ManagerNewAdmissionNotFoundException('Additional shift not found in branch');
     extraShiftMonthlyMinor += BigInt(eRows[0].monthly_price_minor ?? '0');
+  }
+  if (plan) {
+    const boundIds = Array.isArray(plan.applicable_shift_ids)
+      ? Array.from(new Set(plan.applicable_shift_ids.map((id) => String(id).trim().toLowerCase()).filter(Boolean)))
+      : [];
+    const mode = String(plan.shift_selection_mode ?? 'ALL_SHIFTS').toUpperCase();
+    if (boundIds.length > 0 && mode !== 'ALL_SHIFTS') {
+      const selectedIds = Array.from(new Set([dto.shiftId, ...extraIds].map((id) => id.trim().toLowerCase())));
+      const allSelectedAllowed = selectedIds.every((id) => boundIds.includes(id));
+      if (!allSelectedAllowed) {
+        throw new ManagerNewAdmissionValidationException('Selected shifts are not eligible for this membership plan.');
+      }
+      if (boundIds.length === 1 && selectedIds.length !== 1) {
+        throw new ManagerNewAdmissionValidationException('This plan applies strictly to its bound shift.');
+      }
+      if (mode === 'ANY_ONE' && selectedIds.length !== 1) {
+        throw new ManagerNewAdmissionValidationException('This plan allows selecting only one eligible shift.');
+      }
+      if (mode === 'ALL_COMBO' && (selectedIds.length !== boundIds.length || !boundIds.every((id) => selectedIds.includes(id)))) {
+        throw new ManagerNewAdmissionValidationException('This combo plan requires all bundled shifts to be selected.');
+      }
+    }
   }
   const seatRows = (await manager.query(SQL_QUERY_1, [libraryId, dto.branchId, dto.seatId])) as SeatLookupRow[];
   const seat = seatRows[0];
@@ -116,8 +143,12 @@ export async function computeAuthoritativeGrossMinor(
   primaryShiftMonthlyMinor: bigint, extraShiftMonthlyMinor: bigint, shiftCount: number,
   hasLocker: boolean, hasReservedCabinSeat: boolean, registrationFeeMinor: number,
   waiveRegistrationFee = false,
+  isShiftBoundPlan = false,
 ): Promise<bigint> {
-  const months = BigInt(Math.max(1, Math.round(durationDays / 30)));
+  const safeDays = BigInt(Math.max(1, Math.trunc(durationDays || 30)));
+  const isWholeMonths = Number(safeDays) >= 30 && Number(safeDays) % 30 === 0;
+  const wholeMonths = isWholeMonths ? Number(safeDays) / 30 : 0;
+  const proRate = (monthlyMinor: bigint): bigint => (monthlyMinor * safeDays + 15n) / 30n;
   const ruleRows = (await manager.query(
     `SELECT config FROM public.admin_library_pricing_rules WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
     [libraryId],
@@ -131,14 +162,21 @@ export async function computeAuthoritativeGrossMinor(
   let baseMinor: bigint;
   let tierPct = 0;
   if (rawPlan > 0n) {
-    const extraTotal = extraShiftMonthlyMinor * months;
-    const extraComboDisc = multiPct > 0 ? (extraTotal * BigInt(multiPct) + 50n) / 100n : 0n;
-    baseMinor = rawPlan + extraTotal - extraComboDisc;
+    if (isShiftBoundPlan) {
+      // Shift-bound plans cover their bound shift(s) at one flat authoritative offer price (no extra-shift double charge).
+      baseMinor = rawPlan;
+    } else {
+      const extraTotal = proRate(extraShiftMonthlyMinor);
+      const extraComboDisc = multiPct > 0 ? (extraTotal * BigInt(multiPct) + 50n) / 100n : 0n;
+      baseMinor = rawPlan + extraTotal - extraComboDisc;
+    }
   } else if (totalShiftMonthly > 0n) {
-    const shiftTotal = totalShiftMonthly * months;
+    const shiftTotal = proRate(totalShiftMonthly);
     baseMinor = shiftTotal - (multiPct > 0 ? (shiftTotal * BigInt(multiPct) + 50n) / 100n : 0n);
     const tiers = Array.isArray(cfg?.durationTiers) ? cfg.durationTiers : [];
-    const tier = tiers.find((t) => Boolean(t && typeof t === 'object' && Math.max(1, Math.round(Number((t as Record<string, unknown>).months) || 1)) === Number(months)));
+    const tier = isWholeMonths
+      ? tiers.find((t) => Boolean(t && typeof t === 'object' && Math.max(1, Math.round(Number((t as Record<string, unknown>).months) || 1)) === wholeMonths))
+      : undefined;
     tierPct = tier ? Math.min(100, Math.max(0, Math.round(Number((tier as Record<string, unknown>).discountPercent) || 0))) : 0;
   } else {
     baseMinor = 0n;
@@ -153,9 +191,9 @@ export async function computeAuthoritativeGrossMinor(
     )) as Array<{ rent?: string }>;
     const hasPolicy = polRows[0]?.rent !== undefined && polRows[0]?.rent !== null;
     const effRent = hasPolicy ? BigInt(polRows[0].rent as string) : parseRupeeToMinorBigInt(cfg?.lockerMonthlyFee);
-    lockerMinor = (effRent >= 0n ? effRent : 0n) * months;
+    lockerMinor = proRate(effRent >= 0n ? effRent : 0n);
   }
-  const seatSurchargeMinor = hasReservedCabinSeat ? parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee) * months : 0n;
+  const seatSurchargeMinor = hasReservedCabinSeat ? proRate(parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee)) : 0n;
   const netBeforeTenureMinor = baseMinor + lockerMinor + seatSurchargeMinor;
   const tenureDiscountMinor = tierPct > 0 ? ((netBeforeTenureMinor * BigInt(tierPct) + 5000n) / 10000n) * 100n : 0n;
   const submittedRegMinor = BigInt(Math.max(0, Math.trunc(registrationFeeMinor)));

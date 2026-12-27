@@ -54,7 +54,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
     if (!isOpen) return;
     prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) { handleResetForm(); onClose(); }
+      if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) { handleResetForm(); onClose(); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {

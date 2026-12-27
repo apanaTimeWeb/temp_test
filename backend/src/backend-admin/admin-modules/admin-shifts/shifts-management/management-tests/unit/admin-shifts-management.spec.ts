@@ -81,6 +81,7 @@ describe('AdminShiftsManagement unit suite', () => {
     branchOk = true;
     const created = await service.createShift(LIB_ID, { branchId: BRANCH_ID, name: 'Night', startTime: '22:00', endTime: '06:00', monthlyFeeMinor: 80000 }, ACTOR);
     assert.equal(created.statusCode, 201);
+    assert.equal(created.data.capacity, 0);
     assert.equal(audits, 1);
     assert.deepEqual(events, ['ADMIN.SHIFTS_MANAGEMENT.CREATED']);
 
@@ -114,11 +115,12 @@ describe('AdminShiftsManagement unit suite', () => {
 
     hasMembers = false;
     await service.updateShift(LIB_ID, SHIFT_ID, { capacity: 50 }, BRANCH_ID, ACTOR);
+    await service.updateShift(LIB_ID, SHIFT_ID, { capacity: 0 }, BRANCH_ID, ACTOR);
     const ok = await service.deleteShift(LIB_ID, SHIFT_ID, BRANCH_ID, ACTOR);
     assert.equal(ok.data.deleted, true);
-    assert.equal(locked, 4);
-    assert.equal(audits, 2);
-    assert.deepEqual(events, ['ADMIN.SHIFTS_MANAGEMENT.UPDATED', 'ADMIN.SHIFTS_MANAGEMENT.DELETED']);
+    assert.equal(locked, 5);
+    assert.equal(audits, 3);
+    assert.deepEqual(events, ['ADMIN.SHIFTS_MANAGEMENT.UPDATED', 'ADMIN.SHIFTS_MANAGEMENT.UPDATED', 'ADMIN.SHIFTS_MANAGEMENT.DELETED']);
   });
 
   it('readRepository uses PG enum casts, FOR UPDATE, and deterministic tie-breaker', async () => {

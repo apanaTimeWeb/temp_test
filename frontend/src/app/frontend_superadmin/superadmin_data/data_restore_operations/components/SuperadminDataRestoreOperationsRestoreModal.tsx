@@ -35,7 +35,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   useModalScrollLock(isOpen);
   const {
-    register, handleSubmit, reset, watch, formState: { errors, isValid },
+    register, handleSubmit, reset, watch, formState: { errors, isValid, isDirty },
   } = useForm<RestoreExecutionFormData>({
     resolver: zodResolver(RestoreExecutionSchema),
     mode: 'onChange',
@@ -64,7 +64,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) { e.preventDefault(); onClose(); }
+      if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) { e.preventDefault(); onClose(); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -83,7 +83,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
       aria-modal="true"
       aria-labelledby="restore-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting && !isDirty) onClose(); }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         <div className="flex items-center justify-between p-5 border-b border-border bg-danger-bg">

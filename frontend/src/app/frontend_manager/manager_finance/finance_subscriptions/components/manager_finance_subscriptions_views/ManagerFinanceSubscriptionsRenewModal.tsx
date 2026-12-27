@@ -118,12 +118,11 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div
         ref={dialogRef}
         tabIndex={-1}
         className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-4 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-start border-b border-border pb-3">
           <div>

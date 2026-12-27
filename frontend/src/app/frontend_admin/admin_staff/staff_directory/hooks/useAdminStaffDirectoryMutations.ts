@@ -7,6 +7,7 @@ import {
   deleteAdminStaffMember,
   resetAdminStaffPassword,
   updateAdminStaffMember,
+  uploadAdminStaffPhoto,
 } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api';
 import { ADMIN_STAFF_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.query_keys';
 import type {
@@ -53,6 +54,7 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
   const createKeyRef = useRef<IdempotencySlot>(null);
   const updateKeyRef = useRef<IdempotencySlot>(null);
   const resetPasswordKeyRef = useRef<IdempotencySlot>(null);
+  const photoKeyRef = useRef<IdempotencySlot>(null);
   const deleteKeyRef = useRef<IdempotencySlot>(null);
 
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -104,7 +106,7 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
     const sig = JSON.stringify({ ...payload, ...(manualPassword ? { password: hashSecretForFingerprint(manualPassword) } : {}) });
     try {
       const result = await createMutation.mutateAsync({ payload, idempotencyKey: resolveIdempotencyKey(createKeyRef, sig) });
-      return { status: 'created', temporaryPassword: result.temporaryPassword, mustChangePassword: result.mustChangePassword };
+      return { status: 'created', temporaryPassword: result.temporaryPassword, mustChangePassword: result.mustChangePassword, createdStaffId: result.manager.id };
     } catch (err) {
       return isStaffDirectoryConflictError(err) ? 'duplicate' : 'blocked';
     }
@@ -127,7 +129,7 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
     await deleteMutation.mutateAsync({ managerId, idempotencyKey: resolveIdempotencyKey(deleteKeyRef, managerId) });
   }, [deleteMutation]);
 
-  const handleEditStaffProfile = useCallback(async (managerId: string, payload: { name: string; phone: string; roleLabel?: string; baseSalaryMinor?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } }): Promise<boolean> => {
+  const handleEditStaffProfile = useCallback(async (managerId: string, payload: { name: string; phone: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } }): Promise<boolean> => {
     setIsSavingProfile(true);
     try {
       await updateAdminStaffMember(managerId, payload, resolveIdempotencyKey(updateKeyRef, JSON.stringify({ op: 'EDIT', managerId, ...payload })));
@@ -140,5 +142,18 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
       return false;
     } finally { setIsSavingProfile(false); }
   }, [fmtErr, invalidateAll]);
-  return { handleAddManager, handleUpdateManagerStatus, handleEditStaffProfile, isSavingProfile, handleResetStaffPassword, isResettingPassword: resetPasswordMutation.isPending, handleDeleteStaff, isDeleting: deleteMutation.isPending };
+  const handleUploadStaffPhoto = useCallback(async (staffId: string, file: File): Promise<boolean> => {
+    try {
+      const sig = `PHOTO:${staffId}:${file.name}:${file.size}:${file.lastModified}`;
+      await uploadAdminStaffPhoto(staffId, file, resolveIdempotencyKey(photoKeyRef, sig));
+      photoKeyRef.current = null;
+      await invalidateAll();
+      toast.success(t.has('PHOTO_UPLOAD_SUCCESS') ? t('PHOTO_UPLOAD_SUCCESS') : 'Profile photo uploaded.', { id: 'admin-staff-directory-photo-uploaded' });
+      return true;
+    } catch (err) {
+      toast.error(fmtErr(err, 'STATUS_UPDATE_ERROR'), { id: 'admin-staff-directory-photo-error' });
+      return false;
+    }
+  }, [fmtErr, invalidateAll, t]);
+  return { handleAddManager, handleUpdateManagerStatus, handleEditStaffProfile, handleUploadStaffPhoto, isSavingProfile, handleResetStaffPassword, isResettingPassword: resetPasswordMutation.isPending, handleDeleteStaff, isDeleting: deleteMutation.isPending };
 }

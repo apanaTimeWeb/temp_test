@@ -4,7 +4,7 @@ import type {
   AdminBranchSortField,
   AdminSettingsBranchRecord,
 } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
-import { ArrowDown, ArrowUp, ArrowUpDown, Clock, Edit3, Phone, Power, Users } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Clock, Edit3, KeyRound, Phone, Power, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminSettingsBranchesTableProps {
@@ -109,10 +109,16 @@ export function AdminSettingsBranchesTable({
                       {branch.phone}
                     </span>
                     {branch.totalCapacity !== undefined && branch.totalCapacity !== null ? (
-                      <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border-focus">
                           <Users size={11} aria-hidden="true" />{' '}
                           {branch.activeSeatCount !== undefined ? `${branch.activeSeatCount} / ${branch.totalCapacity}` : branch.totalCapacity} {t('SEATS_SUFFIX')}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-info-bg text-info-text border border-info">
+                          <KeyRound size={11} aria-hidden="true" />{' '}
+                          {branch.lockerCapacity && branch.lockerCapacity > 0
+                            ? `${branch.activeLockerCount ?? 0} / ${branch.lockerCapacity} Lockers`
+                            : `${branch.activeLockerCount ?? 0} Lockers`}
                         </span>
                       </div>
                     ) : null}

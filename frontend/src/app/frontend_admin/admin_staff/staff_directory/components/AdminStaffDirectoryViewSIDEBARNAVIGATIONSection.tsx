@@ -53,7 +53,7 @@ export default function AdminStaffDirectoryViewSIDEBARNAVIGATIONSection({ model 
           <AdminStaffDirectoryKpiGrid managerCounts={managerCounts} />
 
           <nav aria-label={t('NAVIGATION_LABEL')} className="admin-card flex flex-wrap gap-2">
-            {navItems.map((item) => (
+            {navItems.filter((item) => item.id !== 'add').map((item) => (
               <button
                 type="button"
                 data-testid={`admin_staff_directory-AdminStaffDirectoryViewSIDEBARNAVIGATIONSection-navigation-${item.id}`}
@@ -97,9 +97,9 @@ export function AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionMAINLISTVIEWSSect
 
   return (
     <div>
-      {!viewingManager && listTab && <AdminStaffDirectoryManagerTable tab={listTab} managers={dummyManagers} onSelectManager={openManagerDetails} onUpdateStatus={model.handleUpdateManagerStatus} onEditProfile={model.handleEditStaffProfile} isSavingProfile={model.isSavingProfile} onResetPassword={model.handleResetStaffPassword} isResettingPassword={model.isResettingPassword} onDelete={model.handleDeleteStaff} isDeleting={model.isDeleting} />}
+      {!viewingManager && listTab && <AdminStaffDirectoryManagerTable tab={listTab} managers={dummyManagers} onSelectManager={openManagerDetails} onUpdateStatus={model.handleUpdateManagerStatus} onEditProfile={model.handleEditStaffProfile} onUploadPhoto={model.handleUploadStaffPhoto} dateFrom={model.dateFrom} dateTo={model.dateTo} onDateFromChange={model.setDateFrom} onDateToChange={model.setDateTo} isSavingProfile={model.isSavingProfile} onResetPassword={model.handleResetStaffPassword} isResettingPassword={model.isResettingPassword} onDelete={model.handleDeleteStaff} isDeleting={model.isDeleting} />}
 
-      {!viewingManager && activeTab === 'add' && <AdminStaffDirectoryCreateManagerForm onCreate={handleAddManager} canCreate={true} onDirtyChange={onAddFormDirtyChange} onCreatedFlowComplete={() => model.setActiveTab('all')} />}
+      {!viewingManager && activeTab === 'add' && <AdminStaffDirectoryCreateManagerForm onCreate={handleAddManager} onUploadPhoto={model.handleUploadStaffPhoto} canCreate={true} onDirtyChange={onAddFormDirtyChange} onCreatedFlowComplete={() => model.setActiveTab('all')} />}
 
       {!viewingManager && auditTab && <AdminStaffDirectoryAuditSection tab={auditTab} />}
 

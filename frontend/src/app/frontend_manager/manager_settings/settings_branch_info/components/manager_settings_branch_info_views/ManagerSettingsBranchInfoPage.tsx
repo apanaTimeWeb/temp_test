@@ -112,7 +112,7 @@ export default function ManagerSettingsBranchInfoPage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !isWifiModalOpen) {
     return <ManagerSettingsBranchInfoLoadingState />;
   }
 

@@ -6,6 +6,7 @@ import {
 import {
   createAdminPlan,
   deleteAdminPlan,
+  fetchAdminPlanShiftOptions,
   fetchAdminPlans,
   fetchAdminPlansKpis,
   fetchAdminPricingRules,
@@ -101,6 +102,17 @@ export function useAdminPlansMutations() {
     onSuccess: () => { deleteKeyRef.current = null; invalidatePlansAndPeers(); },
   });
   return { createMutation, updateMutation, deleteMutation } as const;
+}
+
+export function useAdminPlanShiftOptions(branchId?: string | null, enabled = true) {
+  const { scope, isSameScope } = usePlansTenantScope();
+  return useQuery({
+    queryKey: ADMIN_PLANS_QUERY_KEYS.shifts(scope, branchId),
+    queryFn: () => fetchAdminPlanShiftOptions(branchId),
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
+    staleTime: 30_000,
+    enabled,
+  });
 }
 
 export function useAdminPricingRules(enabled = true) {

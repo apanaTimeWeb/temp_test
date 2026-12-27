@@ -20,7 +20,7 @@ export function useManagerWhatsappLogsDialogFocus(dialogRef: RefObject<HTMLEleme
     (focusables[0] ?? dialog).focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         onCloseRef.current();
         return;

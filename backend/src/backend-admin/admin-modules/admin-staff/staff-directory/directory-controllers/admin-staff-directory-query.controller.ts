@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query controller for staff directory, sessions, login history, and audit activity (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Res, SetMetadata, UseGuards } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -104,6 +105,27 @@ export class AdminStaffDirectoryQueryController {
     @Query() query?: AdminStaffDirectoryAuditQueryDto,
   ): Promise<ApiSuccess<AdminStaffActivityDomain[]>> {
     return this.service.listActivity(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
+  }
+
+  @Get(':id/photo')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Stream private staff profile photo bytes' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff profile photo binary bytes' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Photo not found' })
+  async getStaffPhoto(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.getStaffPhoto(libraryId, id, tenantContext?.branchId);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.end(file.buffer);
   }
 
   @Get(':id')

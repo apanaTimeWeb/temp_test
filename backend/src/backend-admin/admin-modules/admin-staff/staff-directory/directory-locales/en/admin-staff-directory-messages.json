@@ -5,6 +5,7 @@
   "ADMIN.STAFF_UPDATED": "Staff profile updated successfully.",
   "ADMIN.STAFF_DELETED": "Staff profile deactivated and removed successfully.",
   "ADMIN.STAFF_PASSWORD_RESET": "One-time staff password reset issued successfully.",
+  "ADMIN.STAFF_PHOTO_UPLOADED": "Staff profile photo uploaded successfully.",
   "ADMIN.STAFF_SESSIONS_LISTED": "Active staff sessions fetched successfully.",
   "ADMIN.STAFF_SESSION_REVOKED": "Staff session revoked successfully.",
   "ADMIN.STAFF_LOGIN_HISTORY_LISTED": "Staff login history fetched successfully.",

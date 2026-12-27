@@ -28,6 +28,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
   canSubmit,
   pricingAvailable = false,
   breakdown,
+  durationLabel,
 }: ManagerMembersNewAdmissionAdmissionSummaryProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const { formatCurrency } = useManagerNewAdmissionFormatting();
@@ -41,7 +42,8 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
         <div className="mgr-card-body">
           <div className="mgr-summary-rows">
             <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('smart_id')}</span><span className="mgr-smartid-chip">{smartIdPreview}</span></div>
-            <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('plan_ae2f98')}</span><span className="mgr-summary-value">{plan || '—'}</span></div>
+            <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('plan_ae2f98')}</span><span className="mgr-summary-value">{plan && plan !== '__MANUAL__' ? plan : 'Manual (No Plan)'}</span></div>
+            {durationLabel ? <div className="mgr-summary-row"><span className="mgr-summary-label">Duration</span><span className="mgr-summary-value">{durationLabel}</span></div> : null}
             <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('shift')}</span><span className="mgr-summary-value">{shift || '—'}</span></div>
             <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('seat_b90b32')}</span><span className="mgr-summary-value">{seat || '—'}</span></div>
             <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('locker')}</span><span className="mgr-summary-value">{locker || '—'}</span></div>

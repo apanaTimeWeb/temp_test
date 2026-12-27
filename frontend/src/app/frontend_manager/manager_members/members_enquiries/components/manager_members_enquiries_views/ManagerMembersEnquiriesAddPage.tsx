@@ -74,7 +74,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerEnquiriesDialogFocus(dialogRef, handleClose);
 
   return <>
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onClick={handleClose}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}>
       <div
         ref={dialogRef as unknown as React.RefObject<HTMLDivElement>}
         tabIndex={-1}
@@ -82,7 +82,6 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
         role="dialog"
         aria-labelledby="crm-new-enquiry-title"
         aria-modal="true"
-        onClick={(e) => e.stopPropagation()}
         data-route-view={_routeQuery.view}
         data-route-id={_routeQuery.id}
       >

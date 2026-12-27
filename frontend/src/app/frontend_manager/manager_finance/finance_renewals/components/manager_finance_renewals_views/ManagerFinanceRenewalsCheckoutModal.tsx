@@ -120,8 +120,8 @@ export function ManagerFinanceRenewalsCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={onClose}>
-      <div ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden">
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby={titleId} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={dialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card">
           <div>
             <h2 id={titleId} className="text-base font-bold text-text-primary">Renew Membership</h2>

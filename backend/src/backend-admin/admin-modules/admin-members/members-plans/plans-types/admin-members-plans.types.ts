@@ -13,6 +13,9 @@ export interface AdminMembershipPlanDbRow {
   readonly shift_rates_minor: Record<string, number> | null;
   readonly multi_shift_discount: string | null;
   readonly branch_applicability: string | null;
+  readonly applicable_shift_ids?: string[] | null;
+  readonly shift_selection_mode?: string | null;
+  readonly compare_price_minor?: string | number | null;
   readonly status: string;
   readonly subscribers?: number | string | null;
   readonly created_at: Date | string;
@@ -42,6 +45,9 @@ export interface AdminPlanCreateInput {
   readonly shiftRatesMinor: Record<string, number> | null;
   readonly multiShiftDiscount: string | null;
   readonly branchApplicability: string | null;
+  readonly applicableShiftIds: string[];
+  readonly shiftSelectionMode: string;
+  readonly comparePriceMinor: number | null;
 }
 
 export interface AdminPlanUpdatePatch {
@@ -53,6 +59,9 @@ export interface AdminPlanUpdatePatch {
   readonly shiftRatesMinor?: Record<string, number> | null;
   readonly multiShiftDiscount?: string;
   readonly branchApplicability?: string;
+  readonly applicableShiftIds?: string[];
+  readonly shiftSelectionMode?: string;
+  readonly comparePriceMinor?: number | null;
   readonly status?: string;
 }
 

@@ -417,6 +417,11 @@
     "discardChangesDesc": "You have modified this shift. Closing now will discard your unsaved edits.",
     "discardAddChangesDesc": "You have entered new shift details. Closing now will discard them.",
     "keepEditingBtn": "Keep Editing",
-    "discardChangesBtn": "Discard Changes"
+    "discardChangesBtn": "Discard Changes",
+    "customCapacityToggle": "Set custom slot limit (optional)",
+    "customCapacityHint": "Unchecked = auto (uses this branch's physical seats)",
+    "customCapacityInputLabel": "Custom Slot Limit",
+    "customCapacityAutoBadge": "Auto (Branch Desks)",
+    "addModalSubtitleOptionalCap": "Configure operating hours and monthly fee for your branches"
   }
 }

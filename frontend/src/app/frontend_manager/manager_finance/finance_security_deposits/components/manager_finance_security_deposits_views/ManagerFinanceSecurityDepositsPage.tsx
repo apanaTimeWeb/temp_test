@@ -95,7 +95,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
       }
       return true;
     });
-  }, [depositsList, timeHorizon, customStartDate, customEndDate]);
+  }, [depositsList, timeHorizon, customStartDate, customEndDate, isInvalidCustomRange]);
 
   const timeHorizonLabel = useMemo(() => {
     if (timeHorizon === 'today') return 'Today';
