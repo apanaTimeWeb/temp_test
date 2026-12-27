@@ -99,7 +99,7 @@ export class AdminSettingsProfileMasterReadRepository {
   async listUserLoginHistory(manager: EntityManager, userId: string): Promise<AdminSettingsProfileLoginHistoryDomain[]> {
     assertSeparateMasterReadManager(manager);
     const rows = (await manager.query(
-      `SELECT id::text AS id, occurred_at, ip_address::text AS ip_address, device, browser, status, failure_reason
+      `SELECT id::text AS id, occurred_at, ip_address::text AS ip_address, device, browser, location, status, failure_reason
        FROM public.user_login_attempts
        WHERE user_id = $1::uuid
        ORDER BY occurred_at DESC, id DESC

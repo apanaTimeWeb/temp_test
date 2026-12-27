@@ -90,17 +90,18 @@ export async function queryStaffLoginHistory(
     `SELECT ula.id::text AS id, s.id::text AS staff_id, s.name AS manager_name,
             ula.occurred_at, ula.status, ula.failure_reason,
             COALESCE(host(ula.ip_address), '—') AS ip_address,
-            COALESCE(NULLIF(TRIM(CONCAT_WS(' / ', ula.device, ula.browser)), ''), 'Unknown Device') AS device
+            COALESCE(NULLIF(TRIM(CONCAT_WS(' / ', ula.device, ula.browser)), ''), 'Unknown Device') AS device,
+            COALESCE(NULLIF(BTRIM(ula.location), ''), '—') AS location
       ${join}
       ORDER BY ula.occurred_at DESC, ula.id DESC
       LIMIT $4 OFFSET $5`,
     [...params, limit, offset],
-  )) as Array<{ id: string; staff_id: string; manager_name: string; occurred_at: Date | string; status: string; failure_reason: string | null; ip_address: string; device: string }>;
+  )) as Array<{ id: string; staff_id: string; manager_name: string; occurred_at: Date | string; status: string; failure_reason: string | null; ip_address: string; device: string; location: string }>;
   return {
     total: Number(countRows[0]?.total ?? 0),
     items: rows.map((r) => ({
       id: r.id, staffId: r.staff_id, managerName: r.manager_name, occurredAt: toIso(r.occurred_at),
-      status: r.status, failureReason: r.failure_reason ?? null, ipAddress: r.ip_address, device: r.device,
+      status: r.status, failureReason: r.failure_reason ?? null, ipAddress: r.ip_address, device: r.device, location: r.location,
     })),
   };
 }

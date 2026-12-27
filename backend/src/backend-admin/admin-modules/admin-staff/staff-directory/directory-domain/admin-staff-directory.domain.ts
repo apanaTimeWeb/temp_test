@@ -52,6 +52,7 @@ export interface AdminStaffLoginHistoryDomain {
   readonly failureReason: string | null;
   readonly ipAddress: string;
   readonly device: string;
+  readonly location?: string;
 }
 
 export interface AdminStaffActivityDomain {

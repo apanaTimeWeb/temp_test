@@ -36,6 +36,7 @@ import { CoreIdentityAddLoginAttemptTenantColumns1796600000108 } from '@/core/id
 import { CoreIdentityAddUserMfaColumns1796600000141 } from '@/core/identity/migrations/1796600000141-CoreIdentity-AddUserMfaColumns.js';
 import { CoreIdempotencyRedactSensitivePayloads1796600000111 } from '@/core/idempotency/migrations/master/1796600000111-CoreIdempotency-RedactSensitivePayloads.js';
 
+import { CoreIdentityAddLoginAttemptLocation1796600000169 } from '@/core/identity/migrations/master/1796600000169-CoreIdentity-AddLoginAttemptLocation.js';
 export const MASTER_CORE_ENTITIES = [
   CoreUsersEntity,
   CoreLibrariesEntity,
@@ -74,4 +75,5 @@ export const MASTER_CORE_MIGRATIONS = [
   CoreIdentityAddLoginAttemptTenantColumns1796600000108,
   CoreIdempotencyRedactSensitivePayloads1796600000111,
   CoreIdentityAddUserMfaColumns1796600000141,
+  CoreIdentityAddLoginAttemptLocation1796600000169,
 ];

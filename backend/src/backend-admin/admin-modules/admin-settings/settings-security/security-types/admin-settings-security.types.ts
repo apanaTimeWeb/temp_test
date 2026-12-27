@@ -89,6 +89,7 @@ export interface AdminSecurityFailedLoginDbRow {
   readonly ip_address: string | null;
   readonly device: string | null;
   readonly browser: string | null;
+  readonly location?: string | null;
   readonly failure_reason: string | null;
   readonly occurred_at: Date | string;
 }

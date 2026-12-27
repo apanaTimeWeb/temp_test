@@ -42,6 +42,7 @@ export function mapUserSecurityDetail(
     ip: String(la.ip ?? 'Internal Audit'),
     device: String(la.device ?? 'Console'),
     browser: String(la.browser ?? 'Web'),
+    location: la.location ? String(la.location) : '—',
     status: la.status === 'SUCCESS' ? 'SUCCESS' : 'FAILED',
     ...(la.failure_reason ? { failureReason: String(la.failure_reason) } : {}),
   }));

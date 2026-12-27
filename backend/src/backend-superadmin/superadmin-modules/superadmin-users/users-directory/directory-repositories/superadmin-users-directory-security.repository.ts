@@ -65,6 +65,7 @@ export class SuperadminUsersDirectorySecurityRepository implements UsersDirector
         ds.query(
           `SELECT id::text AS id, occurred_at, COALESCE(host(ip_address), 'Internal Audit') AS ip,
                   COALESCE(NULLIF(BTRIM(device), ''), 'Console') AS device, COALESCE(NULLIF(BTRIM(browser), ''), 'Web') AS browser,
+                  COALESCE(NULLIF(BTRIM(location), ''), '—') AS location,
                   CASE WHEN UPPER(status) = 'SUCCESS' THEN 'SUCCESS' ELSE 'FAILED' END AS status, failure_reason
            FROM public.user_login_attempts WHERE user_id = $1::uuid ORDER BY occurred_at DESC, id DESC LIMIT 10`,
           [userId],

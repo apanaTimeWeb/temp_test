@@ -218,13 +218,13 @@ export async function readSecurityOverview(
 
     const attemptRows = (await manager.query(
       `SELECT ula.id::text AS id, ula.occurred_at::text AS occurred_at, ula.ip_address::text AS ip_address,
-              ula.device, ula.browser, ula.status, ula.failure_reason
+              ula.device, ula.browser, ula.location, ula.status, ula.failure_reason
          FROM public.user_login_attempts ula
         WHERE ula.user_id = $1::uuid
           AND EXISTS (SELECT 1 FROM public.role_user_assignments rua WHERE rua.user_id = $1::uuid AND rua.library_id = $2::uuid AND rua.deleted_at IS NULL)
         ORDER BY ula.occurred_at DESC, ula.id DESC LIMIT $3 OFFSET $4`,
       [actorUserId, libraryId, safeLimit, safeOffset],
-    )) as Array<{ id: string; occurred_at: string | null; ip_address: string | null; device: string | null; browser: string | null; status: string; failure_reason: string | null }>;
+    )) as Array<{ id: string; occurred_at: string | null; ip_address: string | null; device: string | null; browser: string | null; location: string | null; status: string; failure_reason: string | null }>;
 
     loginHistory = attemptRows.map((a) => ({
       id: a.id,
@@ -232,7 +232,7 @@ export async function readSecurityOverview(
       ip: a.ip_address ?? '—',
       device: a.device ?? 'Unknown Device',
       browser: a.browser ?? 'Unknown Browser',
-      location: '—',
+      location: a.location?.trim() || '—',
       status: a.status?.toLowerCase() === 'success' ? 'success' : 'failed',
       ...(a.failure_reason ? { failureReason: a.failure_reason } : {}),
     }));

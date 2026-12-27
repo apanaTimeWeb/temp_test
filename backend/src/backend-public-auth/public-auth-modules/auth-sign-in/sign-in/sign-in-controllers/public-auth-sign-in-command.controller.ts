@@ -66,6 +66,7 @@ export class PublicAuthSignInCommandController {
       requestId: requestIdHeader?.trim(),
       ipAddress: request?.ip ?? request?.socket?.remoteAddress,
       userAgent: effectiveUserAgent,
+      headers: request?.headers,
       onReplay: () => {
         replayed = true;
       },

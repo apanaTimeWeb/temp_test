@@ -111,8 +111,8 @@ function createSignInDataSource(options?: { initialFailedCount?: number; library
     }
     if (sql.includes('INSERT INTO public.user_sessions')) {
       sessions.push({
-        id: String(params[0]), userId: String(params[1]), status: String(params[4]),
-        expiresAt: String(params[5]), sessionTokenHash: String(params[6]), revokedAt: null, revision: 0,
+        id: String(params[0]), userId: String(params[1]), status: String(params[5]),
+        expiresAt: String(params[6]), sessionTokenHash: String(params[7]), revokedAt: null, revision: 0,
       });
       return [];
     }
@@ -132,9 +132,9 @@ function createSignInDataSource(options?: { initialFailedCount?: number; library
       return [{ id: found.id }];
     }
     if (sql.includes('INSERT INTO public.user_login_attempts')) {
-      const status = String(params[6]);
+      const status = String(params[7]);
       if (status === 'FAILED') failedCount += 1;
-      attempts.push({ userId: (params[1] as string | null) ?? null, status, reason: (params[7] as string | null) ?? null });
+      attempts.push({ userId: (params[1] as string | null) ?? null, status, reason: (params[8] as string | null) ?? null });
       return [];
     }
     return [];

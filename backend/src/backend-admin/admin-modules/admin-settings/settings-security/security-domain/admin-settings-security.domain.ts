@@ -51,6 +51,7 @@ export interface AdminSettingsSecurityFailedLoginDomain {
   readonly ipAddress: string | null;
   readonly device: string | null;
   readonly browser: string | null;
+  readonly location?: string | null;
   readonly failureReason: string | null;
   readonly occurredAt: string;
 }

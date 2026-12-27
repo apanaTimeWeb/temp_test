@@ -37,6 +37,7 @@ export interface AdminSettingsProfileLoginHistoryDomain {
   readonly ipAddress: string | null;
   readonly device: string | null;
   readonly browser: string | null;
+  readonly location?: string | null;
   readonly status: 'SUCCESS' | 'FAILED';
   readonly failureReason: string | null;
 }

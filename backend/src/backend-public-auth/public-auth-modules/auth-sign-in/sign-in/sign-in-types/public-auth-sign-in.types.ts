@@ -10,6 +10,7 @@ export interface CreateSignInSessionInput {
   readonly ipAddress?: string | null;
   readonly device?: string | null;
   readonly browser?: string | null;
+  readonly location?: string | null;
 }
 
 /** Input record for rotating a refresh token hash inside `public.user_sessions`. */
@@ -47,6 +48,7 @@ export interface RecordSignInAttemptInput {
   readonly ipAddress?: string | null;
   readonly device?: string | null;
   readonly browser?: string | null;
+  readonly location?: string | null;
 }
 
 /** Stored idempotency row read from `public.idempotency_keys` (Rule 103). */
@@ -82,5 +84,7 @@ export interface SignInExecutionOptions {
   readonly requestId?: string;
   readonly ipAddress?: string;
   readonly userAgent?: string;
+  readonly location?: string | null;
+  readonly headers?: Readonly<Record<string, string | string[] | undefined>>;
   readonly onReplay?: () => void;
 }

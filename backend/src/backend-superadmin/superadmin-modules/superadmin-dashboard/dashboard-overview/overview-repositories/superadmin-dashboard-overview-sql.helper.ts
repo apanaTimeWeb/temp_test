@@ -66,7 +66,7 @@ export const RECENT_BRANCHES_SQL = (branchFilter: string) => `
 
 export const RECENT_LOGINS_SQL = (loginAndSql: string) => `
   SELECT ula.id::text AS id, u.email, u.display_name, role_info.role_name,
-         ula.ip_address::text AS ip_address, ula.device, ula.browser,
+         ula.ip_address::text AS ip_address, ula.device, ula.browser, ula.location,
          (SELECT l.name FROM public.role_user_assignments rua JOIN public.libraries l ON l.id = rua.library_id WHERE rua.user_id = u.id AND rua.deleted_at IS NULL AND l.deleted_at IS NULL ORDER BY rua.created_at DESC LIMIT 1) AS library_name,
          ula.status, ula.created_at
   FROM public.user_login_attempts ula
