@@ -22,7 +22,7 @@ import {
   usePublicAuthPasswordResetMutation,
 } from '@/app/frontend_public_auth/auth_password_reset/hooks/usePublicAuthPasswordResetMutation';
 import { usePublicAuthPasswordResetUnsavedGuard } from '@/app/frontend_public_auth/auth_password_reset/hooks/usePublicAuthPasswordResetUnsavedGuard';
-import { createPublicAuthResetPasswordSchema } from '@/app/frontend_public_auth/auth_password_reset/schemas/public_auth_password_reset.schemas';
+import { createPublicAuthResetPasswordSchema, PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS } from '@/app/frontend_public_auth/auth_password_reset/schemas/public_auth_password_reset.schemas';
 import type { PublicAuthResetPasswordFormData } from '@/app/frontend_public_auth/auth_password_reset/types/public_auth_password_reset.types';
 
 const INPUT_BASE_CLASS =
@@ -42,6 +42,8 @@ export default function PublicAuthResetPasswordPage() {
   const validationSchema = useMemo(
     () =>
       createPublicAuthResetPasswordSchema({
+        identityRequired: t('VALIDATION.identityRequired'),
+        identityMax: t('VALIDATION.identityMax'),
         otpLength: t('VALIDATION.otpLength'),
         otpDigits: t('VALIDATION.otpDigits'),
         passwordMin: t('VALIDATION.passwordMin'),
@@ -64,7 +66,7 @@ export default function PublicAuthResetPasswordPage() {
   } = useForm<PublicAuthResetPasswordFormData>({
     resolver: zodResolver(validationSchema),
     shouldFocusError: false,
-    defaultValues: { otp: '', newPassword: '', confirmPassword: '' },
+    defaultValues: { identity: '', otp: '', newPassword: '', confirmPassword: '' },
   });
 
   // Clear the idempotency key whenever form values change so new intents generate a fresh UUIDv4.
@@ -81,9 +83,9 @@ export default function PublicAuthResetPasswordPage() {
   const otpValue = watch('otp');
   const isBusy = resetMutation.isPending || isSubmitting;
 
-  const focusFirstInvalidControl = (hasOtpError: boolean) => {
+  const focusFirstInvalidControl = (hasIdentityError: boolean, hasOtpError: boolean) => {
     setTimeout(() => {
-      if (hasOtpError) {
+      if (!hasIdentityError && hasOtpError) {
         const firstOtpInput = formRef.current?.querySelector<HTMLInputElement>('#auth-reset-otp-1');
         if (firstOtpInput && !firstOtpInput.disabled) {
           firstOtpInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
@@ -96,25 +98,27 @@ export default function PublicAuthResetPasswordPage() {
   };
 
   const handleInvalid: SubmitErrorHandler<PublicAuthResetPasswordFormData> = (fieldErrors) => {
-    focusFirstInvalidControl(Boolean(fieldErrors.otp));
+    focusFirstInvalidControl(Boolean(fieldErrors.identity), Boolean(fieldErrors.otp));
   };
 
   const handleResetSubmit = async (values: PublicAuthResetPasswordFormData) => {
-    const payload = { otp: values.otp, newPassword: values.newPassword };
+    const payload = { identity: values.identity.trim(), otp: values.otp, newPassword: values.newPassword };
     try {
       await resetMutation.mutateAsync({ payload, idempotencyKey: await getKey() });
       clearKey();
       setCompleted(true);
     } catch (error) {
-      const fieldMap: Record<string, keyof PublicAuthResetPasswordFormData> = { otp: 'otp', newPassword: 'newPassword' };
+      const fieldMap: Record<string, keyof PublicAuthResetPasswordFormData> = { identity: 'identity', otp: 'otp', newPassword: 'newPassword' };
       const validationErrors = extractPublicAuthPasswordResetValidationErrors(error);
       let hasUnknownField = false;
       let hasMappedField = false;
+      let hasIdentityFieldError = false;
       let hasOtpFieldError = false;
       for (const validationError of validationErrors) {
         const field = fieldMap[validationError.field];
         if (field) {
           hasMappedField = true;
+          if (field === 'identity') hasIdentityFieldError = true;
           if (field === 'otp') hasOtpFieldError = true;
           setError(field, { type: 'server', message: t('errors.requestFailed') });
         } else {
@@ -122,7 +126,7 @@ export default function PublicAuthResetPasswordPage() {
         }
       }
       if (hasMappedField) {
-        focusFirstInvalidControl(hasOtpFieldError);
+        focusFirstInvalidControl(hasIdentityFieldError, hasOtpFieldError);
       }
       if (validationErrors.length === 0 || hasUnknownField) {
         setError('root.server', {
@@ -168,6 +172,27 @@ export default function PublicAuthResetPasswordPage() {
 
                 <form ref={formRef} data-testid="auth-reset-form" onSubmit={handleSubmit(handleResetSubmit, handleInvalid)} noValidate className="space-y-5">
                   <div className="space-y-2">
+                    <label htmlFor="auth-reset-identity" className="block text-xs font-bold uppercase tracking-wider text-text-secondary">
+                      {t('RESET.identityLabel')}<span className="sr-only"> {t('COMMON.required')}</span>
+                    </label>
+                    <input
+                      id="auth-reset-identity"
+                      data-testid="auth-reset-identity-input"
+                      type="text"
+                      autoComplete="username"
+                      disabled={isBusy}
+                      required
+                      maxLength={PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS.IDENTITY_MAX}
+                      aria-invalid={Boolean(errors.identity)}
+                      aria-describedby={errors.identity ? 'auth-reset-identity-error' : undefined}
+                      placeholder={t('RESET.placeholders.identity')}
+                      className={`${INPUT_BASE_CLASS} pe-4 ${errors.identity ? INPUT_ERROR_CLASS : ''}`}
+                      {...register('identity')}
+                    />
+                    {errors.identity && <p id="auth-reset-identity-error" data-testid="auth-reset-identity-validation-error" className="mt-1 text-xs font-medium text-danger-text" role="alert">{errors.identity.message}</p>}
+                  </div>
+
+                  <div className="space-y-2">
                     <PublicAuthPasswordResetOtpInput
                       value={otpValue}
                       disabled={isBusy}
@@ -179,11 +204,7 @@ export default function PublicAuthResetPasswordPage() {
                       onChange={(otp) => setValue('otp', otp, { shouldValidate: true, shouldDirty: true })}
                     />
                     <input data-testid="auth-reset-otp-value" type="hidden" {...register('otp')} />
-                    {errors.otp && (
-                      <p id="auth-reset-otp-error" data-testid="auth-reset-otp-validation-error" className="mt-1 text-center text-xs font-medium text-danger-text" role="alert">
-                        {errors.otp.message}
-                      </p>
-                    )}
+                    {errors.otp && <p id="auth-reset-otp-error" data-testid="auth-reset-otp-validation-error" className="mt-1 text-center text-xs font-medium text-danger-text" role="alert">{errors.otp.message}</p>}
                     <p className="text-center text-xs text-text-secondary">{t('RESET.otpHelp')}</p>
                   </div>
 
@@ -237,24 +258,8 @@ export default function PublicAuthResetPasswordPage() {
                   >
                     <p id="auth-reset-leave-title">{t('RESET.leaveConfirm')}</p>
                     <div className="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-                      <button
-                        ref={cancelButtonRef}
-                        type="button"
-                        data-testid="auth-reset-leave-cancel"
-                        onClick={closeLeaveDialog}
-                        className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-fast"
-                      >
-                        {t('COMMON.cancel')}
-                      </button>
-                      <button
-                        ref={confirmButtonRef}
-                        type="button"
-                        data-testid="auth-reset-leave-confirm"
-                        onClick={() => router.push(PUBLIC_AUTH_PASSWORD_RESET_ROUTES.forgotPassword)}
-                        className="min-h-11 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-fast"
-                      >
-                        {t('COMMON.confirm')}
-                      </button>
+                      <button ref={cancelButtonRef} type="button" data-testid="auth-reset-leave-cancel" onClick={closeLeaveDialog} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-fast">{t('COMMON.cancel')}</button>
+                      <button ref={confirmButtonRef} type="button" data-testid="auth-reset-leave-confirm" onClick={() => router.push(PUBLIC_AUTH_PASSWORD_RESET_ROUTES.forgotPassword)} className="min-h-11 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-fast">{t('COMMON.confirm')}</button>
                     </div>
                   </div>
                 )}

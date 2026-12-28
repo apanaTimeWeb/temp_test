@@ -49,7 +49,9 @@ export default function SuperadminSettingsGeneralPageClient() {
 
   useEffect(() => {
     const sec = searchParams?.get('section') || searchParams?.get('tab');
-    if (sec === 'gst_tax' || sec === 'platform_regional') {
+    if (sec === 'gst_tax') {
+      setActiveSection('gst_tax');
+    } else if (sec === 'platform_regional') {
       setActiveSection('platform_regional');
     }
   }, [searchParams, setActiveSection]);
@@ -67,16 +69,14 @@ export default function SuperadminSettingsGeneralPageClient() {
   const methods = useForm<SuperadminSettingsFormValues>({
     resolver: zodResolver(SUPERADMIN_SETTINGS_SCHEMA),
     defaultValues: INITIAL_SETTINGS_GENERAL_VALUES,
+    values: serverSettings,
+    resetOptions: {
+      keepDirtyValues: true,
+    },
     mode: 'onChange',
   });
 
   const { handleSubmit, reset, watch, formState: { isDirty } } = methods;
-
-  useEffect(() => {
-    if (serverSettings && !isDirty) {
-      reset(serverSettings);
-    }
-  }, [serverSettings, isDirty, reset]);
 
   useSuperadminSettingsGeneralUnsavedChangesGuard(isDirty, 'You have unsaved changes in Global Settings. Discard?');
 
@@ -244,7 +244,7 @@ export default function SuperadminSettingsGeneralPageClient() {
           {/* Form Content Cards */}
           <div className="flex flex-col gap-6">
             {showSection('platform_regional') && <SuperadminSettingsGeneralPlatformRegionalCard />}
-            {showSection('platform_regional') && (
+            {showSection('gst_tax') && (
               <SuperadminSettingsGeneralGstTaxCard
                 onSaveTaxProfile={() => void handleSubmit(onSubmit, onInvalid)()}
                 isSavingTax={updateSettings.isPending}

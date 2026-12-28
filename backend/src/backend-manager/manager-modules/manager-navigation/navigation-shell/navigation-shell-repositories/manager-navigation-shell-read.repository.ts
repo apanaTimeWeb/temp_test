@@ -52,16 +52,32 @@ export class ManagerNavigationShellReadRepository {
   ): Promise<ManagerNavigationNotificationDomainModel[]> {
     const ds = this.assertDb();
     const rows = (await ds.query(
-      `SELECT n.id::text AS id, n.title, n.message, n.category, n.priority,
-              COALESCE(nr.is_read, false) AS is_read, n.created_at,
-              COALESCE(b.name, 'All Branches') AS branch_name
-         FROM public.admin_notifications n
-         LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid
-         LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
-        WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-          AND nr.dismissed_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
-          AND n.deleted_at IS NULL
-        ORDER BY n.created_at DESC, n.id DESC LIMIT $4`,
+      `SELECT id, title, message, category, priority, is_read, created_at, branch_name
+         FROM (
+           SELECT n.id::text AS id, n.title, n.message, n.category, n.priority::text AS priority,
+                  COALESCE(nr.is_read, false) AS is_read, n.created_at,
+                  COALESCE(b.name, 'All Branches') AS branch_name
+             FROM public.admin_notifications n
+             LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid
+             LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+            WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
+              AND nr.dismissed_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+              AND n.deleted_at IS NULL
+           UNION ALL
+           SELECT an.id::text AS id, an.title, an.message, 'Platform Notice'::text AS category, an.priority::text AS priority,
+                  (anr.id IS NOT NULL) AS is_read, an.created_at,
+                  COALESCE(b.name, 'All Branches') AS branch_name
+             FROM public.admin_notices an
+             LEFT JOIN public.admin_notice_reads anr ON anr.notice_id = an.id AND anr.library_id = an.library_id AND anr.user_id = $3::uuid
+             LEFT JOIN public.branches b ON b.id = an.branch_id AND b.library_id = an.library_id AND b.deleted_at IS NULL
+            WHERE an.library_id = $1::uuid AND ($2::uuid IS NULL OR an.branch_id = $2::uuid OR an.branch_id IS NULL)
+              AND an.deleted_at IS NULL
+              AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
+              AND (an.publish_at IS NULL OR an.publish_at <= NOW())
+              AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+              AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+         ) combined
+        ORDER BY created_at DESC, id DESC LIMIT $4`,
       [libraryId, branchId, actorId, MANAGER_NAVIGATION_NOTIFICATION_LIMIT],
     )) as ManagerNavigationNotificationSqlRow[];
 

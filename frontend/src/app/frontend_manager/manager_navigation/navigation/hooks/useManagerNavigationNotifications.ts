@@ -22,7 +22,7 @@ import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 const NOTIFICATIONS_STALE_TIME_MS = 60_000;
 const EMPTY_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [];
@@ -40,6 +40,7 @@ export function useManagerNavigationNotifications(
     [scope?.branchId, scope?.tenantId, scope?.userId],
   );
   const queryKey = useMemo(() => MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.notifications(tenantScope), [tenantScope]);
+  const [serverUnreadTotal, setServerUnreadTotal] = useState<number | null>(null);
   const markAllKeyRef = useRef<string | null>(null);
   const markOneKeyRef = useRef<{ id: string; key: string } | null>(null);
 
@@ -64,6 +65,8 @@ export function useManagerNavigationNotifications(
           reportError('Failed to fetch manager header notifications', 'manager-header-notif-load-error', null, res);
           throw new ManagerNavigationHandledError('NOTIFICATIONS_LOAD_FAILED');
         }
+        const metaTotal = (res as { meta?: { total?: unknown } }).meta?.total;
+        setServerUnreadTotal(typeof metaTotal === 'number' && Number.isFinite(metaTotal) ? Math.max(0, metaTotal) : null);
         return res.data.map(mapManagerNavigationNotificationRow);
       } catch (err) {
         if (!(err instanceof ManagerNavigationHandledError)) {
@@ -85,6 +88,7 @@ export function useManagerNavigationNotifications(
     },
     onSuccess: () => {
       markAllKeyRef.current = null;
+      setServerUnreadTotal(0);
       queryClient.setQueryData<ManagerHeaderNotificationItem[]>(queryKey, (prev) =>
         (prev ?? EMPTY_NOTIFICATIONS).map((item) => ({ ...item, read: true })),
       );
@@ -109,6 +113,7 @@ export function useManagerNavigationNotifications(
     },
     onSuccess: ({ id }) => {
       markOneKeyRef.current = null;
+      setServerUnreadTotal((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
       queryClient.setQueryData<ManagerHeaderNotificationItem[]>(queryKey, (prev) =>
         (prev ?? EMPTY_NOTIFICATIONS).map((item) => (item.id === id ? { ...item, read: true } : item)),
       );
@@ -134,8 +139,9 @@ export function useManagerNavigationNotifications(
   }, [markOneMutation]);
 
   const notifications = notificationsQuery.data ?? EMPTY_NOTIFICATIONS;
+  const unreadCount = serverUnreadTotal !== null ? serverUnreadTotal : notifications.filter((n) => !n.read).length;
   return {
-    notifications, unreadCount: notifications.filter((n) => !n.read).length,
+    notifications, unreadCount,
     isPending: notificationsQuery.isPending, isError: notificationsQuery.isError,
     isMarkingAllRead: markAllMutation.isPending, markAllAsRead, markAsRead, refetch: notificationsQuery.refetch,
   };

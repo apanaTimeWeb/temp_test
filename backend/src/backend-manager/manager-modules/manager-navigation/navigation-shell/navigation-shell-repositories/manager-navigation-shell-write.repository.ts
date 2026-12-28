@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Parameterized write repository recording per-user read receipts in admin_notification_reads (Rules 0G, 7, 70, 99).
 // FLOW: ManagerNavigationShellService -> ManagerNavigationShellWriteRepository -> PostgreSQL (admin_notification_reads)
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -64,7 +66,28 @@ export class ManagerNavigationShellWriteRepository {
         [libraryId, notificationId, branchId, actorId],
       ),
     );
-    return rows[0]?.id ?? null;
+    if (rows[0]?.id) return rows[0].id;
+    const noticeRows = (await ds.query(
+      `SELECT an.id::text AS id
+         FROM public.admin_notices an
+        WHERE an.library_id = $1::uuid AND an.id = $2::uuid
+          AND ($3::uuid IS NULL OR an.branch_id = $3::uuid OR an.branch_id IS NULL)
+          AND an.deleted_at IS NULL
+          AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
+          AND (an.publish_at IS NULL OR an.publish_at <= NOW())
+          AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+          AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+        LIMIT 1`,
+      [libraryId, notificationId, branchId],
+    )) as Array<{ id?: string }>;
+    if (!noticeRows[0]?.id) return null;
+    await ds.query(
+      `INSERT INTO public.admin_notice_reads (id, library_id, notice_id, user_id, read_at)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, NOW())
+       ON CONFLICT (notice_id, user_id) DO NOTHING`,
+      [randomUUID(), libraryId, notificationId, actorId],
+    );
+    return notificationId;
   }
 
   /**
@@ -96,6 +119,25 @@ export class ManagerNavigationShellWriteRepository {
         [libraryId, branchId, actorId],
       ),
     );
-    return rows.length;
+    const noticeRows = this.unwrapReturningIds(
+      await ds.query(
+        `INSERT INTO public.admin_notice_reads (id, library_id, notice_id, user_id, read_at)
+         SELECT gen_random_uuid(), an.library_id, an.id, $3::uuid, NOW()
+           FROM public.admin_notices an
+           LEFT JOIN public.admin_notice_reads anr
+             ON anr.notice_id = an.id AND anr.library_id = an.library_id AND anr.user_id = $3::uuid
+          WHERE an.library_id = $1::uuid AND ($2::uuid IS NULL OR an.branch_id = $2::uuid OR an.branch_id IS NULL)
+            AND an.deleted_at IS NULL
+            AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
+            AND (an.publish_at IS NULL OR an.publish_at <= NOW())
+            AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+            AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+            AND anr.id IS NULL
+         ON CONFLICT (notice_id, user_id) DO NOTHING
+         RETURNING notice_id::text AS id`,
+        [libraryId, branchId, actorId],
+      ),
+    );
+    return rows.length + noticeRows.length;
   }
 }

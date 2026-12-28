@@ -257,7 +257,7 @@ export default function SuperadminUsersDirectoryHeroControls({
         hasActiveFilters={hasActiveFilters}
         resetAllFilters={resetAllFilters}
         filteredCount={filteredUsers.length}
-        totalCount={users.length}
+        totalCount={effectiveTotal}
       />
     </div>
   );

@@ -35,7 +35,7 @@ export default function SuperadminDashboardOverviewMain() {
   const retryLbl = t('COPY.RETRY_MODULE_ROUTE');
 
   return (
-    <main className="w-full max-w-full min-w-0 pb-12">
+    <div className="w-full max-w-full min-w-0 pb-12">
       {/* Hero / Header Banner */}
       <div className="w-full max-w-full min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -152,6 +152,6 @@ export default function SuperadminDashboardOverviewMain() {
           <SuperadminDashboardOverviewRecentActivityFeed items={liveData.recentActivities ?? []} />
         </section>
       </SuperadminDashboardOverviewSectionBoundary>
-    </main>
+    </div>
   );
 }

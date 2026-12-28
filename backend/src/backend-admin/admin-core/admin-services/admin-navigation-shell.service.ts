@@ -16,6 +16,12 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import {
+  markAdminHeaderNoticeRead,
+  markAllAdminHeaderNoticesRead,
+  queryAdminHeaderNotifications,
+  queryAdminHeaderUnreadCount,
+} from '@/backend-admin/admin-core/admin-services/admin-navigation-shell-notifications.helper.js';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
@@ -93,44 +99,8 @@ export class AdminNavigationShellService {
     }
     const validBranchId = this.normalizeUuid(resolveAuthorizedBranchId(tenantContext, branchId));
     const validUserId = this.normalizeUuid(tenantContext?.actorId);
-    const adminRolePred = `COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb`;
-    const userJoin = validUserId ? `LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid` : '';
-    const unreadPred = validUserId ? `nr.dismissed_at IS NULL AND COALESCE(nr.is_read, false) = false` : `n.is_read = false`;
-    const isReadExpr = validUserId ? `COALESCE(nr.is_read, false) AS is_read` : `n.is_read`;
-    const dismissedPred = validUserId ? `AND nr.dismissed_at IS NULL` : '';
-    const params = validUserId ? [validLibraryId, validBranchId, validUserId] : [validLibraryId, validBranchId];
-
-    const noticeJoin = validUserId
-      ? `LEFT JOIN public.admin_notice_reads anr ON anr.notice_id = an.id AND anr.library_id = an.library_id AND anr.user_id = $3::uuid`
-      : '';
-    const noticeUnreadPred = validUserId ? `AND anr.id IS NULL` : '';
-    const unreadRows = (await ds.query(
-      `SELECT (
-         (SELECT COUNT(*)::int FROM public.admin_notifications n ${userJoin}
-           WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-             AND ${unreadPred} AND n.deleted_at IS NULL AND ${adminRolePred})
-         +
-         (SELECT COUNT(*)::int FROM public.admin_notices an ${noticeJoin}
-           WHERE an.library_id = $1::uuid AND ($2::uuid IS NULL OR an.branch_id = $2::uuid OR an.branch_id IS NULL)
-             AND an.deleted_at IS NULL AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
-             AND (an.publish_at IS NULL OR an.publish_at <= NOW())
-             AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb
-             AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
-             ${noticeUnreadPred})
-       )::int AS total`,
-      params,
-    )) as Array<{ total?: number | string }>;
-    const unreadCount = Number(unreadRows[0]?.total ?? 0);
-    const rows = (await ds.query(
-      `SELECT n.id::text AS id, n.title, n.message, n.category, n.priority::text AS priority, ${isReadExpr}, n.created_at,
-              CASE WHEN n.branch_id IS NULL THEN 'All Branches' WHEN b.name IS NOT NULL THEN b.name ELSE 'Archived Branch' END AS branch_name
-         FROM public.admin_notifications n ${userJoin}
-         LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
-        WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-          ${dismissedPred} AND n.deleted_at IS NULL AND ${adminRolePred}
-        ORDER BY n.created_at DESC, n.id DESC LIMIT 15`,
-      params,
-    )) as Array<Record<string, unknown>>;
+    const unreadCount = await queryAdminHeaderUnreadCount(ds, validLibraryId, validBranchId, validUserId);
+    const rows = await queryAdminHeaderNotifications(ds, validLibraryId, validBranchId, validUserId);
 
     return {
       success: true,
@@ -183,10 +153,14 @@ export class AdminNavigationShellService {
           [validLibraryId, validBranchId],
         )) as Array<{ id: string }>;
 
+    const noticeUpdated = validUserId
+      ? await markAllAdminHeaderNoticesRead(ds, validLibraryId, validBranchId, validUserId)
+      : 0;
+
     return {
       success: true,
       message: 'ADMIN.NAVIGATION_NOTIFICATIONS_MARKED_READ',
-      data: { updatedCount: rows.length },
+      data: { updatedCount: rows.length + noticeUpdated },
       requestId: randomUUID(),
       statusCode: HttpStatus.OK,
     };
@@ -225,7 +199,12 @@ export class AdminNavigationShellService {
             RETURNING id::text AS id`,
           [validLibraryId, validId, validBranchId],
         )) as Array<{ id: string }>;
-    if (rows.length === 0) throw new NotFoundException('Notification not found');
+    if (rows.length === 0) {
+      const noticeReadId = validUserId
+        ? await markAdminHeaderNoticeRead(ds, validLibraryId, validId, validBranchId, validUserId)
+        : null;
+      if (!noticeReadId) throw new NotFoundException('Notification not found');
+    }
     return {
       success: true,
       message: 'ADMIN.NAVIGATION_NOTIFICATION_MARKED_READ',

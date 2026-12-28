@@ -186,6 +186,7 @@ describe('Global Settings 11 Domains Comprehensive Contract', () => {
       expect(pillIds).toEqual([
         'all',
         'platform_regional',
+        'gst_tax',
         'branch_defaults',
         'security_policies',
         'upload_restrictions',

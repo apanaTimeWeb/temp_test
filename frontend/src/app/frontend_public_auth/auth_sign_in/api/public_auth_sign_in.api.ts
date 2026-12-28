@@ -20,6 +20,7 @@ const SIGN_IN_ERROR_CODES = {
   INVALID_CREDENTIALS: 'AUTH.SIGN_IN.INVALID_CREDENTIALS',
   ACCOUNT_LOCKED: 'AUTH.SIGN_IN.ACCOUNT_LOCKED',
   ACCOUNT_INACTIVE: 'AUTH.SIGN_IN.ACCOUNT_INACTIVE',
+  LIBRARY_INACTIVE: 'AUTH.LIBRARY_INACTIVE',
   ROLE_NOT_ASSIGNED: 'AUTH.SIGN_IN.ROLE_NOT_ASSIGNED',
   IDEMPOTENCY_CONFLICT: 'AUTH.SIGN_IN.IDEMPOTENCY_CONFLICT',
   DATABASE_UNAVAILABLE: 'AUTH.SIGN_IN.DATABASE_UNAVAILABLE',
@@ -100,6 +101,7 @@ export function getPublicAuthApiErrorMessage(error: unknown, messages: PublicAut
     if (error.errorCode === SIGN_IN_ERROR_CODES.INVALID_CREDENTIALS && messages.invalidCredentials) return messages.invalidCredentials;
     if (error.errorCode === SIGN_IN_ERROR_CODES.ACCOUNT_LOCKED && messages.accountLocked) return messages.accountLocked;
     if (error.errorCode === SIGN_IN_ERROR_CODES.ACCOUNT_INACTIVE && messages.accountInactive) return messages.accountInactive;
+    if (error.errorCode === SIGN_IN_ERROR_CODES.LIBRARY_INACTIVE && messages.libraryInactive) return messages.libraryInactive;
     if (error.errorCode === SIGN_IN_ERROR_CODES.ROLE_NOT_ASSIGNED && messages.roleNotAssigned) return messages.roleNotAssigned;
     if (error.errorCode === SIGN_IN_ERROR_CODES.IDEMPOTENCY_CONFLICT && messages.idempotencyConflict) return messages.idempotencyConflict;
     if ((error.errorCode === SIGN_IN_ERROR_CODES.DATABASE_UNAVAILABLE || error.statusCode === StatusCodes.SERVICE_UNAVAILABLE) && messages.databaseUnavailable) {

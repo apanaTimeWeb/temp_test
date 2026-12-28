@@ -64,6 +64,8 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.match(queries[0]?.sql ?? '', /LEFT JOIN public\.admin_notification_reads nr/);
     assert.match(queries[0]?.sql ?? '', /COALESCE\(nr\.is_read, false\) AS is_read/);
     assert.match(queries[0]?.sql ?? '', /nr\.dismissed_at IS NULL/);
+    assert.match(queries[0]?.sql ?? '', /public\.admin_notices/);
+    assert.match(queries[0]?.sql ?? '', /UNION ALL/);
     assert.deepEqual(queries[0]?.params, [LIB_A, BR_A, USER_A, 20]);
     assert.match(queries[1]?.sql ?? '', /public\.admin_notices/);
     assert.match(queries[1]?.sql ?? '', /public\.admin_notice_reads/);
@@ -84,6 +86,7 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.match(queries[3]?.sql ?? '', /COALESCE\(nr\.is_read, false\) = false/);
     assert.equal(queries[3]?.sql.includes('UPDATE public.admin_notifications'), false);
     assert.deepEqual(queries[3]?.params, [LIB_A, BR_A, USER_A]);
+    assert.match(queries[4]?.sql ?? '', /INSERT INTO public\.admin_notice_reads/);
   });
 
   it('enforces ACTIVE user status and branch_ref_id assignment scope on header profile SQL', async () => {

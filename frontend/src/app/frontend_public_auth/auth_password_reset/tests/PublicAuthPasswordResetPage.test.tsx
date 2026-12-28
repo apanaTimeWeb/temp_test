@@ -123,9 +123,10 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('marks the OTP and both password fields as required with DTO maxLength 128', () => {
+  it('marks identity, OTP, and both password fields as required with DTO maxLength limits', () => {
     renderWithLocale('en');
     for (const testId of [
+      'auth-reset-identity-input',
       'auth-reset-otp-digit-1-input',
       'auth-reset-otp-digit-2-input',
       'auth-reset-otp-digit-3-input',
@@ -137,9 +138,10 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
     ]) {
       expect(screen.getByTestId(testId)).toBeRequired();
     }
+    expect(screen.getByTestId('auth-reset-identity-input')).toHaveAttribute('maxLength', '254');
     expect(screen.getByTestId('auth-reset-password-input')).toHaveAttribute('maxLength', '128');
     expect(screen.getByTestId('auth-reset-confirm-password-input')).toHaveAttribute('maxLength', '128');
-    expect(screen.getAllByText('required', { selector: '.sr-only' }).length).toBe(3);
+    expect(screen.getAllByText('required', { selector: '.sr-only' }).length).toBe(4);
   });
 
   it('keeps the six-digit OTP value synchronized with the visible OTP group', () => {
@@ -176,6 +178,7 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
 
   it('associates OTP validation feedback with every digit input and focuses first invalid control', async () => {
     renderWithLocale('en');
+    fireEvent.change(screen.getByTestId('auth-reset-identity-input'), { target: { value: 'qa@library.test' } });
     fireEvent.click(screen.getByTestId('auth-reset-submit'));
     const error = await screen.findByTestId('auth-reset-otp-validation-error');
     const digits = screen.getAllByRole('textbox', { name: /digit/i });
@@ -187,7 +190,7 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
     await waitFor(() => expect(digits[0]).toHaveFocus());
   });
 
-  it('locks OTP/password controls while pending and allows retry after rejection', async () => {
+  it('locks identity/OTP/password controls while pending and allows retry after rejection', async () => {
     let rejectReset!: (reason?: unknown) => void;
     mocks.mutateAsync.mockImplementationOnce(
       () =>
@@ -196,6 +199,8 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
         }),
     );
     renderWithLocale('en');
+    const identity = screen.getByTestId('auth-reset-identity-input');
+    fireEvent.change(identity, { target: { value: 'qa@library.test' } });
     const digits = screen.getAllByRole('textbox', { name: /digit/i });
     for (const [index, digit] of Array.from('123456'.split('').entries())) {
       const slot = digits[index];
@@ -209,6 +214,7 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
     fireEvent.click(screen.getByTestId('auth-reset-submit'));
 
     await waitFor(() => expect(screen.getByTestId('auth-reset-submit')).toBeDisabled());
+    expect(identity).toBeDisabled();
     for (const digit of digits) expect(digit).toBeDisabled();
     expect(password).toBeDisabled();
     expect(confirm).toBeDisabled();
@@ -219,6 +225,7 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
       rejectReset(new Error('temporary rejection'));
     });
     await waitFor(() => expect(screen.getByTestId('auth-reset-server-error-state')).toBeInTheDocument());
+    expect(identity).toBeEnabled();
     expect(digits[0]).toBeEnabled();
     expect(password).toBeEnabled();
     expect(password).toHaveValue('SyntheticPassword1');
@@ -228,7 +235,7 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
     fireEvent.click(screen.getByTestId('auth-reset-submit'));
     await waitFor(() => expect(screen.getByTestId('auth-reset-completed-state')).toBeInTheDocument());
     expect(mocks.mutateAsync).toHaveBeenLastCalledWith({
-      payload: { otp: '123456', newPassword: 'SyntheticPassword1' },
+      payload: { identity: 'qa@library.test', otp: '123456', newPassword: 'SyntheticPassword1' },
       idempotencyKey: VALID_UUID_V4,
     });
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);

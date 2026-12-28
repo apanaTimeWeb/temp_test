@@ -47,7 +47,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
   };
 
   return (
-    <section aria-label="System Infrastructure & Support Tickets" className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+    <section aria-label="System Infrastructure & Support Tickets" className="grid grid-cols-1 lg:grid-cols-12 lg:items-start gap-5 mb-6">
       <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col justify-between">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">

@@ -91,7 +91,7 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     assert.equal(queries[0]?.params[0], LIBRARY_ID);
     assert.deepEqual(queries[0]?.params[1], ['HIGH', 'URGENT']);
     assert.equal(queries[0]?.params[2], '%50\\%\\_overdue%');
-    assert.ok(queries[0]?.sql.includes('ANY($2::public.admin_notifications_priority_enum[])'));
+    assert.ok(queries[0]?.sql.includes('ANY($2::text[])'));
     assert.ok(queries[0]?.sql.includes("ESCAPE '\\'"));
     assert.ok(queries[1]?.sql.includes('ORDER BY n.created_at DESC, n.id DESC'));
     assert.equal((res.meta as { unreadCount?: number })?.unreadCount, 1);
@@ -222,12 +222,12 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     for (const q of queries) {
       assert.ok(q.sql.includes('LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id ='));
       assert.ok(q.sql.includes('nr.dismissed_at IS NULL'));
-      if (!q.sql.includes('GROUP BY n.category')) {
-        assert.ok(q.sql.includes('COALESCE(nr.is_read, n.is_read)'));
-      }
+      assert.ok(q.sql.includes('COALESCE(nr.is_read, n.is_read)'));
+      assert.ok(q.sql.includes('public.admin_notices'));
+      assert.ok(q.sql.includes('public.admin_notice_reads'));
       assert.ok(q.params.includes(ACTOR_ID));
     }
-    assert.ok(queries[0]?.sql.includes('COALESCE(nr.is_read, n.is_read) = false'));
-    assert.ok(queries[2]?.sql.includes('COALESCE(nr.is_read, n.is_read) = false'));
+    assert.ok(queries[0]?.sql.includes('n.is_read = false'));
+    assert.ok(queries[2]?.sql.includes('n.is_read = false'));
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 /** Responsibility: Column definitions builder for SuperadminLibrariesOverviewPageClient data table. */
 import Link from 'next/link';
-import { Building, IndianRupee, MapPin, Users } from 'lucide-react';
+import { Building, MapPin, Users } from 'lucide-react';
 import type { SemanticCellParams, SemanticColumnDef } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewSemanticTable';
 import SuperadminLibrariesOverviewActionButtons from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewActionButtons';
 import { SuperadminLibrariesFormatMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewFormattingUtilities';
@@ -74,7 +74,7 @@ export function buildLibrariesOverviewColumnDefs({
                   onClick={(e) => e.stopPropagation()}
                   className="whitespace-nowrap text-xs text-info-text hover:underline font-medium"
                 >
-                  {p.data?.branches ? `${p.data.branches} Branches` : 'Manage Branches'}
+                  {p.data?.branches ? `${p.data.branches} ${p.data.branches === 1 ? 'Branch' : 'Branches'}` : 'Manage Branches'}
                 </Link>
               </div>
             </div>
@@ -97,8 +97,8 @@ export function buildLibrariesOverviewColumnDefs({
       minWidth: 120,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
         <div className="flex flex-col gap-0.5 justify-center">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary"><Building size={12} className="text-primary-text shrink-0" /><span>{p.data?.branches} Branches</span></div>
-          <div className="flex items-center gap-1.5 text-xs text-text-secondary"><Users size={11} className="text-info-text shrink-0" /><span>{p.data?.students?.toLocaleString() ?? 0} Students</span></div>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary"><Building size={12} className="text-primary-text shrink-0" /><span>{p.data?.branches ?? 0} {(p.data?.branches ?? 0) === 1 ? 'Branch' : 'Branches'}</span></div>
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary"><Users size={11} className="text-info-text shrink-0" /><span>{(p.data?.students ?? 0).toLocaleString()} {(p.data?.students ?? 0) === 1 ? 'Student' : 'Students'}</span></div>
         </div>
       ),
     },
@@ -108,7 +108,7 @@ export function buildLibrariesOverviewColumnDefs({
       flex: 1.1,
       minWidth: 100,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
-        <div className="flex items-center gap-1 font-bold text-warning-text text-xs sm:text-sm"><IndianRupee size={13} className="text-warning-text shrink-0" /><span>{SuperadminLibrariesFormatMajorPreviewCurrency(p.data?.revenue ?? 0, 'INR', locale)}</span></div>
+        <div className="flex items-center gap-1 font-bold text-warning-text text-xs sm:text-sm"><span>{SuperadminLibrariesFormatMajorPreviewCurrency(p.data?.revenue ?? 0, 'INR', locale)}</span></div>
       ),
     },
     {

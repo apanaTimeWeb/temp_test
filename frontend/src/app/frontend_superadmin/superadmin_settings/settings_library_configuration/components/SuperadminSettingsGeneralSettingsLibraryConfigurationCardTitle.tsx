@@ -9,5 +9,5 @@ import type { SuperadminSystemCardTitleProps } from '@/app/frontend_superadmin/s
  * @param parameter Input required by the declared feature contract. Declared type: SuperadminSystemCardTitleProps.
  */
 export function SuperadminSettingsGeneralSettingsLibraryConfigurationCardTitle({ children, className }: SuperadminSystemCardTitleProps) {
-  return <h3 className={cn('sys-card-title', className)}>{children}</h3>;
+  return <h3 className={cn('text-base font-bold text-text-primary', className)}>{children}</h3>;
 }

@@ -116,7 +116,9 @@ export default function SuperadminPlansPricingCatalogTierCards({
                       {displayValue(p.tierType ?? null)}
                     </span>
                     <span className="text-xs text-text-secondary">
-                      · {t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: subCount })}
+                      · {subCount === 1
+                        ? t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: 1 }).replace(/subscribers\b/, 'subscriber')
+                        : t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: subCount })}
                     </span>
                   </div>
                 </div>

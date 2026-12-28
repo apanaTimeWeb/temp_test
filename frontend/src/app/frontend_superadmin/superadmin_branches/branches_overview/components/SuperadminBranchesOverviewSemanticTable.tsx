@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GitBranch } from 'lucide-react';
 import { displayValue } from '@/lib/display_value';
+import { maskBranchPhone } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewSemanticTableProps {
@@ -149,7 +150,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
 
                   {/* Branch Contact (Help Desk) */}
                   <td data-label="Branch Contact" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
-                    <p className="font-semibold text-info-text">{displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}</p>
+                    <p className="font-semibold text-info-text">{displayValue(maskBranchPhone(branch.phone))}</p>
                     <span className="text-xs text-text-secondary block truncate">{displayValue(branch.email)}</span>
                   </td>
 
@@ -170,7 +171,11 @@ export default function SuperadminBranchesOverviewSemanticTable({
                         <span className="text-text-secondary">{t('TABLE_PLAN_QUOTA')}</span>
                       )}
                     </div>
-                    <div className="text-xs text-info-text">{t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers ?? 0 })}</div>
+                    <div className="text-xs text-info-text">
+                      {(branch.activeMembers ?? 0) === 1
+                        ? t('TABLE_ACTIVE_STUDENTS', { count: 1 }).replace(/students\b/, 'student')
+                        : t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers ?? 0 })}
+                    </div>
                   </td>
 
                   {/* Status */}

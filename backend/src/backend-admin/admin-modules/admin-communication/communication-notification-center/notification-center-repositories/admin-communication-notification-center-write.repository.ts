@@ -7,6 +7,10 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 
 import { ADMIN_NOTIFICATION_CENTER_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-constants/admin-communication-notification-center.constants.js';
 import { mapAdminNotificationRow } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
+import {
+  markAllAdminNoticesReadRows,
+  toggleAdminNoticeReadRow,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center-notices.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminCommunicationNotificationDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
@@ -30,18 +34,10 @@ export async function insertAdminNotification(
   manager: EntityManager,
   input: AdminNotificationCreateInput,
 ): Promise<AdminCommunicationNotificationDomain> {
-  const rows = extractReturningRows(
-    await manager.query(INSERT_SQL, [
-      input.libraryId,
-      input.branchId,
-      input.title,
-      input.message,
-      input.category,
-      input.priority,
-      input.icon,
-      input.actionLink,
-    ]),
-  ) as AdminNotificationSqlRow[];
+  const rows = extractReturningRows(await manager.query(INSERT_SQL, [
+    input.libraryId, input.branchId, input.title, input.message,
+    input.category, input.priority, input.icon, input.actionLink,
+  ])) as AdminNotificationSqlRow[];
   return mapAdminNotificationRow(rows[0]!);
 }
 
@@ -74,7 +70,9 @@ export async function markAdminNotificationReadRow(
       [libraryId, id, branchId ?? null, userId],
     ),
   ) as AdminNotificationSqlRow[];
-  return rows[0] ? mapAdminNotificationRow(rows[0]) : null;
+  return rows[0]
+    ? mapAdminNotificationRow(rows[0])
+    : toggleAdminNoticeReadRow(manager, libraryId, id, userId, true, branchId);
 }
 
 export async function markAdminNotificationUnreadRow(
@@ -94,7 +92,9 @@ export async function markAdminNotificationUnreadRow(
      SELECT t.*, false AS is_read FROM target t INNER JOIN upserted u ON u.notification_id = t.id`,
     [libraryId, id, branchId ?? null, userId],
   )) as AdminNotificationSqlRow[];
-  return rows[0] ? mapAdminNotificationRow(rows[0]) : null;
+  return rows[0]
+    ? mapAdminNotificationRow(rows[0])
+    : toggleAdminNoticeReadRow(manager, libraryId, id, userId, false, branchId);
 }
 
 export async function markAllAdminNotificationsReadRows(
@@ -127,7 +127,8 @@ export async function markAllAdminNotificationsReadRows(
       params,
     ),
   ) as Array<{ id: string }>;
-  return { updatedCount: rows.length };
+  const noticeUpdated = await markAllAdminNoticesReadRows(manager, libraryId, userId, branchId);
+  return { updatedCount: rows.length + noticeUpdated };
 }
 
 export async function dismissAdminNotificationRow(

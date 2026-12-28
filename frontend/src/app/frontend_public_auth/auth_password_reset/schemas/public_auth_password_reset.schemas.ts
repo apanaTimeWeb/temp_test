@@ -3,6 +3,7 @@ import type { PublicAuthPasswordResetSchemaMessages } from '@/app/frontend_publi
 
 /** Limits mirrored 1:1 from backend PublicAuthPasswordResetRequestDto. */
 export const PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS = {
+  IDENTITY_MAX: 254,
   OTP_LENGTH: 6,
   PASSWORD_MIN: 8,
   PASSWORD_MAX: 128,
@@ -18,10 +19,15 @@ const passwordSchema = (
     .regex(/[A-Z]/, m.passwordUppercase)
     .regex(/[0-9]/, m.passwordNumber);
 
-/** Validate the 6-digit OTP and password reset confirmation fields matching backend DTO limits. */
+/** Validate identity, 6-digit OTP, and password reset confirmation fields matching backend DTO limits. */
 export const createPublicAuthResetPasswordSchema = (m: PublicAuthPasswordResetSchemaMessages) =>
   z
     .object({
+      identity: z
+        .string()
+        .trim()
+        .min(1, m.identityRequired)
+        .max(PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS.IDENTITY_MAX, m.identityMax),
       otp: z
         .string()
         .length(PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS.OTP_LENGTH, m.otpLength)

@@ -270,7 +270,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
                   data-testid="superadmin-libraries-libraries-toggle-status-in-preview-currently-12"
                 >
                   {isOperational ? <ShieldAlert size={14} className="text-danger-text" /> : <CheckCircle size={14} className="text-success-text" />}
-                  <span>{t('COPY.TOGGLE_STATUS_IN_PREVIEW_CURRENTLY')} ({effectiveLib.status})</span>
+                  <span>Toggle Status ({effectiveLib.status})</span>
                 </button>
               </div>
             );

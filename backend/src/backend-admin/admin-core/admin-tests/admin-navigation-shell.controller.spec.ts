@@ -62,7 +62,9 @@ describe('AdminNavigationShellController', () => {
     assert.equal(items[0]?.priority, 'high');
     assert.equal(items[0]?.read, false);
     assert.match(calls[1]?.sql ?? '', /n\.priority::text/);
-    assert.match(calls[1]?.sql ?? '', /ORDER BY n\.created_at DESC, n\.id DESC/);
+    assert.match(calls[1]?.sql ?? '', /public\.admin_notices/);
+    assert.match(calls[1]?.sql ?? '', /UNION ALL/);
+    assert.match(calls[1]?.sql ?? '', /ORDER BY created_at DESC, id DESC/);
   });
 
   it('updates admin_notifications without non-existent read_at column when marking all read', async () => {
@@ -90,9 +92,10 @@ describe('AdminNavigationShellController', () => {
 
   it('uses per-user admin_notification_reads without mutating shared admin_notifications when actorId is present', async () => {
     const { dataSource, calls } = createMockDataSource([
-      [{ total: 1 }],
+      [{ total: 2 }],
       [{ id: NOTIF_ID, title: 'Lib Wide', message: 'Alert', category: 'SECURITY', priority: 'HIGH', is_read: false, created_at: new Date('2026-01-01T00:00:00.000Z'), branch_name: 'All Branches' }],
       [[{ id: NOTIF_ID }], 1],
+      [[], 0],
       [[{ id: NOTIF_ID }], 1],
     ]);
     const controller = new AdminNavigationShellController(new AdminNavigationShellService(dataSource));
@@ -104,6 +107,7 @@ describe('AdminNavigationShellController', () => {
     assert.match(calls[0]?.sql ?? '', /COALESCE\(nr\.is_read, false\) = false/);
     assert.match(calls[1]?.sql ?? '', /COALESCE\(nr\.is_read, false\) AS is_read/);
     assert.match(calls[1]?.sql ?? '', /nr\.dismissed_at IS NULL/);
+    assert.match(calls[1]?.sql ?? '', /public\.admin_notices/);
     assert.deepEqual(calls[1]?.params, [LIBRARY_ID, BRANCH_ID, ACTOR_ID]);
 
     const markAllRes = await controller.markAllNotificationsRead(LIBRARY_ID, tenantCtx);
@@ -113,14 +117,15 @@ describe('AdminNavigationShellController', () => {
     assert.match(calls[2]?.sql ?? '', /updated_at = NOW\(\)/);
     assert.equal(calls[2]?.sql.includes('UPDATE public.admin_notifications'), false);
     assert.deepEqual(calls[2]?.params, [LIBRARY_ID, BRANCH_ID, ACTOR_ID]);
+    assert.match(calls[3]?.sql ?? '', /INSERT INTO public\.admin_notice_reads/);
 
     const markOneRes = await controller.markNotificationRead(LIBRARY_ID, tenantCtx, NOTIF_ID);
     assert.equal(markOneRes.data.id, NOTIF_ID);
-    assert.match(calls[3]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
-    assert.match(calls[3]?.sql ?? '', /OR n\.branch_id IS NULL/);
-    assert.match(calls[3]?.sql ?? '', /updated_at = NOW\(\)/);
-    assert.equal(calls[3]?.sql.includes('UPDATE public.admin_notifications'), false);
-    assert.deepEqual(calls[3]?.params, [LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR_ID]);
+    assert.match(calls[4]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
+    assert.match(calls[4]?.sql ?? '', /OR n\.branch_id IS NULL/);
+    assert.match(calls[4]?.sql ?? '', /updated_at = NOW\(\)/);
+    assert.equal(calls[4]?.sql.includes('UPDATE public.admin_notifications'), false);
+    assert.deepEqual(calls[4]?.params, [LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR_ID]);
   });
 
   it('returns tenant/branch-scoped ADMIN entitlements without leaking libraryId/branchId and rejects foreign branchId', async () => {

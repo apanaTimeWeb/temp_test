@@ -238,7 +238,8 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
                     {act.target}
                   </p>
                   <p className="text-xs text-text-secondary">
-                    By <strong className="text-text-primary">{act.actor}</strong> • IP: {act.ipAddress}
+                    By <strong className="text-text-primary">{act.actor}</strong>
+                    {act.ipAddress?.trim() ? ` • IP: ${act.ipAddress.trim()}` : ' • IP: —'}
                   </p>
                 </div>
 

@@ -77,3 +77,8 @@ lerna-debug.log*
 ._*
 Thumbs.db
 ehthumbs.db
+
+# Local QA run artifacts & master bug index (kept locally across phases, excluded from git)
+/qa/
+/qa_phase1/
+/qa_phase2/
