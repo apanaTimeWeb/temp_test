@@ -23,7 +23,7 @@ export default function SuperadminDashboardOverviewMain() {
   const t = useTranslations('SUPERADMIN_DASHBOARD');
   const { available: contractAvailable } = useSuperadminDashboardOverviewAvailability();
   const {
-    filters, setFilters, liveData, infraHealth, activeKpis, activeLibraries, activeBranches,
+    filters, setFilters, loginRole, setLoginRole, liveData, infraHealth, activeKpis, activeLibraries, activeBranches,
     activePendingBranches, activePendingUpgrades, activeAlerts, activeTickets,
     accountOptions, branchOptions, planOptions, hasQueryError, refreshing,
     handleRefresh, handleResetFilters,
@@ -133,11 +133,11 @@ export default function SuperadminDashboardOverviewMain() {
       </SuperadminDashboardOverviewSectionBoundary>
 
       <SuperadminDashboardOverviewSectionBoundary sectionName="infra-health" title={errTitle} message={errMsg} retryLabel={retryLbl}>
-        <SuperadminDashboardOverviewInfrastructureHealth health={infraHealth} tickets={activeTickets} />
+        <SuperadminDashboardOverviewInfrastructureHealth health={infraHealth} tickets={activeTickets} totalOpenTickets={liveData.openSupportTickets} />
       </SuperadminDashboardOverviewSectionBoundary>
 
       <SuperadminDashboardOverviewSectionBoundary sectionName="activity-audit" title={errTitle} message={errMsg} retryLabel={retryLbl}>
-        <SuperadminDashboardOverviewRecentActivityAudit adminLogins={liveData.adminLogins ?? []} superadminActivities={liveData.superadminActivities ?? []} />
+        <SuperadminDashboardOverviewRecentActivityAudit adminLogins={liveData.adminLogins ?? []} superadminActivities={liveData.superadminActivities ?? []} roleFilter={loginRole} onRoleFilterChange={setLoginRole} />
       </SuperadminDashboardOverviewSectionBoundary>
 
       <SuperadminDashboardOverviewSectionBoundary sectionName="recent-tables" title={errTitle} message={errMsg} retryLabel={retryLbl}>

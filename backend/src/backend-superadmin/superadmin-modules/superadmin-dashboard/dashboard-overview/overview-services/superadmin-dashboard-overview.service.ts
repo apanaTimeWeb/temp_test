@@ -46,7 +46,7 @@ export class SuperadminDashboardOverviewService {
     const {
       dbLatencyMs, libStats, branchStats, adminStats, staffStats, subStats, ticketStats,
       sessionStats, failedJobStats, pgActivity, latestBackup, recentLibRows, pendingBranchRows,
-      recentBranchRows, openTicketRows, loginRows, auditRows,
+      recentBranchRows, openTicketRows, loginRows, alertLoginRows = loginRows, auditRows,
       superadminAuditRows = [], failedInvoiceRows = [], expiringSubRows = [], failedJobRows = [],
       accountOptionRows = [], branchOptionRows = [], planOptionRows = [],
     } = snapshot;
@@ -167,7 +167,7 @@ export class SuperadminDashboardOverviewService {
     });
 
     const pendingUpgrades = buildPendingUpgrades(openTicketRows);
-    const alerts = buildOperationalAlerts({ failedInvoiceRows, expiringSubRows, failedJobRows, loginRows });
+    const alerts = buildOperationalAlerts({ failedInvoiceRows, expiringSubRows, failedJobRows, loginRows: alertLoginRows });
 
     const payload = {
       activeLibraries, activeSubscriptions, totalMrrInr, openSupportTickets, systemHealthScore,

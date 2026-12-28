@@ -64,6 +64,7 @@ export class SuperadminDashboardOverviewReadRepository {
     const sessW = buildSessionClause(c);
     const tktW = buildTicketClause(c);
     const loginW = buildLoginClause(c);
+    const alertLoginW = c.loginRole ? buildLoginClause({ ...c, loginRole: null }) : null;
     const auditW = buildAuditClause(c);
     const invLibAnd = c.libraryId ? 'AND inv.library_id = $1::text' : '';
     const invParams = c.libraryId ? [c.libraryId] : [];
@@ -101,13 +102,14 @@ export class SuperadminDashboardOverviewReadRepository {
     ]);
 
     const [
-      recentLibRows, recentBranchRows, loginRows, pendingBranchRows, openTicketRows,
+      recentLibRows, recentBranchRows, loginRows, alertLoginRows, pendingBranchRows, openTicketRows,
       superadminAuditRows, auditRows, failedInvoiceRows, expiringSubRows,
       failedJobRows, accountOptionRows, branchOptionRows, planOptionRows,
     ] = await Promise.all([
       this.runQuery<DashboardRecentLibraryRow>(RECENT_LIBRARIES_SQL(libW.andSql), libW.params),
       this.runQuery<DashboardRecentBranchRow>(RECENT_BRANCHES_SQL(brW.andSql), brW.params),
       this.runQuery<DashboardLoginRow>(RECENT_LOGINS_SQL(loginW.andSql), loginW.params),
+      alertLoginW ? this.runQuery<DashboardLoginRow>(RECENT_LOGINS_SQL(alertLoginW.andSql), alertLoginW.params) : Promise.resolve(null),
       this.runQuery<DashboardRecentBranchRow>(
         `SELECT b.id::text AS id, b.library_id::text AS library_id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
          FROM public.branches b LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
@@ -154,7 +156,7 @@ export class SuperadminDashboardOverviewReadRepository {
       dbLatencyMs, libStats, branchStats, adminStats, staffStats, subStats, ticketStats, sessionStats,
       failedJobStats, pgActivity, latestBackup: latestBackup ?? null,
       recentLibRows, pendingBranchRows, recentBranchRows, openTicketRows,
-      loginRows, auditRows, superadminAuditRows, failedInvoiceRows, expiringSubRows, failedJobRows,
+      loginRows, alertLoginRows: alertLoginRows ?? loginRows, auditRows, superadminAuditRows, failedInvoiceRows, expiringSubRows, failedJobRows,
       accountOptionRows, branchOptionRows, planOptionRows,
     };
   }
