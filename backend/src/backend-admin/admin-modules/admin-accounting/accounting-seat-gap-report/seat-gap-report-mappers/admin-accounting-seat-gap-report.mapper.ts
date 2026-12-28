@@ -13,7 +13,10 @@ import type {
   AdminAccountingSeatGapStatus,
   AdminAccountingSeatGapSummaryDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
-import type { SeatGapSqlRow } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-types/admin-accounting-seat-gap-report.types.js';
+import type {
+  SeatGapCurrencySummarySqlRow,
+  SeatGapSqlRow,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-types/admin-accounting-seat-gap-report.types.js';
 
 /** Escapes SQL LIKE wildcards so user search and shift filters match literally. */
 export function escapeLikePattern(raw: string): string {
@@ -21,11 +24,15 @@ export function escapeLikePattern(raw: string): string {
 }
 
 export class AdminAccountingSeatGapReportMapper {
-  /** Maps raw seat-gap SQL rows into BigInt-exact domain summary and row records. */
-  static toDomain(rawRows: readonly SeatGapSqlRow[], offset = 0): AdminAccountingSeatGapSummaryDomain {
+  /** Maps raw seat-gap SQL rows into BigInt-exact domain summary and row records, preferring full-set SQL KPI aggregates when supplied. */
+  static toDomain(
+    rawRows: readonly SeatGapSqlRow[],
+    offset = 0,
+    fullCurrencySummaries?: readonly SeatGapCurrencySummarySqlRow[],
+  ): AdminAccountingSeatGapSummaryDomain {
     let vacantSeats = 0;
     let maintenanceSeats = 0;
-    const currency = rawRows[0]?.currency ?? ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY;
+    const currency = rawRows[0]?.currency ?? fullCurrencySummaries?.[0]?.currency ?? ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY;
     const currencyBuckets = new Map<string, { totalGapSeats: number; vacantSeats: number; maintenanceSeats: number; loss: bigint }>();
 
     const rows: AdminAccountingSeatGapRowDomain[] = rawRows.map((row) => {
@@ -65,26 +72,54 @@ export class AdminAccountingSeatGapReportMapper {
       };
     });
 
-    const totalsByCurrency: AdminAccountingSeatGapCurrencyTotal[] = [...currencyBuckets.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([cur, b]) => ({
-        currency: cur,
-        totalGapSeats: b.totalGapSeats,
-        vacantSeats: b.vacantSeats,
-        maintenanceSeats: b.maintenanceSeats,
-        totalRevenueLossMinor: b.loss.toString(),
-      }));
-    const primaryLoss = currencyBuckets.get(currency.trim().toUpperCase())?.loss ?? 0n;
+    const hasFullSummaries = Array.isArray(fullCurrencySummaries) && fullCurrencySummaries.length > 0;
+    const totalsByCurrency: AdminAccountingSeatGapCurrencyTotal[] = hasFullSummaries
+      ? fullCurrencySummaries
+          .map((s) => ({
+            currency: (s.currency ?? currency).trim().toUpperCase() || ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY,
+            totalGapSeats: Number(s.total_gap_seats ?? 0),
+            vacantSeats: Number(s.vacant_seats ?? 0),
+            maintenanceSeats: Number(s.maintenance_seats ?? 0),
+            totalRevenueLossMinor: String(s.total_revenue_loss_minor ?? '0'),
+          }))
+          .sort((a, b) => a.currency.localeCompare(b.currency))
+      : [...currencyBuckets.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([cur, b]) => ({
+            currency: cur,
+            totalGapSeats: b.totalGapSeats,
+            vacantSeats: b.vacantSeats,
+            maintenanceSeats: b.maintenanceSeats,
+            totalRevenueLossMinor: b.loss.toString(),
+          }));
+
+    const aggTotalGapSeats = hasFullSummaries
+      ? totalsByCurrency.reduce((acc, t) => acc + t.totalGapSeats, 0)
+      : rows.length;
+    const aggVacantSeats = hasFullSummaries
+      ? totalsByCurrency.reduce((acc, t) => acc + t.vacantSeats, 0)
+      : vacantSeats;
+    const aggMaintenanceSeats = hasFullSummaries
+      ? totalsByCurrency.reduce((acc, t) => acc + t.maintenanceSeats, 0)
+      : maintenanceSeats;
+    const primaryCur = currency.trim().toUpperCase() || ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY;
+    const primaryLossStr = hasFullSummaries
+      ? (totalsByCurrency.find((t) => t.currency === primaryCur)?.totalRevenueLossMinor ?? '0')
+      : (currencyBuckets.get(primaryCur)?.loss ?? 0n).toString();
     const rawTotal = rawRows[0]?.total_count;
-    const totalMatchingSeats = rawTotal !== undefined && rawTotal !== null && Number.isFinite(Number(rawTotal)) ? Math.max(offset + rows.length, Number(rawTotal)) : offset + rows.length;
+    const totalMatchingSeats = hasFullSummaries
+      ? Math.max(offset + rows.length, aggTotalGapSeats)
+      : rawTotal !== undefined && rawTotal !== null && Number.isFinite(Number(rawTotal))
+        ? Math.max(offset + rows.length, Number(rawTotal))
+        : offset + rows.length;
     return {
-      totalGapSeats: rows.length,
+      totalGapSeats: aggTotalGapSeats,
       totalMatchingSeats,
       isTruncated: totalMatchingSeats > offset + rows.length,
-      vacantSeats,
-      maintenanceSeats,
-      totalRevenueLossMinor: primaryLoss.toString(),
-      currency,
+      vacantSeats: aggVacantSeats,
+      maintenanceSeats: aggMaintenanceSeats,
+      totalRevenueLossMinor: primaryLossStr,
+      currency: primaryCur,
       totalsByCurrency,
       rows,
     };

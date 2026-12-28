@@ -61,7 +61,8 @@ export function buildLiveAdmissionPayload(
 
   const regFeeMinor = params.registrationFeeNum && params.registrationFeeNum > 0 ? parseAdmissionRupeesToMinor(params.registrationFeeNum) : 0;
   const defaultRegFeeMinor = parseAdmissionRupeesToMinor(Math.max(0, Number(liveOptions.pricingRules?.defaultRegistrationFee) || 0));
-  const waiveRegistrationFee = defaultRegFeeMinor > 0 && regFeeMinor < defaultRegFeeMinor;
+  // OPS-14: Never silently auto-waive registration fee; require explicit user waiver confirmation.
+  const waiveRegistrationFee = Boolean(values.waiveRegistrationFee) && defaultRegFeeMinor > 0 && regFeeMinor < defaultRegFeeMinor;
   const manualDiscMinor = params.manualDiscountNum && params.manualDiscountNum > 0 ? parseAdmissionRupeesToMinor(params.manualDiscountNum) : undefined;
   const feePaidMinor = Math.max(0, parseAdmissionRupeesToMinor(params.amountPaidNum));
 

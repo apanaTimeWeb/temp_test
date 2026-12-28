@@ -114,15 +114,16 @@ test('restore-operations executes restore/drill with canonical events, $6::text 
   });
   const service = new SuperadminRestoreOperationsService(repo);
 
-  const restoreJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Point-in-time recovery test' }, 'RESTORE');
+  const restoreJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, confirmationText: 'CONFIRM-RESTORE', reason: 'Point-in-time recovery test' }, 'RESTORE');
   assert.equal(restoreJob.status, 'VERIFIED_READY');
   assert.equal(restoreJob.checksumVerified, true);
   assert.equal(restoreJob.operationType, 'RESTORE');
   assert.equal(ds.auditLogs[0]?.hasTextCast, true);
   assert.equal(ds.outboxEvents[0]?.eventType, 'RESTORE.OPERATION.REQUESTED');
 
-  const drillJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Quarterly sandbox drill' }, 'SANDBOX_DRILL');
-  assert.equal(drillJob.status, 'COMPLETED');
+  const drillJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, confirmationText: 'CONFIRM-RESTORE', reason: 'Quarterly sandbox drill' }, 'SANDBOX_DRILL');
+  assert.equal(drillJob.status, 'VERIFIED_READY');
+  assert.equal(drillJob.sandboxIsolationVerified, false);
   assert.equal(drillJob.operationType, 'SANDBOX_DRILL');
   assert.equal(ds.outboxEvents[1]?.eventType, 'RESTORE.SANDBOX_DRILL.TRIGGERED');
 
@@ -138,7 +139,8 @@ test('restore-operations executes restore/drill with canonical events, $6::text 
   assert.ok(ds.queries.some((q) => q.includes("'TENANT_SNAPSHOT'") && q.includes("'TENANT_DATABASES'")));
 
   const overview = await service.getOverview(SUPERADMIN_ACTOR);
-  assert.equal(overview.lastDrillResult.status, 'PASSED');
+  assert.equal(overview.lastDrillResult.status, 'VERIFICATION_ONLY');
+  assert.equal(overview.tenantIsolationGuarantee, false);
   assert.equal(overview.lastDrillResult.simulatedRtoMinutes, null);
 });
 
@@ -151,7 +153,8 @@ test('restore-operations verifies checksums with canonical event and blocks miss
   const service = new SuperadminRestoreOperationsService(repo);
   const controller = new SuperadminRestoreOperationsQueryController(service);
 
-  await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Checksum verification test' });
+  await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Missing confirmation' }), /CONFIRM-RESTORE/);
+  await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, confirmationText: 'CONFIRM-RESTORE', reason: 'Checksum verification test' });
   const verified = await service.verifySnapshotChecksum(SUPERADMIN_ACTOR, SNAPSHOT_ID);
   assert.equal(verified.verified, true);
   assert.equal(verified.tableEntries, 172);
@@ -167,7 +170,7 @@ test('restore-operations verifies checksums with canonical event and blocks miss
   });
 
   await assert.rejects(() => service.verifySnapshotChecksum(SUPERADMIN_ACTOR, '33333333-3333-4333-8333-333333333333'), /was not found/i);
-  await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: MISSING_LIBRARY_ID, reason: 'Missing library check' }), SuperadminRestoreOperationsNotFoundException);
+  await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: MISSING_LIBRARY_ID, confirmationText: 'CONFIRM-RESTORE', reason: 'Missing library check' }), SuperadminRestoreOperationsNotFoundException);
   await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, targetTenantId: MISSING_LIBRARY_ID, reason: 'Mismatched tenant check' }), SuperadminRestoreOperationsValidationException);
   await assert.rejects(() => service.listSnapshots(SUPERADMIN_ACTOR, { tenantId: 'not-a-uuid' }), SuperadminRestoreOperationsValidationException);
   await assert.rejects(() => controller.list({ user: { actorId: SUPERADMIN_ACTOR.actorId, roleId: 'SUPERADMIN', permissions: SUPERADMIN_ACTOR.permissions } }, 'xml'), SuperadminRestoreOperationsValidationException);

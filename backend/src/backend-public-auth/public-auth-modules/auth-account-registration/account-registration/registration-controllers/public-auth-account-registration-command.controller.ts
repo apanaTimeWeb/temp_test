@@ -11,6 +11,7 @@ import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth
 
 import { PUBLIC_AUTH_REGISTRATION_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
 import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
+import { PublicAuthOnboardingLibraryRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-onboarding-library-request.dto.js';
 import { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
 import { PublicAuthRegistrationValidationException } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
 import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
@@ -81,5 +82,22 @@ export class PublicAuthAccountRegistrationCommandController {
       if (replayed) response.setHeader('X-Cache', 'IDEMPOTENCY_HIT');
     }
     return result;
+  }
+
+  /** Links a newly self-registered admin (`library_id IS NULL`) to a freshly created DRAFT library (SEC-10). */
+  @Post('onboarding/library')
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_REGISTRATION_RATE_TIER)
+  @ApiOperation({ summary: 'Provision and link a DRAFT library for an unlinked self-signup owner' })
+  @ApiHeader({ name: 'X-Request-Id', required: false, description: 'Optional UUIDv4 request correlation header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'DRAFT library created and linked to caller role assignment' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error or account already linked' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid or expired access token' })
+  async provisionOnboardingLibrary(
+    @Headers('authorization') authorization: string | undefined,
+    @Body() body: PublicAuthOnboardingLibraryRequestDto,
+    @Headers('x-request-id') requestIdHeader?: string,
+  ) {
+    return this.service.provisionOnboardingLibrary(authorization, body, requestIdHeader?.trim());
   }
 }

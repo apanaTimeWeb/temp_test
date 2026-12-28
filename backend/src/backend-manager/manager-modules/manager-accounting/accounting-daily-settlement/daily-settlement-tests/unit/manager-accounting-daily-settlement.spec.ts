@@ -300,7 +300,7 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'CASH'/);
     assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'UPI'/);
     assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'CARD'/);
-    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'BANK'/);
+    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) IN \('BANK', 'BANK_TRANSFER'\)/);
     assert.match(calls[0].sql, /pendingApprovalCount/);
     assert.match(calls[0].sql, /discrepancyCount/);
     assert.match(calls[0].sql, /UPPER\(TRIM\(payment_method\)\) = 'CASH'/);

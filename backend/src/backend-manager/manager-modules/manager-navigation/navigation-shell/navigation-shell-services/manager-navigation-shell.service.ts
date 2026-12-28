@@ -8,6 +8,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
   MANAGER_NAVIGATION_MESSAGES,
+  MANAGER_NAVIGATION_NOTIFICATION_LIMIT,
   MANAGER_NAVIGATION_UUID_RE,
 } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-constants/manager-navigation-shell.constants.js';
 import {
@@ -88,10 +89,19 @@ export class ManagerNavigationShellService {
     const validBranchId = this.normalizeUuid(branchId);
     const validUserId = this.assertActorUuid(actorId);
     const items = await this.readRepo.findNotifications(validLibraryId, validBranchId, validUserId);
+    const unreadCount = await this.readRepo.countUnreadNotifications(validLibraryId, validBranchId, validUserId);
     return {
       success: true,
       message: MANAGER_NAVIGATION_MESSAGES.NOTIFICATIONS_LISTED,
       data: items.map(mapNotificationDomainToDto),
+      meta: {
+        total: unreadCount,
+        page: 1,
+        limit: MANAGER_NAVIGATION_NOTIFICATION_LIMIT,
+        totalPages: Math.max(1, Math.ceil(unreadCount / MANAGER_NAVIGATION_NOTIFICATION_LIMIT)),
+        hasNextPage: unreadCount > MANAGER_NAVIGATION_NOTIFICATION_LIMIT,
+        hasPrevPage: false,
+      },
       requestId: requestId?.trim() || randomUUID(),
       statusCode: HttpStatus.OK,
     };

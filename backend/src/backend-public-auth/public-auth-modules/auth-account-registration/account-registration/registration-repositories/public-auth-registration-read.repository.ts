@@ -147,4 +147,38 @@ export class PublicAuthRegistrationReadRepository {
       throw err;
     }
   }
+
+  /** Locks the caller's active `admin` role assignment for onboarding library linking (SEC-10). */
+  async findAdminAssignmentForUpdate(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<{ id: string; libraryId: string | null } | null> {
+    const rows = (await manager.query(
+      `SELECT rua.id::text AS id, rua.library_id::text AS library_id
+         FROM public.role_user_assignments rua
+         JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+        WHERE rua.user_id = $1::uuid AND LOWER(r.name) = 'admin' AND rua.deleted_at IS NULL
+        ORDER BY rua.created_at ASC LIMIT 1 FOR UPDATE`,
+      [userId],
+    )) as Array<{ id: string; library_id: string | null }>;
+    if (!rows[0]) return null;
+    return { id: rows[0].id, libraryId: rows[0].library_id };
+  }
+
+  /** Reads basic owner profile fields needed to seed a self-signup DRAFT library. */
+  async findOwnerProfileById(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<{ displayName: string | null; email: string | null; phone: string | null } | null> {
+    const rows = (await manager.query(
+      `SELECT display_name, email, phone FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [userId],
+    )) as Array<{ display_name?: string | null; email?: string | null; phone?: string | null }>;
+    if (!rows[0]) return null;
+    return {
+      displayName: rows[0].display_name ?? null,
+      email: rows[0].email ?? null,
+      phone: rows[0].phone ?? null,
+    };
+  }
 }

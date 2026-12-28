@@ -68,11 +68,11 @@ export class AdminAccountingFinancialReportsRepository {
     const currencyParam = monthlyCurrencyParam;
     const currencyCte = `report_currency AS (
       SELECT COALESCE(
-        (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} ORDER BY payment_date DESC, created_at DESC, id DESC LIMIT 1),
-        (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} ORDER BY expense_date DESC, created_at DESC, id DESC LIMIT 1),
-        (SELECT currency FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'DISBURSED'${branchFilter} ORDER BY COALESCE(disbursed_at, created_at) DESC, id DESC LIMIT 1),
-        (SELECT currency FROM public.admin_security_deposits CROSS JOIN tenant_tz WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text = 'FORFEITED' OR (status::text IN ('REFUNDED', 'HELD') AND COALESCE(deduction_amount_minor, 0) > 0))${branchFilter} ORDER BY COALESCE(refunded_date, (updated_at AT TIME ZONE tenant_tz.tz)::date) DESC, updated_at DESC, id DESC LIMIT 1),
-        (SELECT currency FROM public.admin_refunds CROSS JOIN tenant_tz WHERE library_id = $1::uuid AND deleted_at IS NULL AND security_deposit_id IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter} ORDER BY COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date) DESC, created_at DESC, id DESC LIMIT 1),
+        (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
+        (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
+        (SELECT currency FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'DISBURSED'${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(net_amount_minor) DESC, currency ASC LIMIT 1),
+        (SELECT currency FROM public.admin_security_deposits WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text = 'FORFEITED' OR (status::text IN ('REFUNDED', 'HELD') AND COALESCE(deduction_amount_minor, 0) > 0))${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, currency ASC LIMIT 1),
+        (SELECT currency FROM public.admin_refunds WHERE library_id = $1::uuid AND deleted_at IS NULL AND security_deposit_id IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, currency ASC LIMIT 1),
         ${currencyParam}
       ) AS code
     )`;
@@ -128,7 +128,7 @@ export class AdminAccountingFinancialReportsRepository {
                     COALESCE(SUM(CASE WHEN status::text = 'FORFEITED' THEN deposit_amount_minor ELSE deduction_amount_minor END), 0) AS amt
                FROM public.admin_security_deposits CROSS JOIN tenant_tz CROSS JOIN report_currency
               WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
-                AND (status::text = 'FORFEITED' OR (status::text = 'REFUNDED' AND deduction_amount_minor > 0))${branchFilter}${forfeitDateFilter}
+                AND (status::text = 'FORFEITED' OR (status::text IN ('REFUNDED', 'HELD') AND COALESCE(deduction_amount_minor, 0) > 0))${branchFilter}${forfeitDateFilter}
               GROUP BY 1
            ) inc GROUP BY 1
          ),

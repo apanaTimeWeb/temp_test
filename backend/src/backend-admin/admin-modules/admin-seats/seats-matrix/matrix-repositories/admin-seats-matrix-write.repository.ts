@@ -46,10 +46,11 @@ export async function vacateMatrixSeatRecord(manager: EntityManager, libraryId: 
   ) as Array<{ id: string; branch_id: string }>;
   if (!seatRows[0]) return false;
 
+  // OPS-09: Clear seat_id for PENDING/SUSPENDED/EXPIRED occupants as well as ACTIVE.
   await manager.query(
     `UPDATE public.admin_members SET seat_id = NULL, updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND branch_id = $3::uuid AND seat_id = $2::uuid
-        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+        AND status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED', 'EXPIRED') AND deleted_at IS NULL`,
     [libraryId, seatId, seatRows[0].branch_id],
   );
   await closeActiveMatrixHistoryBySeatTx(manager, libraryId, seatRows[0].branch_id, seatId);

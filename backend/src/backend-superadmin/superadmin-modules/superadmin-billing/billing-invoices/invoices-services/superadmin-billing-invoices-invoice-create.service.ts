@@ -73,11 +73,12 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         );
       }
 
+      const gstRates = await this.repository.getGstTaxRatesAsync();
       const tax = computeGstSplit({
         subtotal: input.subtotal,
         discount: input.discount,
-        ...(input.promoCode ? { promoCode: input.promoCode } : {}),
         taxType: input.taxType,
+        ...gstRates,
       });
       const now = new Date().toISOString();
       // Reject Paid on creation explicitly instead of silently converting Paid -> Pending.

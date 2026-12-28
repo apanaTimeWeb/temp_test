@@ -6,6 +6,7 @@ import {
   type ExternalTransportResult,
   type TransportFetchFn,
 } from '@/core/notifications/adapters/core-whatsapp-cloud.adapter.js';
+import { isSmtpConfigured } from '@/core/notifications/adapters/core-smtp-mailer.adapter.js';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const ALLOWED_PHONE_CHARS = /^\+?[\d\s()-]+$/;
@@ -137,6 +138,8 @@ export function getExternalTransportReadiness(env: NodeJS.ProcessEnv = process.e
     whatsappWebhook: (readEnv(env, 'WHATSAPP_WEBHOOK_APP_SECRET') || readEnv(env, 'WHATSAPP_APP_SECRET')).length > 0,
     sms: readEnv(env, 'SMS_WEBHOOK_URL').length > 0 && readEnv(env, 'SMS_API_KEY').length > 0,
     push: readEnv(env, 'PUSH_WEBHOOK_URL').length > 0 && readEnv(env, 'PUSH_API_KEY').length > 0,
-    email: readEnv(env, 'EMAIL_WEBHOOK_URL').length > 0 && readEnv(env, 'EMAIL_API_KEY').length > 0,
+    email:
+      (readEnv(env, 'EMAIL_WEBHOOK_URL').length > 0 && readEnv(env, 'EMAIL_API_KEY').length > 0) ||
+      isSmtpConfigured(env),
   };
 }

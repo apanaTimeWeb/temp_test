@@ -152,6 +152,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
       query: async (sql: string) => {
         blSqls.push(sql);
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '09:00' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
         if (sql.includes('FROM public.admin_members m')) return [mockMember()];
         if (sql.includes('admin_blacklist_entries')) return [{ id: 'ban-1' }];
         return [];
@@ -192,6 +193,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
     const emEarly = {
       query: async (sql: string) => {
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '06:00' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
         if (sql.includes('FROM public.admin_members m')) return [mockMember()];
         return [];
       },
@@ -210,6 +212,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
     const emDupOut = {
       query: async (sql: string) => {
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '15:00' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
         if (sql.includes('FROM public.admin_members m')) return [mockMember()];
         if (sql.includes('admin_blacklist_entries')) return [];
         if (sql.includes('FROM public.manager_member_attendances')) return [{ id: ATT_ID, status: 'PRESENT', in_time: '08:00', out_time: '14:00' }];
@@ -227,6 +230,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '08:15' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
         if (sql.includes('FROM public.admin_members m')) return [mockMember()];
         return [];
       },
@@ -259,6 +263,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '08:30' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
         if (sql.includes('FROM public.admin_members m')) return [mockMember()]; // 08:00 AM - 02:00 PM
         return [];
       },
@@ -272,6 +277,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         outCalls.push({ sql, params });
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '14:45' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
         if (sql.includes('FROM public.admin_members m')) return [mockMember()]; // ends 14:00 (840m)
         if (sql.includes('FROM public.manager_member_attendances')) return [{ id: ATT_ID, status: 'LATE', in_time: '08:30', out_time: null }];
         return [];

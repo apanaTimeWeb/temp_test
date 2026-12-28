@@ -89,6 +89,8 @@ test('provisionMainAdmin blocks taking over an existing public.users email and b
 
   const existingUserManager = {
     query: async (sql: string) => {
+      if (sql.includes('pg_advisory_xact_lock')) return [];
+      if (sql.includes('superadmin_saas_subscriptions') || sql.includes('COUNT(*)::int')) return [{ subscription_id: '77777777-7777-4777-8777-777777777701', admin_limit: null, used_admins: 0 }];
       if (sql.includes('FROM public.libraries')) return [{ id: libId, name: 'Vidya Library' }];
       if (sql.includes('FROM public.superadmin_users_directory_records')) return [];
       if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) return [{ id: '44444444-4444-4444-8444-444444444401' }];
@@ -110,6 +112,8 @@ test('provisionMainAdmin blocks taking over an existing public.users email and b
 
   const softDeletedDirManager = {
     query: async (sql: string) => {
+      if (sql.includes('pg_advisory_xact_lock')) return [];
+      if (sql.includes('superadmin_saas_subscriptions') || sql.includes('COUNT(*)::int')) return [{ subscription_id: '77777777-7777-4777-8777-777777777701', admin_limit: null, used_admins: 0 }];
       if (sql.includes('FROM public.libraries')) return [{ id: libId, name: 'Vidya Library' }];
       if (sql.includes('FROM public.superadmin_users_directory_records')) return [];
       if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) return [];
@@ -123,6 +127,7 @@ test('provisionMainAdmin blocks taking over an existing public.users email and b
         name: 'Archived Dir User',
         username: 'archived_admin',
         email: 'archived@example.com',
+        password: 'ValidPassword#123',
       }),
     ConflictException,
   );
@@ -134,15 +139,23 @@ test('Phase 1: auto-derived admin username, Active status, and enriched library 
     username: '   ',
     email: 'neha.sharma@apexlib.in',
     phone: '+91 9876543210',
+    password: 'StrongPassword#123',
   });
   assert.equal(parsedAdmin.username, undefined);
 
   const insertedParams: unknown[] = [];
   const autoUserManager = {
     query: async (sql: string, params: unknown[] = []) => {
+      if (sql.includes('pg_advisory_xact_lock')) return [];
+      if (sql.includes('superadmin_saas_subscriptions') || sql.includes('COUNT(*)::int')) return [{ subscription_id: '77777777-7777-4777-8777-777777777701', admin_limit: null, used_admins: 0 }];
       if (sql.includes('FROM public.libraries')) return [{ id: '33333333-3333-4333-8333-333333333301', name: 'Apex Lib' }];
       if (sql.includes('UNION ALL')) return [];
       if (sql.includes('FROM public.superadmin_users_directory_records')) return [];
+      if (sql.includes('FROM public.users WHERE lower(email)')) return [];
+      if (sql.includes('INSERT INTO public.users')) return [{ id: '55555555-5555-4555-8555-555555555599' }];
+      if (sql.includes('FROM public.roles')) return [{ id: '66666666-6666-4666-8666-666666666601' }];
+      if (sql.includes('FROM public.role_user_assignments')) return [];
+      if (sql.includes('INSERT INTO public.role_user_assignments')) return [];
       if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) {
         insertedParams.push(...params);
         return [{ id: '44444444-4444-4444-8444-444444444499' }];

@@ -49,7 +49,7 @@ export interface SuperadminBillingInvoiceRecord {
   readonly email?: string;
   readonly contact?: string;
   readonly planName?: string;
-  readonly billingCycle: 'Monthly' | 'Half-Yearly' | 'Annual';
+  readonly billingCycle: 'Monthly' | 'Quarterly' | 'Half-Yearly' | 'Annual';
   readonly paidAmount: number;
   readonly balanceDue: number;
   readonly retryCount: number;

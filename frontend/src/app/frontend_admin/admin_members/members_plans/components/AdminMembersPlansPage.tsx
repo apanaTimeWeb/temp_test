@@ -37,7 +37,8 @@ export default function AdminPlansPage() {
   const t = useTranslations('ADMIN_PLANS');
   const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const locale = useLocale();
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, isAllBranches, branches } = useAdminBranch();
+  const branchNameById = useMemo(() => new Map(branches.map((b) => [b.id.trim().toLowerCase(), b.name])), [branches]);
   const plansQuery = useAdminPlans(true);
   const plansKpisQuery = useAdminPlansKpis(true);
   const { createMutation, updateMutation, deleteMutation } = useAdminPlansMutations();
@@ -57,17 +58,19 @@ export default function AdminPlansPage() {
         if (statusFilter !== 'all' && plan.status !== statusFilter) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase().trim();
+          const bName = plan.branchApplicability ? (branchNameById.get(plan.branchApplicability.trim().toLowerCase()) ?? plan.branchApplicability) : '';
           const matches =
             plan.name.toLowerCase().includes(q) ||
             plan.duration.toLowerCase().includes(q) ||
             String(plan.price).includes(q) ||
             plan.features.some((f) => f.toLowerCase().includes(q)) ||
+            bName.toLowerCase().includes(q) ||
             (plan.branchApplicability?.toLowerCase().includes(q) ?? false);
           if (!matches) return false;
         }
         return true;
       }),
-    [plans, selectedBranch, isAllBranches, statusFilter, searchQuery],
+    [plans, selectedBranch, isAllBranches, statusFilter, searchQuery, branchNameById],
   );
 
   const [showForm, setShowForm] = useState(false);
@@ -249,7 +252,16 @@ export default function AdminPlansPage() {
       {!plansQuery.isPending && !plansQuery.isError && visiblePlans.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {visiblePlans.map((plan) => (
-            <AdminMembersPlansPlanCard key={plan.id} plan={plan} locale={locale} onEdit={handleEdit} onDelete={setDeleteId} onToggleStatus={handleToggleStatus} isTogglingStatus={updateMutation.isPending} />
+            <AdminMembersPlansPlanCard
+              key={plan.id}
+              plan={plan}
+              locale={locale}
+              branchDisplayName={plan.branchApplicability ? (branchNameById.get(plan.branchApplicability.trim().toLowerCase()) ?? plan.branchApplicability) : undefined}
+              onEdit={handleEdit}
+              onDelete={setDeleteId}
+              onToggleStatus={handleToggleStatus}
+              isTogglingStatus={updateMutation.isPending}
+            />
           ))}
         </div>
       ) : null}

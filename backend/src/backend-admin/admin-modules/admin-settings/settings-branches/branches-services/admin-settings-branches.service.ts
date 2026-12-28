@@ -151,6 +151,13 @@ export class AdminSettingsBranchesService {
         delta: 1,
         enforceBlock: false,
       });
+      const hasActiveSubscription = Boolean(q.hasActiveSubscription);
+      const standingUpper = String(q.subscriptionStatus ?? '').trim().toUpperCase();
+      const subscriptionBlocked =
+        !hasActiveSubscription ||
+        standingUpper === 'RESTRICTED_STARTER' ||
+        standingUpper === 'SUSPENDED' ||
+        standingUpper === 'EXPIRED';
       return {
         success: true,
         message: ADMIN_SETTINGS_BRANCHES_MESSAGES.QUOTA_LOADED,
@@ -161,6 +168,8 @@ export class AdminSettingsBranchesService {
           isUnlimited: q.isUnlimited,
           isExceeded: q.isExceeded,
           subscriptionStatus: q.subscriptionStatus,
+          hasActiveSubscription,
+          subscriptionBlocked,
           planName: q.planName,
         },
         requestId: randomUUID(),

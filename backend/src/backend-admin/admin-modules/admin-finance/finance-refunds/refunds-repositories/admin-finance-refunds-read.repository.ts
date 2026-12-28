@@ -157,3 +157,37 @@ export async function lockRefundForUpdate(
   )) as RefundSqlRow[];
   return rows[0] ?? null;
 }
+
+/** Loads and locks member currency + standalone refund bounds without double-subtracting already-REFUNDED payments (FIN-01). */
+export async function queryStandaloneRefundMemberBounds(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<{ currency?: string | null; total_paid_minor?: string; total_refunded_minor?: string } | null> {
+  const memberBounds = (await manager.query(
+    `SELECT m.currency,
+            COALESCE((SELECT SUM(ap.amount_minor + COALESCE(ap.late_fee_minor, 0))
+                        FROM public.admin_payments ap
+                       WHERE ap.library_id = $1::uuid AND ap.branch_id = $2::uuid AND ap.member_id = $3::uuid
+                         AND ap.currency = m.currency
+                         AND ap.status::text IN ('PAID', 'COMPLETED') AND ap.deleted_at IS NULL), 0)::text AS total_paid_minor,
+            COALESCE((SELECT SUM(ar.refund_amount_minor)
+                        FROM public.admin_refunds ar
+                       WHERE ar.library_id = $1::uuid AND ar.branch_id = $2::uuid AND ar.member_id = $3::uuid
+                         AND ar.security_deposit_id IS NULL
+                         AND ar.currency = m.currency
+                         AND ar.status::text IN ('PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED')
+                         AND ar.deleted_at IS NULL
+                         AND (ar.payment_id IS NULL OR EXISTS (
+                           SELECT 1 FROM public.admin_payments ap2
+                            WHERE ap2.id = ar.payment_id AND ap2.library_id = $1::uuid
+                              AND ap2.status::text IN ('PAID', 'COMPLETED') AND ap2.deleted_at IS NULL
+                         ))), 0)::text AS total_refunded_minor
+       FROM public.admin_members m
+      WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+      LIMIT 1 FOR UPDATE`,
+    [libraryId, branchId, memberId],
+  )) as Array<{ currency?: string | null; total_paid_minor?: string; total_refunded_minor?: string }>;
+  return memberBounds[0] ?? null;
+}

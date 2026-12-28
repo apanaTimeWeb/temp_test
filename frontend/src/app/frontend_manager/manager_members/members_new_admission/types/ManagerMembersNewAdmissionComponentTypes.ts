@@ -54,6 +54,7 @@ export interface ManagerMembersNewAdmissionAdmissionPaymentSectionProps {
   lockerPolicySecurityDeposit?: number;
   durationDays?: number;
   selectedPlanLabel?: string;
+  maxManualDiscount?: number;
 }
 
 export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {

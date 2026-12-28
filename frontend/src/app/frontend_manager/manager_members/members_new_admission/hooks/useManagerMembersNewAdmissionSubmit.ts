@@ -28,6 +28,7 @@ export function useManagerMembersNewAdmissionSubmit(params: {
   discountMinor: number;
   appliedCoupon: AppliedAdmissionCoupon | null;
   conversionOrigin: { enquiryId: string; name: string } | null;
+  maxManualDiscount?: number;
   photoFile: File | null;
   kycDocFile: File | null;
   submitLiveAdmission: (values: ManagerMembersNewAdmissionAdmissionFormValues, submitParams: LiveAdmissionSubmitParams) => Promise<AdmittedStudentInfo | null>;
@@ -47,7 +48,10 @@ export function useManagerMembersNewAdmissionSubmit(params: {
         const isPartial = balanceDue > 0;
         const secDepositNum = parseAdmissionAmountInput(values.securityDeposit, 0);
         const registrationFeeNum = parseAdmissionAmountInput(values.registrationFee, 0);
-        const manualDiscountNum = parseAdmissionAmountInput(values.manualDiscount, 0);
+        const rawManualDiscountNum = parseAdmissionAmountInput(values.manualDiscount, 0);
+        const manualDiscountNum = typeof params.maxManualDiscount === 'number'
+          ? Math.min(rawManualDiscountNum, Math.max(0, params.maxManualDiscount))
+          : rawManualDiscountNum;
         const expectedDueDate = isPartial
           ? (values.promiseDueDate || formatAdmissionLocalIsoDate(new Date(Date.now() + 7 * 24 * 3600 * 1000)))
           : '';

@@ -44,4 +44,10 @@ export class PublicAuthSignInResponseDto {
 
   @ApiPropertyOptional({ example: 'Asia/Kolkata', description: 'Tenant IANA timezone from public.libraries.timezone (fallback Asia/Kolkata).' })
   timezone?: string;
+
+  @ApiPropertyOptional({ description: 'True when TOTP/recovery MFA verification is required before issuing a session.' })
+  mfaRequired?: boolean;
+
+  @ApiPropertyOptional({ description: 'Short-lived MFA challenge token accepted by POST /auth/mfa/verify.' })
+  mfaChallengeToken?: string;
 }

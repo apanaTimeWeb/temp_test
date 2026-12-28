@@ -40,9 +40,19 @@ export class AdminAccountingDailySettlementRepository {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
   }
 
+  /** Serializes sibling shift cashbook reads per branch+date inside the current transaction (FIN-05). */
+  async acquireBranchDateLock(manager: EntityManager, libraryId: string, branchId: string, settlementDate: string): Promise<void> {
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2 || ':' || $3))`, [libraryId, branchId, settlementDate]);
+  }
+
   /** Resolves display name for a verified actor UUID. */
   findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
     return this.readRepo.findActorDisplayName(manager, actorId);
+  }
+
+  /** Resolves linked master_user_id for a staff manager UUID for maker-checker verification (FIN-06). */
+  findStaffMasterUserId(manager: EntityManager, libraryId: string, managerId: string): Promise<string | null> {
+    return this.readRepo.findStaffMasterUserId(manager, libraryId, managerId);
   }
 
   /** Lists daily settlements with pagination and filters. */
@@ -92,7 +102,7 @@ export class AdminAccountingDailySettlementRepository {
     branchId: string,
     settlementDate: string,
     currency: string,
-    client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number },
+    client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number; retainedFloatMinor?: string | number },
   ): Promise<AdminAccountingServerCashbookSummary> {
     return this.readRepo.getServerCashbookSummary(manager, libraryId, branchId, settlementDate, currency, client);
   }

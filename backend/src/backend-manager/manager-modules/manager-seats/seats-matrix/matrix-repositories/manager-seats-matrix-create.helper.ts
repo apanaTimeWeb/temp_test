@@ -76,6 +76,10 @@ export async function executeCreateSeatTx(
 
   const seatId = randomUUID();
   const status = dto.status ?? 'FREE';
+  // OPS-09: Reject direct OCCUPIED seat creation even at repository layer.
+  if (String(status).toUpperCase() === 'OCCUPIED') {
+    throw new ManagerSeatsMatrixValidationException('New seats cannot be created directly as OCCUPIED; allocate a member instead.');
+  }
   const wing = sanitizeMatText(dto.wing, 64) ?? null;
   const socketAvailable = dto.socketAvailable === true;
   const businessDate = await resolveTenantBusinessDate(manager, libraryId);

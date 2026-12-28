@@ -13,6 +13,9 @@ export interface PublicAuthSignInUserDomain {
   readonly passwordHash: string | null;
   readonly status: string;
   readonly isTemporaryPassword?: boolean;
+  readonly mfaEnabled?: boolean;
+  readonly mfaSecretEncrypted?: string | null;
+  readonly mfaRecoveryCodesHashes?: readonly string[];
 }
 
 /**
@@ -31,4 +34,6 @@ export interface PublicAuthSignInSessionDomain {
   readonly idempotencyKey: string | null;
   readonly mustChangePassword?: boolean;
   readonly timezone?: string;
+  readonly mfaRequired?: boolean;
+  readonly mfaChallengeToken?: string;
 }

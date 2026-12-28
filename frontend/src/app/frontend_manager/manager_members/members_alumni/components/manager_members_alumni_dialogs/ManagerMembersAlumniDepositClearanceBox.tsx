@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 interface DepositClearanceProps {
   memberId?: string;
   depositAmount: number;
+  pendingDuesAmount?: number;
   depositSettlementStatus: MembersAlumniRow['depositSettlementStatus'];
   onChangeSettlement: (val: MembersAlumniRow['depositSettlementStatus']) => void;
 }
@@ -15,10 +16,12 @@ interface DepositClearanceProps {
 export function ManagerMembersAlumniDepositClearanceBox({
   memberId,
   depositAmount,
+  pendingDuesAmount = 0,
   depositSettlementStatus,
   onChangeSettlement,
 }: DepositClearanceProps) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
+  const hasPendingDues = pendingDuesAmount > 0;
 
   return (
     <div className="mt-2.5 p-3 rounded-xl bg-warning-bg border border-warning space-y-2.5" data-testid="alumni-held-deposit-box">
@@ -47,9 +50,14 @@ export function ManagerMembersAlumniDepositClearanceBox({
         </a>
       </div>
 
+      {hasPendingDues && (
+        <p role="alert" className="rounded-lg border border-danger bg-danger-bg px-2.5 py-2 text-xs font-medium text-danger-text">
+          {`Pending dues/fines of ${formatAlumniInr(pendingDuesAmount)} detected. Collect or settle dues in Finance before issuing a deposit refund.`}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-4 pt-1.5 border-t border-warning text-xs">
-        <label className="flex min-h-11 items-center gap-1.5 cursor-pointer text-text-primary font-medium">
-          <input id="membersalumnidepositclearancebox_alumnidepositaction_1" type="radio" name="alumniDepositAction" value="Refunded" checked={depositSettlementStatus === 'Refunded'} onChange={() => onChangeSettlement('Refunded')} className="w-4 h-4 text-warning focus:ring-warning cursor-pointer" />
+        <label className={`flex min-h-11 items-center gap-1.5 font-medium ${hasPendingDues ? 'cursor-not-allowed opacity-50 text-text-secondary' : 'cursor-pointer text-text-primary'}`}>
+          <input id="membersalumnidepositclearancebox_alumnidepositaction_1" type="radio" name="alumniDepositAction" value="Refunded" disabled={hasPendingDues} checked={depositSettlementStatus === 'Refunded'} onChange={() => onChangeSettlement('Refunded')} className="w-4 h-4 text-warning focus:ring-warning cursor-pointer disabled:cursor-not-allowed" />
           <span>{tManagerUi('refund_deposit_now_label', { amount: formatAlumniInr(depositAmount) })}</span>
         </label>
         <label className="flex min-h-11 items-center gap-1.5 cursor-pointer text-text-secondary hover:text-text-primary">

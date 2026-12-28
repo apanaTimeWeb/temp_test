@@ -54,6 +54,17 @@ export class PublicAuthSignInWriteRepository {
     await manager.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [lockKey]);
   }
 
+  /** Persists remaining hashed MFA recovery codes after consuming a single-use code. */
+  async updateMfaRecoveryCodes(manager: EntityManager, userId: string, remainingHashes: readonly string[]): Promise<void> {
+    await manager.query(
+      `UPDATE public.users
+          SET mfa_recovery_codes_hashes = $2::jsonb,
+              updated_at = clock_timestamp()
+        WHERE id = $1::uuid AND deleted_at IS NULL`,
+      [userId, JSON.stringify(remainingHashes)],
+    );
+  }
+
   /** Inserts an immutable login attempt record into `public.user_login_attempts`. */
   async recordAttempt(manager: EntityManager, input: RecordSignInAttemptInput): Promise<void> {
     await manager.query(

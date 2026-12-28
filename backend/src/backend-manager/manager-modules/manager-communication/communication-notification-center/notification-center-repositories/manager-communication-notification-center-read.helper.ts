@@ -23,7 +23,7 @@ export function buildInboxUnionQuery(
   let notifWhere = `n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb`;
   let noticeJoin = '';
   let noticeReadExpr = 'false';
-  let noticeWhere = `an.library_id = $1::uuid AND an.deleted_at IS NULL AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED' AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)`;
+  let noticeWhere = `an.library_id = $1::uuid AND an.deleted_at IS NULL AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED' AND (an.publish_at IS NULL OR an.publish_at <= NOW()) AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)`;
   if (userId) {
     params.push(userId);
     const uIdx = `$${params.length}::uuid`;
@@ -46,7 +46,7 @@ export function buildInboxUnionQuery(
       WHEN 'LOW' THEN 'LOW'
       ELSE 'MEDIUM'
     END AS priority,
-    'In-App'::text AS icon, '/manager/communication/notification-center'::text AS "actionLink",
+    'In-App'::text AS icon, '/manager/manager_communication/communication_notification_center'::text AS "actionLink",
     ${noticeReadExpr} AS "isRead", an.revision,
     COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) AS "targetRoles",
     an.created_at::text AS "createdAt"`;

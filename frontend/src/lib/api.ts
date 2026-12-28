@@ -103,6 +103,17 @@ export interface ApiFailure {
   validationErrors?: Array<{ field: string; message: string }>;
 }
 
+function isSameOrApiOriginUrl(urlString: string, baseUrl: string): boolean {
+  if (!urlString.startsWith('http')) return true;
+  try {
+    const targetOrigin = new URL(urlString).origin;
+    if (baseUrl && targetOrigin === new URL(baseUrl).origin) return true;
+    return typeof window !== 'undefined' && targetOrigin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 export async function apiFetch(input: string | URL | Request, init?: ApiFetchOptions): Promise<Response>;
 export async function apiFetch<T = any>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<ApiFetchResult<T>>;
 export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<ApiFetchResult<T> | Response> {
@@ -120,6 +131,11 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       const csrfToken = readCsrfCookieToken();
       if (csrfToken) authHeaders.set('X-CSRF-Token', csrfToken);
     }
+    if (authHeaders.has('X-Idempotency-Key') && !authHeaders.has('Idempotency-Key')) {
+      const legacyAuthKey = authHeaders.get('X-Idempotency-Key')?.trim();
+      if (legacyAuthKey) authHeaders.set('Idempotency-Key', legacyAuthKey);
+    }
+    if (authHeaders.has('X-Idempotency-Key')) authHeaders.delete('X-Idempotency-Key');
     const authIdempotencyKey = init?.idempotencyKey?.trim();
     if (authIdempotencyKey && !authHeaders.has('Idempotency-Key')) {
       authHeaders.set('Idempotency-Key', authIdempotencyKey);
@@ -200,6 +216,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
     ? frontendRuntimeConfig.NEXT_PUBLIC_API_BASE_URL.replace(/\/$/, '')
     : '';
   const finalUrl = urlString.startsWith('http') || !baseUrl ? urlString : `${baseUrl}${urlString}`;
+  const isSameOrApiOrigin = isSameOrApiOriginUrl(urlString, baseUrl);
 
   const headers = new Headers(init?.headers);
   if (!headers.has('Accept')) headers.set('Accept', 'application/json');
@@ -208,7 +225,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   }
   const targetRole = inferAuthRoleFromContext(urlString);
   const callerSuppliedAuth = headers.has('Authorization');
-  if (typeof window !== 'undefined' && !callerSuppliedAuth) {
+  if (isSameOrApiOrigin && typeof window !== 'undefined' && !callerSuppliedAuth) {
     let token = getAuthToken(targetRole ?? undefined);
     const hasRefresh = Boolean(getRefreshToken(targetRole ?? undefined));
     if (hasRefresh && (!token || isJwtExpiringSoon(token, 60))) {
@@ -222,12 +239,17 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   if (!headers.has('Accept-Language')) {
     headers.set('Accept-Language', resolveRequestLocale(init?.locale));
   }
-  if (MUTATING_METHODS.has(method) && !headers.has('X-CSRF-Token')) {
+  if (isSameOrApiOrigin && MUTATING_METHODS.has(method) && !headers.has('X-CSRF-Token')) {
     const csrfToken = readCsrfCookieToken();
     if (csrfToken) headers.set('X-CSRF-Token', csrfToken);
   }
+  // SEC-12: Normalize duplicate X-Idempotency-Key into canonical Idempotency-Key so backend never throws 400 conflict.
+  if (headers.has('X-Idempotency-Key') && !headers.has('Idempotency-Key')) {
+    headers.set('Idempotency-Key', headers.get('X-Idempotency-Key')!.trim());
+  }
+  if (headers.has('X-Idempotency-Key')) headers.delete('X-Idempotency-Key');
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
-  else if (MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
+  else if (isSameOrApiOrigin && MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
     logger.warn('apiFetch: mutating request omitted idempotencyKey; generating fallback UUIDv4', { method, url: urlString });
     headers.set('Idempotency-Key', createIdempotencyKey());
   }
@@ -235,12 +257,13 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = init || {};
   let response = await fetch(finalUrl, {
     ...requestInit,
-    credentials: requestInit.credentials ?? 'include',
+    credentials: requestInit.credentials ?? (isSameOrApiOrigin ? 'include' : 'omit'),
     method,
     headers,
   });
 
   if (
+    isSameOrApiOrigin &&
     response.status === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED &&
     typeof window !== 'undefined' &&
     !callerSuppliedAuth &&
@@ -317,9 +340,10 @@ export async function apiFetchBlob(url: string, init?: { signal?: AbortSignal })
     ? frontendRuntimeConfig.NEXT_PUBLIC_API_BASE_URL.replace(/\/$/, '')
     : '';
   const finalUrl = url.startsWith('http') || !baseUrl ? url : `${baseUrl}${url}`;
+  const isSameOrApiOrigin = isSameOrApiOriginUrl(url, baseUrl);
   const targetRole = inferAuthRoleFromContext(url);
   const headers = new Headers();
-  if (typeof window !== 'undefined') {
+  if (isSameOrApiOrigin && typeof window !== 'undefined') {
     let token = getAuthToken(targetRole ?? undefined);
     const hasRefresh = Boolean(getRefreshToken(targetRole ?? undefined));
     if (hasRefresh && (!token || isJwtExpiringSoon(token, 60))) {
@@ -332,11 +356,12 @@ export async function apiFetchBlob(url: string, init?: { signal?: AbortSignal })
   }
   let response = await fetch(finalUrl, {
     method: 'GET',
-    credentials: 'include',
+    credentials: isSameOrApiOrigin ? 'include' : 'omit',
     headers,
     signal: init?.signal,
   });
   if (
+    isSameOrApiOrigin &&
     response.status === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED &&
     typeof window !== 'undefined' &&
     getRefreshToken(targetRole ?? undefined)

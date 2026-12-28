@@ -3,7 +3,7 @@
 
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
-import { BadRequestException, ConflictException, Inject, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, NotFoundException, Optional } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import type { LibraryAdminAccountCreateInput } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-admin-account-request.dto.js';
@@ -56,6 +56,36 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
     const library = libRows[0];
     if (!library) throw new NotFoundException('LIBRARY.NOT_FOUND');
 
+    // BILL-10: Enforce active, non-expired, non-future subscription and plan ADMINS quota before creating another Admin account.
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`lib_quota:${library.id}:ADMINS`]);
+    const quotaRows = (await manager.query(
+      `SELECT s.id::text AS subscription_id, p.admin_limit,
+              (SELECT COUNT(DISTINCT rua.user_id)::int FROM public.role_user_assignments rua
+                 INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+                WHERE rua.library_id = $1::uuid AND rua.deleted_at IS NULL AND LOWER(r.name) = 'admin') AS used_admins
+         FROM public.superadmin_saas_subscriptions s
+         LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
+        WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
+          AND UPPER(s.status) IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD')
+          AND (s.starts_at IS NULL OR s.starts_at <= NOW())
+          AND (s.expires_at IS NULL OR s.expires_at > NOW())
+        ORDER BY s.updated_at DESC, s.id DESC
+        LIMIT 1`,
+      [library.id],
+    )) as Array<{ subscription_id?: string | null; admin_limit?: number | string | null; used_admins?: number | string | null }>;
+    const activeQuota = quotaRows[0];
+    if (!activeQuota?.subscription_id) {
+      throw new ForbiddenException('LIBRARY.ADMIN.ACTIVE_SUBSCRIPTION_REQUIRED');
+    }
+    const adminLimitRaw = activeQuota.admin_limit;
+    if (adminLimitRaw !== null && adminLimitRaw !== undefined && Number.isFinite(Number(adminLimitRaw))) {
+      const adminLimit = Math.trunc(Number(adminLimitRaw));
+      const usedAdmins = Math.trunc(Number(activeQuota.used_admins ?? 0));
+      if (usedAdmins >= adminLimit) {
+        throw new ConflictException(`LIBRARY.ADMIN.QUOTA_EXCEEDED:${usedAdmins}/${adminLimit}`);
+      }
+    }
+
     const normalizedEmail = input.email.trim().toLowerCase();
     const explicitUsername = input.username?.trim().toLowerCase();
     const normalizedUsername = explicitUsername || (await deriveUniqueUsername(manager, normalizedEmail));
@@ -72,6 +102,9 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
     const adminId = randomUUID();
     const rawPassword = input.password?.trim();
     const hasTempPassword = Boolean(rawPassword && rawPassword.length >= 8);
+    if (!hasTempPassword || !rawPassword) {
+      throw new BadRequestException('LIBRARY.ADMIN.PASSWORD_MIN_LENGTH');
+    }
     const displayName = input.name.trim();
     const phone = input.phone?.trim() ?? null;
 

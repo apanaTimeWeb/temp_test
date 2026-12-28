@@ -168,7 +168,14 @@ export class ManagerMembersAlumniReadRepository {
                   FROM public.admin_security_deposits d
                  WHERE d.library_id = m.library_id AND d.branch_id = m.branch_id
                    AND d.member_id = m.id AND d.status = 'HELD'::public.admin_security_deposits_status_enum AND d.deleted_at IS NULL
-              ), 0)::bigint::text AS "heldDepositMinorText"
+              ), 0)::bigint::text AS "heldDepositMinorText",
+              COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
+              COALESCE((
+                SELECT SUM(GREATEST(f.amount_minor - f.waived_minor - COALESCE(f.paid_minor, 0), 0))::bigint
+                  FROM public.manager_fines f
+                 WHERE f.library_id = m.library_id AND f.branch_id = m.branch_id
+                   AND f.member_id = m.id AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL
+              ), 0)::bigint::text AS "unpaidFineMinorText"
          FROM public.admin_members m
          LEFT JOIN public.admin_seats s
            ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
@@ -181,6 +188,8 @@ export class ManagerMembersAlumniReadRepository {
     return rows.map((row) => {
       const minorBig = parseSafeAlumniMinor(row.heldDepositMinorText, 'heldDepositMinor');
       const minorNum = alumniMinorToSafeNumber(minorBig, 'heldDepositMinor');
+      const dueNum = alumniMinorToSafeNumber(parseSafeAlumniMinor(row.dueFeeMinorText ?? '0', 'dueFeeMinor'), 'dueFeeMinor');
+      const fineNum = alumniMinorToSafeNumber(parseSafeAlumniMinor(row.unpaidFineMinorText ?? '0', 'unpaidFineMinor'), 'unpaidFineMinor');
       return {
         id: row.id,
         memberCode: row.memberCode ?? '',
@@ -191,6 +200,8 @@ export class ManagerMembersAlumniReadRepository {
         seat: row.seat,
         heldDepositMinor: minorNum,
         securityDeposit: minorNum / 100,
+        dueFeeMinor: dueNum,
+        unpaidFineMinor: fineNum,
       };
     });
   }

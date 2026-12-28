@@ -14,6 +14,7 @@ const VALID_UUID_V4 = '550e8400-e29b-41d4-a716-446655440000';
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   mutateAsync: vi.fn(),
+  mfaMutateAsync: vi.fn(),
   getKey: vi.fn(async () => '550e8400-e29b-41d4-a716-446655440000'),
   clearKey: vi.fn(),
 }));
@@ -21,6 +22,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace }) }));
 vi.mock('@/app/frontend_public_auth/auth_sign_in/hooks/usePublicAuthSignInMutation', () => ({
   usePublicAuthLoginMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
+  usePublicAuthMfaVerifyMutation: () => ({ mutateAsync: mocks.mfaMutateAsync, isPending: false }),
   extractPublicAuthLoginValidationErrors: (error: unknown) =>
     error && typeof error === 'object' && 'validationErrors' in error && Array.isArray((error as { validationErrors?: unknown[] }).validationErrors)
       ? (error as { validationErrors: Array<{ field: string; message: string }> }).validationErrors

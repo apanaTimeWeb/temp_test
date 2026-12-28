@@ -137,6 +137,10 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     const businessDate = await resolveTenantBusinessDate(manager, libraryId);
     await assertMemberEligibleForSeatAllocationTx(manager, libraryId, effectiveBranchId, member, businessDate);
     const effectiveShiftId = await resolveBranchShiftForAllocation(manager, libraryId, effectiveBranchId, dto.shiftId, member.shift_id, dto.shiftName);
+    // OPS-09: Never silently overwrite a member's existing shift_id during seat allocation.
+    if (member.shift_id && effectiveShiftId && effectiveShiftId !== member.shift_id) {
+      throw new ManagerSeatsMatrixConflictException('Selected shift does not match the member active shift; use shift migration instead.');
+    }
     const reason = sanitizeMatText(dto.reason, MANAGER_SEATS_MATRIX_MAX_REASON_LEN) ?? 'Seat Change';
     if (member.seat_id && member.seat_id !== dto.seatId) {
       await manager.query(
@@ -156,7 +160,7 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       [libraryId, effectiveBranchId, member.id, businessDate, dto.seatId],
     );
     await manager.query(`UPDATE public.admin_seats SET status = 'OCCUPIED'::public.admin_seats_status_enum, shift_id = COALESCE($4::uuid, shift_id), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, effectiveBranchId, dto.seatId, effectiveShiftId]);
-    await manager.query(`UPDATE public.admin_members SET seat_id = $4::uuid, shift_id = COALESCE($5::uuid, shift_id), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, effectiveBranchId, dto.memberId, dto.seatId, effectiveShiftId]);
+    await manager.query(`UPDATE public.admin_members SET seat_id = $4::uuid, shift_id = COALESCE(shift_id, $5::uuid), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, effectiveBranchId, dto.memberId, dto.seatId, effectiveShiftId]);
     const histDays = dto.durationDays ?? computeRemainingPlanDays(member.expiry_date, businessDate);
     await manager.query(
       `INSERT INTO public.manager_seat_allocation_history (id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status)

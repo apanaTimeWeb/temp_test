@@ -153,7 +153,9 @@ describe('AdminFinanceRefunds unit suite', () => {
     const ds = makeDs(async (sql, params = []) => {
       calls.push({ sql, params });
       if (sql.includes('INSERT INTO public.admin_refunds')) return [[sampleRow()], 1];
-      if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+      if (sql.includes('FROM public.admin_members')) {
+        return [{ id: MEMBER_ID, currency: 'INR', total_paid_minor: '500000', total_refunded_minor: '0' }];
+      }
       return [];
     });
     const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());

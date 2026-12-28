@@ -36,6 +36,7 @@ export const StaffSalaryRecordSchema = z.object({
   advanceSalaryDeduction: z.number().optional().default(0),
   suggestedLop: z.number().optional(),
   netPayable: z.number(),
+  currency: z.string().optional(),
   status: PayrollStatusSchema,
   disbursedAt: z.string().nullable(),
   paymentMethod: PaymentMethodSchema.nullable(),

@@ -100,10 +100,24 @@ export class AdminNavigationShellService {
     const dismissedPred = validUserId ? `AND nr.dismissed_at IS NULL` : '';
     const params = validUserId ? [validLibraryId, validBranchId, validUserId] : [validLibraryId, validBranchId];
 
+    const noticeJoin = validUserId
+      ? `LEFT JOIN public.admin_notice_reads anr ON anr.notice_id = an.id AND anr.library_id = an.library_id AND anr.user_id = $3::uuid`
+      : '';
+    const noticeUnreadPred = validUserId ? `AND anr.id IS NULL` : '';
     const unreadRows = (await ds.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_notifications n ${userJoin}
-        WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-          AND ${unreadPred} AND n.deleted_at IS NULL AND ${adminRolePred}`,
+      `SELECT (
+         (SELECT COUNT(*)::int FROM public.admin_notifications n ${userJoin}
+           WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
+             AND ${unreadPred} AND n.deleted_at IS NULL AND ${adminRolePred})
+         +
+         (SELECT COUNT(*)::int FROM public.admin_notices an ${noticeJoin}
+           WHERE an.library_id = $1::uuid AND ($2::uuid IS NULL OR an.branch_id = $2::uuid OR an.branch_id IS NULL)
+             AND an.deleted_at IS NULL AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
+             AND (an.publish_at IS NULL OR an.publish_at <= NOW())
+             AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb
+             AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+             ${noticeUnreadPred})
+       )::int AS total`,
       params,
     )) as Array<{ total?: number | string }>;
     const unreadCount = Number(unreadRows[0]?.total ?? 0);

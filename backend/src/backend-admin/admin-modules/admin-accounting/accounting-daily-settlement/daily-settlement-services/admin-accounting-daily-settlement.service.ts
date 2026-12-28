@@ -147,15 +147,18 @@ export class AdminAccountingDailySettlementService {
     const ds = this.assertDb();
     try {
       const executeCreate = async (manager: EntityManager): Promise<AdminAccountingDailySettlementDomain> => {
-        const branchOk = await this.repository.branchBelongsToLibrary(manager, validLibraryId, dto.branchId.toLowerCase());
+        const branchId = dto.branchId.toLowerCase();
+        const branchOk = await this.repository.branchBelongsToLibrary(manager, validLibraryId, branchId);
         if (!branchOk) throw new AdminAccountingSettlementBranchNotFoundException();
         const resolvedCurrency = (dto.currency ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY).trim().toUpperCase();
         const settlementDate = dto.settlementDate.slice(0, 10);
-        const serverCashbook = await this.repository.getServerCashbookSummary(manager, validLibraryId, dto.branchId.toLowerCase(), settlementDate, resolvedCurrency, dto);
+        // FIN-05: Serialize sibling shift cashbook reads per branch+date inside the transaction before reading sibling shifts.
+        await this.repository.acquireBranchDateLock(manager, validLibraryId, branchId, settlementDate);
+        const serverCashbook = await this.repository.getServerCashbookSummary(manager, validLibraryId, branchId, settlementDate, resolvedCurrency, dto);
         const comparison = buildSettlementCashbookComparison(dto, serverCashbook);
         const createdRaw = await this.repository.createSettlement(manager, {
           libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
+          branchId,
           settlementDate,
           shiftName: dto.shiftName.trim(),
           managerId: validActorId,
@@ -163,8 +166,11 @@ export class AdminAccountingDailySettlementService {
           openingCashMinor: dto.openingCashMinor,
           cashCollectedMinor: serverCashbook.cashCollectedMinor,
           upiCollectedMinor: serverCashbook.upiCollectedMinor,
+          cardCollectedMinor: serverCashbook.cardCollectedMinor ?? '0',
+          bankCollectedMinor: serverCashbook.bankCollectedMinor ?? '0',
           expensesPaidMinor: serverCashbook.cashExpensesMinor,
           actualHandoverCashMinor: dto.actualHandoverCashMinor,
+          retainedFloatMinor: dto.retainedFloatMinor ?? 0,
           currency: serverCashbook.currency,
           bankDepositSlipUrl: dto.bankDepositSlipUrl?.trim() ?? null,
           bankReferenceNumber: dto.bankReferenceNumber?.trim() ?? null,
@@ -266,6 +272,20 @@ export class AdminAccountingDailySettlementService {
         const existing = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingSettlementNotFoundException();
         if (existing.status === AdminDailySettlementStatus.APPROVED) throw new AdminAccountingSettlementConflictException();
+        // FIN-06: Maker-checker fails closed when submitter managerId is missing, and blocks actor matching either managerId or linked admin_staff.master_user_id (unless LIBRARY_OWNER).
+        if (
+          resolvedStatus === AdminDailySettlementStatus.APPROVED &&
+          (actorRole ?? '').trim().toUpperCase() !== 'LIBRARY_OWNER'
+        ) {
+          const submitterId = existing.managerId?.trim().toLowerCase() ?? '';
+          if (!submitterId) {
+            throw new AdminAccountingSettlementConflictException('Maker-checker violation: settlement submitter identity is missing.');
+          }
+          const linkedMasterUserId = (await this.repository.findStaffMasterUserId(manager, validLibraryId, submitterId))?.trim().toLowerCase() ?? null;
+          if (submitterId === validActorId || linkedMasterUserId === validActorId) {
+            throw new AdminAccountingSettlementConflictException('Maker-checker violation: settlement submitter cannot approve their own settlement.');
+          }
+        }
         const actorDisplay = await this.repository.findActorDisplayName(manager, validActorId);
         const approverDisplay = actorDisplay ?? validActorId;
         const updated = await this.repository.verifySettlement(

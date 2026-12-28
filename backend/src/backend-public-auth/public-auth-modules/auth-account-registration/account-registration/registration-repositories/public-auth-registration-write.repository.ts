@@ -162,4 +162,42 @@ export class PublicAuthRegistrationWriteRepository {
       ],
     );
   }
+
+  /** Inserts a DRAFT library row and links it to the owner's role assignment atomically (SEC-10). */
+  async createDraftLibraryAndLinkAssignment(
+    manager: EntityManager,
+    input: {
+      readonly libraryId: string;
+      readonly assignmentId: string;
+      readonly code: string;
+      readonly name: string;
+      readonly city: string;
+      readonly state: string | null;
+      readonly ownerName: string | null;
+      readonly contactEmail: string | null;
+      readonly contactPhone: string | null;
+      readonly timezone: string;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.libraries (
+         id, code, name, city, state, owner_name, contact_email, contact_phone, timezone, status, revision
+       ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, 'DRAFT', 0)`,
+      [
+        input.libraryId,
+        input.code,
+        input.name,
+        input.city,
+        input.state,
+        input.ownerName,
+        input.contactEmail,
+        input.contactPhone,
+        input.timezone,
+      ],
+    );
+    await manager.query(
+      `UPDATE public.role_user_assignments SET library_id = $2::uuid, updated_at = NOW() WHERE id = $1::uuid`,
+      [input.assignmentId, input.libraryId],
+    );
+  }
 }

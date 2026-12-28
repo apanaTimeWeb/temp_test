@@ -129,7 +129,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     const em = {
       query: async (sql: string) => {
         calls.push({ sql });
-        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.libraries') && !sql.includes('FROM public.admin_seats s')) return [{ tz: 'Asia/Kolkata' }];
         return [];
       },
     } as unknown as EntityManager;
@@ -204,7 +204,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     const emSeat = {
       query: async (sql: string, params: unknown[] = []) => {
         seatCalls.push({ sql, params });
-        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.libraries') && !sql.includes('FROM public.admin_seats s')) return [{ tz: 'Asia/Kolkata' }];
         if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, branchId: BRANCH_ID, status: 'FREE' }];
         if (sql.includes('UPDATE public.admin_seats')) return [[{ id: SEAT_ID }]];
         return [];
@@ -231,7 +231,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     let leadSql = '';
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.libraries') && !sql.includes('FROM public.admin_seats s')) return [{ tz: 'Asia/Kolkata' }];
         if (sql.includes('FROM public.admin_seats s')) {
           const offset = Number(params[params.length - 1] ?? 0);
           if (offset === 0) {

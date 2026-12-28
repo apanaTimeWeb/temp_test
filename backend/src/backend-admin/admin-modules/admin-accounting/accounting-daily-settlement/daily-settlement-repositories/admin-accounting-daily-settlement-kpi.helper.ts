@@ -76,12 +76,13 @@ export async function queryDailySettlementKpis(
   const baseWhere = `WHERE s.library_id = $1::uuid AND ($2::uuid IS NULL OR s.branch_id = $2::uuid)
      AND ($5::date IS NULL OR s.settlement_date >= $5::date) AND ($6::date IS NULL OR s.settlement_date <= $6::date)
      AND ($7::text IS NULL OR s.manager_name ILIKE $7::text ESCAPE '\\' OR s.shift_name ILIKE $7::text ESCAPE '\\' OR s.bank_reference_number ILIKE $7::text ESCAPE '\\' OR b.name ILIKE $7::text ESCAPE '\\')
+     AND UPPER(COALESCE(s.status::text, '')) <> 'REJECTED'
      AND s.deleted_at IS NULL`;
   const cte = `WITH tenant_tz AS (
     SELECT COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), $3::text) AS tz
   ), bounds AS (SELECT tenant_tz.tz, (NOW() AT TIME ZONE tenant_tz.tz)::date AS today FROM tenant_tz),
   currency_ref AS (
-    SELECT COALESCE((SELECT s0.currency FROM public.admin_daily_settlements s0 WHERE s0.library_id = $1::uuid AND ($2::uuid IS NULL OR s0.branch_id = $2::uuid) AND s0.deleted_at IS NULL ORDER BY s0.settlement_date DESC, s0.created_at DESC, s0.id DESC LIMIT 1), $4::text) AS currency
+    SELECT COALESCE((SELECT s0.currency FROM public.admin_daily_settlements s0 WHERE s0.library_id = $1::uuid AND ($2::uuid IS NULL OR s0.branch_id = $2::uuid) AND UPPER(COALESCE(s0.status::text, '')) <> 'REJECTED' AND s0.deleted_at IS NULL GROUP BY s0.currency ORDER BY COUNT(*) DESC, SUM(s0.cash_collected_minor + s0.upi_collected_minor) DESC, s0.currency ASC LIMIT 1), $4::text) AS currency
   ), filtered_s AS (
     SELECT s.* ${KPI_FROM_JOIN} ${baseWhere}
   )`;

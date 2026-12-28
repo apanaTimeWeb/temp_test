@@ -11,6 +11,7 @@ import {
   queryPlansKpis,
   queryPlansList,
   queryPricingRules,
+  resolvePlanScopeBranchId,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans-read.repository.js';
 import {
   insertPlanAuditLog,
@@ -75,9 +76,13 @@ export class AdminMembersPlansRepository {
   listShiftOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminMembersPlanShiftOptionDomain[]> {
     return queryPlanShiftOptions(manager, libraryId, branchId);
   }
-  /** Counts how many supplied shift UUIDs belong to active tenant shifts. */
-  countValidShifts(manager: EntityManager, libraryId: string, shiftIds: string[]): Promise<number> {
-    return countValidTenantShifts(manager, libraryId, shiftIds);
+  /** Resolves an optional branch UUID from branchApplicability string (UUID or name). */
+  resolveBranchScopeId(manager: EntityManager, libraryId: string, branchApplicability?: string | null): Promise<string | undefined> {
+    return resolvePlanScopeBranchId(manager, libraryId, branchApplicability);
+  }
+  /** Counts how many supplied shift UUIDs belong to active tenant shifts (optional branch check). */
+  countValidShifts(manager: EntityManager, libraryId: string, shiftIds: string[], branchId?: string): Promise<number> {
+    return countValidTenantShifts(manager, libraryId, shiftIds, branchId);
   }
   /** Upserts tenant pricing rules config using partial unique library_id constraint. */
   upsertPricingRules(manager: EntityManager, libraryId: string, config: AdminMembersPricingRulesDomain): Promise<{ id: string; config: AdminMembersPricingRulesDomain }> {

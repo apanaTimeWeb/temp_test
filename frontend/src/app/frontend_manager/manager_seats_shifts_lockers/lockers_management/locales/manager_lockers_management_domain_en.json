@@ -340,8 +340,8 @@
         "net_refund_payable": "Net Refund Payable to Student:",
         "clearance_remarks": "Handover Remarks (Optional)",
         "clearance_remarks_placeholder": "E.g., Locker checked clean, original key returned",
-        "submit_vacate_and_refund": "Confirm Handover & Queue Refund",
-        "vacate_success_toast": "Locker {id} vacated. Net refund of ₹{amount} queued for Admin approval."
+        "submit_vacate_and_refund": "Confirm Handover & Release Locker",
+        "vacate_success_toast": "Locker {id} vacated. Process any net refund of ₹{amount} in Admin Finance → Refunds / Security Deposits."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

@@ -22,6 +22,7 @@ export interface ManagerGroupAdmissionDomain {
   memberCount: number;
   discountMinor: number;
   totalFeeMinor: number;
+  dueMinor?: number;
   currency: string;
   status: string;
   shiftName?: string | null;

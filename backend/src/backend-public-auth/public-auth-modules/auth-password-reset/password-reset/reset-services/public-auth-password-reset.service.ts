@@ -130,7 +130,6 @@ export class PublicAuthPasswordResetService {
       .update(JSON.stringify({ identity: canonicalIdentity, otpDigest: digest, passwordDigest }))
       .digest('hex');
 
-    let failedUserIdForAttemptIncrement: string | null = null;
     let deferredAuthError: HttpException | null = null;
     let replayed = false;
     let result: ApiSuccess<PublicAuthPasswordResetResponseDto>;
@@ -163,7 +162,8 @@ export class PublicAuthPasswordResetService {
 
         const record = await this.readRepository.findActiveOtpByDigest(manager, digest, boundUserId);
         if (!record) {
-          failedUserIdForAttemptIncrement = boundUserId;
+          // SEC-10: Increment failed OTP attempts inside the locked transaction so concurrent guesses cannot bypass max_attempts.
+          await this.writeRepository.incrementFailedOtpAttempts(manager, boundUserId);
           deferredAuthError = new PublicAuthPasswordResetOtpInvalidException();
           return null as unknown as ApiSuccess<PublicAuthPasswordResetResponseDto>;
         }
@@ -246,13 +246,6 @@ export class PublicAuthPasswordResetService {
     }
 
     if (deferredAuthError) {
-      if (failedUserIdForAttemptIncrement) {
-        try {
-          await this.writeRepository.incrementFailedOtpAttempts(this.dataSource.manager, failedUserIdForAttemptIncrement);
-        } catch {
-          this.logger.warn(`[${requestId}] Failed to increment OTP attempt counter`);
-        }
-      }
       throw deferredAuthError;
     }
 

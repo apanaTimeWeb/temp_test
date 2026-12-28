@@ -12,6 +12,7 @@ import PublicAuthSignInBlockerOverlay from '@/app/frontend_public_auth/auth_sign
 import PublicAuthSignInErrorBoundary from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInErrorBoundary';
 import PublicAuthSignInForm from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInForm';
 import PublicAuthSignInHero from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInHero';
+import PublicAuthSignInMfaForm from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInMfaForm';
 import PublicAuthSignInRoleSelector from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInRoleSelector';
 import { PUBLIC_AUTH_SIGN_IN_ROUTES } from '@/app/frontend_public_auth/auth_sign_in/config/public_auth_sign_in.url_config';
 import { usePublicAuthIdempotencyKey } from '@/app/frontend_public_auth/auth_sign_in/hooks/usePublicAuthSignInIdempotencyKey';
@@ -19,6 +20,7 @@ import {
   extractPublicAuthLoginValidationErrors,
   resolvePublicAuthLoginErrorMessage,
   usePublicAuthLoginMutation,
+  usePublicAuthMfaVerifyMutation,
 } from '@/app/frontend_public_auth/auth_sign_in/hooks/usePublicAuthSignInMutation';
 import { createPublicAuthLoginSchema } from '@/app/frontend_public_auth/auth_sign_in/schemas/public_auth_sign_in.schemas';
 import {
@@ -47,6 +49,8 @@ export default function PublicAuthSignInPage() {
   const [selectedRole, setSelectedRole] = useState<RoleOptionConfig>(DEFAULT_ROLE);
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [registeredNotice, setRegisteredNotice] = useState(false);
+  const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
+  const [mfaError, setMfaError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const redirectTimeoutRef = useRef<number | null>(null);
   const focusTimeoutRef = useRef<number | null>(null);
@@ -67,6 +71,7 @@ export default function PublicAuthSignInPage() {
 
   const { getKey, clearKey } = usePublicAuthIdempotencyKey();
   const loginMutation = usePublicAuthLoginMutation();
+  const mfaVerifyMutation = usePublicAuthMfaVerifyMutation();
 
   const validationSchema = useMemo(
     () =>
@@ -114,7 +119,47 @@ export default function PublicAuthSignInPage() {
     setValue('role', role.id, { shouldValidate: true, shouldDirty: true });
   };
 
-  const isBusy = loginMutation.isPending || isSubmitting;
+  const isBusy = loginMutation.isPending || mfaVerifyMutation.isPending || isSubmitting;
+
+  const completeAuthenticatedRedirect = (effectiveRole: RoleOptionConfig['id'], mustChangePassword: boolean) => {
+    setLoginSuccess(true);
+    const forcedTarget = PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS[effectiveRole];
+    const target =
+      mustChangePassword && forcedTarget
+        ? forcedTarget
+        : (PUBLIC_AUTH_ROLE_REDIRECTS[effectiveRole] ?? PUBLIC_AUTH_ROLE_REDIRECTS.admin);
+    router.replace(target);
+    if (redirectTimeoutRef.current !== null) window.clearTimeout(redirectTimeoutRef.current);
+    redirectTimeoutRef.current = window.setTimeout(() => {
+      if (
+        typeof window !== 'undefined' &&
+        (window.location.pathname.startsWith('/frontend_public_auth') || window.location.pathname.startsWith('/auth'))
+      ) {
+        window.location.href = target;
+      }
+    }, REDIRECT_FALLBACK_DELAY_MS);
+  };
+
+  const handleMfaVerify = async (code: string, isRecoveryCode: boolean) => {
+    if (!mfaChallengeToken) return;
+    setMfaError(null);
+    try {
+      const envelope = await mfaVerifyMutation.mutateAsync({ mfaChallengeToken, code, isRecoveryCode });
+      const data = envelope?.success ? envelope.data : null;
+      completeAuthenticatedRedirect(data?.role ?? selectedRole.id, Boolean(data?.mustChangePassword));
+    } catch (error) {
+      setMfaError(
+        resolvePublicAuthLoginErrorMessage(error, {
+          configuration: t('errors.configuration'),
+          connection: t('errors.connection'),
+          requestFailed: t('errors.requestFailed'),
+          unexpected: t('errors.unexpected'),
+          invalidCredentials: t('errors.mfaInvalidCode'),
+          rateLimited: t('errors.rateLimited'),
+        }),
+      );
+    }
+  };
 
   const onSubmit = async (data: PublicAuthLoginFormData) => {
     try {
@@ -125,29 +170,18 @@ export default function PublicAuthSignInPage() {
       });
       clearKey();
 
+      if (loginEnvelope?.success && loginEnvelope.data?.mfaRequired && loginEnvelope.data.mfaChallengeToken) {
+        setMfaError(null);
+        setMfaChallengeToken(loginEnvelope.data.mfaChallengeToken);
+        return;
+      }
+
       const mustChangePassword = Boolean(
         loginEnvelope?.success && loginEnvelope.data && loginEnvelope.data.mustChangePassword,
       );
-
-      setLoginSuccess(true);
       const effectiveRole =
         loginEnvelope?.success && loginEnvelope.data ? loginEnvelope.data.role : data.role;
-      const forcedTarget = PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS[effectiveRole];
-      const target =
-        mustChangePassword && forcedTarget
-          ? forcedTarget
-          : (PUBLIC_AUTH_ROLE_REDIRECTS[effectiveRole] ?? PUBLIC_AUTH_ROLE_REDIRECTS.admin);
-      router.replace(target);
-
-      if (redirectTimeoutRef.current !== null) window.clearTimeout(redirectTimeoutRef.current);
-      redirectTimeoutRef.current = window.setTimeout(() => {
-        if (
-          typeof window !== 'undefined' &&
-          (window.location.pathname.startsWith('/frontend_public_auth') || window.location.pathname.startsWith('/auth'))
-        ) {
-          window.location.href = target;
-        }
-      }, REDIRECT_FALLBACK_DELAY_MS);
+      completeAuthenticatedRedirect(effectiveRole, mustChangePassword);
     } catch (error) {
       const fieldMap: Record<string, keyof PublicAuthLoginFormData> = {
         email: 'email',
@@ -234,31 +268,45 @@ export default function PublicAuthSignInPage() {
                 </p>
               )}
 
-              <PublicAuthSignInRoleSelector
-                roles={ROLES}
-                selectedRole={selectedRole}
-                disabled={isBusy}
-                onSelect={handleRoleSelect}
-              />
+              {mfaChallengeToken ? (
+                <PublicAuthSignInMfaForm
+                  isBusy={isBusy}
+                  errorMessage={mfaError}
+                  onVerify={handleMfaVerify}
+                  onCancel={() => {
+                    setMfaChallengeToken(null);
+                    setMfaError(null);
+                  }}
+                />
+              ) : (
+                <>
+                  <PublicAuthSignInRoleSelector
+                    roles={ROLES}
+                    selectedRole={selectedRole}
+                    disabled={isBusy}
+                    onSelect={handleRoleSelect}
+                  />
 
-              <PublicAuthSignInForm
-                formRef={formRef}
-                selectedRoleId={selectedRole.id}
-                isBusy={isBusy}
-                loginSuccess={loginSuccess}
-                showPw={showPw}
-                onTogglePw={() => setShowPw((prev) => !prev)}
-                forgotPasswordHref={PUBLIC_AUTH_SIGN_IN_ROUTES.forgotPassword}
-                signupHref={PUBLIC_AUTH_SIGN_IN_ROUTES.signup}
-                requiredLabel={t('COMMON.required')}
-                hidePasswordLabel={t('PASSWORD.hide')}
-                showPasswordLabel={t('PASSWORD.show')}
-                register={register}
-                errors={errors}
-                handleSubmit={handleSubmit}
-                onSubmit={onSubmit}
-                onInvalid={scheduleInvalidFocus}
-              />
+                  <PublicAuthSignInForm
+                    formRef={formRef}
+                    selectedRoleId={selectedRole.id}
+                    isBusy={isBusy}
+                    loginSuccess={loginSuccess}
+                    showPw={showPw}
+                    onTogglePw={() => setShowPw((prev) => !prev)}
+                    forgotPasswordHref={PUBLIC_AUTH_SIGN_IN_ROUTES.forgotPassword}
+                    signupHref={PUBLIC_AUTH_SIGN_IN_ROUTES.signup}
+                    requiredLabel={t('COMMON.required')}
+                    hidePasswordLabel={t('PASSWORD.hide')}
+                    showPasswordLabel={t('PASSWORD.show')}
+                    register={register}
+                    errors={errors}
+                    handleSubmit={handleSubmit}
+                    onSubmit={onSubmit}
+                    onInvalid={scheduleInvalidFocus}
+                  />
+                </>
+              )}
             </PublicAuthSignInErrorBoundary>
           </div>
         </div>

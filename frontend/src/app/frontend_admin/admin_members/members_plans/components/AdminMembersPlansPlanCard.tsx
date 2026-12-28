@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 interface AdminMembersPlansPlanCardProps {
   plan: AdminPlansPlan;
   locale: string;
+  branchDisplayName?: string;
   onEdit: (plan: AdminPlansPlan) => void;
   onDelete: (planId: string) => void;
   onToggleStatus?: (plan: AdminPlansPlan) => void;
@@ -18,6 +19,7 @@ interface AdminMembersPlansPlanCardProps {
 export function AdminMembersPlansPlanCard({
   plan,
   locale,
+  branchDisplayName,
   onEdit,
   onDelete,
   onToggleStatus,
@@ -33,7 +35,9 @@ export function AdminMembersPlansPlanCard({
         : t('STATUS_UNKNOWN');
   const isActive = plan.status === ADMIN_PLANS_STATUS_VALUES[0];
   const allBranchesText = tOr('ALL_BRANCHES', 'All Branches');
-  const branchLabel = !plan.branchApplicability || plan.branchApplicability === 'ALL' || plan.branchApplicability === 'All Branches' ? allBranchesText : plan.branchApplicability;
+  const branchLabel = !plan.branchApplicability || plan.branchApplicability === 'ALL' || plan.branchApplicability === 'All Branches'
+    ? allBranchesText
+    : (branchDisplayName ?? plan.branchApplicability);
   const branchBadgeClass =
     branchLabel === allBranchesText
       ? 'border-info bg-info-bg text-info-text'

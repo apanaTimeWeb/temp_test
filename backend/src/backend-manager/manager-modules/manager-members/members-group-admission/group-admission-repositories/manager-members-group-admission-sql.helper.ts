@@ -10,12 +10,16 @@ export async function assertGroupApplicantsNotBlacklisted(
   manager: EntityManager,
   libraryId: string,
   branchId: string,
-  members: ReadonlyArray<{ readonly phone: string }>,
+  members: ReadonlyArray<{ readonly phone: string; readonly parentPhone?: string | null }>,
   coordinatorPhone?: string,
 ): Promise<void> {
   const phones = Array.from(
     new Set(
-      [...members.map((m) => m.phone), ...(coordinatorPhone ? [coordinatorPhone] : [])]
+      [
+        ...members.map((m) => m.phone),
+        ...members.map((m) => m.parentPhone ?? ''),
+        ...(coordinatorPhone ? [coordinatorPhone] : []),
+      ]
         .map((raw) => String(raw ?? '').replace(/\D/g, '').slice(-10))
         .filter((digits) => digits.length >= 7),
     ),
@@ -23,7 +27,7 @@ export async function assertGroupApplicantsNotBlacklisted(
   if (phones.length === 0) return;
   const banRows = (await manager.query(SQL_CHECK_BLACKLIST_BATCH, [libraryId, branchId, phones])) as Array<{ id: string }>;
   if (banRows[0]) {
-    throw new ManagerGroupAdmissionConflictException('One or more applicants or the coordinator are currently blacklisted');
+    throw new ManagerGroupAdmissionConflictException('One or more applicants, guardians, or the coordinator are currently blacklisted');
   }
 }
 
@@ -42,19 +46,28 @@ export async function assertGroupPhonesNotActiveMembers(
   if (phones.length === 0) return;
   const dupRows = (await manager.query(
     `SELECT phone FROM public.admin_members
-      WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'
+      WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('ACTIVE', 'SUSPENDED')
         AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ANY($2::text[])
       LIMIT 1`,
     [libraryId, phones],
   )) as Array<{ phone: string }>;
   if (dupRows[0]) {
-    throw new ManagerGroupAdmissionConflictException('One or more member phone numbers already belong to active members');
+    throw new ManagerGroupAdmissionConflictException('One or more member phone numbers already belong to active or suspended members');
   }
 }
 
 export const buildSqlQuery1 = (whereExtra: string, limitParamIdx: number, offsetParamIdx: number): string =>
   `SELECT g.id, g.branch_id, g.group_name, g.organization_name, g.coordinator_name, g.coordinator_phone,
-          g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text, g.currency, g.status::text AS status,
+          g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text,
+          COALESCE((
+            SELECT SUM(sub.due_amount_minor)::bigint::text
+              FROM public.manager_member_subscriptions sub
+              JOIN public.admin_members am
+                ON am.id = sub.member_id AND am.library_id = sub.library_id AND am.branch_id = sub.branch_id AND am.deleted_at IS NULL
+             WHERE sub.library_id = g.library_id AND sub.branch_id = g.branch_id
+               AND am.admission_group_id = g.id AND sub.deleted_at IS NULL
+          ), '0') AS due_minor,
+          g.currency, g.status::text AS status,
           g.created_at::text,
           (SELECT sh.name
              FROM public.admin_members am

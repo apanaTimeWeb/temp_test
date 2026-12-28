@@ -77,12 +77,13 @@ export async function queryAdminDashboardReports(
            AND status::text = 'APPROVED'
            AND expense_date >= bounds.start_date AND expense_date <= bounds.today${branchFilter})
         + ${totalsPayrollSql})::text AS total_expense_minor,
-       (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
-          FROM public.admin_refunds
-         WHERE library_id = $1::uuid AND deleted_at IS NULL AND security_deposit_id IS NULL AND currency = report_currency.code
-           AND status::text IN ('PROCESSED', 'DISBURSED')
-           AND COALESCE(processed_date, (created_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date
-           AND COALESCE(processed_date, (created_at AT TIME ZONE bounds.tz)::date) <= bounds.today${branchFilter}) AS total_refund_minor,
+       (SELECT COALESCE(SUM(ar.refund_amount_minor), 0)::text
+          FROM public.admin_refunds ar
+         WHERE ar.library_id = $1::uuid AND ar.deleted_at IS NULL AND ar.security_deposit_id IS NULL AND ar.currency = report_currency.code
+           AND ar.status::text IN ('PROCESSED', 'DISBURSED')
+           AND (ar.payment_id IS NULL OR EXISTS (SELECT 1 FROM public.admin_payments ap WHERE ap.id = ar.payment_id AND ap.library_id = $1::uuid AND ap.status::text IN ('PAID', 'COMPLETED') AND ap.deleted_at IS NULL))
+           AND COALESCE(ar.processed_date, (ar.created_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date
+           AND COALESCE(ar.processed_date, (ar.created_at AT TIME ZONE bounds.tz)::date) <= bounds.today${branchId ? ` AND ar.branch_id = $3::uuid` : ''}) AS total_refund_minor,
        (SELECT COUNT(*)::int FROM public.admin_members
          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}) AS total_active_members,
        report_currency.code AS currency_code
@@ -128,7 +129,7 @@ export async function queryAdminDashboardReports(
             (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL) AS total_seats,
             ((SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0) FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.currency = report_currency.code AND p.status::text IN ('PAID', 'COMPLETED') AND p.payment_date >= bounds.start_date AND p.payment_date <= bounds.today) + ${branchDepositSql})::text AS revenue_minor,
             ((SELECT COALESCE(SUM(e.amount_minor), 0) FROM public.admin_expenses e WHERE e.library_id = $1::uuid AND e.branch_id = b.id AND e.deleted_at IS NULL AND e.currency = report_currency.code AND e.status::text = 'APPROVED' AND e.expense_date >= bounds.start_date AND e.expense_date <= bounds.today) + ${branchPayrollSql})::text AS expense_minor,
-            (SELECT COALESCE(SUM(rf.refund_amount_minor), 0)::text FROM public.admin_refunds rf WHERE rf.library_id = $1::uuid AND rf.branch_id = b.id AND rf.deleted_at IS NULL AND rf.security_deposit_id IS NULL AND rf.currency = report_currency.code AND rf.status::text IN ('PROCESSED', 'DISBURSED') AND COALESCE(rf.processed_date, (rf.created_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date AND COALESCE(rf.processed_date, (rf.created_at AT TIME ZONE bounds.tz)::date) <= bounds.today) AS refund_minor
+            (SELECT COALESCE(SUM(rf.refund_amount_minor), 0)::text FROM public.admin_refunds rf WHERE rf.library_id = $1::uuid AND rf.branch_id = b.id AND rf.deleted_at IS NULL AND rf.security_deposit_id IS NULL AND rf.currency = report_currency.code AND rf.status::text IN ('PROCESSED', 'DISBURSED') AND (rf.payment_id IS NULL OR EXISTS (SELECT 1 FROM public.admin_payments ap WHERE ap.id = rf.payment_id AND ap.library_id = $1::uuid AND ap.status::text IN ('PAID', 'COMPLETED') AND ap.deleted_at IS NULL)) AND COALESCE(rf.processed_date, (rf.created_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date AND COALESCE(rf.processed_date, (rf.created_at AT TIME ZONE bounds.tz)::date) <= bounds.today) AS refund_minor
        FROM public.branches b
        CROSS JOIN bounds CROSS JOIN report_currency
       WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilterB}
@@ -149,7 +150,7 @@ export async function queryAdminDashboardReports(
          SELECT to_char(date_trunc('month', COALESCE(refunded_date, (updated_at AT TIME ZONE bounds.tz)::date)::timestamp), 'YYYY-MM') AS month_key,
                 COALESCE(SUM(CASE WHEN status::text = 'FORFEITED' THEN deposit_amount_minor ELSE deduction_amount_minor END), 0) AS amt
            FROM public.admin_security_deposits, bounds, report_currency
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code AND (status::text = 'FORFEITED' OR (status::text = 'REFUNDED' AND deduction_amount_minor > 0)) AND COALESCE(refunded_date, (updated_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date AND COALESCE(refunded_date, (updated_at AT TIME ZONE bounds.tz)::date) <= bounds.today${branchFilter}
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code AND (status::text = 'FORFEITED' OR (status::text IN ('REFUNDED', 'HELD') AND COALESCE(deduction_amount_minor, 0) > 0)) AND COALESCE(refunded_date, (updated_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date AND COALESCE(refunded_date, (updated_at AT TIME ZONE bounds.tz)::date) <= bounds.today${branchFilter}
           GROUP BY 1
        ) inc GROUP BY 1
      ),
@@ -168,9 +169,9 @@ export async function queryAdminDashboardReports(
        ) exp_u GROUP BY 1
      ),
      ref AS (
-       SELECT to_char(date_trunc('month', COALESCE(processed_date::timestamp, created_at AT TIME ZONE bounds.tz)), 'YYYY-MM') AS month_key, COALESCE(SUM(refund_amount_minor), 0) AS amt
-         FROM public.admin_refunds, bounds, report_currency
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND security_deposit_id IS NULL AND currency = report_currency.code AND status::text IN ('PROCESSED', 'DISBURSED') AND COALESCE(processed_date, (created_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date AND COALESCE(processed_date, (created_at AT TIME ZONE bounds.tz)::date) <= bounds.today${branchFilter}
+       SELECT to_char(date_trunc('month', COALESCE(ar.processed_date::timestamp, ar.created_at AT TIME ZONE bounds.tz)), 'YYYY-MM') AS month_key, COALESCE(SUM(ar.refund_amount_minor), 0) AS amt
+         FROM public.admin_refunds ar, bounds, report_currency
+        WHERE ar.library_id = $1::uuid AND ar.deleted_at IS NULL AND ar.security_deposit_id IS NULL AND ar.currency = report_currency.code AND ar.status::text IN ('PROCESSED', 'DISBURSED') AND (ar.payment_id IS NULL OR EXISTS (SELECT 1 FROM public.admin_payments ap WHERE ap.id = ar.payment_id AND ap.library_id = $1::uuid AND ap.status::text IN ('PAID', 'COMPLETED') AND ap.deleted_at IS NULL)) AND COALESCE(ar.processed_date, (ar.created_at AT TIME ZONE bounds.tz)::date) >= bounds.start_date AND COALESCE(ar.processed_date, (ar.created_at AT TIME ZONE bounds.tz)::date) <= bounds.today${branchId ? ` AND ar.branch_id = $3::uuid` : ''}
         GROUP BY 1
      ),
      mem AS (

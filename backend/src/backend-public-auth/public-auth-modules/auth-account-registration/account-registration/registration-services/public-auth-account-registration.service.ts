@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates payload-bound idempotent account registration, validation, locks, outbox, and role assignment (Rule 8, 36, 41, 103).
 // FLOW: PublicAuthAccountRegistrationCommandController -> PublicAuthAccountRegistrationService -> Repositories -> Master PostgreSQL
 
-import { createHash, randomBytes, randomUUID, scrypt as scryptCallback } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
 import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
@@ -28,6 +28,7 @@ import {
   PublicAuthRegistrationValidationException,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
 import { PublicAuthRegistrationMapper } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
+import { resolveRuntimeJwtSecret } from '@/core/security/core-jwt-secret.helper.js';
 import { PublicAuthRegistrationReadRepository } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-repositories/public-auth-registration-read.repository.js';
 import { PublicAuthRegistrationWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-repositories/public-auth-registration-write.repository.js';
 
@@ -298,5 +299,97 @@ export class PublicAuthAccountRegistrationService {
       this.logger.error(`[${requestId}] Account registration transaction failed`, err instanceof Error ? err.stack : undefined);
       throw new PublicAuthRegistrationTransactionFailedException();
     }
+  }
+
+  /**
+   * SEC-10: Allows a newly self-registered admin account with `library_id IS NULL` to create and link
+   * a DRAFT library atomically so they are never stranded after signup.
+   */
+  async provisionOnboardingLibrary(
+    authorizationHeader: string | undefined,
+    rawInput: { readonly name?: string; readonly city?: string; readonly state?: string; readonly timezone?: string },
+    requestIdHeader?: string,
+  ): Promise<ApiSuccess<{ readonly libraryId: string; readonly code: string; readonly name: string; readonly status: 'DRAFT'; readonly timezone: string }>> {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new PublicAuthRegistrationDatabaseUnavailableException();
+    }
+    const bearer = /^Bearer\s+(\S+)$/i.exec((authorizationHeader ?? '').trim())?.[1];
+    const jwtSecret = resolveRuntimeJwtSecret();
+    if (!bearer || !jwtSecret) {
+      throw new PublicAuthRegistrationValidationException('Valid Bearer access token is required');
+    }
+    const parts = bearer.split('.');
+    if (parts.length !== 3) throw new PublicAuthRegistrationValidationException('Invalid access token');
+    const expectedSig = createHmac('sha256', jwtSecret).update(`${parts[0]}.${parts[1]}`).digest('base64url');
+    const actualBuf = Buffer.from(parts[2]);
+    const expectedBuf = Buffer.from(expectedSig);
+    if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+      throw new PublicAuthRegistrationValidationException('Invalid access token signature');
+    }
+    let claims: Record<string, unknown>;
+    try {
+      claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as Record<string, unknown>;
+    } catch {
+      throw new PublicAuthRegistrationValidationException('Invalid access token payload');
+    }
+    if (claims.tokenType === 'refresh' || (typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now())) {
+      throw new PublicAuthRegistrationValidationException('Access token expired or invalid');
+    }
+    const userId = typeof claims.sub === 'string' ? claims.sub.trim() : '';
+    const name = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.name ?? ''));
+    const city = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.city ?? ''));
+    const state = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.state ?? '')) || null;
+    const timezone = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.timezone ?? '')) || 'Asia/Kolkata';
+    if (!userId || name.length < 2 || city.length < 2) {
+      throw new PublicAuthRegistrationValidationException('Library name and city (min 2 chars) are required');
+    }
+    const requestId = requestIdHeader && UUID_V4_RE.test(requestIdHeader) ? requestIdHeader : randomUUID();
+
+    return this.dataSource.transaction(async (manager) => {
+      const assignment = await this.readRepository.findAdminAssignmentForUpdate(manager, userId);
+      if (!assignment) {
+        throw new PublicAuthRegistrationRoleProvisioningException();
+      }
+      if (assignment.libraryId) {
+        throw new PublicAuthRegistrationValidationException('Account is already linked to a library');
+      }
+      const ownerProfile = await this.readRepository.findOwnerProfileById(manager, userId);
+      const libraryId = randomUUID();
+      const code = `LIB-${randomBytes(3).toString('hex').toUpperCase()}`;
+      await this.writeRepository.createDraftLibraryAndLinkAssignment(manager, {
+        libraryId,
+        assignmentId: assignment.id,
+        code,
+        name,
+        city,
+        state,
+        ownerName: ownerProfile?.displayName ?? null,
+        contactEmail: ownerProfile?.email ?? null,
+        contactPhone: ownerProfile?.phone ?? null,
+        timezone,
+      });
+      await this.writeRepository.insertOutboxEvent(manager, {
+        eventType: 'LIBRARY.ONBOARDING.DRAFT_CREATED',
+        aggregateId: libraryId,
+        payload: { libraryId, ownerUserId: userId, code, name, city, status: 'DRAFT' },
+      });
+      await this.writeRepository.insertAuditLog(manager, {
+        actorId: userId,
+        actorRole: 'ADMIN',
+        operation: 'ONBOARDING_LIBRARY_CREATED',
+        resourceType: 'library',
+        resourceId: libraryId,
+        requestId,
+        detail: 'Self-signup owner provisioned DRAFT library and linked role assignment',
+        newValue: { libraryId, code, name, city, status: 'DRAFT' },
+      });
+      return {
+        success: true as const,
+        message: 'AUTH.ONBOARDING_LIBRARY_CREATED',
+        data: { libraryId, code, name, status: 'DRAFT' as const, timezone },
+        requestId,
+        statusCode: HttpStatus.CREATED,
+      };
+    });
   }
 }

@@ -45,7 +45,8 @@ export class AdminShiftsManagementReadRepository {
        LEFT JOIN public.branches b
          ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
        LEFT JOIN public.admin_members m
-         ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
+         ON (m.shift_id = s.id OR s.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+         AND m.library_id = s.library_id AND m.branch_id = s.branch_id
          AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL
        WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
        GROUP BY s.id, s.library_id, s.branch_id, b.name, s.name, s.start_time, s.end_time,
@@ -71,7 +72,8 @@ export class AdminShiftsManagementReadRepository {
               s.name, s.start_time, s.end_time, s.monthly_price_minor::text AS monthly_fee_minor,
               s.currency, s.capacity,
               (SELECT COUNT(*)::int FROM public.admin_members m
-                WHERE m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
+                WHERE (m.shift_id = s.id OR s.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+                  AND m.library_id = s.library_id AND m.branch_id = s.branch_id
                   AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL) AS occupancy,
               CASE WHEN s.active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, s.created_at
        FROM public.admin_shifts s
@@ -96,7 +98,8 @@ export class AdminShiftsManagementReadRepository {
     const rows = (await manager.query(
       `SELECT 1 AS found
        FROM public.admin_members
-       WHERE library_id = $1::uuid AND shift_id = $2::uuid
+       WHERE library_id = $1::uuid
+         AND (shift_id = $2::uuid OR $2::uuid = ANY(COALESCE(additional_shift_ids, '{}'::uuid[])))
          AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL
        LIMIT 1`,
       [libraryId, shiftId],

@@ -57,6 +57,7 @@ export class GroupAdmissionMemberItemDto {
   @IsOptional() @IsEmail() @MaxLength(MANAGER_GROUP_ADMISSION_LIMITS.EMAIL_MAX)
   email?: string;
 
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() planId?: string;
   @ApiProperty({ format: 'uuid' }) @IsUUID() shiftId!: string;
   @ApiProperty({ format: 'uuid' }) @IsUUID() seatId!: string;
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() lockerId?: string;

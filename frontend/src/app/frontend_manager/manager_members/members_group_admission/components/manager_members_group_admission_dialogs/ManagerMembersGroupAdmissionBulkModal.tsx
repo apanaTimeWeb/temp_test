@@ -105,7 +105,8 @@ export function ManagerMembersGroupAdmissionBulkModal({
       for (let i = 0; i < dataRows.length; i += 1) {
         const parts = dataRows[i] ?? [];
         if (parts[0]) {
-          const cleanPhone = (parts[1] || '').replace(/\D/g, '').slice(0, 10);
+          // OPS-06: Take trailing 10 digits so country-prefixed numbers like +919876543210 parse cleanly.
+          const cleanPhone = (parts[1] || '').replace(/\D/g, '').slice(-10);
           rows.push({
             id: `csv-${i + 1}`,
             name: parts[0].slice(0, 120),
@@ -247,16 +248,18 @@ export function ManagerMembersGroupAdmissionBulkModal({
                     <th className="p-2">Name</th>
                     <th className="p-2">Phone</th>
                     <th className="p-2">Email</th>
+                    <th className="p-2">Plan</th>
                     <th className="p-2">Shift</th>
                     <th className="p-2">Assigned Adjacent Seat</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {parsedRows.slice(0, 10).map((row, idx) => (
+                  {parsedRows.slice(0, 10).map((row) => (
                     <tr key={`${row.id}-${row.phone || row.name}`} className="border-b border-border last:border-0">
                       <td className="p-2 font-medium">{row.name}</td>
                       <td className="p-2 font-mono">{row.phone}</td>
                       <td className="p-2">{row.email}</td>
+                      <td className="p-2">{row.plan || bulkMeta.planName || '—'}</td>
                       <td className="p-2">{row.shift}</td>
                       <td className="p-2 font-mono text-primary-text font-bold flex items-center gap-1.5">
                         <Armchair size={13} className="text-primary-text" />

@@ -123,6 +123,10 @@ describe('AdminSettingsProfile unit suite', () => {
       () => service.updateProfile(LIB_ID, { libraryName: 'A', contactEmail: 'a@b.co', contactPhone: '12345', logoUrl: 'javascript:alert(1)' }, ACTOR),
       AdminSettingsProfileValidationException,
     );
+    await assert.rejects(
+      () => service.updateProfile(LIB_ID, { libraryName: 'A', contactEmail: 'a@b.co', contactPhone: '12345', currencyCode: 'ZZZ' }, ACTOR),
+      AdminSettingsProfileValidationException,
+    );
 
     const res = await service.updateProfile(
       LIB_ID,
@@ -251,7 +255,24 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.ok(sqls[0].includes('ORDER BY last_seen_at DESC, id DESC'));
     assert.ok(sqls[1].includes('ORDER BY occurred_at DESC, id DESC'));
     assert.ok(sqls[2].includes('FOR UPDATE'));
-    assert.ok(sqls[3].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'));
+    assert.ok(sqls[3].includes('SELECT currency_code FROM public.admin_profile_settings'));
+    assert.ok(sqls[4].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'));
+
+    // SEC-06: Reject currency mutation when non-deleted financial records exist.
+    const lockedCurrencyManager = {
+      query: async (sql: string) => {
+        if (sql.includes('SELECT currency_code')) return [{ currency_code: 'INR' }];
+        if (sql.includes('admin_payments') && sql.includes('admin_expenses')) return [{ has_records: true }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => writeRepo.upsertProfile(lockedCurrencyManager, {
+        libraryId: LIB_ID, libraryName: 'Lib', contactEmail: 'a@b.co', contactPhone: '123456',
+        businessTimezone: 'Asia/Kolkata', currencyCode: 'USD',
+      }),
+      AdminSettingsProfileConflictException,
+    );
 
     const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
     const pwSqls: string[] = [];

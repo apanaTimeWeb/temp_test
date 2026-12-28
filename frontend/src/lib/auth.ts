@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { removeBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { frontendRuntimeConfig, getPublicAuthRuntimeConfig } from '@/lib/env';
 
@@ -407,9 +408,23 @@ export function clearAuthState(role?: AuthRole): void {
   notifyAuthCleared();
 }
 
-async function runWithCrossTabLock<T>(lockName: string, fn: () => Promise<T>): Promise<T> {
+async function runWithCrossTabLock<T>(lockName: string, fn: () => Promise<T>): Promise<T | null> {
   if (typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function') {
-    return navigator.locks.request(lockName, fn);
+    const lockController = new AbortController();
+    const lockTimer = setTimeout(() => lockController.abort(), 12_000);
+    try {
+      return await navigator.locks.request(lockName, { signal: lockController.signal }, async () => {
+        clearTimeout(lockTimer);
+        return fn();
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        return null;
+      }
+      throw err;
+    } finally {
+      clearTimeout(lockTimer);
+    }
   }
   return fn();
 }
@@ -448,11 +463,14 @@ export async function refreshAuthSession(role?: AuthRole, force = false): Promis
 
     const refreshPath = getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_REFRESH_PATH;
     const endpoint = buildRefreshEndpointUrl(refreshPath);
+    const fetchController = new AbortController();
+    const fetchTimer = setTimeout(() => fetchController.abort(), 10_000);
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
         credentials: 'include',
         cache: 'no-store',
+        signal: fetchController.signal,
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
@@ -461,7 +479,8 @@ export async function refreshAuthSession(role?: AuthRole, force = false): Promis
         body: JSON.stringify({ refreshToken }),
       });
 
-      if (res.status === 401 || res.status === 403) {
+      // Only clear session on 401 (expired/invalid refresh token); never nuke all tabs on transient 403/5xx.
+      if (res.status === StatusCodes.UNAUTHORIZED) {
         clearAuthState(resolvedRole ?? undefined);
         return null;
       }
@@ -481,6 +500,8 @@ export async function refreshAuthSession(role?: AuthRole, force = false): Promis
       return json.data.accessToken;
     } catch {
       return null;
+    } finally {
+      clearTimeout(fetchTimer);
     }
   }).finally(() => {
     inFlightRefreshByRole.delete(lockKey);

@@ -132,12 +132,29 @@ export class SuperadminWebhooksEndpointsReadRepository {
     }
   }
 
+  /** Reads the encrypted HMAC signing secret internally for outbound webhook signing (never exposed in API DTOs). */
+  async findEncryptedSecretByIdAsync(id: string): Promise<string | null> {
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT secret_encrypted FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ secret_encrypted?: string | null }>;
+      return typeof rows[0]?.secret_encrypted === 'string' && rows[0].secret_encrypted.trim().length > 0
+        ? rows[0].secret_encrypted
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * @description Upserts a webhook endpoint record in PostgreSQL with transactional audit + outbox.
    */
   async saveAsync(
     record: WebhookEndpointRecord,
     actor?: { actorId?: string; roleId?: string },
+    secretEncrypted?: string | null,
   ): Promise<WebhookEndpointRecord> {
     const ds = this.assertDataSource();
     try {
@@ -145,9 +162,9 @@ export class SuperadminWebhooksEndpointsReadRepository {
         const rows = extractReturningRows<WebhookEndpointRow>(await exec(
           `INSERT INTO public.superadmin_webhooks_endpoints_records (
              id, library_id, url, description, secret_masked, events, enabled,
-             last_delivered_at, success_rate, created_at, updated_at, deleted_at
+             last_delivered_at, success_rate, created_at, secret_encrypted, updated_at, deleted_at
            )
-           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::timestamptz, NOW(), NULL)
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::timestamptz, $11, NOW(), NULL)
            ON CONFLICT (id) DO UPDATE SET
              library_id = EXCLUDED.library_id,
              url = EXCLUDED.url,
@@ -157,10 +174,11 @@ export class SuperadminWebhooksEndpointsReadRepository {
              enabled = EXCLUDED.enabled,
              last_delivered_at = EXCLUDED.last_delivered_at,
              success_rate = EXCLUDED.success_rate,
+             secret_encrypted = COALESCE(EXCLUDED.secret_encrypted, public.superadmin_webhooks_endpoints_records.secret_encrypted),
              updated_at = NOW()
            WHERE public.superadmin_webhooks_endpoints_records.deleted_at IS NULL
            RETURNING ${WEBHOOK_ENDPOINT_SELECT_COLUMNS}`,
-          [record.id, record.libraryId, record.url, record.description ?? null, record.secretMasked ?? null, JSON.stringify(record.events ?? []), Boolean(record.enabled), record.lastDeliveredAt ?? null, record.successRate ?? null, record.createdAt],
+          [record.id, record.libraryId, record.url, record.description ?? null, record.secretMasked ?? null, JSON.stringify(record.events ?? []), Boolean(record.enabled), record.lastDeliveredAt ?? null, record.successRate ?? null, record.createdAt, secretEncrypted ?? null],
         ));
         if (!rows[0]) throw new ConflictException({ errorCode: 'WEBHOOKS.ENDPOINTS.CONFLICT_DELETED', message: 'Webhook endpoint record is soft-deleted and cannot be updated.' });
         await appendIntegrationsAuditAndOutbox(exec, {

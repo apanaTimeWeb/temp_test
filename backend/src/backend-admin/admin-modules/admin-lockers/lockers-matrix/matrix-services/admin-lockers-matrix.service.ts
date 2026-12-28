@@ -224,6 +224,9 @@ export class AdminLockersMatrixService {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validLockerId, validBranchId);
         if (!existing) throw new AdminLockersMatrixNotFoundException('Locker not found');
         if (dto.status === 'OCCUPIED' && existing.status === 'OCCUPIED') throw new AdminLockersMatrixConflictException('Locker is already occupied');
+        if (dto.status === 'OCCUPIED' && existing.status === 'MAINTENANCE') {
+          throw new AdminLockersMatrixConflictException('Mark locker as FREE before assigning it to a member');
+        }
         if (dto.status === 'MAINTENANCE' && (existing.status === 'OCCUPIED' || existing.allotted_member_id)) {
           throw new AdminLockersMatrixConflictException('Release locker before marking it under maintenance');
         }

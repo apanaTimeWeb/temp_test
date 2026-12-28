@@ -212,6 +212,7 @@ export class AdminFinanceRefundsService {
         let authoritativeDepositHeldMinor = dto.depositHeldMinor ?? 0;
         let authoritativeDeductionMinor = dto.deductionAmountMinor ?? 0;
         let authoritativeCurrency = (dto.currency ?? ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY).toUpperCase();
+        let lockedDepositCurrency: string | null = null;
         if (securityDepositId) {
           const depRows = (await manager.query(
             `SELECT deposit_amount_minor::text AS deposit_amount_minor, COALESCE(deduction_amount_minor, 0)::text AS deduction_amount_minor, currency
@@ -248,7 +249,8 @@ export class AdminFinanceRefundsService {
           }
           authoritativeDepositHeldMinor = Number(heldBig);
           authoritativeDeductionMinor = Number(effDeductBig);
-          authoritativeCurrency = dep.currency.toUpperCase();
+          lockedDepositCurrency = dep.currency.toUpperCase();
+          authoritativeCurrency = lockedDepositCurrency;
         }
         if (paymentId) {
           const payRows = (await manager.query(
@@ -261,7 +263,11 @@ export class AdminFinanceRefundsService {
           )) as Array<{ total_paid_minor: string; currency: string }>;
           const pay = payRows[0];
           if (!pay) throw new AdminFinanceRefundsNotFoundException('Referenced payment not found');
-          if (dto.currency && dto.currency.toUpperCase() !== pay.currency.toUpperCase()) {
+          const payCurrency = pay.currency.toUpperCase();
+          if (lockedDepositCurrency && payCurrency !== lockedDepositCurrency) {
+            throw new AdminFinanceRefundsValidationException('Payment currency must match security deposit currency');
+          }
+          if (dto.currency && dto.currency.toUpperCase() !== payCurrency) {
             throw new AdminFinanceRefundsValidationException('Refund currency must match payment currency');
           }
           const priorRefRows = (await manager.query(
@@ -277,7 +283,25 @@ export class AdminFinanceRefundsService {
           if (alreadyRefBig + BigInt(dto.refundAmountMinor) > totalPaidBig) {
             throw new AdminFinanceRefundsValidationException('Cumulative refund exceeds payment total paid amount');
           }
-          authoritativeCurrency = pay.currency.toUpperCase();
+          authoritativeCurrency = payCurrency;
+        }
+        if (!paymentId && !securityDepositId) {
+          // FIN-01: Standalone refunds fail closed on missing member, scope both subqueries by m.currency, and avoid double-subtracting refunds linked to already-REFUNDED payments.
+          const mBound = await this.repository.getStandaloneRefundMemberBounds(manager, validLibraryId, branchId, memberId);
+          if (!mBound) {
+            throw new AdminFinanceRefundsNotFoundException('Member not found in branch');
+          }
+          const memberCurrency = (mBound.currency ?? ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY).trim().toUpperCase();
+          if (dto.currency && dto.currency.trim().toUpperCase() !== memberCurrency) {
+            throw new AdminFinanceRefundsValidationException(`Refund currency must match member currency (${memberCurrency})`);
+          }
+          const totalPaidBig = BigInt(mBound.total_paid_minor ?? '0');
+          const totalRefBig = BigInt(mBound.total_refunded_minor ?? '0');
+          const remainingBig = totalPaidBig > totalRefBig ? totalPaidBig - totalRefBig : 0n;
+          if (BigInt(dto.refundAmountMinor) > remainingBig) {
+            throw new AdminFinanceRefundsValidationException('Standalone refund exceeds member cumulative unrefunded paid amount; link a payment or security deposit');
+          }
+          authoritativeCurrency = memberCurrency;
         }
         const created = await this.repository.createRefund(manager, {
           libraryId: validLibraryId,

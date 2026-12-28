@@ -57,8 +57,14 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
     if (current && current.status === ManagerDailySettlementStatus.APPROVED) {
       throw new ManagerAccountingDailySettlementConflictException(true, 'Approved daily settlement cannot be overwritten.');
     }
+    if (current && current.status === ManagerDailySettlementStatus.DISCREPANCY_FLAGGED) {
+      throw new ManagerAccountingDailySettlementConflictException(true, 'Discrepancy-flagged settlement requires Admin review before resubmission.');
+    }
 
-    // U30-B03: Subtract already-settled sibling shift totals on the same date so SUM(shift rows) === daily total (zero 2x double-count).
+    const kpis = await this.getKpis(manager, libraryId, { branchId, date: settlementDate });
+    const currency = kpis.currency ?? MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY;
+
+    // U30-B03: Subtract already-settled sibling shift totals on the same date & currency (excluding REJECTED) so SUM(shift rows) === daily total.
     const siblingRows = (await manager.query(
       `SELECT
          COALESCE(SUM(cash_collected_minor), 0)::text AS cash_sum,
@@ -68,12 +74,11 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
          COALESCE(SUM(expenses_paid_minor), 0)::text AS exp_sum
        FROM public.admin_daily_settlements
        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
-         AND LOWER(shift_name) <> LOWER($4) AND deleted_at IS NULL`,
-      [libraryId, branchId, settlementDate, shiftName],
+         AND LOWER(shift_name) <> LOWER($4) AND UPPER(currency) = UPPER($5)
+         AND UPPER(COALESCE(status::text, '')) <> 'REJECTED' AND deleted_at IS NULL`,
+      [libraryId, branchId, settlementDate, shiftName, currency],
     )) as Array<{ cash_sum?: string; upi_sum?: string; card_sum?: string; bank_sum?: string; exp_sum?: string }>;
     const sib = siblingRows[0];
-
-    const kpis = await this.getKpis(manager, libraryId, { branchId, date: settlementDate });
     const opening =
       dto.openingCashMinor !== undefined
         ? BigInt(dto.openingCashMinor)
@@ -88,7 +93,6 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
     const retainedFloat = BigInt(dto.retainedFloatMinor ?? 0);
     // U30-B04: Include retained drawer float in reconciliation equation so kept chillar is never flagged as shortage.
     const diff = (actualHandover + retainedFloat) - expectedClosing;
-    const currency = kpis.currency ?? MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY;
     const status =
       diff === 0n
         ? ManagerDailySettlementStatus.PENDING_APPROVAL

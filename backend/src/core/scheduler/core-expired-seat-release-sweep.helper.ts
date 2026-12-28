@@ -28,7 +28,23 @@ export async function runExpiredSeatAutoReleaseSweep(
              WHERE pp.library_id = m.library_id AND pp.branch_id = m.branch_id AND pp.member_id = m.id
                AND pp.status::text = 'PENDING' AND pp.promised_amount_minor > 0
                AND pp.expected_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date
+               AND pp.expected_date <= (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date + 30
                AND pp.deleted_at IS NULL
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.manager_member_subscriptions sub
+             WHERE sub.library_id = m.library_id AND sub.branch_id = m.branch_id AND sub.member_id = m.id
+               AND sub.status::text = 'ACTIVE'
+               AND sub.end_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date
+               AND sub.end_date > COALESCE(m.expiry_date, (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date - 1)
+               AND sub.deleted_at IS NULL
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.manager_member_attendances ma
+             WHERE ma.library_id = m.library_id AND ma.branch_id = m.branch_id AND ma.member_id = m.id
+               AND ma.attendance_date = (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date
+               AND ma.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE', 'OVERSTAY')
+               AND ma.deleted_at IS NULL
           )
         ORDER BY m.id ASC
         LIMIT 500
@@ -72,8 +88,9 @@ export async function runExpiredSeatAutoReleaseSweep(
             SET status = 'EXPIRED'::public.manager_member_subscriptions_status_enum,
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-            AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
-        [row.library_id, row.branch_id, row.id],
+            AND status::text = 'ACTIVE' AND deleted_at IS NULL
+            AND (end_date IS NULL OR end_date < $4::date)`,
+        [row.library_id, row.branch_id, row.id, row.business_date],
       );
       const payload = {
         libraryId: row.library_id, branchId: row.branch_id, memberId: row.id,

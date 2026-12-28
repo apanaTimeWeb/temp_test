@@ -18,8 +18,13 @@ export function resolveBackupRootDir(): string {
   return path.resolve(base, 'platform', 'backups');
 }
 
-export function resolvePgBinary(tool: 'pg_dump' | 'pg_restore'): string | null {
-  const envOverride = tool === 'pg_dump' ? process.env.PG_DUMP_PATH?.trim() : process.env.PG_RESTORE_PATH?.trim();
+export function resolvePgBinary(tool: 'pg_dump' | 'pg_restore' | 'psql'): string | null {
+  const envOverride =
+    tool === 'pg_dump'
+      ? process.env.PG_DUMP_PATH?.trim()
+      : tool === 'pg_restore'
+        ? process.env.PG_RESTORE_PATH?.trim()
+        : process.env.PSQL_PATH?.trim();
   if (envOverride && existsSync(envOverride)) return envOverride;
   const exe = process.platform === 'win32' ? `${tool}.exe` : tool;
   const candidates: string[] = [];

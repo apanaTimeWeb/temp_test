@@ -113,7 +113,7 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
       [voucherId, libraryId, ref.branch_id, referralId, redeemBig.toString(), currency, dbMode, actor.actorId ?? 'SYSTEM', input.notes ?? 'Approved by Branch Manager'],
     );
     const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
-    await postReferralVoucherJournal(manager, { libraryId, branchId: ref.branch_id, voucherId, amountMinor: redeemBig, currency, entryDate });
+    await postReferralVoucherJournal(manager, { libraryId, branchId: ref.branch_id, voucherId, amountMinor: redeemBig, currency, entryDate, mode: dbMode });
     if (ref.referrer_member_id) {
       const redeemedPts = minorToRoundedMajorBigInt(redeemBig);
       await manager.query(

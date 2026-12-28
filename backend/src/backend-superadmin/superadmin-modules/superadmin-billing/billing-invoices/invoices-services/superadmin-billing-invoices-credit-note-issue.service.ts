@@ -85,12 +85,18 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
           `BILLING.INVOICES.REVISION_MISMATCH:expected=${input.expectedRevision}:actual=${existing.revision}`,
         );
       }
-      if (toMinorPaise(input.creditAmount) > toMinorPaise(existing.amount)) {
+      if (existing.status === 'Refunded') {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.CREDIT_EXCEEDS_BALANCE_DUE');
+      }
+      const isPaidOrPartial = existing.status === 'Paid' || existing.status === 'Partially Paid';
+      const maxCreditableMinor = isPaidOrPartial ? toMinorPaise(existing.amount) : toMinorPaise(existing.balanceDue);
+      const creditMinor = toMinorPaise(input.creditAmount);
+      if (creditMinor > toMinorPaise(existing.amount)) {
         throw new SuperadminBillingInvoicesValidationException(
           'BILLING.INVOICES.CREDIT_EXCEEDS_INVOICE_AMOUNT',
         );
       }
-      if (toMinorPaise(input.creditAmount) > toMinorPaise(existing.balanceDue)) {
+      if (creditMinor > maxCreditableMinor) {
         throw new SuperadminBillingInvoicesValidationException(
           'BILLING.INVOICES.CREDIT_EXCEEDS_BALANCE_DUE',
         );
@@ -99,6 +105,12 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
       const year = new Date().getFullYear();
       const creditNoteId = `CN-${year}-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
       const nextBalance = subtractAmountsExact(existing.balanceDue, input.creditAmount);
+      const nextStatus: SuperadminBillingInvoiceRecord['status'] =
+        isPaidOrPartial && creditMinor >= toMinorPaise(existing.paidAmount > 0 ? existing.paidAmount : existing.amount)
+          ? 'Refunded'
+          : !isPaidOrPartial && nextBalance === 0
+            ? 'Refunded'
+            : existing.status;
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
 
@@ -106,12 +118,12 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         ...existing,
         creditNoteId,
         balanceDue: nextBalance,
-        status: nextBalance === 0 ? 'Refunded' : existing.status,
+        status: nextStatus,
         revision: nextRevision,
         updatedAt: now,
       });
 
-      const persistedDurably = this.creditNoteRepo
+      const ledgerResult = this.creditNoteRepo
         ? await this.creditNoteRepo.issueCreditNoteWithLedgerTxAsync({
             record: updated,
             expectedRevision: existing.revision,
@@ -124,6 +136,9 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
             entityType: 'billing_invoice',
             payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason, libraryId: existing.libraryId },
           })
+        : null;
+      const persistedDurably = ledgerResult
+        ? ledgerResult.persisted
         : await this.repository.saveWithAuditAndOutboxAsync({
             record: updated,
             expectedRevision: existing.revision,
@@ -133,8 +148,12 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
             entityType: 'billing_invoice',
             payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason, libraryId: existing.libraryId },
           });
+      const effectiveInvoice: SuperadminBillingInvoiceRecord =
+        ledgerResult?.persisted && ledgerResult.status !== updated.status
+          ? Object.freeze({ ...updated, status: ledgerResult.status })
+          : updated;
       if (!persistedDurably) {
-        if (this.creditNoteRepo) await this.repository.saveAsync(updated);
+        if (this.creditNoteRepo) await this.repository.saveAsync(effectiveInvoice);
         await (this.audit ?? this.stubs.audit).record({
           actor,
           operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
@@ -150,7 +169,7 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
 
       return this.responseMapper.toCommandResponse({
         operation: 'credit_note_issue',
-        invoice: updated,
+        invoice: effectiveInvoice,
         idempotencyKey: key,
         eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
       });

@@ -168,32 +168,36 @@ test('runMemberAutoSuspendSweep stamps status_changed_at = clock_timestamp() on 
 
 test('runScheduledAutoInvoiceSweep uses inter-state IGST when tenant state differs from platform state and writes audit + outbox', async () => {
   const executed: Array<{ sql: string; params?: unknown[] }> = [];
+  const runSweepQuery = async (sql: string, params?: unknown[]) => {
+    executed.push({ sql, params });
+    if (sql.includes('superadmin_billing_failure_policies')) return [{ grace_days_before_suspension: 7 }];
+    if (sql.includes('superadmin_settings_general_records')) {
+      return [{ platform_state: 'Delhi', cgst_rate: '9', sgst_rate: '9', igst_rate: '18' }];
+    }
+    if (sql.includes('FROM public.superadmin_saas_subscriptions s')) {
+      return [{
+        sub_id: '55555555-5555-4555-8555-555555555555',
+        library_id: LIB_ID,
+        lib_name: 'Alpha Library',
+        legal_business_name: 'Alpha Pvt Ltd',
+        address: '1 Main Rd',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        postal_code: '400001',
+        tax_registration_number: '27AABCU9603R1ZM',
+        contact_email: 'owner@alpha.test',
+        contact_phone: '9876543210',
+        billing_cycle: 'MONTHLY',
+        minor: '100000',
+        plan_name: 'Pro',
+      }];
+    }
+    if (sql.includes('INSERT INTO public.superadmin_billing_invoices_records')) return [{ id: 'inv-1' }];
+    return [];
+  };
   const fakeDs = {
-    query: async (sql: string, params?: unknown[]) => {
-      executed.push({ sql, params });
-      if (sql.includes('superadmin_billing_failure_policies')) return [{ grace_days_before_suspension: 7 }];
-      if (sql.includes('superadmin_settings_general_records')) return [{ platform_state: 'Delhi' }];
-      if (sql.includes('FROM public.superadmin_saas_subscriptions')) {
-        return [{
-          sub_id: '55555555-5555-4555-8555-555555555555',
-          library_id: LIB_ID,
-          lib_name: 'Mumbai Study Hub',
-          legal_business_name: 'Mumbai Study Pvt Ltd',
-          address: '12 MG Road',
-          city: 'Mumbai',
-          state: 'Maharashtra',
-          postal_code: '400001',
-          tax_registration_number: '27AABCU9603R1ZM',
-          contact_email: 'owner@mumbai.test',
-          contact_phone: '9876543210',
-          billing_cycle: 'MONTHLY',
-          minor: '100000',
-          plan_name: 'Pro Plan',
-        }];
-      }
-      if (sql.includes('INSERT INTO public.superadmin_billing_invoices_records')) return [{ id: 'inv-new' }];
-      return [];
-    },
+    query: runSweepQuery,
+    transaction: async <T>(fn: (tx: { query: typeof runSweepQuery }) => Promise<T>) => fn({ query: runSweepQuery }),
   };
   const created = await runScheduledAutoInvoiceSweep(fakeDs as never, new Date('2026-12-25T00:05:00.000Z'));
   assert.equal(created, 1);

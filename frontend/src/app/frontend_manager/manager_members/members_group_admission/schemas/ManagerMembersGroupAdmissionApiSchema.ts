@@ -72,6 +72,7 @@ export const ManagerMembersGroupBatchDetailSchema = z.object({
   memberCount: z.coerce.number().optional(),
   discountMinor: z.coerce.number().optional(),
   totalFeeMinor: z.coerce.number().optional(),
+  dueMinor: z.coerce.number().optional(),
   currency: z.string().optional(),
   status: z.string(),
   shiftName: z.string().nullable().optional(),

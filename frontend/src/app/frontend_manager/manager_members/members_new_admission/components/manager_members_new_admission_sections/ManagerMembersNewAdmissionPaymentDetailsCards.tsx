@@ -22,9 +22,9 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
   defaultSecurityDeposit,
   lockerPolicySecurityDeposit,
 }: SecurityDepositCardProps) {
-  const stdDeposit = Math.max(0, Math.round(defaultSecurityDeposit ?? 500));
+  const stdDeposit = Math.max(0, Number((defaultSecurityDeposit ?? 500).toFixed(2)));
   const hasPolicyLockerDeposit = typeof lockerPolicySecurityDeposit === 'number' && Number.isFinite(lockerPolicySecurityDeposit) && lockerPolicySecurityDeposit > 0;
-  const lockerDeposit = hasPolicyLockerDeposit ? Math.round(lockerPolicySecurityDeposit) : (stdDeposit > 0 ? stdDeposit * 2 : 1000);
+  const lockerDeposit = hasPolicyLockerDeposit ? Math.max(0, Number(lockerPolicySecurityDeposit.toFixed(2))) : (stdDeposit > 0 ? Number((stdDeposit * 2).toFixed(2)) : 1000);
   return (
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-primary bg-surface space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -74,7 +74,8 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
             {...register('securityDeposit')}
             type="number"
             min="0"
-            step="1"
+            step="0.01"
+            inputMode="decimal"
             onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
             className="mgr-input mgr-input-with-icon"
             placeholder={String(stdDeposit)}

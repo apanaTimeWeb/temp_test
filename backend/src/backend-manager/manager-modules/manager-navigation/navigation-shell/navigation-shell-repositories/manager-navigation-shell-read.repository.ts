@@ -69,6 +69,41 @@ export class ManagerNavigationShellReadRepository {
   }
 
   /**
+   * Counts all unread non-dismissed notifications and active published notices targeted to `MANAGER` with no LIMIT cap (INF-11).
+   */
+  async countUnreadNotifications(
+    libraryId: string,
+    branchId: string | null,
+    actorId: string,
+  ): Promise<number> {
+    const ds = this.assertDb();
+    const rows = (await ds.query(
+      `SELECT (
+         (SELECT COUNT(*)::int
+            FROM public.admin_notifications n
+            LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid
+           WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
+             AND nr.dismissed_at IS NULL AND COALESCE(nr.is_read, false) = false
+             AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+             AND n.deleted_at IS NULL)
+         +
+         (SELECT COUNT(*)::int
+            FROM public.admin_notices an
+            LEFT JOIN public.admin_notice_reads anr ON anr.notice_id = an.id AND anr.library_id = an.library_id AND anr.user_id = $3::uuid
+           WHERE an.library_id = $1::uuid AND ($2::uuid IS NULL OR an.branch_id = $2::uuid OR an.branch_id IS NULL)
+             AND an.deleted_at IS NULL
+             AND UPPER(COALESCE(an.status, 'PUBLISHED')) = 'PUBLISHED'
+             AND (an.publish_at IS NULL OR an.publish_at <= NOW())
+             AND COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+             AND (an.valid_till IS NULL OR an.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+             AND anr.id IS NULL)
+       )::int AS total`,
+      [libraryId, branchId, actorId],
+    )) as Array<{ total?: number | string }>;
+    return Number(rows[0]?.total ?? 0);
+  }
+
+  /**
    * Fetches the authenticated manager's header profile enforcing active user status and branch-pinned assignment scope.
    * @param libraryId - Verified tenant library UUID from JWT.
    * @param actorId - Verified actor user UUID from JWT.

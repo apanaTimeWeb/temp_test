@@ -210,3 +210,34 @@ test('import-migration maps PG errors, validates ?format=, escapes CSV formulas,
   const rag = SuperadminImportMigrationRagMapper.toRagDocument([{ id: 'b1', libraryId: LIB_ID, entityType: 'MEMBERS', rowCount: 10, status: 'VALIDATED' }]);
   assert.equal(rag.format, 'rag');
 });
+
+test('import-migration commit rejects negative/malformed amounts and enforces deleted_at IS NULL on OVERWRITE (INF-07)', async () => {
+  const { executeImportCommitAsync } = await import('@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-commit.helper.js');
+  const seenSql: string[] = [];
+  const fakeQuery = async (sql: string) => {
+    seenSql.push(sql);
+    if (sql.includes('FROM public.admin_lockers')) return [{ id: 'l1', key_number: 'K1', seat_number: 'S1', status: 'FREE', deleted_at: null }];
+    return [];
+  };
+  await executeImportCommitAsync(fakeQuery, {
+    entityType: 'LOCKERS', libraryId: LIB_ID, branchId: BRANCH_ID, duplicateStrategy: 'OVERWRITE',
+    rows: [{ locker_code: 'L-1', status: 'FREE' }],
+  });
+  assert.ok(seenSql.some((s) => s.includes('FROM public.admin_lockers') && s.includes('AND deleted_at IS NULL')));
+  assert.ok(seenSql.some((s) => s.includes('UPDATE public.admin_lockers') && !s.includes('deleted_at = NULL') && s.includes('AND deleted_at IS NULL')));
+
+  await assert.rejects(
+    () => executeImportCommitAsync(async () => [], {
+      entityType: 'MEMBERS', libraryId: LIB_ID, branchId: BRANCH_ID, duplicateStrategy: 'SKIP',
+      rows: [{ email: 'neg@x.com', name: 'Neg', phone: '9876543210', join_date: '2026-01-01', expiry_date: '2026-06-01', total_paid: '-50.00' }],
+    }),
+    SuperadminImportMigrationValidationException,
+  );
+  await assert.rejects(
+    () => executeImportCommitAsync(async () => [], {
+      entityType: 'MEMBERS', libraryId: LIB_ID, branchId: BRANCH_ID, duplicateStrategy: 'SKIP',
+      rows: [{ email: 'bad@x.com', name: 'Bad', phone: '9876543210', join_date: '2026-01-01', expiry_date: '2026-06-01', due_fee_minor: '12.34' }],
+    }),
+    SuperadminImportMigrationValidationException,
+  );
+});

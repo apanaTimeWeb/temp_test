@@ -91,7 +91,7 @@ export class PublicAuthPasswordResetWriteRepository {
   async updateUserPassword(manager: EntityManager, userId: string, newPasswordHash: string): Promise<boolean> {
     const updated = extractReturningRows<{ id: string }>(await manager.query(
       `UPDATE public.users
-       SET password_hash = $2, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       SET password_hash = $2, is_temporary_password = false, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE id = $1::uuid AND deleted_at IS NULL
        RETURNING id::text AS id`,
       [userId, newPasswordHash],

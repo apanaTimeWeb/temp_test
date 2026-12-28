@@ -21,6 +21,7 @@ export interface ManagerGroupSqlRow {
   readonly member_count: number;
   readonly discount_minor: string;
   readonly total_fee_minor: string;
+  readonly due_minor?: string | null;
   readonly currency: string;
   readonly status: string;
   readonly created_at?: string;
@@ -47,6 +48,7 @@ export interface ManagerGroupMemberWriteItem {
   readonly fullName: string;
   readonly phone: string;
   readonly email?: string;
+  readonly planId?: string;
   readonly shiftId: string;
   readonly seatId: string;
   readonly lockerId?: string;

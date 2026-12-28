@@ -70,6 +70,11 @@ export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
     errorCode: 'AUTH.SIGN_IN.ROLE_NOT_ASSIGNED',
     messageKey: 'errors.auth_sign_in.roleNotAssigned',
   },
+  LIBRARY_INACTIVE: {
+    error: 'FORBIDDEN',
+    errorCode: 'AUTH.LIBRARY_INACTIVE',
+    messageKey: 'errors.auth_sign_in.libraryInactive',
+  },
   IP_NOT_ALLOWED: {
     error: 'FORBIDDEN',
     errorCode: 'AUTH.SIGN_IN.IP_NOT_ALLOWED',

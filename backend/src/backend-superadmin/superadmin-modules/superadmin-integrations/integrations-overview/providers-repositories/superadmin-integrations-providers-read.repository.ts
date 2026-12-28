@@ -126,15 +126,16 @@ export class SuperadminIntegrationsProvidersReadRepository {
   async saveAsync(
     record: IntegrationProviderRecord,
     actor?: { actorId?: string; roleId?: string },
+    encryptedCredentials?: string | null,
   ): Promise<IntegrationProviderRecord> {
     const ds = this.assertDataSource();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
         const rows = extractReturningRows<IntegrationProviderRow>(await exec(
           `INSERT INTO public.superadmin_integrations_providers_records (
-             provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at
+             provider_key, enabled, environment, name, category, credentials_masked, notes, encrypted_credentials, updated_at
            )
-           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NOW())
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, NOW())
            ON CONFLICT (provider_key) DO UPDATE SET
              enabled = EXCLUDED.enabled,
              environment = EXCLUDED.environment,
@@ -142,6 +143,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
              category = EXCLUDED.category,
              credentials_masked = EXCLUDED.credentials_masked,
              notes = EXCLUDED.notes,
+             encrypted_credentials = COALESCE(EXCLUDED.encrypted_credentials, public.superadmin_integrations_providers_records.encrypted_credentials),
              updated_at = NOW()
            WHERE public.superadmin_integrations_providers_records.deleted_at IS NULL
            RETURNING ${PROVIDER_SELECT_COLUMNS}`,
@@ -153,6 +155,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
             record.category ?? null,
             record.credentialsMasked ? JSON.stringify(record.credentialsMasked) : null,
             record.notes ?? null,
+            encryptedCredentials ?? null,
           ],
         ));
         if (!rows[0]) {

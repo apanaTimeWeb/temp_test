@@ -12,6 +12,10 @@ import {
   type ExternalTransportReadiness,
 } from '@/core/notifications/adapters/core-webhook-sms-push.adapter.js';
 import {
+  isSmtpConfigured,
+  sendEmailViaSmtp,
+} from '@/core/notifications/adapters/core-smtp-mailer.adapter.js';
+import {
   sendWhatsappCloudMessage,
   type ExternalTransportResult,
   type TransportFetchFn,
@@ -34,6 +38,11 @@ const MAX_ERROR_LENGTH = 255;
 
 const SELECT_QUEUED_LOG_SQL = `SELECT recipient_phone, message_content FROM public.admin_whatsapp_logs
   WHERE id = $1::uuid AND status::text = 'QUEUED' AND deleted_at IS NULL AND ($2::uuid IS NULL OR library_id = $2::uuid) LIMIT 1`;
+
+const SELECT_NOTICE_RECIPIENTS_SQL = `SELECT email, phone FROM public.admin_members
+  WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+    AND status::text = 'ACTIVE' AND deleted_at IS NULL
+  ORDER BY created_at ASC LIMIT 500`;
 
 const UPDATE_QUEUED_LOG_SQL = `UPDATE public.admin_whatsapp_logs
     SET status = $2::public.admin_whatsapp_logs_status_enum,
@@ -121,7 +130,7 @@ export class CoreExternalNotificationDispatcherService {
     const readiness = getExternalTransportReadiness(env);
     const results = eventType === 'COMMUNICATION.WHATSAPP_LOG.DISPATCHED'
       ? [await this.dispatchWhatsappLog(payload, readiness, env, fetchFn, dataSource, logger)]
-      : await this.dispatchMultiChannel(payload, env, fetchFn);
+      : await this.dispatchMultiChannel(eventType, payload, env, fetchFn, dataSource, logger);
     for (const r of results) {
       logger.log({ event: 'NOTIFICATION_DISPATCH.RESULT', eventType, channel: r.channel, ok: r.ok, status: r.status, hasProviderMessageId: Boolean(r.providerMessageId), ...(r.logUpdated !== undefined ? { logUpdated: r.logUpdated } : {}) });
     }
@@ -157,19 +166,90 @@ export class CoreExternalNotificationDispatcherService {
     return { channel: 'WHATSAPP', ...res, logUpdated };
   }
 
-  private async dispatchMultiChannel(payload: Readonly<Record<string, unknown>>, env: NodeJS.ProcessEnv, fetchFn: TransportFetchFn | undefined): Promise<ExternalNotificationChannelResult[]> {
+  private async sendEmailPreferWebhookThenSmtp(
+    to: string,
+    subject: string,
+    text: string,
+    env: NodeJS.ProcessEnv,
+    fetchFn: TransportFetchFn | undefined,
+  ): Promise<ExternalTransportResult> {
+    if ((env.EMAIL_WEBHOOK_URL ?? '').trim() && (env.EMAIL_API_KEY ?? '').trim()) {
+      return sendEmailViaWebhook({ to, subject, text, env, fetchFn });
+    }
+    if (isSmtpConfigured(env)) {
+      return sendEmailViaSmtp({ to, subject, text, env });
+    }
+    return { ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null };
+  }
+
+  private async dispatchMultiChannel(
+    eventType: string,
+    payload: Readonly<Record<string, unknown>>,
+    env: NodeJS.ProcessEnv,
+    fetchFn: TransportFetchFn | undefined,
+    dataSource: DataSource | undefined,
+    logger: Pick<Logger, 'log' | 'warn'>,
+  ): Promise<ExternalNotificationChannelResult[]> {
     const out: ExternalNotificationChannelResult[] = [];
     const text = readString(payload, ['messageContent', 'message', 'text', 'body']);
     const title = readString(payload, ['title', 'subject']) || 'Notification';
     const templateName = readString(payload, ['templateName', 'template']) || undefined;
     const data = buildPushMetadata(payload);
-    for (const channel of extractChannels(payload)) {
+    const channels = extractChannels(payload);
+
+    const directPhone = readString(payload, ['recipientPhone', 'phone', 'smsTo', 'to']);
+    const directEmail = readString(payload, ['recipientEmail', 'email', 'to']);
+    const directPush = readString(payload, ['deviceToken', 'pushToken', 'fcmToken', 'to']);
+    const isNoticeBroadcast = eventType === 'COMMUNICATION.NOTICE.BROADCASTED' || eventType === 'COMMUNICATION.NOTICE.BROADCAST';
+    const libraryId = readUuid(payload, ['libraryId']);
+    const branchId = readUuid(payload, ['branchId']);
+
+    // INF-02: For notice broadcasts without explicit recipients, resolve active library/branch members from DB.
+    if (isNoticeBroadcast && !directPhone && !directEmail && !directPush && libraryId && dataSource?.isInitialized) {
+      const recipients = await this.loadNoticeRecipients(dataSource, libraryId, branchId, logger);
+      for (const recipient of recipients) {
+        for (const channel of channels) {
+          if (channel === 'WHATSAPP' && recipient.phone) {
+            out.push({ channel, ...(await sendWhatsappCloudMessage({ to: recipient.phone, text, templateName, env, fetchFn })) });
+          } else if (channel === 'SMS' && recipient.phone) {
+            out.push({ channel, ...(await sendSmsViaWebhook({ to: recipient.phone, text, env, fetchFn })) });
+          } else if (channel === 'EMAIL' && recipient.email) {
+            out.push({ channel, ...(await this.sendEmailPreferWebhookThenSmtp(recipient.email, title, text, env, fetchFn)) });
+          }
+        }
+      }
+      if (out.length === 0) {
+        out.push({ channel: channels[0] ?? 'EMAIL', ok: false, status: 'NO_RECIPIENTS_FOUND', providerMessageId: null });
+      }
+      return out;
+    }
+
+    for (const channel of channels) {
       if (channel === 'WHATSAPP') out.push({ channel, ...(await sendWhatsappCloudMessage({ to: readString(payload, ['recipientPhone', 'phone', 'to']), text, templateName, env, fetchFn })) });
-      else if (channel === 'SMS') out.push({ channel, ...(await sendSmsViaWebhook({ to: readString(payload, ['recipientPhone', 'phone', 'smsTo', 'to']), text, env, fetchFn })) });
-      else if (channel === 'EMAIL') out.push({ channel, ...(await sendEmailViaWebhook({ to: readString(payload, ['recipientEmail', 'email', 'to']), subject: title, text, env, fetchFn })) });
-      else out.push({ channel, ...(await sendPushViaWebhook({ to: readString(payload, ['deviceToken', 'pushToken', 'fcmToken', 'to']), title, body: text, data, env, fetchFn })) });
+      else if (channel === 'SMS') out.push({ channel, ...(await sendSmsViaWebhook({ to: directPhone, text, env, fetchFn })) });
+      else if (channel === 'EMAIL') out.push({ channel, ...(await this.sendEmailPreferWebhookThenSmtp(directEmail, title, text, env, fetchFn)) });
+      else out.push({ channel, ...(await sendPushViaWebhook({ to: directPush, title, body: text, data, env, fetchFn })) });
     }
     return out;
+  }
+
+  private async loadNoticeRecipients(
+    ds: DataSource,
+    libraryId: string,
+    branchId: string | null,
+    logger: Pick<Logger, 'log' | 'warn'>,
+  ): Promise<Array<{ readonly email: string; readonly phone: string }>> {
+    try {
+      const rows = (await ds.query(SELECT_NOTICE_RECIPIENTS_SQL, [libraryId, branchId])) as Array<{ email?: unknown; phone?: unknown }>;
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r) => ({
+        email: typeof r.email === 'string' ? r.email.trim() : '',
+        phone: typeof r.phone === 'string' ? r.phone.trim() : '',
+      }));
+    } catch {
+      logger.warn({ event: 'NOTIFICATION_DISPATCH.NOTICE_RECIPIENTS_LOAD_FAILED', libraryId });
+      return [];
+    }
   }
 
   private async loadQueuedWhatsappLog(ds: DataSource, logId: string, libraryId: string | null, logger: Pick<Logger, 'log' | 'warn'>): Promise<{ readonly to: string; readonly text: string } | null> {

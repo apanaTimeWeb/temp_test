@@ -6,7 +6,9 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
+import { getCycleMonths, majorToMinorBigInt, minorToMajor } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
 import { SuperadminSubscriptionsOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
+import { assertPlanDowngradeQuotasAsync } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-quota-check.helper.js';
 import { createInitialInvoiceForSubscriptionTx } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-auto-invoice.helper.js';
 import {
   lockAndQuotePromotionInTx,
@@ -72,17 +74,21 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
         let recordToPersist = params.record;
         let historyReason = params.history.reason ?? null;
         if (params.couponCode?.trim() && params.record.revision === 0 && params.record.status !== 'TRIAL') {
+          const mult = getCycleMonths(params.record.billingCycle);
+          const expectedCurrency = (params.record.currency ?? 'INR').trim().toUpperCase() || 'INR';
           lockedPromo = await lockAndQuotePromotionInTx(
             tx,
             params.couponCode,
-            params.basePriceMajor ?? params.record.mrr,
+            params.basePriceMajor ?? minorToMajor(majorToMinorBigInt(params.record.mrr) * BigInt(mult)),
             params.record.planId || undefined,
+            expectedCurrency,
           );
-          const mult = params.record.billingCycle === 'YEARLY' ? 12 : params.record.billingCycle === 'HALF_YEARLY' ? 6 : 1;
+          const cycleNetMinor = majorToMinorBigInt(lockedPromo.finalAmountRupees);
+          const multBig = BigInt(mult);
           recordToPersist = Object.freeze({
             ...params.record,
-            mrr: lockedPromo.finalAmountRupees,
-            recurringAmountMinor: String(Math.round(lockedPromo.finalAmountRupees * 100 * mult)),
+            mrr: minorToMajor((cycleNetMinor + multBig / 2n) / multBig),
+            recurringAmountMinor: cycleNetMinor.toString(),
             discountPercent: lockedPromo.effectiveDiscountPercent > 0 ? lockedPromo.effectiveDiscountPercent : null,
           });
           historyReason = `Coupon applied: ${lockedPromo.code} (-${lockedPromo.effectiveDiscountPercent}%)`;
@@ -188,7 +194,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
     return queryLibrariesCatalogAsync(this.assertReadableSource());
   }
 
-  validatePromotionAsync(rawCode: string, basePriceMajor = 0, planId?: string): Promise<SuperadminSubscriptionPromotionQuote> {
-    return queryValidatePromotionAsync(this.assertReadableSource(), rawCode, basePriceMajor, planId);
+  validatePromotionAsync(rawCode: string, basePriceMajor = 0, planId?: string, expectedCurrency = 'INR'): Promise<SuperadminSubscriptionPromotionQuote> {
+    return queryValidatePromotionAsync(this.assertReadableSource(), rawCode, basePriceMajor, planId, expectedCurrency);
+  }
+  checkPlanDowngradeQuotasAsync(params: { libraryId: string; planId?: string; planName: string }): Promise<void> {
+    return assertPlanDowngradeQuotasAsync(this.assertReadableSource(), params);
   }
 }

@@ -30,14 +30,12 @@ export async function syncMasterUserTx(
   const normalizedEmail = record.email.trim().toLowerCase();
   const statusUpper = toUsersTableStatus(record.status);
   if (passwordHash) {
+    // SEC-04: Never overwrite an existing user's password hash on email collision.
     const userRows = (await tx.query(
       `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
        VALUES ($1::uuid, $2, $3, $4, $5, $6, 0, $7, $8)
-       ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name, username = EXCLUDED.username,
-         phone = COALESCE(EXCLUDED.phone, public.users.phone), status = EXCLUDED.status,
-         password_hash = EXCLUDED.password_hash, is_temporary_password = EXCLUDED.is_temporary_password,
-         revision = public.users.revision + 1, updated_at = CURRENT_TIMESTAMP
-       WHERE public.users.deleted_at IS NULL RETURNING id::text AS id`,
+       ON CONFLICT (email) DO NOTHING
+       RETURNING id::text AS id`,
       [record.id, record.name, normalizedEmail, record.username, record.phone ?? null, statusUpper, passwordHash, Boolean(isTemporaryPassword)],
     )) as Array<{ id: string }>;
     if (userRows.length === 0) throw new SuperadminUsersDirectoryConflictException('USERS.DIRECTORY.DUPLICATE_USER');
@@ -69,27 +67,38 @@ export async function resolveRoleAndLibraryTx(
     const inserted = (await tx.query(`INSERT INTO public.roles (id, name, description, revision) VALUES ($1::uuid, $2, $3, 0) ON CONFLICT DO NOTHING RETURNING id::text AS id`, [randomUUID(), targetRole, `System ${targetRole} role`])) as Array<{ id: string }>;
     roleRows = inserted.length > 0 ? inserted : ((await tx.query(`SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`, [targetRole])) as Array<{ id: string }>);
   }
-  const explicitLib = record.libraryId && UUID_REGEX.test(record.libraryId) ? record.libraryId : null;
   let libraryId: string | null = null;
-  if (explicitLib) {
-    const libRows = (await tx.query(`SELECT id::text AS id FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED' LIMIT 1`, [explicitLib])) as Array<{ id: string }>;
-    if (libRows.length === 0) throw new SuperadminUsersDirectoryValidationException('USERS.DIRECTORY.LIBRARY_UNAVAILABLE');
-    libraryId = libRows[0]?.id ?? null;
-  } else if (userId) {
-    const assigned = (await tx.query(`SELECT library_id::text AS library_id FROM public.role_user_assignments WHERE user_id = $1::uuid AND library_id IS NOT NULL AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1`, [userId])) as Array<{ library_id: string | null }>;
-    libraryId = assigned[0]?.library_id ?? null;
-  }
-  if (!libraryId) {
-    const libRows = (await tx.query(`SELECT id::text AS id FROM public.libraries WHERE deleted_at IS NULL AND status <> 'SUSPENDED' ORDER BY (lower(name) = lower($1) OR lower(code) = lower($1)) DESC, created_at ASC LIMIT 1`, [record.branch])) as Array<{ id: string }>;
-    libraryId = libRows[0]?.id ?? null;
+  if (targetRole !== 'superadmin') {
+    const explicitLib = record.libraryId && UUID_REGEX.test(record.libraryId) ? record.libraryId : null;
+    if (explicitLib) {
+      const libRows = (await tx.query(`SELECT id::text AS id FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED' LIMIT 1`, [explicitLib])) as Array<{ id: string }>;
+      if (libRows.length === 0) throw new SuperadminUsersDirectoryValidationException('USERS.DIRECTORY.LIBRARY_UNAVAILABLE');
+      libraryId = libRows[0]?.id ?? null;
+    } else if (userId) {
+      const assigned = (await tx.query(`SELECT library_id::text AS library_id FROM public.role_user_assignments WHERE user_id = $1::uuid AND library_id IS NOT NULL AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1`, [userId])) as Array<{ library_id: string | null }>;
+      libraryId = assigned[0]?.library_id ?? null;
+    }
+    if (!libraryId) {
+      const libRows = (await tx.query(`SELECT id::text AS id FROM public.libraries WHERE deleted_at IS NULL AND status <> 'SUSPENDED' ORDER BY (lower(name) = lower($1) OR lower(code) = lower($1)) DESC, created_at ASC LIMIT 1`, [record.branch])) as Array<{ id: string }>;
+      libraryId = libRows[0]?.id ?? null;
+    }
   }
   const roleId = roleRows[0]?.id;
   if (roleId && userId) {
-    await tx.query(`UPDATE public.role_user_assignments SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND role_id <> $2::uuid AND deleted_at IS NULL`, [userId, roleId]);
+    const removedRoles = (await tx.query(
+      `UPDATE public.role_user_assignments SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND role_id <> $2::uuid AND deleted_at IS NULL RETURNING id::text AS id`,
+      [userId, roleId],
+    )) as Array<{ id?: string }>;
+    if (Array.isArray(removedRoles) && removedRoles.length > 0) {
+      await tx.query(
+        `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND status = 'ACTIVE' AND revoked_at IS NULL`,
+        [userId],
+      );
+    }
     const existing = (await tx.query(`SELECT id::text AS id FROM public.role_user_assignments WHERE user_id = $1::uuid AND role_id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [userId, roleId])) as Array<{ id: string }>;
     if (existing.length === 0) {
       await tx.query(`INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`, [randomUUID(), userId, roleId, libraryId]);
-    } else if (libraryId) {
+    } else if (libraryId && targetRole !== 'superadmin') {
       await tx.query(`UPDATE public.role_user_assignments SET library_id = COALESCE(library_id, $1::uuid), updated_at = CURRENT_TIMESTAMP WHERE id = $2::uuid`, [libraryId, existing[0].id]);
     }
   }

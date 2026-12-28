@@ -29,6 +29,7 @@ import {
   PublicAuthSignInDatabaseUnavailableException,
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInIpNotAllowedException,
+  PublicAuthSignInLibraryInactiveException,
   PublicAuthSignInRefreshTokenExpiredException,
   PublicAuthSignInRefreshTokenInvalidException,
   PublicAuthSignInRefreshTokenReusedException,
@@ -96,15 +97,19 @@ export class PublicAuthSignInSessionRefreshService {
     if (!this.dataSource || !this.dataSource.isInitialized) throw new PublicAuthSignInDatabaseUnavailableException();
 
     const requestId = resolveSignInRequestId(options?.requestId);
+    const rawRefreshToken = dto.refreshToken?.trim() ?? '';
+    if (!rawRefreshToken) {
+      throw new PublicAuthSignInRefreshTokenInvalidException();
+    }
     const runtimeConfig = readSignInRuntimeConfig(this.configService);
-    const verified = verifyRefreshJwt(dto.refreshToken.trim(), runtimeConfig.jwtSecret);
+    const verified = verifyRefreshJwt(rawRefreshToken, runtimeConfig.jwtSecret);
     if (!verified.valid) {
       throw verified.reason === 'EXPIRED' ? new PublicAuthSignInRefreshTokenExpiredException() : new PublicAuthSignInRefreshTokenInvalidException();
     }
     const validRoles = new Set<string>([PublicAuthSignInRole.SUPERADMIN, PublicAuthSignInRole.ADMIN, PublicAuthSignInRole.MANAGER]);
     if (!validRoles.has(verified.role)) throw new PublicAuthSignInRefreshTokenInvalidException();
     const role = verified.role as PublicAuthRole;
-    const requestFingerprint = hashSessionSecret(dto.refreshToken.trim());
+    const requestFingerprint = hashSessionSecret(rawRefreshToken);
 
     let reuseDetected: { sessionId: string; userId: string } | null = null;
     let replayed = false;
@@ -122,8 +127,12 @@ export class PublicAuthSignInSessionRefreshService {
           if (existing) {
             if (existing.requestFingerprint !== requestFingerprint) throw new PublicAuthSignInIdempotencyConflictException();
             if (existing.responsePayload && typeof existing.responsePayload === 'object') {
+              const cached = existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
+              if (cached.data?.accessToken === '[REDACTED]' || cached.data?.refreshToken === '[REDACTED]') {
+                throw new PublicAuthSignInIdempotencyConflictException();
+              }
               replayed = true;
-              return existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
+              return cached;
             }
           }
         }
@@ -160,7 +169,7 @@ export class PublicAuthSignInSessionRefreshService {
             ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, session.userId, role)
             : { permissions: [] };
         if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
-          throw new PublicAuthSignInRoleNotAssignedException();
+          throw new PublicAuthSignInLibraryInactiveException();
         }
         let policy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> = null;
         if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && typeof this.readRepository.findSecurityPolicy === 'function') {

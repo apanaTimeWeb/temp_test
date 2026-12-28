@@ -13,6 +13,9 @@ export interface PublicAuthSignInUserDbRow {
   readonly password_hash: string | null;
   readonly status: string;
   readonly is_temporary_password?: boolean;
+  readonly mfa_enabled?: boolean;
+  readonly mfa_secret_encrypted?: string | null;
+  readonly mfa_recovery_codes_hashes?: readonly string[] | string | null;
 }
 
 /**
@@ -24,6 +27,17 @@ export class PublicAuthSignInMapper {
    * Maps a raw `public.users` row into a pure `PublicAuthSignInUserDomain` model.
    */
   toDomain(row: PublicAuthSignInUserDbRow): PublicAuthSignInUserDomain {
+    let recoveryHashes: readonly string[] = [];
+    if (Array.isArray(row.mfa_recovery_codes_hashes)) {
+      recoveryHashes = row.mfa_recovery_codes_hashes.map((v) => String(v));
+    } else if (typeof row.mfa_recovery_codes_hashes === 'string') {
+      try {
+        const parsed: unknown = JSON.parse(row.mfa_recovery_codes_hashes);
+        if (Array.isArray(parsed)) recoveryHashes = parsed.map((v) => String(v));
+      } catch {
+        recoveryHashes = [];
+      }
+    }
     return {
       id: row.id,
       email: row.email,
@@ -31,6 +45,9 @@ export class PublicAuthSignInMapper {
       passwordHash: row.password_hash,
       status: row.status,
       isTemporaryPassword: Boolean(row.is_temporary_password),
+      ...(row.mfa_enabled ? { mfaEnabled: true } : {}),
+      ...(row.mfa_secret_encrypted ? { mfaSecretEncrypted: row.mfa_secret_encrypted } : {}),
+      ...(recoveryHashes.length > 0 ? { mfaRecoveryCodesHashes: recoveryHashes } : {}),
     };
   }
 
@@ -51,6 +68,8 @@ export class PublicAuthSignInMapper {
       idempotencyKey: domain.idempotencyKey,
       mustChangePassword: Boolean(domain.mustChangePassword),
       ...(domain.timezone ? { timezone: domain.timezone } : {}),
+      ...(domain.mfaRequired ? { mfaRequired: true } : {}),
+      ...(domain.mfaChallengeToken ? { mfaChallengeToken: domain.mfaChallengeToken } : {}),
     };
   }
 }

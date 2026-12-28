@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL repository facade for branches-overview read/write/transfer/close ports (Rule 75 <= 200 lines).
 // FLOW: services -> SuperadminBranchesOverviewRuntimeRepository -> runtime-helpers / runtime-write -> PostgreSQL (branches, audit_logs, outbox_events)
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { DataSource } from 'typeorm';
@@ -40,7 +40,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
     BranchCreateWritePort,
     BranchCloseWritePort
 {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource, @Optional() private readonly quotaPolicy?: CoreQuotaPolicyService) {}
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource, @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService) {}
 
   private assertReady(): DataSource {
     if (!this.dataSource?.isInitialized) {
@@ -189,6 +189,6 @@ export class SuperadminBranchesOverviewRuntimeRepository
   }
 
   async updateBranchStatus(actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string, expectedRevision?: number): Promise<BranchOverviewDomainRecord> {
-    return execUpdateBranchStatus(this.assertReady(), actorId, branchId, status, reason, expectedRevision);
+    return execUpdateBranchStatus(this.assertReady(), actorId, branchId, status, reason, expectedRevision, this.quotaPolicy);
   }
 }

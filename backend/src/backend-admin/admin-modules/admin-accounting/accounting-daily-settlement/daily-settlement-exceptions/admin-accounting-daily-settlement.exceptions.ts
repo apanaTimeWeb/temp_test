@@ -99,13 +99,13 @@ export class AdminAccountingSettlementConflictException extends HttpException {
   readonly errorCode = ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.errorCode;
   readonly messageKey = ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.messageKey;
 
-  constructor() {
+  constructor(detail?: string) {
     super(
       {
         error: ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.error,
         errorCode: ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.errorCode,
         messageKey: ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.messageKey,
-        message: ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.defaultMessage,
+        message: detail ?? ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.CONFLICT.defaultMessage,
       },
       HttpStatus.CONFLICT,
     );

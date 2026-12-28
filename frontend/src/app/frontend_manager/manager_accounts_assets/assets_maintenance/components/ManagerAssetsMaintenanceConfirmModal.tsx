@@ -40,7 +40,8 @@ export function ManagerAssetsMaintenanceConfirmModal({
     const isBank = logItem.expensePaymentSource === 'bank_direct';
     setSelectedMode(isBank ? 'BANK' : 'CASH');
     setIsPettyCash(!isBank);
-    setAutoPost(logItem.autoPostToExpenses !== false);
+    // FIN-09: Default auto-post ON when an initially zero-estimate ticket receives its real repair cost on completion.
+    setAutoPost(logItem.cost === 0 ? true : logItem.autoPostToExpenses !== false);
     setFinalCostRupees(logItem.cost > 0 ? String(Number((logItem.cost / 100).toFixed(2))) : '0');
   }, [logItem]);
 

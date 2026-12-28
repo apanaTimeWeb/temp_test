@@ -205,32 +205,41 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     () => buildLiveAdmissionDerivedData({
       liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker,
       durationDays: activeDurationDays,
-      manualDiscount: parseAdmissionAmountInput(watchedDiscount, 0),
+      manualDiscount: 0,
       registrationFee: parseAdmissionAmountInput(watchedRegFee, 0),
       securityDeposit: parseAdmissionAmountInput(watchedSecDeposit, 0),
     }),
-    [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, activeDurationDays, watchedDiscount, watchedRegFee, watchedSecDeposit],
+    [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, activeDurationDays, watchedRegFee, watchedSecDeposit],
   );
 
+  // OPS-14: Coupon % preview base matches BE expectedGrossMinor (netBeforeTenure - tenureDiscount + regFee).
+  const preCouponGrossRupees = Math.max(
+    0,
+    Number((baseDerived.calcResult.netBeforeManualDiscount + baseDerived.calcResult.registrationFeeAmount).toFixed(2)),
+  );
   const { appliedCoupon, couponStatus, couponMessage, couponDiscountRupees, handleApplyCoupon, handleClearCoupon, resetCouponState } =
     useManagerMembersNewAdmissionCoupon({
       watchedCouponCode: watchedCouponCode ?? '',
-      preCouponPayableRupees: Number((baseDerived.calcResult.finalPayable + baseDerived.calcResult.manualDiscountAmount).toFixed(2)),
+      preCouponPayableRupees: preCouponGrossRupees,
       setValue,
       validateCoupon,
     });
 
+  const rawManualDiscount = parseAdmissionAmountInput(watchedDiscount, 0);
+  const maxAllowedManualDiscount = Math.max(0, Number((preCouponGrossRupees - couponDiscountRupees).toFixed(2)));
+  const clampedManualDiscount = Math.min(rawManualDiscount, maxAllowedManualDiscount);
+
   const { floorOptions, seatOptions, lockerOptions, referrerOptions, liveShifts, planOptions, calcResult } = useMemo(
-    () => couponDiscountRupees > 0
+    () => (couponDiscountRupees > 0 || clampedManualDiscount > 0)
       ? buildLiveAdmissionDerivedData({
           liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker,
           durationDays: activeDurationDays,
-          manualDiscount: parseAdmissionAmountInput(watchedDiscount, 0) + couponDiscountRupees,
+          manualDiscount: clampedManualDiscount + couponDiscountRupees,
           registrationFee: parseAdmissionAmountInput(watchedRegFee, 0),
           securityDeposit: parseAdmissionAmountInput(watchedSecDeposit, 0),
         })
       : baseDerived,
-    [baseDerived, couponDiscountRupees, liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, activeDurationDays, watchedDiscount, watchedRegFee, watchedSecDeposit],
+    [baseDerived, couponDiscountRupees, clampedManualDiscount, liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, activeDurationDays, watchedRegFee, watchedSecDeposit],
   );
 
   useEffect(() => {
@@ -238,10 +247,10 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     if (!liveBranchId || !rules || seededFeeBranchRef.current === liveBranchId) return;
     seededFeeBranchRef.current = liveBranchId;
     if (!(watchedRegFee ?? '').trim() && Number.isFinite(rules.defaultRegistrationFee) && rules.defaultRegistrationFee >= 0) {
-      setValue('registrationFee', String(Math.round(rules.defaultRegistrationFee)), { shouldDirty: false, shouldValidate: false });
+      setValue('registrationFee', String(Number(rules.defaultRegistrationFee.toFixed(2))), { shouldDirty: false, shouldValidate: false });
     }
     if (!(watchedSecDeposit ?? '').trim() && Number.isFinite(rules.defaultSecurityDeposit) && rules.defaultSecurityDeposit >= 0) {
-      setValue('securityDeposit', String(Math.round(rules.defaultSecurityDeposit)), { shouldDirty: false, shouldValidate: false });
+      setValue('securityDeposit', String(Number(rules.defaultSecurityDeposit.toFixed(2))), { shouldDirty: false, shouldValidate: false });
     }
   }, [liveBranchId, liveOptions.pricingRules, watchedRegFee, watchedSecDeposit, setValue]);
 
@@ -259,6 +268,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const { isSubmitting, runSubmit } = useManagerMembersNewAdmissionSubmit({
     selectedShifts, finalPayable: calcResult.finalPayable, discountMinor, appliedCoupon, conversionOrigin,
+    maxManualDiscount: maxAllowedManualDiscount,
     photoFile, kycDocFile, submitLiveAdmission,
     onSuccess: (student, msg) => { setPhotoFile(null); setKycDocFile(null); setAdmittedStudent(student); setDraftFeedback(msg); },
   });
@@ -268,7 +278,22 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   };
 
   const submit = form.handleSubmit(
-    (values) => runSubmit(values),
+    (values) => {
+      const rules = liveOptions.pricingRules;
+      const defaultReg = Math.max(0, Number(rules?.defaultRegistrationFee ?? 0) || 0);
+      const regVal = parseAdmissionAmountInput(values.registrationFee, 0);
+      if (defaultReg > 0 && regVal < defaultReg && !values.waiveRegistrationFee) {
+        toast.error('Please explicitly confirm the registration fee waiver checkbox before submitting a reduced fee.', { id: 'new-admission-waiver-required' });
+        document.getElementById('admission-reg-waiver')?.focus();
+        return;
+      }
+      if (rawManualDiscount > maxAllowedManualDiscount) {
+        toast.error('Manual discount plus coupon cannot exceed the gross payable amount.', { id: 'new-admission-discount-clamped' });
+        document.getElementById('admission-discount')?.focus();
+        return;
+      }
+      return runSubmit(values);
+    },
     (validationErrors) => {
       const firstEntry = Object.entries(validationErrors).find(([, item]) => Boolean(item?.message));
       const text = typeof firstEntry?.[1]?.message === 'string' && firstEntry[1].message.trim()
@@ -347,6 +372,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                     : undefined
                 }
                 durationDays={activeDurationDays} selectedPlanLabel={selectedPlan?.name}
+                maxManualDiscount={maxAllowedManualDiscount}
               />
             </div>
             <ManagerMembersNewAdmissionAdmissionSummary

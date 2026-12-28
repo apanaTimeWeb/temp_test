@@ -223,6 +223,18 @@ export class AdminFinanceSecurityDepositsService {
         const memberId = dto.memberId.toLowerCase();
         const ok = await this.repository.memberExists(manager, validLibraryId, branchId, memberId);
         if (!ok) throw new AdminFinanceDepositsNotFoundException('Member not found in branch');
+        // FIN-13: Fail closed on currency mismatch even when admin_members.currency is NULL (resolve via tenant dominant currency/default).
+        const resolvedMemberCurrency = await this.repository.resolveMemberCurrency(
+          manager,
+          validLibraryId,
+          branchId,
+          memberId,
+          ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
+        );
+        const requestedCurrency = (dto.currency ?? resolvedMemberCurrency).trim().toUpperCase();
+        if (requestedCurrency !== resolvedMemberCurrency) {
+          throw new AdminFinanceDepositsValidationException(`Deposit currency (${requestedCurrency}) must match member currency (${resolvedMemberCurrency})`);
+        }
         const overrideReason = dto.overrideReason?.trim() || null;
         if (!overrideReason && (await this.repository.findActiveHeldDeposit(manager, validLibraryId, branchId, memberId))) {
           throw new AdminFinanceDepositsConflictException('An active held security deposit already exists for this member in this branch');
@@ -234,7 +246,7 @@ export class AdminFinanceSecurityDepositsService {
           branchId,
           memberId,
           depositAmountMinor: dto.depositAmountMinor,
-          currency: dto.currency ?? ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
+          currency: requestedCurrency,
           mode: normalizedMode,
           collectedBy: collectedByName,
           collectedDate,

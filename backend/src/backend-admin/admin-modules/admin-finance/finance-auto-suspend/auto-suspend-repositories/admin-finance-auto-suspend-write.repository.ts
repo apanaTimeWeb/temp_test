@@ -2,6 +2,7 @@
 // FLOW: AdminFinanceAutoSuspendRepository -> write.repository.ts -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
+import { ConflictException } from '@nestjs/common';
 
 import {
   ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE,
@@ -68,13 +69,28 @@ export async function executeAutoSuspendUpdates(
             AND m.status::text = 'ACTIVE' AND m.deleted_at IS NULL
             AND (
               (m.due_fee_minor > 0 AND m.expiry_date < bounds.today - $3::int)
-              OR m.consecutive_absent_days >= $4::int
+              OR ($4::int > 0 AND m.consecutive_absent_days >= $4::int)
             )
             AND NOT EXISTS (
               SELECT 1 FROM public.manager_payment_promises pp
                WHERE pp.library_id = m.library_id AND pp.member_id = m.id
-                 AND pp.status::text = 'PENDING' AND pp.expected_date >= bounds.today
+                 AND pp.status::text = 'PENDING' AND pp.promised_amount_minor > 0
+                 AND pp.expected_date >= bounds.today AND pp.expected_date <= bounds.today + 30
                  AND pp.deleted_at IS NULL
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM public.manager_member_subscriptions sub
+               WHERE sub.library_id = m.library_id AND sub.branch_id = m.branch_id AND sub.member_id = m.id
+                 AND sub.status::text = 'ACTIVE' AND sub.end_date >= bounds.today
+                 AND sub.end_date > COALESCE(m.expiry_date, bounds.today - 1)
+                 AND sub.deleted_at IS NULL
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM public.manager_member_attendances ma
+               WHERE ma.library_id = m.library_id AND ma.branch_id = m.branch_id AND ma.member_id = m.id
+                 AND ma.attendance_date = bounds.today
+                 AND ma.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE', 'OVERSTAY')
+                 AND ma.deleted_at IS NULL
             )
           ORDER BY m.id ASC
           FOR UPDATE OF m
@@ -121,24 +137,7 @@ export async function executeAutoSuspendUpdates(
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = ANY($3::uuid[]) AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
       [libraryId, branchId, suspendedIds, ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE],
     );
-    await manager.query(
-      `WITH freed_lockers AS (
-         UPDATE public.admin_lockers
-            SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_by_staff_id = NULL,
-                allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, key_number = NULL, seat_number = NULL,
-                revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND allotted_member_id = ANY($3::uuid[])
-            AND status::text IN ('OCCUPIED', 'EXPIRED') AND deleted_at IS NULL
-          RETURNING id
-       )
-       UPDATE public.admin_members SET locker_id = NULL, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
-          AND (id = ANY($3::uuid[]) OR locker_id IN (SELECT id FROM freed_lockers))
-          AND locker_id IS NOT NULL AND NOT EXISTS (
-            SELECT 1 FROM public.admin_lockers al WHERE al.library_id = $1::uuid AND al.id = public.admin_members.locker_id AND al.status::text IN ('OCCUPIED', 'EXPIRED') AND al.deleted_at IS NULL
-          )`,
-      [libraryId, branchId, suspendedIds],
-    );
+    // OPS-03: Preserve occupied lockers and key_number tags until key return/deposit settlement (never silently wipe paid lockers).
   }
   return suspendedIds;
 }
@@ -149,6 +148,22 @@ export async function restoreSuspendedMemberRow(
   memberId: string,
   branchId?: string,
 ): Promise<{ id: string; status: string } | null> {
+  // OPS-03: Block restoring actively blacklisted members.
+  const banRows = (await manager.query(
+    `SELECT bl.id::text AS id
+       FROM public.admin_members m
+       JOIN public.admin_blacklist_entries bl
+         ON bl.library_id = m.library_id AND bl.deleted_at IS NULL AND bl.status::text = 'BLACKLISTED'
+        AND (bl.ban_scope::text = 'NETWORK_WIDE' OR bl.branch_id = m.branch_id)
+        AND (bl.ban_valid_until IS NULL OR bl.ban_valid_until >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+        AND (bl.member_id = m.id OR (LENGTH(REGEXP_REPLACE(COALESCE(m.phone, ''), '\\D', '', 'g')) >= 7 AND RIGHT(REGEXP_REPLACE(COALESCE(bl.phone, ''), '\\D', '', 'g'), 10) = RIGHT(REGEXP_REPLACE(COALESCE(m.phone, ''), '\\D', '', 'g'), 10)))
+      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND ($3::uuid IS NULL OR m.branch_id = $3::uuid) AND m.deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, memberId, branchId ?? null],
+  )) as Array<{ id: string }>;
+  if (banRows[0]) {
+    throw new ConflictException('Cannot restore member: active blacklist entry exists.');
+  }
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_members

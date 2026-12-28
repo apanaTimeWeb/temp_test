@@ -60,28 +60,50 @@ export function toLifecycleSubscriptionStatus(status: SubscriptionDisplayStatus 
   }
 }
 
+export function getCycleMonths(cycle: SubscriptionBillingCycle | string): number {
+  const upper = String(cycle ?? '').trim().toUpperCase();
+  if (upper === 'YEARLY') return 12;
+  if (upper === 'HALF_YEARLY') return 6;
+  if (upper === 'QUARTERLY') return 3;
+  return 1;
+}
+
+export function majorToMinorBigInt(amount: number): bigint {
+  if (!Number.isFinite(amount) || amount <= 0) return 0n;
+  const fixed = amount.toFixed(6);
+  const [intPart = '0', fracPart = '000000'] = fixed.split('.');
+  return (BigInt(`${intPart}${fracPart}`) + 5000n) / 10000n;
+}
+
+export function minorToMajor(minor: bigint): number {
+  return Number(minor) / 100;
+}
+
 export function toDisplayBillingCycle(cycle: SubscriptionBillingCycle): SubscriptionDisplayCycle {
   if (cycle === 'YEARLY') return 'Yearly';
   if (cycle === 'HALF_YEARLY') return 'Half-Yearly';
+  if (cycle === 'QUARTERLY') return 'Quarterly';
   return 'Monthly';
 }
 
 export function toStorageBillingCycle(cycle: SubscriptionDisplayCycle | SubscriptionBillingCycle): SubscriptionBillingCycle {
   if (cycle === 'Yearly' || cycle === 'YEARLY') return 'YEARLY';
   if (cycle === 'Half-Yearly' || cycle === 'HALF_YEARLY') return 'HALF_YEARLY';
+  if (cycle === 'Quarterly' || cycle === 'QUARTERLY') return 'QUARTERLY';
   return 'MONTHLY';
 }
 
 export function computeSubscriptionsKpiSummary(
   records: readonly SuperadminSubscriptionViewRecord[],
 ): SuperadminSubscriptionsKpiSummary {
+  const nowMs = Date.now();
   let activeCount = 0;
   let trialCount = 0;
   let pastDueCount = 0;
   let gracePeriodCount = 0;
   let suspendedCount = 0;
   let cancelledOrExpiredCount = 0;
-  let totalMrr = 0;
+  let totalMrrMinor = 0n;
   let autoRenewalEnabledCount = 0;
   let discountSum = 0;
   let discountCount = 0;
@@ -94,8 +116,11 @@ export function computeSubscriptionsKpiSummary(
     else if (item.status === 'SUSPENDED') suspendedCount += 1;
     else if (item.status === 'CANCELLED' || item.status === 'EXPIRED') cancelledOrExpiredCount += 1;
 
-    if (item.status !== 'CANCELLED' && item.status !== 'EXPIRED') {
-      totalMrr += Number.isFinite(item.mrr) ? item.mrr : 0;
+    const startsMs = item.startsAt ? Date.parse(item.startsAt) : NaN;
+    const isFuture = Number.isFinite(startsMs) && startsMs > nowMs;
+    const currencyCode = (item.currency ?? 'INR').trim().toUpperCase();
+    if (item.status !== 'CANCELLED' && item.status !== 'EXPIRED' && !isFuture && currencyCode === 'INR') {
+      totalMrrMinor += majorToMinorBigInt(Number.isFinite(item.mrr) ? item.mrr : 0);
     }
     if (item.autoRenewal) {
       autoRenewalEnabledCount += 1;
@@ -114,8 +139,8 @@ export function computeSubscriptionsKpiSummary(
     gracePeriodCount,
     suspendedCount,
     cancelledOrExpiredCount,
-    totalMrr: Math.round(totalMrr * 100) / 100,
-    totalArr: Math.round(totalMrr * 12 * 100) / 100,
+    totalMrr: minorToMajor(totalMrrMinor),
+    totalArr: minorToMajor(totalMrrMinor * 12n),
     autoRenewalEnabledCount,
     averageDiscountPercent: discountCount > 0 ? Math.round((discountSum / discountCount) * 100) / 100 : 0,
   });

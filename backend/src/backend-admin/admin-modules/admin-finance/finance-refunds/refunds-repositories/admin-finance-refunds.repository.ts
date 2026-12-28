@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import {
   lockRefundForUpdate,
   queryRefundsList,
+  queryStandaloneRefundMemberBounds,
   verifyMemberAndOptionalLinks,
 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-repositories/admin-finance-refunds-read.repository.js';
 import {
@@ -62,6 +63,16 @@ export class AdminFinanceRefundsRepository {
     branchId?: string,
   ): Promise<RefundSqlRow | null> {
     return lockRefundForUpdate(manager, libraryId, refundId, branchId);
+  }
+
+  /** Loads and locks member currency + standalone refund bounds (FIN-01). */
+  getStandaloneRefundMemberBounds(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    memberId: string,
+  ): Promise<{ currency?: string | null; total_paid_minor?: string; total_refunded_minor?: string } | null> {
+    return queryStandaloneRefundMemberBounds(manager, libraryId, branchId, memberId);
   }
 
   /**

@@ -59,13 +59,19 @@ export async function lockAndValidateAdmission(
   const primaryPhoneDigits = String(dto.phone ?? '').replace(/\D/g, '').slice(-10);
   if (primaryPhoneDigits.length >= 7) {
     const dupRows = (await manager.query(
-      `SELECT id::text AS id FROM public.admin_members
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'
+      `SELECT id::text AS id, status::text AS status FROM public.admin_members
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('ACTIVE', 'SUSPENDED')
           AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = $2
         LIMIT 1`,
       [libraryId, primaryPhoneDigits],
-    )) as Array<{ id: string }>;
-    if (dupRows[0]) throw new ManagerNewAdmissionConflictException('An active member with this phone number already exists');
+    )) as Array<{ id: string; status?: string }>;
+    if (dupRows[0]) {
+      throw new ManagerNewAdmissionConflictException(
+        dupRows[0].status === 'SUSPENDED'
+          ? 'A suspended member with this phone number already exists. Resolve pending dues or restore that account instead of creating a duplicate.'
+          : 'An active member with this phone number already exists',
+      );
+    }
   }
   let plan: PlanLookupRow | null = null;
   if (dto.planId) {

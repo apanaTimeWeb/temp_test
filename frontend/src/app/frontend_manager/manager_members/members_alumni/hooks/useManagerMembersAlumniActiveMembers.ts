@@ -79,6 +79,8 @@ export function useManagerMembersAlumniActiveMembers(
           seat: typeof r.seat === 'string' ? r.seat : undefined,
           securityDepositMinor: typeof r.heldDepositMinor === 'number' && r.heldDepositMinor > 0 ? Math.trunc(r.heldDepositMinor) : undefined,
           securityDeposit: typeof r.securityDeposit === 'number' && r.securityDeposit > 0 ? r.securityDeposit : undefined,
+          dueFeeMinor: typeof r.dueFeeMinor === 'number' && r.dueFeeMinor > 0 ? Math.trunc(r.dueFeeMinor) : 0,
+          unpaidFineMinor: typeof r.unpaidFineMinor === 'number' && r.unpaidFineMinor > 0 ? Math.trunc(r.unpaidFineMinor) : 0,
           department: typeof r.department === 'string' ? r.department : undefined,
           status: String(r.status ?? 'Active'),
         };

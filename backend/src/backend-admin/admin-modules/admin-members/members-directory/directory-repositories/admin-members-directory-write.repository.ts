@@ -164,7 +164,16 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   }
   if (patch.seatId !== undefined && patch.seatId !== cur.seat_id) {
     if (cur.seat_id) {
-      await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, cur.seat_id]);
+      await manager.query(
+        `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM public.admin_members o
+               WHERE o.library_id = $1::uuid AND o.seat_id = $2::uuid AND o.id <> $3::uuid
+                 AND o.status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED') AND o.deleted_at IS NULL
+            )`,
+        [libraryId, cur.seat_id, memberId],
+      );
       await closeActiveSeatHistoryTx(manager, libraryId, cur.branch_id, memberId);
     }
     if (patch.seatId) {
@@ -210,12 +219,17 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
 
 export async function softDeleteMemberRecord(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<boolean> {
   const prevRows = (await manager.query(
-    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
+    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id, COALESCE(due_fee_minor, 0)::text AS due_fee_minor
+       FROM public.admin_members
+      WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
     [libraryId, memberId, branchId ?? null],
-  )) as Array<{ branch_id?: string | null; seat_id?: string | null }>;
+  )) as Array<{ branch_id?: string | null; seat_id?: string | null; due_fee_minor?: string }>;
   const prevBranchId = prevRows[0]?.branch_id ?? branchId ?? null;
   const prevSeatId = prevRows[0]?.seat_id ?? null;
   if (prevRows[0]) {
+    if (BigInt(prevRows[0].due_fee_minor ?? '0') > 0n) {
+      throw new AdminMembersDirectoryConflictException('Cannot delete member with pending dues; collect or waive dues first');
+    }
     const heldRows = (await manager.query(`SELECT id FROM public.admin_security_deposits WHERE library_id = $1::uuid AND member_id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`, [libraryId, memberId])) as Array<{ id: string }>;
     if (heldRows[0]) throw new AdminMembersDirectoryConflictException('Cannot delete member with a held security deposit; settle or refund the deposit first');
   }
@@ -227,7 +241,16 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
   )) as Array<{ id: string }>;
   if (!rows[0]) return false;
   if (prevSeatId) {
-    await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, prevSeatId]);
+    await manager.query(
+      `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM public.admin_members o
+             WHERE o.library_id = $1::uuid AND o.seat_id = $2::uuid AND o.id <> $3::uuid
+               AND o.status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED') AND o.deleted_at IS NULL
+          )`,
+      [libraryId, prevSeatId, memberId],
+    );
   }
   if (prevBranchId) {
     await closeActiveSeatHistoryTx(manager, libraryId, prevBranchId, memberId);

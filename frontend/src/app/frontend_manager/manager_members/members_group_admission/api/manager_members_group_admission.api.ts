@@ -81,6 +81,7 @@ export interface CreateManagerGroupAdmissionPayload {
     fullName: string;
     phone: string;
     email?: string;
+    planId?: string;
     shiftId: string;
     seatId: string;
     lockerId?: string;

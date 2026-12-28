@@ -20,7 +20,10 @@ import type {
   AdminAccountingSeatGapStatus,
   AdminAccountingSeatGapSummaryDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
-import type { SeatGapSqlRow } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-types/admin-accounting-seat-gap-report.types.js';
+import type {
+  SeatGapCurrencySummarySqlRow,
+  SeatGapSqlRow,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-types/admin-accounting-seat-gap-report.types.js';
 
 @Injectable()
 export class AdminAccountingSeatGapReportRepository {
@@ -87,31 +90,30 @@ export class AdminAccountingSeatGapReportRepository {
       branchParam = `$${params.length}::uuid`;
     }
 
-    let sql = `
-      WITH tenant_tz AS (
-        SELECT COALESCE(
-          (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-          $2::text
-        ) AS tz
-      ),
-      currency_ref AS (
-        SELECT COALESCE(
-          (SELECT MAX(sh0.currency) FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL),
-          (SELECT MAX(p.currency) FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL),
-          $3::text
-        ) AS currency
-      ),
-      shist AS (
-        SELECT h.seat_id, h.branch_id,
-               MAX(COALESCE(h.occupied_till, (h.updated_at AT TIME ZONE tenant_tz.tz)::date)) AS max_released_date
-          FROM public.manager_seat_allocation_history h
-         CROSS JOIN tenant_tz
-         WHERE h.library_id = $1::uuid
-           AND h.deleted_at IS NULL
-           AND h.status::text IN ('RELEASED', 'COMPLETED')${branchParam ? `\n           AND h.branch_id = ${branchParam}` : ''}
-         GROUP BY h.seat_id, h.branch_id
-      )
-      SELECT
+    const whereClauses: string[] = [
+      's.library_id = $1::uuid',
+      's.deleted_at IS NULL',
+      `s.status::text = ANY(${statusParam})`,
+    ];
+    if (branchParam) {
+      whereClauses.push(`s.branch_id = ${branchParam}`);
+    }
+    if (shiftName) {
+      params.push(shiftName.toLowerCase());
+      const eqParam = `$${params.length}`;
+      params.push(`${escapeLikePattern(shiftName.toLowerCase())} %`);
+      const likeParam = `$${params.length}`;
+      whereClauses.push(`(LOWER(COALESCE(sh.name, '')) = ${eqParam} OR LOWER(COALESCE(sh.name, '')) LIKE ${likeParam} ESCAPE '\\')`);
+    }
+    if (search?.trim()) {
+      params.push(`%${escapeLikePattern(search.trim())}%`);
+      const p = `$${params.length}`;
+      whereClauses.push(`(s.seat_code ILIKE ${p} ESCAPE '\\' OR COALESCE(s.zone_label, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(sh.name, 'Unassigned') ILIKE ${p} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE ${p} ESCAPE '\\')`);
+    }
+    if (endDateParam) whereClauses.push(`${lastOccExpr} <= ${endDateParam}`);
+    const whereSql = whereClauses.join(' AND ');
+
+    const seatSelectCols = `
         s.id AS seat_id,
         s.seat_code,
         s.branch_id,
@@ -127,53 +129,119 @@ export class AdminAccountingSeatGapReportRepository {
           0
         )::text AS monthly_price_minor,
         s.status AS seat_status,
-        COALESCE(sh.currency, currency_ref.currency) AS currency,
-        COUNT(*) OVER()::int AS total_count
-      FROM public.admin_seats s
-      CROSS JOIN tenant_tz
-      CROSS JOIN currency_ref
-      LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
-      LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.active = true AND sh.deleted_at IS NULL
-      LEFT JOIN shist ON shist.seat_id = s.id AND shist.branch_id = s.branch_id
-      LEFT JOIN (
-        SELECT seat_id, branch_id, MAX(expiry_date) AS max_expiry_date
-          FROM public.admin_members
-         CROSS JOIN tenant_tz
-         WHERE library_id = $1::uuid
-           AND deleted_at IS NULL
-           AND seat_id IS NOT NULL
-           AND (status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE') OR expiry_date < ${todayExpr})
-           AND expiry_date <= ${todayExpr}${branchParam ? `\n           AND branch_id = ${branchParam}` : ''}
-         GROUP BY seat_id, branch_id
-      ) lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
-      WHERE s.library_id = $1::uuid
-        AND s.deleted_at IS NULL
-        AND s.status::text = ANY(${statusParam})
-    `;
+        COALESCE(sh.currency, currency_ref.currency) AS currency`;
 
-    if (branchParam) {
-      sql += ` AND s.branch_id = ${branchParam}`;
-    }
-    if (shiftName) {
-      params.push(shiftName.toLowerCase());
-      const eqParam = `$${params.length}`;
-      params.push(`${escapeLikePattern(shiftName.toLowerCase())} %`);
-      const likeParam = `$${params.length}`;
-      sql += ` AND (LOWER(COALESCE(sh.name, '')) = ${eqParam} OR LOWER(COALESCE(sh.name, '')) LIKE ${likeParam} ESCAPE '\\')`;
-    }
-    if (search?.trim()) {
-      params.push(`%${escapeLikePattern(search.trim())}%`);
-      const p = `$${params.length}`;
-      sql += ` AND (s.seat_code ILIKE ${p} ESCAPE '\\' OR COALESCE(s.zone_label, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(sh.name, 'Unassigned') ILIKE ${p} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE ${p} ESCAPE '\\')`;
-    }
-    if (endDateParam) sql += ` AND ${lastOccExpr} <= ${endDateParam}`;
+    const summaryParams = [...params];
+    const summarySql = `
+      WITH tenant_tz AS (
+        SELECT COALESCE(
+          (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+          $2::text
+        ) AS tz
+      ),
+      currency_ref AS (
+        SELECT COALESCE(
+          (SELECT sh0.currency FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL GROUP BY sh0.currency ORDER BY COUNT(*) DESC, sh0.currency ASC LIMIT 1),
+          (SELECT p.currency FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED') GROUP BY p.currency ORDER BY COUNT(*) DESC, SUM(p.amount_minor) DESC, p.currency ASC LIMIT 1),
+          $3::text
+        ) AS currency
+      ),
+      shist AS (
+        SELECT h.seat_id, h.branch_id,
+               MAX(COALESCE(h.occupied_till, (h.updated_at AT TIME ZONE tenant_tz.tz)::date)) AS max_released_date
+          FROM public.manager_seat_allocation_history h
+         CROSS JOIN tenant_tz
+         WHERE h.library_id = $1::uuid
+           AND h.deleted_at IS NULL
+           AND h.status::text IN ('RELEASED', 'COMPLETED')${branchParam ? `\n           AND h.branch_id = ${branchParam}` : ''}
+         GROUP BY h.seat_id, h.branch_id
+      ),
+      filtered_seats AS (
+        SELECT ${seatSelectCols}
+        FROM public.admin_seats s
+        CROSS JOIN tenant_tz
+        CROSS JOIN currency_ref
+        LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+        LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.active = true AND sh.deleted_at IS NULL
+        LEFT JOIN shist ON shist.seat_id = s.id AND shist.branch_id = s.branch_id
+        LEFT JOIN (
+          SELECT seat_id, branch_id, MAX(expiry_date) AS max_expiry_date
+            FROM public.admin_members
+           CROSS JOIN tenant_tz
+           WHERE library_id = $1::uuid
+             AND deleted_at IS NULL
+             AND seat_id IS NOT NULL
+             AND (status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE') OR expiry_date < ${todayExpr})
+             AND expiry_date <= ${todayExpr}${branchParam ? `\n             AND branch_id = ${branchParam}` : ''}
+           GROUP BY seat_id, branch_id
+        ) lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
+        WHERE ${whereSql}
+      )
+      SELECT currency,
+             COUNT(*)::int AS total_gap_seats,
+             COUNT(*) FILTER (WHERE seat_status::text = 'FREE')::int AS vacant_seats,
+             COUNT(*) FILTER (WHERE seat_status::text <> 'FREE')::int AS maintenance_seats,
+             COALESCE(SUM(CASE WHEN monthly_price_minor::bigint > 0 AND gap_days > 0 THEN (monthly_price_minor::bigint * gap_days::bigint) / 30 ELSE 0 END), 0)::text AS total_revenue_loss_minor
+        FROM filtered_seats
+       GROUP BY currency
+       ORDER BY currency ASC`;
 
     const safeLimit = Math.min(500, Math.max(1, Math.trunc(Number(limit) || 500)));
     const safeOffset = Math.max(0, Math.trunc(Number(offset) || 0));
-    params.push(safeLimit, safeOffset);
-    sql += ` ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC LIMIT $${params.length - 1} OFFSET $${params.length}`;
+    const pageParams = [...params, safeLimit, safeOffset];
+    const pageSql = `
+      WITH tenant_tz AS (
+        SELECT COALESCE(
+          (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+          $2::text
+        ) AS tz
+      ),
+      currency_ref AS (
+        SELECT COALESCE(
+          (SELECT sh0.currency FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL GROUP BY sh0.currency ORDER BY COUNT(*) DESC, sh0.currency ASC LIMIT 1),
+          (SELECT p.currency FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED') GROUP BY p.currency ORDER BY COUNT(*) DESC, SUM(p.amount_minor) DESC, p.currency ASC LIMIT 1),
+          $3::text
+        ) AS currency
+      ),
+      shist AS (
+        SELECT h.seat_id, h.branch_id,
+               MAX(COALESCE(h.occupied_till, (h.updated_at AT TIME ZONE tenant_tz.tz)::date)) AS max_released_date
+          FROM public.manager_seat_allocation_history h
+         CROSS JOIN tenant_tz
+         WHERE h.library_id = $1::uuid
+           AND h.deleted_at IS NULL
+           AND h.status::text IN ('RELEASED', 'COMPLETED')${branchParam ? `\n           AND h.branch_id = ${branchParam}` : ''}
+         GROUP BY h.seat_id, h.branch_id
+      ),
+      filtered_seats AS (
+        SELECT ${seatSelectCols}
+        FROM public.admin_seats s
+        CROSS JOIN tenant_tz
+        CROSS JOIN currency_ref
+        LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+        LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.active = true AND sh.deleted_at IS NULL
+        LEFT JOIN shist ON shist.seat_id = s.id AND shist.branch_id = s.branch_id
+        LEFT JOIN (
+          SELECT seat_id, branch_id, MAX(expiry_date) AS max_expiry_date
+            FROM public.admin_members
+           CROSS JOIN tenant_tz
+           WHERE library_id = $1::uuid
+             AND deleted_at IS NULL
+             AND seat_id IS NOT NULL
+             AND (status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE') OR expiry_date < ${todayExpr})
+             AND expiry_date <= ${todayExpr}${branchParam ? `\n             AND branch_id = ${branchParam}` : ''}
+           GROUP BY seat_id, branch_id
+        ) lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
+        WHERE ${whereSql}
+      )
+      SELECT *, COUNT(*) OVER()::int AS total_count
+        FROM filtered_seats
+       ORDER BY gap_days DESC, seat_code ASC, seat_id ASC
+       LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`;
 
-    const rawRows = (await manager.query(sql, params)) as SeatGapSqlRow[];
-    return AdminAccountingSeatGapReportMapper.toDomain(rawRows, safeOffset);
+    const rawRows = (await manager.query(pageSql, pageParams)) as SeatGapSqlRow[];
+    // FIN-11: Compute exact full-set KPI aggregates across all matching seats without LIMIT 500 truncation.
+    const rawSummaries = (await manager.query(summarySql, summaryParams)) as SeatGapCurrencySummarySqlRow[];
+    return AdminAccountingSeatGapReportMapper.toDomain(rawRows, safeOffset, rawSummaries);
   }
 }

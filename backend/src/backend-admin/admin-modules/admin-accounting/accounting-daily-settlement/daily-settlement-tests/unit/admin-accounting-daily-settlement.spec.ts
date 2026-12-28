@@ -458,10 +458,12 @@ describe('AdminAccountingDailySettlement unit suite', () => {
       }, ACTOR_ID, 'ADMIN'),
       (e: unknown) => e instanceof AdminAccountingSettlementConflictException,
     );
-    const lockIdx = calls.findIndex((c) => c.sql.includes('pg_advisory_xact_lock'));
+    const branchDateLockIdx = calls.findIndex((c) => c.sql.includes('pg_advisory_xact_lock') && !c.sql.includes('LOWER($4)'));
+    const siblingReadIdx = calls.findIndex((c) => c.sql.includes('FROM public.admin_daily_settlements s'));
+    const shiftLockIdx = calls.findIndex((c) => c.sql.includes('pg_advisory_xact_lock') && c.sql.includes('LOWER($4)'));
     const dupIdx = calls.findIndex((c) => c.sql.includes('LOWER(shift_name) = LOWER($4)'));
-    assert.ok(lockIdx >= 0 && dupIdx > lockIdx);
-    assert.match(calls[lockIdx]?.sql ?? '', /LOWER\(\$4\)/);
+    assert.ok(branchDateLockIdx >= 0 && siblingReadIdx > branchDateLockIdx);
+    assert.ok(shiftLockIdx > branchDateLockIdx && dupIdx > shiftLockIdx);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.admin_daily_settlements')), false);
 
     existingShiftMatch = false;
@@ -505,6 +507,7 @@ describe('AdminAccountingDailySettlement unit suite', () => {
           return [{ id: '44444444-4444-4444-8444-444444444444', base_salary_minor: '1500000', currency: 'INR' }];
         }
         if (sql.includes('UPDATE public.admin_staff_payrolls')) return [[], 0];
+        if (sql.includes('INSERT INTO public.admin_staff_payrolls')) return [[{ id: '55555555-5555-4555-8555-555555555555' }], 1];
         if (sql.includes('FROM public.admin_staff_payrolls')) return [];
         if (sql.includes('FOR UPDATE OF s')) return [makeRow({ status: 'DISCREPANCY_FLAGGED', difference_minor: '-5000', manager_id: MANAGER_ID })];
         return [];
@@ -518,7 +521,7 @@ describe('AdminAccountingDailySettlement unit suite', () => {
       BRANCH_ID, ACTOR_ID, 'ADMIN',
     );
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries')));
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_staff_payrolls') && q.sql.includes("status::text IN ('PENDING', 'ON_HOLD')")));
+    assert.ok(queries.some((q) => q.sql.includes('FROM public.admin_staff_payrolls') && q.sql.includes('FOR UPDATE')));
     const insPayroll = queries.find((q) => q.sql.includes('INSERT INTO public.admin_staff_payrolls'));
     assert.ok(insPayroll);
     assert.equal(insPayroll.params?.[4], '2026-12');

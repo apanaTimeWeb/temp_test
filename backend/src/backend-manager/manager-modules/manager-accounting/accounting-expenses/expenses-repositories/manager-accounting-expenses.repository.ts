@@ -54,6 +54,18 @@ export class ManagerAccountingExpensesRepository {
     const id = randomUUID();
     const compactDate = expenseDate.replaceAll('-', '').slice(0, 8);
     const voucherNo = dto.voucherNo?.trim() || `EXP-${compactDate}-${randomBytes(3).toString('hex').toUpperCase()}`;
+    const resolvedCategoryId = authoritativeCategoryId ?? dto.categoryId ?? null;
+    // FIN-10: Resolve authoritative library/tenant currency instead of hardcoding INR.
+    const currencyRows = (await manager.query(
+      `SELECT COALESCE(
+         (SELECT NULLIF(BTRIM(c.currency), '') FROM public.admin_expense_categories c WHERE c.library_id = $1::uuid AND c.id = $2::uuid AND c.deleted_at IS NULL LIMIT 1),
+         (SELECT p.currency FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = $3::uuid AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED') GROUP BY p.currency ORDER BY COUNT(*) DESC, p.currency ASC LIMIT 1),
+         (SELECT p2.currency FROM public.admin_payments p2 WHERE p2.library_id = $1::uuid AND p2.deleted_at IS NULL AND p2.status::text IN ('PAID', 'COMPLETED') GROUP BY p2.currency ORDER BY COUNT(*) DESC, p2.currency ASC LIMIT 1),
+         $4::text
+       ) AS currency`,
+      [libraryId, resolvedCategoryId, branchId, MANAGER_EXPENSES_DEFAULT_CURRENCY],
+    )) as Array<{ currency?: string | null }>;
+    const resolvedCurrency = (currencyRows?.[0]?.currency ?? MANAGER_EXPENSES_DEFAULT_CURRENCY).trim().toUpperCase() || MANAGER_EXPENSES_DEFAULT_CURRENCY;
 
     const rows = extractReturning<ManagerExpenseRow>(
       await manager.query(
@@ -71,11 +83,11 @@ export class ManagerAccountingExpensesRepository {
           libraryId,
           branchId,
           expenseDate,
-          authoritativeCategoryId ?? dto.categoryId ?? null,
+          resolvedCategoryId,
           (authoritativeCategoryName ?? dto.categoryName).trim(),
           dto.description.trim(),
           String(dto.amountMinor),
-          MANAGER_EXPENSES_DEFAULT_CURRENCY,
+          resolvedCurrency,
           dto.paidBy?.trim() || requestedBy,
           dto.mode,
           dto.vendorName?.trim() || null,

@@ -37,7 +37,17 @@
       "whatsappLabel": "Enquire on WhatsApp",
       "whatsappCta": "WhatsApp Enquiry",
       "noAccount": "New to Library OS?",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "mfaTitle": "Two-Factor Verification",
+      "mfaHint": "Enter the 6-digit code from your authenticator app.",
+      "mfaRecoveryHint": "Enter one of your single-use recovery codes.",
+      "mfaCodeLabel": "Authenticator Code",
+      "mfaRecoveryLabel": "Recovery Code",
+      "mfaRecoveryPlaceholder": "XXXX-XXXX",
+      "mfaSubmit": "Verify & Continue",
+      "mfaVerifying": "Verifying…",
+      "mfaUseRecovery": "Use recovery code",
+      "mfaUseTotp": "Use authenticator app"
     },
     "ROLES": {
       "superadmin": {
@@ -72,6 +82,7 @@
       "connection": "Could not reach the authentication service. Check your connection and try again.",
       "requestFailed": "The request could not be completed. Please try again.",
       "invalidCredentials": "Incorrect email or password. Please check your credentials and try again.",
+      "mfaInvalidCode": "Invalid or expired verification code. Please try again.",
       "accountLocked": "Account temporarily locked after repeated failed attempts. Try again later or reset your password.",
       "accountInactive": "This account is inactive. Contact your administrator for assistance.",
       "roleNotAssigned": "You do not have permission to sign in with the selected workspace role.",

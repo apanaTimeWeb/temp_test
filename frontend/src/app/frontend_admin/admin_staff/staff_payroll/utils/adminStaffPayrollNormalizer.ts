@@ -37,6 +37,30 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
     const currency = typeof raw.currency === 'string' && raw.currency.trim() ? raw.currency.trim().toUpperCase() : 'INR';
     const rawSuggestedLop = summary.suggestedLopMinor ?? raw.suggestedLopMinor;
     const suggestedLop = rawSuggestedLop !== undefined && rawSuggestedLop !== null ? minorToMajor(rawSuggestedLop, currency) : undefined;
+    const rawBase =
+      raw.baseSalary !== undefined
+        ? toInt(raw.baseSalary)
+        : minorToMajor(raw.grossAmountMinor ?? raw.baseSalaryMinor, currency);
+    const allowancesVal =
+      raw.allowances !== undefined ? toInt(raw.allowances) : minorToMajor(raw.allowancesMinor, currency);
+    const deductionsVal =
+      raw.deductions !== undefined ? toInt(raw.deductions) : minorToMajor(raw.deductionsMinor, currency);
+    const advanceVal =
+      raw.advanceSalaryDeduction !== undefined
+        ? toInt(raw.advanceSalaryDeduction)
+        : minorToMajor(raw.advanceSalaryDeductionMinor ?? raw.advanceDeductionMinor, currency);
+    const netVal =
+      raw.netPayable !== undefined
+        ? toInt(raw.netPayable)
+        : minorToMajor(raw.netAmountMinor ?? raw.netPayableMinor, currency);
+    // Guard legacy rows where gross_amount_minor already baked in allowances so edit/slip never double-count.
+    const baseSalaryVal =
+      raw.baseSalary === undefined &&
+      allowancesVal > 0 &&
+      Math.abs((rawBase - deductionsVal - advanceVal) - netVal) < 0.01 &&
+      Math.abs((rawBase + allowancesVal - deductionsVal - advanceVal) - netVal) > 0.01
+        ? Math.max(0, rawBase - allowancesVal)
+        : rawBase;
     return {
       id: String(raw.id ?? ''),
       staffId: resolveDisplayStaffCode(raw.staffCode, raw.staffId),
@@ -46,23 +70,13 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
       branchId: String(raw.branchId ?? ''),
       branchName: displayValue(raw.branchName ?? raw.branch, '—'),
       month: String(raw.month ?? raw.payrollMonth ?? ''),
-      baseSalary:
-        raw.baseSalary !== undefined
-          ? toInt(raw.baseSalary)
-          : minorToMajor(raw.grossAmountMinor ?? raw.baseSalaryMinor, currency),
-      allowances:
-        raw.allowances !== undefined ? toInt(raw.allowances) : minorToMajor(raw.allowancesMinor, currency),
-      deductions:
-        raw.deductions !== undefined ? toInt(raw.deductions) : minorToMajor(raw.deductionsMinor, currency),
-      advanceSalaryDeduction:
-        raw.advanceSalaryDeduction !== undefined
-          ? toInt(raw.advanceSalaryDeduction)
-          : minorToMajor(raw.advanceSalaryDeductionMinor ?? raw.advanceDeductionMinor, currency),
+      baseSalary: baseSalaryVal,
+      allowances: allowancesVal,
+      deductions: deductionsVal,
+      advanceSalaryDeduction: advanceVal,
       ...(suggestedLop !== undefined ? { suggestedLop } : {}),
-      netPayable:
-        raw.netPayable !== undefined
-          ? toInt(raw.netPayable)
-          : minorToMajor(raw.netAmountMinor ?? raw.netPayableMinor, currency),
+      netPayable: netVal,
+      currency,
       status: (raw.status as StaffSalaryRecord['status']) ?? 'PENDING',
       disbursedAt: (raw.disbursedAt ?? null) as string | null,
       paymentMethod: (raw.paymentMethod ?? null) as StaffSalaryRecord['paymentMethod'],

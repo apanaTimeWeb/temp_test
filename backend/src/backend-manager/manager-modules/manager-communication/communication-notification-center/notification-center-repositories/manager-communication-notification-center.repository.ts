@@ -76,18 +76,20 @@ export class ManagerCommunicationNotificationCenterRepository {
     const memberUuid = recipientVal.toUpperCase() === 'ALL_STUDENTS' ? null : toUuidOrNull(recipientVal);
     const { resolvedPhone, resolvedEmail } = await resolveNotificationRecipientContact(manager, libraryId, memberUuid, input);
 
-    if (channelUpper === 'WHATSAPP') {
-      await queueWhatsAppNoticeLogs(manager, libraryId, input, recipientVal, memberUuid, resolvedPhone);
-    }
+    const fanoutResult =
+      channelUpper === 'WHATSAPP'
+        ? await queueWhatsAppNoticeLogs(manager, libraryId, input, recipientVal, memberUuid, resolvedPhone)
+        : undefined;
     const recipientCount =
       recipientVal.toUpperCase() === 'ALL_STUDENTS' && (channelUpper === 'EMAIL' || channelUpper === 'SMS')
         ? await countBroadcastRecipients(manager, libraryId, input.branchId, channelUpper)
-        : undefined;
+        : fanoutResult?.queuedCount;
 
     const meta = {
       notificationId: domain.id, branchId: domain.branchId, category: domain.category,
       priority: domain.priority, channel: domain.channel, channels: [channelUpper], targetRoles,
       ...(typeof recipientCount === 'number' ? { recipientCount } : {}),
+      ...(fanoutResult ? { totalEligible: fanoutResult.totalEligible, truncated: fanoutResult.truncated } : {}),
     };
     const outboxPayload = {
       ...meta, title: domain.title, body: domain.message, message: domain.message,
@@ -101,7 +103,11 @@ export class ManagerCommunicationNotificationCenterRepository {
       detail: `Created notification via ${domain.channel} (${domain.category})`,
       newValue: { ...meta, isRead: domain.isRead, revision: domain.revision }, payload: outboxPayload,
     });
-    return typeof recipientCount === 'number' ? { ...domain, recipientCount } : domain;
+    return {
+      ...domain,
+      ...(typeof recipientCount === 'number' ? { recipientCount } : {}),
+      ...(fanoutResult ? { totalEligible: fanoutResult.totalEligible, truncated: fanoutResult.truncated } : {}),
+    };
   }
 
   async markRead(

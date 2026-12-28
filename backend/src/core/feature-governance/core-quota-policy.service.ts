@@ -50,7 +50,7 @@ const LIMIT_COLUMN_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string | null>
 };
 
 const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
-  BRANCHES: 'SELECT COUNT(*)::int AS total FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL',
+  BRANCHES: "SELECT COUNT(*)::int AS total FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL AND LOWER(COALESCE(status, 'active')) <> 'closed'",
   MEMBERS: "SELECT COUNT(*)::int AS total FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('ACTIVE', 'SUSPENDED', 'PENDING')",
   STAFF: 'SELECT COUNT(*)::int AS total FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL',
   SEATS: 'SELECT COUNT(*)::int AS total FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL',
@@ -111,7 +111,10 @@ export class CoreQuotaPolicyService {
            WHERE s.library_id = l.id AND s.deleted_at IS NULL
              AND s.status IN ('DRAFT', 'TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED', 'CANCELLED', 'EXPIRED')
            ORDER BY
-             CASE WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED') THEN 0 ELSE 1 END ASC,
+             CASE WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
+                   AND (s.starts_at IS NULL OR s.starts_at <= NOW()) THEN 0
+                  WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED') THEN 1
+                  ELSE 2 END ASC,
              s.updated_at DESC,
              s.id DESC
            LIMIT 1
@@ -163,16 +166,18 @@ export class CoreQuotaPolicyService {
     const used = await this.countLiveResources(input.executor, libraryId, input.resource);
 
     const subscriptionStatus = normalizeSubscriptionStatus(planRow?.subscription_status);
-    const standing = evaluateSubscriptionStanding(
+    const rawStanding = evaluateSubscriptionStanding(
       subscriptionStatus,
       Boolean(planRow?.is_expired),
       String(planRow?.library_status ?? '').trim().toUpperCase() === 'SUSPENDED',
     );
-    const hasActiveSubscription = Boolean(planRow?.subscription_status && !planRow.is_future);
-    const limit = parseNullableLimit(planRow?.plan_limit);
-    const isUnlimited = limit === null;
-    const remaining = isUnlimited ? null : Math.max(0, limit - used);
-    const isExceeded = !isUnlimited && used + delta > limit;
+    const isFutureSubscription = Boolean(planRow?.is_future) && rawStanding !== 'SUSPENDED' && rawStanding !== 'EXPIRED';
+    const standing = isFutureSubscription ? 'RESTRICTED_STARTER' : rawStanding;
+    const hasActiveSubscription = Boolean(planRow?.subscription_status && !planRow.is_future && standing !== 'RESTRICTED_STARTER');
+    const limit = isFutureSubscription ? null : parseNullableLimit(planRow?.plan_limit);
+    const isUnlimited = hasActiveSubscription && limit === null;
+    const remaining = limit === null ? null : Math.max(0, limit - used);
+    const isExceeded = limit !== null && used + delta > limit;
 
     if (enforceBlock && (standing === 'SUSPENDED' || standing === 'EXPIRED')) {
       const isSuspended = standing === 'SUSPENDED';
@@ -182,6 +187,15 @@ export class CoreQuotaPolicyService {
         message: isSuspended
           ? 'Cannot add new records while your subscription is suspended. Please contact support to reactivate.'
           : 'Cannot add new records because your subscription has expired. Please renew your plan.',
+        details: { resource: input.resource, subscriptionStatus },
+      });
+    }
+
+    if (enforceBlock && standing === 'RESTRICTED_STARTER') {
+      throw new ForbiddenException({
+        errorCode: 'QUOTA.SUBSCRIPTION.REQUIRED',
+        messageKey: 'quota.subscription.required',
+        message: 'An active or trial subscription is required before adding new records.',
         details: { resource: input.resource, subscriptionStatus },
       });
     }

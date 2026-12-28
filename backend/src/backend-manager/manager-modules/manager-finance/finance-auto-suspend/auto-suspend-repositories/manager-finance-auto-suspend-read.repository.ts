@@ -78,7 +78,33 @@ export class ManagerFinanceAutoSuspendReadRepository {
       )) as Array<{ grace_days?: number }>;
       const graceDays = Math.max(0, Number(ruleRows[0]?.grace_days ?? 0));
       params.push(graceDays);
-      where += ` AND (m.status::text = 'SUSPENDED' OR m.fee_status::text = 'DUE' OR COALESCE(m.consecutive_absent_days, 0) >= ${MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD} OR (m.expiry_date IS NOT NULL AND m.expiry_date < (${dateRef}::date - $${params.length}::int)))`;
+      where += ` AND (
+        m.status::text = 'SUSPENDED'
+        OR (
+          (m.fee_status::text = 'DUE' OR COALESCE(m.consecutive_absent_days, 0) >= ${MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD} OR (m.expiry_date IS NOT NULL AND m.expiry_date < (${dateRef}::date - $${params.length}::int)))
+          AND NOT EXISTS (
+            SELECT 1 FROM public.manager_payment_promises pp
+             WHERE pp.library_id = m.library_id AND pp.branch_id = m.branch_id AND pp.member_id = m.id
+               AND pp.status::text = 'PENDING' AND pp.promised_amount_minor > 0
+               AND pp.expected_date >= ${dateRef}::date AND pp.expected_date <= (${dateRef}::date + 30)
+               AND pp.deleted_at IS NULL
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.manager_member_subscriptions sub
+             WHERE sub.library_id = m.library_id AND sub.branch_id = m.branch_id AND sub.member_id = m.id
+               AND sub.status::text = 'ACTIVE' AND sub.end_date >= ${dateRef}::date
+               AND sub.end_date > COALESCE(m.expiry_date, (${dateRef}::date - 1))
+               AND sub.deleted_at IS NULL
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.manager_member_attendances ma
+             WHERE ma.library_id = m.library_id AND ma.branch_id = m.branch_id AND ma.member_id = m.id
+               AND ma.attendance_date = ${dateRef}::date
+               AND ma.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE', 'OVERSTAY')
+               AND ma.deleted_at IS NULL
+          )
+        )
+      )`;
     }
     if (filters.search) {
       const escaped = filters.search.replace(/[%_\\]/g, '\\$&');

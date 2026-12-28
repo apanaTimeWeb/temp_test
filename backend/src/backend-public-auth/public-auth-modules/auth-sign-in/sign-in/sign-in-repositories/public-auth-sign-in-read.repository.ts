@@ -32,11 +32,37 @@ export class PublicAuthSignInReadRepository {
               u.display_name,
               u.password_hash,
               u.status,
-              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password
+              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password,
+              COALESCE((to_jsonb(u)->>'mfa_enabled')::boolean, false) AS mfa_enabled,
+              to_jsonb(u)->>'mfa_secret_encrypted' AS mfa_secret_encrypted,
+              to_jsonb(u)->'mfa_recovery_codes_hashes' AS mfa_recovery_codes_hashes
        FROM public.users u
        WHERE lower(btrim(u.email)) = $1 AND u.deleted_at IS NULL
        LIMIT 1`,
       [normalizedEmail],
+    )) as PublicAuthSignInUserDbRow[];
+
+    const row = rows[0];
+    return row ? this.mapper.toDomain(row) : null;
+  }
+
+  /** Finds and locks an active user by UUID for MFA verification and atomic recovery-code consumption. */
+  async findUserByIdForMfa(manager: EntityManager, userId: string): Promise<PublicAuthSignInUserDomain | null> {
+    const rows = (await manager.query(
+      `SELECT u.id::text AS id,
+              u.email,
+              u.display_name,
+              u.password_hash,
+              u.status,
+              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password,
+              COALESCE((to_jsonb(u)->>'mfa_enabled')::boolean, false) AS mfa_enabled,
+              to_jsonb(u)->>'mfa_secret_encrypted' AS mfa_secret_encrypted,
+              to_jsonb(u)->'mfa_recovery_codes_hashes' AS mfa_recovery_codes_hashes
+       FROM public.users u
+       WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+       LIMIT 1
+       FOR UPDATE`,
+      [userId],
     )) as PublicAuthSignInUserDbRow[];
 
     const row = rows[0];
@@ -119,14 +145,14 @@ export class PublicAuthSignInReadRepository {
     };
   }
 
-  /** Verifies that a tenant library remains active (not deleted or suspended). */
+  /** Verifies that a tenant library remains active or on trial (blocks SUSPENDED, DRAFT, MAINTENANCE, etc.). */
   async isLibraryActive(manager: EntityManager, libraryId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id
        FROM public.libraries
        WHERE id = $1::uuid
          AND deleted_at IS NULL
-         AND UPPER(COALESCE(status, '')) <> 'SUSPENDED'
+         AND UPPER(COALESCE(status, '')) IN ('ACTIVE', 'TRIAL')
        LIMIT 1`,
       [libraryId],
     )) as Array<{ id: string }>;

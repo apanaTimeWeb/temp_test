@@ -340,8 +340,8 @@
         "net_refund_payable": "छात्र को देय शुद्ध रिफंड:",
         "clearance_remarks": "हैंडओवर टिप्पणी (वैकल्पिक)",
         "clearance_remarks_placeholder": "उदा. लॉकर साफ मिला, मूल चाबी वापस मिली",
-        "submit_vacate_and_refund": "हैंडओवर की पुष्टि करें और रिफंड कतारबद्ध करें",
-        "vacate_success_toast": "लॉकर {id} खाली किया गया। ₹{amount} का शुद्ध रिफंड व्यवस्थापक अनुमोदन के लिए कतारबद्ध हुआ।"
+        "submit_vacate_and_refund": "हैंडओवर की पुष्टि करें और लॉकर खाली करें",
+        "vacate_success_toast": "लॉकर {id} खाली किया गया। ₹{amount} का कोई भी शुद्ध रिफंड एडमिन वित्त → रिफंड / सुरक्षा जमा से पूरा करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

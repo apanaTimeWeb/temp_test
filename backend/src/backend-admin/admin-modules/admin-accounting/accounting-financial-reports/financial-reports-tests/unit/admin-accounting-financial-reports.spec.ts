@@ -78,12 +78,12 @@ describe('AdminAccountingFinancialReports unit suite', () => {
     const res = await service.getFinancialReport(LIBRARY_ID, BRANCH_ID, '2026-12-01', '2026-12-31');
     assert.equal(res.data.netProfitMinor, '100000');
     assert.equal(res.data.expenseByCategory[0]?.pct, 100);
-    assert.ok(calls.some((c) => c.sql.includes('COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date)')));
+    assert.ok(calls.some((c) => c.sql.includes('COALESCE(rf.processed_date, (rf.created_at AT TIME ZONE tenant_tz.tz)::date)')));
     assert.ok(calls.some((c) => c.sql.includes('ORDER BY SUM(amount_minor) DESC, category ASC')));
     assert.ok(calls.every((c) => !c.sql.includes("status::text <> 'REJECTED'")));
     assert.ok(calls.every((c) => c.sql.includes("status::text = 'APPROVED'")));
     assert.ok(calls.every((c) => c.sql.includes("report_currency AS") && c.sql.includes("admin_staff_payrolls") && c.sql.includes("admin_security_deposits")));
-    assert.ok(calls.every((c) => c.sql.includes("ORDER BY payment_date DESC, created_at DESC, id DESC")));
+    assert.ok(calls.every((c) => c.sql.includes("GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1")));
     assert.ok(calls.filter((c) => c.sql.includes('FROM public.admin_refunds')).every((c) => c.sql.includes("status::text IN ('PROCESSED', 'DISBURSED')")));
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);

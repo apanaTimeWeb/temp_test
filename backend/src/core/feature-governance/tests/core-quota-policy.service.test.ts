@@ -91,7 +91,7 @@ test('CoreQuotaPolicyService blocks at exact limit, grandfathered overrun (4/3),
   );
 });
 
-test('CoreQuotaPolicyService treats NULL limit as Unlimited and allows missing subscription safely', async () => {
+test('CoreQuotaPolicyService treats NULL limit on ACTIVE plan as Unlimited and fails closed on missing/DRAFT subscription', async () => {
   const svc = new CoreQuotaPolicyService();
   const unlimited = await svc.assertCanCreate({
     executor: makeExecutor({ used: 999, limit: null }),
@@ -101,14 +101,24 @@ test('CoreQuotaPolicyService treats NULL limit as Unlimited and allows missing s
   assert.equal(unlimited.isUnlimited, true);
   assert.equal(unlimited.isExceeded, false);
 
-  const noSub = await svc.assertCanCreate({
+  await assert.rejects(
+    () => svc.assertCanCreate({ executor: makeExecutor({ used: 5, limit: null, subscriptionStatus: null, planName: null }), libraryId: LIB_A, resource: 'MEMBERS' }),
+    (err: unknown) => err instanceof ForbiddenException && (err.getResponse() as { errorCode: string }).errorCode === 'QUOTA.SUBSCRIPTION.REQUIRED',
+  );
+  await assert.rejects(
+    () => svc.assertCanCreate({ executor: makeExecutor({ used: 0, limit: null, subscriptionStatus: 'DRAFT', planName: null }), libraryId: LIB_A, resource: 'BRANCHES' }),
+    (err: unknown) => err instanceof ForbiddenException && (err.getResponse() as { errorCode: string }).errorCode === 'QUOTA.SUBSCRIPTION.REQUIRED',
+  );
+
+  const noSubBypass = await svc.assertCanCreate({
     executor: makeExecutor({ used: 5, limit: null, subscriptionStatus: null, planName: null }),
     libraryId: LIB_A,
     resource: 'MEMBERS',
+    enforceBlock: false,
   });
-  assert.equal(noSub.hasActiveSubscription, false);
-  assert.equal(noSub.subscriptionStatus, 'NONE');
-  assert.equal(noSub.isUnlimited, true);
+  assert.equal(noSubBypass.hasActiveSubscription, false);
+  assert.equal(noSubBypass.subscriptionStatus, 'NONE');
+  assert.equal(noSubBypass.isUnlimited, false);
 });
 
 test('CoreQuotaPolicyService blocks SUSPENDED/EXPIRED/library-suspended for customers but lets Superadmin owner bypass with audit flag', async () => {

@@ -149,7 +149,7 @@ export function ManagerLockersManagementLostKeyModal({
                 type="number"
                 min="0"
                 step="10"
-                value={fineAmount === 0 ? '' : fineAmount}
+                value={fineAmount}
                 placeholder="0"
                 onChange={(e) => {
                   const raw = e.target.value;

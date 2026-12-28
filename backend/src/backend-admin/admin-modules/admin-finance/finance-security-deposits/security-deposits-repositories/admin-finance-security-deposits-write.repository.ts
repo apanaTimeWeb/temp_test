@@ -104,6 +104,18 @@ export async function settleDepositAndLedger(
   if (!existing) return null;
 
   const isFinal = input.status === 'REFUNDED' || input.status === 'FORFEITED';
+  // FIN-13: Block both incremental HELD deductions and final settlements while an open refund request exists on this deposit.
+  const openRefunds = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_refunds
+      WHERE library_id = $1::uuid AND security_deposit_id = $2::uuid
+        AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED')
+        AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, depositId],
+  )) as Array<{ id: string }>;
+  if (openRefunds.length > 0) {
+    throw new AdminFinanceDepositsConflictException('An open refund request exists for this deposit. Process or reject it in Refunds first.');
+  }
   const deltaParam = input.deductionDeltaMinor !== undefined && input.deductionDeltaMinor !== null
     ? String(input.deductionDeltaMinor)
     : null;

@@ -39,11 +39,11 @@ export class ManagerMembersAlumniRepository {
     actor: ManagerAlumniActorContext,
   ): Promise<ManagerMembersAlumniDomain> {
     const memberRows = (await manager.query(
-      `SELECT id, branch_id, seat_id, locker_id, currency, status::text AS status
+      `SELECT id, branch_id, seat_id, locker_id, currency, status::text AS status, COALESCE(due_fee_minor, 0)::text AS due_fee_minor
          FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, input.memberId],
-    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; currency: string; status: string }>;
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; currency: string; status: string; due_fee_minor: string }>;
     const member = memberRows[0];
     if (!member) throw new ManagerMembersAlumniNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
@@ -51,6 +51,20 @@ export class ManagerMembersAlumniRepository {
     }
     if (member.status === 'BLOCKED') {
       throw new ManagerMembersAlumniConflictException('Blocked members cannot be archived directly as alumni');
+    }
+    // OPS-02: Never refund/settle 100% security deposit while member still owes unpaid fees or fines.
+    if (input.depositSettlementStatus === 'REFUNDED' || input.depositSettlementStatus === 'SETTLED') {
+      const fineRows = (await manager.query(
+        `SELECT COALESCE(SUM(GREATEST(amount_minor - waived_minor - COALESCE(paid_minor, 0), 0)), 0)::bigint::text AS unpaid_fine_minor
+           FROM public.manager_fines
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+            AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL`,
+        [libraryId, member.branch_id, member.id],
+      )) as Array<{ unpaid_fine_minor?: string }>;
+      const unpaidFineMinor = BigInt(fineRows[0]?.unpaid_fine_minor ?? '0');
+      if (BigInt(member.due_fee_minor || '0') > 0n || unpaidFineMinor > 0n) {
+        throw new ManagerMembersAlumniConflictException('Member has pending unpaid fees or fines. Collect dues or settle deposit in Finance before issuing a deposit refund on alumni exit.');
+      }
     }
 
     const dupRows = (await manager.query(
@@ -90,10 +104,16 @@ export class ManagerMembersAlumniRepository {
     ];
 
     if (member.seat_id) {
+      // OPS-02: Guard shared seats so freeing one alumnus does not vacate another active occupant's desk.
       await manager.query(
-        `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
-        [libraryId, member.branch_id, member.seat_id],
+        `UPDATE public.admin_seats s SET status = 'FREE'::public.admin_seats_status_enum, revision = s.revision + 1, updated_at = NOW()
+          WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.id = $3::uuid AND s.deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM public.admin_members om
+               WHERE om.library_id = $1::uuid AND om.branch_id = $2::uuid AND om.seat_id = s.id
+                 AND om.id <> $4::uuid AND om.status::text = 'ACTIVE' AND om.deleted_at IS NULL
+            )`,
+        [libraryId, member.branch_id, member.seat_id, member.id],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history

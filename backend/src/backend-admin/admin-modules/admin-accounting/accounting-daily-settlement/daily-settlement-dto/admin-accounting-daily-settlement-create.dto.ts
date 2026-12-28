@@ -64,6 +64,13 @@ export class AdminAccountingDailySettlementCreateDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare actualHandoverCashMinor: number;
 
+  @ApiPropertyOptional({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER, description: 'Opening float retained in drawer for next shift (minor units).' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
+  declare retainedFloatMinor?: number;
+
   @ApiPropertyOptional({ default: 'INR' })
   @IsOptional()
   @IsString()

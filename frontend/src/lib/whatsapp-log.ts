@@ -32,7 +32,8 @@ export async function recordManualWhatsappDispatchAsync(input: ManualWhatsappLog
     recipientPhone: digits,
     messageContent: content,
     messageType: (input.messageType ?? 'notice').trim().slice(0, 32) || 'notice',
-    status: portal === 'admin' ? 'QUEUED' : (input.status ?? 'SENT'),
+    // INF-12: Clicking a wa.me link does not guarantee delivery; default to QUEUED honestly for both portals.
+    status: input.status ?? 'QUEUED',
   };
   if (portal === 'admin') payload.dispatchMode = 'MANUAL_FREE_WEB';
   if (input.memberId && UUID_RE.test(input.memberId)) payload.memberId = input.memberId;

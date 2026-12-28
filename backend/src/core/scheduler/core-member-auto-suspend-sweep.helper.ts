@@ -49,6 +49,20 @@ export async function runMemberAutoSuspendSweep(dataSource: DataSource): Promise
                    AND pp.expected_date >= bounds.today AND pp.expected_date <= bounds.today + 30
                    AND pp.deleted_at IS NULL
               )
+              AND NOT EXISTS (
+                SELECT 1 FROM public.manager_member_subscriptions sub
+                 WHERE sub.library_id = m.library_id AND sub.branch_id = m.branch_id AND sub.member_id = m.id
+                   AND sub.status::text = 'ACTIVE' AND sub.end_date >= bounds.today
+                   AND sub.end_date > COALESCE(m.expiry_date, bounds.today - 1)
+                   AND sub.deleted_at IS NULL
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM public.manager_member_attendances ma
+                 WHERE ma.library_id = m.library_id AND ma.branch_id = m.branch_id AND ma.member_id = m.id
+                   AND ma.attendance_date = bounds.today
+                   AND ma.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE', 'OVERSTAY')
+                   AND ma.deleted_at IS NULL
+              )
             ORDER BY m.id ASC FOR UPDATE OF m
          ),
          upd AS (
@@ -100,24 +114,7 @@ export async function runMemberAutoSuspendSweep(dataSource: DataSource): Promise
               AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
           [rule.library_id, rule.branch_id, memberIds],
         );
-        await manager.query(
-          `WITH freed_lockers AS (
-             UPDATE public.admin_lockers
-                SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_by_staff_id = NULL,
-                    allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, key_number = NULL, seat_number = NULL,
-                    revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND allotted_member_id = ANY($3::uuid[])
-                AND status::text IN ('OCCUPIED', 'EXPIRED') AND deleted_at IS NULL
-              RETURNING id
-           )
-           UPDATE public.admin_members SET locker_id = NULL, updated_at = CURRENT_TIMESTAMP
-            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
-              AND (id = ANY($3::uuid[]) OR locker_id IN (SELECT id FROM freed_lockers))
-              AND locker_id IS NOT NULL AND NOT EXISTS (
-                SELECT 1 FROM public.admin_lockers al WHERE al.library_id = $1::uuid AND al.id = public.admin_members.locker_id AND al.status::text IN ('OCCUPIED', 'EXPIRED') AND al.deleted_at IS NULL
-              )`,
-          [rule.library_id, rule.branch_id, memberIds],
-        );
+        // OPS-03: Preserve occupied lockers and key_number tags until key return/deposit settlement.
       }
 
       if (memberIds.length > 0) {

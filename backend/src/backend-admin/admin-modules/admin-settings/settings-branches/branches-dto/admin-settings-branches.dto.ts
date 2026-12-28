@@ -113,6 +113,12 @@ export class AdminSettingsBranchQuotaResponseDto {
   @ApiProperty({ example: 'TRIAL' })
   declare subscriptionStatus: string;
 
+  @ApiProperty({ example: true })
+  declare hasActiveSubscription: boolean;
+
+  @ApiProperty({ example: false })
+  declare subscriptionBlocked: boolean;
+
   @ApiPropertyOptional({ nullable: true, example: 'Professional Tier' })
   declare planName: string | null;
 }

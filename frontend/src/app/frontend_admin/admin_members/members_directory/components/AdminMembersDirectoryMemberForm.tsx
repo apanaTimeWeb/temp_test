@@ -53,10 +53,22 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
   const prefillBranchName = !isEditing && model.prefillMember?.branchId
     ? (branches.find((b) => b.id === model.prefillMember?.branchId || b.name.toLowerCase() === model.prefillMember?.branchId?.toLowerCase())?.name ?? '')
     : '';
+  const editingBranchName = useMemo(() => {
+    const raw = editingMember?.branch?.trim() ?? '';
+    if (!raw) return '';
+    return branches.find((b) => b.id === raw || b.name.toLowerCase() === raw.toLowerCase())?.name ?? raw;
+  }, [editingMember?.branch, branches]);
+  const branchComboboxOptions = useMemo<ComboboxOption[]>(() => {
+    const opts = branches.map((b): ComboboxOption => ({ value: b.name, label: b.name }));
+    if (editingBranchName && !opts.some((o) => o.value === editingBranchName)) {
+      opts.unshift({ value: editingBranchName, label: editingBranchName });
+    }
+    return opts;
+  }, [branches, editingBranchName]);
   const defaults = useMemo<AdminMembersCreateFormValues>(() => editingMember
-    ? { name: editingMember.name, email: editingMember.email, phone: editingMember.phone, plan: editingMember.plan, branch: editingMember.branch || '', shift: editingMember.shift || '', seat: editingMember.seat || '', locker: editingMember.locker || '', category: editingMember.category || '', department: editingMember.department || '' }
+    ? { name: editingMember.name, email: editingMember.email, phone: editingMember.phone, plan: editingMember.plan, branch: editingBranchName, shift: editingMember.shift || '', seat: editingMember.seat || '', locker: editingMember.locker || '', category: editingMember.category || '', department: editingMember.department || '' }
     : { name: prefillName, email: '', phone: prefillPhone, plan: '', branch: prefillBranchName, shift: '', seat: '', locker: '', category: '', department: '' },
-  [editingMember, prefillName, prefillPhone, prefillBranchName]);
+  [editingMember, editingBranchName, prefillName, prefillPhone, prefillBranchName]);
 
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty }, reset } = useForm<AdminMembersCreateFormValues>({
     resolver: zodResolver(AdminMembersCreateSchema),
@@ -190,7 +202,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
           <label htmlFor={`${prefix}-branch`}>Branch</label>
           <SearchableCombobox
             id={`${prefix}-branch`}
-            options={branches.map((b): ComboboxOption => ({ value: b.name, label: b.name }))}
+            options={branchComboboxOptions}
             value={watch('branch') || ''}
             onChange={(val) => setValue('branch', val, { shouldDirty: true, shouldValidate: true })}
             placeholder="Select Branch"

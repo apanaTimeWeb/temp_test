@@ -66,14 +66,14 @@ export class AdminStaffPayrollReadRepository {
     return mapAdminPayrollRowToDomain(rows[0]!);
   }
 
-  /** Verifies that the referenced staff member belongs to the tenant library and active branch. */
+  /** Verifies that the referenced staff member belongs to the tenant library and branch (allows final payroll for deactivated/inactive/terminated/resigned staff). */
   async staffBelongsToBranch(manager: EntityManager, libraryId: string, branchId: string, staffId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT s.id
          FROM public.admin_staff s
          INNER JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
         WHERE s.id = $1::uuid AND s.library_id = $2::uuid AND s.branch_id = $3::uuid
-          AND s.status::text = 'ACTIVE' AND s.deleted_at IS NULL`,
+          AND s.status::text IN ('ACTIVE', 'SUSPENDED', 'DEACTIVATED', 'INACTIVE', 'TERMINATED', 'RESIGNED') AND s.deleted_at IS NULL`,
       [staffId, libraryId, branchId],
     )) as Array<{ id: string }>;
     return rows.length > 0;
@@ -120,11 +120,11 @@ export class AdminStaffPayrollReadRepository {
     return rows[0] ?? null;
   }
 
-  /** Derives read-only attendance & unpaid leave LOP summary using BigInt minor-unit arithmetic (AD-U29-B09). */
+  /** Derives read-only attendance & unpaid leave LOP summary across library branches (prevents double-LOP and transfer under-count; FIN-08). */
   async getAttendancePayrollSummary(
     manager: EntityManager,
     libraryId: string,
-    branchId: string,
+    _branchId: string,
     staffId: string,
     payrollMonth: string,
     baseGrossMinor: bigint,
@@ -142,23 +142,29 @@ export class AdminStaffPayrollReadRepository {
         `SELECT
            COUNT(*) FILTER (WHERE status = 'PRESENT' AND (total_hours = 0 OR total_hours >= 4.5))::int AS present_days,
            COUNT(*) FILTER (WHERE status = 'LATE' AND (total_hours = 0 OR total_hours >= 4.5))::int AS late_days,
-           COUNT(*) FILTER (WHERE status = 'ABSENT')::int AS absent_days,
+           COUNT(*) FILTER (WHERE status = 'ABSENT' AND NOT EXISTS (
+             SELECT 1 FROM public.admin_staff_leave_requests lr
+              WHERE lr.library_id = $1::uuid AND lr.staff_id = $2::uuid
+                AND lr.status = 'APPROVED' AND lr.leave_type = 'UNPAID'
+                AND lr.deleted_at IS NULL
+                AND attendance_date BETWEEN lr.from_date AND lr.to_date
+           ))::int AS absent_days,
            COUNT(*) FILTER (WHERE status IN ('PRESENT', 'LATE') AND total_hours > 0 AND total_hours < 4.5)::int AS half_days
          FROM public.admin_staff_attendance
-         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND staff_id = $3::uuid
-           AND attendance_date BETWEEN $4::date AND $5::date AND deleted_at IS NULL`,
-        [libraryId, branchId, staffId, monthStart, monthEnd],
+         WHERE library_id = $1::uuid AND staff_id = $2::uuid
+           AND attendance_date BETWEEN $3::date AND $4::date AND deleted_at IS NULL`,
+        [libraryId, staffId, monthStart, monthEnd],
       ) as Promise<Array<{ present_days?: number; late_days?: number; absent_days?: number; half_days?: number }>>,
       manager.query(
         `SELECT
-           COALESCE(SUM(GREATEST(0, (LEAST(to_date, $5::date) - GREATEST(from_date, $4::date)) + 1))
+           COALESCE(SUM(GREATEST(0, (LEAST(to_date, $4::date) - GREATEST(from_date, $3::date)) + 1))
              FILTER (WHERE leave_type = 'UNPAID'), 0)::int AS unpaid_leave_days,
-           COALESCE(SUM(GREATEST(0, (LEAST(to_date, $5::date) - GREATEST(from_date, $4::date)) + 1))
+           COALESCE(SUM(GREATEST(0, (LEAST(to_date, $4::date) - GREATEST(from_date, $3::date)) + 1))
              FILTER (WHERE leave_type <> 'UNPAID'), 0)::int AS paid_leave_days
          FROM public.admin_staff_leave_requests
-         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND staff_id = $3::uuid
-           AND status = 'APPROVED' AND from_date <= $5::date AND to_date >= $4::date AND deleted_at IS NULL`,
-        [libraryId, branchId, staffId, monthStart, monthEnd],
+         WHERE library_id = $1::uuid AND staff_id = $2::uuid
+           AND status = 'APPROVED' AND from_date <= $4::date AND to_date >= $3::date AND deleted_at IS NULL`,
+        [libraryId, staffId, monthStart, monthEnd],
       ) as Promise<Array<{ unpaid_leave_days?: number; paid_leave_days?: number }>>,
     ]);
     const presentDays = Number(attRows[0]?.present_days ?? 0);

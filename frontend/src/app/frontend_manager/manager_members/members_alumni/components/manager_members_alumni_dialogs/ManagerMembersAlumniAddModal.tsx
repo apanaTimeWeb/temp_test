@@ -5,6 +5,7 @@ import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
+import { formatAlumniInr } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
@@ -93,11 +94,13 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
     if (found.department || found.preparationFor) setExam(found.department || found.preparationFor || '');
     const heldMinor = typeof found.securityDepositMinor === 'number' && found.securityDepositMinor > 0 ? found.securityDepositMinor : undefined;
     const heldAmt = heldMinor !== undefined ? heldMinor / 100 : (typeof found.securityDeposit === 'number' && found.securityDeposit > 0 ? found.securityDeposit : 0);
+    const pendingDuesMinor = (found.dueFeeMinor ?? 0) + (found.unpaidFineMinor ?? 0);
     if (heldAmt > 0) {
       setHasHeldDeposit(true);
       setDepositAmount(heldAmt);
       setDepositAmountMinor(heldMinor);
-      setDepositSettlementStatus('Refunded');
+      // OPS-02: Never default to Refunded when member has unpaid fees or fines.
+      setDepositSettlementStatus(pendingDuesMinor > 0 ? 'Held' : 'Refunded');
     } else {
       setHasHeldDeposit(false);
       setDepositAmount(0);
@@ -209,8 +212,19 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
                 </button>
               </div>
             )}
+            {selectedStudent && ((selectedStudent.dueFeeMinor ?? 0) + (selectedStudent.unpaidFineMinor ?? 0) > 0) && !hasHeldDeposit && (
+              <p role="alert" className="mt-2 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+                {`Warning: Member has pending dues/fines (${formatAlumniInr(((selectedStudent.dueFeeMinor ?? 0) + (selectedStudent.unpaidFineMinor ?? 0)) / 100)}). Collect dues in Finance to close their account cleanly.`}
+              </p>
+            )}
             {hasHeldDeposit && (
-              <ManagerMembersAlumniDepositClearanceBox memberId={selectedStudent?.memberUuid} depositAmount={depositAmount} depositSettlementStatus={depositSettlementStatus} onChangeSettlement={setDepositSettlementStatus} />
+              <ManagerMembersAlumniDepositClearanceBox
+                memberId={selectedStudent?.memberUuid}
+                depositAmount={depositAmount}
+                pendingDuesAmount={((selectedStudent?.dueFeeMinor ?? 0) + (selectedStudent?.unpaidFineMinor ?? 0)) / 100}
+                depositSettlementStatus={depositSettlementStatus}
+                onChangeSettlement={setDepositSettlementStatus}
+              />
             )}
           </div>
 

@@ -3,10 +3,42 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, Validate, type ValidatorConstraintInterface, ValidatorConstraint } from 'class-validator';
 
 import { ADMIN_SETTINGS_PROFILE_LOGO_URL_RE } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+const MAJOR_ISO_4217_CURRENCIES = new Set<string>([
+  'INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'CAD', 'AUD', 'JPY', 'CNY',
+  'SAR', 'QAR', 'OMR', 'KWD', 'BHD', 'NPR', 'BDT', 'LKR', 'PKR', 'MYR',
+  'THB', 'IDR', 'PHP', 'ZAR', 'NZD', 'CHF',
+]);
+
+@ValidatorConstraint({ name: 'isAllowedIso4217Currency', async: false })
+class IsAllowedIso4217CurrencyConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    return typeof value === 'string' && MAJOR_ISO_4217_CURRENCIES.has(value.trim().toUpperCase());
+  }
+  defaultMessage(): string {
+    return 'currencyCode must be a supported ISO-4217 currency code';
+  }
+}
+
+@ValidatorConstraint({ name: 'isValidIanaTimezone', async: false })
+class IsValidIanaTimezoneConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    if (typeof value !== 'string' || !value.trim()) return false;
+    try {
+      Intl.DateTimeFormat(undefined, { timeZone: value.trim() });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  defaultMessage(): string {
+    return 'businessTimezone must be a valid IANA timezone (e.g. Asia/Kolkata)';
+  }
+}
 
 export class AdminSettingsProfileUpdateRequestDto {
   @ApiPropertyOptional({ example: 'Takshila Central Library', maxLength: 160 })
@@ -43,12 +75,14 @@ export class AdminSettingsProfileUpdateRequestDto {
   @IsOptional()
   @IsString()
   @MaxLength(64)
+  @Validate(IsValidIanaTimezoneConstraint)
   declare businessTimezone?: string;
 
   @ApiPropertyOptional({ example: 'INR' })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)
+  @Validate(IsAllowedIso4217CurrencyConstraint)
   declare currencyCode?: string;
 
   @ApiPropertyOptional({ maxLength: 8 })

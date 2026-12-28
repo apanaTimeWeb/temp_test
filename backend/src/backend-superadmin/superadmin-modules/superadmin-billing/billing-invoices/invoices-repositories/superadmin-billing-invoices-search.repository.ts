@@ -8,6 +8,7 @@ import type { DataSource } from 'typeorm';
 
 import { computeBillingInvoicesKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { loadGstTaxRates, type GstTaxRates } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-promo.helper.js';
 import {
   mapFailurePolicyRow, mapInvoiceRow, type BillingFailurePolicyRow, type BillingInvoiceRow,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-persistence.mapper.js';
@@ -177,6 +178,11 @@ export class SuperadminBillingInvoicesSearchRepository {
   async computeSummaryAsync(): Promise<SuperadminBillingInvoicesKpiSummary> {
     const ds = this.assertDb();
     return ds ? computeInvoicesSummarySql(ds) : computeBillingInvoicesKpiSummary(Array.from(this.records.values()));
+  }
+
+  async getGstTaxRatesAsync(): Promise<GstTaxRates> {
+    const ds = this.assertDb();
+    return ds ? loadGstTaxRates(ds) : {};
   }
 
   async listLibrariesAsync(): Promise<readonly Record<string, unknown>[]> {

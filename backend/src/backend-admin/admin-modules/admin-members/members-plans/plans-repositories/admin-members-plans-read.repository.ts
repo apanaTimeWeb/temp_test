@@ -121,11 +121,12 @@ export async function hasActivePlanSubscribers(
   libraryId: string,
   planId: string,
 ): Promise<boolean> {
+  // OPS-11: Include PENDING and SUSPENDED members so plans with in-flight/suspended subscribers cannot be deleted.
   const rows = (await manager.query(
     `SELECT 1 AS found
        FROM public.admin_members
       WHERE library_id = $1::uuid AND plan_id = $2::uuid
-        AND status = 'ACTIVE'::public.admin_members_status_enum
+        AND status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED')
         AND deleted_at IS NULL
       LIMIT 1`,
     [libraryId, planId],
@@ -174,18 +175,43 @@ export async function queryPlanShiftOptions(
   return rows;
 }
 
-/** Verifies every supplied shift UUID belongs to an active non-deleted shift in this tenant. */
+/** Resolves optional branch UUID from branchApplicability string (UUID or branch name). */
+export async function resolvePlanScopeBranchId(
+  manager: EntityManager,
+  libraryId: string,
+  branchApplicability?: string | null,
+): Promise<string | undefined> {
+  const raw = (branchApplicability ?? '').trim();
+  if (!raw || raw.toUpperCase() === 'ALL' || raw.toUpperCase() === 'ALL BRANCHES') return undefined;
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.branches
+      WHERE library_id = $1::uuid AND deleted_at IS NULL
+        AND (LOWER(id::text) = LOWER($2) OR LOWER(BTRIM(name)) = LOWER(BTRIM($2)))
+      LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ id: string }>;
+  return rows[0]?.id;
+}
+
+/** Verifies every supplied shift UUID belongs to an active non-deleted shift in this tenant (and branch when scoped). */
 export async function countValidTenantShifts(
   manager: EntityManager,
   libraryId: string,
   shiftIds: string[],
+  branchId?: string,
 ): Promise<number> {
   if (shiftIds.length === 0) return 0;
+  const params: unknown[] = [libraryId, shiftIds];
+  let branchSql = '';
+  if (branchId) {
+    params.push(branchId);
+    branchSql = ` AND branch_id = $3::uuid`;
+  }
   const rows = (await manager.query(
     `SELECT COUNT(DISTINCT id)::int AS cnt
        FROM public.admin_shifts
-      WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true AND id = ANY($2::uuid[])`,
-    [libraryId, shiftIds],
+      WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true AND id = ANY($2::uuid[])${branchSql}`,
+    params,
   )) as Array<{ cnt: number }>;
   return Number(rows[0]?.cnt ?? 0);
 }

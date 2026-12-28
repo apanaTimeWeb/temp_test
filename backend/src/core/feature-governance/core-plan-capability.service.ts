@@ -110,7 +110,7 @@ export class CorePlanCapabilityService {
       executor.query(
         `SELECT o.module_id, o.override_status, o.expires_at
          FROM public.superadmin_features_tenant_overrides_records o
-         WHERE o.deleted_at IS NULL AND o.tenant_id = $1 AND o.module_id = ANY($2::text[])
+         WHERE o.deleted_at IS NULL AND o.tenant_id = $1 AND o.branch_id IS NULL AND o.module_id = ANY($2::text[])
          ORDER BY o.updated_at DESC`,
         [normalized, ['mod_api_access', 'mod_export_import']],
       ).then((raw) => unwrapRows<FeatureOverrideStatusRow>(raw)),

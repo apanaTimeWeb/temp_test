@@ -76,7 +76,11 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
   const watchedShiftMode = watch('shiftSelectionMode') ?? 'ALL_SHIFTS';
   const resolvedBranchId = useMemo(() => {
     if (selectedBranchApplicability === 'All Branches' || selectedBranchApplicability === 'ALL') return null;
-    return branches.find((b) => b.name === selectedBranchApplicability || b.id === selectedBranchApplicability)?.id ?? null;
+    return branches.find((b) => b.id === selectedBranchApplicability || b.name === selectedBranchApplicability)?.id ?? null;
+  }, [branches, selectedBranchApplicability]);
+  const selectedBranchDisplayName = useMemo(() => {
+    if (selectedBranchApplicability === 'All Branches' || selectedBranchApplicability === 'ALL') return 'All Branches';
+    return branches.find((b) => b.id === selectedBranchApplicability || b.name === selectedBranchApplicability)?.name ?? selectedBranchApplicability;
   }, [branches, selectedBranchApplicability]);
 
   const parsedFeatures = useMemo(() => watchedFeatures.split('\n').map((f) => f.trim()).filter(Boolean), [watchedFeatures]);
@@ -117,9 +121,13 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
   useEffect(() => {
     if (!open) return;
+    const rawEditingBranch = editingPlan?.branchApplicability?.trim();
+    const resolvedEditingBranch = !rawEditingBranch || rawEditingBranch === 'ALL' || rawEditingBranch === 'All Branches'
+      ? 'All Branches'
+      : (branches.find((b) => b.id === rawEditingBranch || b.name === rawEditingBranch)?.id ?? rawEditingBranch);
     const initialBranch = editingPlan
-      ? (!editingPlan.branchApplicability || editingPlan.branchApplicability === 'ALL' ? 'All Branches' : editingPlan.branchApplicability)
-      : (!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
+      ? resolvedEditingBranch
+      : (!isAllBranches && selectedBranch ? selectedBranch.id : 'All Branches');
     reset(editingPlan ? {
       name: editingPlan.name,
       price: String(editingPlan.price),
@@ -137,12 +145,13 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
       fullDayRate: editingPlan.fullDayRate ?? '',
       multiShiftDiscount: editingPlan.multiShiftDiscount ?? '',
     } : { ...EMPTY, branchApplicability: initialBranch });
-  }, [editingPlan, open, reset, isAllBranches, selectedBranch]);
+  }, [editingPlan, open, reset, isAllBranches, selectedBranch, branches]);
 
+  // OPS-11: Persist branch UUID (b.id) so renaming a branch never breaks plan applicability.
   const branchOptionsList = [
     { value: 'All Branches', title: 'All Branches (Network-Wide)', subtitle: 'Universal across all branches', tag: 'Global', tagColor: 'border-info bg-info-bg text-info-text' },
     ...branches.map((b) => ({
-      value: b.name,
+      value: b.id,
       title: b.name,
       subtitle: `${b.code} · ${b.city || 'Campus Branch'}`,
       tag: 'Branch-Exclusive',
@@ -187,7 +196,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                   <button key={branchOpt.value} type="button" onClick={() => {
                     if (branchOpt.value !== selectedBranchApplicability) {
                       setValue('branchApplicability', branchOpt.value, { shouldDirty: true });
-                      if (branchOpt.value !== 'All Branches' && watchedShiftIds.length > 0) {
+                      if (watchedShiftIds.length > 0) {
                         setValue('applicableShiftIds', [], { shouldDirty: true });
                         setValue('shiftSelectionMode', 'ALL_SHIFTS', { shouldDirty: true });
                       }
@@ -216,7 +225,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                 {selectedBranchApplicability === 'All Branches' ? (
                   <span><strong className="text-info-text font-semibold">🌐 Global Network Condition:</strong> This plan will be available across all branches with uniform pricing.</span>
                 ) : (
-                  <span><strong className="text-success-text font-semibold">📍 Branch-Exclusive Condition:</strong> Customized for <strong className="text-text-primary">{selectedBranchApplicability}</strong>.</span>
+                  <span><strong className="text-success-text font-semibold">📍 Branch-Exclusive Condition:</strong> Customized for <strong className="text-text-primary">{selectedBranchDisplayName}</strong>.</span>
                 )}
               </div>
             </div>
@@ -294,7 +303,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
             {errors.features && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.features.message)}</p>}
           </div>
 
-          <AdminMembersPlansPreviewCard name={watchedName} price={watchedPrice} durationDays={watchedDurationDays} branchApplicability={selectedBranchApplicability} parsedFeatures={parsedFeatures} />
+          <AdminMembersPlansPreviewCard name={watchedName} price={watchedPrice} durationDays={watchedDurationDays} branchApplicability={selectedBranchDisplayName} parsedFeatures={parsedFeatures} />
 
           <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
             <button type="button" data-testid="admin_plans-AdminMembersPlansMain-control-009" className="rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" onClick={requestClose}>{t('CANCEL')}</button>

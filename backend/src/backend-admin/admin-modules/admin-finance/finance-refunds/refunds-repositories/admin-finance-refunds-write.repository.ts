@@ -218,27 +218,55 @@ export async function updateRefundRecordAndLedger(
       const totalRefMinor = BigInt(sumRefRows[0]?.refunded_minor ?? settled.refund_amount_minor);
       const updatedPay = extractReturningRows(await manager.query(
         `UPDATE public.admin_payments
-            SET status = 'REFUNDED'::public.admin_payments_status_enum,
+            SET status = CASE
+                  WHEN (amount_minor + COALESCE(late_fee_minor, 0)) <= $3::bigint
+                    THEN 'REFUNDED'::public.admin_payments_status_enum
+                  ELSE 'PARTIALLY_REFUNDED'::public.admin_payments_status_enum
+                END,
                 revision = revision + 1,
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND id = $2::uuid
-            AND status::text IN ('PAID', 'COMPLETED')
-            AND (amount_minor + COALESCE(late_fee_minor, 0)) <= $3::bigint AND deleted_at IS NULL
-          RETURNING id::text AS id, coupon_id::text AS coupon_id`,
+            AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')
+            AND deleted_at IS NULL
+          RETURNING id::text AS id, status::text AS status, coupon_id::text AS coupon_id, period_start::text AS period_start, period_end::text AS period_end`,
         [libraryId, settled.payment_id, totalRefMinor.toString()],
-      )) as Array<{ id: string; coupon_id?: string | null }>;
-      if (updatedPay[0]?.coupon_id) {
+      )) as Array<{ id: string; status?: string; coupon_id?: string | null; period_start?: string | null; period_end?: string | null }>;
+      const isFullRefund = updatedPay[0]?.status === 'REFUNDED';
+      if (isFullRefund && updatedPay[0]?.coupon_id) {
         await manager.query(
           `UPDATE public.admin_coupons SET used_count = GREATEST(0, used_count - 1), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
             WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
           [libraryId, updatedPay[0].coupon_id],
         );
       }
+      // FIN-02: Only cancel the matching active subscription on FULL refund (not partial goodwill refunds).
+      if (isFullRefund && updatedPay[0]?.period_start && updatedPay[0]?.period_end) {
+        await manager.query(
+          `UPDATE public.manager_member_subscriptions
+              SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum,
+                  revision = revision + 1,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+              AND start_date = $4::date AND end_date = $5::date
+              AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
+          [libraryId, settled.branch_id, settled.member_id, updatedPay[0].period_start.slice(0, 10), updatedPay[0].period_end.slice(0, 10)],
+        );
+      }
       await manager.query(
         `UPDATE public.admin_members
             SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint),
-                due_fee_minor = due_fee_minor + $3::bigint,
-                fee_status = (CASE WHEN due_fee_minor + $3::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
+                fee_status = (CASE WHEN COALESCE(due_fee_minor, 0) > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, settled.member_id, String(settled.refund_amount_minor), settled.branch_id],
+      );
+    } else if (!settled.payment_id && !settled.security_deposit_id && BigInt(settled.refund_amount_minor) > 0n) {
+      // FIN-02: Decrement cumulative total_paid_minor on standalone refunds while preserving due_fee_minor.
+      await manager.query(
+        `UPDATE public.admin_members
+            SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint),
+                fee_status = (CASE WHEN COALESCE(due_fee_minor, 0) > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
                 revision = revision + 1,
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,

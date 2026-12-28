@@ -9,6 +9,9 @@ import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-fe
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
 import {
+  getCycleMonths,
+  majorToMinorBigInt,
+  minorToMajor,
   toDisplayBillingCycle,
   toStorageBillingCycle,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
@@ -82,18 +85,33 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
       }
 
       const nextCycle = input.cycle ? toStorageBillingCycle(input.cycle) : existing.billingCycle;
-      const nextMrr = typeof input.mrr === 'number' ? Math.round(input.mrr * 100) / 100 : existing.mrr;
+      const cycleMonthsBig = BigInt(getCycleMonths(nextCycle));
+      const nextMrrMinor = typeof input.mrr === 'number' ? majorToMinorBigInt(input.mrr) : majorToMinorBigInt(existing.mrr);
+      const nextMrr = minorToMajor(nextMrrMinor);
+      const nextPlanName = input.plan ?? existing.planName;
+      if (
+        nextPlanName.trim().toLowerCase() !== existing.planName.trim().toLowerCase() &&
+        existing.status !== 'CANCELLED' &&
+        existing.status !== 'EXPIRED' &&
+        this.repository.checkPlanDowngradeQuotasAsync
+      ) {
+        await this.repository.checkPlanDowngradeQuotasAsync({
+          libraryId: existing.libraryId,
+          planName: nextPlanName,
+        });
+      }
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
+      const isNoMoneyStatus = existing.status === 'DRAFT' || existing.status === 'TRIAL';
 
       const updated: SuperadminSubscriptionViewRecord = Object.freeze({
         ...existing,
-        planName: input.plan ?? existing.planName,
+        planName: nextPlanName,
         billingCycle: nextCycle,
         displayCycle: toDisplayBillingCycle(nextCycle),
         mrr: nextMrr,
-        recurringAmountMinor: String(Math.round(nextMrr * 100)),
-        currency: existing.currency ?? 'INR',
+        recurringAmountMinor: isNoMoneyStatus ? null : (nextMrrMinor * cycleMonthsBig).toString(),
+        currency: isNoMoneyStatus ? null : (existing.currency ?? 'INR'),
         gracePeriodDays: input.gracePeriodDays ?? existing.gracePeriodDays,
         autoRenewal: input.autoRenewal ?? existing.autoRenewal,
         discountPercent:

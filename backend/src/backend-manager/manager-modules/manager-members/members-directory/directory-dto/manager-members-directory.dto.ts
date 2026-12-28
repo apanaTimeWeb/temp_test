@@ -77,6 +77,8 @@ export class UpdateManagerMemberProfileDto {
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(32) locker?: string;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() clearSeat?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() clearLocker?: boolean;
+  @ApiPropertyOptional({ description: 'Acknowledge fee delta when upgrading plan/shift during profile edit (OPS-07).' })
+  @IsOptional() @IsBoolean() acknowledgeFeeDelta?: boolean;
   @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) college?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) preparationFor?: string;
   @ApiPropertyOptional({ maxLength: 255 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) remarks?: string;

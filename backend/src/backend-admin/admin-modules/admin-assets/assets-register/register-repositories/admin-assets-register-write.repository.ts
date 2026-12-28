@@ -80,6 +80,19 @@ export async function updateAdminAssetRow(
   patch: AdminAssetUpdatePatch,
   branchId?: string,
 ): Promise<AdminAssetDomain | null> {
+  // FIN-09: Block retiring or disposing an asset while open maintenance logs exist.
+  const nextStatusUpper = String(patch.status ?? '').toUpperCase();
+  if (nextStatusUpper === 'DISPOSED' || nextStatusUpper === 'RETIRED') {
+    const activeMaintenance = (await manager.query(
+      `SELECT 1 FROM public.manager_asset_maintenance_logs
+        WHERE library_id = $1::uuid AND asset_id = $2::uuid
+          AND status::text IN ('OPEN', 'PENDING', 'IN_PROGRESS') AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, id],
+    )) as Array<Record<string, unknown>>;
+    if (activeMaintenance.length > 0) {
+      throw new AdminAssetsRegisterConflictException('Cannot dispose or retire asset while open maintenance logs exist');
+    }
+  }
   const sets: string[] = ['updated_at = NOW()', 'revision = revision + 1'];
   const params: unknown[] = [libraryId, id];
   const push = (col: string, val: unknown, cast = ''): void => {

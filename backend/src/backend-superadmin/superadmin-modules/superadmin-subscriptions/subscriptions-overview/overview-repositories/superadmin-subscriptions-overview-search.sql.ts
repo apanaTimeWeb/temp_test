@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Canonical SQL fragments and FK/money persistence helpers for public.superadmin_saas_subscriptions (Rule 39A).
 // FLOW: SearchRepository -> superadmin-subscriptions-overview-search.sql.ts -> PostgreSQL
 
+import { getCycleMonths, majorToMinorBigInt } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
 import {
   SuperadminSubscriptionsOverviewConflictException,
   SuperadminSubscriptionsOverviewValidationException,
@@ -30,11 +31,15 @@ export const CANONICAL_SUBSCRIPTION_SELECT_COLUMNS = `
     ELSE 'Active'
   END AS display_status,
   s.billing_cycle,
-  CASE s.billing_cycle WHEN 'YEARLY' THEN 'Yearly' WHEN 'HALF_YEARLY' THEN 'Half-Yearly' ELSE 'Monthly' END AS display_cycle,
+  CASE UPPER(s.billing_cycle) WHEN 'YEARLY' THEN 'Yearly' WHEN 'HALF_YEARLY' THEN 'Half-Yearly' WHEN 'QUARTERLY' THEN 'Quarterly' ELSE 'Monthly' END AS display_cycle,
   ROUND(CASE
-    WHEN UPPER(s.status) IN ('CANCELLED', 'EXPIRED') THEN 0
-    WHEN s.billing_cycle = 'YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 1200
-    WHEN s.billing_cycle = 'HALF_YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 600
+    WHEN UPPER(s.status) NOT IN ('ACTIVE', 'TRIAL')
+      OR (s.starts_at IS NOT NULL AND s.starts_at > NOW())
+      OR (s.expires_at IS NOT NULL AND s.expires_at <= NOW())
+      OR UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) <> 'INR' THEN 0
+    WHEN UPPER(s.billing_cycle) = 'YEARLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 12) / 100
+    WHEN UPPER(s.billing_cycle) = 'HALF_YEARLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 6) / 100
+    WHEN UPPER(s.billing_cycle) = 'QUARTERLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 3) / 100
     ELSE COALESCE(s.recurring_amount_minor, 0)::numeric / 100
   END, 2) AS mrr,
   s.recurring_amount_minor::text AS recurring_amount_minor, NULLIF(BTRIM(s.currency), '') AS currency,
@@ -78,11 +83,11 @@ export function resolveMoneyForCanonical(record: SuperadminSubscriptionViewRecor
   if (record.status === 'DRAFT' || record.status === 'TRIAL') {
     return { recurringAmountMinor: null, currency: null };
   }
-  const mrr = Math.max(0, Number.isFinite(record.mrr) ? record.mrr : 0);
-  const mult = record.billingCycle === 'YEARLY' ? 12 : record.billingCycle === 'HALF_YEARLY' ? 6 : 1;
+  const mrrMinor = majorToMinorBigInt(Number.isFinite(record.mrr) ? record.mrr : 0);
+  const mult = BigInt(getCycleMonths(record.billingCycle));
   const cleanCurrency = (record.currency ?? 'INR').trim().toUpperCase();
   return {
-    recurringAmountMinor: String(Math.round(mrr * 100 * mult)),
+    recurringAmountMinor: (mrrMinor * mult).toString(),
     currency: /^[A-Z]{3}$/.test(cleanCurrency) ? cleanCurrency : 'INR',
   };
 }

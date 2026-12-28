@@ -173,6 +173,18 @@ export class AdminMembersEnquiriesService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        // OPS-13: Block mutating core fields of terminal CONVERTED or LOST enquiries.
+        const currentStatus = String(existing.status ?? '').toUpperCase();
+        const mutatesCoreField =
+          dto.name !== undefined ||
+          dto.phone !== undefined ||
+          dto.preferredShift !== undefined ||
+          dto.source !== undefined ||
+          dto.handledBy !== undefined ||
+          dto.enquiryDate !== undefined;
+        if ((currentStatus === 'CONVERTED' || currentStatus === 'LOST') && mutatesCoreField) {
+          throw new AdminMembersEnquiriesValidationException(`Cannot modify core fields of a ${currentStatus} enquiry`);
+        }
         const updated = await this.repository.updateEnquiry(manager, validLibraryId, validId, {
           ...(dto.name !== undefined ? { name: dto.name.trim() } : {}), ...(dto.phone !== undefined ? { phone: dto.phone.replace(/\s+/g, '') } : {}),
           ...(dto.preferredShift !== undefined ? { preferredShift: dto.preferredShift.trim() || null } : {}), ...(dto.source !== undefined ? { source: dto.source.trim() || null } : {}),
@@ -230,6 +242,9 @@ export class AdminMembersEnquiriesService {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
         const prevStatus = String(existing.status ?? '').toUpperCase();
+        if (prevStatus === 'CONVERTED' && dto.status !== 'CONVERTED') {
+          throw new AdminMembersEnquiriesValidationException('Converted enquiries cannot be transitioned to another status');
+        }
         if (dto.status === 'CONVERTED' && (prevStatus === 'CONVERTED' || prevStatus === 'LOST')) {
           throw new AdminMembersEnquiriesValidationException(`Cannot convert an enquiry that is already ${prevStatus}`);
         }

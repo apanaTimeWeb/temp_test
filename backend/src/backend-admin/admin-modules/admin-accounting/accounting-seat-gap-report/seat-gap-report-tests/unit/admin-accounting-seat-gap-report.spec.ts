@@ -66,11 +66,14 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     await assert.rejects(() => service.getSeatGapReport(LIBRARY_ID, BRANCH_ID), (e: unknown) => e instanceof AdminAccountingSeatGapDatabaseUnavailableException);
   });
 
-  it('uses tenant_tz, escapes shift & search LIKE wildcards, reuses endDate param, adds tie-breaker, and maps DB errors safely', async () => {
+  it('uses tenant_tz, escapes shift & search LIKE wildcards, reuses endDate param, adds tie-breaker, aggregates full-set KPIs, and maps DB errors safely', async () => {
     const calls: Array<{ sql: string; params?: unknown[] }> = [];
     const manager = {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
+        if (sql.includes('GROUP BY currency')) {
+          return [{ currency: 'INR', total_gap_seats: 1, vacant_seats: 1, maintenance_seats: 0, total_revenue_loss_minor: '30000' }];
+        }
         return [{ seat_id: 's1', seat_code: 'S-101', branch_id: BRANCH_ID, branch_name: 'Main', shift_id: null, shift_name: 'Morning', floor_label: 'Floor 1', last_occupied_date: '2026-12-01', gap_days: 10, monthly_price_minor: '90000', seat_status: 'FREE', currency: 'INR' }];
       },
     } as unknown as EntityManager;
@@ -90,7 +93,7 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     assert.equal(c?.sql.includes("'INR'"), false);
     assert.ok(c?.sql.includes('s.status::text = ANY('));
     assert.ok(c?.sql.includes("ESCAPE '\\'"));
-    assert.ok(c?.sql.includes('ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC'));
+    assert.ok(c?.sql.includes('ORDER BY gap_days DESC, seat_code ASC, seat_id ASC'));
     assert.ok(c?.sql.includes('AND seat_id IS NOT NULL'));
     assert.ok(c?.sql.includes("status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE')"));
     assert.ok(c?.sql.includes('AND expiry_date <= (NOW() AT TIME ZONE tenant_tz.tz)::date'));
@@ -101,6 +104,7 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     assert.ok(c?.params?.includes('morn\\% %'));
     assert.ok(c?.params?.includes('%Floor\\_1%'));
     assert.equal(c?.params?.filter((p) => p === '2026-12-15').length, 1);
+    assert.ok(calls.some((q) => q.sql.includes('GROUP BY currency') && !q.sql.includes('OFFSET $')));
 
     const badUuidMgr = { query: async () => { throw Object.assign(new Error('SQL'), { code: '22P02' }); } } as unknown as EntityManager;
     const rawMgr = { query: async () => { throw new Error('postgres://secret-leak'); } } as unknown as EntityManager;

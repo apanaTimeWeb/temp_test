@@ -20,27 +20,41 @@ export async function redeemCouponAndComputeDiscount(
   currentDueFeeMinor: bigint | null,
 ): Promise<bigint> {
   if (!input.couponId) return 0n;
-  const redeemed = extractReturningRows(await manager.query(
-    `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+  const rows = (await manager.query(
+    `SELECT id, discount_type::text AS discount_type, discount_value, currency, used_count, max_uses
+       FROM public.admin_coupons
       WHERE library_id = $1::uuid AND id = $2::uuid AND status::text = 'ACTIVE' AND used_count < max_uses AND deleted_at IS NULL
         AND (valid_until IS NULL OR valid_until >= COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE))
         AND (discount_type::text <> 'FLAT' OR UPPER(COALESCE(currency, 'INR')) = UPPER($3))
         AND (branch_applicability IS NULL OR BTRIM(branch_applicability) = '' OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
           OR EXISTS (SELECT 1 FROM unnest(string_to_array(LOWER(branch_applicability), ',')) AS tok
-            WHERE BTRIM(tok) IN (LOWER(BTRIM($4)), COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $4::uuid AND b.deleted_at IS NULL LIMIT 1), ''))))
-      RETURNING id, discount_type::text AS discount_type, discount_value, currency`,
+            WHERE BTRIM(tok) = LOWER(BTRIM($4))
+               OR (BTRIM(tok) !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                   AND BTRIM(tok) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $4::uuid AND b.deleted_at IS NULL LIMIT 1), ''))))
+      LIMIT 1 FOR UPDATE`,
     [input.libraryId, input.couponId, input.currency, input.branchId],
   )) as Array<{ id: string; discount_type?: string; discount_value?: number | string; currency?: string | null }>;
-  if (redeemed.length === 0) throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
-  const discountType = String(redeemed[0].discount_type ?? '').toUpperCase();
-  const discountValue = Number(redeemed[0].discount_value ?? 0);
+  if (rows.length === 0) throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
+  const discountType = String(rows[0].discount_type ?? '').toUpperCase();
+  const discountValue = Number(rows[0].discount_value ?? 0);
   if ((discountType !== 'FLAT' && discountType !== 'PERCENT') || !Number.isFinite(discountValue) || discountValue <= 0) {
     throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.INVALID_DISCOUNT_VALUE');
   }
-  if (discountType === 'PERCENT' && discountValue > 100) {
+  if (discountType === 'PERCENT' && discountValue >= 100) {
     throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.INVALID_DISCOUNT_VALUE');
   }
-  return computeCouponCreditMinor(discountType, discountValue, input.amountMinor, redeemed[0].currency || input.currency, currentDueFeeMinor);
+  const creditMinor = computeCouponCreditMinor(discountType, discountValue, input.amountMinor, rows[0].currency || input.currency, currentDueFeeMinor);
+  if (creditMinor <= 0n) {
+    throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.ZERO_DISCOUNT_NOT_APPLIED');
+  }
+  const updated = extractReturningRows(await manager.query(
+    `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL
+      RETURNING id`,
+    [input.libraryId, input.couponId],
+  )) as Array<{ id: string }>;
+  if (updated.length === 0) throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
+  return creditMinor;
 }
 
 export async function postCouponDiscountLedger(

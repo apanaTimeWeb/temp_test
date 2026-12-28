@@ -246,10 +246,11 @@ export class AdminCommunicationNoticesService {
         if (!touched) throw new AdminCommunicationNoticesNotFoundException();
         const recipientCount = await this.repository.countActiveRecipients(manager, validLibraryId, validScopedBranch ?? touched.branch_id ?? null);
         const channels = Array.isArray(touched.channels) ? touched.channels : ['WHATSAPP'];
+        // INF-02: Include notice title, message, priority, and validTill in outbox payload so async dispatchers can actually deliver content.
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_COMMUNICATION_NOTICES_EVENTS.BROADCASTED, touched.id, requestId,
           buildNoticeAuditSnapshot(before),
           { branchId: touched.branch_id, audienceScope: touched.branch_id === null ? 'ALL_BRANCHES' : 'SINGLE_BRANCH', recipientCount, channels },
-          { libraryId: validLibraryId, branchId: touched.branch_id, noticeId: touched.id, recipientCount, channels, actorId: trustedActor.actorId });
+          { libraryId: validLibraryId, branchId: touched.branch_id, noticeId: touched.id, title: before.title, message: before.message, priority: before.priority, validTill: before.validTill, recipientCount, channels, actorId: trustedActor.actorId });
         return { id: touched.id, title: touched.title, recipientCount, channels, broadcastedAt: touched.updated_at instanceof Date ? touched.updated_at.toISOString() : String(touched.updated_at) };
       });
       return { success: true, message: ADMIN_COMMUNICATION_NOTICES_MESSAGES.BROADCASTED, data: result, requestId, statusCode: HttpStatus.OK };

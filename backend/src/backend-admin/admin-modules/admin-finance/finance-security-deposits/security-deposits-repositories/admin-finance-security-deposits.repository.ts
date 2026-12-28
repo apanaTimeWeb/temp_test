@@ -10,6 +10,7 @@ import {
   lockDepositForUpdate,
   queryDepositMemberOptions,
   queryDepositsList,
+  queryMemberEffectiveCurrency,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits-read.repository.js';
 import {
   insertDepositAndLedger,
@@ -58,6 +59,17 @@ export class AdminFinanceSecurityDepositsRepository {
    */
   memberExists(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
     return checkMemberInBranch(manager, libraryId, branchId, memberId);
+  }
+
+  /** Resolves effective member currency, falling back to tenant dominant currency (FIN-13). */
+  resolveMemberCurrency(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    memberId: string,
+    defaultCurrency: string,
+  ): Promise<string> {
+    return queryMemberEffectiveCurrency(manager, libraryId, branchId, memberId, defaultCurrency);
   }
 
   /** Checks whether member already holds an active HELD security deposit in this branch. */

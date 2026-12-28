@@ -158,14 +158,16 @@ export class AdminStaffPayrollService {
     let net: bigint;
     if (dto.baseSalaryMinor !== undefined) {
       const base = BigInt(dto.baseSalaryMinor);
-      storedGross = base + allowances;
-      if (BigInt(dto.grossAmountMinor) !== storedGross) {
+      if (BigInt(dto.grossAmountMinor) !== base + allowances) {
         throw new AdminStaffPayrollValidationException('grossAmountMinor must equal baseSalaryMinor + allowancesMinor when baseSalaryMinor is supplied', {
           grossAmountMinor: ['grossAmountMinor must equal baseSalaryMinor + allowancesMinor'],
         });
       }
-      net = storedGross - deductions - advance;
+      // Store base salary in gross_amount_minor so create/edit/slip share one canonical formula: net = gross + allowances - deductions - advance.
+      storedGross = base;
+      net = storedGross + allowances - deductions - advance;
     } else {
+      // FIN-03: When baseSalaryMinor is omitted, grossAmountMinor represents base salary before allowances; share the single canonical formula net = gross + allowances - deductions - advance.
       storedGross = BigInt(dto.grossAmountMinor);
       net = storedGross + allowances - deductions - advance;
     }

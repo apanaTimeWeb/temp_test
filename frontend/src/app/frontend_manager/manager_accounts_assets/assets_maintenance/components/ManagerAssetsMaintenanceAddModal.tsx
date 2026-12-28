@@ -120,8 +120,8 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
       reportedDate: formatMaintenanceLocalIsoDate(new Date()), scheduledDate: data.scheduledDate,
       vendor: data.vendor?.trim() ?? '', cost: costMinor, status: 'pending',
       priority: selectedPriority, type: selectedType,
-      autoPostToExpenses: costMinor > 0 ? autoPostToExpenses : false,
-      expensePaymentSource: costMinor > 0 ? expensePaymentSource : undefined,
+      autoPostToExpenses,
+      expensePaymentSource,
     });
     if (ok !== false) { setShowDiscardConfirm(false); reset(defaultValues); onClose(); }
   };

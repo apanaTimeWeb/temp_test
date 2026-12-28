@@ -225,9 +225,9 @@ describe('AdminStaffPayroll unit suite', () => {
       () => service.createPayroll(LIB_ID, { branchId: BRANCH_ID, staffId: STAFF_ID, payrollMonth: '2026-12', baseSalaryMinor: '2000000', allowancesMinor: '200000', grossAmountMinor: '2000000' }, ACTOR),
       AdminStaffPayrollValidationException,
     );
-    // Canonical baseSalaryMinor succeeds with net = base + allowances - deductions - advance
+    // Canonical baseSalaryMinor succeeds storing base in grossAmountMinor so edit/slip never double-count allowances
     await service.createPayroll(LIB_ID, { branchId: BRANCH_ID, staffId: STAFF_ID, payrollMonth: '2026-12', baseSalaryMinor: '2000000', allowancesMinor: '200000', grossAmountMinor: '2200000', deductionsMinor: '100000', advanceSalaryDeductionMinor: '50000' }, ACTOR);
-    assert.equal(savedGross, '2200000');
+    assert.equal(savedGross, '2000000');
     assert.equal(savedNet, '2050000');
     assert.equal(savedCreatedBy, ACTOR.actorId);
   });

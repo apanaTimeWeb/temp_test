@@ -7,6 +7,8 @@ export interface AdminAccountingServerCashbookSummary {
   readonly currency: string;
   readonly cashCollectedMinor: string;
   readonly upiCollectedMinor: string;
+  readonly cardCollectedMinor?: string;
+  readonly bankCollectedMinor?: string;
   readonly digitalCollectedMinor: string;
   readonly cashExpensesMinor: string;
   readonly expectedClosingCashMinor: string;
@@ -30,9 +32,12 @@ export interface AdminAccountingDailySettlementDomain {
   readonly openingCashMinor: string;
   readonly cashCollectedMinor: string;
   readonly upiCollectedMinor: string;
+  readonly cardCollectedMinor?: string;
+  readonly bankCollectedMinor?: string;
   readonly expensesPaidMinor: string;
   readonly expectedClosingCashMinor: string;
   readonly actualHandoverCashMinor: string;
+  readonly retainedFloatMinor?: string;
   readonly differenceMinor: string;
   readonly currency: string;
   readonly bankDepositSlipUrl: string | null;

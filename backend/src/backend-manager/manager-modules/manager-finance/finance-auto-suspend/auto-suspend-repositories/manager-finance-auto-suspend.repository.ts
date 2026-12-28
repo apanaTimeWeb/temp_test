@@ -97,35 +97,10 @@ export class ManagerFinanceAutoSuspendRepository {
           AND status = 'ACTIVE'::public.manager_member_subscriptions_status_enum AND deleted_at IS NULL`,
       [libraryId, memberId, member.branch_id],
     );
-    if (shouldReleaseSeat) {
-      if (member.seat_id) {
-        await releaseSeatIfUnsharedTx(manager, libraryId, member.branch_id, memberId, member.seat_id, businessDate);
-      }
-      await manager.query(
-        `WITH freed_lockers AS (
-           UPDATE public.admin_lockers
-              SET status = 'FREE'::public.admin_lockers_status_enum,
-                  allotted_member_id = NULL, allotted_by_staff_id = NULL,
-                  allotted_by_manager = NULL, allotted_date = NULL,
-                  expiry_date = NULL, key_number = NULL, seat_number = NULL,
-                  revision = revision + 1, updated_at = NOW()
-            WHERE library_id = $1::uuid AND branch_id = $2::uuid
-              AND allotted_member_id = $3::uuid
-              AND status::text IN ('OCCUPIED', 'EXPIRED') AND deleted_at IS NULL
-            RETURNING id
-         )
-         UPDATE public.admin_members
-            SET locker_id = NULL, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
-            AND locker_id IS NOT NULL AND deleted_at IS NULL
-            AND NOT EXISTS (
-              SELECT 1 FROM public.admin_lockers al
-               WHERE al.library_id = $1::uuid AND al.id = public.admin_members.locker_id
-                 AND al.status::text IN ('OCCUPIED', 'EXPIRED') AND al.deleted_at IS NULL
-            )`,
-        [libraryId, member.branch_id, memberId],
-      );
+    if (shouldReleaseSeat && member.seat_id) {
+      await releaseSeatIfUnsharedTx(manager, libraryId, member.branch_id, memberId, member.seat_id, businessDate);
     }
+    // OPS-03: Preserve occupied lockers and key_number tags until key return/deposit settlement.
 
     await recordAutoSuspendAuditAndOutbox(manager, {
       actor, libraryId, memberId, operation: 'MEMBER_SUSPENDED', eventType: MANAGER_AUTO_SUSPEND_EVENTS.EXECUTED,

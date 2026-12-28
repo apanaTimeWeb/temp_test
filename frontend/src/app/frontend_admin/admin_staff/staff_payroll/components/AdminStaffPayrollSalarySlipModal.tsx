@@ -117,17 +117,17 @@ export function AdminStaffPayrollSalarySlipModal({ record: initialRecord, isOpen
           <div className="grid grid-cols-2 gap-4 border-t border-b border-border py-3 text-xs">
             <div className="space-y-1.5">
               <h4 className="font-bold text-text-primary uppercase tracking-wider text-xs">{t('SLIP_EARNINGS')}</h4>
-              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BASIC_SALARY')}</span><span className="font-mono text-text-primary">{formatAdminStaffPayrollCurrency(record.baseSalary, 2, intlLocale)}</span></div>
-              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BONUS')}</span><span className="font-mono text-success-text">+{formatAdminStaffPayrollCurrency(record.allowances, 2, intlLocale)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BASIC_SALARY')}</span><span className="font-mono text-text-primary">{formatAdminStaffPayrollCurrency(record.baseSalary, 2, intlLocale, record.currency)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BONUS')}</span><span className="font-mono text-success-text">+{formatAdminStaffPayrollCurrency(record.allowances, 2, intlLocale, record.currency)}</span></div>
             </div>
             <div className="space-y-1.5 border-s border-border ps-4">
               <h4 className="font-bold text-text-primary uppercase tracking-wider text-xs">{t('SLIP_DEDUCTIONS')}</h4>
-              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_UNPAID_ABSENCES')}</span><span className="font-mono text-danger-text">{record.deductions > 0 ? `-${formatAdminStaffPayrollCurrency(record.deductions, 2, intlLocale)}` : formatAdminStaffPayrollCurrency(0, 2, intlLocale)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_UNPAID_ABSENCES')}</span><span className="font-mono text-danger-text">{record.deductions > 0 ? `-${formatAdminStaffPayrollCurrency(record.deductions, 2, intlLocale, record.currency)}` : formatAdminStaffPayrollCurrency(0, 2, intlLocale, record.currency)}</span></div>
               {record.suggestedLop !== undefined && record.suggestedLop > 0 && (
-                <div className="flex justify-between text-text-secondary"><span>{typeof t.has === 'function' && t.has('SLIP_SUGGESTED_LOP') ? t('SLIP_SUGGESTED_LOP') : 'Suggested LOP (ref.)'}</span><span className="font-mono text-warning-text">{formatAdminStaffPayrollCurrency(record.suggestedLop, 2, intlLocale)}</span></div>
+                <div className="flex justify-between text-text-secondary"><span>{typeof t.has === 'function' && t.has('SLIP_SUGGESTED_LOP') ? t('SLIP_SUGGESTED_LOP') : 'Suggested LOP (ref.)'}</span><span className="font-mono text-warning-text">{formatAdminStaffPayrollCurrency(record.suggestedLop, 2, intlLocale, record.currency)}</span></div>
               )}
               {record.advanceSalaryDeduction > 0 && (
-                <div className="flex justify-between text-text-secondary"><span>{t('SLIP_ADVANCE_SETTLED')}</span><span className="font-mono text-warning-text">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction, 2, intlLocale)}</span></div>
+                <div className="flex justify-between text-text-secondary"><span>{t('SLIP_ADVANCE_SETTLED')}</span><span className="font-mono text-warning-text">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction, 2, intlLocale, record.currency)}</span></div>
               )}
             </div>
           </div>
@@ -138,7 +138,7 @@ export function AdminStaffPayrollSalarySlipModal({ record: initialRecord, isOpen
               <span className="text-xs text-text-secondary">{t('SLIP_NET_TRANSFER_NOTE')}</span>
             </div>
             <div className="text-end">
-              <p className="text-2xl font-black text-primary-text font-mono">{formatAdminStaffPayrollCurrency(record.netPayable, 2, intlLocale)}</p>
+              <p className="text-2xl font-black text-primary-text font-mono">{formatAdminStaffPayrollCurrency(record.netPayable, 2, intlLocale, record.currency)}</p>
               {record.status === 'DISBURSED' && (
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text">
                   <CheckCircle2 size={12} aria-hidden="true" />

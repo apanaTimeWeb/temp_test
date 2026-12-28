@@ -91,11 +91,19 @@ export function ManagerLockersManagementClient() {
     const resolvedNotes = (modalRemarks ?? remarks).trim() || undefined;
     try { await reportLostKey(lockerId, fineAmount, vacateNow, deductFromDeposit, resolvedNotes); } catch { return; }
     const depositAmount = typeof target?.heldDepositMinor === 'number' ? target.heldDepositMinor / 100 : null;
-    const refundSuffix = depositAmount !== null && deductFromDeposit ? ` (Net refund: ${formatManagerLockerInr(Math.max(0, depositAmount - fineAmount))})` : '';
+    const unpaidExcess = depositAmount !== null && deductFromDeposit ? Math.max(0, fineAmount - depositAmount) : 0;
+    const netRefund = depositAmount !== null && deductFromDeposit ? Math.max(0, depositAmount - fineAmount) : 0;
+    const detailSuffix = depositAmount !== null && deductFromDeposit
+      ? unpaidExcess > 0
+        ? ` (Deposit forfeited; ${formatManagerLockerInr(unpaidExcess, true)} posted as PENDING fine)`
+        : vacateNow && netRefund > 0
+          ? ` (Process ${formatManagerLockerInr(netRefund, true)} refund payout in Admin Finance → Refunds / Security Deposits)`
+          : ''
+      : '';
     toast.success(
       vacateNow
-        ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed${refundSuffix}.`
-        : `Lost key penalty of ${formatManagerLockerInr(fineAmount)} recorded on Locker #${lockerId}.`,
+        ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed${detailSuffix}.`
+        : `Lost key penalty of ${formatManagerLockerInr(fineAmount)} recorded on Locker #${lockerId}${detailSuffix}.`,
       { id: `locker-lost-key-${lockerId}` },
     );
     setLostKeyTarget(null);
@@ -115,13 +123,23 @@ export function ManagerLockersManagementClient() {
     } catch {
       return;
     }
+    const unpaidExcess = keyStatus === 'lost' && depositAmount !== null ? Math.max(0, configuredFine - depositAmount) : 0;
     const netRefund = depositAmount !== null ? Math.max(0, depositAmount - (keyStatus === 'lost' ? configuredFine : 0)) : 0;
-    toast.success(
-      depositAmount !== null
-        ? tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund })
-        : `Locker #${freeTarget.lockerId} vacated successfully.`,
-      { id: `locker-vacate-${freeTarget.lockerId}` },
-    );
+    if (keyStatus === 'lost' && policy === null) {
+      toast.warning(
+        `Locker #${freeTarget.lockerId} vacated with ₹0 lost-key fine because no Admin locker policy is configured.`,
+        { id: `locker-vacate-no-policy-${freeTarget.lockerId}` },
+      );
+    } else {
+      toast.success(
+        unpaidExcess > 0
+          ? `Locker #${freeTarget.lockerId} vacated. Deposit forfeited; ${formatManagerLockerInr(unpaidExcess, true)} posted as PENDING fine.`
+          : depositAmount !== null && netRefund > 0
+            ? `Locker #${freeTarget.lockerId} vacated. Process ${formatManagerLockerInr(netRefund, true)} refund payout in Admin Finance → Refunds / Security Deposits.`
+            : `Locker #${freeTarget.lockerId} vacated successfully.`,
+        { id: `locker-vacate-${freeTarget.lockerId}` },
+      );
+    }
     setFreeTarget(null);
     setKeyStatus('returned');
     setRemarks('');

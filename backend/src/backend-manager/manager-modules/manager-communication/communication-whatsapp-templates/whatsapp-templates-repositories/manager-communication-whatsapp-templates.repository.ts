@@ -153,7 +153,11 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     const rendered = await renderServerWhatsappTestMessage(manager, libraryId, tpl.body, input.phone);
     const logId = randomUUID();
     const dispatchMode = (tpl.dispatchMode || 'MANUAL_FREE_WEB').slice(0, 32);
-    const providerConfigured = Boolean(process.env.WHATSAPP_API_URL?.trim() && process.env.WHATSAPP_ACCESS_TOKEN?.trim());
+    // INF-03: Match Meta Cloud adapter env var WHATSAPP_PHONE_NUMBER_ID (keep WHATSAPP_API_URL fallback for custom gateways).
+    const providerConfigured = Boolean(
+      (process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || process.env.WHATSAPP_API_URL?.trim()) &&
+      process.env.WHATSAPP_ACCESS_TOKEN?.trim(),
+    );
     const providerStatus: 'NOT_CONFIGURED' | 'QUEUED' = providerConfigured ? 'QUEUED' : 'NOT_CONFIGURED';
 
     await manager.query(

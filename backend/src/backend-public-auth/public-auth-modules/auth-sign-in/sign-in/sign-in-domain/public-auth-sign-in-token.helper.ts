@@ -11,6 +11,7 @@ export interface SignedAccessTokenInput {
   readonly ttlMinutes: number;
   readonly libraryId?: string;
   readonly branchId?: string;
+  readonly mustChangePassword?: boolean;
 }
 
 export interface SignedRefreshTokenInput {
@@ -58,6 +59,7 @@ export function signAccessJwt(input: SignedAccessTokenInput, secret: string): st
   };
   if (input.libraryId) claims.libraryId = input.libraryId;
   if (input.branchId) claims.branchId = input.branchId;
+  if (input.mustChangePassword) claims.mustChangePassword = true;
   return signHs256Jwt(claims, secret);
 }
 
@@ -106,4 +108,75 @@ export function verifyRefreshJwt(token: string, secret: string): VerifiedRefresh
   const role = typeof claims.role === 'string' ? claims.role.toLowerCase() : '';
   if (!sub || !sid || !jti || !role) return { valid: false, reason: 'INVALID' };
   return { valid: true, sub, sid, jti, role };
+}
+
+export interface SignedMfaChallengeInput {
+  readonly sub: string;
+  readonly email: string;
+  readonly role: string;
+  readonly libraryId?: string;
+  readonly branchId?: string;
+  readonly ttlMinutes?: number;
+}
+
+export type VerifiedMfaChallengeClaims =
+  | { readonly valid: true; readonly sub: string; readonly email: string; readonly role: string; readonly libraryId?: string; readonly branchId?: string }
+  | { readonly valid: false; readonly reason: 'EXPIRED' | 'INVALID' };
+
+/** Signs a short-lived MFA challenge JWT bound to a single user + role context (no session issued yet). */
+export function signMfaChallengeJwt(input: SignedMfaChallengeInput, secret: string): string {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const ttlMin = Math.max(1, Math.min(10, input.ttlMinutes ?? 5));
+  const expSec = nowSec + ttlMin * 60;
+  const claims: Record<string, unknown> = {
+    tokenType: 'mfa_challenge',
+    sub: input.sub,
+    email: input.email,
+    role: input.role.toLowerCase(),
+    iat: nowSec,
+    exp: expSec,
+  };
+  if (input.libraryId) claims.libraryId = input.libraryId;
+  if (input.branchId) claims.branchId = input.branchId;
+  return signHs256Jwt(claims, secret);
+}
+
+/** Verifies HS256 signature, `tokenType === 'mfa_challenge'`, and expiry of an MFA challenge JWT. */
+export function verifyMfaChallengeJwt(token: string, secret: string): VerifiedMfaChallengeClaims {
+  const parts = token.split('.');
+  if (parts.length !== 3) return { valid: false, reason: 'INVALID' };
+  const [headerB64, payloadB64, sigB64] = parts;
+  let header: { alg?: unknown };
+  try {
+    header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as { alg?: unknown };
+  } catch {
+    return { valid: false, reason: 'INVALID' };
+  }
+  if (!header || header.alg !== 'HS256') return { valid: false, reason: 'INVALID' };
+  const expectedSig = createHmac('sha256', secret).update(`${headerB64}.${payloadB64}`).digest('base64url');
+  const a = Buffer.from(sigB64);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return { valid: false, reason: 'INVALID' };
+  let claims: Record<string, unknown>;
+  try {
+    claims = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as Record<string, unknown>;
+  } catch {
+    return { valid: false, reason: 'INVALID' };
+  }
+  if (claims.tokenType !== 'mfa_challenge' || typeof claims.exp !== 'number' || !Number.isFinite(claims.exp)) {
+    return { valid: false, reason: 'INVALID' };
+  }
+  if (claims.exp * 1000 <= Date.now()) return { valid: false, reason: 'EXPIRED' };
+  const sub = typeof claims.sub === 'string' ? claims.sub : '';
+  const email = typeof claims.email === 'string' ? claims.email : '';
+  const role = typeof claims.role === 'string' ? claims.role.toLowerCase() : '';
+  if (!sub || !email || !role) return { valid: false, reason: 'INVALID' };
+  return {
+    valid: true,
+    sub,
+    email,
+    role,
+    ...(typeof claims.libraryId === 'string' ? { libraryId: claims.libraryId } : {}),
+    ...(typeof claims.branchId === 'string' ? { branchId: claims.branchId } : {}),
+  };
 }

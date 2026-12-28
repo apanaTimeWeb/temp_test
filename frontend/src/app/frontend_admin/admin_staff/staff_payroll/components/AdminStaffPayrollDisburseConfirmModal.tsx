@@ -116,14 +116,14 @@ export function AdminStaffPayrollDisburseConfirmModal({
               <div className="text-end">
                 <span className="text-xs text-text-secondary">{t('LABEL_NET_PAYABLE')}:</span>
                 <p className="text-xl font-extrabold text-primary-text">
-                  {formatAdminStaffPayrollCurrency(record.netPayable)}
+                  {formatAdminStaffPayrollCurrency(record.netPayable, 2, undefined, record.currency)}
                 </p>
               </div>
             </div>
             {record.advanceSalaryDeduction > 0 && (
               <div className="mt-2.5 pt-2 border-t border-warning flex justify-between text-xs text-warning-text font-medium">
                 <span>{t('ADVANCE_DEDUCTION_SETTLED')}:</span>
-                <span className="font-mono font-bold">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction)}</span>
+                <span className="font-mono font-bold">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction, 2, undefined, record.currency)}</span>
               </div>
             )}
           </div>

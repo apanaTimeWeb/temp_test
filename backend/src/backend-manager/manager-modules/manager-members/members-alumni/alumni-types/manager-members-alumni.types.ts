@@ -51,6 +51,8 @@ export interface ManagerAlumniActiveMemberRow {
   readonly status: string;
   readonly seat: string | null;
   readonly heldDepositMinorText: string;
+  readonly dueFeeMinorText?: string | null;
+  readonly unpaidFineMinorText?: string | null;
 }
 
 export interface ManagerAlumniActiveMemberItem {
@@ -63,6 +65,8 @@ export interface ManagerAlumniActiveMemberItem {
   readonly seat: string | null;
   readonly heldDepositMinor: number;
   readonly securityDeposit: number;
+  readonly dueFeeMinor?: number;
+  readonly unpaidFineMinor?: number;
 }
 
 export interface ManagerAlumniArchiveInput {

@@ -10,7 +10,12 @@ import type {
 
 export function toMinorPaise(amount: number): bigint {
   if (!Number.isFinite(amount)) return 0n;
-  return BigInt(Math.round(amount * 100));
+  const neg = amount < 0;
+  const fixed = Math.abs(amount).toFixed(6);
+  const [intPart = '0', fracPart = '000000'] = fixed.split('.');
+  const scaled = BigInt(`${intPart}${fracPart}`);
+  const rounded = (scaled + 5000n) / 10000n;
+  return neg ? -rounded : rounded;
 }
 
 export function fromMinorPaise(minor: bigint): number {
@@ -23,14 +28,20 @@ export function subtractAmountsExact(left: number, right: number): number {
 }
 
 function applyBasisPoints(minor: bigint, percent: number): bigint {
-  const bps = BigInt(Math.round(percent * 100));
-  return (minor * bps + 5000n) / 10000n;
+  const safe = Number.isFinite(percent) && percent >= 0 ? percent : 0;
+  const fixed = safe.toFixed(4);
+  const [intPart = '0', fracPart = '0000'] = fixed.split('.');
+  const num = BigInt(`${intPart}${fracPart}`);
+  return (minor * num + 500_000n) / 1_000_000n;
 }
 
 export function computeGstSplit(input: {
   subtotal: number;
   discount: number;
   taxType: 'intra' | 'inter';
+  cgstRate?: number;
+  sgstRate?: number;
+  igstRate?: number;
 }): {
   taxableAmount: number;
   cgst: number;
@@ -40,10 +51,13 @@ export function computeGstSplit(input: {
 } {
   const rawTaxable = toMinorPaise(input.subtotal) - toMinorPaise(input.discount);
   const taxableMinor = rawTaxable > 0n ? rawTaxable : 0n;
+  const cgstRate = Number.isFinite(input.cgstRate) && Number(input.cgstRate) >= 0 && Number(input.cgstRate) <= 50 ? Number(input.cgstRate) : SUPERADMIN_BILLING_INVOICES_LIMITS.CGST_RATE;
+  const sgstRate = Number.isFinite(input.sgstRate) && Number(input.sgstRate) >= 0 && Number(input.sgstRate) <= 50 ? Number(input.sgstRate) : SUPERADMIN_BILLING_INVOICES_LIMITS.SGST_RATE;
+  const igstRate = Number.isFinite(input.igstRate) && Number(input.igstRate) >= 0 && Number(input.igstRate) <= 50 ? Number(input.igstRate) : SUPERADMIN_BILLING_INVOICES_LIMITS.IGST_RATE;
 
   if (input.taxType === 'intra') {
-    const cgstMinor = applyBasisPoints(taxableMinor, SUPERADMIN_BILLING_INVOICES_LIMITS.CGST_RATE);
-    const sgstMinor = applyBasisPoints(taxableMinor, SUPERADMIN_BILLING_INVOICES_LIMITS.SGST_RATE);
+    const cgstMinor = applyBasisPoints(taxableMinor, cgstRate);
+    const sgstMinor = applyBasisPoints(taxableMinor, sgstRate);
     return {
       taxableAmount: fromMinorPaise(taxableMinor),
       cgst: fromMinorPaise(cgstMinor),
@@ -53,7 +67,7 @@ export function computeGstSplit(input: {
     };
   }
 
-  const igstMinor = applyBasisPoints(taxableMinor, SUPERADMIN_BILLING_INVOICES_LIMITS.IGST_RATE);
+  const igstMinor = applyBasisPoints(taxableMinor, igstRate);
   return {
     taxableAmount: fromMinorPaise(taxableMinor),
     cgst: 0,

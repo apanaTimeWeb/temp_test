@@ -15,6 +15,7 @@ interface RateLimitedRequest {
   readonly requestId?: string;
   readonly method?: string;
   readonly ip?: string;
+  readonly headers?: Record<string, string | string[] | undefined>;
   readonly route?: { readonly path?: string };
   readonly socket?: { readonly remoteAddress?: string };
   readonly tenantContext?: { readonly actorId?: unknown };
@@ -38,7 +39,8 @@ function resolveActorKey(req: RateLimitedRequest | undefined, routeKey: string, 
 }
 
 function resolveClientIp(req: RateLimitedRequest | undefined): string {
-  return req?.ip?.trim() || req?.socket?.remoteAddress?.trim() || '127.0.0.1';
+  // SEC-12: Trust Express-computed req.ip (governed by `trust proxy`) rather than raw spoofable x-forwarded-for.
+  return req?.ip?.trim() || req?.socket?.remoteAddress?.trim() || 'unknown-client';
 }
 
 function resolveRouteKey(req: RateLimitedRequest | undefined, context: ExecutionContext): string {

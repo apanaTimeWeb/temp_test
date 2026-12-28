@@ -209,6 +209,7 @@ describe('AdminFinancePayments unit suite', () => {
         if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
         if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID }];
         if (sql.includes('FROM public.admin_refunds')) return [];
+        if (sql.includes('FROM public.admin_coupons') && sql.includes('FOR UPDATE')) return [{ id: COUPON_ID, discount_type: 'PERCENT', discount_value: 10, currency: 'INR', used_count: 0, max_uses: 10 }];
         if (sql.includes('UPDATE public.admin_coupons') && sql.includes('RETURNING')) return [[{ id: COUPON_ID, discount_type: 'PERCENT', discount_value: 10, currency: 'INR' }], 1];
         if (sql.includes("source_type = 'PAYMENT_DISCOUNT'") && sql.includes('SUM(amount_minor_units)')) return [{ discount_minor: '10000' }];
         return [];
