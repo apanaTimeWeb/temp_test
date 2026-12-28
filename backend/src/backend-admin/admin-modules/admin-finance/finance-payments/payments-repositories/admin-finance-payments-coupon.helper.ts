@@ -65,6 +65,7 @@ export async function reverseCouponAndLedger(
   manager: EntityManager,
   libraryId: string,
   rev: AdminPaymentDbRow,
+  reversalDate?: string,
 ): Promise<bigint> {
   if (!rev.coupon_id) return 0n;
   await manager.query(
@@ -85,13 +86,14 @@ export async function reverseCouponAndLedger(
   const discountMinor = BigInt(priorRows[0]?.discount_minor ?? '0');
   if (discountMinor > 0n) {
     const journalId = randomUUID();
+    const entryDate = reversalDate || String(rev.payment_date).slice(0, 10);
     await manager.query(
       `INSERT INTO public.ledger_entries
          (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
          ($1::uuid, $2::uuid, $7::uuid, 'PAYMENT_DISCOUNT_REVERSAL', $8::uuid, $9::date, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'DEBIT', $4::bigint, $5),
          ($6::uuid, $2::uuid, $7::uuid, 'PAYMENT_DISCOUNT_REVERSAL', $8::uuid, $9::date, $3::uuid, 'COUPON_DISCOUNT_EXPENSE', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, discountMinor.toString(), rev.currency, randomUUID(), rev.branch_id, rev.id, String(rev.payment_date).slice(0, 10)],
+      [randomUUID(), libraryId, journalId, discountMinor.toString(), rev.currency, randomUUID(), rev.branch_id, rev.id, entryDate],
     );
   }
   return discountMinor;

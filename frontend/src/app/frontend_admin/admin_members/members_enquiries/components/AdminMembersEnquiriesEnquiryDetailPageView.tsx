@@ -82,9 +82,15 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
   }
 
   const cleanPhoneDigits = (enquiry.phone ?? '').replace(/\D/g, '');
-  const waPhone = cleanPhoneDigits.length === 10 ? `91${cleanPhoneDigits}` : cleanPhoneDigits.startsWith('0') ? `91${cleanPhoneDigits.slice(1)}` : cleanPhoneDigits;
+  const waPhone = cleanPhoneDigits.length === 10
+    ? `91${cleanPhoneDigits}`
+    : cleanPhoneDigits.startsWith('00')
+      ? cleanPhoneDigits.slice(2)
+      : cleanPhoneDigits.length === 11 && cleanPhoneDigits.startsWith('0')
+        ? `91${cleanPhoneDigits.slice(1)}`
+        : cleanPhoneDigits;
   const whatsappMessage = `Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`;
+  const whatsappUrl = waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}` : undefined;
 
   return (
     <div className="space-y-6">
@@ -118,6 +124,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
               {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
             </Link>
           )}
+          {whatsappUrl && (
           <a
             href={whatsappUrl}
             target="_blank"
@@ -138,6 +145,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
             Quick WhatsApp
             <ExternalLink size={12} className="opacity-70" aria-hidden="true" />
           </a>
+          )}
         </div>
       </div>
 

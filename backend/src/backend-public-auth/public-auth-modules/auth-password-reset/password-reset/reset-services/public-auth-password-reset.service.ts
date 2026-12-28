@@ -97,9 +97,9 @@ export class PublicAuthPasswordResetService {
         fieldErrors,
       );
     }
-    if (dto.identity !== undefined && dto.identity.trim().length === 0) {
-      throw new PublicAuthPasswordResetValidationException('Identity must not be blank', {
-        identity: ['Identity must not be blank'],
+    if (!dto.identity || dto.identity.trim().length === 0) {
+      throw new PublicAuthPasswordResetValidationException('Identity is required', {
+        identity: ['Identity is required'],
       });
     }
     return { dto, suppliedKey };
@@ -120,11 +120,11 @@ export class PublicAuthPasswordResetService {
 
     const requestId = options?.requestId && UUID_V4_RE.test(options.requestId) ? options.requestId : randomUUID();
     const digest = createHash('sha256').update(dto.otp).digest('hex');
-    const rawIdentity = dto.identity?.trim();
-    const isEmail = Boolean(rawIdentity && rawIdentity.includes('@'));
-    const normalizedEmail = rawIdentity && isEmail ? rawIdentity.toLowerCase() : '';
-    const normalizedPhone = rawIdentity && !isEmail ? rawIdentity.replace(/\s+/g, '') : '';
-    const canonicalIdentity = rawIdentity ? (isEmail ? normalizedEmail : normalizedPhone) : null;
+    const rawIdentity = dto.identity.trim();
+    const isEmail = rawIdentity.includes('@');
+    const normalizedEmail = isEmail ? rawIdentity.toLowerCase() : '';
+    const normalizedPhone = !isEmail ? rawIdentity.replace(/\s+/g, '') : '';
+    const canonicalIdentity = isEmail ? normalizedEmail : normalizedPhone;
     const passwordDigest = createHash('sha256').update(dto.newPassword).digest('hex');
     const requestFingerprint = createHash('sha256')
       .update(JSON.stringify({ identity: canonicalIdentity, otpDigest: digest, passwordDigest }))
@@ -153,17 +153,17 @@ export class PublicAuthPasswordResetService {
           }
         }
 
-        let boundUserId: string | undefined;
-        if (rawIdentity) {
-          const matchedUserId = await this.readRepository.findUserIdByIdentity(manager, normalizedEmail, normalizedPhone);
-          if (!matchedUserId) throw new PublicAuthPasswordResetOtpInvalidException();
-          boundUserId = matchedUserId;
-          await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${matchedUserId}`]);
+        const matchedUserId = await this.readRepository.findUserIdByIdentity(manager, normalizedEmail, normalizedPhone);
+        if (!matchedUserId) {
+          deferredAuthError = new PublicAuthPasswordResetOtpInvalidException();
+          return null as unknown as ApiSuccess<PublicAuthPasswordResetResponseDto>;
         }
+        const boundUserId = matchedUserId;
+        await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${matchedUserId}`]);
 
         const record = await this.readRepository.findActiveOtpByDigest(manager, digest, boundUserId);
         if (!record) {
-          if (boundUserId) failedUserIdForAttemptIncrement = boundUserId;
+          failedUserIdForAttemptIncrement = boundUserId;
           deferredAuthError = new PublicAuthPasswordResetOtpInvalidException();
           return null as unknown as ApiSuccess<PublicAuthPasswordResetResponseDto>;
         }

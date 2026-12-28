@@ -59,9 +59,15 @@ export default function AdminMembersEnquiriesDetailModal({
 
   const statusBadgeCls = ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE[resolvedEnquiry.status] || ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE.New;
   const cleanPhoneDigits = (resolvedEnquiry.phone ?? '').replace(/\D/g, '');
-  const waPhone = cleanPhoneDigits.length === 10 ? `91${cleanPhoneDigits}` : cleanPhoneDigits.startsWith('0') ? `91${cleanPhoneDigits.slice(1)}` : cleanPhoneDigits;
+  const waPhone = cleanPhoneDigits.length === 10
+    ? `91${cleanPhoneDigits}`
+    : cleanPhoneDigits.startsWith('00')
+      ? cleanPhoneDigits.slice(2)
+      : cleanPhoneDigits.length === 11 && cleanPhoneDigits.startsWith('0')
+        ? `91${cleanPhoneDigits.slice(1)}`
+        : cleanPhoneDigits;
   const whatsappMessage = `Hello ${resolvedEnquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`;
+  const whatsappUrl = waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}` : undefined;
   const followUps = resolvedEnquiry.followUps || [];
 
   return (
@@ -109,6 +115,7 @@ export default function AdminMembersEnquiriesDetailModal({
                 <span>{tOr('CONVERT_TO_MEMBER', 'Convert to Member')}</span>
               </Link>
             )}
+            {whatsappUrl && (
             <a
               href={whatsappUrl}
               target="_blank"
@@ -129,6 +136,7 @@ export default function AdminMembersEnquiriesDetailModal({
               <MessageSquare size={14} aria-hidden="true" />
               <span className="hidden sm:inline">{tOr('WHATSAPP_LABEL', 'WhatsApp')}</span>
             </a>
+            )}
             {onNavigateFullPage && (
               <button type="button" onClick={() => onNavigateFullPage(resolvedEnquiry.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={tOr('DETAIL_FULL_PAGE_TITLE', 'Open full page view')}>
                 <ExternalLink size={14} aria-hidden="true" />

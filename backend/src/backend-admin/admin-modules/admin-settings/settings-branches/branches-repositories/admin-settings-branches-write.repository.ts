@@ -8,7 +8,10 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SETTINGS_BRANCHES_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
-import { AdminSettingsBranchesTransactionFailedException } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-exceptions/admin-settings-branches.exceptions.js';
+import {
+  AdminSettingsBranchesConflictException,
+  AdminSettingsBranchesTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-exceptions/admin-settings-branches.exceptions.js';
 import {
   AdminSettingsBranchesMapper,
   type AdminSettingsBranchDbRow,
@@ -68,6 +71,28 @@ export class AdminSettingsBranchesWriteRepository {
 
   /** Upserts branch operational settings preserving live public.branches defaults on first write and allowing explicit null clears. */
   async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
+    if (input.totalCapacity !== null && input.totalCapacity !== undefined) {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${input.libraryId.toLowerCase()}:SEATS`]);
+      const seatCntRows = (await manager.query(
+        `SELECT COUNT(*)::int AS cnt FROM public.admin_seats WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ cnt: number }>;
+      const activeSeats = Number(seatCntRows[0]?.cnt ?? 0);
+      if (input.totalCapacity > 0 && input.totalCapacity < activeSeats) {
+        throw new AdminSettingsBranchesConflictException(`Cannot shrink seat capacity (${input.totalCapacity}) below existing active seats (${activeSeats}).`);
+      }
+    }
+    if (input.lockerCapacity !== null && input.lockerCapacity !== undefined) {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${input.libraryId.toLowerCase()}:LOCKERS`]);
+      const lockerCntRows = (await manager.query(
+        `SELECT COUNT(*)::int AS cnt FROM public.admin_lockers WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ cnt: number }>;
+      const activeLockers = Number(lockerCntRows[0]?.cnt ?? 0);
+      if (input.lockerCapacity > 0 && input.lockerCapacity < activeLockers) {
+        throw new AdminSettingsBranchesConflictException(`Cannot shrink locker capacity (${input.lockerCapacity}) below existing active lockers (${activeLockers}).`);
+      }
+    }
     const hasManager = input.managerName !== undefined;
     const hasTiming = input.timingLabel !== undefined;
     const hasPhone = input.phone !== undefined;

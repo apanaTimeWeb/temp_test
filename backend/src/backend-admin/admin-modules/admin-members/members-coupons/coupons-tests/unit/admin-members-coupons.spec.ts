@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Unit specification covering 8 states, actor auth, int4/date bounds, row locking, audit, outbox, and RAG projection.
 // FLOW: node --test -> admin-members-coupons.spec.ts -> service/repo/mapper assertions
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -172,8 +172,10 @@ describe('AdminMembersCoupons unit suite', () => {
     await service.getKpis(LIB_ID, undefined, 'North Wing');
     assert.deepEqual(calls[2].params, [LIB_ID, 'Asia/Kolkata', 'north wing']);
 
-    const enMsgs = JSON.parse(readFileSync(new URL('../../coupons-locales/en/admin-members-coupons-messages.json', import.meta.url), 'utf8')) as { ADMIN: Record<string, string> };
-    const hiMsgs = JSON.parse(readFileSync(new URL('../../coupons-locales/hi/admin-members-coupons-messages.json', import.meta.url), 'utf8')) as { ADMIN: Record<string, string> };
+    const enUrl = new URL('../../coupons-locales/en/admin-members-coupons-messages.json', import.meta.url);
+    const hiUrl = new URL('../../coupons-locales/hi/admin-members-coupons-messages.json', import.meta.url);
+    const enMsgs = JSON.parse(readFileSync(existsSync(enUrl) ? enUrl : new URL(enUrl.href.replace('/dist/', '/src/')), 'utf8')) as { ADMIN: Record<string, string> };
+    const hiMsgs = JSON.parse(readFileSync(existsSync(hiUrl) ? hiUrl : new URL(hiUrl.href.replace('/dist/', '/src/')), 'utf8')) as { ADMIN: Record<string, string> };
     assert.equal(Boolean(enMsgs.ADMIN.MEMBERS_COUPONS_KPIS_RETRIEVED), true);
     assert.equal(Boolean(hiMsgs.ADMIN.MEMBERS_COUPONS_KPIS_RETRIEVED), true);
   });

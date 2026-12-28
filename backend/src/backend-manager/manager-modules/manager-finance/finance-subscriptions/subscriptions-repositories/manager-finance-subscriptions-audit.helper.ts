@@ -12,7 +12,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const SUB_SELECT_SQL = `
   sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
   m.member_code AS "smartId", m.name AS "studentName",
-  sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
+  sub.plan_id AS "planId", COALESCE(p.name, 'Manual / Custom') AS "planName",
   COALESCE(p.duration_days, 30) AS "planDurationDays",
   COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
   COALESCE(sh.name, 'Full Day') AS "shiftName",
@@ -90,7 +90,7 @@ const SUBSCRIPTION_ASSET_ACCOUNTS: Readonly<Record<string, string>> = Object.fre
 export async function insertSubscriptionPayment(
   manager: EntityManager,
   input: {
-    readonly libraryId: string; readonly branchId: string; readonly memberId: string;
+    readonly libraryId: string; readonly branchId: string; readonly memberId: string; readonly couponId?: string | null;
     readonly prefix: 'RCP-SUB' | 'RCP-UPG'; readonly businessDate: string; readonly amountMinorText: string;
     readonly currency: string; readonly mode: ManagerSubscriptionPaymentMode; readonly referenceNo: string | null;
     readonly receivedBy: string; readonly remark: string;
@@ -102,14 +102,14 @@ export async function insertSubscriptionPayment(
   const receiptNumber = `${input.prefix}-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
   await manager.query(
     `INSERT INTO public.admin_payments (
-       id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
+       id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor,
        late_fee_minor, currency, mode, txn_id, received_by, status, remark,
        plan_name, shift_name, period_start, period_end
-     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8,
-       $9::public.admin_payments_mode_enum, $10, $11, 'PAID'::public.admin_payments_status_enum, $12,
-       $13, $14, $15::date, $16::date)`,
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, 0, $9,
+       $10::public.admin_payments_mode_enum, $11, $12, 'PAID'::public.admin_payments_status_enum, $13,
+       $14, $15, $16::date, $17::date)`,
     [
-      paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate,
+      paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.couponId ?? null, input.businessDate,
       input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255),
       input.planName ?? null, input.shiftName ?? null, input.periodStart ?? null, input.periodEnd ?? null,
     ],

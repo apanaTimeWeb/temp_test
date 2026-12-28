@@ -220,6 +220,7 @@ export async function resolvePlanForSubscriptionTx(
   branchId: string,
   planId: string | null,
   planName?: string,
+  options?: { readonly allowInactive?: boolean },
 ): Promise<SubscriptionPlanRow> {
   const rows = (planId
     ? await manager.query(
@@ -243,10 +244,10 @@ export async function resolvePlanForSubscriptionTx(
   ) as SubscriptionPlanRow[];
   const plan = rows[0];
   if (!plan) throw new ManagerFinanceSubscriptionsNotFoundException('Target membership plan not found');
-  if ((plan.status ?? 'ACTIVE').toUpperCase() !== 'ACTIVE') {
+  if (!options?.allowInactive && (plan.status ?? 'ACTIVE').toUpperCase() !== 'ACTIVE') {
     throw new ManagerFinanceSubscriptionsConflictException('Membership plan is inactive');
   }
-  if (!isPlanApplicableToBranch(plan.branch_applicability, branchId)) {
+  if (!options?.allowInactive && !isPlanApplicableToBranch(plan.branch_applicability, branchId)) {
     throw new ManagerFinanceSubscriptionsConflictException('Membership plan is not available for this branch');
   }
   return plan;

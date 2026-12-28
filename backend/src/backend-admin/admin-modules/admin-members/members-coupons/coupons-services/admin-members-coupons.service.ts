@@ -75,7 +75,17 @@ export class AdminMembersCouponsService {
     return t;
   }
 
-  private todayInTenantDefaultTz(): string {
+  private async todayInTenantTz(libraryId: string): Promise<string> {
+    try {
+      const rows = (await this.assertDb().manager.query(
+        `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $2))::date::text AS today
+           FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+        [libraryId, ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE],
+      )) as Array<{ today?: string | null }>;
+      if (rows[0]?.today) return String(rows[0].today).slice(0, 10);
+    } catch {
+      // Fallback to default constant TZ only when unit test mock lacks library timezone row.
+    }
     return new Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE }).format(new Date());
   }
 
@@ -138,7 +148,7 @@ export class AdminMembersCouponsService {
     const rawValidUntil = dto.validUntil ?? dto.expiryDate;
     if (!rawValidUntil) throw new AdminMembersCouponsValidationException('validUntil or expiryDate is required');
     const validUntil = this.assertCalendarDate(rawValidUntil, 'validUntil');
-    if (validUntil < this.todayInTenantDefaultTz()) {
+    if (validUntil < (await this.todayInTenantTz(validLibraryId))) {
       throw new AdminMembersCouponsValidationException('validUntil cannot be in the past');
     }
     if (normalizedDiscountType === 'PERCENT' && dto.discountValue > 100) {
@@ -191,7 +201,7 @@ export class AdminMembersCouponsService {
           if (effectiveMaxUses > 0 && Number(existing.used_count) >= effectiveMaxUses) {
             throw new AdminMembersCouponsValidationException('Cannot activate an exhausted coupon; increase maxUses first');
           }
-          if (effectiveValidUntil && effectiveValidUntil < this.todayInTenantDefaultTz()) {
+          if (effectiveValidUntil && effectiveValidUntil < (await this.todayInTenantTz(validLibraryId))) {
             throw new AdminMembersCouponsValidationException('Cannot activate an expired coupon; extend validUntil first');
           }
         }

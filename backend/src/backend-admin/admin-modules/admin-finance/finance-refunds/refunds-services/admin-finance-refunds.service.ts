@@ -208,6 +208,77 @@ export class AdminFinanceRefundsService {
                 : 'Member not found in branch',
           );
         }
+        // Derive authoritative currency & refundable bounds from locked PostgreSQL rows (never trust client amounts/currency).
+        let authoritativeDepositHeldMinor = dto.depositHeldMinor ?? 0;
+        let authoritativeDeductionMinor = dto.deductionAmountMinor ?? 0;
+        let authoritativeCurrency = (dto.currency ?? ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY).toUpperCase();
+        if (securityDepositId) {
+          const depRows = (await manager.query(
+            `SELECT deposit_amount_minor::text AS deposit_amount_minor, COALESCE(deduction_amount_minor, 0)::text AS deduction_amount_minor, currency
+               FROM public.admin_security_deposits
+              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+                AND id = $4::uuid AND status::text = 'HELD' AND deleted_at IS NULL
+              FOR UPDATE`,
+            [validLibraryId, branchId, memberId, securityDepositId],
+          )) as Array<{ deposit_amount_minor: string; deduction_amount_minor: string; currency: string }>;
+          const dep = depRows[0];
+          if (!dep) throw new AdminFinanceRefundsNotFoundException('Referenced security deposit not found');
+          const dupRows = (await manager.query(
+            `SELECT id::text AS id FROM public.admin_refunds
+              WHERE library_id = $1::uuid AND security_deposit_id = $2::uuid
+                AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED')
+                AND deleted_at IS NULL LIMIT 1`,
+            [validLibraryId, securityDepositId],
+          )) as Array<{ id: string }>;
+          if (dupRows.length > 0) {
+            throw new AdminFinanceRefundsValidationException('An active or completed refund already exists for this security deposit');
+          }
+          const heldBig = BigInt(dep.deposit_amount_minor);
+          const alreadyDeductBig = BigInt(dep.deduction_amount_minor);
+          const reqDeductBig = BigInt(dto.deductionAmountMinor ?? 0);
+          if (reqDeductBig < alreadyDeductBig) {
+            throw new AdminFinanceRefundsValidationException('Deduction cannot be lower than already-posted deposit deduction');
+          }
+          if (dto.currency && dto.currency.toUpperCase() !== dep.currency.toUpperCase()) {
+            throw new AdminFinanceRefundsValidationException('Refund currency must match security deposit currency');
+          }
+          const effDeductBig = reqDeductBig > alreadyDeductBig ? reqDeductBig : alreadyDeductBig;
+          if (effDeductBig + BigInt(dto.refundAmountMinor) > heldBig) {
+            throw new AdminFinanceRefundsValidationException('Refund amount plus deduction exceeds held security deposit');
+          }
+          authoritativeDepositHeldMinor = Number(heldBig);
+          authoritativeDeductionMinor = Number(effDeductBig);
+          authoritativeCurrency = dep.currency.toUpperCase();
+        }
+        if (paymentId) {
+          const payRows = (await manager.query(
+            `SELECT (amount_minor + COALESCE(late_fee_minor, 0))::text AS total_paid_minor, currency
+               FROM public.admin_payments
+              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+                AND id = $4::uuid AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+              FOR UPDATE`,
+            [validLibraryId, branchId, memberId, paymentId],
+          )) as Array<{ total_paid_minor: string; currency: string }>;
+          const pay = payRows[0];
+          if (!pay) throw new AdminFinanceRefundsNotFoundException('Referenced payment not found');
+          if (dto.currency && dto.currency.toUpperCase() !== pay.currency.toUpperCase()) {
+            throw new AdminFinanceRefundsValidationException('Refund currency must match payment currency');
+          }
+          const priorRefRows = (await manager.query(
+            `SELECT COALESCE(SUM(refund_amount_minor), 0)::text AS refunded_minor
+               FROM public.admin_refunds
+              WHERE library_id = $1::uuid AND payment_id = $2::uuid
+                AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED')
+                AND deleted_at IS NULL`,
+            [validLibraryId, paymentId],
+          )) as Array<{ refunded_minor: string }>;
+          const totalPaidBig = BigInt(pay.total_paid_minor);
+          const alreadyRefBig = BigInt(priorRefRows[0]?.refunded_minor ?? '0');
+          if (alreadyRefBig + BigInt(dto.refundAmountMinor) > totalPaidBig) {
+            throw new AdminFinanceRefundsValidationException('Cumulative refund exceeds payment total paid amount');
+          }
+          authoritativeCurrency = pay.currency.toUpperCase();
+        }
         const created = await this.repository.createRefund(manager, {
           libraryId: validLibraryId,
           branchId,
@@ -215,10 +286,10 @@ export class AdminFinanceRefundsService {
           paymentId,
           securityDepositId,
           exitDate: safeExitDate,
-          depositHeldMinor: dto.depositHeldMinor ?? 0,
-          deductionAmountMinor: dto.deductionAmountMinor ?? 0,
+          depositHeldMinor: authoritativeDepositHeldMinor,
+          deductionAmountMinor: authoritativeDeductionMinor,
           refundAmountMinor: dto.refundAmountMinor,
-          currency: dto.currency ?? ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY,
+          currency: authoritativeCurrency,
           reason: dto.reason.trim(),
           paymentMethod: dto.paymentMethod?.trim() ?? null,
           processedBy: actorId,

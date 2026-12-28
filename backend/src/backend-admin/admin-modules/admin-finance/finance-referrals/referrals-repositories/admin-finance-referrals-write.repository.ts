@@ -51,14 +51,20 @@ export async function insertReferralAndLedger(
   if (!rows[0]) throw new AdminFinanceReferralsTransactionFailedException();
 
   if (BigInt(input.bonusEarnedMinor) > 0n) {
+    const tzRows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+         FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+      [input.libraryId],
+    )) as Array<{ tenant_today?: string | null }>;
+    const entryDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
     const journalId = randomUUID();
     await manager.query(
       `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), input.libraryId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
+         ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS', $8::uuid, $9::date, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'DEBIT', $4::bigint, $5),
+         ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), input.libraryId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID(), input.branchId, rows[0].id, entryDate],
     );
     const pts = (BigInt(input.bonusEarnedMinor) + 50n) / 100n;
     await manager.query(
@@ -87,10 +93,10 @@ export async function debitAndIssueVoucher(
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($4::uuid IS NULL OR branch_id = $4::uuid)
           AND balance_minor >= $3::bigint AND deleted_at IS NULL
-        RETURNING currency, branch_id::text AS branch_id`,
+        RETURNING currency, branch_id::text AS branch_id, referrer_member_id::text AS referrer_member_id`,
       [libraryId, referralId, String(input.amountMinor), branchId ?? null],
     ),
-  ) as Array<{ currency: string; branch_id: string }>;
+  ) as Array<{ currency: string; branch_id: string; referrer_member_id: string }>;
   if (!debited[0]) return null;
 
   const rows = extractReturningRows(
@@ -106,14 +112,28 @@ export async function debitAndIssueVoucher(
   if (!rows[0]) throw new AdminFinanceReferralsTransactionFailedException();
 
   if (BigInt(input.amountMinor) > 0n) {
+    const tzRows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+         FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ tenant_today?: string | null }>;
+    const entryDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
     const journalId = randomUUID();
     await manager.query(
       `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'REFERRAL_VOUCHER_PAYOUT', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, String(input.amountMinor), rows[0].currency, randomUUID()],
+         ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_VOUCHER', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
+         ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_VOUCHER', $8::uuid, $9::date, $3::uuid, 'REFERRAL_VOUCHER_PAYOUT', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), libraryId, journalId, String(input.amountMinor), rows[0].currency, randomUUID(), debited[0].branch_id, rows[0].id, entryDate],
+    );
+    const pts = (BigInt(input.amountMinor) + 50n) / 100n;
+    await manager.query(
+      `UPDATE public.admin_members
+          SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint),
+              revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, debited[0].referrer_member_id, pts.toString()],
     );
   }
   return mapVoucherRow(rows[0]);
@@ -156,14 +176,20 @@ export async function softDeleteReferralAndReverse(
 
   const bonusMinor = BigInt(input.bonusEarnedMinor || '0');
   if (bonusMinor > 0n) {
+    const tzRows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+         FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+      [input.libraryId],
+    )) as Array<{ tenant_today?: string | null }>;
+    const entryDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
     const journalId = randomUUID();
     await manager.query(
       `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), input.libraryId, journalId, bonusMinor.toString(), input.currency, randomUUID()],
+         ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS_REVERSAL', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
+         ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS_REVERSAL', $8::uuid, $9::date, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), input.libraryId, journalId, bonusMinor.toString(), input.currency, randomUUID(), input.branchId ?? null, input.referralId, entryDate],
     );
     const pts = (bonusMinor + 50n) / 100n;
     await manager.query(

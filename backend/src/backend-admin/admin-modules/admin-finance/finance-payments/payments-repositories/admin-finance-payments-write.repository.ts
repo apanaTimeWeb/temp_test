@@ -93,9 +93,12 @@ export async function insertPaymentAndSyncLedger(
     manager, input.libraryId, input.branchId, input.memberId, input.paymentDate, dueReductionMinor, newDueMinor,
   );
 
+  const arSettledMinor = currentDueMinor !== null && currentDueMinor > 0n
+    ? (BigInt(input.amountMinor) > currentDueMinor ? currentDueMinor : BigInt(input.amountMinor))
+    : 0n;
   await postPaymentRevenueJournal(manager, {
     libraryId: input.libraryId, branchId: input.branchId, paymentId: rows[0].id, paymentDate: input.paymentDate,
-    sourceType: 'PAYMENT', mode: input.mode, amountMinor: BigInt(input.amountMinor), lateFeeMinor: BigInt(input.lateFeeMinor), currency: input.currency,
+    sourceType: 'PAYMENT', mode: input.mode, amountMinor: BigInt(input.amountMinor), receivableSettledMinor: arSettledMinor, lateFeeMinor: BigInt(input.lateFeeMinor), currency: input.currency,
   });
   await postCouponDiscountLedger(manager, input, rows[0].id, couponCreditMinor);
   return rows[0];
@@ -143,15 +146,64 @@ export async function reversePaymentAndPostJournal(
   const rev = rows[0];
   if (!rev) return null;
 
-  const reversedDiscountMinor = await reverseCouponAndLedger(manager, libraryId, rev);
+  const tzRows = (await manager.query(
+    `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+       FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+    [libraryId],
+  )) as Array<{ tenant_today?: string | null }>;
+  const reversalDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+  const reversedDiscountMinor = await reverseCouponAndLedger(manager, libraryId, rev, reversalDate);
   const dueRestoreMinor = BigInt(rev.amount_minor) + reversedDiscountMinor;
   const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
   await manager.query(`UPDATE public.admin_members SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint), due_fee_minor = due_fee_minor + $4::bigint, fee_status = (CASE WHEN due_fee_minor + $4::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [libraryId, rev.member_id, totalMinor.toString(), dueRestoreMinor.toString(), rev.branch_id]);
-  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = GREATEST(0, paid_amount_minor - $3::bigint), discount_minor = GREATEST(0, discount_minor - $5::bigint), due_amount_minor = due_amount_minor + ($3::bigint + $5::bigint), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [libraryId, rev.member_id, String(rev.amount_minor), rev.branch_id, reversedDiscountMinor.toString()]);
+  // Update only the latest active subscription (never corrupt historical/multiple active subscriptions).
+  await manager.query(
+    `UPDATE public.manager_member_subscriptions
+        SET paid_amount_minor = GREATEST(0, paid_amount_minor - $3::bigint),
+            discount_minor = GREATEST(0, discount_minor - $5::bigint),
+            due_amount_minor = due_amount_minor + ($3::bigint + $5::bigint),
+            updated_at = CURRENT_TIMESTAMP
+      WHERE id = (
+        SELECT id FROM public.manager_member_subscriptions
+         WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+           AND status::text IN ('ACTIVE', 'EXPIRED') AND deleted_at IS NULL
+         ORDER BY end_date DESC, created_at DESC LIMIT 1
+      )`,
+    [libraryId, rev.member_id, String(rev.amount_minor), rev.branch_id, reversedDiscountMinor.toString()],
+  );
 
+  // Reverse join-table partial fine allocations accurately before handling legacy direct payment_id rows.
+  const fineAllocRows = (await manager.query(
+    `SELECT id::text AS id, fine_id::text AS fine_id, amount_minor::text AS amount_minor
+       FROM public.manager_fine_payments
+      WHERE library_id = $1::uuid AND payment_id = $2::uuid`,
+    [libraryId, rev.id],
+  )) as Array<{ id: string; fine_id: string; amount_minor: string }>;
+  for (const alloc of fineAllocRows) {
+    await manager.query(
+      `UPDATE public.manager_fines
+          SET paid_minor = GREATEST(0, COALESCE(paid_minor, 0) - $3::bigint),
+              payment_id = CASE WHEN payment_id = $4::uuid THEN NULL ELSE payment_id END,
+              paid_at = CASE WHEN GREATEST(0, COALESCE(paid_minor, 0) - $3::bigint) + COALESCE(waived_minor, 0) < amount_minor THEN NULL ELSE paid_at END,
+              status = (CASE
+                WHEN GREATEST(0, COALESCE(paid_minor, 0) - $3::bigint) + COALESCE(waived_minor, 0) >= amount_minor THEN 'PAID'
+                WHEN GREATEST(0, COALESCE(paid_minor, 0) - $3::bigint) + COALESCE(waived_minor, 0) > 0 THEN 'PARTIAL'
+                ELSE 'PENDING'
+              END)::public.manager_fines_status_enum,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, alloc.fine_id, alloc.amount_minor, rev.id],
+    );
+    await manager.query(
+      `DELETE FROM public.manager_fine_payments WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid`,
+      [libraryId, alloc.id, rev.branch_id],
+    );
+  }
   await manager.query(
     `UPDATE public.manager_fines
         SET payment_id = NULL,
+            paid_minor = 0,
             paid_at = NULL,
             status = (CASE WHEN COALESCE(waived_minor, 0) > 0 THEN 'PARTIAL' ELSE 'PENDING' END)::public.manager_fines_status_enum,
             updated_at = CURRENT_TIMESTAMP
@@ -159,9 +211,19 @@ export async function reversePaymentAndPostJournal(
     [libraryId, rev.id],
   );
 
+  // Mirror original journal split (AR vs MEMBER_FEE_REVENUE) when reversing so books net cleanly to 0.
+  const origArRows = (await manager.query(
+    `SELECT COALESCE(SUM(amount_minor_units), 0)::text AS ar_minor
+       FROM public.ledger_entries
+      WHERE library_id = $1::uuid AND source_type = 'PAYMENT' AND source_id = $2::uuid
+        AND account_id = 'ACCOUNTS_RECEIVABLE' AND direction = 'CREDIT'`,
+    [libraryId, rev.id],
+  )) as Array<{ ar_minor?: string | null }>;
+  const origArMinor = BigInt(origArRows[0]?.ar_minor ?? '0');
+
   await postPaymentRevenueJournal(manager, {
-    libraryId, branchId: rev.branch_id, paymentId: rev.id, paymentDate: String(rev.payment_date).slice(0, 10),
-    sourceType: 'PAYMENT_REVERSAL', mode: rev.mode, amountMinor: BigInt(rev.amount_minor), lateFeeMinor: BigInt(rev.late_fee_minor ?? '0'), currency: rev.currency,
+    libraryId, branchId: rev.branch_id, paymentId: rev.id, paymentDate: reversalDate,
+    sourceType: 'PAYMENT_REVERSAL', mode: rev.mode, amountMinor: BigInt(rev.amount_minor), receivableSettledMinor: origArMinor, lateFeeMinor: BigInt(rev.late_fee_minor ?? '0'), currency: rev.currency,
   });
   return rev;
 }

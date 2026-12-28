@@ -43,7 +43,9 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     queryFn: async () => {
       // U31-B02: NEVER fall back to libraryId as branchId!
       const res = await fetchManagerExpensesBranchInfo(sessionScope.branchId);
-      if (!res.success) return { branchId: sessionScope.branchId ?? null };
+      if (!res.success) {
+        throw new ExpensesDomainError(res.errorCode, res.statusCode);
+      }
       return res.data;
     },
   });
@@ -53,7 +55,9 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     staleTime: 60_000,
     queryFn: async () => {
       const res = await fetchManagerExpenseCategories();
-      if (!res.success) return [];
+      if (!res.success) {
+        throw new ExpensesDomainError(res.errorCode, res.statusCode);
+      }
       return res.data;
     },
   });

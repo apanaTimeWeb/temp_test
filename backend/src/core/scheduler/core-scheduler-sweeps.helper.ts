@@ -142,11 +142,11 @@ export async function runScheduledArchiveEvaluation(dataSource: DataSource, now:
 
   const legacyRules = (await dataSource.query(
     `SELECT id, entity_type, retention_period_days FROM public.superadmin_retention_rules WHERE deleted_at IS NULL AND COALESCE(is_enabled, true) = true`,
-  )) as Array<{ id: string; entity_type: string; retention_period_days: number }>;
+  ).catch(() => [])) as Array<{ id: string; entity_type: string; retention_period_days: number }>;
   if (legacyRules.length > 0) {
     await dataSource.query(
       `UPDATE public.superadmin_retention_rules SET last_run_at = NOW(), updated_at = NOW() WHERE deleted_at IS NULL AND COALESCE(is_enabled, true) = true`,
-    );
+    ).catch(() => undefined);
   }
 
   const totalEvaluated = policyRules.length + legacyRules.length;

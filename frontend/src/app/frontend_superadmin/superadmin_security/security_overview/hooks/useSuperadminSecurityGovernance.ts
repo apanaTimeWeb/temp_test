@@ -3,7 +3,7 @@
 // DATA FLOW: superadmin_security_overview.api.ts -> useSuperadminSecurityGovernance -> SuperadminSecurityOverviewGovernanceCard
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { extractSecurityOverviewArray } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewEnvelope';
@@ -17,6 +17,7 @@ import {
 import { SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.query_keys';
 
 export function useSuperadminSecurityGovernance() {
+  const queryClient = useQueryClient();
   const [impersonateTarget, setImpersonateTarget] = useState('');
   const cacheScope = useMemo(() => readSecurityOverviewCacheScope(), []);
   const idempotencyIntentRef = useRef<{ sig: string; key: string } | null>(null);
@@ -74,6 +75,7 @@ export function useSuperadminSecurityGovernance() {
     },
     onSuccess: (session) => {
       idempotencyIntentRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all });
       toast.success(
         `Audited Impersonation Started for ${session.targetEmail} (${session.durationMinutes}m, ${session.readOnly ? 'Read-Only' : 'Read-Write'}). Audit ID: ${session.sessionId}`,
         { id: 'impersonate-started' },

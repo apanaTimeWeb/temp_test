@@ -54,14 +54,31 @@ export class CoreRateLimitTierGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const metadataTier = readRateLimitTier(this.reflector, context);
-    if (metadataTier === undefined || metadataTier === null || !this.rateLimit) return true;
-
+    if (metadataTier === undefined || metadataTier === null) return true;
     const req = context.switchToHttp().getRequest<RateLimitedRequest>();
+    const requestId = req?.requestId ?? randomUUID();
+    if (!this.rateLimit) {
+      if (process.env.NODE_ENV?.trim().toLowerCase() === 'production') {
+        throw new HttpException(
+          {
+            success: false,
+            message: 'Rate limit service temporarily unavailable',
+            data: null,
+            error: 'SERVICE_UNAVAILABLE',
+            errorCode: 'RATE_LIMIT.BACKEND.UNAVAILABLE',
+            statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+            requestId,
+          },
+          HttpStatus.SERVICE_UNAVAILABLE,
+        );
+      }
+      return true;
+    }
+
     const bucket = resolveCoreRateLimitTier(metadataTier);
     const clientIp = resolveClientIp(req);
     const routeKey = resolveRouteKey(req, context);
     const actorKey = resolveActorKey(req, routeKey, clientIp);
-    const requestId = req?.requestId ?? randomUUID();
 
     try {
       await this.rateLimit.consume(bucket, actorKey, `${clientIp}:${routeKey}`);

@@ -232,8 +232,12 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
                 step="any"
                 required
                 className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11 font-mono"
-                value={discountAmount}
-                onChange={(e) => setDiscountAmount(Math.max(0, Number(e.target.value) || 0))}
+                value={discountAmount === 0 ? '' : discountAmount}
+                placeholder="0"
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setDiscountAmount(raw === '' ? 0 : Math.max(0, Number(raw) || 0));
+                }}
               />
             </div>
           </div>

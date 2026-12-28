@@ -1,17 +1,16 @@
 // RESPONSIBILITY: Resolve session-safe TanStack Query cache scope for data_backup_operations (Rule 18).
 // FLOW: useSuperadminDataBackupOperations -> readBackupOperationsCacheScope -> query key tuple
 
+import { getCurrentUser } from '@/lib/auth';
+
 const DEFAULT_SCOPE = 'session:default';
 
 export function readBackupOperationsCacheScope(): string {
   if (typeof window === 'undefined') return DEFAULT_SCOPE;
   try {
-    const raw =
-      window.localStorage.getItem('user_scope') ??
-      window.localStorage.getItem('active_tenant_id') ??
-      window.sessionStorage.getItem('user_scope');
-    const normalized = raw?.trim();
-    return normalized && normalized.length > 0 ? normalized : DEFAULT_SCOPE;
+    const user = getCurrentUser('superadmin');
+    const id = user?.id?.trim() || user?.email?.trim();
+    return id && id.length > 0 ? `superadmin:${id}` : DEFAULT_SCOPE;
   } catch {
     return DEFAULT_SCOPE;
   }

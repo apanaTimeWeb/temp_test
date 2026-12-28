@@ -92,7 +92,6 @@ export async function queryAdminDashboardReports(
   const shiftRows = (await manager.query(
     `SELECT ${shiftNameExpr} AS shift_name,
             CASE
-              WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt
               WHEN COALESCE(sh.capacity, 0) > 0 THEN
                 CASE
                   WHEN COALESCE(seat_cap.physical_cnt, 0) > 0 THEN LEAST(sh.capacity, seat_cap.physical_cnt)

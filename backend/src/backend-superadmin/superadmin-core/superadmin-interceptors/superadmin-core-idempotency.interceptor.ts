@@ -19,9 +19,24 @@ interface CachedResponse { readonly expiresAt: number; readonly statusCode: numb
 interface StoredIdempotencyRow { readonly id: string; readonly request_fingerprint: string; readonly status: string; readonly response_status: number | null; readonly response_payload: unknown; }
 interface HttpResponseLike { statusCode?: number; status?(code: number): unknown; setHeader?(name: string, value: string): void; }
 
-const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH']);
+const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const MAX_CACHE_ENTRIES = 1000;
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SENSITIVE_RESPONSE_KEYS = new Set(['password', 'temporarypassword', 'secret', 'apikey', 'accesstoken', 'refreshtoken', 'token', 'codes', 'recoverycodes', 'clientsecret']);
+
+function redactResponsePayload(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => redactResponsePayload(item));
+  if (!value || typeof value !== 'object') return value;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (SENSITIVE_RESPONSE_KEYS.has(k.toLowerCase())) {
+      out[k] = '[REDACTED]';
+    } else {
+      out[k] = redactResponsePayload(v);
+    }
+  }
+  return out;
+}
 
 function toDeterministicUuid(value: string): string {
   if (UUID_V4_REGEX.test(value)) return value.toLowerCase();
@@ -111,7 +126,7 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
             `UPDATE public.idempotency_keys
                 SET status = 'COMPLETED', response_status = $2, response_payload = $3::jsonb, updated_at = CURRENT_TIMESTAMP
               WHERE id = $1::uuid`,
-            [result.reservationId, response?.statusCode ?? HttpStatus.OK, JSON.stringify(body ?? null)],
+            [result.reservationId, response?.statusCode ?? HttpStatus.OK, JSON.stringify(redactResponsePayload(body ?? null))],
           )).pipe(switchMap(() => of(body)))),
           catchError((err: unknown) => from(ds.query(
             `DELETE FROM public.idempotency_keys WHERE id = $1::uuid AND status = 'PENDING'`,
@@ -147,6 +162,7 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
       `SELECT id::text AS id, request_fingerprint, status, response_status, response_payload
          FROM public.idempotency_keys
         WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid
+          AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
         LIMIT 1`,
       [durableActorId, scopeKey, endpointKey, keyUuid],
     )) as StoredIdempotencyRow[];

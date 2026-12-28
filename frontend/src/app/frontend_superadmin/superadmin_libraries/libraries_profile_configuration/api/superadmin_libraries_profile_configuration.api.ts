@@ -72,9 +72,11 @@ export async function changeLibraryProfilePassword(
 
 export async function revokeLibraryProfileSession(
   sessionId: string,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   const res = await apiFetch<unknown>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.revokeSession(sessionId), {
     method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
   });
   const parsed = LibraryProfilePasswordResponseSchema.safeParse(res);
   if (res.success && !parsed.success) {
@@ -87,11 +89,12 @@ export async function fetchLibraryProfileAvatarBlob(signal?: AbortSignal): Promi
   return apiFetchBlob(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.getAvatar, { signal });
 }
 
-export async function uploadLibraryProfileAvatar(file: File): Promise<ApiResponse<unknown>> {
+export async function uploadLibraryProfileAvatar(file: File, idempotencyKey?: string): Promise<ApiResponse<unknown>> {
   const formData = new FormData();
   formData.append('file', file);
   const res = await apiFetch<unknown>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.uploadAvatar, {
     method: 'POST',
+    idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
     body: formData,
   });
   const parsed = LibraryProfileAvatarResponseSchema.safeParse(res);
@@ -101,9 +104,10 @@ export async function uploadLibraryProfileAvatar(file: File): Promise<ApiRespons
   return res;
 }
 
-export async function deleteLibraryProfileAvatar(): Promise<ApiResponse<unknown>> {
+export async function deleteLibraryProfileAvatar(idempotencyKey?: string): Promise<ApiResponse<unknown>> {
   const res = await apiFetch<unknown>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.deleteAvatar, {
     method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
   });
   const parsed = LibraryProfileAvatarResponseSchema.safeParse(res);
   if (res.success && !parsed.success) {

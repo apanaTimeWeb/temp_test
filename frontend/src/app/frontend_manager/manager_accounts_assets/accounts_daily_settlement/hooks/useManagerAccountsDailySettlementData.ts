@@ -87,7 +87,9 @@ export function useManagerAccountsDailySettlementData(settlementDate: string, li
     staleTime: 60_000,
     queryFn: async () => {
       const res = await fetchManagerDailySettlementShifts(scope.branchId ?? undefined);
-      if (!res.success) return [];
+      if (!res.success) {
+        throw new Error(resolveSettlementErrorMessage(res.errorCode, res.statusCode, res.message, tErrors, 'LOAD_FAILED'));
+      }
       return res.data;
     },
   });

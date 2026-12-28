@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Resolve session-safe TanStack Query cache scope for analytics_platform_reports (Rule 18).
 // FLOW: useSuperadminAnalyticsPlatformReports -> readPlatformReportsCacheScope -> query key tuple
 
+import { getCurrentUser } from '@/lib/auth';
+
 const DEFAULT_SCOPE = 'superadmin:analytics_platform_reports:anonymous';
 
 interface SessionScopeRecord {
@@ -19,22 +21,9 @@ function asNonEmpty(value: unknown): string {
 export function readPlatformReportsCacheScope(): string {
   if (typeof window === 'undefined') return DEFAULT_SCOPE;
   try {
-    const rawUser = window.localStorage.getItem('user_superadmin');
-    if (rawUser) {
-      const parsed = JSON.parse(rawUser) as SessionScopeRecord;
-      const role = asNonEmpty(parsed.role);
-      const userId = asNonEmpty(parsed.userId);
-      const tenant = asNonEmpty(parsed.tenantId ?? parsed.libraryId);
-      const branch = asNonEmpty(parsed.branchId);
-      const session = asNonEmpty(parsed.sessionId);
-      return `${role}:analytics_platform_reports:${tenant}:${branch}:${userId}:${session}`;
-    }
-    const raw =
-      window.localStorage.getItem('user_scope') ??
-      window.localStorage.getItem('active_tenant_id') ??
-      window.sessionStorage.getItem('user_scope');
-    const normalized = raw?.trim();
-    return normalized && normalized.length > 0 ? normalized : DEFAULT_SCOPE;
+    const user = getCurrentUser('superadmin');
+    const id = user?.id?.trim() || user?.email?.trim();
+    return id && id.length > 0 ? `superadmin:${id}` : DEFAULT_SCOPE;
   } catch {
     return DEFAULT_SCOPE;
   }

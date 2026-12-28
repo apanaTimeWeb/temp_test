@@ -5,6 +5,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 
 import {
   evaluateSubscriptionStanding,
+  isOverrideExpired,
   normalizeSubscriptionStatus,
 } from '@/core/feature-governance/core-feature-entitlement-resolver.js';
 
@@ -39,7 +40,12 @@ interface PlanCapabilityRow {
 interface FeatureBundleRow {
   readonly module_id: string;
   readonly platform_default: boolean;
+}
+
+interface FeatureOverrideStatusRow {
+  readonly module_id: string;
   readonly override_status?: string | null;
+  readonly expires_at?: string | null;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,6 +85,7 @@ export class CorePlanCapabilityService {
            FROM public.superadmin_saas_subscriptions s
            WHERE s.library_id = l.id AND s.deleted_at IS NULL
              AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
+             AND (s.starts_at IS NULL OR s.starts_at <= NOW())
            ORDER BY s.updated_at DESC, s.id DESC LIMIT 1
          ) sub ON TRUE
          LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
@@ -93,22 +100,30 @@ export class CorePlanCapabilityService {
       String(row?.library_status ?? '').trim().toUpperCase() === 'SUSPENDED',
     );
 
-    const bundleRows = unwrapRows<FeatureBundleRow>(
-      await executor.query(
-        `SELECT f.module_id, f.platform_default,
-                (SELECT o.override_status FROM public.superadmin_features_tenant_overrides_records o
-                  WHERE o.deleted_at IS NULL AND o.tenant_id = $1 AND o.module_id = f.module_id
-                  ORDER BY o.updated_at DESC LIMIT 1) AS override_status
+    const [bundleRows, overrideRows] = await Promise.all([
+      executor.query(
+        `SELECT f.module_id, f.platform_default
          FROM public.superadmin_features_overview_records f
-         WHERE f.deleted_at IS NULL AND f.module_id = ANY($2::text[])`,
+         WHERE f.deleted_at IS NULL AND f.module_id = ANY($1::text[])`,
+        [['mod_api_access', 'mod_export_import']],
+      ).then((raw) => unwrapRows<FeatureBundleRow>(raw)),
+      executor.query(
+        `SELECT o.module_id, o.override_status, o.expires_at
+         FROM public.superadmin_features_tenant_overrides_records o
+         WHERE o.deleted_at IS NULL AND o.tenant_id = $1 AND o.module_id = ANY($2::text[])
+         ORDER BY o.updated_at DESC`,
         [normalized, ['mod_api_access', 'mod_export_import']],
-      ),
-    );
+      ).then((raw) => unwrapRows<FeatureOverrideStatusRow>(raw)),
+    ]);
+    const nowMs = Date.now();
     const bundleAllowed = (moduleId: string): boolean => {
       const b = bundleRows.find((r) => r.module_id === moduleId);
       if (!b) return true;
       if (!b.platform_default) return false;
-      if (b.override_status === 'Force_Disabled') return false;
+      const activeOverride = overrideRows.find(
+        (o) => o.module_id === moduleId && !isOverrideExpired(o.expires_at, nowMs),
+      );
+      if (activeOverride?.override_status === 'Force_Disabled') return false;
       return true;
     };
 
@@ -121,7 +136,7 @@ export class CorePlanCapabilityService {
     return Object.freeze({
       planName: row?.plan_name ?? null,
       apiAccess: Boolean(row?.api_access) && bundleAllowed('mod_api_access'),
-      exportAccess: (row?.export_access ?? true) !== false && bundleAllowed('mod_export_import'),
+      exportAccess: Boolean(row?.export_access) && bundleAllowed('mod_export_import'),
       advancedReports: Boolean(row?.advanced_reports),
       backupPolicy: row?.backup_policy ?? null,
       storageLimitBytes,

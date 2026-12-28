@@ -49,6 +49,7 @@ test('CoreBackgroundSchedulerService uses PG advisory lock and runs backup sched
   const fakeDs = {
     isInitialized: true,
     query: runQuery,
+    transaction: async <T>(fn: (em: { query: typeof runQuery }) => Promise<T>) => fn({ query: runQuery }),
     createQueryRunner: () => ({
       connect: async () => undefined,
       query: runQuery,
@@ -89,12 +90,14 @@ test('CoreBackgroundSchedulerService retries failed sweep bucket on the next tic
   const fakeDs = {
     isInitialized: true,
     query: runQuery,
+    transaction: async <T>(fn: (em: { query: typeof runQuery }) => Promise<T>) => fn({ query: runQuery }),
     createQueryRunner: () => ({ connect: async () => undefined, query: runQuery, release: async () => undefined }),
   };
   const scheduler = new CoreBackgroundSchedulerService(fakeDs as never);
   const ts = new Date('2026-12-25T01:10:00.000Z');
 
-  await assert.rejects(() => scheduler.runTick(ts), /TRANSIENT_DB_BLIP/);
+  const firstReport = await scheduler.runTick(ts);
+  assert.equal(firstReport.dunningRetried, 0);
   shouldFailDunning = false;
   const retryReport = await scheduler.runTick(new Date('2026-12-25T01:11:00.000Z'));
   assert.equal(retryReport.dunningRetried, 1);
@@ -226,6 +229,7 @@ test('CoreBackgroundSchedulerService runs real backup callback and invokes onTen
   const fakeDs = {
     isInitialized: true,
     query: runQuery,
+    transaction: async <T>(fn: (em: { query: typeof runQuery }) => Promise<T>) => fn({ query: runQuery }),
     createQueryRunner: () => ({ connect: async () => undefined, query: runQuery, release: async () => undefined }),
   };
   const scheduler = new CoreBackgroundSchedulerService(fakeDs as never, {

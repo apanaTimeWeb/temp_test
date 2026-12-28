@@ -96,9 +96,14 @@ export class CoreBackgroundSchedulerService {
     work: () => Promise<T>,
   ): Promise<T> {
     if (!due || this.lastRunUtcDate.get(sweepKey) === bucket) return fallback;
-    const result = await work();
-    this.lastRunUtcDate.set(sweepKey, bucket);
-    return result;
+    try {
+      const result = await work();
+      this.lastRunUtcDate.set(sweepKey, bucket);
+      return result;
+    } catch (err) {
+      this.log('warn', `SCHEDULER.SWEEP.FAILED key=${sweepKey} bucket=${bucket} err=${err instanceof Error ? err.message : 'unknown'}`);
+      return fallback;
+    }
   }
 
   async runTick(now: Date = new Date()): Promise<SchedulerTickReport> {
@@ -262,24 +267,33 @@ export class CoreBackgroundSchedulerService {
     if (policy.auto_suspend_on_final_failure) {
       for (const inv of retriedRows) {
         if (inv.retry_count < maxRetries || !/^[0-9a-f-]{36}$/i.test(inv.library_id)) continue;
-        const upd = (await this.dataSource.query(
-          `UPDATE public.superadmin_saas_subscriptions SET status = 'SUSPENDED', updated_at = NOW()
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('ACTIVE', 'PAST_DUE', 'GRACE_PERIOD') RETURNING id`,
-          [inv.library_id],
-        )) as Array<{ id: string }>;
-        if (upd.length > 0) {
-          suspended += upd.length;
+        const suspendedSubId = await this.dataSource.transaction(async (tx) => {
+          const upd = (await tx.query(
+            `UPDATE public.superadmin_saas_subscriptions SET status = 'SUSPENDED', updated_at = NOW()
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('ACTIVE', 'PAST_DUE', 'GRACE_PERIOD') RETURNING id`,
+            [inv.library_id],
+          )) as Array<{ id: string }>;
+          if (upd.length === 0) return null;
+          await tx.query(
+            `UPDATE public.libraries SET status = 'SUSPENDED', updated_at = NOW()
+              WHERE id = $1::uuid AND deleted_at IS NULL AND UPPER(status) <> 'SUSPENDED'`,
+            [inv.library_id],
+          );
           const payload = { libraryId: inv.library_id, invoiceId: inv.id, retryCount: inv.retry_count, reason: 'FINAL_DUNNING_FAILURE' };
-          await this.dataSource.query(
+          await tx.query(
             `INSERT INTO public.audit_logs (id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, library_id, new_value)
              VALUES ($1::uuid, 'SYSTEM_SCHEDULER', 'SUBSCRIPTIONS.SUBSCRIPTION.AUTO_SUSPENDED', NOW(), 'SUCCESS', 'SUBSCRIPTION', $2, $3::uuid, $4::jsonb)`,
             [randomUUID(), upd[0]!.id, inv.library_id, JSON.stringify(payload)],
           );
-          await this.dataSource.query(
+          await tx.query(
             `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
              VALUES ($1::uuid, $2::uuid, 'SUBSCRIPTIONS.SUBSCRIPTION.SUSPENDED', $3::uuid, $4::jsonb, 1, NOW(), 0, 'PENDING')`,
             [randomUUID(), randomUUID(), upd[0]!.id, JSON.stringify(payload)],
           );
+          return upd.length;
+        });
+        if (suspendedSubId) {
+          suspended += suspendedSubId;
           await this.options.onTenantSuspended?.(inv.library_id).catch(() => undefined);
         }
       }

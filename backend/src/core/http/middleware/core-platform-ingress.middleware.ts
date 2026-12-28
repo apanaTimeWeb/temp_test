@@ -5,7 +5,7 @@ import {Logger} from '@nestjs/common';
 import {apiFailure} from '@/core/http/services/core-api-error.service.js';
 import type {RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import {ensureRequestId,extractClientIp,hashClientIp,maskClientIp,sanitizeLogPath,sanitizeUserAgent} from '@/core/observability/logger/core-request-log.utils.js';
-export interface IngressRequest {requestId?:string;readonly rawHeaders:readonly string[];readonly socket:{readonly remoteAddress?:string};readonly method?:string;readonly url?:string}
+export interface IngressRequest {requestId?:string;readonly ip?:string;readonly rawHeaders:readonly string[];readonly socket:{readonly remoteAddress?:string};readonly method?:string;readonly url?:string}
 export interface IngressResponse {setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}}
 const singular=new Set(['authorization','idempotency-key','x-idempotency-key','if-match','content-length','transfer-encoding','content-type','host']);
 const lua="local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]) end; if n>tonumber(ARGV[2]) then return 0 end; return 1";
@@ -21,8 +21,10 @@ export class CorePlatformIngressMiddleware {
   const raw=req.rawHeaders;if(!Array.isArray(raw)||raw.length%2!==0||raw.length>200)throw Error('VALIDATION.DTO.FAILED');
   const seen=new Set<string>();for(let i=0;i<raw.length;i+=2){const name=raw[i]?.toLowerCase(),value=raw[i+1];if(typeof name!=='string'||typeof value!=='string'||/[\r\n\u0000]/.test(value))throw Error('VALIDATION.DTO.FAILED');if(singular.has(name)){if(seen.has(name))throw Error('VALIDATION.DTO.FAILED');seen.add(name);}}
   if(seen.has('content-length')&&seen.has('transfer-encoding'))throw Error('VALIDATION.DTO.FAILED');
-  // Never infer client identity from X-Forwarded-For. No proxy trust in this host candidate.
-  const ip=req.socket?.remoteAddress;if(typeof ip!=='string'||isIP(ip)===0||ip.includes('%'))throw Error('RATE_LIMIT.BACKEND.UNAVAILABLE');
+  // Prefer Express req.ip (bounded by TRUST_PROXY hop count) and fall back to socket.remoteAddress.
+  const rawIp=(typeof req.ip==='string'&&req.ip.trim().length>0?req.ip.trim():req.socket?.remoteAddress?.trim())??'';
+  const ip=rawIp.startsWith('::ffff:')?rawIp.slice(7):rawIp;
+  if(!ip||isIP(ip)===0||ip.includes('%'))throw Error('RATE_LIMIT.BACKEND.UNAVAILABLE');
   if(req.method==='GET'&&req.url==='/health/live')return;
   if(this.draining)throw Error('RATE_LIMIT.BACKEND.UNAVAILABLE');
   const c=this.config,key=c.namespace+':preauth:'+createHash('sha256').update(ip).digest('hex');let result:unknown;

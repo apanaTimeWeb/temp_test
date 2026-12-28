@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Command controller for public auth sign-in mutations (CQRS Lite Rule 48, Rule 103, Swagger Rule 116).
 // FLOW: HTTP POST /auth/{login,refresh,logout} -> PublicAuthSignInCommandController -> PublicAuthSignInService
 
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res, SetMetadata, UseFilters } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res, SetMetadata, UseFilters, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import { CoreRateLimitTierGuard } from '@/core/http/guards/core-rate-limit-tier.guard.js';
 
 import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
 import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
@@ -28,6 +30,7 @@ interface HeaderWriterResponse {
  */
 @ApiTags('Public Auth - Sign In')
 @Public()
+@UseGuards(CoreRateLimitTierGuard)
 @UseFilters(PublicAuthHttpExceptionFilter)
 @Controller(['api/v1/auth', 'auth'])
 export class PublicAuthSignInCommandController {
@@ -100,11 +103,13 @@ export class PublicAuthSignInCommandController {
     @Body() body: PublicAuthRefreshRequestDto,
     @Res({ passthrough: true }) response?: HeaderWriterResponse,
     @Headers('x-request-id') requestIdHeader?: string,
+    @Req() request?: { ip?: string; socket?: { remoteAddress?: string } },
   ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
     const effectiveKey = resolveSignInIdempotencyHeaders(idempotencyKey, xIdempotencyKey);
     let replayed = false;
     const result = await this.service.refresh(body, effectiveKey, {
       requestId: requestIdHeader?.trim(),
+      ipAddress: request?.ip ?? request?.socket?.remoteAddress,
       onReplay: () => {
         replayed = true;
       },

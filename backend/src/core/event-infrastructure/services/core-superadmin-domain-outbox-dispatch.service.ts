@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Drain committed SUPERADMIN_DOMAIN_EVENT_TYPES outbox events into Redis Streams with bounded retry, DLQ, and optional consumer hooks.
 // FLOW: CoreResourceChangeOutboxWorker -> SuperadminDomainOutboxDispatchService -> Redis Stream (XADD) -> optional consumer hook
 
+import { Logger } from '@nestjs/common';
 import { databaseName, invariant } from '@/core/database/database-policy.js';
 import {
   CoreSuperadminDomainDispatchRepository,
@@ -28,6 +29,7 @@ export interface SuperadminDomainOutboxConfig {
 export type SuperadminDomainEventConsumer = (event: Readonly<ClaimedSuperadminDomainEvent>) => Promise<void> | void;
 
 export class SuperadminDomainOutboxDispatchService {
+  private readonly logger = new Logger(SuperadminDomainOutboxDispatchService.name);
   private readonly config: Readonly<SuperadminDomainOutboxConfig & { readonly streamMaxLen: number }>;
   private readonly repository: CoreSuperadminDomainDispatchRepository;
 
@@ -120,11 +122,13 @@ export class SuperadminDomainOutboxDispatchService {
       return status;
     });
 
-    if (outcome === 'PUBLISHED' && claimedForConsumer && this.consumer) {
+    const dispatchedEvent = claimedForConsumer as Readonly<ClaimedSuperadminDomainEvent> | null;
+    if (outcome === 'PUBLISHED' && dispatchedEvent && this.consumer) {
       try {
-        await this.consumer(claimedForConsumer);
-      } catch {
-        // Event is already durably committed in Redis Stream; consumer errors must not roll back dispatch.
+        await this.consumer(dispatchedEvent);
+      } catch (err) {
+        // Event is already durably committed in Redis Stream; log consumer error without rolling back dispatch.
+        this.logger.warn(`SUPERADMIN_OUTBOX_CONSUMER_ERROR eventId=${dispatchedEvent.eventId} type=${dispatchedEvent.eventType} err=${err instanceof Error ? err.message : 'unknown'}`);
       }
     }
 

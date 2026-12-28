@@ -21,7 +21,7 @@ import { CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-const URL_FILTERS = { filter: { defaultValue: 'expiring_7', allowedValues: ['expired', 'expiring_7', 'expiring_15'] } } as const;
+const URL_FILTERS = { filter: { defaultValue: 'expiring_7', allowedValues: ['all', 'expired', 'expiring_7', 'expiring_15'] } } as const;
 
 export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRenewalsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_renewals.ui');
@@ -152,7 +152,12 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         )}
 
         <ManagerFinanceRenewalsTimeHorizonBar
-          timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate}
+          timeHorizon={timeHorizon}
+          onChangeTimeHorizon={(h) => {
+            setTimeHorizon(h);
+            if (h === 'all') setUrlFilter('filter', 'all');
+          }}
+          customStartDate={customStartDate}
           onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={visible.length}
         />
 

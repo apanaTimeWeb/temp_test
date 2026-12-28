@@ -21,6 +21,8 @@ export interface PaymentRevenueJournalParams {
   readonly sourceType: 'PAYMENT' | 'PAYMENT_REVERSAL';
   readonly mode?: string | null;
   readonly amountMinor: bigint;
+  /** Portion of amountMinor settling already-accrued ACCOUNTS_RECEIVABLE (prevents double-revenue under Accrual). */
+  readonly receivableSettledMinor?: bigint;
   readonly lateFeeMinor: bigint;
   readonly currency: string;
 }
@@ -36,6 +38,10 @@ export async function postPaymentRevenueJournal(
   const isReversal = params.sourceType === 'PAYMENT_REVERSAL';
   const assetDir = isReversal ? 'CREDIT' : 'DEBIT';
   const revDir = isReversal ? 'DEBIT' : 'CREDIT';
+  const clampedAr = params.receivableSettledMinor !== undefined && params.receivableSettledMinor > 0n
+    ? (params.receivableSettledMinor > params.amountMinor ? params.amountMinor : params.receivableSettledMinor)
+    : 0n;
+  const directRevMinor = params.amountMinor - clampedAr;
 
   const values: string[] = [];
   const sqlParams: unknown[] = [];
@@ -51,7 +57,8 @@ export async function postPaymentRevenueJournal(
   };
 
   pushRow(assetAccount, assetDir, totalMinor);
-  if (params.amountMinor > 0n) pushRow('MEMBER_FEE_REVENUE', revDir, params.amountMinor);
+  if (clampedAr > 0n) pushRow('ACCOUNTS_RECEIVABLE', revDir, clampedAr);
+  if (directRevMinor > 0n) pushRow('MEMBER_FEE_REVENUE', revDir, directRevMinor);
   if (params.lateFeeMinor > 0n) pushRow('FINE_REVENUE', revDir, params.lateFeeMinor);
 
   await manager.query(

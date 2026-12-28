@@ -16,6 +16,8 @@ import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-au
  * `public.permission_role_assignments`, `public.user_login_attempts`, and `public.libraries`
  * (tables owned by `src/core/identity`, `src/core/authorization`, and `src/core/tenant-registry`).
  */
+import { isIpAllowedByPolicy } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
+
 @Injectable()
 export class PublicAuthSignInReadRepository {
   private readonly logger = new Logger(PublicAuthSignInReadRepository.name);
@@ -183,23 +185,23 @@ export class PublicAuthSignInReadRepository {
     };
   }
 
-  /** Reads platform-wide login policy (`superadmin_security_login_policies`); fail-open (`null`) on PG 42P01 or empty. */
+  /** Reads authoritative platform login policy (`superadmin_security_login_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
   async findPlatformLoginPolicy(
     manager: EntityManager,
   ): Promise<{ maxFailed: number; lockDurationMinutes: number; sessionTimeoutMinutes: number; forceLogout: boolean } | null> {
     try {
       const rows = (await manager.query(
-        `SELECT max_failed, lock_duration_minutes, session_timeout_minutes, force_logout
-         FROM public.superadmin_security_login_policies
-         WHERE scope_key = 'PLATFORM' AND deleted_at IS NULL
+        `SELECT max_failed, lock_duration, session_timeout, force_logout
+         FROM public.superadmin_security_login_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
          LIMIT 1`,
-      )) as Array<{ max_failed: number; lock_duration_minutes: number; session_timeout_minutes: number; force_logout: boolean }>;
+      )) as Array<{ max_failed: number; lock_duration: number; session_timeout: number; force_logout: boolean }>;
       const row = rows[0];
       if (!row) return null;
       return {
         maxFailed: Math.max(3, Number(row.max_failed) || 5),
-        lockDurationMinutes: Math.max(1, Number(row.lock_duration_minutes) || 15),
-        sessionTimeoutMinutes: Math.max(1, Number(row.session_timeout_minutes) || 1440),
+        lockDurationMinutes: Math.max(1, Number(row.lock_duration) || 15),
+        sessionTimeoutMinutes: Math.max(1, Number(row.session_timeout) || 1440),
         forceLogout: Boolean(row.force_logout),
       };
     } catch (err) {
@@ -209,21 +211,22 @@ export class PublicAuthSignInReadRepository {
     }
   }
 
-  /** Evaluates active `superadmin_security_ip_rules` CIDR rules (`ALLOWED` overrides `BLOCKED`; invalid/empty IP fails open). */
+  /** Evaluates active `superadmin_security_ip_firewall_records` CIDR rules (`ALLOW` overrides `BLOCK`; empty/invalid IP fails open). */
   async evaluatePlatformIpRules(manager: EntityManager, ipAddress?: string | null): Promise<boolean> {
     const clean = (ipAddress ?? '').trim().replace(/^::ffff:/i, '');
     if (!clean || !/^[0-9a-fA-F.:]+$/.test(clean)) return true;
     try {
       const rows = (await manager.query(
-        `SELECT rule_type
-         FROM public.superadmin_security_ip_rules
-         WHERE deleted_at IS NULL AND ($1::inet <<= ip_range)
-         LIMIT 50`,
-        [clean],
-      )) as Array<{ rule_type: string }>;
+        `SELECT cidr, action
+         FROM public.superadmin_security_ip_firewall_records
+         WHERE deleted_at IS NULL AND btrim(COALESCE(cidr, '')) <> ''
+         LIMIT 500`,
+      )) as Array<{ cidr: string; action: string }>;
       if (rows.length === 0) return true;
-      if (rows.some((r) => String(r.rule_type).toUpperCase() === 'ALLOWED')) return true;
-      return !rows.some((r) => String(r.rule_type).toUpperCase() === 'BLOCKED');
+      const matched = rows.filter((r) => isIpAllowedByPolicy(clean, [r.cidr]));
+      if (matched.length === 0) return true;
+      if (matched.some((r) => ['ALLOW', 'ALLOWED'].includes(String(r.action).toUpperCase()))) return true;
+      return !matched.some((r) => ['BLOCK', 'BLOCKED'].includes(String(r.action).toUpperCase()));
     } catch (err) {
       const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
       if (code === '42P01' || code === '22P02') return true;
@@ -231,23 +234,23 @@ export class PublicAuthSignInReadRepository {
     }
   }
 
-  /** Reads platform MFA policy (`superadmin_security_mfa_policies`); fail-open (`null`) on PG 42P01 or empty. */
+  /** Reads authoritative platform MFA policy (`superadmin_security_mfa_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
   async findPlatformMfaPolicy(
     manager: EntityManager,
   ): Promise<{ enabled: boolean; enforceSuperadminsOnly: boolean; requireForAdmins: boolean | null } | null> {
     try {
       const rows = (await manager.query(
-        `SELECT enabled, enforce_superadmins_only, require_for_admins
-         FROM public.superadmin_security_mfa_policies
-         WHERE scope_key = 'PLATFORM' AND deleted_at IS NULL
+        `SELECT enabled, enforced_for_superadmin, enforced_for_library_admin
+         FROM public.superadmin_security_mfa_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
          LIMIT 1`,
-      )) as Array<{ enabled: boolean; enforce_superadmins_only: boolean; require_for_admins: boolean | null }>;
+      )) as Array<{ enabled: boolean; enforced_for_superadmin: boolean; enforced_for_library_admin: boolean }>;
       const row = rows[0];
       if (!row) return null;
       return {
         enabled: Boolean(row.enabled),
-        enforceSuperadminsOnly: Boolean(row.enforce_superadmins_only),
-        requireForAdmins: row.require_for_admins ?? null,
+        enforceSuperadminsOnly: Boolean(row.enforced_for_superadmin) && !Boolean(row.enforced_for_library_admin),
+        requireForAdmins: Boolean(row.enforced_for_library_admin),
       };
     } catch (err) {
       const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;

@@ -79,18 +79,23 @@ export async function resolveCanonicalLockerPolicy(
   const cfg = ruleRows[0]?.config;
   if (!cfg || typeof cfg !== 'object') return null;
   const lockerCfg = (cfg.locker && typeof cfg.locker === 'object' ? cfg.locker : cfg) as Record<string, unknown>;
+  const toMinorFromRupees = (raw: unknown): number => {
+    if (raw === null || raw === undefined) return 0;
+    const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0;
+  };
   const monthly = toSafeMinorFromConfig(
     lockerCfg.monthlyRentMinor ?? lockerCfg.lockerFeeMinor ?? lockerCfg.monthly_rent_minor,
-  );
+  ) || toMinorFromRupees(lockerCfg.lockerMonthlyFee);
   const deposit = toSafeMinorFromConfig(
     lockerCfg.securityDepositMinor ?? lockerCfg.lockerDepositMinor ?? lockerCfg.security_deposit_minor,
-  );
+  ) || toMinorFromRupees(lockerCfg.defaultSecurityDeposit);
   const lostKey = toSafeMinorFromConfig(
     lockerCfg.lostKeyFeeMinor ?? lockerCfg.lost_key_fee_minor,
-  );
+  ) || toMinorFromRupees(lockerCfg.lostKeyFee);
   const late = toSafeMinorFromConfig(
     lockerCfg.lateFeePerDayMinor ?? lockerCfg.late_fee_per_day_minor,
-  );
+  ) || toMinorFromRupees(lockerCfg.lateFeePerDay);
   if (monthly === 0 && deposit === 0 && lostKey === 0 && late === 0) return null;
   return {
     id: ruleRows[0].id,

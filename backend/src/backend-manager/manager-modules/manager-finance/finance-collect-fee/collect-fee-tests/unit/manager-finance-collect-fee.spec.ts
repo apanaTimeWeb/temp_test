@@ -157,9 +157,9 @@ describe('ManagerFinanceCollectFee unit suite', () => {
     assert.ok(ledgerInsert);
     assert.match(ledgerInsert.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
     assert.ok(ledgerInsert.sql.includes("'PAYMENT'"));
-    assert.equal(ledgerInsert.params?.[7], BRANCH_ID);
-    assert.equal(ledgerInsert.params?.[8], payInsert.params?.[0]);
-    assert.equal(ledgerInsert.params?.[9], '2026-12-21');
+    assert.equal(ledgerInsert.params?.[2], BRANCH_ID);
+    assert.equal(ledgerInsert.params?.[3], payInsert.params?.[0]);
+    assert.equal(ledgerInsert.params?.[4], '2026-12-21');
 
     const memberUpdate = executed.find((e) => e.sql.includes('UPDATE public.admin_members'));
     assert.ok(memberUpdate?.sql.includes('revision = revision + 1'));
@@ -187,7 +187,8 @@ describe('ManagerFinanceCollectFee unit suite', () => {
       { actorBranchId: BRANCH_ID, requestId: REQ_ID },
     );
     const splitLedger = splitCalls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
-    assert.ok(splitLedger?.sql.includes("'MEMBER_FEE_REVENUE'") && splitLedger?.sql.includes("'FINE_REVENUE'"));
+    // Accrual accounting: settling accrued due_fee_minor credits ACCOUNTS_RECEIVABLE (not double MEMBER_FEE_REVENUE) + FINE_REVENUE for lateFeeMinor.
+    assert.ok(splitLedger?.params?.includes('ACCOUNTS_RECEIVABLE') && splitLedger?.params?.includes('FINE_REVENUE'));
     const splitPay = splitCalls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
     assert.equal(splitPay?.params?.[12], 'SYSTEM');
     const splitMemberUpd = splitCalls.find((c) => c.sql.includes('UPDATE public.admin_members'));

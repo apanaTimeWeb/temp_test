@@ -257,9 +257,12 @@ describe('AdminMembersEnquiries unit suite', () => {
     assert.equal(newQueries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.STATUS_UPDATED'), true);
     assert.equal(newQueries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.FOLLOW_UP_ADDED'), true);
 
-    for (const terminalOrLater of ['FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST']) {
-      const qs = await runWithStatus(terminalOrLater);
-      assert.equal(qs.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), false, `Must not override ${terminalOrLater}`);
+    for (const laterActive of ['FOLLOW_UP', 'VISITED']) {
+      const qs = await runWithStatus(laterActive);
+      assert.equal(qs.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), false, `Must not override ${laterActive}`);
+    }
+    for (const terminal of ['CONVERTED', 'LOST']) {
+      await assert.rejects(() => runWithStatus(terminal), AdminMembersEnquiriesValidationException);
     }
   });
 });

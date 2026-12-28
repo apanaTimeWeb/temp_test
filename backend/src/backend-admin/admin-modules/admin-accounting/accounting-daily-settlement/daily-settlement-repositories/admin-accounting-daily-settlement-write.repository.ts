@@ -72,10 +72,10 @@ async function applySalaryShortageDeduction(
               net_amount_minor = GREATEST(0, net_amount_minor - $4::bigint),
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3
+        WHERE library_id = $1::uuid AND branch_id = $5::uuid AND staff_id = $2::uuid AND payroll_month = $3
           AND status::text IN ('PENDING', 'ON_HOLD') AND deleted_at IS NULL
         RETURNING id::text AS id`,
-      [settlement.libraryId, staff.id, payrollMonth, shortageMinor],
+      [settlement.libraryId, staff.id, payrollMonth, shortageMinor, settlement.branchId],
     ),
   );
   if (updated[0]) return;

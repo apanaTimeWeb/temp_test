@@ -202,6 +202,9 @@ export class AdminMembersEnquiriesService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        if (String(existing.status ?? '').toUpperCase() === 'CONVERTED') {
+          throw new AdminMembersEnquiriesValidationException('Converted enquiries cannot be deleted');
+        }
         if (!(await this.repository.softDeleteEnquiry(manager, validLibraryId, validId, validBranchId))) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_ENQUIRIES_EVENTS.DELETED, resourceType: 'admin_enquiry', resourceId: validId, requestId,
@@ -226,6 +229,10 @@ export class AdminMembersEnquiriesService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        const prevStatus = String(existing.status ?? '').toUpperCase();
+        if (dto.status === 'CONVERTED' && (prevStatus === 'CONVERTED' || prevStatus === 'LOST')) {
+          throw new AdminMembersEnquiriesValidationException(`Cannot convert an enquiry that is already ${prevStatus}`);
+        }
         if (convertedMemberId && !(await this.repository.memberExists(manager, validLibraryId, convertedMemberId))) {
           throw new AdminMembersEnquiriesNotFoundException('Converted member not found in tenant');
         }
@@ -259,6 +266,10 @@ export class AdminMembersEnquiriesService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        const followUpStatus = String(existing.status ?? '').toUpperCase();
+        if (followUpStatus === 'CONVERTED' || followUpStatus === 'LOST') {
+          throw new AdminMembersEnquiriesValidationException(`Cannot add follow-up to a ${followUpStatus} enquiry`);
+        }
         const followUp = await this.repository.addFollowUp(manager, validLibraryId, validId, { followUpDate, remark: dto.remark.trim(), byStaff: dto.byStaff.trim() }, validBranchId);
         if (!followUp) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
         await autoTransitionNewEnquiryOnFollowUp({ manager, repository: this.repository, libraryId: validLibraryId, enquiryId: validId, currentStatus: existing.status, branchId: validBranchId, actorId, actorRole, requestId, emitAuditAndOutbox: (m, p) => this.emitAuditAndOutbox(m, p) });

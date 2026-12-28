@@ -122,23 +122,23 @@ export class PublicAuthRegistrationReadRepository {
     };
   }
 
-  /** Reads platform password policy (`superadmin_security_password_policies`); fail-open (`null`) on PG 42P01 or empty. */
+  /** Reads authoritative platform password policy (`superadmin_security_password_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
   async findPlatformPasswordPolicy(
     manager: EntityManager,
   ): Promise<{ minLength: number; requireUpper: boolean; requireSymbol: boolean; requireNumbers: boolean | null } | null> {
     try {
       const rows = (await manager.query(
-        `SELECT min_length, require_upper, require_symbol, require_numbers
-         FROM public.superadmin_security_password_policies
-         WHERE scope_key = 'PLATFORM' AND deleted_at IS NULL
+        `SELECT length, upper, symbol, require_numbers
+         FROM public.superadmin_security_password_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
          LIMIT 1`,
-      )) as Array<{ min_length: number; require_upper: boolean; require_symbol: boolean; require_numbers: boolean | null }>;
+      )) as Array<{ length: number; upper: boolean; symbol: boolean; require_numbers: boolean | null }>;
       const row = rows[0];
       if (!row) return null;
       return {
-        minLength: Math.max(8, Number(row.min_length) || 8),
-        requireUpper: Boolean(row.require_upper),
-        requireSymbol: Boolean(row.require_symbol),
+        minLength: Math.max(8, Number(row.length) || 8),
+        requireUpper: Boolean(row.upper),
+        requireSymbol: Boolean(row.symbol),
         requireNumbers: row.require_numbers ?? null,
       };
     } catch (err) {

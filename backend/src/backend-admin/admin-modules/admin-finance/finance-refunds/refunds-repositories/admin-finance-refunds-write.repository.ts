@@ -115,51 +115,134 @@ export async function updateRefundRecordAndLedger(
   if (!rows[0]) return null;
   const settled = rows[0];
   if (input.status === 'PROCESSED' || input.status === 'DISBURSED') {
+    const tzRows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+         FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ tenant_today?: string | null }>;
+    const entryDate = (settled.processed_date ? String(settled.processed_date).slice(0, 10) : null)
+      || (tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10));
+    const pmUpper = (input.paymentMethod ?? settled.payment_method ?? '').toUpperCase();
+    const creditAccount = pmUpper.includes('UPI')
+      ? 'UPI_CLEARING'
+      : pmUpper.includes('CARD')
+        ? 'CARD_SETTLEMENT'
+        : (pmUpper.includes('BANK') || pmUpper.includes('IMPS') || pmUpper.includes('NEFT') || pmUpper.includes('RTGS'))
+          ? 'BANK_SETTLEMENT'
+          : 'CASH_RECEIPTS';
+
     if (settled.security_deposit_id) {
+      const depPostedRows = (await manager.query(
+        `SELECT COALESCE(SUM(CASE WHEN account_id = 'DEPOSIT_FORFEIT_INCOME' AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_forfeit_minor,
+                COALESCE(SUM(CASE WHEN account_id = 'SECURITY_DEPOSIT_LIABILITY' AND direction = 'DEBIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_liability_debit_minor
+           FROM public.ledger_entries
+          WHERE library_id = $1::uuid AND source_type = 'SECURITY_DEPOSIT' AND source_id = $2::uuid`,
+        [libraryId, settled.security_deposit_id],
+      )) as Array<{ posted_forfeit_minor: string; posted_liability_debit_minor: string }>;
+      const alreadyForfeited = BigInt(depPostedRows[0]?.posted_forfeit_minor ?? '0');
+      const alreadyDebitedLiab = BigInt(depPostedRows[0]?.posted_liability_debit_minor ?? '0');
+
       const updatedDeposits = extractReturningRows(
         await manager.query(
           `UPDATE public.admin_security_deposits
               SET status = 'REFUNDED'::public.admin_security_deposits_status_enum,
-                  refunded_date = COALESCE(refunded_date, CURRENT_DATE),
+                  deduction_amount_minor = GREATEST(COALESCE(deduction_amount_minor, 0), $3::bigint),
+                  refunded_date = COALESCE(refunded_date, $4::date),
                   revision = revision + 1,
                   updated_at = CURRENT_TIMESTAMP
             WHERE library_id = $1::uuid AND id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL
-            RETURNING id::text AS id`,
-          [libraryId, settled.security_deposit_id],
+            RETURNING id::text AS id, deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor`,
+          [libraryId, settled.security_deposit_id, String(settled.deduction_amount_minor ?? '0'), entryDate],
         ),
-      ) as Array<{ id: string }>;
+      ) as Array<{ id: string; deposit_amount_minor: string; deduction_amount_minor: string }>;
       if (updatedDeposits.length !== 1) {
         throw new AdminFinanceRefundsConflictException('Security deposit is already refunded or forfeited');
       }
-    }
-    if (BigInt(settled.refund_amount_minor) > 0n) {
+      const depTotal = BigInt(updatedDeposits[0]!.deposit_amount_minor);
+      const depDeduct = BigInt(updatedDeposits[0]!.deduction_amount_minor);
+      const refundMinor = BigInt(settled.refund_amount_minor);
+      const forfeitDelta = depDeduct > alreadyForfeited ? depDeduct - alreadyForfeited : 0n;
+      const liabilityRemaining = depTotal > alreadyDebitedLiab ? depTotal - alreadyDebitedLiab : 0n;
+      const liabilityToDebit = refundMinor + forfeitDelta <= liabilityRemaining ? refundMinor + forfeitDelta : liabilityRemaining;
       const journalId = randomUUID();
-      const debitAccount = settled.security_deposit_id ? 'SECURITY_DEPOSIT_LIABILITY' : 'MEMBER_REFUND_EXPENSE';
-      const pmUpper = (input.paymentMethod ?? settled.payment_method ?? '').toUpperCase();
-      const creditAccount = pmUpper.includes('UPI')
-        ? 'UPI_CLEARING'
-        : (pmUpper.includes('BANK') || pmUpper.includes('IMPS') || pmUpper.includes('NEFT') || pmUpper.includes('RTGS'))
-          ? 'BANK_SETTLEMENT'
-          : 'CASH_RECEIPTS';
+      if (liabilityToDebit > 0n) {
+        await manager.query(
+          `INSERT INTO public.ledger_entries
+             (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'REFUND', $4::uuid, $5::date, $6::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $7::bigint, $8)`,
+          [randomUUID(), libraryId, settled.branch_id, settled.id, entryDate, journalId, liabilityToDebit.toString(), settled.currency],
+        );
+      }
+      if (forfeitDelta > 0n) {
+        await manager.query(
+          `INSERT INTO public.ledger_entries
+             (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'REFUND', $4::uuid, $5::date, $6::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $7::bigint, $8)`,
+          [randomUUID(), libraryId, settled.branch_id, settled.id, entryDate, journalId, forfeitDelta.toString(), settled.currency],
+        );
+      }
+      if (refundMinor > 0n) {
+        await manager.query(
+          `INSERT INTO public.ledger_entries
+             (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'REFUND', $4::uuid, $5::date, $6::uuid, $7, 'CREDIT', $8::bigint, $9)`,
+          [randomUUID(), libraryId, settled.branch_id, settled.id, entryDate, journalId, creditAccount, refundMinor.toString(), settled.currency],
+        );
+      }
+      await manager.query(
+        `UPDATE public.manager_alumni_records
+            SET deposit_settlement_status = 'REFUNDED'::public.manager_alumni_records_deposit_settlement_status_enum,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, settled.branch_id, settled.member_id],
+      );
+    } else if (BigInt(settled.refund_amount_minor) > 0n) {
+      const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+           (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
-           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-           ($7::uuid, $2::uuid, $3::uuid, $8, 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, journalId, debitAccount, String(settled.refund_amount_minor), settled.currency, randomUUID(), creditAccount],
+           ($1::uuid, $2::uuid, $3::uuid, 'REFUND', $4::uuid, $5::date, $6::uuid, 'MEMBER_REFUND_EXPENSE', 'DEBIT', $7::bigint, $8),
+           ($9::uuid, $2::uuid, $3::uuid, 'REFUND', $4::uuid, $5::date, $6::uuid, $10, 'CREDIT', $7::bigint, $8)`,
+        [randomUUID(), libraryId, settled.branch_id, settled.id, entryDate, journalId, String(settled.refund_amount_minor), settled.currency, randomUUID(), creditAccount],
       );
     }
     if (settled.payment_id && BigInt(settled.refund_amount_minor) > 0n) {
-      await manager.query(
+      const sumRefRows = (await manager.query(
+        `SELECT COALESCE(SUM(refund_amount_minor), 0)::text AS refunded_minor
+           FROM public.admin_refunds
+          WHERE library_id = $1::uuid AND payment_id = $2::uuid
+            AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL`,
+        [libraryId, settled.payment_id],
+      )) as Array<{ refunded_minor: string }>;
+      const totalRefMinor = BigInt(sumRefRows[0]?.refunded_minor ?? settled.refund_amount_minor);
+      const updatedPay = extractReturningRows(await manager.query(
         `UPDATE public.admin_payments
             SET status = 'REFUNDED'::public.admin_payments_status_enum,
                 revision = revision + 1,
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND id = $2::uuid
             AND status::text IN ('PAID', 'COMPLETED')
-            AND amount_minor <= $3::bigint AND deleted_at IS NULL`,
-        [libraryId, settled.payment_id, String(settled.refund_amount_minor)],
+            AND (amount_minor + COALESCE(late_fee_minor, 0)) <= $3::bigint AND deleted_at IS NULL
+          RETURNING id::text AS id, coupon_id::text AS coupon_id`,
+        [libraryId, settled.payment_id, totalRefMinor.toString()],
+      )) as Array<{ id: string; coupon_id?: string | null }>;
+      if (updatedPay[0]?.coupon_id) {
+        await manager.query(
+          `UPDATE public.admin_coupons SET used_count = GREATEST(0, used_count - 1), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+          [libraryId, updatedPay[0].coupon_id],
+        );
+      }
+      await manager.query(
+        `UPDATE public.admin_members
+            SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint),
+                due_fee_minor = due_fee_minor + $3::bigint,
+                fee_status = (CASE WHEN due_fee_minor + $3::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, settled.member_id, String(settled.refund_amount_minor), settled.branch_id],
       );
     }
   }

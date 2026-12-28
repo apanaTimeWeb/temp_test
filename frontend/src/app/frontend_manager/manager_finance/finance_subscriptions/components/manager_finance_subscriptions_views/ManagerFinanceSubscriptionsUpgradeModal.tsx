@@ -98,8 +98,9 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
           setTargetPlanId(matchPlan.id);
           setTargetPlanName(matchPlan.name);
           const shiftOverride = matchShift ? lookupPlanShiftRateMinor(matchPlan.shiftRatesMinor, matchShift.name) : null;
-          const rateMinor = shiftOverride ?? (matchPlan.priceMinor > 0 ? matchPlan.priceMinor : (matchShift?.monthlyPriceMinor ?? 0));
-          const denomDays = shiftOverride !== null || matchPlan.priceMinor > 0 ? Math.max(1, matchPlan.durationDays) : 30;
+          const hasShiftPrice = Boolean(matchShift?.monthlyPriceMinor && matchShift.monthlyPriceMinor > 0);
+          const rateMinor = shiftOverride ?? (hasShiftPrice ? matchShift!.monthlyPriceMinor! : matchPlan.priceMinor);
+          const denomDays = shiftOverride !== null || !hasShiftPrice ? Math.max(1, matchPlan.durationDays) : 30;
           setTargetMonthlyRateInput(((rateMinor * 30) / denomDays / 100).toFixed(2));
         }
         if (matchShift) {

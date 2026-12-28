@@ -71,7 +71,12 @@ export class AdminFinanceRefundCreateDto {
   @MaxLength(255)
   declare reason: string;
 
-  @ApiPropertyOptional({ maxLength: 80 }) @IsOptional() @IsString() @MaxLength(80) declare paymentMethod?: string;
+  @ApiPropertyOptional({ maxLength: 80, enum: ['CASH', 'UPI', 'CARD', 'BANK', 'BANK_TRANSFER', 'IMPS', 'NEFT', 'RTGS', 'UPI Transfer', 'UPI (GPay)', 'Direct Bank Transfer', 'Bank Transfer', 'Cash', 'Card'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['CASH', 'UPI', 'CARD', 'BANK', 'BANK_TRANSFER', 'IMPS', 'NEFT', 'RTGS', 'UPI Transfer', 'UPI (GPay)', 'Direct Bank Transfer', 'Bank Transfer', 'Cash', 'Card'])
+  @MaxLength(80)
+  declare paymentMethod?: string;
 }
 
 export class AdminFinanceRefundStatusDto {
@@ -83,7 +88,12 @@ export class AdminFinanceRefundStatusDto {
   @IsOptional() @IsString() @MaxLength(120) declare processedBy?: string;
 
   @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) declare rejectionReason?: string;
-  @ApiPropertyOptional({ maxLength: 80 }) @IsOptional() @IsString() @MaxLength(80) declare paymentMethod?: string;
+  @ApiPropertyOptional({ maxLength: 80, enum: ['CASH', 'UPI', 'CARD', 'BANK', 'BANK_TRANSFER', 'IMPS', 'NEFT', 'RTGS', 'UPI Transfer', 'UPI (GPay)', 'Direct Bank Transfer', 'Bank Transfer', 'Cash', 'Card'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['CASH', 'UPI', 'CARD', 'BANK', 'BANK_TRANSFER', 'IMPS', 'NEFT', 'RTGS', 'UPI Transfer', 'UPI (GPay)', 'Direct Bank Transfer', 'Bank Transfer', 'Cash', 'Card'])
+  @MaxLength(80)
+  declare paymentMethod?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) declare transactionUtr?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) declare beneficiaryAccount?: string;
   @ApiPropertyOptional({ maxLength: 80 }) @IsOptional() @IsString() @MaxLength(80) declare receiptNumber?: string;

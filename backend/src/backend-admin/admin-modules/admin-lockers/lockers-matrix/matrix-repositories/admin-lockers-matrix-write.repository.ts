@@ -104,10 +104,10 @@ export async function updateLockerRecord(
               allotted_by_manager = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($5, allotted_by_manager) END,
               allotted_date = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($6::date, allotted_date) END,
               expiry_date = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($7::date, expiry_date) END,
-              key_number = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($10, key_number) END,
+              key_number = CASE WHEN $9::boolean THEN key_number ELSE COALESCE($10, key_number) END,
               seat_number = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($11, seat_number) END,
-              lost_key_reported = CASE WHEN $12::boolean IS NOT NULL THEN $12::boolean WHEN $9::boolean THEN lost_key_reported ELSE lost_key_reported END,
-              lost_key_fine_minor = CASE WHEN $13::bigint IS NOT NULL THEN $13::bigint WHEN $9::boolean THEN lost_key_fine_minor ELSE lost_key_fine_minor END,
+              lost_key_reported = CASE WHEN $12::boolean IS NOT NULL THEN $12::boolean WHEN $9::boolean THEN false ELSE lost_key_reported END,
+              lost_key_fine_minor = CASE WHEN $13::bigint IS NOT NULL THEN $13::bigint WHEN $9::boolean THEN 0 ELSE lost_key_fine_minor END,
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid

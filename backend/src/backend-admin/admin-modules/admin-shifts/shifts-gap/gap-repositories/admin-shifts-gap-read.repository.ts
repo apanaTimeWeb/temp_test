@@ -40,7 +40,6 @@ export class AdminShiftsGapReadRepository {
        SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, b.name AS branch_name,
               s.name AS shift_name, s.start_time, s.end_time,
               CASE
-                WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt
                 WHEN COALESCE(s.capacity, 0) > 0 THEN
                   CASE
                     WHEN COALESCE(seat_cap.physical_cnt, 0) > 0 THEN LEAST(s.capacity, seat_cap.physical_cnt)

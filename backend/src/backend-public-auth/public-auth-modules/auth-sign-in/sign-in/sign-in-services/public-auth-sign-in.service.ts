@@ -51,6 +51,8 @@ import type { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-a
 import type { SignInExecutionOptions } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 type WarmCachePayload = { actorId: string; sessionId: string; role: string; expiresAtMs: number; libraryId?: string; branchId?: string; permissions: string[] };
+// Pre-computed dummy scrypt hash (random salt + 64-byte digest) for constant-time unknown-user rejection.
+const DUMMY_PASSWORD_HASH = '0123456789abcdef0123456789abcdef:' + '0'.repeat(128);
 
 /**
  * Handles password verification, 5-strike lockout enforcement, payload-bound idempotency,
@@ -170,6 +172,7 @@ export class PublicAuthSignInService {
 
         const user = await this.readRepository.findUserByEmail(manager, emailKey);
         if (!user) {
+          await verifySignInPasswordAsync(dto.password, DUMMY_PASSWORD_HASH);
           failureToRecord = { userId: null, reason: 'INVALID_CREDENTIALS', error: new PublicAuthSignInInvalidCredentialsException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
@@ -185,7 +188,7 @@ export class PublicAuthSignInService {
               try {
                 preloadedPolicy = await this.readRepository.findSecurityPolicy(manager, preClaims.libraryId);
                 if (preloadedPolicy && preloadedPolicy.maxFailedAttempts >= 1) {
-                  effectivePreCheckLimit = Math.max(3, preloadedPolicy.maxFailedAttempts);
+                  effectivePreCheckLimit = Math.min(platformMaxAttempts, Math.max(3, preloadedPolicy.maxFailedAttempts));
                 }
               } catch (err) {
                 const pgCode = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
@@ -227,7 +230,9 @@ export class PublicAuthSignInService {
             this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${authClaims.libraryId} requestId=${requestId}`);
           }
         }
-        const maxAttempts = policy && policy.maxFailedAttempts >= 1 ? Math.max(3, policy.maxFailedAttempts) : platformMaxAttempts;
+        const maxAttempts = policy && policy.maxFailedAttempts >= 1
+          ? Math.min(platformMaxAttempts, Math.max(3, policy.maxFailedAttempts))
+          : platformMaxAttempts;
         if (recentFailures >= maxAttempts) {
           failureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, reason: 'ACCOUNT_LOCKED', error: new PublicAuthSignInAccountLockedException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;

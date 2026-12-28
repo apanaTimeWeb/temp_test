@@ -133,9 +133,11 @@ export function AdminMembersPlansPricingRuleSettings() {
                     type="number"
                     min="0"
                     max="90"
-                    value={tier.discountPercent}
+                    value={tier.discountPercent === 0 ? '' : tier.discountPercent}
+                    placeholder="0"
                     onChange={(e) => {
-                      const val = Math.max(0, Math.min(90, Number(e.target.value) || 0));
+                      const raw = e.target.value;
+                      const val = raw === '' ? 0 : Math.max(0, Math.min(90, Number(raw) || 0));
                       const nextTiers = [...draftConfig.durationTiers];
                       const targetTier = nextTiers[idx];
                       if (targetTier) {
@@ -184,8 +186,12 @@ export function AdminMembersPlansPricingRuleSettings() {
                 type="number"
                 min="0"
                 step="50"
-                value={draftConfig.lockerMonthlyFee}
-                onChange={(e) => setDraftConfig({ ...draftConfig, lockerMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
+                value={draftConfig.lockerMonthlyFee === 0 ? '' : draftConfig.lockerMonthlyFee}
+                placeholder="0"
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setDraftConfig({ ...draftConfig, lockerMonthlyFee: raw === '' ? 0 : Math.max(0, Number(raw) || 0) });
+                }}
                 className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
             </div>
@@ -211,8 +217,12 @@ export function AdminMembersPlansPricingRuleSettings() {
                 type="number"
                 min="0"
                 step="50"
-                value={draftConfig.reservedSeatMonthlyFee}
-                onChange={(e) => setDraftConfig({ ...draftConfig, reservedSeatMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
+                value={draftConfig.reservedSeatMonthlyFee === 0 ? '' : draftConfig.reservedSeatMonthlyFee}
+                placeholder="0"
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setDraftConfig({ ...draftConfig, reservedSeatMonthlyFee: raw === '' ? 0 : Math.max(0, Number(raw) || 0) });
+                }}
                 className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
             </div>
@@ -237,8 +247,12 @@ export function AdminMembersPlansPricingRuleSettings() {
                 type="number"
                 min="0"
                 max="50"
-                value={draftConfig.multiShiftDiscountPercent}
-                onChange={(e) => setDraftConfig({ ...draftConfig, multiShiftDiscountPercent: Math.max(0, Math.min(50, Number(e.target.value) || 0)) })}
+                value={draftConfig.multiShiftDiscountPercent === 0 ? '' : draftConfig.multiShiftDiscountPercent}
+                placeholder="0"
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setDraftConfig({ ...draftConfig, multiShiftDiscountPercent: raw === '' ? 0 : Math.max(0, Math.min(50, Number(raw) || 0)) });
+                }}
                 className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
               <span className="text-xs text-text-secondary">%</span>

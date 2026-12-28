@@ -48,15 +48,21 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string, tzParamIdx: number):
         sh.name AS shift_name,
         sh.start_time,
         sh.end_time,
-        COALESCE(
-          NULLIF((SELECT COUNT(*)::int FROM public.admin_seats s
-                   WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id AND s.shift_id = sh.id
-                     AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN')), 0),
-          NULLIF((SELECT COUNT(*)::int FROM public.admin_seats s
-                   WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id
-                     AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN')), 0),
-          COALESCE(sh.capacity, 0)::int
-        ) AS capacity,
+        CASE
+          WHEN COALESCE(sh.capacity, 0) > 0 THEN
+            CASE
+              WHEN (SELECT COUNT(*)::int FROM public.admin_seats s
+                     WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id
+                       AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN')) > 0
+              THEN LEAST(sh.capacity::int, (SELECT COUNT(*)::int FROM public.admin_seats s
+                     WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id
+                       AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN')))
+              ELSE sh.capacity::int
+            END
+          ELSE (SELECT COUNT(*)::int FROM public.admin_seats s
+                 WHERE s.library_id = sh.library_id AND s.branch_id = sh.branch_id
+                   AND s.deleted_at IS NULL AND s.status::text NOT IN ('MAINTENANCE', 'BROKEN'))
+        END AS capacity,
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
         UPPER(COALESCE(NULLIF(BTRIM(sh.currency), ''), 'INR')) AS currency,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE')::int AS students_count,

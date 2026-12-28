@@ -104,7 +104,7 @@ export class ManagerFinanceSubscriptionsRepository {
     }
     const currency = assertSubscriptionCurrencyMatch(member.currency, plan.currency);
     const grossBig = computeExpectedRenewalGrossBig(plan, input.months);
-    const { discountBig, couponCode: appliedCouponCode } = await resolveAuthorizedRenewalDiscountBig(manager, {
+    const { discountBig, couponId: appliedCouponId, couponCode: appliedCouponCode } = await resolveAuthorizedRenewalDiscountBig(manager, {
       libraryId,
       branchId: sub.branch_id,
       businessDate: input.businessDate,
@@ -152,7 +152,7 @@ export class ManagerFinanceSubscriptionsRepository {
     );
     const receivedBy = await resolveSubscriptionActorDisplayName(manager, libraryId, actor.actorId);
     const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
-      libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-SUB',
+      libraryId, branchId: sub.branch_id, memberId: sub.member_id, couponId: appliedCouponId, prefix: 'RCP-SUB',
       businessDate: input.businessDate, amountMinorText: paidBig.toString(), currency,
       mode: input.paymentMode, referenceNo: input.referenceNo, receivedBy,
       remark: appliedCouponCode
@@ -191,7 +191,7 @@ export class ManagerFinanceSubscriptionsRepository {
     let payableBig: bigint;
     if (sub.plan_id && sub.plan_id !== plan.id) {
       payableBig = computeServerUpgradePayableBig(
-        await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id),
+        await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id, undefined, { allowInactive: true }),
         plan,
         input.businessDate,
         sub.end_date,
