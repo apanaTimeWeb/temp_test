@@ -163,7 +163,7 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     });
     await repo.renewSubscription(dsRenew.manager, LIB_ID, SUB_ID, { months: 1, amountPaidMinor: 100000, discountMinor: 20000, paymentMode: 'BANK', referenceNo: 'TXN-1', businessDate: '2026-01-10' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     const renewPay = queries.find((q) => q.sql.includes('INSERT INTO public.admin_payments'));
-    assert.ok(renewPay && renewPay.params?.[8] === 'BANK' && renewPay.params?.[10] === 'Asha Manager');
+    assert.ok(renewPay && renewPay.params?.[9] === 'BANK' && renewPay.params?.[11] === 'Asha Manager');
     const memberUpdate = queries.find((q) => q.sql.includes('UPDATE public.admin_members'));
     assert.ok(memberUpdate && memberUpdate.sql.includes('revision = revision + 1'));
     // Prior ₹3,000 due preserved when paying ₹1,000 on ₹1,200 - ₹200 = ₹1,000 cycle!

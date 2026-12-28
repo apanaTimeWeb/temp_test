@@ -81,7 +81,7 @@ export async function execCloseBranch(ds: DataSource, actorId: string, branchId:
     return await runWithOptionalTransaction(ds, async (runner) => {
       const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id, status FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
       if (locked.length === 0) throw new BranchNotFoundException(branchId);
-      if (String(locked[0]?.status ?? '') === 'closed') throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
+      if (String(locked[0]?.status ?? '').trim().toLowerCase() === 'closed') throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
       const lockedLibId = String(locked[0]?.library_id ?? '');
       const realDuesMinor = await readBranchDuesMinor(runner, branchId, lockedLibId);
       if (!forceOverride && realDuesMinor > 0n) throw new BranchCloseSafetyException(branchId, 0, realDuesMinor.toString());
@@ -89,7 +89,7 @@ export async function execCloseBranch(ds: DataSource, actorId: string, branchId:
         await runner.query(
           `UPDATE public.branches
            SET status = 'closed', closure_notes = $2, closed_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $1::uuid AND library_id = $3::uuid AND deleted_at IS NULL AND status <> 'closed'
+           WHERE id = $1::uuid AND library_id = $3::uuid AND deleted_at IS NULL AND LOWER(COALESCE(status, 'active')) <> 'closed'
            RETURNING ${BRANCH_RETURNING_COLS}`,
           [branchId, closureNotes, lockedLibId],
         ),
@@ -168,7 +168,7 @@ export async function execUpdateBranch(ds: DataSource, actorId: string, branchId
   }
 }
 
-export async function execUpdateBranchStatus(ds: DataSource, actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string, expectedRevision?: number): Promise<BranchOverviewDomainRecord> {
+export async function execUpdateBranchStatus(ds: DataSource, actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string, expectedRevision?: number, quotaPolicy?: CoreQuotaPolicyService): Promise<BranchOverviewDomainRecord> {
   const eventType = status === 'closed' ? SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_CLOSED : SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_STATUS_CHANGED;
   const hasExpectedRevision = typeof expectedRevision === 'number' && Number.isInteger(expectedRevision);
   try {
@@ -176,8 +176,12 @@ export async function execUpdateBranchStatus(ds: DataSource, actorId: string, br
       const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id, status, revision FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
       if (locked.length === 0) throw new BranchNotFoundException(branchId);
       if (hasExpectedRevision && Number(locked[0]?.revision ?? 0) !== expectedRevision) throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.REVISION_MISMATCH', `Branch ${branchId} was modified by another request. Reload and retry.`, HttpStatus.CONFLICT);
-      if (status === 'closed' && String(locked[0]?.status ?? '') === 'closed') throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
+      const prevStatus = String(locked[0]?.status ?? '').trim().toLowerCase();
+      if (status === 'closed' && prevStatus === 'closed') throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
       const lockedLibId = String(locked[0]?.library_id ?? '');
+      if (prevStatus === 'closed' && status !== 'closed' && quotaPolicy) {
+        await quotaPolicy.assertCanCreate({ executor: runner, libraryId: lockedLibId, resource: 'BRANCHES', delta: 1, enforceBlock: true });
+      }
       if (status === 'closed') {
         const realDuesMinor = await readBranchDuesMinor(runner, branchId, lockedLibId);
         if (realDuesMinor > 0n) throw new BranchCloseSafetyException(branchId, 0, realDuesMinor.toString());

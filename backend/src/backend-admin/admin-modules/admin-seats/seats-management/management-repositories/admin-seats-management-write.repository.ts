@@ -8,7 +8,7 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SEATS_MANAGEMENT_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
-import { AdminSeatsManagementTransactionFailedException } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-exceptions/admin-seats-management.exceptions.js';
+import { AdminSeatsManagementConflictException, AdminSeatsManagementTransactionFailedException } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-exceptions/admin-seats-management.exceptions.js';
 import { AdminSeatsManagementMapper } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management.mapper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -27,6 +27,23 @@ export class AdminSeatsManagementWriteRepository {
 
   /** Inserts a physical seat inside a tenant branch with explicit enum cast. */
   async createSeat(manager: EntityManager, input: AdminSeatCreateInput): Promise<AdminSeatsManagementDomain> {
+    // Enforce optional branch total_capacity limit atomically (0 = no hard cap).
+    await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${input.libraryId.toLowerCase()}:SEATS`]);
+    const capRows = (await manager.query(
+      `SELECT COALESCE(abs.total_capacity, b.capacity, 0)::int AS total_capacity,
+              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL) AS current_count
+         FROM public.branches b
+         LEFT JOIN public.admin_branch_settings abs
+           ON abs.library_id = b.library_id AND abs.branch_id = b.id AND abs.deleted_at IS NULL
+        WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL
+        LIMIT 1`,
+      [input.libraryId, input.branchId],
+    )) as Array<{ total_capacity: number; current_count: number }>;
+    const maxCap = Number(capRows[0]?.total_capacity ?? 0);
+    const currentCount = Number(capRows[0]?.current_count ?? 0);
+    if (maxCap > 0 && currentCount + 1 > maxCap) {
+      throw new AdminSeatsManagementConflictException(`Branch seat capacity limit (${maxCap}) reached.`);
+    }
     const rows = extractReturningRows(
       await manager.query(
         `INSERT INTO public.admin_seats (id, library_id, branch_id, seat_code, zone_label, shift_id, status, maintenance_note, revision)

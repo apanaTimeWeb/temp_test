@@ -10,13 +10,14 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
  * Validated refresh-token request payload for `POST /auth/refresh`.
  */
 export class PublicAuthRefreshRequestDto {
-  /** Signed rotation-tracked refresh token previously issued by login or refresh. */
-  @ApiProperty({ description: 'Signed refresh token previously returned by /auth/login or /auth/refresh.' })
+  /** Signed rotation-tracked refresh token previously issued by login or refresh (optional when HttpOnly cookie is present). */
+  @ApiPropertyOptional({ description: 'Signed refresh token previously returned by /auth/login or /auth/refresh (falls back to HttpOnly libos_rt cookie).' })
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(4096)
-  declare refreshToken: string;
+  refreshToken?: string;
 }
 
 /**

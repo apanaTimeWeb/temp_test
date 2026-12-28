@@ -68,6 +68,7 @@ export function computeCouponCreditMinor(
   discountValue: number,
   paidAmountMinor: number,
   currency = 'INR',
+  grossHintMinor?: bigint,
 ): bigint {
   const scaled = parseScaledDecimal(discountValue);
   const paid = BigInt(Math.max(0, Math.trunc(paidAmountMinor)));
@@ -75,7 +76,9 @@ export function computeCouponCreditMinor(
     return (scaled.numerator * getCollectFeeCurrencyFactor(currency) + scaled.denominator / 2n) / scaled.denominator;
   }
   const hundred = scaled.denominator * 100n;
-  if (scaled.numerator >= hundred) return 0n;
+  if (scaled.numerator >= hundred) {
+    return grossHintMinor && grossHintMinor > paid ? grossHintMinor - paid : 0n;
+  }
   const denom = hundred - scaled.numerator;
   const gross = (paid * hundred + denom / 2n) / denom;
   return gross > paid ? gross - paid : 0n;

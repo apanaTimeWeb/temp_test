@@ -16,3 +16,11 @@ export interface SeatGapSqlRow {
   readonly currency?: string | null;
   readonly total_count?: number | string | null;
 }
+
+export interface SeatGapCurrencySummarySqlRow {
+  readonly currency: string | null;
+  readonly total_gap_seats: number | string;
+  readonly vacant_seats: number | string;
+  readonly maintenance_seats: number | string;
+  readonly total_revenue_loss_minor: string | number;
+}

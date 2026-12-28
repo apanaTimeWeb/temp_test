@@ -117,6 +117,7 @@ export async function createAdminDirectoryMember(
     shiftId?: string;
     seatId?: string;
     lockerId?: string;
+    enquiryId?: string;
   },
   idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {

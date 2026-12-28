@@ -11,10 +11,29 @@ interface SqlExecutor {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const normalizeState = (v: unknown): string => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-const applyBps = (minor: bigint, percent: number): bigint => (minor * BigInt(Math.round(percent * 100)) + 5000n) / 10000n;
+const parsePercentToScaled = (percent: unknown, fallback: number): { num: bigint; den: bigint } => {
+  const raw = typeof percent === 'string' ? percent.trim() : percent;
+  const n = raw === null || raw === undefined || raw === '' ? Number.NaN : Number(raw);
+  const safe = Number.isFinite(n) && n >= 0 && n <= 50 ? n : fallback;
+  const fixed = safe.toFixed(4);
+  const [intPart = '0', fracPart = '0000'] = fixed.split('.');
+  return { num: BigInt(`${intPart}${fracPart}`), den: 1_000_000n };
+};
+const isMissingTableError = (err: unknown): boolean => {
+  const obj = err && typeof err === 'object' ? (err as { code?: unknown; driverError?: { code?: unknown } }) : null;
+  return (obj?.code ?? obj?.driverError?.code) === '42P01';
+};
+const applyPercent = (minor: bigint, percent: unknown, fallback: number): bigint => {
+  const { num, den } = parsePercentToScaled(percent, fallback);
+  return (minor * num + den / 2n) / den;
+};
 
-function toDisplayCycle(raw: string): 'Monthly' | 'Half-Yearly' | 'Annual' {
-  return raw === 'YEARLY' ? 'Annual' : raw === 'HALF_YEARLY' ? 'Half-Yearly' : 'Monthly';
+function toDisplayCycle(raw: string): 'Monthly' | 'Quarterly' | 'Half-Yearly' | 'Annual' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'YEARLY') return 'Annual';
+  if (upper === 'HALF_YEARLY') return 'Half-Yearly';
+  if (upper === 'QUARTERLY') return 'Quarterly';
+  return 'Monthly';
 }
 
 export async function createInitialInvoiceForSubscriptionTx(
@@ -31,27 +50,44 @@ export async function createInitialInvoiceForSubscriptionTx(
   const shortSub = record.id.replace(/-/g, '').slice(0, 8).toUpperCase();
   const invoiceNumber = `INV-${billingMonth}-${shortSub}`;
 
-  const [libRows, settingsRows, policyRows] = await Promise.all([
-    tx.query(
-      `SELECT name, legal_business_name, address, city, state, postal_code, tax_registration_number, contact_email, contact_phone
-         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-      [record.libraryId],
-    ) as Promise<Array<Record<string, unknown>>>,
-    tx.query(
-      `SELECT COALESCE(gst_tax_config->>'state', '') AS platform_state FROM public.superadmin_settings_general_records WHERE deleted_at IS NULL LIMIT 1`,
-    ).catch(() => []) as Promise<Array<{ platform_state?: string }>>,
-    tx.query(
+  // Run transaction queries sequentially to avoid concurrent multiplexing on a single QueryRunner.
+  const libRows = (await tx.query(
+    `SELECT name, legal_business_name, address, city, state, postal_code, tax_registration_number, contact_email, contact_phone
+       FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [record.libraryId],
+  )) as Array<Record<string, unknown>>;
+  let settingsRows: Array<{ platform_state?: string; cgst_rate?: string; sgst_rate?: string; igst_rate?: string }> = [];
+  try {
+    settingsRows = (await tx.query(
+      `SELECT COALESCE(gst_tax_config->>'state', '') AS platform_state,
+              gst_tax_config->>'cgstRate' AS cgst_rate,
+              gst_tax_config->>'sgstRate' AS sgst_rate,
+              gst_tax_config->>'igstRate' AS igst_rate
+         FROM public.superadmin_settings_general_records
+        WHERE deleted_at IS NULL
+        ORDER BY updated_at DESC NULLS LAST, id DESC
+        LIMIT 1`,
+    )) as Array<{ platform_state?: string; cgst_rate?: string; sgst_rate?: string; igst_rate?: string }>;
+  } catch (err) {
+    if (!isMissingTableError(err)) throw err;
+  }
+  let policyRows: Array<{ grace_days_before_suspension?: number }> = [];
+  try {
+    policyRows = (await tx.query(
       `SELECT grace_days_before_suspension FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
-    ).catch(() => []) as Promise<Array<{ grace_days_before_suspension?: number }>>,
-  ]);
+    )) as Array<{ grace_days_before_suspension?: number }>;
+  } catch (err) {
+    if (!isMissingTableError(err)) throw err;
+  }
 
   const lib = libRows[0] ?? {};
-  const platformState = normalizeState(settingsRows[0]?.platform_state);
+  const gstCfg = settingsRows[0];
+  const platformState = normalizeState(gstCfg?.platform_state);
   const tenantState = normalizeState(lib.state);
-  const taxType: 'intra' | 'inter' = platformState && tenantState && platformState !== tenantState ? 'inter' : 'intra';
-  const cgstMinor = taxType === 'intra' ? applyBps(subtotalMinor, 9) : 0n;
-  const sgstMinor = taxType === 'intra' ? applyBps(subtotalMinor, 9) : 0n;
-  const igstMinor = taxType === 'inter' ? applyBps(subtotalMinor, 18) : 0n;
+  const taxType: 'intra' | 'inter' = tenantState && (!platformState || platformState !== tenantState) ? 'inter' : 'intra';
+  const cgstMinor = taxType === 'intra' ? applyPercent(subtotalMinor, gstCfg?.cgst_rate, 9) : 0n;
+  const sgstMinor = taxType === 'intra' ? applyPercent(subtotalMinor, gstCfg?.sgst_rate, 9) : 0n;
+  const igstMinor = taxType === 'inter' ? applyPercent(subtotalMinor, gstCfg?.igst_rate, 18) : 0n;
   const totalMinor = subtotalMinor + cgstMinor + sgstMinor + igstMinor;
 
   const subtotal = Number(subtotalMinor) / 100;

@@ -33,11 +33,20 @@ export function useManagerMembersNewAdmissionCoupon(params: {
 
   const couponDiscountRupees = useMemo(() => {
     if (!appliedCoupon || preCouponPayableRupees <= 0) return 0;
-    const rawRupees =
-      appliedCoupon.discountType === 'PERCENT'
-        ? Number(((preCouponPayableRupees * appliedCoupon.discountValue) / 100).toFixed(2))
-        : Number((appliedCoupon.discountMinor / 100).toFixed(2));
-    return Number(Math.min(preCouponPayableRupees, Math.max(0, rawRupees)).toFixed(2));
+    const grossMinor = BigInt(Math.max(0, parseAdmissionRupeesToMinor(preCouponPayableRupees)));
+    if (grossMinor <= 0n) return 0;
+    let discountMinorBig = 0n;
+    if (appliedCoupon.discountType === 'PERCENT') {
+      const scaledStr = Number(appliedCoupon.discountValue || 0).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      const dot = scaledStr.indexOf('.');
+      const num = dot < 0 ? BigInt(scaledStr || '0') : BigInt(scaledStr.replace('.', '') || '0');
+      const den = dot < 0 ? 1n : 10n ** BigInt(scaledStr.length - dot - 1);
+      discountMinorBig = (grossMinor * num + (den * 100n) / 2n) / (den * 100n);
+    } else {
+      discountMinorBig = BigInt(Math.max(0, Math.round(appliedCoupon.discountMinor)));
+    }
+    const clampedBig = discountMinorBig > grossMinor ? grossMinor : discountMinorBig;
+    return Number(clampedBig) / 100;
   }, [appliedCoupon, preCouponPayableRupees]);
 
   useEffect(() => {

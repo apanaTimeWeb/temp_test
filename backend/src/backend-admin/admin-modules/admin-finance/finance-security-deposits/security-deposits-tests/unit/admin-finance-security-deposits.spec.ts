@@ -209,6 +209,8 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
 
   it('distinguishes 404/409/400 under FOR UPDATE and splits REFUNDED ledger entries cleanly', async () => {
     let scenario: 'missing' | 'settled' | 'held' = 'missing';
+    let postedForfeit = '0';
+    let postedLiability = '0';
     const ledger: Array<{ sql: string; params: unknown[] }> = [];
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const ds = makeDs(async (sql, params = []) => {
@@ -218,11 +220,19 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
         if (scenario === 'settled') return [sampleRow({ status: 'REFUNDED' })];
         return [sampleRow({ status: 'HELD' })];
       }
+      if (sql.includes('FROM public.admin_security_deposits') && sql.includes('FOR UPDATE')) {
+        return scenario === 'held' ? [sampleRow({ status: 'HELD', deduction_amount_minor: postedForfeit })] : [];
+      }
+      if (sql.includes('posted_forfeit_minor')) {
+        return [{ posted_forfeit_minor: postedForfeit, posted_liability_debit_minor: postedLiability, tenant_today: '2026-04-12' }];
+      }
       if (sql.includes('UPDATE public.admin_security_deposits')) {
         return [[sampleRow({ status: String(params[2]), deduction_amount_minor: String(params[3]), refunded_date: params[2] === 'HELD' ? null : '2026-04-12' })], 1];
       }
       if (sql.includes('INSERT INTO public.ledger_entries')) {
         ledger.push({ sql, params });
+        if (sql.includes('DEPOSIT_FORFEIT_INCOME')) postedForfeit = '50000';
+        if (sql.includes('SECURITY_DEPOSIT_LIABILITY')) postedLiability = String(params[3]);
         return [];
       }
       return [];
@@ -239,18 +249,21 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
 
     const partial = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'HELD', deductionAmountMinor: 50000 }, BRANCH_ID, actor);
     assert.equal(partial.data.status, 'HELD');
-    assert.equal(ledger.length, 0);
+    // Partial deduction posts incremental DR liability / CR forfeit income immediately (prevents missed P&L income on HELD rows).
+    assert.equal(ledger.length, 1);
+    assert.equal(ledger[0].params[3], '50000');
+    ledger.length = 0;
 
     const refunded = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED', deductionAmountMinor: 50000, refundedDate: '2026-04-12', refundMode: 'UPI', transactionRef: 'UPI-999' }, BRANCH_ID, actor);
     assert.equal(refunded.data.status, 'REFUNDED');
-    assert.equal(ledger.length, 3);
-    assert.equal(ledger[0].params[3], '200000');
+    // Only remaining liability (150000) and net refund credit (150000) are posted — zero double-debit or double-forfeit!
+    assert.equal(ledger.length, 2);
+    assert.equal(ledger[0].params[3], '150000');
     assert.equal(ledger[0].params[5], BRANCH_ID);
     assert.equal(ledger[0].params[6], DEPOSIT_ID);
     assert.equal(ledger[0].params[7], '2026-04-12');
     assert.equal(ledger[1].params[3], 'UPI_CLEARING');
     assert.equal(ledger[1].params[4], '150000');
-    assert.equal(ledger[2].params[3], '50000');
     assert.equal(ledger.every((l) => l.sql.includes("'SECURITY_DEPOSIT'")), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.SETTLED') && String(c.params[4]).includes('UPI-999')), true);
   });
@@ -317,6 +330,12 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
       }
       if (sql.includes('FOR UPDATE OF sd')) {
         return [sampleRow({ status: 'HELD', deposit_amount_minor: '200000', deduction_amount_minor: '50000', deduction_reason: 'Locker Key Lost' })];
+      }
+      if (sql.includes('FROM public.admin_security_deposits') && sql.includes('FOR UPDATE')) {
+        return [sampleRow({ status: 'HELD', deposit_amount_minor: '200000', deduction_amount_minor: '50000' })];
+      }
+      if (sql.includes('posted_forfeit_minor')) {
+        return [{ posted_forfeit_minor: '50000', posted_liability_debit_minor: '50000', tenant_today: '2026-04-12' }];
       }
       if (sql.includes('UPDATE public.admin_security_deposits')) {
         return [[sampleRow({ status: String(params[2]), deduction_amount_minor: String(params[3]), deduction_reason: 'Locker Key Lost; Desk Damage' })], 1];

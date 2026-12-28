@@ -85,7 +85,7 @@ export async function queryMatrixOptions(
           )
         )`
     : '';
-  const [shifts, plans, lockers] = await Promise.all([
+  const [shifts, rawPlans, lockers] = await Promise.all([
     manager.query(
       `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime"
          FROM public.admin_shifts
@@ -94,12 +94,22 @@ export async function queryMatrixOptions(
       branchParams,
     ) as Promise<AdminSeatsMatrixOptionsDomain['shifts']>,
     manager.query(
-      `SELECT mp.id::text AS id, mp.name, mp.duration_days AS "durationDays"
+      `SELECT mp.id::text AS id, mp.name, mp.duration_days AS "durationDays",
+              mp.compare_price_minor::bigint::text AS "comparePriceMinor",
+              mp.applicable_shift_ids AS "applicableShiftIds",
+              COALESCE(NULLIF(BTRIM(mp.shift_selection_mode), ''), 'ALL_SHIFTS') AS "shiftSelectionMode"
          FROM public.admin_membership_plans mp
         WHERE mp.library_id = $1::uuid AND mp.status = 'ACTIVE'::public.admin_membership_plans_status_enum AND mp.deleted_at IS NULL${planBranchFilter}
         ORDER BY mp.duration_days ASC, mp.name ASC, mp.id ASC LIMIT 100`,
       branchParams,
-    ) as Promise<AdminSeatsMatrixOptionsDomain['plans']>,
+    ) as Promise<Array<{
+      id: string;
+      name: string;
+      durationDays: number;
+      comparePriceMinor?: string | null;
+      applicableShiftIds?: unknown;
+      shiftSelectionMode?: string;
+    }>>,
     manager.query(
       `SELECT id::text AS id, locker_code AS "lockerCode"
          FROM public.admin_lockers
@@ -108,6 +118,16 @@ export async function queryMatrixOptions(
       branchParams,
     ) as Promise<AdminSeatsMatrixOptionsDomain['lockers']>,
   ]);
+  const plans: AdminSeatsMatrixOptionsDomain['plans'] = rawPlans.map((p) => ({
+    id: p.id,
+    name: p.name,
+    durationDays: p.durationDays,
+    comparePriceMinor: p.comparePriceMinor ?? null,
+    applicableShiftIds: Array.isArray(p.applicableShiftIds)
+      ? p.applicableShiftIds.map((x) => String(x ?? '').trim()).filter(Boolean)
+      : [],
+    shiftSelectionMode: p.shiftSelectionMode || 'ALL_SHIFTS',
+  }));
   return { shifts, plans, lockers };
 }
 

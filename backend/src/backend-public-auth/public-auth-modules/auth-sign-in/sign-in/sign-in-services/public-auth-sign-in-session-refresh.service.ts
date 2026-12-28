@@ -10,6 +10,7 @@ import {
   PublicAuthSignInRole,
   type PublicAuthRole,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { isIpAllowedByPolicy } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
 import { readSignInRuntimeConfig } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-runtime.helper.js';
 import { issueSessionTokenPair } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-session-pair.helper.js';
 import { hashSessionSecret, timingSafeEqualHex, verifyRefreshJwt } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
@@ -27,6 +28,8 @@ import {
   PublicAuthSignInAccountInactiveException,
   PublicAuthSignInDatabaseUnavailableException,
   PublicAuthSignInIdempotencyConflictException,
+  PublicAuthSignInIpNotAllowedException,
+  PublicAuthSignInLibraryInactiveException,
   PublicAuthSignInRefreshTokenExpiredException,
   PublicAuthSignInRefreshTokenInvalidException,
   PublicAuthSignInRefreshTokenReusedException,
@@ -94,15 +97,19 @@ export class PublicAuthSignInSessionRefreshService {
     if (!this.dataSource || !this.dataSource.isInitialized) throw new PublicAuthSignInDatabaseUnavailableException();
 
     const requestId = resolveSignInRequestId(options?.requestId);
+    const rawRefreshToken = dto.refreshToken?.trim() ?? '';
+    if (!rawRefreshToken) {
+      throw new PublicAuthSignInRefreshTokenInvalidException();
+    }
     const runtimeConfig = readSignInRuntimeConfig(this.configService);
-    const verified = verifyRefreshJwt(dto.refreshToken.trim(), runtimeConfig.jwtSecret);
+    const verified = verifyRefreshJwt(rawRefreshToken, runtimeConfig.jwtSecret);
     if (!verified.valid) {
       throw verified.reason === 'EXPIRED' ? new PublicAuthSignInRefreshTokenExpiredException() : new PublicAuthSignInRefreshTokenInvalidException();
     }
     const validRoles = new Set<string>([PublicAuthSignInRole.SUPERADMIN, PublicAuthSignInRole.ADMIN, PublicAuthSignInRole.MANAGER]);
     if (!validRoles.has(verified.role)) throw new PublicAuthSignInRefreshTokenInvalidException();
     const role = verified.role as PublicAuthRole;
-    const requestFingerprint = hashSessionSecret(dto.refreshToken.trim());
+    const requestFingerprint = hashSessionSecret(rawRefreshToken);
 
     let reuseDetected: { sessionId: string; userId: string } | null = null;
     let replayed = false;
@@ -120,8 +127,12 @@ export class PublicAuthSignInSessionRefreshService {
           if (existing) {
             if (existing.requestFingerprint !== requestFingerprint) throw new PublicAuthSignInIdempotencyConflictException();
             if (existing.responsePayload && typeof existing.responsePayload === 'object') {
+              const cached = existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
+              if (cached.data?.accessToken === '[REDACTED]' || cached.data?.refreshToken === '[REDACTED]') {
+                throw new PublicAuthSignInIdempotencyConflictException();
+              }
               replayed = true;
-              return existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
+              return cached;
             }
           }
         }
@@ -140,6 +151,16 @@ export class PublicAuthSignInSessionRefreshService {
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
 
+        const platformIpAllowed = typeof this.readRepository.evaluatePlatformIpRules === 'function'
+          ? await this.readRepository.evaluatePlatformIpRules(manager, options?.ipAddress)
+          : true;
+        if (!platformIpAllowed) {
+          throw new PublicAuthSignInIpNotAllowedException();
+        }
+        const platformLoginPolicy = typeof this.readRepository.findPlatformLoginPolicy === 'function'
+          ? await this.readRepository.findPlatformLoginPolicy(manager)
+          : null;
+
         const assignedRoles = await this.readRepository.findAssignedRolesByUserId(manager, session.userId);
         if (!assignedRoles.includes(role)) throw new PublicAuthSignInRoleNotAssignedException();
 
@@ -148,7 +169,7 @@ export class PublicAuthSignInSessionRefreshService {
             ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, session.userId, role)
             : { permissions: [] };
         if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
-          throw new PublicAuthSignInRoleNotAssignedException();
+          throw new PublicAuthSignInLibraryInactiveException();
         }
         let policy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> = null;
         if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && typeof this.readRepository.findSecurityPolicy === 'function') {
@@ -160,9 +181,15 @@ export class PublicAuthSignInSessionRefreshService {
             this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${authClaims.libraryId} requestId=${requestId}`);
           }
         }
+        if (policy && !isIpAllowedByPolicy(options?.ipAddress, policy.ipAllowlist)) {
+          throw new PublicAuthSignInIpNotAllowedException();
+        }
+        const tenantTimeoutMin = policy && policy.sessionTimeoutMinutes > 0 ? policy.sessionTimeoutMinutes : Number.POSITIVE_INFINITY;
+        const platformTimeoutMin = platformLoginPolicy && platformLoginPolicy.sessionTimeoutMinutes > 0 ? platformLoginPolicy.sessionTimeoutMinutes : Number.POSITIVE_INFINITY;
+        const effectiveTimeoutMin = Math.min(tenantTimeoutMin, platformTimeoutMin);
         const startedRaw = session.startedAt ?? session.createdAt;
         const startedMs = startedRaw instanceof Date ? startedRaw.getTime() : typeof startedRaw === 'string' ? Date.parse(startedRaw) : NaN;
-        if (policy && policy.sessionTimeoutMinutes > 0 && Number.isFinite(startedMs) && Date.now() - startedMs >= policy.sessionTimeoutMinutes * 60_000) {
+        if (Number.isFinite(effectiveTimeoutMin) && Number.isFinite(startedMs) && Date.now() - startedMs >= effectiveTimeoutMin * 60_000) {
           throw new PublicAuthSignInRefreshTokenExpiredException();
         }
 
@@ -180,8 +207,8 @@ export class PublicAuthSignInSessionRefreshService {
           },
           runtimeConfig,
         );
-        const policyCapMs = policy && policy.sessionTimeoutMinutes > 0
-          ? (Number.isFinite(startedMs) ? startedMs : Date.now()) + policy.sessionTimeoutMinutes * 60_000
+        const policyCapMs = Number.isFinite(effectiveTimeoutMin)
+          ? (Number.isFinite(startedMs) ? startedMs : Date.now()) + effectiveTimeoutMin * 60_000
           : Number.POSITIVE_INFINITY;
         const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyCapMs)).toISOString();
         const rotated = await this.writeRepository.rotateSessionToken(manager, {

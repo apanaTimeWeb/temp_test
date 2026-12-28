@@ -64,7 +64,15 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
     mutationFn: async (v: RenewalCheckoutSubmission & { idempotencyKey: string }) => {
       const res = await renewManagerStudentSubscription(
         v.id,
-        { planId: v.planId, amountPaidMinor: v.amountPaidMinor, discountMinor: v.discountMinor, paymentMode: v.paymentMode, remark: v.remark, ...(v.fineIds?.length ? { fineIds: v.fineIds } : {}) },
+        {
+          ...(v.manualMode ? { manualMode: true, durationDays: v.durationDays } : { planId: v.planId }),
+          amountPaidMinor: v.amountPaidMinor,
+          discountMinor: v.discountMinor,
+          ...(v.couponCode ? { couponCode: v.couponCode } : {}),
+          paymentMode: v.paymentMode,
+          remark: v.remark,
+          ...(v.fineIds?.length ? { fineIds: v.fineIds } : {}),
+        },
         v.idempotencyKey,
       );
       if (!res.success) throw fail('manager_renewals.renew_failed', 'RENEW_FAILED', res);
@@ -115,7 +123,7 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
     } catch (err) { reportError(err, 'RELEASE_SEAT_FAILED', 'renewals-release-seat-error'); }
   };
   const submitRenewalCheckout = async (payload: RenewalCheckoutSubmission): Promise<boolean> => {
-    const fp = `${payload.id}|${payload.planId ?? ''}|${payload.amountPaidMinor}|${payload.discountMinor}|${payload.paymentMode}|${payload.fineIds?.join(',') ?? ''}`;
+    const fp = `${payload.id}|${payload.manualMode ? 'MANUAL' : (payload.planId ?? '')}|${payload.durationDays ?? ''}|${payload.amountPaidMinor}|${payload.discountMinor}|${payload.couponCode ?? ''}|${payload.paymentMode}|${payload.fineIds?.join(',') ?? ''}`;
     if (renewKeyRef.current?.fp !== fp) renewKeyRef.current = { fp, key: createIdempotencyKey() };
     try {
       const result = await renewMutation.mutateAsync({ ...payload, idempotencyKey: renewKeyRef.current.key });

@@ -158,14 +158,16 @@ export class AdminStaffPayrollService {
     let net: bigint;
     if (dto.baseSalaryMinor !== undefined) {
       const base = BigInt(dto.baseSalaryMinor);
-      storedGross = base + allowances;
-      if (BigInt(dto.grossAmountMinor) !== storedGross) {
+      if (BigInt(dto.grossAmountMinor) !== base + allowances) {
         throw new AdminStaffPayrollValidationException('grossAmountMinor must equal baseSalaryMinor + allowancesMinor when baseSalaryMinor is supplied', {
           grossAmountMinor: ['grossAmountMinor must equal baseSalaryMinor + allowancesMinor'],
         });
       }
-      net = storedGross - deductions - advance;
+      // Store base salary in gross_amount_minor so create/edit/slip share one canonical formula: net = gross + allowances - deductions - advance.
+      storedGross = base;
+      net = storedGross + allowances - deductions - advance;
     } else {
+      // FIN-03: When baseSalaryMinor is omitted, grossAmountMinor represents base salary before allowances; share the single canonical formula net = gross + allowances - deductions - advance.
       storedGross = BigInt(dto.grossAmountMinor);
       net = storedGross + allowances - deductions - advance;
     }
@@ -245,10 +247,19 @@ export class AdminStaffPayrollService {
       }
       const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
       if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
+      let entryDate: string | null = null;
+      if (typeof manager.query === 'function') {
+        const tzRows = (await manager.query(
+          `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+             FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+          [validLibraryId],
+        )) as Array<{ tenant_today?: string | null }>;
+        entryDate = tzRows?.[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : null;
+      }
       const journalId = await this.writeRepository.writeDoubleEntryLedger(
         manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'),
         existing.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, dto.paymentMethod,
-        { branchId: existing.branch_id ?? null, sourceId: existing.id, entryDate: null },
+        { branchId: existing.branch_id ?? null, sourceId: existing.id, entryDate },
       );
       const noteText = dto.notes?.trim() || null;
       await this.recordMutation(manager, {

@@ -82,6 +82,9 @@ export interface SecurityOverviewImpersonationResult {
   readonly readOnly: boolean;
   readonly expiresAt: string;
   readonly loggedAt: string;
+  readonly impersonation?: boolean;
+  readonly accessToken?: string;
+  readonly supportGrantId?: string | null;
 }
 
 export interface SecurityOverviewEnvelope<T> {

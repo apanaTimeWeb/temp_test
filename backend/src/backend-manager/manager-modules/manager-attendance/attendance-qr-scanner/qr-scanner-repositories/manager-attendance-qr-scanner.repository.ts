@@ -12,6 +12,7 @@ import {
 import { ManagerAttendanceQrScannerConflictException } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
 import {
   computeQrCheckoutOverstay,
+  parseShiftMinutes,
   resolveQrCheckInStatus,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-mappers/manager-attendance-qr-scanner.mapper.js';
 import { ManagerAttendanceQrScannerRepositoryBase } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner-base.repository.js';
@@ -50,12 +51,34 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       `SELECT id::text AS id, status::text AS status, in_time, out_time
          FROM public.manager_member_attendances
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-          AND attendance_date = $4::date AND deleted_at IS NULL
+          AND attendance_date = $4::date
+          AND COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid) = COALESCE($5::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
+          AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, member.branch_id, member.id, clock.businessDate],
+      [libraryId, member.branch_id, member.id, clock.businessDate, member.shift_id],
     )) as Array<{ id: string; status: string; in_time: string | null; out_time: string | null }>;
 
-    const existing = existingRows[0];
+    let existing = existingRows[0];
+    let targetAttendanceDate = clock.businessDate;
+    const shiftStartMin = parseShiftMinutes(member.shift_start_time);
+    const shiftEndMin = parseShiftMinutes(member.shift_end_time);
+    const isOvernightShift = shiftStartMin !== null && shiftEndMin !== null && shiftEndMin <= shiftStartMin;
+    // OPS-05: For overnight shifts (e.g. 22:00-06:00), match yesterday's open check-in so morning scan performs CHECK_OUT.
+    if (!existing && isOvernightShift && dto.action !== 'CHECK_IN') {
+      const prevRows = (await manager.query(
+        `SELECT id::text AS id, status::text AS status, in_time, out_time, attendance_date::text AS attendance_date
+           FROM public.manager_member_attendances
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+            AND attendance_date = ($4::date - INTERVAL '1 day')::date
+            AND in_time IS NOT NULL AND out_time IS NULL AND deleted_at IS NULL
+          FOR UPDATE`,
+        [libraryId, member.branch_id, member.id, clock.businessDate],
+      )) as Array<{ id: string; status: string; in_time: string | null; out_time: string | null; attendance_date: string }>;
+      if (prevRows[0]) {
+        existing = prevRows[0];
+        targetAttendanceDate = String(prevRows[0].attendance_date).slice(0, 10);
+      }
+    }
     const resolvedAction: 'CHECK_IN' | 'CHECK_OUT' =
       dto.action && dto.action !== 'AUTO'
         ? dto.action
@@ -130,12 +153,6 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
         `INSERT INTO public.manager_member_attendances (
           id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date, status, in_time, check_in_method, is_overstay, overstay_minutes, excused
         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $9::public.manager_member_attendances_status_enum, $8, 'QR_SCANNER'::public.manager_member_attendances_check_in_method_enum, false, 0, false)
-        ON CONFLICT (library_id, member_id, attendance_date) WHERE deleted_at IS NULL DO UPDATE SET
-          status = EXCLUDED.status,
-          in_time = COALESCE(public.manager_member_attendances.in_time, EXCLUDED.in_time),
-          out_time = public.manager_member_attendances.out_time,
-          check_in_method = 'QR_SCANNER'::public.manager_member_attendances_check_in_method_enum,
-          is_overstay = false, overstay_minutes = 0, updated_at = NOW()
         RETURNING id::text AS id`,
         [attendanceId, libraryId, member.branch_id, member.id, member.shift_id, member.seat_id, clock.businessDate, inTime, dbStatus],
       );
@@ -154,7 +171,7 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       result: {
         id: attendanceId, memberId: member.id, smartId: member.member_code, studentName: member.name,
         shift: member.shift_name ?? MANAGER_QR_SCANNER_DEFAULT_SHIFT, shiftWindow,
-        seat: member.seat_code ?? MANAGER_QR_SCANNER_DEFAULT_SEAT, attendanceDate: clock.businessDate,
+        seat: member.seat_code ?? MANAGER_QR_SCANNER_DEFAULT_SEAT, attendanceDate: targetAttendanceDate,
         action: resolvedAction, status, inTime, outTime, overrideApplied: Boolean(dto.overrideEarly),
       },
     };

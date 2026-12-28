@@ -58,6 +58,7 @@ export interface SeatMatrixShiftRow {
   readonly startTime: string;
   readonly endTime: string;
   readonly capacity: number;
+  readonly capacityIsAuto?: boolean;
   readonly active: boolean;
 }
 

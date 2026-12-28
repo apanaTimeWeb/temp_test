@@ -135,8 +135,8 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
     assert.equal(res.data[0].presentDays, 1);
     assert.equal(res.data[0].lateDays, 1);
     assert.equal(res.data[0].leaveDays, 1);
-    // Dec 2026 has 4 Sundays (6, 13, 20, 27) = 4 holidayDays; on Dec 3 elapsed working days = 3 - 1 leave = 2 -> 2/2 = 100%!
-    assert.equal(res.data[0].holidayDays, 4);
+    // On Dec 3, 0 Sundays have elapsed in Dec 2026 (first Sunday is Dec 6); elapsed working days = 3 - 1 leave = 2 -> 2/2 = 100%.
+    assert.equal(res.data[0].holidayDays, 0);
     assert.equal(res.data[0].totalWorkingDays, 2);
     assert.equal(res.data[0].attendanceRate, 100);
     // 4h (Dec 1) + 8h night shift wrap (Dec 3) = 12h
@@ -192,8 +192,8 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
       { month: '2026-12' },
     )) as { data: Array<{ presentDays: number; holidayDays: number; totalWorkingDays: number; attendanceRate: number }> };
     assert.equal(res.data[0].presentDays, 2);
-    // 4 Sundays + Dec 2 holiday = 5 holidayDays; Dec 1..3 minus Dec 2 holiday = 2 working days -> 2/2 = 100%
-    assert.equal(res.data[0].holidayDays, 5);
+    // On Dec 3, only Dec 2 declared holiday has elapsed (no unelapsed future Sundays counted) = 1 holidayDay; working days = 2 -> 2/2 = 100%.
+    assert.equal(res.data[0].holidayDays, 1);
     assert.equal(res.data[0].totalWorkingDays, 2);
     assert.equal(res.data[0].attendanceRate, 100);
   });

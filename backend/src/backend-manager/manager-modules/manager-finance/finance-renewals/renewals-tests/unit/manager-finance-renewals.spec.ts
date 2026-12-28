@@ -181,7 +181,7 @@ describe('ManagerFinanceRenewals unit suite', () => {
       query: async (sql: string, params?: unknown[]) => {
         csvCalls.push({ sql, params });
         if (sql.includes('FROM public.admin_members m')) {
-          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, plan_id: PLAN_ID, shift_id: null, status: 'EXPIRED', phone: '9876543210', expiry_date: '2026-12-25', currency: 'INR', prior_due_minor_text: '0', duration_days: 30, price_minor_text: '120000' }];
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, plan_id: PLAN_ID, shift_id: null, status: 'EXPIRED', phone: '9876543210', expiry_date: '2026-12-25', currency: 'INR', prior_due_minor_text: '0', duration_days: 30, price_minor_text: '120000', plan_status: 'ACTIVE', branch_applicability: 'ALL' }];
         }
         return [];
       },

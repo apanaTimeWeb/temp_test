@@ -79,13 +79,17 @@ export class SuperadminDashboardOverviewReadRepository {
       this.runQuery<DashboardCountRow>(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'admin' ${roleW.andSql}`, roleW.params),
       this.runQuery<DashboardCountRow>(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'manager' ${roleW.andSql}`, roleW.params),
       this.runQuery<DashboardCountRow>(
-        `SELECT count(*) FILTER (WHERE UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.expires_at IS NULL OR s.expires_at > NOW()))::int AS active,
-                ROUND(COALESCE(SUM(CASE WHEN UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.expires_at IS NULL OR s.expires_at > NOW()) THEN
-                  CASE UPPER(COALESCE(s.billing_cycle, 'MONTHLY')) WHEN 'YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 1200
-                    WHEN 'HALF_YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 600
-                    WHEN 'QUARTERLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 300
-                    ELSE COALESCE(s.recurring_amount_minor, 0)::numeric / 100 END
-                ELSE 0 END), 0), 0)::bigint AS mrr_inr
+        `SELECT count(*) FILTER (WHERE UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.starts_at IS NULL OR s.starts_at <= NOW()) AND (s.expires_at IS NULL OR s.expires_at > NOW()))::int AS active,
+                (ROUND(COALESCE(SUM(CASE WHEN UPPER(s.status) IN ('ACTIVE', 'TRIAL')
+                  AND (s.starts_at IS NULL OR s.starts_at <= NOW())
+                  AND (s.expires_at IS NULL OR s.expires_at > NOW())
+                  AND UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR' THEN
+                  CASE UPPER(COALESCE(s.billing_cycle, 'MONTHLY'))
+                    WHEN 'YEARLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 12)
+                    WHEN 'HALF_YEARLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 6)
+                    WHEN 'QUARTERLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 3)
+                    ELSE COALESCE(s.recurring_amount_minor, 0)::numeric END
+                ELSE 0 END), 0), 0)::bigint / 100.0)::numeric AS mrr_inr
          FROM public.superadmin_saas_subscriptions s WHERE s.deleted_at IS NULL ${subW.andSql}`,
         subW.params,
       ),
@@ -136,7 +140,7 @@ export class SuperadminDashboardOverviewReadRepository {
         `SELECT s.id::text AS id, l.name AS library_name, p.name AS plan_name, s.expires_at
          FROM public.superadmin_saas_subscriptions s LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
          LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
-         WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND s.expires_at IS NOT NULL AND s.expires_at <= NOW() + INTERVAL '7 days' ${expSubAnd}
+         WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.starts_at IS NULL OR s.starts_at <= NOW()) AND s.expires_at IS NOT NULL AND s.expires_at <= NOW() + INTERVAL '7 days' ${expSubAnd}
          ORDER BY s.expires_at ASC, s.id ASC LIMIT 5`,
         expSubParams,
       ),

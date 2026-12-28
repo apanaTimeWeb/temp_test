@@ -52,6 +52,7 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
     })
     .or(z.literal('')),
   registrationFee: z.string().optional(),
+  waiveRegistrationFee: z.boolean().optional(),
   securityDeposit: z.string().optional(),
   couponCode: z.string().max(40).optional(),
   manualDiscount: z

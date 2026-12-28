@@ -155,7 +155,7 @@ export function AdminStaffPayrollEditModal({ record, onClose, onSuccess }: Admin
           <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight px-4 py-3 text-xs">
             <span className="font-semibold uppercase tracking-wider text-text-secondary">{t('COL_NET_PAYABLE')}</span>
             <span className={`font-mono text-sm font-bold ${netPreviewMinor < 0n ? 'text-danger-text' : 'text-success-text'}`}>
-              {formatAdminStaffPayrollCurrency(Number(netPreviewMinor) / 100)}
+              {formatAdminStaffPayrollCurrency(Number(netPreviewMinor) / 100, 2, undefined, record?.currency)}
             </span>
           </div>
 

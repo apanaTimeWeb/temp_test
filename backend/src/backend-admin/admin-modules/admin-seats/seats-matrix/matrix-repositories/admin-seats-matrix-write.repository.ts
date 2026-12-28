@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
-import { AdminSeatsMatrixQueryFailedException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import { AdminSeatsMatrixConflictException, AdminSeatsMatrixQueryFailedException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 import { closeActiveMatrixHistoryBySeatTx } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-history.helper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -46,10 +46,11 @@ export async function vacateMatrixSeatRecord(manager: EntityManager, libraryId: 
   ) as Array<{ id: string; branch_id: string }>;
   if (!seatRows[0]) return false;
 
+  // OPS-09: Clear seat_id for PENDING/SUSPENDED/EXPIRED occupants as well as ACTIVE.
   await manager.query(
     `UPDATE public.admin_members SET seat_id = NULL, updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND branch_id = $3::uuid AND seat_id = $2::uuid
-        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+        AND status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED', 'EXPIRED') AND deleted_at IS NULL`,
     [libraryId, seatId, seatRows[0].branch_id],
   );
   await closeActiveMatrixHistoryBySeatTx(manager, libraryId, seatRows[0].branch_id, seatId);
@@ -101,6 +102,23 @@ export async function insertMatrixSeatRecord(
   zoneLabel: string | null,
   status = 'FREE',
 ): Promise<{ id: string; libraryId: string; branchId: string; seatCode: string; zoneLabel: string | null; status: string }> {
+  // Enforce optional branch total_capacity limit atomically (0 = no hard cap).
+  await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${libraryId.toLowerCase()}:SEATS`]);
+  const capRows = (await manager.query(
+    `SELECT COALESCE(abs.total_capacity, b.capacity, 0)::int AS total_capacity,
+            (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL) AS current_count
+       FROM public.branches b
+       LEFT JOIN public.admin_branch_settings abs
+         ON abs.library_id = b.library_id AND abs.branch_id = b.id AND abs.deleted_at IS NULL
+      WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, branchId],
+  )) as Array<{ total_capacity: number; current_count: number }>;
+  const maxCap = Number(capRows[0]?.total_capacity ?? 0);
+  const currentCount = Number(capRows[0]?.current_count ?? 0);
+  if (maxCap > 0 && currentCount + 1 > maxCap) {
+    throw new AdminSeatsMatrixConflictException(`Branch seat capacity limit (${maxCap}) reached.`);
+  }
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_seats (id, library_id, branch_id, seat_code, zone_label, status, revision)

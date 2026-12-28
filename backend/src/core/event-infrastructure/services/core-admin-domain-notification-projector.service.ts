@@ -112,7 +112,19 @@ function mapEventTemplate(
     };
   }
   if (eventType.startsWith('MEMBER.BLACKLIST.') || eventType.startsWith('ADMIN.MEMBERS_BLACKLIST.')) {
+    const expired = eventType.includes('EXPIRED');
     const revoked = eventType.includes('REVOKED') || eventType.includes('PARDON') || eventType.includes('REMOVED');
+    if (expired) {
+      return {
+        title: 'Member Ban Expired',
+        message: `A member blacklist period has expired${suffix}.`,
+        category: 'SECURITY',
+        priority: 'LOW',
+        icon: '⌛',
+        actionLink: '/admin/admin_members/members_blacklist',
+        targetRoles: ['ADMIN', 'MANAGER'],
+      };
+    }
     return {
       title: revoked ? 'Member Ban Lifted' : 'Member Blacklisted',
       message: revoked

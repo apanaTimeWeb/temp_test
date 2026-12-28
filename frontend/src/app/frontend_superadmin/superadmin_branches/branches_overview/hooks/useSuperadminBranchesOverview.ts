@@ -70,7 +70,10 @@ export function useSuperadminBranchesOverview() {
     queryKey: librariesKey,
     queryFn: async () => {
       const res = await fetchSuperadminBranchesLibrariesApi();
-      if (!res.success) return [];
+      if (!res.success) {
+        const failure = res as { statusCode?: number; errorCode?: string };
+        throw new BranchesOverviewRequestError('LOAD_ERROR', failure.statusCode, failure.errorCode);
+      }
       return mapLibraryLookupRows(extractBranchesArray(res) ?? []);
     },
   });

@@ -266,6 +266,11 @@ import { CoreIdentityAddLoginAttemptLocation1796600000169 } from '@/core/identit
 import { AdminMembersPlansAddShiftBindingAndComparePrice1796600000170 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-migrations/1796600000170-AdminMembersPlans-AddShiftBindingAndComparePrice.js';
 import { AdminStaffDirectoryAddPhotoColumns1796600000171 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000171-AdminStaffDirectory-AddPhotoColumns.js';
 import { AdminSettingsBranchesAddLockerCapacity1796600000172 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-migrations/1796600000172-AdminSettingsBranches-AddLockerCapacity.js';
+import { AdminFinancePaymentsAddPartiallyRefundedStatus1796600000173 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000173-AdminFinancePayments-AddPartiallyRefundedStatus.js';
+import { ManagerAttendanceDailyMultiShiftUniqueIndex1796600000174 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-migrations/1796600000174-ManagerAttendanceDaily-MultiShiftUniqueIndex.js';
+import { SuperadminIntegrationsAddEncryptedSecretColumns1796600000175 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-migrations/1796600000175-SuperadminIntegrations-AddEncryptedSecretColumns.js';
+import { CoreIdentityAddMfaRecoveryCodes1796600000176 } from '@/core/identity/migrations/master/1796600000176-CoreIdentity-AddMfaRecoveryCodes.js';
+import { AdminStaffDirectoryAddJoinExitDates1796600000177 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000177-AdminStaffDirectory-AddJoinExitDates.js';
 import { ManagerMembersAlumniPartialUniqueActiveMember1796600000157 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000157-ManagerMembersAlumni-PartialUniqueActiveMember.js';
 import { ManagerFinanceCollectFeeAddFinesPaidMinor1796600000158 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-migrations/1796600000158-ManagerFinanceCollectFee-AddFinesPaidMinor.js';
 import { ManagerFinanceFinesPaymentsAddPaidInvariantAndJoinTable1796600000159 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000159-ManagerFinanceFinesPayments-AddPaidInvariantAndJoinTable.js';
@@ -549,4 +554,9 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminMembersPlansAddShiftBindingAndComparePrice1796600000170,
   AdminStaffDirectoryAddPhotoColumns1796600000171,
   AdminSettingsBranchesAddLockerCapacity1796600000172,
+  AdminFinancePaymentsAddPartiallyRefundedStatus1796600000173,
+  ManagerAttendanceDailyMultiShiftUniqueIndex1796600000174,
+  SuperadminIntegrationsAddEncryptedSecretColumns1796600000175,
+  CoreIdentityAddMfaRecoveryCodes1796600000176,
+  AdminStaffDirectoryAddJoinExitDates1796600000177,
 ] as const;

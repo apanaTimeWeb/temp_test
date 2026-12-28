@@ -120,6 +120,7 @@ export interface CreateAdminFinancePaymentPayload {
   lateFeeMinor?: number;
   currency?: string;
   mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
+  couponId?: string;
   txnId?: string;
   remark?: string;
 }

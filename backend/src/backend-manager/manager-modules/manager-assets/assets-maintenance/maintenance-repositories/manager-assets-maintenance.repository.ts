@@ -69,15 +69,14 @@ export class ManagerAssetsMaintenanceRepository {
     const id = randomUUID();
     const priority = dto.priority ?? 'ROUTINE';
     const maintenanceType = dto.maintenanceType ?? 'PREVENTIVE';
-    const autoPostToExpenses = dto.autoPostToExpenses === true && (dto.costMinor ?? 0) > 0;
+    // FIN-09: Preserve explicit autoPostToExpenses flag even when initial costMinor === 0; only flip asset UNDER_REPAIR when work starts (IN_PROGRESS).
+    const autoPostToExpenses = dto.autoPostToExpenses === true;
     const expensePaymentSource = autoPostToExpenses ? (dto.expensePaymentSource ?? 'PETTY_CASH') : null;
     await manager.query(
       `INSERT INTO public.manager_asset_maintenance_logs (id, library_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status, priority, maintenance_type, auto_post_to_expenses, expense_payment_source)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, $11::public.manager_asset_maintenance_logs_status_enum, $12, $13, $14::boolean, $15)`,
       [id, libraryId, asset.branch_id, asset.id, dto.issue.trim(), reportedDate, scheduledDate, dto.vendorName?.trim() || null, String(dto.costMinor ?? 0), asset.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, ManagerAssetMaintenanceStatus.PENDING, priority, maintenanceType, autoPostToExpenses, expensePaymentSource],
     );
-
-      await manager.query(`UPDATE public.admin_assets SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND deleted_at IS NULL`, [libraryId, asset.id, MANAGER_ASSET_STATUS_UNDER_REPAIR, asset.branch_id]);
 
     const saved = await this.readRepository.findById(manager, libraryId, id, asset.branch_id);
     if (!saved) throw new ManagerAssetsMaintenanceNotFoundException('Created maintenance log could not be reloaded.');
@@ -111,6 +110,13 @@ export class ManagerAssetsMaintenanceRepository {
     const trimmedActor = actorId.trim();
     const isUuidActor = UUID_RE.test(trimmedActor);
     let actorLabel = trimmedActor.slice(0, 120) || 'System';
+    if (nextStatus === ManagerAssetMaintenanceStatus.IN_PROGRESS) {
+      // FIN-09: Flip non-terminal asset to UNDER_REPAIR only when ticket moves to active IN_PROGRESS work.
+      await manager.query(
+        `UPDATE public.admin_assets SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND status::text NOT IN ('DISPOSED', 'RETIRED') AND deleted_at IS NULL`,
+        [libraryId, log.asset_id, MANAGER_ASSET_STATUS_UNDER_REPAIR, log.branch_id],
+      );
+    }
     if (nextStatus === ManagerAssetMaintenanceStatus.COMPLETED) {
       if (finalCostBi > 0n && !expenseId && shouldAutoPost) {
         if (isUuidActor) {

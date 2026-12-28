@@ -6189,7 +6189,8 @@
     "kpi_apis_suffix": "{count}k APIs",
     "kpi_snapshots_suffix": "{count} Snapshots",
     "kpi_seats_lockers": "Seats / Lockers",
-    "kpi_unmetered": "Unmetered"
+    "kpi_unmetered": "Unmetered",
+    "kpi_unlimited": "Unlimited"
   },
   "SUPERADMIN_USAGE_QUOTA_REQUESTS": {
     "error_load": "Failed to load quota upgrade requests.",

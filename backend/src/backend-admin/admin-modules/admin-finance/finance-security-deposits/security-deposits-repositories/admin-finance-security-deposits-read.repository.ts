@@ -205,3 +205,19 @@ export async function queryDepositMemberOptions(
     status: r.status,
   }));
 }
+
+/** Resolves effective member currency, falling back to tenant dominant payment currency or default (FIN-13). */
+export async function queryMemberEffectiveCurrency(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+  defaultCurrency: string,
+): Promise<string> {
+  const memCurRows = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(currency), ''), (SELECT p.currency FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED') GROUP BY p.currency ORDER BY COUNT(*) DESC, p.currency ASC LIMIT 1), $4::text) AS currency
+       FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, branchId, memberId, defaultCurrency],
+  )) as Array<{ currency?: string | null }>;
+  return (memCurRows?.[0]?.currency ?? defaultCurrency).trim().toUpperCase() || defaultCurrency;
+}

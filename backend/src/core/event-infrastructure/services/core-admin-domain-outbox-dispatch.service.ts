@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Drain committed ADMIN_DOMAIN_EVENT_TYPES outbox events into Redis Streams with bounded retry, DLQ, and optional consumer hooks.
 // FLOW: CoreResourceChangeOutboxWorker -> AdminDomainOutboxDispatchService -> Redis Stream (XADD) -> optional consumer hook
 
+import { Logger } from '@nestjs/common';
 import { databaseName, invariant } from '@/core/database/database-policy.js';
 import {
   CoreAdminDomainDispatchRepository,
@@ -28,6 +29,7 @@ export interface AdminDomainOutboxConfig {
 export type AdminDomainEventConsumer = (event: Readonly<ClaimedAdminDomainEvent>) => Promise<void> | void;
 
 export class AdminDomainOutboxDispatchService {
+  private readonly logger = new Logger(AdminDomainOutboxDispatchService.name);
   private readonly config: Readonly<AdminDomainOutboxConfig & { readonly streamMaxLen: number }>;
   private readonly repository: CoreAdminDomainDispatchRepository;
 
@@ -119,11 +121,13 @@ export class AdminDomainOutboxDispatchService {
       return status;
     });
 
-    if (outcome === 'PUBLISHED' && claimedForConsumer && this.consumer) {
+    const dispatchedEvent = claimedForConsumer as Readonly<ClaimedAdminDomainEvent> | null;
+    if (outcome === 'PUBLISHED' && dispatchedEvent && this.consumer) {
       try {
-        await this.consumer(claimedForConsumer);
-      } catch {
-        // Event is already durably committed in Redis Stream; consumer errors must not roll back dispatch.
+        await this.consumer(dispatchedEvent);
+      } catch (err) {
+        // Event is already durably committed in Redis Stream; log consumer error without rolling back dispatch.
+        this.logger.warn(`ADMIN_OUTBOX_CONSUMER_ERROR eventId=${dispatchedEvent.eventId} type=${dispatchedEvent.eventType} err=${err instanceof Error ? err.message : 'unknown'}`);
       }
     }
 

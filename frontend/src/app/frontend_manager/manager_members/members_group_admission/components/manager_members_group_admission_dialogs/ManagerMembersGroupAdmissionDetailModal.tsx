@@ -112,6 +112,12 @@ export function ManagerMembersGroupAdmissionDetailModal({
                   <span className="font-semibold text-success-text">{formatGroupAdmissionInr((detail.totalFeeMinor ?? 0) / 100)}</span>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface">
+                  <span className="text-text-secondary block">Balance Due</span>
+                  <span className={`font-semibold ${(detail.dueMinor ?? 0) > 0 ? 'text-danger-text' : 'text-success-text'}`}>
+                    {formatGroupAdmissionInr((detail.dueMinor ?? 0) / 100)}
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl border border-border bg-surface">
                   <span className="text-text-secondary block">Group Discount</span>
                   <span className="font-semibold text-warning-text">{formatGroupAdmissionInr((detail.discountMinor ?? 0) / 100)}</span>
                 </div>

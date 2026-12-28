@@ -55,6 +55,6 @@ export const SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES = [
   'Expired',
 ] as const;
 
-export const SUPERADMIN_SUBSCRIPTIONS_BILLING_CYCLES = ['MONTHLY', 'HALF_YEARLY', 'YEARLY'] as const;
-export const SUPERADMIN_SUBSCRIPTIONS_DISPLAY_CYCLES = ['Monthly', 'Half-Yearly', 'Yearly'] as const;
+export const SUPERADMIN_SUBSCRIPTIONS_BILLING_CYCLES = ['MONTHLY', 'QUARTERLY', 'HALF_YEARLY', 'YEARLY'] as const;
+export const SUPERADMIN_SUBSCRIPTIONS_DISPLAY_CYCLES = ['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'] as const;
 export const SUPERADMIN_SUBSCRIPTIONS_OVERDUE_STATUSES = ['PAST_DUE', 'GRACE_PERIOD'] as const;

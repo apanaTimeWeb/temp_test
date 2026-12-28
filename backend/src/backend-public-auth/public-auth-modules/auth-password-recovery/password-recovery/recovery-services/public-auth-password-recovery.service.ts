@@ -11,6 +11,10 @@ import { validateSync } from 'class-validator';
 
 import { PUBLIC_AUTH_PASSWORD_RECOVERY_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery-events.constants.js';
 import {
+  isSmtpConfigured,
+  sendEmailViaSmtp,
+} from '@/core/notifications/adapters/core-smtp-mailer.adapter.js';
+import {
   PUBLIC_AUTH_PASSWORD_RECOVERY_AUDIT_ACTION,
   PUBLIC_AUTH_PASSWORD_RECOVERY_DEFAULT_ACTOR_ROLE,
   PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_MAX_ATTEMPTS,
@@ -123,8 +127,10 @@ export class PublicAuthPasswordRecoveryService {
     const idempotencyDigest = suppliedKey ? createHash('sha256').update(suppliedKey).digest('hex') : null;
     const requestFingerprint = createHash('sha256').update(canonicalIdentity).digest('hex');
 
+    let pendingOtpEmail: { readonly to: string; readonly otp: string; readonly ttlMinutes: number } | null = null;
+    let response: ApiSuccess<PublicAuthPasswordRecoveryResponseDto>;
     try {
-      return await this.dataSource.transaction(async (manager) => {
+      response = await this.dataSource.transaction(async (manager) => {
         await this.writeRepository.setTransactionStatementTimeout(manager, PUBLIC_AUTH_PASSWORD_RECOVERY_TX_TIMEOUT_MS);
         const lockKeys = [`auth:recovery:id:${canonicalIdentity}`];
         if (suppliedKey) lockKeys.push(`auth:recovery:key:${suppliedKey}`);
@@ -154,6 +160,9 @@ export class PublicAuthPasswordRecoveryService {
           const otpDigest = createHash('sha256').update(otp).digest('hex');
           const expiresAtIso = new Date(Date.now() + PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_TTL_MINUTES * 60_000).toISOString();
           const otpId = randomUUID();
+          if (match.channel === 'EMAIL' && normalizedEmail) {
+            pendingOtpEmail = { to: normalizedEmail, otp, ttlMinutes: PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_TTL_MINUTES };
+          }
 
           await this.writeRepository.issueOtp(manager, {
             otpId,
@@ -216,5 +225,20 @@ export class PublicAuthPasswordRecoveryService {
       this.logger.error(`[${requestId}] Password recovery transaction failed`, err instanceof Error ? err.stack : undefined);
       throw new PublicAuthPasswordRecoveryTransactionFailedException();
     }
+
+    // INF-01: Send OTP email outside the DB transaction only when SMTP env credentials are configured. Never log OTP values.
+    if (pendingOtpEmail && isSmtpConfigured(process.env)) {
+      const emailPayload = pendingOtpEmail as { to: string; otp: string; ttlMinutes: number };
+      const emailRes = await sendEmailViaSmtp({
+        to: emailPayload.to,
+        subject: 'Library OS — Password Reset OTP',
+        text: `Your password reset verification code is ${emailPayload.otp}. It expires in ${emailPayload.ttlMinutes} minutes. If you did not request this, please ignore this email.`,
+        env: process.env,
+      });
+      if (!emailRes.ok) {
+        this.logger.warn(`[${requestId}] Password recovery SMTP delivery failed status=${emailRes.status}`);
+      }
+    }
+    return response;
   }
 }

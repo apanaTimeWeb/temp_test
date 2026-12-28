@@ -37,8 +37,18 @@ export async function resolveNotificationRecipientContact(
   return { resolvedPhone, resolvedEmail };
 }
 
+const WHATSAPP_FANOUT_BATCH_SIZE = 500;
+const WHATSAPP_FANOUT_MAX_RECIPIENTS = 5000;
+
+export interface WhatsappFanoutResult {
+  readonly queuedCount: number;
+  readonly totalEligible: number;
+  readonly truncated: boolean;
+}
+
 /**
  * Queues MANUAL_FREE_WEB WhatsApp log rows; never emits WHATSAPP_LOG.DISPATCHED (AUTO_API_* only).
+ * Paginates ALL_STUDENTS in batches of 500 up to an explicit ceiling of 5000 instead of silently dropping rows.
  */
 export async function queueWhatsAppNoticeLogs(
   manager: EntityManager,
@@ -47,23 +57,53 @@ export async function queueWhatsAppNoticeLogs(
   recipientVal: string,
   memberUuid: string | null,
   resolvedPhone?: string,
-): Promise<void> {
+): Promise<WhatsappFanoutResult | undefined> {
   if (recipientVal.toUpperCase() === 'ALL_STUDENTS') {
-    await manager.query(
-      `INSERT INTO public.admin_whatsapp_logs (
-         id, library_id, branch_id, member_id, recipient_phone,
-         status, message_type, dispatch_mode, message_content, revision
-       )
-       SELECT gen_random_uuid(), m.library_id, m.branch_id, m.id, m.phone,
-              'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $3, 0
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS cnt
          FROM public.admin_members m
         WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid
           AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
-          AND NULLIF(BTRIM(COALESCE(m.phone, '')), '') IS NOT NULL
-        LIMIT 500`,
-      [libraryId, input.branchId, input.message.slice(0, 2000)],
-    );
-    return;
+          AND NULLIF(BTRIM(COALESCE(m.phone, '')), '') IS NOT NULL`,
+      [libraryId, input.branchId],
+    )) as Array<{ cnt?: number | string }>;
+    const messageSlice = input.message.slice(0, 2000);
+    let lastMemberId: string | null = null;
+    let queuedCount = 0;
+
+    while (queuedCount < WHATSAPP_FANOUT_MAX_RECIPIENTS) {
+      const remainingBudget = Math.min(WHATSAPP_FANOUT_BATCH_SIZE, WHATSAPP_FANOUT_MAX_RECIPIENTS - queuedCount);
+      const rawInserted = await manager.query(
+        `INSERT INTO public.admin_whatsapp_logs (
+           id, library_id, branch_id, member_id, recipient_phone,
+           status, message_type, dispatch_mode, message_content, revision
+         )
+         SELECT gen_random_uuid(), m.library_id, m.branch_id, m.id, m.phone,
+                'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $3, 0
+           FROM public.admin_members m
+          WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid
+            AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
+            AND NULLIF(BTRIM(COALESCE(m.phone, '')), '') IS NOT NULL
+            AND ($4::uuid IS NULL OR m.id > $4::uuid)
+          ORDER BY m.id ASC
+          LIMIT $5::int
+         RETURNING member_id::text AS member_id`,
+        [libraryId, input.branchId, messageSlice, lastMemberId, remainingBudget],
+      );
+      const batchRows = (Array.isArray(rawInserted) && Array.isArray(rawInserted[0]) ? rawInserted[0] : Array.isArray(rawInserted) ? rawInserted : []) as Array<{ member_id?: string | null }>;
+      queuedCount += batchRows.length;
+      if (batchRows.length < remainingBudget) break;
+      const tailId = batchRows[batchRows.length - 1]?.member_id ?? null;
+      if (!tailId || tailId === lastMemberId) break;
+      lastMemberId = tailId;
+    }
+
+    const totalEligible = Math.max(Number(countRows[0]?.cnt ?? 0), queuedCount);
+    return {
+      queuedCount,
+      totalEligible,
+      truncated: totalEligible > queuedCount,
+    };
   }
   if (memberUuid) {
     await manager.query(
@@ -79,7 +119,7 @@ export async function queueWhatsAppNoticeLogs(
         LIMIT 1`,
       [randomUUID(), libraryId, memberUuid, resolvedPhone ?? null, input.message.slice(0, 2000)],
     );
-    return;
+    return undefined;
   }
   if (resolvedPhone) {
     await manager.query(
@@ -93,6 +133,7 @@ export async function queueWhatsAppNoticeLogs(
       [randomUUID(), libraryId, input.branchId, resolvedPhone.slice(0, 32), input.message.slice(0, 2000)],
     );
   }
+  return undefined;
 }
 
 export async function countBroadcastRecipients(
@@ -130,7 +171,7 @@ export async function markPlatformNoticeReadFallback(
               WHEN 'LOW' THEN 'LOW'
               ELSE 'MEDIUM'
             END AS priority,
-            'In-App'::text AS icon, '/manager/communication/notification-center'::text AS "actionLink",
+            'In-App'::text AS icon, '/manager/manager_communication/communication_notification_center'::text AS "actionLink",
             $3::boolean AS "isRead", an.revision,
             COALESCE(an.target_roles, '["ADMIN","MANAGER"]'::jsonb) AS "targetRoles",
             an.created_at::text AS "createdAt"

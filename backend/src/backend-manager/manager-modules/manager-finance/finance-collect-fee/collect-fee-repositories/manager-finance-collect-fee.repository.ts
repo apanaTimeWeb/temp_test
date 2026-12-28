@@ -53,20 +53,30 @@ export class ManagerFinanceCollectFeeRepository {
     actor: ManagerCollectFeeActorContext,
   ): Promise<ManagerCollectFeeReceiptDomain> {
     const member = await lockCollectFeeMemberTx(manager, libraryId, input.memberId, actor);
-    const coupon = await applyCollectFeeCouponTx(this.readRepo, manager, libraryId, member, input, actor);
+    const isFineOnly = input.collectionType === 'fine';
+    const coupon = isFineOnly ? null : await applyCollectFeeCouponTx(this.readRepo, manager, libraryId, member, input, actor);
     const paymentId = randomUUID();
     const receiptNumber = `RCP-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const currency = member.currency || 'INR';
-    const isFineOnly = input.collectionType === 'fine';
     const amountBig = isFineOnly ? 0n : BigInt(input.amountMinor);
     const lateFeeBig = isFineOnly ? BigInt(input.lateFeeMinor) + BigInt(input.amountMinor) : BigInt(input.lateFeeMinor);
     const collectedTotalBig = amountBig + lateFeeBig;
     const prevDueBig = parseSafeMinorBigInt(member.due_fee_minor_text, 'due_fee_minor');
     const prevPaidBig = parseSafeMinorBigInt(member.total_paid_minor_text, 'total_paid_minor');
-    const rawCouponCreditBig = !isFineOnly && coupon ? computeCouponCreditMinor(coupon.discountType, coupon.discountValue, input.amountMinor, currency) : 0n;
-    const couponCreditBig = rawCouponCreditBig > prevDueBig ? prevDueBig : rawCouponCreditBig;
     const monthsCount = Math.max(1, Math.min(36, input.monthsToRenew ?? 1));
-    const expectedCycleGrossBig = computeExpectedCycleGrossMinor(member.plan_price_minor_text, member.plan_duration_days, monthsCount);
+    let expectedCycleGrossBig = computeExpectedCycleGrossMinor(member.plan_price_minor_text, member.plan_duration_days, monthsCount);
+    if (expectedCycleGrossBig === 0n && input.collectionType === 'monthly' && member.shift_id) {
+      const shRows = (await manager.query(
+        `SELECT COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor_text
+           FROM public.admin_shifts
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, member.branch_id, member.shift_id],
+      )) as Array<{ price_minor_text?: string }>;
+      expectedCycleGrossBig = BigInt(shRows[0]?.price_minor_text ?? '0') * BigInt(monthsCount);
+    }
+    const grossHintBig = prevDueBig > 0n ? prevDueBig : expectedCycleGrossBig;
+    const rawCouponCreditBig = !isFineOnly && coupon ? computeCouponCreditMinor(coupon.discountType, coupon.discountValue, input.amountMinor, currency, grossHintBig) : 0n;
+    const couponCreditBig = rawCouponCreditBig > prevDueBig ? prevDueBig : rawCouponCreditBig;
     const nonTuitionCompositeBig = computeNonFineNonTuitionCompositeMinor(input.compositeItems);
     const tuitionPaidBig = amountBig > nonTuitionCompositeBig ? amountBig - nonTuitionCompositeBig : 0n;
     assertMonthlyCycleCoverage({ collectionType: input.collectionType, coveredCycleBig: tuitionPaidBig + rawCouponCreditBig, expectedCycleGrossBig, monthsCount });
@@ -74,7 +84,9 @@ export class ManagerFinanceCollectFeeRepository {
     const isPartial = input.collectionType === 'partial';
     const fallbackTarget = input.targetAmountMinor && input.targetAmountMinor > 0 ? BigInt(input.targetAmountMinor) : expectedCycleGrossBig;
     const targetBig = isPartial && prevDueBig === 0n && fallbackTarget > 0n ? fallbackTarget : prevDueBig;
-    const effectiveDueCreditBig = isPartial && prevDueBig === 0n ? rawCouponCreditBig : couponCreditBig;
+    const effectiveDueCreditBig = isPartial && prevDueBig === 0n
+      ? (rawCouponCreditBig > targetBig ? targetBig : rawCouponCreditBig)
+      : couponCreditBig;
     const nextDueBig = targetBig > amountBig + effectiveDueCreditBig ? targetBig - (amountBig + effectiveDueCreditBig) : 0n;
     const nextFeeStatus = nextDueBig === 0n ? 'PAID' : 'DUE';
 
@@ -99,13 +111,14 @@ export class ManagerFinanceCollectFeeRepository {
         input.compositeItems?.length ? JSON.stringify(input.compositeItems) : null,
       ],
     );
-    await postPaymentRevenueJournalTx(manager, { libraryId, branchId: member.branch_id, paymentId, businessDate: input.businessDate, mode: input.mode, amountBig, lateFeeBig, currency }, randomUUID(), randomUUID);
-    if (couponCreditBig > 0n) {
+    const arSettledBig = prevDueBig > 0n ? (amountBig > prevDueBig ? prevDueBig : amountBig) : 0n;
+    await postPaymentRevenueJournalTx(manager, { libraryId, branchId: member.branch_id, paymentId, businessDate: input.businessDate, mode: input.mode, amountBig, receivableSettledBig: arSettledBig, lateFeeBig, currency }, randomUUID(), randomUUID);
+    if (effectiveDueCreditBig > 0n) {
       await manager.query(
         `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES ($1::uuid, $2::uuid, $7::uuid, 'PAYMENT_DISCOUNT', $8::uuid, $9::date, $3::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $4::bigint, $5),
                 ($6::uuid, $2::uuid, $7::uuid, 'PAYMENT_DISCOUNT', $8::uuid, $9::date, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), libraryId, randomUUID(), couponCreditBig.toString(), currency, randomUUID(), member.branch_id, paymentId, input.businessDate],
+        [randomUUID(), libraryId, randomUUID(), effectiveDueCreditBig.toString(), currency, randomUUID(), member.branch_id, paymentId, input.businessDate],
       );
     }
 
@@ -144,6 +157,8 @@ export class ManagerFinanceCollectFeeRepository {
       `UPDATE public.manager_member_subscriptions
           SET paid_amount_minor = paid_amount_minor + $4::bigint,
               discount_minor = discount_minor + $5::bigint,
+              base_amount_minor = CASE WHEN $8::boolean THEN base_amount_minor + $9::bigint ELSE base_amount_minor END,
+              total_amount_minor = CASE WHEN $8::boolean THEN total_amount_minor + $9::bigint ELSE total_amount_minor END,
               due_amount_minor = GREATEST(0, due_amount_minor - ($4::bigint + $5::bigint)),
               end_date = CASE WHEN $6::date IS NOT NULL AND (end_date IS NULL OR $6::date > end_date) THEN $6::date ELSE end_date END,
               status = CASE WHEN $7::boolean AND status::text = 'EXPIRED' THEN 'ACTIVE'::public.manager_member_subscriptions_status_enum ELSE status END,
@@ -155,7 +170,7 @@ export class ManagerFinanceCollectFeeRepository {
                AND status::text IN ('ACTIVE', 'EXPIRED') AND deleted_at IS NULL
              ORDER BY created_at DESC, id DESC LIMIT 1
           )`,
-      [libraryId, member.branch_id, member.id, amountBig.toString(), couponCreditBig.toString(), extendedExpiry, isRenewalCycle && !isBlacklisted && memberStatusUpper !== 'BLOCKED'],
+      [libraryId, member.branch_id, member.id, amountBig.toString(), effectiveDueCreditBig.toString(), extendedExpiry, isRenewalCycle && !isBlacklisted && memberStatusUpper !== 'BLOCKED', isRenewalCycle, expectedCycleGrossBig.toString()],
     );
 
     const remainingDueMinor = bigIntMinorToSafeNumber(nextDueBig, 'remainingDueMinor');

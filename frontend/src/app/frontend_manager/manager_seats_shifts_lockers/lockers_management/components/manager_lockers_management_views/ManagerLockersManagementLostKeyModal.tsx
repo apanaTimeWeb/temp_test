@@ -150,7 +150,11 @@ export function ManagerLockersManagementLostKeyModal({
                 min="0"
                 step="10"
                 value={fineAmount}
-                onChange={(e) => setFineAmount(Math.max(0, Number(e.target.value) || 0))}
+                placeholder="0"
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setFineAmount(raw === '' ? 0 : Math.max(0, Number(raw) || 0));
+                }}
                 className="w-full min-h-11 pl-7 pr-3 rounded-xl border border-border bg-surface text-text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                 required
               />

@@ -35,6 +35,8 @@ export interface PublicAuthSignInResponseData {
   refreshExpiresAt?: string;
   idempotencyKey?: string | null;
   mustChangePassword?: boolean;
+  mfaRequired?: boolean;
+  mfaChallengeToken?: string;
 }
 
 /** Field-level validation detail returned by the frontend API envelope contract. */
@@ -91,6 +93,13 @@ export interface PublicAuthSignInSchemaMessages {
   emailMax?: string;
   passwordRequired: string;
   passwordMax?: string;
+}
+
+/** Variables passed to the MFA verification mutation hook. */
+export interface PublicAuthMfaVerifyVariables {
+  mfaChallengeToken: string;
+  code: string;
+  isRecoveryCode?: boolean;
 }
 
 /** Variables passed to the sign-in TanStack Query mutation hook. */

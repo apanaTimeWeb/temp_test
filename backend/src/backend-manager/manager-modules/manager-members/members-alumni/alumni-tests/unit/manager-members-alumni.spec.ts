@@ -106,6 +106,8 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
         return [{ id: MEM_ID, branch_id: BR_A, seat_id: SEAT_ID, locker_id: LOCKER_ID, currency: 'INR', status: 'ACTIVE' }];
       }
+      if (sql.includes('FROM public.admin_members') && sql.includes('seat_id =')) return [];
+      if (sql.includes('FROM public.manager_fines')) return [];
       if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
@@ -117,7 +119,7 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       depositSettlementStatus: 'REFUNDED', depositAmountMinor: 100,
     }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
     assert.equal(out.currentStatus, 'CLEARED_EXAM');
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && q.sql.includes('revision = revision + 1')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && /revision = (?:s\.)?revision \+ 1/.test(q.sql)));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_seat_allocation_history') && q.sql.includes('>= occupied_from') && q.sql.includes('duration_days = CASE')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('allotted_member_id = $4::uuid')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_member_subscriptions') && q.sql.includes("status = 'EXPIRED'")));

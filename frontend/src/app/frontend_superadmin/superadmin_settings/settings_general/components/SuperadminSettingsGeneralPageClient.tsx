@@ -73,10 +73,10 @@ export default function SuperadminSettingsGeneralPageClient() {
   const { handleSubmit, reset, watch, formState: { isDirty } } = methods;
 
   useEffect(() => {
-    if (serverSettings) {
+    if (serverSettings && !isDirty) {
       reset(serverSettings);
     }
-  }, [serverSettings, reset]);
+  }, [serverSettings, isDirty, reset]);
 
   useSuperadminSettingsGeneralUnsavedChangesGuard(isDirty, 'You have unsaved changes in Global Settings. Discard?');
 

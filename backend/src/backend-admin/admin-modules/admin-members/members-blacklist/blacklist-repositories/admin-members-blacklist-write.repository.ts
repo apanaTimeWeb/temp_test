@@ -66,10 +66,11 @@ export async function insertBlacklistAndBlockMember(
   if (!rows[0]) throw new AdminMembersBlacklistTransactionFailedException();
 
   if (input.memberId) {
+    const memberBranchScope = input.banScope === 'NETWORK_WIDE' ? null : input.branchId;
     const prevRows = (await manager.query(
       `SELECT seat_id::text AS seat_id FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
-      [input.libraryId, input.memberId, input.branchId],
+      [input.libraryId, input.memberId, memberBranchScope],
     )) as Array<{ seat_id?: string | null }>;
     const prevSeatId = prevRows[0]?.seat_id ?? null;
     await manager.query(
@@ -82,7 +83,7 @@ export async function insertBlacklistAndBlockMember(
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
-      [input.libraryId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
+      [input.libraryId, input.memberId, input.revokedSeat, input.revokedLocker, memberBranchScope],
     );
     // Release physical seat/locker rows using pre-update seat_id (RETURNING after SET NULL would be NULL in PG).
     if (input.revokedSeat && prevSeatId) {
@@ -98,20 +99,21 @@ export async function insertBlacklistAndBlockMember(
                 duration_days = CASE WHEN (${TENANT_TODAY_SQL}) >= occupied_from THEN GREATEST(0, ((${TENANT_TODAY_SQL}) - occupied_from)) ELSE 0 END,
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
-        [input.libraryId, input.memberId, input.branchId],
+        [input.libraryId, input.memberId, memberBranchScope],
       );
     }
     if (input.revokedLocker) {
+      // Preserve physical key_number when releasing a locker back to FREE.
       await manager.query(
         `UPDATE public.admin_lockers
             SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_by_staff_id = NULL,
-                allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, key_number = NULL, seat_number = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`,
-        [input.libraryId, input.memberId],
+                allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, seat_number = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
+        [input.libraryId, input.memberId, memberBranchScope],
       );
     }
     if (input.confiscatedDeposit) {
-      await forfeitHeldDepositsForMember(manager, input.libraryId, input.memberId, input.branchId);
+      await forfeitHeldDepositsForMember(manager, input.libraryId, input.memberId, memberBranchScope);
     }
   }
   return mapBlacklistRow(rows[0]);
@@ -154,12 +156,43 @@ export async function revokeBlacklistAndRestoreMember(
           AND m.status::text = 'BLOCKED' AND m.deleted_at IS NULL
           AND NOT EXISTS (
             SELECT 1 FROM public.admin_blacklist_entries e2
-             WHERE e2.library_id = $1::uuid AND e2.member_id = $2::uuid
+             WHERE e2.library_id = $1::uuid
                AND e2.id <> $3::uuid AND e2.status::text = 'BLACKLISTED'
                AND e2.deleted_at IS NULL
+               AND (e2.member_id = $2::uuid OR (
+                 LENGTH(RIGHT(REGEXP_REPLACE(COALESCE(m.phone, ''), '\\D', '', 'g'), 10)) >= 7
+                 AND RIGHT(REGEXP_REPLACE(COALESCE(e2.phone, ''), '\\D', '', 'g'), 10) = RIGHT(REGEXP_REPLACE(COALESCE(m.phone, ''), '\\D', '', 'g'), 10)
+                 AND (e2.ban_scope::text = 'NETWORK_WIDE' OR e2.branch_id = m.branch_id)
+               ))
           )`,
       [libraryId, updated.member_id, updated.id],
     );
+  } else {
+    const digits = (updated.phone ?? '').replace(/\D/g, '').slice(-10);
+    if (digits.length >= 7) {
+      await manager.query(
+        `UPDATE public.admin_members m
+            SET status = (CASE WHEN m.expiry_date IS NOT NULL AND m.expiry_date < ${TENANT_TODAY_SQL} THEN 'EXPIRED' ELSE 'ACTIVE' END)::public.admin_members_status_enum,
+                status_changed_at = clock_timestamp(),
+                revision = m.revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE m.library_id = $1::uuid
+            AND ($3::uuid IS NULL OR m.branch_id = $3::uuid)
+            AND RIGHT(REGEXP_REPLACE(COALESCE(m.phone, ''), '\\D', '', 'g'), 10) = $4
+            AND m.status::text = 'BLOCKED' AND m.deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM public.admin_blacklist_entries e2
+               WHERE e2.library_id = $1::uuid
+                 AND e2.id <> $2::uuid AND e2.status::text = 'BLACKLISTED'
+                 AND e2.deleted_at IS NULL
+                 AND (e2.member_id = m.id OR (
+                   RIGHT(REGEXP_REPLACE(COALESCE(e2.phone, ''), '\\D', '', 'g'), 10) = $4
+                   AND (e2.ban_scope::text = 'NETWORK_WIDE' OR e2.branch_id = m.branch_id)
+                 ))
+            )`,
+        [libraryId, updated.id, updated.ban_scope === 'NETWORK_WIDE' ? null : updated.branch_id, digits],
+      );
+    }
   }
   return mapBlacklistRow(updated);
 }

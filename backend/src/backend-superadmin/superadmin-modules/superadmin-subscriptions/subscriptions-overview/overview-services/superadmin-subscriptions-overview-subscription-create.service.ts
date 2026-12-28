@@ -9,6 +9,9 @@ import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-fe
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
 import {
+  getCycleMonths,
+  majorToMinorBigInt,
+  minorToMajor,
   toDisplayBillingCycle,
   toDisplaySubscriptionStatus,
   toStorageBillingCycle,
@@ -61,18 +64,26 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
       const now = new Date().toISOString();
       const status = input.isTrial ? 'TRIAL' : 'ACTIVE';
       const billingCycle = toStorageBillingCycle(input.cycle);
+      const cycleMonths = getCycleMonths(billingCycle);
+      const cycleMonthsBig = BigInt(cycleMonths);
       const id = randomUUID();
-      const baseMrr = Math.round(input.customPrice * 100) / 100;
+      const baseMrrMinor = majorToMinorBigInt(input.customPrice);
+      const baseMrr = minorToMajor(baseMrrMinor);
+      const baseCycleMinor = baseMrrMinor * cycleMonthsBig;
+      const baseCycleMajor = minorToMajor(baseCycleMinor);
+      let cycleNetMinor = baseCycleMinor;
       let mrr = baseMrr;
       let discountPercent: number | null = null;
       let appliedCouponNote: string | null = null;
       let appliedCouponCode: string | undefined;
+      const expectedCurrency = 'INR';
 
       if (input.couponCode?.trim() && !input.isTrial) {
         const cleanCoupon = input.couponCode.trim().toUpperCase();
         if (this.repository.validatePromotionAsync) {
-          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseMrr, input.planId);
-          mrr = quote.finalAmountRupees;
+          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseCycleMajor, input.planId, expectedCurrency);
+          cycleNetMinor = majorToMinorBigInt(quote.finalAmountRupees);
+          mrr = minorToMajor((cycleNetMinor + cycleMonthsBig / 2n) / cycleMonthsBig);
           discountPercent = quote.effectiveDiscountPercent > 0 ? quote.effectiveDiscountPercent : null;
           appliedCouponNote = `Coupon applied: ${quote.code} (-${quote.effectiveDiscountPercent}%)`;
           appliedCouponCode = quote.code;
@@ -83,8 +94,8 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         }
       }
 
-      const recurringAmountMinor = input.isTrial ? null : String(Math.round(mrr * 100 * (billingCycle === 'YEARLY' ? 12 : billingCycle === 'HALF_YEARLY' ? 6 : 1)));
-      const currency = input.isTrial ? null : 'INR';
+      const recurringAmountMinor = input.isTrial ? null : cycleNetMinor.toString();
+      const currency = input.isTrial ? null : expectedCurrency;
 
       const startsAtIso = input.startsAt ?? now;
       const computedRenewalDate = (() => {
@@ -92,8 +103,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         if (input.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(input.expiresAt)) return input.expiresAt.slice(0, 10);
         const start = new Date(startsAtIso);
         if (Number.isNaN(start.getTime())) return null;
-        const months = billingCycle === 'YEARLY' ? 12 : billingCycle === 'HALF_YEARLY' ? 6 : 1;
-        const target = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + months, start.getUTCDate()));
+        const target = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + cycleMonths, start.getUTCDate()));
         return target.toISOString().slice(0, 10);
       })();
 
@@ -143,7 +153,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
           operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
           eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
           auditPayload,
-          ...(appliedCouponCode ? { couponCode: appliedCouponCode, idempotencyKey: key, basePriceMajor: baseMrr } : {}),
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode, idempotencyKey: key, basePriceMajor: baseCycleMajor } : {}),
         });
       } else {
         await this.repository.save(record);

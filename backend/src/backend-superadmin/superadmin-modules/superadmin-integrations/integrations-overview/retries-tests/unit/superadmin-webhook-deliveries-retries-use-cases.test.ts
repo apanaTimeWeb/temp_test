@@ -131,6 +131,20 @@ test('webhook-deliveries-retries repository fails closed when DataSource is unav
   );
 });
 
+test('webhook-deliveries-retries blocks retrying DEAD_LETTER and CANCELLED deliveries (INF-08)', async () => {
+  for (const status of ['DEAD_LETTER', 'CANCELLED'] as const) {
+    const fakeDs = {
+      isInitialized: true,
+      query: async () => [{ id: 'del-x', endpoint_id: 'ep-1', event_type: 'X', status, attempt_count: 1, last_attempt_at: '2026-06-01T00:00:00.000Z' }],
+    } as unknown as DataSource;
+    const svc = new SuperadminWebhookDeliveriesRetriesService(new SuperadminWebhookDeliveriesRetriesRepository(fakeDs));
+    await assert.rejects(
+      () => svc.retry(AUTHORIZED_ACTOR, 'del-x'),
+      (err: unknown) => err instanceof SuperadminWebhookDeliveriesRetriesConflictException,
+    );
+  }
+});
+
 test('webhook-deliveries-retries repository fails closed when PostgreSQL query throws', async () => {
   const failingDs = {
     isInitialized: true,

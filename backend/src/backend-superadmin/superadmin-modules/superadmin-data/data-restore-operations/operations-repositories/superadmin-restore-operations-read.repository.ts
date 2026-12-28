@@ -74,7 +74,13 @@ export class SuperadminRestoreOperationsReadRepository {
       const latest = drillRows[0];
       const drillStatus: RestoreOperationsOverviewDto['lastDrillResult']['status'] = !latest
         ? 'NOT_TESTED'
-        : latest.status === 'COMPLETED' && latest.checksum_verified ? 'PASSED' : latest.status === 'FAILED' ? 'FAILED' : 'RUNNING';
+        : latest.status === 'VERIFIED_READY'
+          ? 'VERIFICATION_ONLY'
+          : latest.status === 'COMPLETED' && latest.checksum_verified
+            ? 'PASSED'
+            : latest.status === 'FAILED'
+              ? 'FAILED'
+              : 'RUNNING';
       return {
         totalSnapshots: Number(snapshotRows[0]?.total_snapshots ?? 0),
         verifiedSnapshots: Number(snapshotRows[0]?.verified_snapshots ?? 0),
@@ -83,7 +89,7 @@ export class SuperadminRestoreOperationsReadRepository {
           simulatedRtoMinutes: null,
           executedAt: latest ? (toNullableIso(latest.created_at) ?? '') : '',
         },
-        tenantIsolationGuarantee: Boolean(latest && latest.checksum_verified),
+        tenantIsolationGuarantee: false,
       };
     } catch (err) {
       mapPgError(err, 'RESTORE.OPERATIONS.OVERVIEW_QUERY_FAILED', 'Failed to load restore operations overview from PostgreSQL.');

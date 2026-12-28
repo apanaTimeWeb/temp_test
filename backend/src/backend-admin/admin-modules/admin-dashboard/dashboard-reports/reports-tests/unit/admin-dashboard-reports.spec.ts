@@ -103,7 +103,7 @@ describe('AdminDashboardReports unit suite', () => {
     assert.match(executed[0]?.sql ?? '', /admin_security_deposits/);
     assert.match(executed[0]?.sql ?? '', /admin_staff_payrolls/);
     assert.match(executed[0]?.sql ?? '', /admin_refunds/);
-    assert.match(executed[0]?.sql ?? '', /ORDER BY payment_date DESC, created_at DESC, id DESC/);
+    assert.match(executed[0]?.sql ?? '', /GROUP BY currency ORDER BY COUNT\(\*\) DESC, SUM\(amount_minor\) DESC, currency ASC LIMIT 1/);
     assert.match(executed[1]?.sql ?? '', /ORDER BY sh\.name ASC, sh\.id ASC/);
     assert.match(executed[2]?.sql ?? '', /ORDER BY b\.name ASC, b\.id ASC/);
     assert.match(executed[2]?.sql ?? '', /e\.status::text = 'APPROVED'/);

@@ -4,10 +4,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { MANAGER_LOCKERS_EVENTS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
-import {
-  ManagerLockersManagementConflictException,
-  ManagerLockersManagementValidationException,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
+import { ManagerLockersManagementConflictException } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
 import { parseSafeLockerMinor } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management.mapper.js';
 import { recordLockerAuditAndOutbox } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management-audit.helper.js';
 
@@ -87,26 +84,32 @@ export async function executeReportLostKeyTx(
 
     depositCurrency = deps[0].currency || 'INR';
     const depBig = parseSafeLockerMinor(deps[0].dep_text, 'deposit_amount_minor');
-    const nextDed = parseSafeLockerMinor(deps[0].ded_text, 'deduction_amount_minor') + fineBig;
-    if (nextDed > depBig) throw new ManagerLockersManagementValidationException('Lost-key fine exceeds held security deposit');
+    const prevDed = parseSafeLockerMinor(deps[0].ded_text, 'deduction_amount_minor');
+    const availableDep = depBig > prevDed ? depBig - prevDed : 0n;
+    // OPS-01: Cap deposit deduction at available balance so fines exceeding deposit do not 400-crash; remainder posts as PENDING fine.
+    const deductedFromDeposit = fineBig > availableDep ? availableDep : fineBig;
+    const unpaidFineRemainder = fineBig - deductedFromDeposit;
+    const nextDed = prevDed + deductedFromDeposit;
 
-    const nextDepStatus = nextDed === depBig ? 'FORFEITED' : 'HELD';
-    await manager.query(
-      `UPDATE public.admin_security_deposits
-          SET deduction_amount_minor = $3::bigint, deduction_reason = $4,
-              status = $5::public.admin_security_deposits_status_enum, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
-      [libraryId, locker.branch_id, nextDed.toString(), (input.notes ?? 'Lost locker key fine').slice(0, 255), nextDepStatus, deps[0].id],
-    );
+    const nextDepStatus = nextDed >= depBig ? 'FORFEITED' : 'HELD';
+    if (deductedFromDeposit > 0n) {
+      await manager.query(
+        `UPDATE public.admin_security_deposits
+            SET deduction_amount_minor = $3::bigint, deduction_reason = $4,
+                status = $5::public.admin_security_deposits_status_enum, revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
+        [libraryId, locker.branch_id, nextDed.toString(), (input.notes ?? 'Lost locker key fine').slice(0, 255), nextDepStatus, deps[0].id],
+      );
 
-    // Balanced double-entry ledger posted for EVERY deduction delta (partial AND full forfeiture).
-    const journalId = randomUUID();
-    await manager.query(
-      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
-              ($6::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, 'LOST_KEY_INCOME', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, fineBig.toString(), depositCurrency, randomUUID(), locker.branch_id, deps[0].id, input.businessDate],
-    );
+      // Balanced double-entry ledger posted for the exact deposit deduction delta.
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
+                ($6::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, 'LOST_KEY_INCOME', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), libraryId, journalId, deductedFromDeposit.toString(), depositCurrency, randomUUID(), locker.branch_id, deps[0].id, input.businessDate],
+      );
+    }
 
     if (nextDepStatus === 'FORFEITED') {
       outboxEvents.push({
@@ -115,18 +118,24 @@ export async function executeReportLostKeyTx(
         payload: { memberId: locker.allotted_member_id, branchId: locker.branch_id, outcome: 'FORFEITED' },
       });
     }
-  }
 
-  if (fineBig > 0n) {
-    const fineStatus = input.deductFromDeposit ? 'PAID' : 'PENDING';
-    const paidMinor = input.deductFromDeposit ? fineBig.toString() : '0';
+    if (fineBig > 0n) {
+      // OPS-01: Record unpaid remainder honestly as PENDING with exact paid_minor deducted from deposit.
+      const resolvedFineStatus = unpaidFineRemainder === 0n ? 'PAID' : 'PENDING';
+      await manager.query(
+        resolvedFineStatus === 'PAID'
+          ? `INSERT INTO public.manager_fines (id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, paid_minor, currency, days_overdue, due_date, status, paid_at)
+             VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'LOST_KEY'::public.manager_fines_fine_type_enum, $5::bigint, 0, $9::bigint, $8, 0, $6::date, $7::public.manager_fines_status_enum, NOW())`
+          : `INSERT INTO public.manager_fines (id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, paid_minor, currency, days_overdue, due_date, status, paid_at)
+             VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'LOST_KEY'::public.manager_fines_fine_type_enum, $5::bigint, 0, $9::bigint, $8, 0, $6::date, $7::public.manager_fines_status_enum, NULL)`,
+        [randomUUID(), libraryId, locker.branch_id, locker.allotted_member_id, fineBig.toString(), input.businessDate, resolvedFineStatus, depositCurrency, deductedFromDeposit.toString()],
+      );
+    }
+  } else if (fineBig > 0n) {
     await manager.query(
-      input.deductFromDeposit
-        ? `INSERT INTO public.manager_fines (id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, paid_minor, currency, days_overdue, due_date, status, paid_at)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'LOST_KEY'::public.manager_fines_fine_type_enum, $5::bigint, 0, $9::bigint, $8, 0, $6::date, $7::public.manager_fines_status_enum, NOW())`
-        : `INSERT INTO public.manager_fines (id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, paid_minor, currency, days_overdue, due_date, status, paid_at)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'LOST_KEY'::public.manager_fines_fine_type_enum, $5::bigint, 0, $9::bigint, $8, 0, $6::date, $7::public.manager_fines_status_enum, NULL)`,
-      [randomUUID(), libraryId, locker.branch_id, locker.allotted_member_id, fineBig.toString(), input.businessDate, fineStatus, depositCurrency, paidMinor],
+      `INSERT INTO public.manager_fines (id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, paid_minor, currency, days_overdue, due_date, status, paid_at)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'LOST_KEY'::public.manager_fines_fine_type_enum, $5::bigint, 0, 0, $7, 0, $6::date, 'PENDING'::public.manager_fines_status_enum, NULL)`,
+      [randomUUID(), libraryId, locker.branch_id, locker.allotted_member_id, fineBig.toString(), input.businessDate, depositCurrency],
     );
   }
 

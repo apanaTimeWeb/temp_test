@@ -6189,7 +6189,8 @@
     "kpi_apis_suffix": "{count}k API",
     "kpi_snapshots_suffix": "{count} स्नैपशॉट",
     "kpi_seats_lockers": "सीटें / लॉकर",
-    "kpi_unmetered": "असीमित"
+    "kpi_unmetered": "असीमित",
+    "kpi_unlimited": "असीमित"
   },
   "SUPERADMIN_USAGE_QUOTA_REQUESTS": {
     "error_load": "कोटा अपग्रेड अनुरोध लोड करने में विफल।",

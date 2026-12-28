@@ -12,7 +12,7 @@ export class SuperadminRolesGuard implements CanActivate {
     const classRoles = Reflect.getMetadata(SUPERADMIN_ROLES_KEY, context.getClass()) as string[] | undefined;
     const requiredRoles = handlerRoles ?? classRoles;
     if (!requiredRoles || requiredRoles.length === 0) {
-      return true;
+      throw new ForbiddenException('AUTH.ROLE.METADATA_MISSING');
     }
 
     const request = context.switchToHttp().getRequest<{

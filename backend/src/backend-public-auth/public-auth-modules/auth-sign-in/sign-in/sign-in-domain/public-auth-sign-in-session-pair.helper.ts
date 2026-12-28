@@ -50,6 +50,7 @@ export function issueSessionTokenPair(
       ttlMinutes: runtimeConfig.accessTtlMinutes,
       libraryId: input.libraryId,
       branchId: input.branchId,
+      mustChangePassword: input.mustChangePassword,
     },
     runtimeConfig.jwtSecret,
   );

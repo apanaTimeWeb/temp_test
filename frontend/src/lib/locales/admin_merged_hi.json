@@ -1381,7 +1381,16 @@
     "LOADING_OVERVIEW_LABEL": "डैशबोर्ड KPI लोड हो रहे हैं",
     "LOADING_PULSE_LABEL": "नेटवर्क परिचालन पल्स लोड हो रहा है",
     "LOADING_LEADERBOARD_LABEL": "शाखा लीडरबोर्ड लोड हो रहा है",
-    "OCCUPANCY_PROGRESS_ARIA": "{name} सीट अधिभोग: {percent}%"
+    "OCCUPANCY_PROGRESS_ARIA": "{name} सीट अधिभोग: {percent}%",
+    "PULSE_COMPLAINTS_BADGE_OPEN": "{count} खुले",
+    "PULSE_COMPLAINTS_BADGE_CLEAR": "सभी हल",
+    "PULSE_SETTLEMENT_BADGE_DUE": "बकाया शेष",
+    "PULSE_SETTLEMENT_BADGE_SETTLED": "चुकता",
+    "PULSE_RENEWALS_BADGE_COUNT": "{count} समाप्त",
+    "PULSE_RENEWALS_BADGE_CLEAR": "अद्यतन",
+    "PULSE_FACILITY_BADGE_USED": "{percent}% उपयोग",
+    "PULSE_FACILITY_BADGE_FULL": "पूर्ण ({percent}%)",
+    "PULSE_FACILITY_BADGE_NONE": "कोई लॉकर नहीं"
   },
   "ADMIN_SHELL": {
     "OPEN_MENU": "मेन्यू खोलें",
@@ -2146,7 +2155,16 @@
     "REASON_OVERSTAY": "अवैतनिक विलंब ओवरस्टे शुल्क",
     "REASON_OTHER": "अन्य विशिष्ट कटौती",
     "DEDUCTION_AMOUNT_LABEL": "कटौती राशि",
-    "APPLY_DEDUCTION_BTN": "{amount} की कटौती लागू करें"
+    "APPLY_DEDUCTION_BTN": "{amount} की कटौती लागू करें",
+    "DEDUCTION_AMOUNT_PLACEHOLDER": "राशि दर्ज करें",
+    "NO_POLICY_FEE_HINT": "शाखा के लिए लॉकर नीति शुल्क सेट नहीं है; कटौती राशि मैन्युअल रूप से दर्ज करें।",
+    "MEMBER_LABEL": "सदस्य",
+    "MEMBER_SELECT_PLACEHOLDER": "सदस्य चुनें...",
+    "MEMBER_SEARCH_PLACEHOLDER": "नाम, आईडी या फोन से खोजें...",
+    "MEMBER_LOADING": "सदस्य लोड हो रहे हैं...",
+    "MEMBER_NO_MATCH": "कोई मेल खाने वाला सदस्य नहीं मिला।",
+    "MEMBER_LOAD_ERROR": "सदस्य लोड करने में असमर्थ।",
+    "MEMBER_CLEAR_ARIA": "चयनित सदस्य हटाएँ"
   },
   "ADMIN_FINANCE_PAYMENT_PROMISES": {
     "TITLE": "भुगतान वादे",
@@ -2345,7 +2363,13 @@
     "DISMISS_BANNER": "सूचना बंद करें",
     "KIOSK_SIMULATION_BADGE": "सिमुलेशन मोड — केवल स्थानीय पूर्वावलोकन",
     "KIOSK_SIMULATION_DESC": "यह इंटरैक्टिव परीक्षक आपके ब्राउज़र में स्थानीय रूप से चलता है और लाइव टर्नस्टाइल गेट हार्डवेयर से कनेक्ट या सत्यापित नहीं होता है।",
-    "QUEUE_HEADING": "निलंबित और जोखिमग्रस्त सूची"
+    "QUEUE_HEADING": "निलंबित और जोखिमग्रस्त सूची",
+    "CONFIRM_RUN_TITLE": "ऑटो-निलंबन जांच चलाएँ?",
+    "CONFIRM_RUN_DESC": "यह {branch} में बकाया और अनुपस्थित सदस्यों की जांच करेगा और सक्रिय नीति सीमा का उल्लंघन करने वाले खातों को तुरंत निलंबित कर देगा।",
+    "CONFIRM_RUN_BTN": "पुष्टि करें और चलाएँ",
+    "CONFIRM_RESTORE_TITLE": "सदस्य पहुँच बहाल करें?",
+    "CONFIRM_RESTORE_DESC": "क्या {name} ({smartId}) की सक्रिय स्थिति और गेट पहुँच बहाल करें? कृपया बकाया या ओवरराइड सत्यापित कर लें।",
+    "CONFIRM_RESTORE_BTN": "बहाली की पुष्टि करें"
   },
   "ADMIN_FINANCE_TRUST_SCORE": {
     "TITLE": "विश्वास स्कोर",
@@ -2747,7 +2771,13 @@
     "REF_PDF_FOOTER": "Clearance Voucher verified by Library Manager. Subject to desk handover & key return audit.",
     "REF_PDF_DESC_HEADER": "DESCRIPTION / PARTICULARS",
     "REF_PDF_AMOUNT_HEADER": "AMOUNT",
-    "REF_PDF_SIGNATURE": "Authorized Accounts Officer"
+    "REF_PDF_SIGNATURE": "Authorized Accounts Officer",
+    "INV_GST_RATE_LABEL": "GST दर",
+    "FINES_EXPORT_CSV": "CSV निर्यात करें",
+    "FINES_EXPORT_CSV_ARIA": "जुर्माना और छूट को CSV में निर्यात करें",
+    "FINES_CSV_DOWNLOADED": "जुर्माना और छूट CSV डाउनलोड हुई।",
+    "FINES_PRINT": "प्रिंट",
+    "FINES_PRINT_TITLE": "जुर्माना एवं छूट ऑडिट प्रिंट करें"
   },
   "ADMIN_FINANCE_INVOICE_DETAIL": {
     "UNAVAILABLE_TITLE": "इनवॉइस विवरण उपलब्ध नहीं है",
@@ -3447,7 +3477,8 @@
     "KPI_SUB_ACTIVE_CATALOG": "सक्रिय सूची",
     "KPI_SUB_REDEEMABLE": "उपयोग योग्य",
     "KPI_SUB_ARCHIVED": "संग्रहीत",
-    "KPI_SUB_TOTAL_REDEMPTIONS": "कुल उपयोग"
+    "KPI_SUB_TOTAL_REDEMPTIONS": "कुल उपयोग",
+    "DELETE_USED_WARNING": "चेतावनी: इस कूपन का पहले ही {count} बार उपयोग किया जा चुका है। इसे हटाने से कोड सक्रिय प्रबंधन से हट जाएगा, जबकि पिछले उपयोग रिकॉर्ड सुरक्षित रहेंगे।"
   },
   "ADMIN_MEMBERS": {
     "ADD_MEMBER_TITLE": "सदस्य जोड़ें",
@@ -3681,7 +3712,9 @@
     "KPI_SUB_ALL_REGISTERED": "सभी पंजीकृत",
     "KPI_SUB_GOOD_STANDING": "सक्रिय व नियमित",
     "KPI_SUB_CURRENT_CYCLE": "वर्तमान चक्र",
-    "KPI_SUB_ACTION_REQUIRED": "कार्रवाई आवश्यक"
+    "KPI_SUB_ACTION_REQUIRED": "कार्रवाई आवश्यक",
+    "ACTION_DELETE_MEMBER": "हटाएं",
+    "WHATSAPP_PHONE_MISSING": "WhatsApp के लिए कोई मान्य फ़ोन नंबर उपलब्ध नहीं है।"
   },
   "ADMIN_ENQUIRIES": {
     "BREADCRUMB": "पूछताछ",
@@ -3978,7 +4011,14 @@
     "IMPORT_BAD_TYPE": "कृपया एक सुरक्षित .csv या .txt फ़ाइल अपलोड करें।",
     "IMPORT_EMPTY_FILE": "चुनी गई CSV फ़ाइल खाली है (0 बाइट्स)।",
     "IMPORT_FILE_TOO_LARGE": "CSV फ़ाइल 2 MB की सीमा से बड़ी है।",
-    "IMPORT_PREVIEW_CAPPED": "प्रीव्यू में {total} में से पहली {shown} पंक्तियाँ दिखाई जा रही हैं। सभी {valid} मान्य पंक्तियाँ आयात की जाएँगी।"
+    "IMPORT_PREVIEW_CAPPED": "प्रीव्यू में {total} में से पहली {shown} पंक्तियाँ दिखाई जा रही हैं। सभी {valid} मान्य पंक्तियाँ आयात की जाएँगी।",
+    "DETAIL_NOTES": "पूछताछ नोट्स",
+    "DETAIL_LOST_REASON": "खोने का कारण",
+    "DETAIL_CONVERTED_MEMBER": "परिवर्तित सदस्य आईडी",
+    "DETAIL_LOST_REASON_PROMPT": "खोया हुआ चिह्नित करने का कारण",
+    "DETAIL_LOST_REASON_PLACEHOLDER": "संभावित छात्र के खोने का कारण दर्ज करें...",
+    "DETAIL_LOST_REASON_REQUIRED": "इस पूछताछ को खोया हुआ चिह्नित करने से पहले कारण दर्ज करें।",
+    "DETAIL_CONFIRM_LOST": "खोया हुआ पुष्टि करें"
   },
   "ADMIN_PLANS": {
     "BREADCRUMB": "Smart Library Management › एडमिन › योजनाएँ",
@@ -6130,7 +6170,12 @@
     "customCapacityHint": "अचिह्नित = ऑटो (इस शाखा की वास्तविक सीटों का उपयोग)",
     "customCapacityInputLabel": "कस्टम स्लॉट सीमा",
     "customCapacityAutoBadge": "ऑटो (शाखा डेस्क)",
-    "addModalSubtitleOptionalCap": "अपनी शाखाओं के लिए समय और मासिक शुल्क सेट करें"
+    "addModalSubtitleOptionalCap": "अपनी शाखाओं के लिए समय और मासिक शुल्क सेट करें",
+    "discardChangesTitle": "बिना सहेजे बदलाव हटाएँ?",
+    "discardChangesDesc": "आपने इस शिफ्ट में बदलाव किए हैं। अभी बंद करने पर बिना सहेजे बदलाव हट जाएँगे।",
+    "discardAddChangesDesc": "आपने नई शिफ्ट का विवरण दर्ज किया है। अभी बंद करने पर वह हट जाएगा।",
+    "keepEditingBtn": "संपादन जारी रखें",
+    "discardChangesBtn": "बदलाव हटाएँ"
   },
   "ADMIN_BRANCHES": {
     "BACK_TO_LIST": "शाखा सूची पर वापस जाएँ",
@@ -6573,7 +6618,24 @@
     "FIELD_LOGO_URL": "लोगो URL",
     "BTN_SAVE_LIBRARY_DETAILS": "लाइब्रेरी विवरण सहेजें",
     "LIBRARY_DETAILS_SAVED": "लाइब्रेरी विवरण सफलतापूर्वक अपडेट हुआ।",
-    "LIBRARY_DETAILS_ERROR": "लाइब्रेरी विवरण सहेजा नहीं जा सका।"
+    "LIBRARY_DETAILS_ERROR": "लाइब्रेरी विवरण सहेजा नहीं जा सका।",
+    "FIELD_LIBRARY_PHONE": "लाइब्रेरी संपर्क फ़ोन",
+    "FIELD_LIBRARY_EMAIL": "लाइब्रेरी संपर्क ईमेल",
+    "PLACEHOLDER_LIBRARY_NAME": "लाइब्रेरी का नाम दर्ज करें",
+    "SIGNED_IN_ACCOUNT_TITLE": "साइन-इन एडमिन खाता",
+    "SIGNED_IN_ACCOUNT_SUBTITLE": "आपकी व्यक्तिगत लॉगिन पहचान (नीचे साझा लाइब्रेरी विवरण से अलग)।",
+    "SIGNED_IN_DISPLAY_NAME": "खाता नाम",
+    "SIGNED_IN_EDIT_NAME_BTN": "नाम बदलें",
+    "SIGNED_IN_SAVE_NAME_BTN": "नाम सहेजें",
+    "SIGNED_IN_NAME_SAVED": "खाता नाम सफलतापूर्वक अपडेट हुआ।",
+    "SIGNED_IN_NAME_ERROR": "खाता नाम अपडेट नहीं हो सका।",
+    "SIGNED_IN_EMAIL": "लॉगिन ईमेल",
+    "SIGNED_IN_USERNAME": "यूज़रनेम",
+    "SUB_QUOTA_ADMINS": "एडमिन खाते",
+    "SUB_QUOTA_STORAGE": "स्टोरेज",
+    "SUB_STORAGE_NOT_TRACKED": "ट्रैक नहीं है",
+    "SUB_STORAGE_NOT_TRACKED_NOTE": "स्टोरेज उपयोग अभी केंद्रीय रूप से ट्रैक नहीं किया जा रहा है।",
+    "SUB_PROVIDER_MANAGED": "प्रबंधित सब्सक्रिप्शन"
   },
   "ADMIN_SECURITY": {
     "PAGE_TITLE": "लाइब्रेरी सुरक्षा",
@@ -8297,6 +8359,36 @@
       "SIG_MANAGER": "शाखा प्रबंधक हस्ताक्षर",
       "SIG_AUDITOR": "प्रशासन / ऑडिटर हस्ताक्षर",
       "SIG_TREASURY": "स्मार्ट लाइब्रेरी ट्रेजरी"
+    },
+    "RECORD_BTN": "निपटान दर्ज करें",
+    "MODAL_CREATE": {
+      "TITLE": "दैनिक निपटान दर्ज करें",
+      "DESCRIPTION": "सर्वर कैशबुक योग के विरुद्ध शाखा शिफ्ट नकद हैंडओवर जमा करें।",
+      "BRANCH": "शाखा",
+      "DATE": "निपटान तिथि",
+      "SHIFT": "शिफ्ट का नाम",
+      "CURRENCY": "मुद्रा",
+      "MANAGER_ID": "प्रबंधक UUID",
+      "MANAGER_NAME": "प्रबंधक का नाम (वैकल्पिक)",
+      "OPENING_CASH": "प्रारंभिक नकद",
+      "CASH_COLLECTED": "प्राप्त नकद",
+      "UPI_COLLECTED": "प्राप्त UPI",
+      "EXPENSES_PAID": "भुगतान खर्च",
+      "ACTUAL_HANDOVER": "वास्तविक हैंडओवर",
+      "BANK_REF": "बैंक संदर्भ / IMPS (वैकल्पिक)",
+      "SLIP_URL": "जमा पर्ची URL (वैकल्पिक)",
+      "NOTES": "प्रबंधक नोट्स (वैकल्पिक)",
+      "CANCEL": "रद्द करें",
+      "SUBMIT": "निपटान जमा करें",
+      "SUBMITTING": "जमा हो रहा है...",
+      "SUCCESS_TOAST": "दैनिक नकद निपटान सफलतापूर्वक दर्ज हुआ।",
+      "VAL_BRANCH": "मान्य शाखा UUID आवश्यक है।",
+      "VAL_DATE": "तिथि YYYY-MM-DD प्रारूप में होनी चाहिए।",
+      "VAL_SHIFT": "शिफ्ट का नाम 2–80 अक्षरों का होना चाहिए।",
+      "VAL_MANAGER_ID": "मान्य प्रबंधक UUID आवश्यक है।",
+      "VAL_CURRENCY": "3-अक्षर ISO मुद्रा कोड का उपयोग करें।",
+      "VAL_SLIP": "http(s) URL या सुरक्षित सापेक्ष पथ होना चाहिए।",
+      "VAL_AMOUNT": "मान्य गैर-ऋणात्मक राशि दर्ज करें।"
     }
   },
   "ADMIN_ASSETS_REGISTER": {
@@ -9370,7 +9462,12 @@
     "gapNotFoundBackToShiftGap": "शिफ्ट गैप विश्लेषण पर वापस जाएं",
     "gapErrorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
     "gapErrorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-    "gapErrorGeneric": "शिफ्ट गैप विश्लेषण लोड नहीं हो सका। कृपया पुनः प्रयास करें।"
+    "gapErrorGeneric": "शिफ्ट गैप विश्लेषण लोड नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "colCurrency": "मुद्रा",
+    "exportAuditCsv": "CSV निर्यात करें",
+    "exportAuditCsvSuccess": "शिफ्ट गैप ऑडिट CSV में निर्यात किया गया।",
+    "printAudit": "प्रिंट",
+    "quickFillCta": "त्वरित भरें"
   },
   "LEAVE_CONFIRM_APPROVE_TITLE": "अवकाश अनुरोध स्वीकृत करें?",
   "LEAVE_CONFIRM_REJECT_TITLE": "अवकाश अनुरोध अस्वीकृत करें?",

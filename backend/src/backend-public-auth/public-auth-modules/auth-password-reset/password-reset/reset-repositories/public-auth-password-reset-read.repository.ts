@@ -46,38 +46,29 @@ export class PublicAuthPasswordResetReadRepository {
   }
 
   /**
-   * Locks and fetches an active non-deleted, unconsumed, unrevoked, unexpired OTP by SHA-256 digest.
+   * Locks and fetches an active non-deleted, unconsumed, unrevoked, unexpired OTP bound strictly to `userId`.
    * @param manager Active transactional MASTER_DB EntityManager.
    * @param digest SHA-256 hex digest of the 6-digit OTP.
-   * @param userId Optional matched account UUID restricting lookup to that owner.
+   * @param userId Mandatory matched account UUID restricting lookup to that owner.
    */
   async findActiveOtpByDigest(
     manager: EntityManager,
     digest: string,
-    userId?: string,
+    userId: string,
   ): Promise<PublicAuthPasswordResetOtpDomain | null> {
+    if (!userId) return null;
     const rows = (await manager.query(
-      userId
-        ? `SELECT id::text AS id, user_id::text AS user_id, attempt_count, max_attempts
-           FROM public.password_reset_otps
-           WHERE user_id = $2::uuid
-             AND otp_digest = $1
-             AND consumed_at IS NULL
-             AND revoked_at IS NULL
-             AND deleted_at IS NULL
-             AND expires_at > clock_timestamp()
-           LIMIT 1
-           FOR UPDATE`
-        : `SELECT id::text AS id, user_id::text AS user_id, attempt_count, max_attempts
-           FROM public.password_reset_otps
-           WHERE otp_digest = $1
-             AND consumed_at IS NULL
-             AND revoked_at IS NULL
-             AND deleted_at IS NULL
-             AND expires_at > clock_timestamp()
-           LIMIT 1
-           FOR UPDATE`,
-      userId ? [digest, userId] : [digest],
+      `SELECT id::text AS id, user_id::text AS user_id, attempt_count, max_attempts
+       FROM public.password_reset_otps
+       WHERE user_id = $2::uuid
+         AND otp_digest = $1
+         AND consumed_at IS NULL
+         AND revoked_at IS NULL
+         AND deleted_at IS NULL
+         AND expires_at > clock_timestamp()
+       LIMIT 1
+       FOR UPDATE`,
+      [digest, userId],
     )) as PublicAuthPasswordResetOtpDbRow[];
 
     return rows[0] ? this.mapper.toOtpDomain(rows[0]) : null;
@@ -119,5 +110,31 @@ export class PublicAuthPasswordResetReadRepository {
       responseStatus: row.response_status,
       responsePayload: row.response_payload,
     };
+  }
+
+  /** Reads authoritative platform password policy (`superadmin_security_password_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformPasswordPolicy(
+    manager: EntityManager,
+  ): Promise<{ minLength: number; requireUpper: boolean; requireSymbol: boolean; requireNumbers: boolean | null } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT length, upper, symbol, require_numbers
+         FROM public.superadmin_security_password_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ length: number; upper: boolean; symbol: boolean; require_numbers: boolean | null }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        minLength: Math.max(8, Number(row.length) || 8),
+        requireUpper: Boolean(row.upper),
+        requireSymbol: Boolean(row.symbol),
+        requireNumbers: row.require_numbers ?? null,
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
   }
 }

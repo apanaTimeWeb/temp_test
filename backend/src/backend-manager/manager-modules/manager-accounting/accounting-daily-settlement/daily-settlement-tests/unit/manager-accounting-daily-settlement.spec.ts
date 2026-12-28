@@ -296,11 +296,11 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     assert.match(calls[0].sql, /'PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'/);
     assert.match(calls[0].sql, /WITH currency_ref AS/);
     assert.match(calls[0].sql, /public\.admin_security_deposits/);
-    assert.match(calls[0].sql, /status::text = 'HELD'/);
+    assert.doesNotMatch(calls[0].sql, /status::text = 'HELD'/);
     assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'CASH'/);
     assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'UPI'/);
     assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'CARD'/);
-    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'BANK'/);
+    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) IN \('BANK', 'BANK_TRANSFER'\)/);
     assert.match(calls[0].sql, /pendingApprovalCount/);
     assert.match(calls[0].sql, /discrepancyCount/);
     assert.match(calls[0].sql, /UPPER\(TRIM\(payment_method\)\) = 'CASH'/);

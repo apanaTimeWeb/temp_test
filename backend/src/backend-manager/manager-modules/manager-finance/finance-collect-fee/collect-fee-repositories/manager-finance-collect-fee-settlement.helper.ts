@@ -32,7 +32,7 @@ export async function isMemberPhoneBlacklistedTx(
   return rows.length > 0;
 }
 
-/** Posts balanced PAYMENT ledger entries splitting MEMBER_FEE_REVENUE and FINE_REVENUE. */
+/** Posts balanced PAYMENT ledger entries crediting ACCOUNTS_RECEIVABLE for accrued dues (prevents double-revenue), MEMBER_FEE_REVENUE for fresh revenue, and FINE_REVENUE for late fees. */
 export async function postPaymentRevenueJournalTx(
   manager: EntityManager,
   input: {
@@ -42,6 +42,7 @@ export async function postPaymentRevenueJournalTx(
     readonly businessDate: string;
     readonly mode: string;
     readonly amountBig: bigint;
+    readonly receivableSettledBig?: bigint;
     readonly lateFeeBig: bigint;
     readonly currency: string;
   },
@@ -55,27 +56,34 @@ export async function postPaymentRevenueJournalTx(
       String(input.mode).toUpperCase()
     ] ?? 'CASH_RECEIPTS';
 
-  if (input.amountBig > 0n && input.lateFeeBig > 0n) {
-    await manager.query(
-      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-              ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $11::bigint, $6),
-              ($12::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'FINE_REVENUE', 'CREDIT', $13::bigint, $6)`,
-      [
-        makeId(), input.libraryId, journalId, debitAcct, total.toString(), input.currency,
-        makeId(), input.branchId, input.paymentId, input.businessDate,
-        input.amountBig.toString(), makeId(), input.lateFeeBig.toString(),
-      ],
-    );
-    return;
-  }
+  const arBig = input.receivableSettledBig !== undefined && input.receivableSettledBig > 0n
+    ? (input.receivableSettledBig > input.amountBig ? input.amountBig : input.receivableSettledBig)
+    : 0n;
+  const directRevBig = input.amountBig - arBig;
 
-  const creditAcct = input.lateFeeBig > 0n && input.amountBig === 0n ? 'FINE_REVENUE' : 'MEMBER_FEE_REVENUE';
+  const lines: Array<{ account: string; direction: 'DEBIT' | 'CREDIT'; amount: bigint }> = [
+    { account: debitAcct, direction: 'DEBIT', amount: total },
+  ];
+  if (arBig > 0n) lines.push({ account: 'ACCOUNTS_RECEIVABLE', direction: 'CREDIT', amount: arBig });
+  if (directRevBig > 0n) lines.push({ account: 'MEMBER_FEE_REVENUE', direction: 'CREDIT', amount: directRevBig });
+  if (input.lateFeeBig > 0n) lines.push({ account: 'FINE_REVENUE', direction: 'CREDIT', amount: input.lateFeeBig });
+
+  const values: string[] = [];
+  const params: unknown[] = [];
+  for (const line of lines) {
+    const base = params.length;
+    params.push(
+      makeId(), input.libraryId, input.branchId, input.paymentId, input.businessDate,
+      journalId, line.account, line.direction, line.amount.toString(), input.currency,
+    );
+    values.push(
+      `($${base + 1}::uuid, $${base + 2}::uuid, $${base + 3}::uuid, 'PAYMENT', $${base + 4}::uuid, $${base + 5}::date, $${base + 6}::uuid, $${base + 7}, $${base + 8}, $${base + 9}::bigint, $${base + 10})`,
+    );
+  }
   await manager.query(
     `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-     VALUES ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-            ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $11, 'CREDIT', $5::bigint, $6)`,
-    [makeId(), input.libraryId, journalId, debitAcct, total.toString(), input.currency, makeId(), input.branchId, input.paymentId, input.businessDate, creditAcct],
+     VALUES ${values.join(', ')}`,
+    params,
   );
 }
 

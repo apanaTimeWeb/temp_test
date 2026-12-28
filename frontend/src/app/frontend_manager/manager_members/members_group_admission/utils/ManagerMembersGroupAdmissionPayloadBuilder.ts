@@ -69,11 +69,18 @@ export function buildGroupBatchPayload(
     }
   }
   const members: CreateManagerGroupAdmissionPayload['members'] = [];
+  let rowGrossMinorSum = 0;
   for (let i = 0; i < students.length; i += 1) {
     const st = students[i];
     const shiftQuery = (st.shift || '').trim().toLowerCase();
     const matchedShift = shiftQuery ? shifts.find((sh) => sh.name.toLowerCase() === shiftQuery || sh.id.toLowerCase() === shiftQuery) : undefined;
     if (!matchedShift) return { ok: false, errorKey: 'CREATE_FAILED', message: `Student row ${i + 1} (${st.name}) requires a valid active shift.` };
+    const rowPlanQuery = (st.plan || '').trim().toLowerCase();
+    const matchedRowPlan = rowPlanQuery
+      ? plans.find((p) => p.name.toLowerCase() === rowPlanQuery || p.id.toLowerCase() === rowPlanQuery)
+      : undefined;
+    const effectiveRowPlan = matchedRowPlan ?? selectedPlan;
+    rowGrossMinorSum += Math.max(0, Number(effectiveRowPlan.priceMinor ?? effectiveRowPlan.price_minor ?? planPriceMinor));
     const matchedSeat = resolvedSeats[i]!;
     const lockerPref = (st.lockerPreference || '').trim().toLowerCase();
     const matchedLocker = lockerPref ? lockers.find((l) => l.lockerCode.toLowerCase() === lockerPref || l.id.toLowerCase() === lockerPref) : undefined;
@@ -83,6 +90,7 @@ export function buildGroupBatchPayload(
     members.push({
       fullName: st.name.trim(), phone: st.phone.trim(),
       ...(st.email?.trim() ? { email: st.email.trim() } : {}),
+      ...(matchedRowPlan ? { planId: matchedRowPlan.id } : {}),
       shiftId: matchedShift.id, seatId: matchedSeat.id,
       ...(matchedLocker ? { lockerId: matchedLocker.id } : {}),
       ...(st.gender ? { gender: st.gender } : {}),
@@ -98,7 +106,7 @@ export function buildGroupBatchPayload(
     });
   }
 
-  const grossMinor = Math.max(0, planPriceMinor * members.length);
+  const grossMinor = Math.max(0, rowGrossMinorSum);
   const discountMinor = Math.min(grossMinor, Math.max(0, parseGroupRupeesToMinor(meta?.discountRupees ?? 0)));
   const netMinor = Math.max(0, grossMinor - discountMinor);
   const amountPaidMinor = meta?.amountPaidRupees !== undefined && Number.isFinite(meta.amountPaidRupees)

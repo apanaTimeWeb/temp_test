@@ -9,6 +9,9 @@ import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-fe
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
 import {
+  getCycleMonths,
+  majorToMinorBigInt,
+  minorToMajor,
   toDisplayBillingCycle,
   toDisplaySubscriptionStatus,
   toLifecycleSubscriptionStatus,
@@ -78,6 +81,19 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
 
       const nextStatus = toLifecycleSubscriptionStatus(input.status);
       const nextCycle = toStorageBillingCycle(input.cycle);
+      const cycleMonthsBig = BigInt(getCycleMonths(nextCycle));
+      const nextMrrMinor = majorToMinorBigInt(input.mrr);
+      if (
+        input.plan.trim().toLowerCase() !== existing.planName.trim().toLowerCase() &&
+        nextStatus !== 'CANCELLED' &&
+        nextStatus !== 'EXPIRED' &&
+        this.repository.checkPlanDowngradeQuotasAsync
+      ) {
+        await this.repository.checkPlanDowngradeQuotasAsync({
+          libraryId: existing.libraryId,
+          planName: input.plan,
+        });
+      }
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
 
@@ -101,9 +117,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
         planName: input.plan,
         billingCycle: nextCycle,
         displayCycle: toDisplayBillingCycle(nextCycle),
-        mrr: Math.round(input.mrr * 100) / 100,
-        recurringAmountMinor: String(Math.round(input.mrr * 100)),
-        currency: existing.currency ?? 'INR',
+        mrr: minorToMajor(nextMrrMinor),
+        recurringAmountMinor: nextStatus === 'DRAFT' || nextStatus === 'TRIAL' ? null : (nextMrrMinor * cycleMonthsBig).toString(),
+        currency: nextStatus === 'DRAFT' || nextStatus === 'TRIAL' ? null : (existing.currency ?? 'INR'),
         status: nextStatus,
         displayStatus: toDisplaySubscriptionStatus(nextStatus),
         expiresAt: resolvedExpiresAt,

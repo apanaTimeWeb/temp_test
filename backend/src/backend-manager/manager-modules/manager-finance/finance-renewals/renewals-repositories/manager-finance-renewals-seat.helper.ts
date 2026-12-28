@@ -46,9 +46,24 @@ export async function resolveRenewalActorDisplayName(
 async function releaseMemberSeatAndExpireSubTx(
   manager: EntityManager,
   libraryId: string,
-  member: { id: string; branch_id: string; seat_id: string | null },
+  member: { id: string; branch_id: string; seat_id: string | null; locker_id?: string | null },
   businessDate?: string,
 ): Promise<void> {
+  if (member.locker_id) {
+    // Release locker back to FREE while preserving physical key_number (never wipe key_number = NULL).
+    await manager.query(
+      `UPDATE public.admin_lockers
+          SET status = 'FREE'::public.admin_lockers_status_enum,
+              allotted_member_id = NULL,
+              allotted_date = NULL,
+              expiry_date = NULL,
+              revision = revision + 1,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
+          AND allotted_member_id = $4::uuid AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.locker_id, member.id],
+    );
+  }
   if (member.seat_id) {
     // Only mark seat FREE when no other ACTIVE member occupies the same seat (e.g. different shift).
     await manager.query(
@@ -76,7 +91,7 @@ async function releaseMemberSeatAndExpireSubTx(
   }
   await manager.query(
     `UPDATE public.admin_members
-        SET seat_id = NULL, status = 'EXPIRED'::public.admin_members_status_enum, revision = revision + 1, updated_at = NOW()
+        SET seat_id = NULL, locker_id = NULL, status = 'EXPIRED'::public.admin_members_status_enum, revision = revision + 1, updated_at = NOW()
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
         AND status::text <> 'BLOCKED' AND deleted_at IS NULL`,
     [libraryId, member.branch_id, member.id],
@@ -99,10 +114,10 @@ export async function releaseSingleSeatTx(
   businessDate?: string,
 ): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
   const rows = (await manager.query(
-    `SELECT id, branch_id, seat_id, status::text AS status FROM public.admin_members
+    `SELECT id, branch_id, seat_id, locker_id, status::text AS status FROM public.admin_members
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
     [libraryId, memberId],
-  )) as Array<{ id: string; branch_id: string; seat_id: string | null; status?: string }>;
+  )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; status?: string }>;
   const member = rows[0];
   if (!member) throw new ManagerFinanceRenewalsNotFoundException('Member not found');
   if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
@@ -134,13 +149,13 @@ export async function autoReleaseSeatsTx(
     branchWhere = ` AND branch_id = $${params.length}::uuid`;
   }
   const candidates = (await manager.query(
-    `SELECT id, branch_id, seat_id FROM public.admin_members
+    `SELECT id, branch_id, seat_id, locker_id FROM public.admin_members
       WHERE library_id = $1::uuid${branchWhere} AND deleted_at IS NULL AND expiry_date IS NOT NULL
         AND status::text <> 'BLOCKED'
-        AND expiry_date < ($2::date - $3::int) AND seat_id IS NOT NULL
+        AND expiry_date < ($2::date - $3::int) AND (seat_id IS NOT NULL OR locker_id IS NOT NULL)
       FOR UPDATE`,
     params,
-  )) as Array<{ id: string; branch_id: string; seat_id: string }>;
+  )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null }>;
   if (candidates.length === 0) return { releasedCount: 0, releasedIds: [] };
 
   const memberIds: string[] = [];

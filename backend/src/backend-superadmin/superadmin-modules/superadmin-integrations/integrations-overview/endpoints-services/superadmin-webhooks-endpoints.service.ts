@@ -1,12 +1,19 @@
 // RESPONSIBILITY: Application service for webhooks-endpoints: orchestrates SuperadminWebhooksEndpointsReadRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminWebhooksEndpointsCommandController | SuperadminWebhooksEndpointsQueryController -> SuperadminWebhooksEndpointsService -> SuperadminWebhooksEndpointsReadRepository
 
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { lookup as dnsLookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 
 import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
+
+import {
+  decryptSecretEnvelope,
+  encryptSecretEnvelope,
+  resolveVaultKey,
+} from '@/core/security/core-secret-vault.helper.js';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
@@ -21,6 +28,39 @@ import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modu
 
 export type { WebhookEndpointRecord };
 
+function isPrivateOrReservedIp(rawIp: string): boolean {
+  const lower = rawIp.toLowerCase();
+  if (lower === '::' || lower === '::1' || lower === '0:0:0:0:0:0:0:1' || lower === '0:0:0:0:0:0:0:0') {
+    return true;
+  }
+  if (lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80') || lower.startsWith('ff')) {
+    return true;
+  }
+  if (lower.startsWith('::ffff:')) {
+    const mapped = lower.slice('::ffff:'.length);
+    if (isIP(mapped) === 4) return isPrivateOrReservedIp(mapped);
+    const hexParts = mapped.split(':');
+    if (hexParts.length === 2 && /^[0-9a-f]{1,4}$/.test(hexParts[0]) && /^[0-9a-f]{1,4}$/.test(hexParts[1])) {
+      const hi = Number.parseInt(hexParts[0], 16);
+      const lo = Number.parseInt(hexParts[1], 16);
+      const ipv4 = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+      return isPrivateOrReservedIp(ipv4);
+    }
+    return true;
+  }
+  if (isIP(lower) === 4) {
+    const octets = lower.split('.').map(Number);
+    if (octets.length !== 4 || octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+    const [a, b] = octets;
+    if (a === 0 || a === 10 || a === 127 || a >= 224) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+  }
+  return false;
+}
+
 function isSafeWebhookUrl(rawUrl: string): boolean {
   let parsed: URL;
   try {
@@ -34,24 +74,8 @@ function isSafeWebhookUrl(rawUrl: string): boolean {
     return false;
   }
   const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
-  if (isIP(bare) !== 0) {
-    if (
-      bare === '::1' ||
-      bare.startsWith('127.') ||
-      bare.startsWith('10.') ||
-      bare.startsWith('192.168.') ||
-      bare.startsWith('169.254.') ||
-      bare.startsWith('0.') ||
-      bare.toLowerCase().startsWith('fc') ||
-      bare.toLowerCase().startsWith('fd') ||
-      bare.toLowerCase().startsWith('fe80')
-    ) {
-      return false;
-    }
-    const octets = bare.split('.').map(Number);
-    if (octets.length === 4 && octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) {
-      return false;
-    }
+  if (isIP(bare) !== 0 && isPrivateOrReservedIp(bare)) {
+    return false;
   }
   return true;
 }
@@ -81,9 +105,54 @@ export const WebhookEndpointUpdateSchema = z
   })
   .strict();
 
+export type WebhookDnsLookupFn = (hostname: string) => Promise<ReadonlyArray<{ readonly address: string; readonly family: number }>>;
+
+const defaultDnsLookup: WebhookDnsLookupFn = async (hostname: string) => {
+  const results = await dnsLookup(hostname, { all: true, verbatim: true });
+  return Array.isArray(results) ? results : [];
+};
+
 @Injectable()
 export class SuperadminWebhooksEndpointsService {
-  constructor(@Optional() private readonly repo?: SuperadminWebhooksEndpointsReadRepository) {}
+  private readonly dnsLookup: WebhookDnsLookupFn;
+
+  constructor(
+    @Optional() private readonly repo?: SuperadminWebhooksEndpointsReadRepository,
+    @Optional() dnsLookupFn?: WebhookDnsLookupFn,
+  ) {
+    this.dnsLookup = dnsLookupFn ?? defaultDnsLookup;
+  }
+
+  private async assertSafeWebhookUrlWithDns(rawUrl: string): Promise<void> {
+    if (!isSafeWebhookUrl(rawUrl)) {
+      throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.ENDPOINTS.UNSAFE_URL');
+    }
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.toLowerCase();
+    const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+    if (isIP(bare) !== 0) {
+      if (isPrivateOrReservedIp(bare)) {
+        throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.ENDPOINTS.UNSAFE_URL');
+      }
+      return;
+    }
+    let resolved: ReadonlyArray<{ readonly address: string; readonly family: number }>;
+    try {
+      resolved = await this.dnsLookup(bare);
+    } catch (err) {
+      // Allow offline/unresolved hostnames during registration (e.g. air-gapped tests); reject any private IP when DNS resolves.
+      const code = (err as { code?: string } | null)?.code;
+      if (code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'ENODATA' || code === 'ESERVFAIL') {
+        return;
+      }
+      throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.ENDPOINTS.DNS_LOOKUP_FAILED');
+    }
+    for (const record of resolved) {
+      if (record.address && isPrivateOrReservedIp(record.address)) {
+        throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.ENDPOINTS.UNSAFE_URL_RESOLVED_IP');
+      }
+    }
+  }
 
   private assertRepository(): SuperadminWebhooksEndpointsReadRepository {
     if (!this.repo) {
@@ -125,7 +194,11 @@ export class SuperadminWebhooksEndpointsService {
     if (!parsed.success) {
       throw new SuperadminWebhooksEndpointsValidationException(formatIntegrationsZodIssues(parsed.error));
     }
-    const secretMasked = `whsec_••••••••••••${randomBytes(2).toString('hex')}`;
+    await this.assertSafeWebhookUrlWithDns(parsed.data.url);
+    const rawSecret = `whsec_${randomBytes(24).toString('hex')}`;
+    const secretMasked = `whsec_••••••••••••${rawSecret.slice(-4)}`;
+    const vaultKey = resolveVaultKey(process.env, ['INTEGRATION_ENCRYPTION_KEY', 'MFA_ENCRYPTION_KEY']);
+    const secretEncrypted = vaultKey ? encryptSecretEnvelope(rawSecret, vaultKey) : null;
     const record: WebhookEndpointRecord = {
       id: randomUUID(),
       libraryId: parsed.data.libraryId,
@@ -138,7 +211,7 @@ export class SuperadminWebhooksEndpointsService {
       successRate: '100%',
       createdAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId });
+    return this.assertRepository().saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId }, secretEncrypted);
   }
 
   /**
@@ -157,6 +230,9 @@ export class SuperadminWebhooksEndpointsService {
     const parsed = WebhookEndpointUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminWebhooksEndpointsValidationException(formatIntegrationsZodIssues(parsed.error));
+    }
+    if (parsed.data.url) {
+      await this.assertSafeWebhookUrlWithDns(parsed.data.url);
     }
     const repo = this.assertRepository();
     const existing = await repo.findByIdAsync(cleanId);
@@ -198,20 +274,71 @@ export class SuperadminWebhooksEndpointsService {
     if (!cleanId) {
       throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.WEBHOOK_ID.REQUIRED');
     }
-    const existing = await this.assertRepository().findByIdAsync(cleanId);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(cleanId);
     if (!existing) {
       throw new SuperadminWebhooksEndpointsNotFoundException(cleanId);
     }
-    if (!isSafeWebhookUrl(existing.url)) {
-      throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.ENDPOINTS.UNSAFE_URL');
-    }
-    return {
+    await this.assertSafeWebhookUrlWithDns(existing.url);
+    const payloadJson = JSON.stringify({
+      event: 'webhook.ping',
       webhookId: cleanId,
-      url: existing.url,
-      statusCode: HttpStatus.OK,
-      responseSnippet: `Ping verified for ${existing.url}`,
-      pingedAt: new Date().toISOString(),
+      timestamp: new Date().toISOString(),
       actorId: actor.actorId,
-    };
+    });
+    let signatureHeader: string | null = null;
+    const vaultKey = resolveVaultKey(process.env, ['INTEGRATION_ENCRYPTION_KEY', 'MFA_ENCRYPTION_KEY']);
+    if (vaultKey && typeof repo.findEncryptedSecretByIdAsync === 'function') {
+      const enc = await repo.findEncryptedSecretByIdAsync(cleanId);
+      if (enc) {
+        try {
+          const signingSecret = decryptSecretEnvelope(enc, vaultKey);
+          signatureHeader = `sha256=${createHmac('sha256', signingSecret).update(payloadJson).digest('hex')}`;
+        } catch {
+          signatureHeader = null;
+        }
+      }
+    }
+    const pingedAt = new Date().toISOString();
+    try {
+      const response = await fetch(existing.url, {
+        method: 'POST',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Webhook-Event': 'webhook.ping',
+          'X-Webhook-Id': cleanId,
+          ...(signatureHeader ? { 'X-Webhook-Signature': signatureHeader } : {}),
+        },
+        body: payloadJson,
+      });
+      const snippet = (await response.text().catch(() => '')).slice(0, 240);
+      const delivered = response.status >= 200 && response.status < 300;
+      if (delivered) {
+        await repo.saveAsync({ ...existing, lastDeliveredAt: pingedAt }, { actorId: actor.actorId, roleId: actor.roleId }).catch(() => undefined);
+      }
+      return {
+        webhookId: cleanId,
+        url: existing.url,
+        delivered,
+        verified: delivered && Boolean(signatureHeader),
+        statusCode: response.status,
+        responseSnippet: snippet || `HTTP ${response.status}`,
+        pingedAt,
+        actorId: actor.actorId,
+      };
+    } catch (err) {
+      return {
+        webhookId: cleanId,
+        url: existing.url,
+        delivered: false,
+        verified: false,
+        statusCode: HttpStatus.BAD_GATEWAY,
+        responseSnippet: err instanceof Error ? err.message.slice(0, 200) : 'Outbound webhook ping failed.',
+        pingedAt,
+        actorId: actor.actorId,
+      };
+    }
   }
 }

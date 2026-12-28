@@ -123,6 +123,33 @@ export async function executePayrollEdit(input: PayrollEditInput): Promise<Admin
   return updated;
 }
 
+/** Computes active calendar days and prorated base salary (BigInt minor units) for join/exit dates inside payrollMonth (FIN-08). */
+function computeProratedBaseMinor(
+  baseMinor: bigint,
+  payrollMonth: string,
+  joiningDate?: string | null,
+  exitDate?: string | null,
+): { readonly activeDays: number; readonly daysInMonth: number; readonly proratedMinor: bigint } {
+  const match = /^(\d{4})-(\d{2})$/.exec(payrollMonth.trim());
+  if (!match) return { activeDays: 30, daysInMonth: 30, proratedMinor: baseMinor };
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const monthStart = `${match[1]}-${match[2]}-01`;
+  const monthEnd = `${match[1]}-${match[2]}-${String(daysInMonth).padStart(2, '0')}`;
+  const effectiveStart = joiningDate && joiningDate > monthStart ? joiningDate : monthStart;
+  const effectiveEnd = exitDate && exitDate < monthEnd ? exitDate : monthEnd;
+  if (effectiveStart > monthEnd || effectiveEnd < monthStart || effectiveEnd < effectiveStart) {
+    return { activeDays: 0, daysInMonth, proratedMinor: 0n };
+  }
+  const startMs = Date.parse(`${effectiveStart}T00:00:00Z`);
+  const endMs = Date.parse(`${effectiveEnd}T00:00:00Z`);
+  const activeDays = Math.min(daysInMonth, Math.max(0, Math.floor((endMs - startMs) / 86_400_000) + 1));
+  if (activeDays === daysInMonth) return { activeDays, daysInMonth, proratedMinor: baseMinor };
+  const proratedMinor = (baseMinor * BigInt(activeDays) + BigInt(Math.floor(daysInMonth / 2))) / BigInt(daysInMonth);
+  return { activeDays, daysInMonth, proratedMinor };
+}
+
 /** Idempotently generates PENDING draft payrolls for all active staff missing an entry in payrollMonth. */
 export async function executePayrollAutoGenerate(input: PayrollAutoGenerateInput): Promise<PayrollAutoGenerateResult> {
   await input.manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
@@ -139,20 +166,25 @@ export async function executePayrollAutoGenerate(input: PayrollAutoGenerateInput
       continue;
     }
     const baseMinor = BigInt(staff.baseSalaryMinor || '0');
-    const safeGross = baseMinor > 0n ? baseMinor : 0n;
+    const safeBase = baseMinor > 0n ? baseMinor : 0n;
+    const proration = computeProratedBaseMinor(safeBase, input.payrollMonth, staff.joiningDate, staff.exitDate);
+    if (proration.activeDays === 0) {
+      skippedCount += 1;
+      continue;
+    }
     const created = await input.writeRepository.createPayroll(input.manager, {
       libraryId: input.libraryId,
       branchId: staff.branchId,
       staffId: staff.id,
       payrollMonth: input.payrollMonth,
-      grossAmountMinor: safeGross.toString(),
+      grossAmountMinor: proration.proratedMinor.toString(),
       allowancesMinor: '0',
       deductionsMinor: '0',
       advanceSalaryDeductionMinor: '0',
-      netAmountMinor: safeGross.toString(),
+      netAmountMinor: proration.proratedMinor.toString(),
       currency: staff.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY,
       createdBy: input.actor.actorId,
-      attendanceStats: null,
+      attendanceStats: proration.activeDays < proration.daysInMonth ? { totalWorkingDays: proration.daysInMonth, presentDays: proration.activeDays } : null,
     });
     items.push(created);
   }

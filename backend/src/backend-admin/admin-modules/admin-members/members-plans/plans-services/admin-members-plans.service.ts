@@ -108,11 +108,12 @@ export class AdminMembersPlansService {
     }
   }
 
-  private async assertShiftsExist(manager: EntityManager, libraryId: string, shiftIds: string[]): Promise<void> {
+  private async assertShiftsExist(manager: EntityManager, libraryId: string, shiftIds: string[], branchApplicability?: string | null): Promise<void> {
     if (shiftIds.length === 0) return;
-    const validCount = await this.repository.countValidShifts(manager, libraryId, shiftIds);
+    const scopedBranchId = await this.repository.resolveBranchScopeId(manager, libraryId, branchApplicability);
+    const validCount = await this.repository.countValidShifts(manager, libraryId, shiftIds, scopedBranchId);
     if (validCount !== shiftIds.length) {
-      throw new AdminMembersPlansValidationException('One or more selected shifts do not exist or are inactive');
+      throw new AdminMembersPlansValidationException('One or more selected shifts do not exist, are inactive, or belong to another branch');
     }
   }
 
@@ -188,7 +189,7 @@ export class AdminMembersPlansService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        await this.assertShiftsExist(manager, validLibraryId, binding.applicableShiftIds);
+        await this.assertShiftsExist(manager, validLibraryId, binding.applicableShiftIds, dto.branchApplicability ?? 'ALL');
         const created = await this.repository.createPlan(manager, {
           libraryId: validLibraryId, name: dto.name.trim(), priceMinor: dto.priceMinor, currency: dto.currency ?? ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY,
           durationLabel: dto.durationLabel.trim(), durationDays: dto.durationDays, features: dto.features ?? [],
@@ -229,9 +230,7 @@ export class AdminMembersPlansService {
         const nextComparePrice = dto.comparePriceMinor !== undefined
           ? dto.comparePriceMinor
           : (existing.compare_price_minor !== null && existing.compare_price_minor !== undefined ? Number(existing.compare_price_minor) : null);
-        if (dto.comparePriceMinor !== undefined && dto.comparePriceMinor !== null) {
-          this.assertComparePrice(nextPriceMinor, nextComparePrice);
-        }
+        this.assertComparePrice(nextPriceMinor, nextComparePrice);
         const shouldUpdateBinding = dto.applicableShiftIds !== undefined || dto.shiftSelectionMode !== undefined;
         const binding = shouldUpdateBinding
           ? this.normalizeShiftBinding(
@@ -239,7 +238,8 @@ export class AdminMembersPlansService {
               dto.shiftSelectionMode ?? existing.shift_selection_mode ?? undefined,
             )
           : null;
-        if (binding) await this.assertShiftsExist(manager, validLibraryId, binding.applicableShiftIds);
+        const nextBranchApplicability = dto.branchApplicability?.trim() ?? existing.branch_applicability ?? 'ALL';
+        if (binding) await this.assertShiftsExist(manager, validLibraryId, binding.applicableShiftIds, nextBranchApplicability);
         const updated = await this.repository.updatePlan(manager, validLibraryId, validPlanId, {
           name: dto.name?.trim(), priceMinor: dto.priceMinor, durationLabel: dto.durationLabel?.trim(),
           durationDays: dto.durationDays, features: dto.features, shiftRatesMinor: dto.shiftRatesMinor,

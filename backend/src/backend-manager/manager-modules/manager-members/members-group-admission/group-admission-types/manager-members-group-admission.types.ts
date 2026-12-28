@@ -21,6 +21,7 @@ export interface ManagerGroupSqlRow {
   readonly member_count: number;
   readonly discount_minor: string;
   readonly total_fee_minor: string;
+  readonly due_minor?: string | null;
   readonly currency: string;
   readonly status: string;
   readonly created_at?: string;
@@ -29,7 +30,14 @@ export interface ManagerGroupSqlRow {
 
 export interface ManagerGroupOptionsPayload {
   readonly branchId?: string;
-  readonly plans: ReadonlyArray<{ id: string; name: string; priceMinor: number }>;
+  readonly plans: ReadonlyArray<{
+    id: string;
+    name: string;
+    priceMinor: number;
+    comparePriceMinor?: number | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: string;
+  }>;
   readonly shifts: ReadonlyArray<{ id: string; name: string }>;
   readonly availableSeats: ReadonlyArray<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;
   readonly seats: ReadonlyArray<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;
@@ -40,6 +48,7 @@ export interface ManagerGroupMemberWriteItem {
   readonly fullName: string;
   readonly phone: string;
   readonly email?: string;
+  readonly planId?: string;
   readonly shiftId: string;
   readonly seatId: string;
   readonly lockerId?: string;

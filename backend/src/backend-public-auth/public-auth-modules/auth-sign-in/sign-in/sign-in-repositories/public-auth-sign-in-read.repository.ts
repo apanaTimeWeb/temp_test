@@ -16,6 +16,8 @@ import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-au
  * `public.permission_role_assignments`, `public.user_login_attempts`, and `public.libraries`
  * (tables owned by `src/core/identity`, `src/core/authorization`, and `src/core/tenant-registry`).
  */
+import { isIpAllowedByPolicy } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
+
 @Injectable()
 export class PublicAuthSignInReadRepository {
   private readonly logger = new Logger(PublicAuthSignInReadRepository.name);
@@ -30,11 +32,37 @@ export class PublicAuthSignInReadRepository {
               u.display_name,
               u.password_hash,
               u.status,
-              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password
+              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password,
+              COALESCE((to_jsonb(u)->>'mfa_enabled')::boolean, false) AS mfa_enabled,
+              to_jsonb(u)->>'mfa_secret_encrypted' AS mfa_secret_encrypted,
+              to_jsonb(u)->'mfa_recovery_codes_hashes' AS mfa_recovery_codes_hashes
        FROM public.users u
        WHERE lower(btrim(u.email)) = $1 AND u.deleted_at IS NULL
        LIMIT 1`,
       [normalizedEmail],
+    )) as PublicAuthSignInUserDbRow[];
+
+    const row = rows[0];
+    return row ? this.mapper.toDomain(row) : null;
+  }
+
+  /** Finds and locks an active user by UUID for MFA verification and atomic recovery-code consumption. */
+  async findUserByIdForMfa(manager: EntityManager, userId: string): Promise<PublicAuthSignInUserDomain | null> {
+    const rows = (await manager.query(
+      `SELECT u.id::text AS id,
+              u.email,
+              u.display_name,
+              u.password_hash,
+              u.status,
+              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password,
+              COALESCE((to_jsonb(u)->>'mfa_enabled')::boolean, false) AS mfa_enabled,
+              to_jsonb(u)->>'mfa_secret_encrypted' AS mfa_secret_encrypted,
+              to_jsonb(u)->'mfa_recovery_codes_hashes' AS mfa_recovery_codes_hashes
+       FROM public.users u
+       WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+       LIMIT 1
+       FOR UPDATE`,
+      [userId],
     )) as PublicAuthSignInUserDbRow[];
 
     const row = rows[0];
@@ -117,14 +145,14 @@ export class PublicAuthSignInReadRepository {
     };
   }
 
-  /** Verifies that a tenant library remains active (not deleted or suspended). */
+  /** Verifies that a tenant library remains active or on trial (blocks SUSPENDED, DRAFT, MAINTENANCE, etc.). */
   async isLibraryActive(manager: EntityManager, libraryId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id
        FROM public.libraries
        WHERE id = $1::uuid
          AND deleted_at IS NULL
-         AND UPPER(COALESCE(status, '')) <> 'SUSPENDED'
+         AND UPPER(COALESCE(status, '')) IN ('ACTIVE', 'TRIAL')
        LIMIT 1`,
       [libraryId],
     )) as Array<{ id: string }>;
@@ -181,5 +209,79 @@ export class PublicAuthSignInReadRepository {
       maxFailedAttempts: Number.isFinite(Number(row.max_failed_attempts)) ? Number(row.max_failed_attempts) : 5,
       ipAllowlist: allowlist,
     };
+  }
+
+  /** Reads authoritative platform login policy (`superadmin_security_login_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformLoginPolicy(
+    manager: EntityManager,
+  ): Promise<{ maxFailed: number; lockDurationMinutes: number; sessionTimeoutMinutes: number; forceLogout: boolean } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT max_failed, lock_duration, session_timeout, force_logout
+         FROM public.superadmin_security_login_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ max_failed: number; lock_duration: number; session_timeout: number; force_logout: boolean }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        maxFailed: Math.max(3, Number(row.max_failed) || 5),
+        lockDurationMinutes: Math.max(1, Number(row.lock_duration) || 15),
+        sessionTimeoutMinutes: Math.max(1, Number(row.session_timeout) || 1440),
+        forceLogout: Boolean(row.force_logout),
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
+  }
+
+  /** Evaluates active `superadmin_security_ip_firewall_records` CIDR rules (`ALLOW` overrides `BLOCK`; empty/invalid IP fails open). */
+  async evaluatePlatformIpRules(manager: EntityManager, ipAddress?: string | null): Promise<boolean> {
+    const clean = (ipAddress ?? '').trim().replace(/^::ffff:/i, '');
+    if (!clean || !/^[0-9a-fA-F.:]+$/.test(clean)) return true;
+    try {
+      const rows = (await manager.query(
+        `SELECT cidr, action
+         FROM public.superadmin_security_ip_firewall_records
+         WHERE deleted_at IS NULL AND btrim(COALESCE(cidr, '')) <> ''
+         LIMIT 500`,
+      )) as Array<{ cidr: string; action: string }>;
+      if (rows.length === 0) return true;
+      const matched = rows.filter((r) => isIpAllowedByPolicy(clean, [r.cidr]));
+      if (matched.length === 0) return true;
+      if (matched.some((r) => ['ALLOW', 'ALLOWED'].includes(String(r.action).toUpperCase()))) return true;
+      return !matched.some((r) => ['BLOCK', 'BLOCKED'].includes(String(r.action).toUpperCase()));
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01' || code === '22P02') return true;
+      throw err;
+    }
+  }
+
+  /** Reads authoritative platform MFA policy (`superadmin_security_mfa_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformMfaPolicy(
+    manager: EntityManager,
+  ): Promise<{ enabled: boolean; enforceSuperadminsOnly: boolean; requireForAdmins: boolean | null } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT enabled, enforced_for_superadmin, enforced_for_library_admin
+         FROM public.superadmin_security_mfa_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ enabled: boolean; enforced_for_superadmin: boolean; enforced_for_library_admin: boolean }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        enabled: Boolean(row.enabled),
+        enforceSuperadminsOnly: Boolean(row.enforced_for_superadmin) && !Boolean(row.enforced_for_library_admin),
+        requireForAdmins: Boolean(row.enforced_for_library_admin),
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
   }
 }

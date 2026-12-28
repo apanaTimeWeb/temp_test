@@ -139,6 +139,21 @@ export function ManagerLockersManagementVacateModal({
               <span>{tManagerUi('net_refund_payable')}</span>
               <span className="text-success">{netRefund !== null ? formatManagerLockerInr(netRefund, true) : 'Not configured'}</span>
             </div>
+            {keyStatus === 'lost' && lostKeyFee === null && (
+              <p className="pt-1 text-xs text-warning-text" role="alert">
+                No Admin locker policy is configured for this branch, so ₹0 lost-key fine will be recorded unless you configure a policy first.
+              </p>
+            )}
+            {keyStatus === 'lost' && depositAmount !== null && lostKeyFee !== null && lostKeyFee > depositAmount && (
+              <p className="pt-1 text-xs text-danger-text" role="alert">
+                Lost-key fine exceeds held deposit by {formatManagerLockerInr(lostKeyFee - depositAmount, true)}. The excess balance will be posted as a PENDING fine on the member account.
+              </p>
+            )}
+            {depositAmount !== null && netRefund !== null && netRefund > 0 && (
+              <p className="pt-1 text-xs text-warning-text">
+                Vacating releases the locker and records any lost-key deduction. Complete the actual {formatManagerLockerInr(netRefund, true)} payout in Admin Finance → Refunds / Security Deposits before handing over cash.
+              </p>
+            )}
           </div>
 
           {/* Remarks */}

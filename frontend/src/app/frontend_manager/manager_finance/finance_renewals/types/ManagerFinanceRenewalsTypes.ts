@@ -19,6 +19,8 @@ export interface RenewalListRecord {
   studentName: string;
   smartId: string;
   shift: string;
+  shiftId?: string;
+  shiftMonthlyPriceMinor?: number;
   plan: string;
   planId?: string;
   planPriceMinor?: number;

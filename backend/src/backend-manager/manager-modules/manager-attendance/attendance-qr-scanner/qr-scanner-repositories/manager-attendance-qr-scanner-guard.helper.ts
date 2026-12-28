@@ -60,18 +60,42 @@ export async function resolveVerifiedQrMemberTx(
     if (!verified) {
       throw new ManagerAttendanceQrScannerForbiddenException('Invalid or tampered QR token signature.');
     }
-    if (verified.smartId) {
-      lookupCode = verified.smartId.trim();
-    } else if (verified.cardId) {
+    if (verified.cardId) {
       const cardRows = (await manager.query(
-        `SELECT member_id::text AS member_id FROM public.manager_member_id_cards
+        `SELECT member_id::text AS member_id, status::text AS status FROM public.manager_member_id_cards
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, verified.cardId],
-      )) as Array<{ member_id?: string }>;
+      )) as Array<{ member_id?: string; status?: string }>;
       if (!cardRows[0]?.member_id) {
         throw new ManagerAttendanceQrScannerNotFoundException('Signed QR card not found in tenant scope.');
       }
+      if (String(cardRows[0].status ?? '').toUpperCase() !== 'ACTIVE') {
+        throw new ManagerAttendanceQrScannerForbiddenException('This ID card has been revoked or deactivated. Request the latest active card.');
+      }
       lookupCode = cardRows[0].member_id;
+    } else if (verified.smartId) {
+      // OPS-04: Fail closed unless the latest non-deleted ID card is ACTIVE (and matches issuedDate if present).
+      const cardRows = (await manager.query(
+        `SELECT c.status::text AS status, c.issued_date::text AS issued_date
+           FROM public.manager_member_id_cards c
+           JOIN public.admin_members m ON m.id = c.member_id AND m.library_id = c.library_id AND m.deleted_at IS NULL
+          WHERE c.library_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND c.deleted_at IS NULL
+          ORDER BY c.created_at DESC, c.id DESC
+          LIMIT 1`,
+        [libraryId, verified.smartId.trim()],
+      )) as Array<{ status?: string; issued_date?: string | null }>;
+      if (!cardRows[0]) {
+        throw new ManagerAttendanceQrScannerForbiddenException('No active ID card record found for this signed QR token.');
+      }
+      if (String(cardRows[0].status ?? '').toUpperCase() !== 'ACTIVE') {
+        throw new ManagerAttendanceQrScannerForbiddenException('This ID card has been revoked or deactivated. Request the latest active card.');
+      }
+      const latestIssuedDate = cardRows[0].issued_date ? String(cardRows[0].issued_date).slice(0, 10) : null;
+      const tokenIssuedDate = verified.issuedDate ? String(verified.issuedDate).slice(0, 10) : null;
+      if (tokenIssuedDate && latestIssuedDate && tokenIssuedDate !== latestIssuedDate) {
+        throw new ManagerAttendanceQrScannerForbiddenException('This QR token belongs to an outdated ID card. Request the latest active card.');
+      }
+      lookupCode = verified.smartId.trim();
     } else {
       throw new ManagerAttendanceQrScannerForbiddenException('Signed QR token missing member identity.');
     }

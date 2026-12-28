@@ -84,6 +84,64 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     } catch (error) { mapDirectoryPgError(error, 'USERS.DIRECTORY.QUERY_FAILED'); }
   }
 
+  private async assertNotLastPrivilegedUserTx(
+    tx: { query(sql: string, params?: unknown[]): Promise<unknown> },
+    userId: string,
+    nextRole: SuperadminDirectoryUserRecord['role'] | null,
+    nextStatus: SuperadminDirectoryUserRecord['status'] | null,
+  ): Promise<void> {
+    if (!UUID_REGEX.test(userId)) return;
+    const assigned = (await tx.query(
+      `SELECT LOWER(r.name) AS role_name, rua.library_id::text AS library_id
+         FROM public.role_user_assignments rua
+         JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+        WHERE rua.user_id = $1::uuid AND rua.deleted_at IS NULL`,
+      [userId],
+    )) as Array<{ role_name?: string | null; library_id?: string | null }>;
+    const roles = Array.isArray(assigned) ? assigned : [];
+    const losingSuperAdmin = roles.some((r) => r.role_name === 'superadmin') && (nextRole !== 'SuperAdmin' || nextStatus !== 'Active');
+    if (losingSuperAdmin) {
+      await tx.query(`SELECT pg_advisory_xact_lock(hashtext('users_role_guard:superadmin'))`);
+      const countRows = (await tx.query(
+        `SELECT COUNT(DISTINCT u.id)::int AS cnt
+           FROM public.users u
+           JOIN public.role_user_assignments rua ON rua.user_id = u.id AND rua.deleted_at IS NULL
+           JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+          WHERE u.deleted_at IS NULL AND UPPER(u.status) = 'ACTIVE'
+            AND LOWER(r.name) = 'superadmin' AND u.id <> $1::uuid`,
+        [userId],
+      )) as Array<{ cnt?: number | string }>;
+      if (Number(countRows[0]?.cnt ?? 0) === 0) {
+        throw new SuperadminUsersDirectoryConflictException('USERS.DIRECTORY.LAST_SUPERADMIN_PROTECTED');
+      }
+    }
+    const adminLibIds = Array.from(
+      new Set(
+        roles
+          .filter((r) => r.role_name === 'admin' && typeof r.library_id === 'string' && UUID_REGEX.test(r.library_id))
+          .map((r) => r.library_id as string),
+      ),
+    );
+    const losingAdmin = adminLibIds.length > 0 && (nextRole !== 'Admin' || nextStatus !== 'Active');
+    if (losingAdmin) {
+      for (const libId of adminLibIds) {
+        await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`users_role_guard:admin:${libId.toLowerCase()}`]);
+        const countRows = (await tx.query(
+          `SELECT COUNT(DISTINCT u.id)::int AS cnt
+             FROM public.users u
+             JOIN public.role_user_assignments rua ON rua.user_id = u.id AND rua.deleted_at IS NULL
+             JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+            WHERE u.deleted_at IS NULL AND UPPER(u.status) = 'ACTIVE'
+              AND LOWER(r.name) = 'admin' AND rua.library_id = $2::uuid AND u.id <> $1::uuid`,
+          [userId, libId],
+        )) as Array<{ cnt?: number | string }>;
+        if (Number(countRows[0]?.cnt ?? 0) === 0) {
+          throw new SuperadminUsersDirectoryConflictException('USERS.DIRECTORY.LAST_LIBRARY_ADMIN_PROTECTED');
+        }
+      }
+    }
+  }
+
   async saveWithAuditAsync(params: { record: SuperadminDirectoryUserRecord; operation: 'CREATE_DIRECTORY_USER' | 'UPDATE_DIRECTORY_USER' | 'UPDATE_DIRECTORY_USER_STATUS'; actor: UsersDirectoryActorContext; passwordHash?: string; isTemporaryPassword?: boolean }): Promise<void> {
     const ds = this.assertReadableSource();
     const { record } = params;
@@ -105,6 +163,7 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
         } else {
           const existingCore = (await tx.query(`SELECT id::text AS id FROM public.users WHERE deleted_at IS NULL AND id = $1::uuid FOR UPDATE`, [UUID_REGEX.test(record.id) ? record.id : '00000000-0000-0000-0000-000000000000'])) as Array<{ id: string }>;
           if (existingCore.length === 0) throw new SuperadminUsersDirectoryNotFoundException(record.id);
+          await this.assertNotLastPrivilegedUserTx(tx, record.id, record.role, record.status);
           await tx.query(
             `INSERT INTO public.superadmin_users_directory_records (id, username, email, display_name, phone, role, library_id, branch, two_factor, status, is_temporary_password, last_login_at, updated_at, deleted_at)
              VALUES ($1, $2, $3, $4, $5, $6, $7::uuid, $8, $9, $10, $11, $12::timestamptz, NOW(), NULL)
@@ -150,6 +209,7 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
           : [];
         const existing = coreRows[0] ? mapDirectoryUserRow({ ...coreRows[0], role: 'Admin', branch: 'Platform', two_factor: false }) : undefined;
         if (!existing) return undefined;
+        await this.assertNotLastPrivilegedUserTx(tx, id, null, null);
         await tx.query(`UPDATE public.users SET status = 'SUSPENDED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL`, [id]);
         await tx.query(`UPDATE public.superadmin_users_directory_records SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND deleted_at IS NULL`, [id]);
         await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND status = 'ACTIVE'`, [id]);

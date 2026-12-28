@@ -31,15 +31,21 @@ export function resolveMemberBranchId(
   return selectedBranch?.id ?? branches[0]?.id;
 }
 
+const UUID_PREFILL_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface MemberPrefillParams {
   name: string;
   phone: string;
+  enquiryId?: string;
+  branchId?: string;
 }
 
 export function sanitizeMemberPrefillParams(params: {
   view?: string | null;
   name?: string | null;
   phone?: string | null;
+  enquiryId?: string | null;
+  branchId?: string | null;
 }): MemberPrefillParams {
   if (params.view?.trim().toLowerCase() !== 'add') return { name: '', phone: '' };
   const name = (params.name ?? '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 120);
@@ -47,7 +53,14 @@ export function sanitizeMemberPrefillParams(params: {
   const hasPlus = rawPhone.startsWith('+');
   const digits = rawPhone.replace(/\D/g, '').slice(0, 15);
   const phone = (hasPlus && digits ? `+${digits}` : digits).slice(0, 16);
-  return { name, phone };
+  const rawEnquiryId = (params.enquiryId ?? '').trim();
+  const rawBranchId = (params.branchId ?? '').trim();
+  return {
+    name,
+    phone,
+    ...(UUID_PREFILL_RE.test(rawEnquiryId) ? { enquiryId: rawEnquiryId } : {}),
+    ...(UUID_PREFILL_RE.test(rawBranchId) ? { branchId: rawBranchId } : {}),
+  };
 }
 
 export function resolveMemberOptionIds(

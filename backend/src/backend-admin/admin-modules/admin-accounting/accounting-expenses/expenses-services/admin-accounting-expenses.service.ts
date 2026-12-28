@@ -149,7 +149,8 @@ export class AdminAccountingExpensesService {
     actorRole?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null;
+    if (!trustedActorId?.trim()) throw new AdminAccountingExpensesActorRequiredException();
+    const validActorId = this.assertUuid(trustedActorId, 'actorId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingExpensesValidationException('Invalid expense payload');
     const dto = plainToInstance(AdminAccountingExpenseCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -171,13 +172,14 @@ export class AdminAccountingExpensesService {
           resolvedCategoryId = category.id;
           resolvedCategoryName = category.name;
         }
+        // FIN-10: Never trust client-supplied dto.requestedBy; persist verified JWT actorId for maker-checker integrity.
         const created = await this.repository.createExpense(manager, {
           libraryId: validLibraryId, branchId, expenseDate: dto.expenseDate.slice(0, 10),
           categoryId: resolvedCategoryId, categoryName: resolvedCategoryName, description: dto.description.trim(),
           amountMinor: dto.amountMinor, currency: dto.currency ?? ADMIN_ACCOUNTING_EXPENSES_DEFAULT_CURRENCY,
           paidBy: dto.paidBy?.trim() || 'ADMIN', mode: dto.mode === 'BANK_TRANSFER' ? 'BANK' : dto.mode,
           vendorName: dto.vendorName?.trim() ?? null, receiptUrl: dto.receiptUrl?.trim() ?? null,
-          isPettyCashRequest: dto.isPettyCashRequest ?? false, requestedBy: dto.requestedBy?.trim() ?? null, notes: dto.notes?.trim() ?? null, actorRole: actorRole ?? 'ADMIN',
+          isPettyCashRequest: dto.isPettyCashRequest ?? false, requestedBy: validActorId, notes: dto.notes?.trim() ?? null, actorRole: actorRole ?? 'ADMIN',
         });
         await this.repository.insertAuditLog(manager, {
           libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
@@ -238,10 +240,16 @@ export class AdminAccountingExpensesService {
         const existing = await this.repository.getExpenseByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingExpensesNotFoundException();
         if (existing.status !== AdminExpenseApprovalStatus.PENDING_APPROVAL) throw new AdminAccountingExpensesConflictException();
-        if (dto.status === AdminExpenseApprovalStatus.APPROVED && existing.requestedBy?.trim().toLowerCase() === validActorId.toLowerCase()) {
+        const approverDisplay = (await this.repository.findActorDisplayName(manager, validActorId)) ?? validActorId;
+        const reqBy = existing.requestedBy?.trim().toLowerCase() ?? '';
+        const dispLower = approverDisplay.trim().toLowerCase();
+        // FIN-10: Block self-approval unconditionally (fail closed on blank requester; no 'admin' display-name exemption).
+        if (
+          dto.status === AdminExpenseApprovalStatus.APPROVED &&
+          (!reqBy || reqBy === validActorId.toLowerCase() || (dispLower.length > 0 && reqBy === dispLower))
+        ) {
           throw new AdminAccountingExpensesConflictException();
         }
-        const approverDisplay = (await this.repository.findActorDisplayName(manager, validActorId)) ?? validActorId;
         const updated = await this.repository.approveOrReject(manager, validLibraryId, validId, dto.status, approverDisplay, dto.rejectionReason?.trim() ?? null, validBranchId);
         if (!updated) throw new AdminAccountingExpensesConflictException();
         const eventType = dto.status === AdminExpenseApprovalStatus.APPROVED ? ADMIN_ACCOUNTING_EXPENSES_EVENTS.APPROVED : ADMIN_ACCOUNTING_EXPENSES_EVENTS.REJECTED;

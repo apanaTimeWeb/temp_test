@@ -78,7 +78,7 @@ export async function fetchManagerRenewals(
 
 export async function renewManagerStudentSubscription(
   id: string,
-  body: { planId?: string; amountPaidMinor: number; discountMinor?: number; paymentMode: string; remark?: string; fineIds?: string[] },
+  body: { planId?: string; manualMode?: boolean; durationDays?: number; amountPaidMinor: number; discountMinor?: number; couponCode?: string; paymentMode: string; remark?: string; fineIds?: string[] },
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerFinanceRenewalResult>> {
   const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.RENEW(id), {

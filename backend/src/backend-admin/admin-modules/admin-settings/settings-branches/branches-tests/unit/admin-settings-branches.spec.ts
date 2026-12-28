@@ -178,7 +178,7 @@ describe('AdminSettingsBranches unit suite', () => {
 
     const quotaRes = await svc.getBranchQuota(LIB_ID);
     assert.deepEqual(quotaRes.data, {
-      used: 1, limit: 3, remaining: 2, isUnlimited: false, isExceeded: false, subscriptionStatus: 'TRIAL', planName: 'Professional Tier',
+      used: 1, limit: 3, remaining: 2, isUnlimited: false, isExceeded: false, subscriptionStatus: 'TRIAL', hasActiveSubscription: true, subscriptionBlocked: false, planName: 'Professional Tier',
     });
 
     await assert.rejects(() => svc.createBranch(LIB_ID, { name: 'South', city: 'Varanasi' }), AdminSettingsBranchesUnauthorizedException);
@@ -262,5 +262,29 @@ describe('AdminSettingsBranches unit suite', () => {
     assert.ok(queries[0].sql.includes('library_id = $1::uuid'));
     assert.ok(queries[0].sql.includes('deleted_at IS NULL'));
     assert.ok(queries[0].sql.includes("UPPER(status::text) = 'ACTIVE'"));
+  });
+
+  it('upsertBranch INACTIVE acquires advisory lock and blocks open daily settlements (SEC-07)', async () => {
+    const seenCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        seenCalls.push({ sql, params });
+        if (sql.includes('FROM public.branches') && !sql.includes('other_active_branches')) return [{ id: BRANCH_ID }];
+        if (sql.includes('other_active_branches')) return [{ other_active_branches: 1, active_members: 0, open_settlements: 2 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const mapper = new AdminSettingsBranchesMapper();
+    const svc = new AdminSettingsBranchesService(
+      makeDs(manager),
+      new AdminSettingsBranchesReadRepository(mapper),
+      new AdminSettingsBranchesWriteRepository(mapper),
+      mapper,
+    );
+    await assert.rejects(
+      () => svc.upsertBranch(LIB_ID, BRANCH_ID, { status: 'INACTIVE' }, { actorId: ACTOR_ID, actorRole: 'ADMIN' }),
+      (err: unknown) => err instanceof AdminSettingsBranchesConflictException && String(err.message).includes('open daily settlement'),
+    );
+    assert.ok(seenCalls.some((c) => c.sql.includes('pg_advisory_xact_lock') && Array.isArray(c.params) && String(c.params[0]).startsWith('branch_status:')));
   });
 });

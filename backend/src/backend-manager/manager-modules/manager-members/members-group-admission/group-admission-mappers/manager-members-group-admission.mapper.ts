@@ -32,6 +32,7 @@ export class ManagerMembersGroupAdmissionMapper {
       memberCount: Number(row.member_count),
       discountMinor: parseSafeGroupMinor(row.discount_minor),
       totalFeeMinor: parseSafeGroupMinor(row.total_fee_minor),
+      ...(row.due_minor !== undefined && row.due_minor !== null ? { dueMinor: parseSafeGroupMinor(row.due_minor) } : {}),
       currency: row.currency,
       status: row.status,
       ...(row.shift_name ? { shiftName: row.shift_name } : {}),

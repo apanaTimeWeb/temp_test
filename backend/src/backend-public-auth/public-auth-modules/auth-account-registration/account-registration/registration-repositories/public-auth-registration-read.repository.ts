@@ -121,4 +121,64 @@ export class PublicAuthRegistrationReadRepository {
       responsePayload: row.response_payload,
     };
   }
+
+  /** Reads authoritative platform password policy (`superadmin_security_password_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformPasswordPolicy(
+    manager: EntityManager,
+  ): Promise<{ minLength: number; requireUpper: boolean; requireSymbol: boolean; requireNumbers: boolean | null } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT length, upper, symbol, require_numbers
+         FROM public.superadmin_security_password_policy_records
+         WHERE policy_key = 'default' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ length: number; upper: boolean; symbol: boolean; require_numbers: boolean | null }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        minLength: Math.max(8, Number(row.length) || 8),
+        requireUpper: Boolean(row.upper),
+        requireSymbol: Boolean(row.symbol),
+        requireNumbers: row.require_numbers ?? null,
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
+  }
+
+  /** Locks the caller's active `admin` role assignment for onboarding library linking (SEC-10). */
+  async findAdminAssignmentForUpdate(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<{ id: string; libraryId: string | null } | null> {
+    const rows = (await manager.query(
+      `SELECT rua.id::text AS id, rua.library_id::text AS library_id
+         FROM public.role_user_assignments rua
+         JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+        WHERE rua.user_id = $1::uuid AND LOWER(r.name) = 'admin' AND rua.deleted_at IS NULL
+        ORDER BY rua.created_at ASC LIMIT 1 FOR UPDATE`,
+      [userId],
+    )) as Array<{ id: string; library_id: string | null }>;
+    if (!rows[0]) return null;
+    return { id: rows[0].id, libraryId: rows[0].library_id };
+  }
+
+  /** Reads basic owner profile fields needed to seed a self-signup DRAFT library. */
+  async findOwnerProfileById(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<{ displayName: string | null; email: string | null; phone: string | null } | null> {
+    const rows = (await manager.query(
+      `SELECT display_name, email, phone FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [userId],
+    )) as Array<{ display_name?: string | null; email?: string | null; phone?: string | null }>;
+    if (!rows[0]) return null;
+    return {
+      displayName: rows[0].display_name ?? null,
+      email: rows[0].email ?? null,
+      phone: rows[0].phone ?? null,
+    };
+  }
 }

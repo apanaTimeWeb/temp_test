@@ -10,6 +10,7 @@ import {
   type ManagerMemberLiveStatus,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 import {
+  ManagerMembersDirectoryConflictException,
   ManagerMembersDirectoryForbiddenException,
   ManagerMembersDirectoryNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
@@ -81,6 +82,27 @@ export class ManagerMembersDirectoryRepository {
     if (dto.phone) await assertProfilePhoneAllowed(manager, libraryId, member.branch_id, memberId, dto.phone);
     const businessDate = await this.readRepo.resolveTenantBusinessDate(manager, libraryId);
     const refs = await resolveBranchScopedMemberRefs(manager, libraryId, member.branch_id, member.seat_id, member.locker_id, dto);
+    // OPS-07: Prevent silent free plan upgrades on profile edit; require acknowledgeFeeDelta and record positive due delta atomically.
+    let feeDeltaMinor = 0n;
+    if (refs.planId && refs.planId !== member.plan_id) {
+      const planPrices = (await manager.query(
+        `SELECT id::text AS id, COALESCE(price_minor, 0)::bigint::text AS price_minor
+           FROM public.admin_membership_plans
+          WHERE library_id = $1::uuid AND deleted_at IS NULL
+            AND id IN ($2::uuid, COALESCE($3::uuid, $2::uuid))`,
+        [libraryId, refs.planId, member.plan_id],
+      )) as Array<{ id: string; price_minor: string }>;
+      const newPrice = BigInt(planPrices.find((p) => p.id === refs.planId)?.price_minor ?? '0');
+      const oldPrice = member.plan_id ? BigInt(planPrices.find((p) => p.id === member.plan_id)?.price_minor ?? '0') : 0n;
+      if (newPrice > oldPrice) {
+        feeDeltaMinor = newPrice - oldPrice;
+        if (!dto.acknowledgeFeeDelta) {
+          throw new ManagerMembersDirectoryConflictException(
+            'Upgrading to a higher-priced plan requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
+          );
+        }
+      }
+    }
     const nextStatus = dto.status ? (dto.status === 'ON_LEAVE' ? 'SUSPENDED' : dto.status) : null;
     const deptValue = dto.department ?? null;
     const resolvedParentEmail = dto.parentEmail
@@ -100,6 +122,8 @@ export class ManagerMembersDirectoryRepository {
               plan_id = COALESCE($14::uuid, plan_id), shift_id = COALESCE($15::uuid, shift_id),
               seat_id = CASE WHEN $20::boolean THEN NULL ELSE COALESCE($16::uuid, seat_id) END,
               locker_id = CASE WHEN $21::boolean THEN NULL ELSE COALESCE($17::uuid, locker_id) END,
+              due_fee_minor = COALESCE(due_fee_minor, 0) + $27::bigint,
+              fee_status = CASE WHEN (COALESCE(due_fee_minor, 0) + $27::bigint) > 0 THEN 'DUE'::public.admin_members_fee_status_enum ELSE fee_status END,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $18::uuid AND deleted_at IS NULL`,
       [
@@ -108,6 +132,7 @@ export class ManagerMembersDirectoryRepository {
         dto.emergencyContact ?? null, dto.expiryDate?.slice(0, 10) ?? null, dto.type ?? null,
         refs.planId, refs.shiftId, refs.seatId, refs.lockerId, memberId, nextStatus, refs.clearSeat, refs.clearLocker,
         resolvedGuardianName, dto.college ?? null, dto.preparationFor ?? null, dto.remarks ?? null, dto.floor ?? null,
+        feeDeltaMinor.toString(),
       ],
     );
     const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
@@ -130,6 +155,26 @@ export class ManagerMembersDirectoryRepository {
     input: ManagerDirectoryGraduateInput, actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
+    if (member.status === 'BLOCKED') {
+      throw new ManagerMembersDirectoryConflictException('Blocked members cannot be graduated directly.');
+    }
+    // OPS-02: Never refund/settle security deposit while member still owes unpaid fees/fines or holds unreleased assets.
+    if (input.depositStatus === 'REFUNDED' || input.depositStatus === 'SETTLED') {
+      const fineRows = (await manager.query(
+        `SELECT COALESCE(SUM(GREATEST(amount_minor - waived_minor - COALESCE(paid_minor, 0), 0)), 0)::bigint::text AS unpaid_fine_minor
+           FROM public.manager_fines
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+            AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL`,
+        [libraryId, member.branch_id, member.id],
+      )) as Array<{ unpaid_fine_minor?: string }>;
+      const unpaidFineMinor = BigInt(fineRows[0]?.unpaid_fine_minor ?? '0');
+      if (BigInt(member.due_fee_minor || '0') > 0n || unpaidFineMinor > 0n) {
+        throw new ManagerMembersDirectoryConflictException('Member has pending unpaid fees or fines. Collect dues or adjust deposit in Finance before refunding on graduation.');
+      }
+      if (!input.releaseSeat && (member.seat_id || member.locker_id)) {
+        throw new ManagerMembersDirectoryConflictException('Release assigned seat and locker before refunding or settling the security deposit on graduation.');
+      }
+    }
     const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
     const depRes = await settleHeldDepositsOnGraduation(manager, {
       libraryId, branchId: member.branch_id, memberId: member.id,
@@ -171,26 +216,45 @@ export class ManagerMembersDirectoryRepository {
     );
     await upsertMemberTrustScoreTx(manager, libraryId, member.branch_id, member.id);
     await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'EXPIRED', revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'ACTIVE' AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.id],
+    );
+    await manager.query(
       `UPDATE public.admin_members SET status = 'EXPIRED'::public.admin_members_status_enum,
           seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END, locker_id = CASE WHEN $3::boolean THEN NULL ELSE locker_id END,
           revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, input.releaseSeat, member.id],
     );
+    const retainedSeatId = !input.releaseSeat && member.seat_id ? member.seat_id : null;
+    const retainedLockerId = !input.releaseSeat && member.locker_id ? member.locker_id : null;
     await recordDirectoryAuditAndOutbox(manager, {
       actor, libraryId, resourceId: member.id, operation: 'MEMBER_GRADUATED',
-      detail: `Member graduated (${input.alumniStatus})`, oldValue: { status: member.status },
-      newValue: { status: 'EXPIRED', leftDate: input.leftDate, depositStatus: input.depositStatus, depositAmountMinor: depRes.totalDepositMinor.toString() }, outboxEvents,
+      detail: retainedSeatId || retainedLockerId
+        ? `Member graduated (${input.alumniStatus}) — seat/locker retained intentionally`
+        : `Member graduated (${input.alumniStatus})`,
+      oldValue: { status: member.status },
+      newValue: {
+        status: 'EXPIRED', leftDate: input.leftDate, depositStatus: input.depositStatus,
+        depositAmountMinor: depRes.totalDepositMinor.toString(),
+        releaseSeat: input.releaseSeat,
+        ...(retainedSeatId ? { retainedSeatId } : {}),
+        ...(retainedLockerId ? { retainedLockerId } : {}),
+      },
+      outboxEvents,
     });
     return this.readRepo.getMemberById(manager, libraryId, member.id, actor);
   }
 
   private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerDirectoryActorContext) {
     const rows = (await manager.query(
-      `SELECT id, branch_id, seat_id, shift_id, locker_id, currency, status::text AS status
+      `SELECT id, branch_id, plan_id, seat_id, shift_id, locker_id, currency, status::text AS status, COALESCE(due_fee_minor, 0)::text AS due_fee_minor
          FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; seat_id: string | null; shift_id: string | null; locker_id: string | null; currency: string; status: string }>;
+    )) as Array<{ id: string; branch_id: string; plan_id: string | null; seat_id: string | null; shift_id: string | null; locker_id: string | null; currency: string; status: string; due_fee_minor: string }>;
     const member = rows[0];
     if (!member) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerMembersDirectoryForbiddenException('Cross-branch access denied');

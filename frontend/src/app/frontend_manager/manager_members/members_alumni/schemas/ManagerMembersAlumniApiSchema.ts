@@ -81,6 +81,8 @@ export const ManagerMembersAlumniMemberOptionSchema = z.object({
   seat: z.string().optional().nullable(),
   heldDepositMinor: z.coerce.number().optional().nullable(),
   securityDeposit: z.coerce.number().optional().nullable(),
+  dueFeeMinor: z.coerce.number().optional().nullable(),
+  unpaidFineMinor: z.coerce.number().optional().nullable(),
   status: z.string().optional(),
 });
 

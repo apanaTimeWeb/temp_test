@@ -194,7 +194,7 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     assert.ok(payoutLedger);
     assert.equal(payoutLedger.params[9], 'REFERRAL_PAYOUT_VOUCHER');
     assert.equal(payoutLedger.params[10], 'MEMBER_REFERRAL_LIABILITY');
-    assert.equal(payoutLedger.params[11], 'REFERRAL_VOUCHER_PAYOUT');
+    assert.equal(payoutLedger.params[11], 'CASH_RECEIPTS');
     // Mapper derives Partial strictly from DB (ignores "NOT adjusted in renewal") and preserves paise (B06)
     assert.equal(approved.data.status, 'Partial');
     assert.equal(approved.data.bonus, '₹500.50');

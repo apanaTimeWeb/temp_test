@@ -156,6 +156,20 @@ export class SuperadminSecurityLoginSecurityReadRepository {
             `Locked account ${id} was not found.`,
           );
         }
+        const unlockEmail = String(rows[0].email ?? '').trim().toLowerCase();
+        // SEC-05: Also unlock real public.users row & clear active lockout attempts so Unlock actually restores sign-in.
+        if (unlockEmail) {
+          await tx.query(
+            `UPDATE public.users SET status = 'ACTIVE', revision = revision + 1, updated_at = NOW()
+              WHERE LOWER(BTRIM(email)) = $1 AND UPPER(status) = 'LOCKED' AND deleted_at IS NULL`,
+            [unlockEmail],
+          );
+          await tx.query(
+            `UPDATE public.user_login_attempts SET status = 'RESET'
+              WHERE status = 'FAILED' AND user_id IN (SELECT id FROM public.users WHERE LOWER(BTRIM(email)) = $1 AND deleted_at IS NULL)`,
+            [unlockEmail],
+          );
+        }
         await appendLoginSecurityAuditAndOutbox(tx, SUPERADMIN_SECURITY_LOGIN_SECURITY_EVENTS.ACCOUNT_UNLOCKED, 'LOCKED_ACCOUNT', id, auditMeta, { unlocked: true, email: rows[0].email ?? '' });
         return { unlocked: true as const, id };
       });

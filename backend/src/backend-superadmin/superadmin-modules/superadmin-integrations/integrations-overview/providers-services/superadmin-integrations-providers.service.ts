@@ -14,6 +14,10 @@ import {
   SuperadminIntegrationsProvidersValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-exceptions/superadmin-integrations-providers-exceptions.js';
 import { SuperadminIntegrationsProvidersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-repositories/superadmin-integrations-providers-read.repository.js';
+import {
+  encryptSecretEnvelope,
+  resolveVaultKey,
+} from '@/core/security/core-secret-vault.helper.js';
 import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-types/superadmin-integrations-providers-record.types.js';
 
@@ -81,6 +85,19 @@ function maskProviderCredentials(
     }
   }
   return Object.keys(masked).length > 0 ? masked : existingMasked;
+}
+
+function encryptRawProviderCredentials(credentials: Record<string, string> | undefined): string | null {
+  if (!credentials) return null;
+  const clean: Record<string, string> = {};
+  for (const [k, rawVal] of Object.entries(credentials)) {
+    const val = rawVal.trim();
+    if (val && !val.includes('•')) clean[k] = val;
+  }
+  if (Object.keys(clean).length === 0) return null;
+  const vaultKey = resolveVaultKey(process.env, ['INTEGRATION_ENCRYPTION_KEY', 'MFA_ENCRYPTION_KEY']);
+  if (!vaultKey) return null;
+  return encryptSecretEnvelope(JSON.stringify(clean), vaultKey);
 }
 
 @Injectable()
@@ -172,7 +189,7 @@ export class SuperadminIntegrationsProvidersService {
       ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : existing?.notes !== undefined ? { notes: existing.notes } : {}),
       updatedAt: new Date().toISOString(),
     };
-    return repo.saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId });
+    return repo.saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId }, encryptRawProviderCredentials(parsed.data.credentials));
   }
 
   async configureById(
@@ -210,6 +227,7 @@ export class SuperadminIntegrationsProvidersService {
         updatedAt: new Date().toISOString(),
       },
       { actorId: actor.actorId, roleId: actor.roleId },
+      encryptRawProviderCredentials(parsed.data.credentials),
     );
   }
 

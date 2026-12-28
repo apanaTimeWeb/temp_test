@@ -141,25 +141,32 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     await assert.rejects(() => makeService({ query: async () => { throw new Error('db fail'); } } as unknown as EntityManager).listLogs(LIB_ID, {}), ManagerAssetsMaintenanceTransactionFailedException);
   });
 
-  it('creates ticket transitioning asset to UNDER_REPAIR and blocks RETIRED/DISPOSED assets with 409', async () => {
+  it('keeps asset operational on PENDING createLog, preserves autoPostToExpenses with zero initial cost, flips UNDER_REPAIR on IN_PROGRESS, and blocks RETIRED/DISPOSED assets with 409', async () => {
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
-        if (sql.includes('FROM public.admin_assets')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, currency: 'INR', status: 'OPERATIONAL' }];
+        if (sql.includes('FROM public.admin_assets') && sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, currency: 'INR', status: 'OPERATIONAL' }];
+        if (sql.includes('SELECT asset_id::text AS asset_id')) return [{ asset_id: ASSET_ID, branch_id: BRANCH_ID }];
+        if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'Leak', vendor_name: 'CoolTech', cost_minor: '0', currency: 'INR', status: 'PENDING', autoPostToExpenses: true }];
         if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow()];
         return [];
       },
     } as unknown as EntityManager;
     const ctrl = new ManagerAssetsMaintenanceCommandController(makeService(em));
-    const res = await ctrl.createLog(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { assetId: ASSET_ID, issue: 'Leak' });
+    const res = await ctrl.createLog(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { assetId: ASSET_ID, issue: 'Leak', costMinor: 0, autoPostToExpenses: true });
 
     assert.equal(res.data.id, LOG_ID);
+    const insLog = calls.find((c) => c.sql.includes('INSERT INTO public.manager_asset_maintenance_logs'));
+    assert.equal(insLog?.params[13], true);
+    assert.equal(calls.some((c) => c.sql.includes('UPDATE public.admin_assets')), false);
+    assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED);
+
+    await makeService(em).updateStatus(LIB_ID, LOG_ID, { status: 'IN_PROGRESS' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     const updAsset = calls.find((c) => c.sql.includes('UPDATE public.admin_assets'));
     assert.equal(updAsset?.params[2], MANAGER_ASSET_STATUS_UNDER_REPAIR);
     assert.match(updAsset?.sql ?? '', /::public\.admin_assets_status_enum/);
-    assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED);
 
     const emRet = {
       query: async (sql: string) => {

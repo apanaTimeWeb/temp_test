@@ -103,7 +103,9 @@ test('webhooks-endpoints registers, updates, pings, emits RAG, and soft-deletes 
 
   const ping = await service.pingWebhook(AUTHORIZED_ACTOR, ep.id);
   assert.equal(ping.webhookId, ep.id);
-  assert.equal(ping.statusCode, 200);
+  assert.equal(ping.statusCode, 502);
+  assert.equal(ping.delivered, false);
+  assert.equal(ping.verified, false);
 
   const rag = await service.list(AUTHORIZED_ACTOR, 'rag');
   assert.equal('chunks' in rag, true);
@@ -134,6 +136,9 @@ test('webhooks-endpoints blocks SSRF URLs (non-HTTPS, localhost, private/metadat
     'https://127.0.0.1/hook',
     'https://169.254.169.254/latest/meta-data',
     'https://10.0.0.5/internal',
+    'https://[::ffff:127.0.0.1]/hook',
+    'https://[::ffff:7f00:1]/hook',
+    'https://100.64.0.1/cgnat',
   ]) {
     await assert.rejects(
       () =>
@@ -170,5 +175,20 @@ test('webhooks-endpoints repository fails closed when PostgreSQL query throws', 
   await assert.rejects(
     () => repo.findAllAsync(),
     (err: unknown) => err instanceof SuperadminWebhooksEndpointsInternalException,
+  );
+});
+
+test('webhooks-endpoints rejects hostnames that resolve to private/loopback IPs via DNS (INF-08)', async () => {
+  const fake = createSqlFakeDataSource();
+  const repo = new SuperadminWebhooksEndpointsReadRepository(fake.ds);
+  const service = new SuperadminWebhooksEndpointsService(repo, async () => [{ address: '10.0.0.42', family: 4 }]);
+  await assert.rejects(
+    () =>
+      service.register(AUTHORIZED_ACTOR, {
+        libraryId: 'lib-1',
+        url: 'https://rebind.attacker.example/hook',
+        events: ['INVOICE.PAID'],
+      }),
+    (err: unknown) => err instanceof SuperadminWebhooksEndpointsValidationException,
   );
 });

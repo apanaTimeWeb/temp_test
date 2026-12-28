@@ -62,6 +62,10 @@ export class ManagerFinancePaymentPromisesRepository {
     }
     const dueBig = parseSafePtpMinor(member.due_fee_minor_text ?? '0', 'due_fee_minor');
     if (dueBig <= 0n) throw new ManagerFinancePaymentPromisesConflictException('Member has no pending due balance for a payment promise');
+    const amountBig = BigInt(input.promisedAmountMinor);
+    if (amountBig > dueBig) {
+      throw new ManagerFinancePaymentPromisesConflictException('Promised amount cannot exceed current pending due balance');
+    }
     const activeRows = (await manager.query(
       `SELECT id FROM public.manager_payment_promises
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
@@ -71,7 +75,6 @@ export class ManagerFinancePaymentPromisesRepository {
     if (activeRows.length > 0) throw new ManagerFinancePaymentPromisesConflictException('Member already has an active payment promise');
 
     const id = randomUUID();
-    const amountBig = BigInt(input.promisedAmountMinor);
     await manager.query(
       `INSERT INTO public.manager_payment_promises (id, library_id, branch_id, member_id, promised_amount_minor, currency, expected_date, times_changed, status, notes)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::date, 0, 'PENDING'::public.manager_payment_promises_status_enum, $8)`,

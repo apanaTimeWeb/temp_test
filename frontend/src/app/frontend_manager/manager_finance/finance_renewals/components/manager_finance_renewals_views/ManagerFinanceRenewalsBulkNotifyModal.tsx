@@ -101,7 +101,7 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-overlay shadow-dialog"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card">
           <div className="flex items-center gap-3">

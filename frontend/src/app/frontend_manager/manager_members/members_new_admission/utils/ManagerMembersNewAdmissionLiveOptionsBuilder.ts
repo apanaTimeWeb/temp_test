@@ -55,8 +55,8 @@ export function buildLiveAdmissionDerivedData(params: {
     typeof liveOptions.lockerPolicy.monthlyRentMinor === 'number' &&
     Number.isFinite(liveOptions.lockerPolicy.monthlyRentMinor) &&
     liveOptions.lockerPolicy.monthlyRentMinor >= 0
-      ? Math.round(liveOptions.lockerPolicy.monthlyRentMinor / 100)
-      : Math.max(0, Math.round(Number(pricingRules?.lockerMonthlyFee ?? 0) || 0));
+      ? liveOptions.lockerPolicy.monthlyRentMinor / 100
+      : Math.max(0, Number(pricingRules?.lockerMonthlyFee ?? 0) || 0);
 
   const lockerOptions: ComboboxOption[] = [
     { value: '', label: 'No Locker Required' },
@@ -81,7 +81,7 @@ export function buildLiveAdmissionDerivedData(params: {
     name: s.name,
     startTime: s.startTime,
     endTime: s.endTime,
-    monthlyPrice: Math.round((s.monthlyPriceMinor ?? 0) / 100),
+    monthlyPrice: (s.monthlyPriceMinor ?? 0) / 100,
     hours: s.startTime && s.endTime ? `${s.startTime} – ${s.endTime}` : 'Branch Schedule',
     badge: s.capacity > 0 ? `${s.capacity} seats` : 'Open',
   }));

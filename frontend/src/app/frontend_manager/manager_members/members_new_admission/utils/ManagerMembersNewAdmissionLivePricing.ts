@@ -44,10 +44,11 @@ export function computeLiveAdmissionPricing(params: {
     : isReservedCabinSeatOption(watchedSeat, null);
   const monthlySeatSurcharge =
     isReservedCabin && pricingRules && pricingRules.reservedSeatMonthlyFee > 0
-      ? Math.round(pricingRules.reservedSeatMonthlyFee)
+      ? pricingRules.reservedSeatMonthlyFee
       : 0;
 
   const shiftByKey = (sName: string) => liveShifts.find((s) => s.id === sName || s.name === sName);
+  const primaryShiftName = shiftByKey(selectedShifts[0] ?? '')?.name ?? selectedShifts[0];
   const primaryShiftMinor = BigInt(Math.round((shiftByKey(selectedShifts[0] ?? '')?.monthlyPrice ?? 0) * 100));
   const extraShiftMinor = selectedShifts.slice(1).reduce((acc, sName) => acc + BigInt(Math.round((shiftByKey(sName)?.monthlyPrice ?? 0) * 100)), 0n);
   const totalShiftMonthlyMinor = primaryShiftMinor + extraShiftMinor;
@@ -60,7 +61,11 @@ export function computeLiveAdmissionPricing(params: {
   const planOptions: DynamicPlanOption[] = liveOptions.plans.map((p) => {
     const days = Math.max(1, Math.trunc(p.durationDays || 30));
     const months = Math.max(1, Math.round(days / 30));
-    const planPrice = Number((resolveClientPlanShiftMinor(p.priceMinor ?? 0, p.shiftRatesMinor, selectedShifts[0]) / 100).toFixed(2));
+    const isAllCombo = String(p.shiftSelectionMode ?? 'ALL_SHIFTS').toUpperCase() === 'ALL_COMBO';
+    const rawPlanMinor = isAllCombo
+      ? (p.priceMinor ?? 0)
+      : resolveClientPlanShiftMinor(p.priceMinor ?? 0, p.shiftRatesMinor, primaryShiftName);
+    const planPrice = Number((rawPlanMinor / 100).toFixed(2));
     const baseAmount = planPrice > 0 ? planPrice : Number(proRateMinor(totalShiftMonthlyMinor, BigInt(days))) / 100;
     const lockerTotal = Number(proRateMinor(BigInt(Math.round(monthlyLockerFee * 100)), BigInt(days))) / 100;
     return { id: p.id, label: p.name, months, totalAmount: Number((baseAmount + lockerTotal).toFixed(2)), savingsText: p.durationLabel || `${days} days` };
@@ -78,8 +83,13 @@ export function computeLiveAdmissionPricing(params: {
   const isWholeMonths = activeDays >= 30 && activeDays % 30 === 0;
   const wholeMonths = isWholeMonths ? activeDays / 30 : 0;
 
+  const isMatchedAllCombo = Boolean(matchedPlan && String(matchedPlan.shiftSelectionMode ?? 'ALL_SHIFTS').toUpperCase() === 'ALL_COMBO');
   const dbPlanMinor = matchedPlan
-    ? BigInt(Math.round(resolveClientPlanShiftMinor(matchedPlan.priceMinor ?? 0, matchedPlan.shiftRatesMinor, selectedShifts[0])))
+    ? BigInt(Math.round(
+        isMatchedAllCombo
+          ? (matchedPlan.priceMinor ?? 0)
+          : resolveClientPlanShiftMinor(matchedPlan.priceMinor ?? 0, matchedPlan.shiftRatesMinor, primaryShiftName),
+      ))
     : 0n;
   const hasDbPlanPrice = dbPlanMinor > 0n;
   const shiftBound = isShiftBoundAdmissionPlan(matchedPlan);

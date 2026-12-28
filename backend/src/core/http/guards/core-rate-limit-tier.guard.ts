@@ -15,6 +15,7 @@ interface RateLimitedRequest {
   readonly requestId?: string;
   readonly method?: string;
   readonly ip?: string;
+  readonly headers?: Record<string, string | string[] | undefined>;
   readonly route?: { readonly path?: string };
   readonly socket?: { readonly remoteAddress?: string };
   readonly tenantContext?: { readonly actorId?: unknown };
@@ -38,7 +39,8 @@ function resolveActorKey(req: RateLimitedRequest | undefined, routeKey: string, 
 }
 
 function resolveClientIp(req: RateLimitedRequest | undefined): string {
-  return req?.ip?.trim() || req?.socket?.remoteAddress?.trim() || '127.0.0.1';
+  // SEC-12: Trust Express-computed req.ip (governed by `trust proxy`) rather than raw spoofable x-forwarded-for.
+  return req?.ip?.trim() || req?.socket?.remoteAddress?.trim() || 'unknown-client';
 }
 
 function resolveRouteKey(req: RateLimitedRequest | undefined, context: ExecutionContext): string {
@@ -54,14 +56,31 @@ export class CoreRateLimitTierGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const metadataTier = readRateLimitTier(this.reflector, context);
-    if (metadataTier === undefined || metadataTier === null || !this.rateLimit) return true;
-
+    if (metadataTier === undefined || metadataTier === null) return true;
     const req = context.switchToHttp().getRequest<RateLimitedRequest>();
+    const requestId = req?.requestId ?? randomUUID();
+    if (!this.rateLimit) {
+      if (process.env.NODE_ENV?.trim().toLowerCase() === 'production') {
+        throw new HttpException(
+          {
+            success: false,
+            message: 'Rate limit service temporarily unavailable',
+            data: null,
+            error: 'SERVICE_UNAVAILABLE',
+            errorCode: 'RATE_LIMIT.BACKEND.UNAVAILABLE',
+            statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+            requestId,
+          },
+          HttpStatus.SERVICE_UNAVAILABLE,
+        );
+      }
+      return true;
+    }
+
     const bucket = resolveCoreRateLimitTier(metadataTier);
     const clientIp = resolveClientIp(req);
     const routeKey = resolveRouteKey(req, context);
     const actorKey = resolveActorKey(req, routeKey, clientIp);
-    const requestId = req?.requestId ?? randomUUID();
 
     try {
       await this.rateLimit.consume(bucket, actorKey, `${clientIp}:${routeKey}`);

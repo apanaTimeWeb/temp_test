@@ -98,8 +98,14 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const joinDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
     const durationDays = plan ? (plan.duration_days || 30) : Math.max(1, Math.min(730, Math.trunc(dto.durationDays ?? 30)));
     const expiryDate = addUtcDaysIso(joinDate, durationDays);
-    const effectivePlanPriceMinor = plan ? resolvePlanShiftPriceMinor(plan.price_minor, plan.shift_rates_minor, shiftName) : null;
-    const isShiftBoundPlan = Boolean(plan && Array.isArray(plan.applicable_shift_ids) && plan.applicable_shift_ids.length > 0 && String(plan.shift_selection_mode ?? 'ALL_SHIFTS').toUpperCase() !== 'ALL_SHIFTS');
+    const planShiftMode = String(plan?.shift_selection_mode ?? 'ALL_SHIFTS').toUpperCase();
+    const isShiftBoundPlan = Boolean(plan && Array.isArray(plan.applicable_shift_ids) && plan.applicable_shift_ids.length > 0 && planShiftMode !== 'ALL_SHIFTS');
+    // ALL_COMBO plans bundle all bound shifts at one flat authoritative price — never override with a single shift rate.
+    const effectivePlanPriceMinor = plan
+      ? (isShiftBoundPlan && planShiftMode === 'ALL_COMBO'
+          ? plan.price_minor
+          : resolvePlanShiftPriceMinor(plan.price_minor, plan.shift_rates_minor, shiftName))
+      : null;
     const currency = (plan?.currency || 'INR').toUpperCase();
     const expectedGrossMinor = await computeAuthoritativeGrossMinor(
       manager, libraryId, dto.branchId, durationDays, effectivePlanPriceMinor,

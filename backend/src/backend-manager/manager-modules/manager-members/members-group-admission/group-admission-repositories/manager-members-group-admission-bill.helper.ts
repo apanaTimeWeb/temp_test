@@ -25,6 +25,7 @@ export interface NormalizedGroupAmounts {
 export function validateGroupBatchAmounts(params: {
   readonly planPriceMinor: string | number | null | undefined;
   readonly memberCount: number;
+  readonly memberGrossMinors?: ReadonlyArray<bigint>;
   readonly discountMinor: number;
   readonly amountPaidMinor: number;
   readonly dueFeeMinor?: number;
@@ -36,7 +37,9 @@ export function validateGroupBatchAmounts(params: {
   const discountMinor = BigInt(Math.max(0, Math.trunc(params.discountMinor ?? 0)));
   const paidMinor = BigInt(Math.max(0, Math.trunc(params.amountPaidMinor ?? 0)));
   const reqDueMinor = params.dueFeeMinor !== undefined ? BigInt(Math.max(0, Math.trunc(params.dueFeeMinor))) : undefined;
-  const expectedGross = unitPrice * count;
+  const expectedGross = params.memberGrossMinors && params.memberGrossMinors.length > 0
+    ? params.memberGrossMinors.reduce((acc, v) => acc + v, 0n)
+    : unitPrice * count;
 
   if (expectedGross > 0n) {
     if (discountMinor > expectedGross) {
@@ -99,6 +102,40 @@ export async function postGroupMemberPaymentAndLedger(
     payload: { paymentId, groupId: p.groupId, memberId: p.memberId, branchId: p.branchId, receiptNumber, amountMinor: p.paidMinor.toString(), dueMinor: p.dueMinor.toString(), status, currency: p.currency, mode: p.paymentMode },
   });
   return receiptNumber;
+}
+
+export function resolveGroupMemberUnitGrossMinor(p: {
+  readonly basePriceMinor: bigint;
+  readonly durationDays: number;
+  readonly shiftSelectionMode: string;
+  readonly shiftRatesMinor?: Record<string, unknown> | null;
+  readonly shiftName?: string | null;
+  readonly hasLocker: boolean;
+  readonly lockerMonthlyMinor: bigint;
+  readonly seatCode?: string | null;
+  readonly zoneLabel?: string | null;
+  readonly reservedCabinMonthlyMinor: bigint;
+}): bigint {
+  let effectivePlanMinor = p.basePriceMinor;
+  if (p.shiftSelectionMode !== 'ALL_COMBO' && p.shiftRatesMinor && typeof p.shiftRatesMinor === 'object' && p.shiftName?.trim()) {
+    const raw = p.shiftName.trim().toLowerCase();
+    const compact = raw.replace(/[^a-z0-9]/g, '');
+    const candidates = [raw, compact, compact.includes('full') ? 'fullday' : '', compact.includes('morning') ? 'morning' : '', compact.includes('afternoon') ? 'afternoon' : '', compact.includes('evening') ? 'evening' : '', compact.includes('night') ? 'night' : ''].filter(Boolean);
+    for (const [k, v] of Object.entries(p.shiftRatesMinor)) {
+      const keyNorm = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const n = Number(v);
+      if ((candidates.includes(k.toLowerCase()) || candidates.includes(keyNorm)) && Number.isSafeInteger(n) && n >= 0) {
+        effectivePlanMinor = BigInt(n);
+        break;
+      }
+    }
+  }
+  const days = BigInt(Math.max(1, Math.trunc(p.durationDays || 30)));
+  const proRate = (monthlyMinor: bigint): bigint => (monthlyMinor * days + 15n) / 30n;
+  const lockerAdd = p.hasLocker && p.lockerMonthlyMinor > 0n ? proRate(p.lockerMonthlyMinor) : 0n;
+  const isReservedCabin = /\b(cabin|reserved|private)\b/i.test(`${p.seatCode ?? ''} ${p.zoneLabel ?? ''}`);
+  const cabinAdd = isReservedCabin && p.reservedCabinMonthlyMinor > 0n ? proRate(p.reservedCabinMonthlyMinor) : 0n;
+  return effectivePlanMinor + lockerAdd + cabinAdd;
 }
 
 export function buildGroupReceiptBase(joinDate: string): string {

@@ -99,7 +99,7 @@ export class SuperadminBranchesOverviewSearchRepository {
            p.branch_limit,
            p.seat_limit,
            p.locker_limit,
-           COUNT(b.id) FILTER (WHERE b.deleted_at IS NULL AND b.status != 'closed')::int AS current_branch_count,
+           COUNT(b.id) FILTER (WHERE b.deleted_at IS NULL AND LOWER(COALESCE(b.status, 'active')) <> 'closed')::int AS current_branch_count,
            (SELECT COUNT(*)::int FROM public.admin_seats s2 WHERE s2.library_id = l.id AND s2.deleted_at IS NULL) AS used_seats,
            (SELECT COUNT(*)::int FROM public.admin_lockers lk WHERE lk.library_id = l.id AND lk.deleted_at IS NULL) AS used_lockers
          FROM public.libraries l
@@ -108,8 +108,15 @@ export class SuperadminBranchesOverviewSearchRepository {
            FROM public.superadmin_saas_subscriptions s
            WHERE s.library_id = l.id
              AND s.deleted_at IS NULL
-             AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
-           ORDER BY s.updated_at DESC
+             AND s.status IN ('DRAFT', 'TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED', 'CANCELLED', 'EXPIRED')
+           ORDER BY
+             CASE WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
+                   AND (s.starts_at IS NULL OR s.starts_at <= NOW())
+                   AND (s.expires_at IS NULL OR s.expires_at > NOW()) THEN 0
+                  WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED') THEN 1
+                  ELSE 2 END ASC,
+             s.updated_at DESC,
+             s.id DESC
            LIMIT 1
          ) sub ON TRUE
          LEFT JOIN public.superadmin_saas_plans p

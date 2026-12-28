@@ -7,10 +7,12 @@ import {
   getPublicAuthApiErrorMessage,
   loginPublicAuth,
   PublicAuthApiError,
+  verifyPublicAuthMfa,
 } from '@/app/frontend_public_auth/auth_sign_in/api/public_auth_sign_in.api';
 import type {
   PublicAuthApiErrorMessages,
   PublicAuthLoginMutationVariables,
+  PublicAuthMfaVerifyVariables,
 } from '@/app/frontend_public_auth/auth_sign_in/types/public_auth_sign_in.types';
 
 /**
@@ -25,15 +27,32 @@ export function usePublicAuthLoginMutation() {
     mutationKey: ['public-auth-sign-in', 'login'],
     mutationFn: async ({ payload, idempotencyKey }: PublicAuthLoginMutationVariables) => {
       const loginEnvelope = await loginPublicAuth(payload, idempotencyKey);
-      if (loginEnvelope?.data && typeof loginEnvelope.data === 'object') {
+      if (loginEnvelope?.data && typeof loginEnvelope.data === 'object' && !loginEnvelope.data.mfaRequired) {
         const sessionPayload: AuthSessionPayload = {
           ...loginEnvelope.data,
           role: loginEnvelope.data.role,
         };
         persistAuthSession(sessionPayload);
+        queryClient.clear();
       }
-      queryClient.clear();
       return loginEnvelope;
+    },
+  });
+}
+
+/** Completes the MFA challenge step and persists the resulting verified session (SEC-01). */
+export function usePublicAuthMfaVerifyMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['public-auth-sign-in', 'mfa-verify'],
+    mutationFn: async (variables: PublicAuthMfaVerifyVariables) => {
+      const envelope = await verifyPublicAuthMfa(variables);
+      if (envelope?.data && typeof envelope.data === 'object') {
+        persistAuthSession({ ...envelope.data, role: envelope.data.role });
+        queryClient.clear();
+      }
+      return envelope;
     },
   });
 }

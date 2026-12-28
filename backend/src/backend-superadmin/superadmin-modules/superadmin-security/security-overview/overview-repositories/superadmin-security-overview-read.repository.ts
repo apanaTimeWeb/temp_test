@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL read & governance repository for security-overview posture aggregation.
 // FLOW: SuperadminSecurityOverviewService -> SuperadminSecurityOverviewReadRepository -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
+
+import { resolveRuntimeJwtSecret } from '@/core/security/core-jwt-secret.helper.js';
 import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
@@ -143,24 +145,83 @@ export class SuperadminSecurityOverviewReadRepository {
     try {
       return await ds.transaction(async (tx) => {
         const userRows = (await tx.query(
-          `SELECT id::text AS id, email FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND LOWER(email) = LOWER($1) LIMIT 1`,
+          `SELECT id::text AS id, email,
+                  COALESCE(to_jsonb(superadmin_users_directory_records)->>'role', 'ADMIN') AS role,
+                  to_jsonb(superadmin_users_directory_records)->>'library_id' AS library_id
+             FROM public.superadmin_users_directory_records
+            WHERE deleted_at IS NULL AND LOWER(email) = LOWER($1) LIMIT 1`,
           [targetEmail],
-        )) as Array<{ id: string; email: string }>;
+        )) as Array<{ id: string; email: string; role?: string | null; library_id?: string | null }>;
         if (userRows.length === 0) {
           throw new SuperadminSecurityOverviewValidationException('SECURITY.OVERVIEW.TARGET_ADMIN_NOT_FOUND', 'Selected target admin account was not found in active directory records.', 'errors.target_admin_not_found');
         }
+        const target = userRows[0];
+        const grantRows = (await tx.query(
+          `SELECT id::text AS id FROM public.support_access_grants
+            WHERE grantee_user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()
+              AND ($2::uuid IS NULL OR library_id = $2::uuid)
+            ORDER BY expires_at DESC LIMIT 1`,
+          [auditMeta.actorId, target.library_id && /^[0-9a-f-]{36}$/i.test(target.library_id) ? target.library_id : null],
+        ).catch(() => [])) as Array<{ id: string }>;
+        const supportGrantId = grantRows[0]?.id ?? null;
+        if (!input.readOnly && !supportGrantId) {
+          throw new SuperadminSecurityOverviewValidationException(
+            'SECURITY.OVERVIEW.SUPPORT_GRANT_REQUIRED',
+            'An active support access grant lease is required for non-read-only impersonation.',
+            'errors.support_grant_required',
+          );
+        }
         const sessionId = randomUUID();
-        const resourceId = `${targetEmail} (${input.durationMinutes}m, ${input.readOnly ? 'RO' : 'RW'}): ${reason.slice(0, LIMITS.MAX_AUDIT_REASON_PREVIEW)}`;
+        const cappedMinutes = Math.max(1, Math.min(60, Math.trunc(input.durationMinutes)));
+        const now = Date.now();
+        const expSec = Math.floor((now + cappedMinutes * 60_000) / 1000);
+        const jwtSecret = resolveRuntimeJwtSecret();
+        let accessToken: string | undefined;
+        if (jwtSecret) {
+          const headerB64 = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+          const roleUpper = (target.role ?? 'ADMIN').toUpperCase();
+          const payloadB64 = Buffer.from(JSON.stringify({
+            tokenType: 'access',
+            sub: target.id,
+            actorId: target.id,
+            userId: target.id,
+            sid: sessionId,
+            sessionId,
+            email: target.email,
+            role: roleUpper,
+            roles: [roleUpper],
+            ...(target.library_id ? { libraryId: target.library_id } : {}),
+            impersonation: true,
+            impersonatedBy: auditMeta.actorId,
+            readOnly: Boolean(input.readOnly),
+            supportGrantId,
+            iat: Math.floor(now / 1000),
+            exp: expSec,
+            expiresAtMs: expSec * 1000,
+          })).toString('base64url');
+          const sigB64 = createHmac('sha256', jwtSecret).update(`${headerB64}.${payloadB64}`).digest('base64url');
+          accessToken = `${headerB64}.${payloadB64}.${sigB64}`;
+        }
+        const resourceId = `${targetEmail} (${cappedMinutes}m, ${input.readOnly ? 'RO' : 'RW'}): ${reason.slice(0, LIMITS.MAX_AUDIT_REASON_PREVIEW)}`;
         // NOTE (P0-OWN debt preserved for compatibility): mirror write to superadmin_security_audit_logs_records.
         await tx.query(
           `INSERT INTO public.superadmin_security_audit_logs_records (id, actor_id, operation, resource_type, resource_id, occurred_at) VALUES ($1, $2, 'IMPERSONATION_STARTED', 'ADMIN_IMPERSONATION', $3, NOW())`,
           [sessionId, auditMeta.actorId, resourceId],
         );
         await appendOverviewAuditAndOutbox(tx, 'IMPERSONATION_STARTED', 'ADMIN_IMPERSONATION', sessionId, auditMeta, {
-          targetEmail, durationMinutes: input.durationMinutes, readOnly: input.readOnly, reason: reason.slice(0, LIMITS.MAX_IMPERSONATION_REASON_LENGTH),
+          targetEmail, durationMinutes: cappedMinutes, readOnly: input.readOnly, supportGrantId, reason: reason.slice(0, LIMITS.MAX_IMPERSONATION_REASON_LENGTH),
         });
-        const now = Date.now();
-        return { sessionId, targetEmail, durationMinutes: input.durationMinutes, readOnly: input.readOnly, expiresAt: new Date(now + input.durationMinutes * 60_000).toISOString(), loggedAt: new Date(now).toISOString() };
+        return {
+          sessionId,
+          targetEmail,
+          durationMinutes: cappedMinutes,
+          readOnly: input.readOnly,
+          expiresAt: new Date(expSec * 1000).toISOString(),
+          loggedAt: new Date(now).toISOString(),
+          impersonation: true,
+          supportGrantId,
+          ...(accessToken ? { accessToken } : {}),
+        };
       });
     } catch (err) {
       mapOverviewPgError(err, 'SECURITY.OVERVIEW.IMPERSONATION_FAILED', 'Failed to persist audited impersonation session.');

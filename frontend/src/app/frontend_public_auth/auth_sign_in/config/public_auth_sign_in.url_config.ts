@@ -8,7 +8,8 @@ export const PUBLIC_AUTH_SIGN_IN_ROUTES = {
   forgotPassword: '/auth/forgot-password',
 } as const;
 
-/** 1:1 paired backend API endpoint owned by PublicAuthSignInCommandController (POST /auth/login via rewrite /api/auth/:path*). */
+/** 1:1 paired backend API endpoints owned by PublicAuthSignInCommandController (POST /auth/* via rewrite /api/auth/:path*). */
 export const PUBLIC_AUTH_SIGN_IN_API = {
   login: getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_LOGIN_PATH,
+  mfaVerify: '/api/auth/mfa/verify',
 } as const;

@@ -36,8 +36,13 @@ interface BillableSubRow {
   readonly recurring_amount_minor: string | null;
 }
 
-const mapCycle = (raw: string): 'Monthly' | 'Half-Yearly' | 'Annual' =>
-  raw === 'YEARLY' ? 'Annual' : raw === 'HALF_YEARLY' ? 'Half-Yearly' : 'Monthly';
+const mapCycle = (raw: string): 'Monthly' | 'Quarterly' | 'Half-Yearly' | 'Annual' => {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'YEARLY') return 'Annual';
+  if (upper === 'HALF_YEARLY') return 'Half-Yearly';
+  if (upper === 'QUARTERLY') return 'Quarterly';
+  return 'Monthly';
+};
 
 const formatCityStatePin = (r: BillableSubRow): string =>
   [r.city, r.state, r.postal_code].filter((x) => Boolean(x && x.trim())).join(', ');
@@ -48,11 +53,30 @@ const normalizeStateName = (val: string | null | undefined): string =>
 function resolveTaxType(platformState: string, tenantState: string | null | undefined): 'intra' | 'inter' {
   const p = normalizeStateName(platformState);
   const t = normalizeStateName(tenantState);
-  return p && t && p !== t ? 'inter' : 'intra';
+  return t && (!p || p !== t) ? 'inter' : 'intra';
 }
 
-const computeDueDate = (graceDays: number): string =>
-  new Date(Date.now() + Math.max(1, graceDays) * 86400000).toISOString().slice(0, 10);
+const getCycleMonths = (raw: string): number => {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'YEARLY') return 12;
+  if (upper === 'HALF_YEARLY') return 6;
+  if (upper === 'QUARTERLY') return 3;
+  return 1;
+};
+
+const isMissingTableError = (err: unknown): boolean => {
+  const obj = err && typeof err === 'object' ? (err as { code?: unknown; driverError?: { code?: unknown } }) : null;
+  return (obj?.code ?? obj?.driverError?.code) === '42P01';
+};
+
+const parseOptionalRate = (raw: string | undefined): number | undefined => {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 50 ? n : undefined;
+};
+
+const computeDueDate = (baseIsoDate: string, graceDays: number): string =>
+  new Date(Date.parse(`${baseIsoDate}T00:00:00.000Z`) + Math.max(1, graceDays) * 86400000).toISOString().slice(0, 10);
 
 @Injectable()
 export class SuperadminBillingInvoicesAutoGenerateRepository {
@@ -77,12 +101,35 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
     }
     const ds = this.dataSource;
     const compactMonth = params.billingMonth.replace('-', '');
+    const [yrStr, moStr] = params.billingMonth.split('-');
+    const targetYear = Number(yrStr);
+    const targetMonthIdx = Number(moStr) - 1;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const refDateIso = todayIso.slice(0, 7) === params.billingMonth ? todayIso : `${params.billingMonth}-01`;
+    const monthEndIso = new Date(Date.UTC(targetYear, targetMonthIdx + 1, 0, 23, 59, 59, 999)).toISOString();
 
     try {
-      const [policyRows, settingsRows, subRows] = await Promise.all([
-        ds.query(`SELECT grace_days_before_suspension FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`) as Promise<Array<{ grace_days_before_suspension?: number }>>,
-        ds.query(`SELECT COALESCE(gst_tax_config->>'state', '') AS platform_state FROM public.superadmin_settings_general_records WHERE deleted_at IS NULL LIMIT 1`).catch(() => []) as Promise<Array<{ platform_state?: string }>>,
-        ds.query(`
+      const policyRows = (await ds.query(
+        `SELECT grace_days_before_suspension FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
+      )) as Array<{ grace_days_before_suspension?: number }>;
+      let settingsRows: Array<{ platform_state?: string; cgst_rate?: string; sgst_rate?: string; igst_rate?: string }> = [];
+      try {
+        settingsRows = (await ds.query(
+          `SELECT COALESCE(gst_tax_config->>'state', '') AS platform_state,
+                  gst_tax_config->>'cgstRate' AS cgst_rate,
+                  gst_tax_config->>'sgstRate' AS sgst_rate,
+                  gst_tax_config->>'igstRate' AS igst_rate
+             FROM public.superadmin_settings_general_records
+            WHERE deleted_at IS NULL
+            ORDER BY updated_at DESC NULLS LAST, id DESC
+            LIMIT 1`,
+        )) as Array<{ platform_state?: string; cgst_rate?: string; sgst_rate?: string; igst_rate?: string }>;
+      } catch (err) {
+        if (!isMissingTableError(err)) throw err;
+      }
+
+      const graceDays = Math.max(1, Number(policyRows[0]?.grace_days_before_suspension ?? DEFAULT_FAILURE_POLICY.graceDaysBeforeSuspension));
+      const subRows = (await ds.query(`
           SELECT s.id::text AS subscription_id, s.library_id::text AS library_id,
                  l.name AS library_name, l.legal_business_name, l.address, l.city, l.state, l.postal_code,
                  l.tax_registration_number AS gstin, l.contact_email, l.contact_phone,
@@ -91,19 +138,30 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
           INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
           LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
           WHERE s.deleted_at IS NULL
+            AND COALESCE(s.recurring_amount_minor, 0) > 0
+            AND (s.starts_at IS NULL OR s.starts_at <= $2::timestamptz)
             AND (
               UPPER(s.status) IN ('PAST_DUE', 'GRACE_PERIOD')
-              OR (UPPER(s.status) = 'ACTIVE' AND (s.expires_at IS NULL OR s.expires_at > NOW()))
+              OR (
+                UPPER(s.status) = 'ACTIVE'
+                AND COALESCE(s.auto_renewal, false) = true
+                AND (s.expires_at IS NULL OR s.expires_at > $2::timestamptz)
+                AND (
+                  (UPPER(COALESCE(s.billing_cycle, 'MONTHLY')) = 'MONTHLY' AND s.renewal_date IS NULL AND s.expires_at IS NULL)
+                  OR (s.renewal_date IS NOT NULL AND s.renewal_date <= ($2::timestamptz + ($1::int * INTERVAL '1 day'))::date)
+                  OR (s.expires_at IS NOT NULL AND s.expires_at <= $2::timestamptz + ($1::int * INTERVAL '1 day'))
+                )
+              )
             )
-            AND COALESCE(s.recurring_amount_minor, 0) > 0
           ORDER BY s.updated_at DESC, s.id DESC
-        `) as Promise<BillableSubRow[]>,
-      ]);
+        `, [graceDays, monthEndIso])) as BillableSubRow[];
 
-      const graceDays = Number(policyRows[0]?.grace_days_before_suspension ?? DEFAULT_FAILURE_POLICY.graceDaysBeforeSuspension);
-      const platformState = String(settingsRows[0]?.platform_state ?? '');
-      const dueDate = computeDueDate(graceDays);
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const gstCfg = settingsRows[0];
+      const platformState = String(gstCfg?.platform_state ?? '');
+      const cgstRate = parseOptionalRate(gstCfg?.cgst_rate);
+      const sgstRate = parseOptionalRate(gstCfg?.sgst_rate);
+      const igstRate = parseOptionalRate(gstCfg?.igst_rate);
+      const dueDate = computeDueDate(refDateIso, graceDays);
       const createdInvoiceNumbers: string[] = [];
       let skippedCount = 0;
 
@@ -111,9 +169,26 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
         for (const sub of subRows) {
           const shortSub = sub.subscription_id.replace(/-/g, '').slice(0, 8).toUpperCase();
           const invoiceNumber = `INV-${compactMonth}-${shortSub}`;
+          const cycle = mapCycle(sub.billing_cycle);
+          const cycleMonths = getCycleMonths(sub.billing_cycle);
+          const storageCycle = String(sub.billing_cycle ?? 'MONTHLY').toUpperCase();
           const existing = (await manager.query(
-            `SELECT id FROM public.superadmin_billing_invoices_records WHERE invoice_number = $1 AND deleted_at IS NULL LIMIT 1`,
-            [invoiceNumber],
+            `SELECT id FROM public.superadmin_billing_invoices_records
+              WHERE deleted_at IS NULL
+                AND library_id = $1
+                AND UPPER(COALESCE(status, '')) NOT IN ('REFUNDED', 'VOID', 'CANCELLED', 'DRAFT')
+                AND (
+                  invoice_number = $2
+                  OR (
+                    UPPER(COALESCE(billing_cycle, '')) IN (UPPER($6), UPPER($7))
+                    AND (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END)
+                        > ($3::date - ($4::int * INTERVAL '1 month'))::date
+                    AND (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END)
+                        <= ($3::date + ($5::int * INTERVAL '1 day'))::date
+                  )
+                )
+              LIMIT 1`,
+            [sub.library_id, invoiceNumber, refDateIso, cycleMonths, graceDays, cycle, storageCycle],
           )) as Array<{ id?: string }>;
           if (existing.length > 0) {
             skippedCount += 1;
@@ -123,9 +198,8 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
           const subtotal = fromMinorPaise(BigInt(sub.recurring_amount_minor ?? '0'));
           if (subtotal <= 0) { skippedCount += 1; continue; }
 
-          const cycle = mapCycle(sub.billing_cycle);
           const taxType = resolveTaxType(platformState, sub.state);
-          const tax = computeGstSplit({ subtotal, discount: 0, taxType });
+          const tax = computeGstSplit({ subtotal, discount: 0, taxType, cgstRate, sgstRate, igstRate });
           if (params.dryRun) {
             createdInvoiceNumbers.push(invoiceNumber);
             continue;
@@ -137,7 +211,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
             legalName: sub.legal_business_name ?? undefined,
             billingAddress: sub.address ?? undefined,
             cityStatePin: formatCityStatePin(sub) || undefined,
-            date: todayIso, dueDate, amount: tax.totalAmount, subtotal, discount: 0,
+            date: refDateIso, dueDate, amount: tax.totalAmount, subtotal, discount: 0,
             cgst: tax.cgst, sgst: tax.sgst, igst: tax.igst, taxType,
             status: 'Pending', method: 'Direct Transfer', gateway: 'Direct Transfer',
             gst: (sub.gstin ?? '').trim(), phone: sub.contact_phone ?? undefined,

@@ -50,10 +50,25 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
 
   const prefillName = !isEditing ? (model.prefillMember?.name ?? '') : '';
   const prefillPhone = !isEditing ? (model.prefillMember?.phone ?? '') : '';
+  const prefillBranchName = !isEditing && model.prefillMember?.branchId
+    ? (branches.find((b) => b.id === model.prefillMember?.branchId || b.name.toLowerCase() === model.prefillMember?.branchId?.toLowerCase())?.name ?? '')
+    : '';
+  const editingBranchName = useMemo(() => {
+    const raw = editingMember?.branch?.trim() ?? '';
+    if (!raw) return '';
+    return branches.find((b) => b.id === raw || b.name.toLowerCase() === raw.toLowerCase())?.name ?? raw;
+  }, [editingMember?.branch, branches]);
+  const branchComboboxOptions = useMemo<ComboboxOption[]>(() => {
+    const opts = branches.map((b): ComboboxOption => ({ value: b.name, label: b.name }));
+    if (editingBranchName && !opts.some((o) => o.value === editingBranchName)) {
+      opts.unshift({ value: editingBranchName, label: editingBranchName });
+    }
+    return opts;
+  }, [branches, editingBranchName]);
   const defaults = useMemo<AdminMembersCreateFormValues>(() => editingMember
-    ? { name: editingMember.name, email: editingMember.email, phone: editingMember.phone, plan: editingMember.plan, branch: editingMember.branch || '', shift: editingMember.shift || '', seat: editingMember.seat || '', locker: editingMember.locker || '', category: editingMember.category || '', department: editingMember.department || '' }
-    : { name: prefillName, email: '', phone: prefillPhone, plan: '', branch: '', shift: '', seat: '', locker: '', category: '', department: '' },
-  [editingMember, prefillName, prefillPhone]);
+    ? { name: editingMember.name, email: editingMember.email, phone: editingMember.phone, plan: editingMember.plan, branch: editingBranchName, shift: editingMember.shift || '', seat: editingMember.seat || '', locker: editingMember.locker || '', category: editingMember.category || '', department: editingMember.department || '' }
+    : { name: prefillName, email: '', phone: prefillPhone, plan: '', branch: prefillBranchName, shift: '', seat: '', locker: '', category: '', department: '' },
+  [editingMember, editingBranchName, prefillName, prefillPhone, prefillBranchName]);
 
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty }, reset } = useForm<AdminMembersCreateFormValues>({
     resolver: zodResolver(AdminMembersCreateSchema),
@@ -187,10 +202,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
           <label htmlFor={`${prefix}-branch`}>Branch</label>
           <SearchableCombobox
             id={`${prefix}-branch`}
-            options={[
-              { value: '', label: 'Select Branch' },
-              ...branches.map((b): ComboboxOption => ({ value: b.name, label: b.name })),
-            ]}
+            options={branchComboboxOptions}
             value={watch('branch') || ''}
             onChange={(val) => setValue('branch', val, { shouldDirty: true, shouldValidate: true })}
             placeholder="Select Branch"
@@ -220,7 +232,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
   if (isEditing && editingMember) {
     return (
       <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-overlay-backdrop p-4">
-        <section className="admin-card w-full max-w-2xl bg-overlay p-6" role="dialog" aria-modal="true" aria-labelledby="admin-members-edit-title">
+        <section className="admin-card w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-overlay p-6" role="dialog" aria-modal="true" aria-labelledby="admin-members-edit-title">
           <h2 id="admin-members-edit-title" className="text-lg font-semibold">{t('MEMBER_EDIT_TITLE')}</h2>
           <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submit} noValidate>
             {renderFormFields(true)}

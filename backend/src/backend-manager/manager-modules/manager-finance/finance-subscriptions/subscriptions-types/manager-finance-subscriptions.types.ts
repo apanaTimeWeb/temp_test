@@ -53,6 +53,9 @@ export interface ManagerSubscriptionOptionsDomain {
     name: string;
     durationDays: number;
     priceMinor: number;
+    comparePriceMinor?: number | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: string;
     currency: string;
     branchApplicability: string | null;
     shiftRatesMinor?: Record<string, number> | null;

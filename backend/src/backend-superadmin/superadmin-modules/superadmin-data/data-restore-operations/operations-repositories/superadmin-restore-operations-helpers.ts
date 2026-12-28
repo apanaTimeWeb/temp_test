@@ -104,11 +104,12 @@ export function mapSnapshotRow(row: BackupSnapshotRow): BackupSnapshotViewRecord
 
 export function mapDrillRow(row: RestoreJobRecord): RestoreDrillViewRecord {
   const passed = row.status === 'COMPLETED' && row.checksumVerified;
+  const verificationOnly = row.status === 'VERIFIED_READY';
   return {
     id: row.id, snapshotId: row.snapshotId, snapshotNumber: `SNP-${row.snapshotId.slice(0, 8).toUpperCase()}`,
     executedAt: row.createdAt, durationSeconds: 0,
-    status: passed ? 'PASSED' : row.status === 'FAILED' ? 'FAILED' : 'RUNNING',
-    simulatedRtoMinutes: null, checksumMatch: row.checksumVerified, tenantIsolationPass: passed,
+    status: passed ? 'PASSED' : verificationOnly ? 'VERIFICATION_ONLY' : row.status === 'FAILED' ? 'FAILED' : 'RUNNING',
+    simulatedRtoMinutes: null, checksumMatch: row.checksumVerified, tenantIsolationPass: false,
     notes: row.reason, operatorId: row.actorId,
   };
 }

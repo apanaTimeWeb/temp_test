@@ -33,7 +33,7 @@ export function buildLiveAdmissionPayload(
   const matchedShifts = shiftQueries
     .map((q) => q.trim().toLowerCase())
     .filter(Boolean)
-    .map((sq) => liveOptions.shifts.find((s) => s.name.toLowerCase() === sq || s.id.toLowerCase() === sq || s.name.toLowerCase().includes(sq) || sq.includes(s.name.toLowerCase())))
+    .map((sq) => liveOptions.shifts.find((s) => s.name.trim().toLowerCase() === sq || s.id.trim().toLowerCase() === sq))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
   const uniqueShiftIds = Array.from(new Set(matchedShifts.map((s) => s.id)));
   const primaryShiftId = uniqueShiftIds[0];
@@ -48,7 +48,7 @@ export function buildLiveAdmissionPayload(
   const isManualMode = !planQuery || planQuery === MANUAL_PLAN_VALUE;
   const planQueryLower = planQuery.toLowerCase();
   const matchedPlan = !isManualMode
-    ? liveOptions.plans.find((p) => p.name.toLowerCase() === planQueryLower || p.id.toLowerCase() === planQueryLower || p.name.toLowerCase().includes(planQueryLower) || planQueryLower.includes(p.name.toLowerCase()))
+    ? liveOptions.plans.find((p) => p.name.trim().toLowerCase() === planQueryLower || p.id.trim().toLowerCase() === planQueryLower)
     : undefined;
   const matchedLocker = values.locker
     ? liveOptions.availableLockers.find((l) => l.lockerCode === values.locker || l.id === values.locker)
@@ -61,7 +61,8 @@ export function buildLiveAdmissionPayload(
 
   const regFeeMinor = params.registrationFeeNum && params.registrationFeeNum > 0 ? parseAdmissionRupeesToMinor(params.registrationFeeNum) : 0;
   const defaultRegFeeMinor = parseAdmissionRupeesToMinor(Math.max(0, Number(liveOptions.pricingRules?.defaultRegistrationFee) || 0));
-  const waiveRegistrationFee = defaultRegFeeMinor > 0 && regFeeMinor < defaultRegFeeMinor;
+  // OPS-14: Never silently auto-waive registration fee; require explicit user waiver confirmation.
+  const waiveRegistrationFee = Boolean(values.waiveRegistrationFee) && defaultRegFeeMinor > 0 && regFeeMinor < defaultRegFeeMinor;
   const manualDiscMinor = params.manualDiscountNum && params.manualDiscountNum > 0 ? parseAdmissionRupeesToMinor(params.manualDiscountNum) : undefined;
   const feePaidMinor = Math.max(0, parseAdmissionRupeesToMinor(params.amountPaidNum));
 

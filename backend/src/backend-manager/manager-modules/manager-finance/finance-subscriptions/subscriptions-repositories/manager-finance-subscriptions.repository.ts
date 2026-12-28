@@ -19,6 +19,7 @@ import { syncSubscriptionPromisesAndTrustTx } from '@/backend-manager/manager-mo
 import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
 import {
   assertSubscriptionCurrencyMatch,
+  assertSubscriptionPlanShiftEligibility,
   computeExpectedRenewalGrossBig,
   computeServerShiftUpgradePayableBig,
   computeServerUpgradePayableBig,
@@ -28,6 +29,7 @@ import {
   resolvePlanForSubscriptionTx,
   resolveSubscriptionActorDisplayName,
   resolveTargetShiftTx,
+  type SubscriptionPlanRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -83,10 +85,26 @@ export class ManagerFinanceSubscriptionsRepository {
     const sub = await this.lockSubscription(manager, libraryId, id, actor);
     if (sub.status === 'CANCELLED') throw new ManagerFinanceSubscriptionsConflictException('Cannot renew a CANCELLED subscription');
     const member = await lockMemberForSubscriptionTx(manager, libraryId, sub.branch_id, sub.member_id, input.businessDate);
-    const plan = await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id);
+    let plan: SubscriptionPlanRow;
+    if (sub.plan_id) {
+      plan = await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id);
+      assertSubscriptionPlanShiftEligibility(plan, sub.shift_id);
+    } else {
+      const currentShift = await fetchCurrentShiftTx(manager, libraryId, sub.branch_id, sub.shift_id);
+      const shiftMonthly = currentShift?.monthly_price_minor_text ?? '0';
+      plan = {
+        id: 'MANUAL',
+        name: 'Manual / Custom',
+        price_minor_text: shiftMonthly,
+        duration_days: 30,
+        currency: currentShift?.currency || member.currency || 'INR',
+        status: 'ACTIVE',
+        branch_applicability: 'ALL',
+      };
+    }
     const currency = assertSubscriptionCurrencyMatch(member.currency, plan.currency);
     const grossBig = computeExpectedRenewalGrossBig(plan, input.months);
-    const { discountBig, couponCode: appliedCouponCode } = await resolveAuthorizedRenewalDiscountBig(manager, {
+    const { discountBig, couponId: appliedCouponId, couponCode: appliedCouponCode } = await resolveAuthorizedRenewalDiscountBig(manager, {
       libraryId,
       branchId: sub.branch_id,
       businessDate: input.businessDate,
@@ -134,7 +152,7 @@ export class ManagerFinanceSubscriptionsRepository {
     );
     const receivedBy = await resolveSubscriptionActorDisplayName(manager, libraryId, actor.actorId);
     const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
-      libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-SUB',
+      libraryId, branchId: sub.branch_id, memberId: sub.member_id, couponId: appliedCouponId, prefix: 'RCP-SUB',
       businessDate: input.businessDate, amountMinorText: paidBig.toString(), currency,
       mode: input.paymentMode, referenceNo: input.referenceNo, receivedBy,
       remark: appliedCouponCode
@@ -168,11 +186,12 @@ export class ManagerFinanceSubscriptionsRepository {
     const member = await lockMemberForSubscriptionTx(manager, libraryId, sub.branch_id, sub.member_id, input.businessDate);
     const shift = await resolveTargetShiftTx(manager, libraryId, sub.branch_id, input.targetShiftId, input.newShiftName);
     const plan = await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, input.targetPlanId ?? null, input.newPlanName);
+    assertSubscriptionPlanShiftEligibility(plan, shift.id);
     const currency = assertSubscriptionCurrencyMatch(member.currency, plan.currency);
     let payableBig: bigint;
     if (sub.plan_id && sub.plan_id !== plan.id) {
       payableBig = computeServerUpgradePayableBig(
-        await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id),
+        await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id, undefined, { allowInactive: true }),
         plan,
         input.businessDate,
         sub.end_date,

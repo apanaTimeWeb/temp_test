@@ -45,22 +45,30 @@ export class ManagerAccountingSeatGapReportReadRepository {
     const todayExpr = `$2::date`;
     const activeExpiryExpr = `LEAST(lm.max_expiry_date::date, ${todayExpr})`;
     const historyReleasedExpr = `LEAST(shist.max_released_date::date, ${todayExpr})`;
-    const lastOccExpr = `CASE WHEN s.status::text IN ('MAINTENANCE', 'BROKEN') AND s.last_maintenance_date IS NOT NULL THEN LEAST(s.last_maintenance_date::date, ${todayExpr}) ELSE COALESCE(GREATEST(${activeExpiryExpr}, ${historyReleasedExpr}), s.created_at::date) END`;
+    // FIN-11: Use tenant_tz for timestamp->date conversions, filter lm to expired/inactive members, and pick dominant currency.
+    const lastOccExpr = `CASE WHEN s.status::text IN ('MAINTENANCE', 'BROKEN') AND s.last_maintenance_date IS NOT NULL THEN LEAST(s.last_maintenance_date::date, ${todayExpr}) ELSE COALESCE(GREATEST(${activeExpiryExpr}, ${historyReleasedExpr}), (s.created_at AT TIME ZONE tenant_tz.tz)::date) END`;
     const seatBranchFilter = branchParam ? ` AND s.branch_id = ${branchParam}` : '';
     const subBranchFilter = branchParam ? ` AND branch_id = ${branchParam}` : '';
 
     const sql = `
-      WITH currency_ref AS (
+      WITH tenant_tz AS (
         SELECT COALESCE(
-          (SELECT MAX(sh0.currency) FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL),
-          (SELECT MAX(p.currency) FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL),
+          (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+          'UTC'
+        ) AS tz
+      ),
+      currency_ref AS (
+        SELECT COALESCE(
+          (SELECT sh0.currency FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL GROUP BY sh0.currency ORDER BY COUNT(*) DESC, sh0.currency ASC LIMIT 1),
+          (SELECT p.currency FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED') GROUP BY p.currency ORDER BY COUNT(*) DESC, SUM(p.amount_minor) DESC, p.currency ASC LIMIT 1),
           $3::text
         ) AS currency
       ),
       shist AS (
         SELECT seat_id, branch_id,
-               MAX(COALESCE(occupied_till, updated_at::date)) AS max_released_date
+               MAX(COALESCE(occupied_till, (updated_at AT TIME ZONE tenant_tz.tz)::date)) AS max_released_date
           FROM public.manager_seat_allocation_history
+         CROSS JOIN tenant_tz
          WHERE library_id = $1::uuid
            AND deleted_at IS NULL
            AND status::text IN ('RELEASED', 'COMPLETED')${subBranchFilter}
@@ -71,7 +79,9 @@ export class ManagerAccountingSeatGapReportReadRepository {
           FROM public.admin_members
          WHERE library_id = $1::uuid
            AND deleted_at IS NULL
-           AND seat_id IS NOT NULL${subBranchFilter}
+           AND seat_id IS NOT NULL
+           AND (status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE') OR expiry_date < ${todayExpr})
+           AND expiry_date <= ${todayExpr}${subBranchFilter}
          GROUP BY seat_id, branch_id
       )
       SELECT
@@ -96,6 +106,7 @@ export class ManagerAccountingSeatGapReportReadRepository {
         COALESCE(sh.currency, currency_ref.currency) AS currency,
         COUNT(*) OVER()::int AS total_count
       FROM public.admin_seats s
+      CROSS JOIN tenant_tz
       CROSS JOIN currency_ref
       LEFT JOIN public.admin_shifts sh
         ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id

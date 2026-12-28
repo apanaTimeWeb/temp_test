@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Application service for security-mfa: orchestrates SuperadminSecurityMfaReadRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminSecurityMfaCommandController | SuperadminSecurityMfaQueryController -> SuperadminSecurityMfaService -> SuperadminSecurityMfaReadRepository
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { Injectable, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -135,24 +135,31 @@ export class SuperadminSecurityMfaService {
   }
 
   /**
-   * @description Retrieves persisted emergency recovery codes metadata/tokens.
+   * @description Retrieves masked metadata for emergency recovery codes (never returns plaintext secrets on GET).
    */
   async getRecoveryCodes(actor: MfaActorContext): Promise<MfaRecoveryCodesRecord> {
     assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.MFA.FORBIDDEN');
     const existing = await this.repo.getRecoveryCodesAsync();
-    return existing ?? { codes: [], generatedAt: '' };
+    if (!existing) return { codes: [], generatedAt: '' };
+    return {
+      codes: existing.codes.map((entry) => (entry.startsWith('sha256:') ? '••••-••••-••••' : '••••-••••-••••')),
+      generatedAt: existing.generatedAt,
+    };
   }
 
   /**
-   * @description Generates and persists 10 fresh cryptographically random recovery codes in PostgreSQL.
+   * @description Generates 10 fresh recovery codes, persists ONLY SHA-256 hashes, and reveals plaintext once.
    */
   async regenerateRecoveryCodes(actor: MfaActorContext): Promise<MfaRecoveryCodesRecord> {
     assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SECURITY.MFA.FORBIDDEN');
-    const record: MfaRecoveryCodesRecord = {
-      codes: generateCryptoRecoveryCodes(VALIDATION.RECOVERY_CODE_COUNT),
-      generatedAt: new Date().toISOString(),
+    const plaintextCodes = generateCryptoRecoveryCodes(VALIDATION.RECOVERY_CODE_COUNT);
+    const generatedAt = new Date().toISOString();
+    const hashedRecord: MfaRecoveryCodesRecord = {
+      codes: plaintextCodes.map((code) => `sha256:${createHash('sha256').update(code).digest('hex')}`),
+      generatedAt,
     };
-    return this.repo.saveRecoveryCodesAsync(record, this.toAuditMeta(actor));
+    await this.repo.saveRecoveryCodesAsync(hashedRecord, this.toAuditMeta(actor));
+    return { codes: plaintextCodes, generatedAt };
   }
 
   /**

@@ -1381,7 +1381,16 @@
     "LOADING_OVERVIEW_LABEL": "Loading dashboard KPIs",
     "LOADING_PULSE_LABEL": "Loading network operations pulse",
     "LOADING_LEADERBOARD_LABEL": "Loading branch leaderboard",
-    "OCCUPANCY_PROGRESS_ARIA": "{name} seat occupancy: {percent}%"
+    "OCCUPANCY_PROGRESS_ARIA": "{name} seat occupancy: {percent}%",
+    "PULSE_COMPLAINTS_BADGE_OPEN": "{count} Open",
+    "PULSE_COMPLAINTS_BADGE_CLEAR": "All Clear",
+    "PULSE_SETTLEMENT_BADGE_DUE": "Due Now",
+    "PULSE_SETTLEMENT_BADGE_SETTLED": "Settled",
+    "PULSE_RENEWALS_BADGE_COUNT": "{count} Expiring",
+    "PULSE_RENEWALS_BADGE_CLEAR": "Up to Date",
+    "PULSE_FACILITY_BADGE_USED": "{percent}% Used",
+    "PULSE_FACILITY_BADGE_FULL": "Full ({percent}%)",
+    "PULSE_FACILITY_BADGE_NONE": "No Lockers"
   },
   "ADMIN_SHELL": {
     "OPEN_MENU": "Open menu",
@@ -2146,7 +2155,16 @@
     "REASON_OVERSTAY": "Unpaid Late Overstay Fee",
     "REASON_OTHER": "Other Specific Deduction",
     "DEDUCTION_AMOUNT_LABEL": "Deduction Amount",
-    "APPLY_DEDUCTION_BTN": "Apply {amount} Deduction"
+    "APPLY_DEDUCTION_BTN": "Apply {amount} Deduction",
+    "DEDUCTION_AMOUNT_PLACEHOLDER": "Enter amount",
+    "NO_POLICY_FEE_HINT": "No branch locker policy fee configured; enter deduction amount manually.",
+    "MEMBER_LABEL": "Member",
+    "MEMBER_SELECT_PLACEHOLDER": "Select a member...",
+    "MEMBER_SEARCH_PLACEHOLDER": "Search by name, ID, or phone...",
+    "MEMBER_LOADING": "Loading members...",
+    "MEMBER_NO_MATCH": "No matching members found.",
+    "MEMBER_LOAD_ERROR": "Unable to load members.",
+    "MEMBER_CLEAR_ARIA": "Clear selected member"
   },
   "ADMIN_FINANCE_PAYMENT_PROMISES": {
     "TITLE": "Payment Promises",
@@ -2345,7 +2363,13 @@
     "DISMISS_BANNER": "Dismiss notification",
     "KIOSK_SIMULATION_BADGE": "Simulation Mode — Local Preview Only",
     "KIOSK_SIMULATION_DESC": "This interactive tester runs locally in your browser and does not trigger or verify live turnstile gate hardware.",
-    "QUEUE_HEADING": "Suspended & At-Risk Queue"
+    "QUEUE_HEADING": "Suspended & At-Risk Queue",
+    "CONFIRM_RUN_TITLE": "Run Auto-Suspend Check?",
+    "CONFIRM_RUN_DESC": "This will scan overdue and absentee members in {branch} and immediately suspend accounts that breach the active policy thresholds.",
+    "CONFIRM_RUN_BTN": "Confirm & Run",
+    "CONFIRM_RESTORE_TITLE": "Restore Member Access?",
+    "CONFIRM_RESTORE_DESC": "Restore active status and gate access for {name} ({smartId})? Make sure dues or overrides have been verified.",
+    "CONFIRM_RESTORE_BTN": "Confirm Restore"
   },
   "ADMIN_FINANCE_TRUST_SCORE": {
     "TITLE": "Trust Scores",
@@ -2747,7 +2771,13 @@
     "REF_PDF_FOOTER": "Clearance Voucher verified by Library Manager. Subject to desk handover & key return audit.",
     "REF_PDF_DESC_HEADER": "DESCRIPTION / PARTICULARS",
     "REF_PDF_AMOUNT_HEADER": "AMOUNT",
-    "REF_PDF_SIGNATURE": "Authorized Accounts Officer"
+    "REF_PDF_SIGNATURE": "Authorized Accounts Officer",
+    "INV_GST_RATE_LABEL": "GST Rate",
+    "FINES_EXPORT_CSV": "Export CSV",
+    "FINES_EXPORT_CSV_ARIA": "Export fines and waivers to CSV",
+    "FINES_CSV_DOWNLOADED": "Fines & waivers CSV downloaded.",
+    "FINES_PRINT": "Print",
+    "FINES_PRINT_TITLE": "Print Fines & Waivers Audit"
   },
   "ADMIN_FINANCE_INVOICE_DETAIL": {
     "UNAVAILABLE_TITLE": "Invoice detail is unavailable",
@@ -3447,7 +3477,8 @@
     "KPI_SUB_ACTIVE_CATALOG": "Active Catalog",
     "KPI_SUB_REDEEMABLE": "Redeemable",
     "KPI_SUB_ARCHIVED": "Archived",
-    "KPI_SUB_TOTAL_REDEMPTIONS": "Total Redemptions"
+    "KPI_SUB_TOTAL_REDEMPTIONS": "Total Redemptions",
+    "DELETE_USED_WARNING": "Warning: This coupon has already been redeemed {count} time(s). Deleting it removes the code from active management while keeping past redemption records."
   },
   "ADMIN_MEMBERS": {
     "ADD_MEMBER_TITLE": "Add member",
@@ -3681,7 +3712,9 @@
     "KPI_SUB_ALL_REGISTERED": "All Registered",
     "KPI_SUB_GOOD_STANDING": "In Good Standing",
     "KPI_SUB_CURRENT_CYCLE": "Current Cycle",
-    "KPI_SUB_ACTION_REQUIRED": "Action Required"
+    "KPI_SUB_ACTION_REQUIRED": "Action Required",
+    "ACTION_DELETE_MEMBER": "Delete",
+    "WHATSAPP_PHONE_MISSING": "No valid phone number available for WhatsApp."
   },
   "ADMIN_ENQUIRIES": {
     "BREADCRUMB": "Enquiries",
@@ -3978,7 +4011,14 @@
     "IMPORT_BAD_TYPE": "Please upload a safe .csv or .txt file.",
     "IMPORT_EMPTY_FILE": "Selected CSV file is empty (0 bytes).",
     "IMPORT_FILE_TOO_LARGE": "CSV file exceeds the 2 MB limit.",
-    "IMPORT_PREVIEW_CAPPED": "Showing first {shown} of {total} rows in preview. All {valid} valid rows will be imported."
+    "IMPORT_PREVIEW_CAPPED": "Showing first {shown} of {total} rows in preview. All {valid} valid rows will be imported.",
+    "DETAIL_NOTES": "Enquiry Notes",
+    "DETAIL_LOST_REASON": "Lost Reason",
+    "DETAIL_CONVERTED_MEMBER": "Converted Member ID",
+    "DETAIL_LOST_REASON_PROMPT": "Reason for marking as Lost",
+    "DETAIL_LOST_REASON_PLACEHOLDER": "Enter reason why this prospect was lost...",
+    "DETAIL_LOST_REASON_REQUIRED": "Please enter a reason before marking this enquiry as Lost.",
+    "DETAIL_CONFIRM_LOST": "Confirm Lost"
   },
   "ADMIN_PLANS": {
     "BREADCRUMB": "Smart Library Management › Admin › Plans",
@@ -6130,7 +6170,12 @@
     "customCapacityHint": "Unchecked = auto (uses this branch's physical seats)",
     "customCapacityInputLabel": "Custom Slot Limit",
     "customCapacityAutoBadge": "Auto (Branch Desks)",
-    "addModalSubtitleOptionalCap": "Configure operating hours and monthly fee for your branches"
+    "addModalSubtitleOptionalCap": "Configure operating hours and monthly fee for your branches",
+    "discardChangesTitle": "Discard unsaved changes?",
+    "discardChangesDesc": "You have modified this shift. Closing now will discard your unsaved edits.",
+    "discardAddChangesDesc": "You have entered new shift details. Closing now will discard them.",
+    "keepEditingBtn": "Keep Editing",
+    "discardChangesBtn": "Discard Changes"
   },
   "ADMIN_BRANCHES": {
     "BACK_TO_LIST": "Back to branch list",
@@ -6573,7 +6618,24 @@
     "FIELD_LOGO_URL": "Logo URL",
     "BTN_SAVE_LIBRARY_DETAILS": "Save Library Details",
     "LIBRARY_DETAILS_SAVED": "Library details updated successfully.",
-    "LIBRARY_DETAILS_ERROR": "Failed to save library details."
+    "LIBRARY_DETAILS_ERROR": "Failed to save library details.",
+    "FIELD_LIBRARY_PHONE": "Library Contact Phone",
+    "FIELD_LIBRARY_EMAIL": "Library Contact Email",
+    "PLACEHOLDER_LIBRARY_NAME": "Enter library name",
+    "SIGNED_IN_ACCOUNT_TITLE": "Signed-in Admin Account",
+    "SIGNED_IN_ACCOUNT_SUBTITLE": "Your personal login identity (separate from shared Library Details below).",
+    "SIGNED_IN_DISPLAY_NAME": "Account Name",
+    "SIGNED_IN_EDIT_NAME_BTN": "Edit Name",
+    "SIGNED_IN_SAVE_NAME_BTN": "Save name",
+    "SIGNED_IN_NAME_SAVED": "Account name updated successfully.",
+    "SIGNED_IN_NAME_ERROR": "Failed to update account name.",
+    "SIGNED_IN_EMAIL": "Login Email",
+    "SIGNED_IN_USERNAME": "Username",
+    "SUB_QUOTA_ADMINS": "Admin Accounts",
+    "SUB_QUOTA_STORAGE": "Storage",
+    "SUB_STORAGE_NOT_TRACKED": "Not tracked",
+    "SUB_STORAGE_NOT_TRACKED_NOTE": "Storage usage is not yet tracked centrally.",
+    "SUB_PROVIDER_MANAGED": "Managed Subscription"
   },
   "ADMIN_SECURITY": {
     "PAGE_TITLE": "Library Security",
@@ -8297,6 +8359,36 @@
       "SIG_MANAGER": "Branch Manager Signature",
       "SIG_AUDITOR": "Admin / Auditor Signature",
       "SIG_TREASURY": "Smart Library Treasury"
+    },
+    "RECORD_BTN": "Record Settlement",
+    "MODAL_CREATE": {
+      "TITLE": "Record Daily Settlement",
+      "DESCRIPTION": "Submit a branch shift cash handover against server cashbook totals.",
+      "BRANCH": "Branch",
+      "DATE": "Settlement Date",
+      "SHIFT": "Shift Name",
+      "CURRENCY": "Currency",
+      "MANAGER_ID": "Manager UUID",
+      "MANAGER_NAME": "Manager Name (Optional)",
+      "OPENING_CASH": "Opening Cash",
+      "CASH_COLLECTED": "Cash Collected",
+      "UPI_COLLECTED": "UPI Collected",
+      "EXPENSES_PAID": "Expenses Paid",
+      "ACTUAL_HANDOVER": "Actual Handover",
+      "BANK_REF": "Bank Ref / IMPS (Optional)",
+      "SLIP_URL": "Deposit Slip URL (Optional)",
+      "NOTES": "Manager Notes (Optional)",
+      "CANCEL": "Cancel",
+      "SUBMIT": "Submit Settlement",
+      "SUBMITTING": "Submitting...",
+      "SUCCESS_TOAST": "Daily cash settlement recorded successfully.",
+      "VAL_BRANCH": "Valid branch UUID is required.",
+      "VAL_DATE": "Date must be YYYY-MM-DD.",
+      "VAL_SHIFT": "Shift name must be 2–80 characters.",
+      "VAL_MANAGER_ID": "Valid manager UUID is required.",
+      "VAL_CURRENCY": "Use 3-letter ISO currency code.",
+      "VAL_SLIP": "Must be http(s) URL or safe relative path.",
+      "VAL_AMOUNT": "Enter a valid non-negative amount."
     }
   },
   "ADMIN_ASSETS_REGISTER": {
@@ -9370,7 +9462,12 @@
     "gapNotFoundBackToShiftGap": "Back to Shift Gap Analysis",
     "gapErrorNetwork": "Network error. Please check your connection and try again.",
     "gapErrorTimeout": "Request timed out. Please try again.",
-    "gapErrorGeneric": "Unable to load shift gap analytics. Please try again."
+    "gapErrorGeneric": "Unable to load shift gap analytics. Please try again.",
+    "colCurrency": "Currency",
+    "exportAuditCsv": "Export CSV",
+    "exportAuditCsvSuccess": "Shift gap audit exported to CSV.",
+    "printAudit": "Print",
+    "quickFillCta": "Quick Fill"
   },
   "LEAVE_CONFIRM_APPROVE_TITLE": "Approve Leave Request?",
   "LEAVE_CONFIRM_REJECT_TITLE": "Reject Leave Request?",

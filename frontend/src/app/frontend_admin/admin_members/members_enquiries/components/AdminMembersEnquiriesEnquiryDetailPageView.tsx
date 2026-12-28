@@ -82,9 +82,15 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
   }
 
   const cleanPhoneDigits = (enquiry.phone ?? '').replace(/\D/g, '');
-  const waPhone = cleanPhoneDigits.length === 10 ? `91${cleanPhoneDigits}` : cleanPhoneDigits.startsWith('0') ? `91${cleanPhoneDigits.slice(1)}` : cleanPhoneDigits;
+  const waPhone = cleanPhoneDigits.length === 10
+    ? `91${cleanPhoneDigits}`
+    : cleanPhoneDigits.startsWith('00')
+      ? cleanPhoneDigits.slice(2)
+      : cleanPhoneDigits.length === 11 && cleanPhoneDigits.startsWith('0')
+        ? `91${cleanPhoneDigits.slice(1)}`
+        : cleanPhoneDigits;
   const whatsappMessage = `Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`;
+  const whatsappUrl = waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}` : undefined;
 
   return (
     <div className="space-y-6">
@@ -113,11 +119,12 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
         <div className="flex flex-wrap items-center gap-2">
           {(enquiry.status === 'Visited' || enquiry.status === 'Interested') && (
-            <Link data-testid="admin_members_enquiries-detail_page-convert" href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2.5 text-xs font-semibold text-primary-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <Link data-testid="admin_members_enquiries-detail_page-convert" href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone, enquiry.id, enquiry.branchId)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2.5 text-xs font-semibold text-primary-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               <UserPlus size={15} strokeWidth={2} aria-hidden="true" />
               {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
             </Link>
           )}
+          {whatsappUrl && (
           <a
             href={whatsappUrl}
             target="_blank"
@@ -138,6 +145,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
             Quick WhatsApp
             <ExternalLink size={12} className="opacity-70" aria-hidden="true" />
           </a>
+          )}
         </div>
       </div>
 

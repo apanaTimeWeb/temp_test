@@ -106,4 +106,21 @@ describe('CoreRateLimitTierGuard', () => {
       (err: unknown) => err instanceof HttpException && err.getStatus() === HttpStatus.SERVICE_UNAVAILABLE,
     );
   });
+
+  it('ignores spoofed x-forwarded-for header when req.ip is loopback (SEC-12)', async () => {
+    const keys: Array<string | null> = [];
+    const svc = {
+      consume: async (_t: string, _actor: string, ipKey: string | null) => { keys.push(ipKey); },
+    } as unknown as CorePlatformRateLimitService;
+    const guard = new CoreRateLimitTierGuard(new Reflector(), svc);
+    const spoofCtx = createContext('PUBLIC_AUTH_STRICT', {
+      ip: '127.0.0.1',
+      headers: { 'x-forwarded-for': '203.0.113.99' },
+      tenantContext: undefined,
+      user: undefined,
+    });
+    assert.equal(await guard.canActivate(spoofCtx), true);
+    assert.equal(keys[0]?.startsWith('127.0.0.1:'), true);
+    assert.equal(keys[0]?.includes('203.0.113.99'), false);
+  });
 });

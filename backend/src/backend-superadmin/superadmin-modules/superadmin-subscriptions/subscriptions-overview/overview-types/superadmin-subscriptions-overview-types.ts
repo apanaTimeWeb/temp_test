@@ -20,8 +20,8 @@ export type SubscriptionDisplayStatus =
   | 'Cancelled'
   | 'Expired';
 
-export type SubscriptionBillingCycle = 'MONTHLY' | 'HALF_YEARLY' | 'YEARLY';
-export type SubscriptionDisplayCycle = 'Monthly' | 'Half-Yearly' | 'Yearly';
+export type SubscriptionBillingCycle = 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY';
+export type SubscriptionDisplayCycle = 'Monthly' | 'Quarterly' | 'Half-Yearly' | 'Yearly';
 
 export interface SuperadminActorContext {
   readonly actorId: string;
@@ -152,7 +152,8 @@ export interface OverviewQueryStoragePort {
   listHistory(subscriptionId: string, limit: number): Promise<readonly SuperadminSubscriptionHistoryEntry[]>;
   listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
   listLibrariesCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
-  validatePromotionAsync?(code: string, basePriceMajor?: number, planId?: string): Promise<SuperadminSubscriptionPromotionQuote>;
+  validatePromotionAsync?(code: string, basePriceMajor?: number, planId?: string, expectedCurrency?: string): Promise<SuperadminSubscriptionPromotionQuote>;
+  checkPlanDowngradeQuotasAsync?(params: { libraryId: string; planId?: string; planName: string }): Promise<void>;
 }
 
 export interface OverviewWhatsappDispatchStoragePort {

@@ -2,7 +2,16 @@
 // FLOW: repositories -> manager-members-group-admission-sql.constants.ts
 
 export const SQL_QUERY_1 = `SELECT g.id, g.branch_id, g.group_name, g.organization_name, g.coordinator_name, g.coordinator_phone,
-              g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text, g.currency, g.status::text AS status,
+              g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text,
+              COALESCE((
+                SELECT SUM(sub.due_amount_minor)::bigint::text
+                  FROM public.manager_member_subscriptions sub
+                  JOIN public.admin_members am
+                    ON am.id = sub.member_id AND am.library_id = sub.library_id AND am.branch_id = sub.branch_id AND am.deleted_at IS NULL
+                 WHERE sub.library_id = g.library_id AND sub.branch_id = g.branch_id
+                   AND am.admission_group_id = g.id AND sub.deleted_at IS NULL
+              ), '0') AS due_minor,
+              g.currency, g.status::text AS status,
               g.created_at::text,
               (SELECT sh.name
                  FROM public.admin_members am
@@ -23,7 +32,7 @@ export const SQL_QUERY_2 = `SELECT id, member_code AS "smartId", name, phone, se
           AND admission_group_id = $3::uuid AND deleted_at IS NULL
         ORDER BY created_at ASC, id ASC`;
 
-export const SQL_QUERY_3 = `SELECT id, status::text AS status
+export const SQL_QUERY_3 = `SELECT id, seat_code, zone_label, status::text AS status
          FROM public.admin_seats
         WHERE library_id = $1::uuid AND branch_id = $2::uuid
           AND id = ANY($3::uuid[]) AND deleted_at IS NULL
@@ -44,7 +53,7 @@ export const SQL_CHECK_BLACKLIST_BATCH = `SELECT id::text AS id
           AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ANY($3::text[])
         LIMIT 1`;
 
-export const SQL_CHECK_SHIFTS = `SELECT id
+export const SQL_CHECK_SHIFTS = `SELECT id, name, COALESCE(monthly_price_minor, 0)::bigint::text AS monthly_price_minor
          FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid
           AND id = ANY($3::uuid[]) AND active = true AND deleted_at IS NULL

@@ -52,4 +52,6 @@ export interface AdminStaffPayrollStaffOptionDomain {
   readonly baseSalaryMinor: string;
   readonly currency: string;
   readonly phone: string | null;
+  readonly joiningDate?: string | null;
+  readonly exitDate?: string | null;
 }

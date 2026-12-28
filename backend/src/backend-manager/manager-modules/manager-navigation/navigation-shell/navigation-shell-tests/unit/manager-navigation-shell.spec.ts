@@ -65,22 +65,25 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.match(queries[0]?.sql ?? '', /COALESCE\(nr\.is_read, false\) AS is_read/);
     assert.match(queries[0]?.sql ?? '', /nr\.dismissed_at IS NULL/);
     assert.deepEqual(queries[0]?.params, [LIB_A, BR_A, USER_A, 20]);
+    assert.match(queries[1]?.sql ?? '', /public\.admin_notices/);
+    assert.match(queries[1]?.sql ?? '', /public\.admin_notice_reads/);
+    assert.equal(queries[1]?.sql.includes('LIMIT 20'), false);
 
     const readRes = await svc.markNotificationRead(LIB_A, NOTIF, BR_A, 'req-2', USER_A);
     assert.equal(readRes.data.id, NOTIF);
-    assert.match(queries[1]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
-    assert.match(queries[1]?.sql ?? '', /OR n\.branch_id IS NULL/);
-    assert.match(queries[1]?.sql ?? '', /updated_at = NOW\(\)/);
-    assert.equal(queries[1]?.sql.includes('UPDATE public.admin_notifications'), false);
-    assert.deepEqual(queries[1]?.params, [LIB_A, NOTIF, BR_A, USER_A]);
+    assert.match(queries[2]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
+    assert.match(queries[2]?.sql ?? '', /OR n\.branch_id IS NULL/);
+    assert.match(queries[2]?.sql ?? '', /updated_at = NOW\(\)/);
+    assert.equal(queries[2]?.sql.includes('UPDATE public.admin_notifications'), false);
+    assert.deepEqual(queries[2]?.params, [LIB_A, NOTIF, BR_A, USER_A]);
 
     const clearRes = await svc.markAllNotificationsRead(LIB_A, BR_A, 'req-3', USER_A);
     assert.equal(clearRes.data.updatedCount, 1);
-    assert.match(queries[2]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
-    assert.match(queries[2]?.sql ?? '', /OR n\.branch_id IS NULL/);
-    assert.match(queries[2]?.sql ?? '', /COALESCE\(nr\.is_read, false\) = false/);
-    assert.equal(queries[2]?.sql.includes('UPDATE public.admin_notifications'), false);
-    assert.deepEqual(queries[2]?.params, [LIB_A, BR_A, USER_A]);
+    assert.match(queries[3]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
+    assert.match(queries[3]?.sql ?? '', /OR n\.branch_id IS NULL/);
+    assert.match(queries[3]?.sql ?? '', /COALESCE\(nr\.is_read, false\) = false/);
+    assert.equal(queries[3]?.sql.includes('UPDATE public.admin_notifications'), false);
+    assert.deepEqual(queries[3]?.params, [LIB_A, BR_A, USER_A]);
   });
 
   it('enforces ACTIVE user status and branch_ref_id assignment scope on header profile SQL', async () => {

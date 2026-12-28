@@ -68,7 +68,9 @@ export default function ManagerFinanceCollectFeeCompositeCard({
                 }`}
               >
                 <label className="flex items-center gap-2.5 cursor-pointer flex-1 select-none">
-                  <input id="financecollectfeecompositecard_input_2_2" name="input_2_2"
+                  <input
+                    id={`financecollectfeecompositecard_check_${item.id}`}
+                    name={`composite_enabled_${item.id}`}
                     type="checkbox"
                     checked={item.enabled}
                     onChange={() => onToggleItem(item.id)}
@@ -80,13 +82,19 @@ export default function ManagerFinanceCollectFeeCompositeCard({
                 </label>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs text-text-secondary font-semibold">{currencySymbol}</span>
-                  <input id="financecollectfeecompositecard_input_3_3" name="input_3_3"
+                  <input
+                    id={`financecollectfeecompositecard_amt_${item.id}`}
+                    name={`composite_amount_${item.id}`}
                     type="number"
                     min="0"
                     step="50"
-                    value={item.amount}
+                    value={item.amount === 0 ? '' : item.amount}
+                    placeholder="0"
                     disabled={!item.enabled}
-                    onChange={(e) => onUpdateAmount(item.id, Number(e.target.value) || 0)}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      onUpdateAmount(item.id, raw === '' ? 0 : Math.max(0, Number(raw) || 0));
+                    }}
                     className="w-24 text-xs font-bold rounded-lg border border-border bg-surface px-2.5 py-1 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   />
                 </div>

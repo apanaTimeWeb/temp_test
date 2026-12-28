@@ -35,7 +35,9 @@ export interface ManagerRenewalSqlRow {
   readonly planName: string;
   readonly planPriceMinorText: string;
   readonly dueFeeMinorText: string;
+  readonly shiftId?: string | null;
   readonly shiftName: string;
+  readonly shiftMonthlyPriceMinorText?: string | null;
   readonly seatCode: string;
   readonly expiryDate: string;
   readonly lastPaymentDate: string | null;
@@ -47,8 +49,11 @@ export interface ManagerRenewalSqlRow {
 
 export interface ManagerRenewMemberWriteInput {
   readonly planId?: string;
+  readonly manualMode?: boolean;
+  readonly durationDays?: number;
   readonly amountPaidMinor: number;
   readonly discountMinor: number;
+  readonly couponCode?: string;
   readonly paymentMode: ManagerRenewalsPaymentMode;
   readonly remark: string;
   readonly businessDate: string;

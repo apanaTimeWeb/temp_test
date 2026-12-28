@@ -26,6 +26,8 @@ export interface AlumniStudentOption {
   seat?: string;
   securityDeposit?: number;
   securityDepositMinor?: number;
+  dueFeeMinor?: number;
+  unpaidFineMinor?: number;
   department?: string;
   preparationFor?: string;
   status: string;

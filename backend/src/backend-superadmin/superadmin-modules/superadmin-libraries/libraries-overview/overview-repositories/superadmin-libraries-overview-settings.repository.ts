@@ -2,6 +2,7 @@
 // FLOW: superadmin-libraries-overview-runtime.factory.ts -> LibrarySettingsRepository -> PostgreSQL (libraries)
 
 import { invariant } from '@/core/database/database-policy.js';
+import type { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 
 import type { LibraryReceipt, LibraryTx } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
@@ -9,7 +10,35 @@ import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/s
 
 type Change = Extract<DirectoryCommand, { kind: 'settings' | 'status' }>;
 export class LibrarySettingsRepository {
-  constructor(private readonly database: string) {}
+  constructor(
+    private readonly database: string,
+    private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
+
+  private async revokeTenantSessions(tx: LibraryTx, libraryId: string): Promise<void> {
+    // `user_sessions` has no `library_id` column; scope via active library role assignments and exclude platform SuperAdmins.
+    const rawRevoked = await tx.query(
+      `UPDATE public.user_sessions us
+          SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = us.revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE us.deleted_at IS NULL AND us.revoked_at IS NULL
+          AND us.user_id IN (
+            SELECT DISTINCT rua.user_id FROM public.role_user_assignments rua
+             WHERE rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.role_user_assignments sa
+              JOIN public.roles r ON r.id = sa.role_id AND r.deleted_at IS NULL
+             WHERE sa.user_id = us.user_id AND sa.deleted_at IS NULL AND LOWER(r.name) = 'superadmin'
+          )
+        RETURNING us.user_id::text AS user_id`,
+      [libraryId],
+    );
+    const revokedRows = extractReturningRows<{ user_id?: string }>(rawRevoked);
+    if (this.authContext && revokedRows.length > 0) {
+      const uniqueIds = Array.from(new Set(revokedRows.map((r) => r.user_id).filter((id): id is string => typeof id === 'string' && id.length > 0)));
+      await Promise.allSettled(uniqueIds.map((uid) => this.authContext!.invalidateUser(uid)));
+    }
+  }
 
   /** Compare the master revision in the same transaction that records the audit and outbox event. */
   async update(tx: LibraryTx, change: Change): Promise<LibraryReceipt> {
@@ -24,6 +53,11 @@ export class LibrarySettingsRepository {
           + " AND status IN ('DRAFT','ACTIVE','MAINTENANCE','TRIAL','SUSPENDED')" + returning,
         [...args, change.status],
       );
+      const nextLibStatus = String(change.status ?? '').toUpperCase();
+      if (nextLibStatus === 'SUSPENDED' || nextLibStatus === 'MAINTENANCE' || nextLibStatus === 'DRAFT') {
+        // SEC-03: Immediately revoke active sessions belonging to suspended/maintenance/draft tenant users.
+        await this.revokeTenantSessions(tx, change.id);
+      }
     } else {
       const s = change.settings;
       const hasOwner = Object.hasOwn(s, 'ownerName') && s.ownerName !== undefined;
@@ -85,6 +119,7 @@ export class LibrarySettingsRepository {
     );
     const rows = extractReturningRows<{ id?: string; revision?: number }>(raw);
     invariant(Array.isArray(rows) && rows.length === 1 && rows[0]?.id === id && rows[0].revision === priorRevision + 1, 'LIBRARY.MUTATION.CONFLICT');
+    await this.revokeTenantSessions(tx, id);
     return Object.freeze({ id, revision: priorRevision + 1, priorRevision });
   }
 }

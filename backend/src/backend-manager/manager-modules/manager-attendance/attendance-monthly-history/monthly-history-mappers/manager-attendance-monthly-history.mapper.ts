@@ -6,7 +6,7 @@ import type { ManagerAttendanceMonthlyDayDomain, ManagerStudentMonthlyAttendance
 import type { ManagerMonthlyHistoryLogRow, ManagerMonthlyHistoryMemberRow } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-types/manager-attendance-monthly-history.types.js';
 
 const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
-const HHMM_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+const HHMM_RE = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/;
 
 export function escapeCsvCell(raw: string): string {
   return `"${(CSV_FORMULA_PREFIX_RE.test(raw) ? `'${raw}` : raw).replace(/"/g, '""')}"`;
@@ -84,12 +84,12 @@ export function buildMemberMonthlySummary(
         holidayDays += 1;
       } else {
         absentDays += 1;
-        if (isEligibleDay) eligibleWorkingDays += 1;
+        if (isEligibleDay && !isOffDay) eligibleWorkingDays += 1;
       }
       totalStudyMinutes += mins;
       dailyLogs.push({ dayNumber: day, dateStr, dayOfWeek, isSunday: dt.getUTCDay() === 0, status: st, inTime: row.in_time ?? '-', outTime: row.out_time ?? '-', studyHours: mins > 0 ? Math.round((mins / 60) * 10) / 10 : 0, verificationMethod: row.check_in_method ?? 'MANUAL' });
     } else if (isOffDay) {
-      holidayDays += 1;
+      if (isEligibleDay) holidayDays += 1;
       dailyLogs.push({ dayNumber: day, dateStr, dayOfWeek, isSunday: dt.getUTCDay() === 0, status: 'holiday', inTime: '-', outTime: '-', studyHours: 0, verificationMethod: '-' });
     } else if (isEligibleDay) {
       eligibleWorkingDays += 1;

@@ -42,6 +42,19 @@ export interface ManagerFinanceSubscriptionsUpgradeModalProps {
   ) => Promise<boolean>;
 }
 
+function getUpgradePlanShiftIncompatibility(
+  plan: { applicableShiftIds?: string[]; shiftSelectionMode?: string },
+  shiftId: string | undefined,
+): string | null {
+  const mode = (plan.shiftSelectionMode || 'ALL_SHIFTS').toUpperCase();
+  const bound = Array.isArray(plan.applicableShiftIds) ? plan.applicableShiftIds : [];
+  if (bound.length === 0 || mode === 'ALL_SHIFTS') return null;
+  if (!shiftId) return 'Select shift first';
+  if (mode === 'ALL_COMBO' && bound.length > 1) return 'Multi-shift combo only';
+  if (!bound.includes(shiftId)) return 'Different shift required';
+  return null;
+}
+
 /** Accessible pro-rata plan/shift upgrade calculator dialog (zero hardcoded prices or shifts). */
 export default function ManagerFinanceSubscriptionsUpgradeModal({
   isOpen,
@@ -85,8 +98,9 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
           setTargetPlanId(matchPlan.id);
           setTargetPlanName(matchPlan.name);
           const shiftOverride = matchShift ? lookupPlanShiftRateMinor(matchPlan.shiftRatesMinor, matchShift.name) : null;
-          const rateMinor = shiftOverride ?? (matchPlan.priceMinor > 0 ? matchPlan.priceMinor : (matchShift?.monthlyPriceMinor ?? 0));
-          const denomDays = shiftOverride !== null || matchPlan.priceMinor > 0 ? Math.max(1, matchPlan.durationDays) : 30;
+          const hasShiftPrice = Boolean(matchShift?.monthlyPriceMinor && matchShift.monthlyPriceMinor > 0);
+          const rateMinor = shiftOverride ?? (hasShiftPrice ? matchShift!.monthlyPriceMinor! : matchPlan.priceMinor);
+          const denomDays = shiftOverride !== null || !hasShiftPrice ? Math.max(1, matchPlan.durationDays) : 30;
           setTargetMonthlyRateInput(((rateMinor * 30) / denomDays / 100).toFixed(2));
         }
         if (matchShift) {
@@ -131,6 +145,10 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
     const cleanPlan = targetPlanName.trim();
     const cleanShift = targetShiftName.trim();
     if (!cleanPlan || !cleanShift) { toast.error(t('upgrade_modal_toast_missing'), { id: 'subscriptions-upgrade-missing' }); return; }
+    if (selectedTargetPlan) {
+      const blocked = getUpgradePlanShiftIncompatibility(selectedTargetPlan, targetShiftId);
+      if (blocked) { toast.error(`Plan "${selectedTargetPlan.name}" cannot be used with this shift (${blocked}).`, { id: 'subscriptions-upgrade-shift-mismatch' }); return; }
+    }
     if (cleanShift.toLowerCase() === subscription.shift.trim().toLowerCase() && cleanPlan.toLowerCase() === subscription.plan.trim().toLowerCase()) { toast.error(t('upgrade_modal_toast_same'), { id: 'subscriptions-upgrade-same' }); return; }
     if (!Number.isFinite(Number(targetMonthlyRateInput)) || (!isSamePlanShiftUpgrade && Number(targetMonthlyRateInput) <= 0)) { toast.error(t('upgrade_modal_toast_rate'), { id: 'subscriptions-upgrade-rate' }); return; }
     setIsSubmitting(true);
@@ -195,7 +213,17 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                   setTargetMonthlyRateInput(((rateMinor * 30) / denomDays / 100).toFixed(2));
                 }}>
                   <option value="">{t('upgrade_modal_select_plan')}</option>
-                  {options.plans.map((p) => <option key={p.id} value={p.id}>{p.name} — {formatSubscriptionInr(p.priceMinor / 100)} ({Math.max(1, p.durationDays)}d)</option>)}
+                  {options.plans.map((p) => {
+                    const blocked = getUpgradePlanShiftIncompatibility(p, targetShiftId);
+                    const savings = p.comparePriceMinor && p.comparePriceMinor > p.priceMinor ? p.comparePriceMinor - p.priceMinor : 0;
+                    const savingsText = savings > 0 ? ` • Save ${formatSubscriptionInr(savings / 100)}` : '';
+                    const blockedText = blocked ? ` [${blocked}]` : '';
+                    return (
+                      <option key={p.id} value={p.id} disabled={Boolean(blocked)}>
+                        {p.name} — {formatSubscriptionInr(p.priceMinor / 100)} ({Math.max(1, p.durationDays)}d){savingsText}{blockedText}
+                      </option>
+                    );
+                  })}
                 </select>
               ) : (
                 <input id={planInputId} name="targetPlanName" type="text" maxLength={120} value={targetPlanName} onChange={(e) => { setTargetPlanId(undefined); setTargetPlanName(e.target.value); }} placeholder={t('upgrade_modal_plan_placeholder')} className="mgr-input w-full text-xs" />

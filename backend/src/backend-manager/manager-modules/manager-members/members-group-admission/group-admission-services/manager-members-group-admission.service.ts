@@ -113,6 +113,7 @@ export class ManagerMembersGroupAdmissionService {
       const email = sanitizeGrpText(m.email, MANAGER_GROUP_ADMISSION_LIMITS.EMAIL_MAX)?.toLowerCase();
       return {
         fullName, phone, email,
+        planId: m.planId?.trim() ? assertGrpUuid(m.planId, 'planId') : undefined,
         shiftId: assertGrpUuid(m.shiftId, 'shiftId'),
         seatId: assertGrpUuid(m.seatId, 'seatId'),
         lockerId: m.lockerId?.trim() ? assertGrpUuid(m.lockerId, 'lockerId') : undefined,

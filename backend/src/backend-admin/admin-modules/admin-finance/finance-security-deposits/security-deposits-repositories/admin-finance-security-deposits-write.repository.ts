@@ -9,7 +9,10 @@ import {
   ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT,
   ADMIN_FINANCE_SECURITY_DEPOSITS_EVENT_SCHEMA_VERSION,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
-import { AdminFinanceDepositsTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
+import {
+  AdminFinanceDepositsConflictException,
+  AdminFinanceDepositsTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -87,10 +90,57 @@ export async function settleDepositAndLedger(
   input: DepositSettleInput & { readonly actorId?: string; readonly processedBy?: string },
   branchId?: string,
 ): Promise<AdminFinanceSecurityDepositDomain | null> {
+  const existingRows = (await manager.query(
+    `SELECT id::text AS id, status::text AS status, deposit_amount_minor::text AS deposit_amount_minor,
+            COALESCE(deduction_amount_minor, 0)::text AS deduction_amount_minor
+       FROM public.admin_security_deposits
+      WHERE library_id = $1::uuid AND id = $2::uuid
+        AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+        AND status::text = 'HELD' AND deleted_at IS NULL
+      FOR UPDATE`,
+    [libraryId, depositId, branchId ?? null],
+  )) as Array<{ id: string; status: string; deposit_amount_minor: string; deduction_amount_minor: string }>;
+  const existing = existingRows[0];
+  if (!existing) return null;
+
   const isFinal = input.status === 'REFUNDED' || input.status === 'FORFEITED';
+  // FIN-13: Block both incremental HELD deductions and final settlements while an open refund request exists on this deposit.
+  const openRefunds = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_refunds
+      WHERE library_id = $1::uuid AND security_deposit_id = $2::uuid
+        AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED')
+        AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, depositId],
+  )) as Array<{ id: string }>;
+  if (openRefunds.length > 0) {
+    throw new AdminFinanceDepositsConflictException('An open refund request exists for this deposit. Process or reject it in Refunds first.');
+  }
   const deltaParam = input.deductionDeltaMinor !== undefined && input.deductionDeltaMinor !== null
     ? String(input.deductionDeltaMinor)
     : null;
+  const prevDeductionMinor = BigInt(existing.deduction_amount_minor || '0');
+  const nextDeductionMinor = deltaParam !== null ? prevDeductionMinor + BigInt(deltaParam) : BigInt(input.deductionAmountMinor);
+  if (nextDeductionMinor < prevDeductionMinor) {
+    throw new AdminFinanceDepositsConflictException('Deduction cannot be reduced below already-posted deduction without a reversal');
+  }
+
+  // Query already-posted forfeit income ledger credits for this deposit so we never double-debit liability or double-credit income.
+  const postedRows = (await manager.query(
+    `SELECT COALESCE(SUM(CASE WHEN account_id = 'DEPOSIT_FORFEIT_INCOME' AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_forfeit_minor,
+            COALESCE(SUM(CASE WHEN account_id = 'SECURITY_DEPOSIT_LIABILITY' AND direction = 'DEBIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_liability_debit_minor,
+            (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date
+               FROM public.libraries l
+              WHERE l.id = $1::uuid AND l.deleted_at IS NULL
+              LIMIT 1)::text AS tenant_today
+       FROM public.ledger_entries
+      WHERE library_id = $1::uuid AND source_type = 'SECURITY_DEPOSIT' AND source_id = $2::uuid`,
+    [libraryId, depositId],
+  )) as Array<{ posted_forfeit_minor: string; posted_liability_debit_minor: string; tenant_today?: string | null }>;
+  const alreadyForfeitedMinor = BigInt(postedRows[0]?.posted_forfeit_minor ?? '0');
+  const alreadyDebitedLiabilityMinor = BigInt(postedRows[0]?.posted_liability_debit_minor ?? '0');
+  const tenantToday = postedRows[0]?.tenant_today ? String(postedRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
+
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_security_deposits
@@ -109,14 +159,7 @@ export async function settleDepositAndLedger(
                 ELSE LEFT(BTRIM($5::text), 255)
               END,
               refunded_date = CASE
-                WHEN $3::text = 'REFUNDED' THEN COALESCE(
-                  $6::date,
-                  (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date
-                     FROM public.libraries l
-                    WHERE l.id = $1::uuid AND l.deleted_at IS NULL
-                    LIMIT 1),
-                  CURRENT_DATE
-                )
+                WHEN $3::text IN ('REFUNDED', 'FORFEITED') THEN COALESCE($6::date, $10::date)
                 ELSE refunded_date
               END,
               revision = revision + 1,
@@ -141,6 +184,7 @@ export async function settleDepositAndLedger(
         branchId ?? null,
         deltaParam,
         Boolean(input.appendDeductionReason),
+        tenantToday,
       ],
     ),
   ) as DepositSqlRow[];
@@ -148,49 +192,67 @@ export async function settleDepositAndLedger(
   const settled = rows[0];
   const totalMinor = BigInt(settled.deposit_amount_minor);
   const deductionMinor = BigInt(settled.deduction_amount_minor);
-  const now = new Date();
-  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const entryDate = input.refundedDate ?? (typeof settled.refunded_date === 'string' ? settled.refunded_date.slice(0, 10) : settled.refunded_date instanceof Date ? `${settled.refunded_date.getFullYear()}-${String(settled.refunded_date.getMonth() + 1).padStart(2, '0')}-${String(settled.refunded_date.getDate()).padStart(2, '0')}` : localToday);
-  if (isFinal && totalMinor > 0n) {
+  const entryDate = input.refundedDate ?? (typeof settled.refunded_date === 'string' ? settled.refunded_date.slice(0, 10) : settled.refunded_date instanceof Date ? settled.refunded_date.toISOString().slice(0, 10) : tenantToday);
+
+  if (!isFinal && deductionMinor > alreadyForfeitedMinor) {
+    const incrementalDeduction = deductionMinor - alreadyForfeitedMinor;
     const journalId = randomUUID();
     await manager.query(
       `INSERT INTO public.ledger_entries
          (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, totalMinor.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
+       VALUES
+         ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
+         ($9::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), libraryId, journalId, incrementalDeduction.toString(), settled.currency, settled.branch_id, settled.id, entryDate, randomUUID()],
     );
-    if (input.status === 'FORFEITED') {
+  }
+
+  if (isFinal && totalMinor > 0n) {
+    const remainingLiability = totalMinor > alreadyDebitedLiabilityMinor ? totalMinor - alreadyDebitedLiabilityMinor : 0n;
+    const targetForfeit = input.status === 'FORFEITED' ? totalMinor : deductionMinor;
+    const forfeitDelta = targetForfeit > alreadyForfeitedMinor ? targetForfeit - alreadyForfeitedMinor : 0n;
+    const netRefund = input.status === 'REFUNDED' && totalMinor > deductionMinor ? totalMinor - deductionMinor : 0n;
+    const journalId = randomUUID();
+
+    if (remainingLiability > 0n) {
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`,
+        [randomUUID(), libraryId, journalId, remainingLiability.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
+      );
+    }
+    if (forfeitDelta > 0n) {
       await manager.query(
         `INSERT INTO public.ledger_entries
            (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), libraryId, journalId, totalMinor.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
+        [randomUUID(), libraryId, journalId, forfeitDelta.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
       );
-    } else {
-      const netRefund = totalMinor > deductionMinor ? totalMinor - deductionMinor : 0n;
-      if (netRefund > 0n) {
-        const creditAccount = ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT[(input.refundMode ?? 'CASH').trim().toUpperCase()] ?? 'CASH_RECEIPTS';
-        const processedByName = await resolveRefundActorName(manager, libraryId, input.actorId, input.processedBy);
-        await manager.query(
-          `INSERT INTO public.ledger_entries
-             (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-           VALUES ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, $4, 'CREDIT', $5::bigint, $6)`,
-          [randomUUID(), libraryId, journalId, creditAccount, netRefund.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
-        );
+    }
+    if (netRefund > 0n) {
+      const creditAccount = ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT[(input.refundMode ?? 'CASH').trim().toUpperCase()] ?? 'CASH_RECEIPTS';
+      const processedByName = await resolveRefundActorName(manager, libraryId, input.actorId, input.processedBy);
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, $4, 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, journalId, creditAccount, netRefund.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
+      );
+      const existingRefundRows = (await manager.query(
+        `SELECT id::text AS id FROM public.admin_refunds
+          WHERE library_id = $1::uuid AND security_deposit_id = $2::uuid
+            AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED')
+            AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, settled.id],
+      )) as Array<{ id: string }>;
+      if (existingRefundRows.length === 0) {
         await manager.query(
           `INSERT INTO public.admin_refunds (
              id, library_id, branch_id, member_id, security_deposit_id, deposit_held_minor, deduction_amount_minor,
              refund_amount_minor, currency, payment_method, transaction_utr, processed_date, reason, processed_by, status
            ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::bigint, $7::bigint, $8::bigint, $9, $10, $11, $12::date, $13, $14, 'PROCESSED'::public.admin_refunds_status_enum)`,
           [randomUUID(), libraryId, settled.branch_id, settled.member_id, settled.id, totalMinor.toString(), deductionMinor.toString(), netRefund.toString(), settled.currency, (input.refundMode ?? 'CASH').trim().toUpperCase(), input.transactionRef ?? null, entryDate, settled.deduction_reason ?? input.deductionReason ?? 'Security deposit refund', processedByName],
-        );
-      }
-      if (deductionMinor > 0n) {
-        await manager.query(
-          `INSERT INTO public.ledger_entries
-             (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-           VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`,
-          [randomUUID(), libraryId, journalId, deductionMinor.toString(), settled.currency, settled.branch_id, settled.id, entryDate],
         );
       }
     }

@@ -246,10 +246,11 @@ export class ManagerAccountingExpensesService {
     const validId = this.assertUuid(id, 'id');
     const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    // INF-12: Allow canonical admin/owner/superadmin role aliases to manage branch pending expenses.
+    const PRIVILEGED_EXPENSE_ROLES = new Set(['LIBRARY_OWNER', 'OWNER', 'LIBRARY_ADMIN', 'SUPERADMIN', 'SUPER_ADMIN', 'ADMIN']);
     const isAdmin =
-      actorRole === 'ADMIN' ||
-      actorRole === 'SUPER_ADMIN' ||
-      Boolean(actor?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r.trim().toUpperCase())));
+      PRIVILEGED_EXPENSE_ROLES.has(actorRole) ||
+      Boolean(actor?.roles?.some((r) => PRIVILEGED_EXPENSE_ROLES.has(r.trim().toUpperCase())));
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {

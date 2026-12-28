@@ -91,15 +91,19 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
         const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code), async () => {
             try {
-                await authCache.delByPrefix(ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX);
+                await Promise.all([
+                    authCache.delByPrefix(ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX),
+                    authCache.del('features:states:all'),
+                ]);
             } catch {
                 logger.warn('PLANS.ENTITLEMENT_CACHE.INVALIDATE_FAILED');
             }
         });
         let libraries;
+        const sharedRateLimitService = new CorePlatformRateLimitService(command, c.plans.rate);
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);
-            const requests = new CorePlatformRequestService(identity, new CorePlatformRateLimitService(command, c.plans.rate));
+            const requests = new CorePlatformRequestService(identity, sharedRateLimitService);
             const subscriptionBootstrap = new SuperadminSubscriptionsOverviewBootstrapRepository(c.database.masterDatabase);
             const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code), async libraryId => {
                 try {
@@ -124,7 +128,7 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 return { redis: redisOk, outboxWorkersActive: Boolean(c.outbox.enabled && worker && adminWorker && authWorker) };
             },
         };
-        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe), { bodyParser: false, rawBody: true, abortOnError: false, logger: winstonLogger });
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe, sharedRateLimitService), { bodyParser: false, rawBody: true, abortOnError: false, logger: winstonLogger });
         app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
         const slowRequestThresholdMs = resolveSlowRequestThresholdMs();
@@ -294,7 +298,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 function resolveTrustProxy(raw: string | undefined): boolean | number | string | string[] {
     const value = (raw ?? '').trim();
     if (!value || value.toLowerCase() === 'false') return false;
-    if (value.toLowerCase() === 'true') return true;
+    // Never trust infinite proxy hops; map legacy `TRUST_PROXY=true` to single reverse-proxy hop (`1`).
+    if (value.toLowerCase() === 'true') return 1;
     if (/^\d+$/.test(value)) return Number.parseInt(value, 10);
     if (!value.includes(',')) return value;
     const entries = value.split(',').map((entry) => entry.trim()).filter(Boolean);

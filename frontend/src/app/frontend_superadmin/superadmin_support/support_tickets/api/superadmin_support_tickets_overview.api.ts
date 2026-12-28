@@ -179,9 +179,10 @@ export async function grantSupportTicketAccessLease(
   return parsed.data.lease;
 }
 
-export async function revokeSupportTicketAccessLease(ticketId: string) {
+export async function revokeSupportTicketAccessLease(ticketId: string, idempotencyKey?: string) {
   const res = await apiFetch<unknown>(SUPERADMIN_SUPPORT_TICKETS_API.ACCESS_LEASE(ticketId), {
     method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
   });
   const parsed = SupportTicketRevokeLeaseResponseSchema.safeParse(unwrapEnvelope(res));
   if (!parsed.success) {

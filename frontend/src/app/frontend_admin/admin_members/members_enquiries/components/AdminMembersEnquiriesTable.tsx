@@ -183,7 +183,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                         {canConvertEnquiryToMember(enquiry.status) && (
                           <Link
                             data-testid={`admin_members_enquiries-table-convert-${enquiry.id}`}
-                            href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)}
+                            href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone, enquiry.id, enquiry.branchId)}
                             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
                             title={tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
                             aria-label={tOr('CONVERT_TO_MEMBER_ARIA', `Convert ${enquiry.name} to member`, { name: enquiry.name })}
@@ -225,7 +225,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   {canConvertEnquiryToMember(enquiry.status) && (
                     <Link
                       data-testid={`admin_members_enquiries-table-m-convert-${enquiry.id}`}
-                      href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)}
+                      href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone, enquiry.id, enquiry.branchId)}
                       className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     >
                       <UserPlus aria-hidden="true" size={14} strokeWidth={2} /> {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}

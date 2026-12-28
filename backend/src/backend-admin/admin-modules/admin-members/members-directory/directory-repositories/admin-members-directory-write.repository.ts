@@ -22,11 +22,43 @@ const MEMBER_RETURNING_COLS = `
   total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
   currency, consecutive_absent_days, created_at`;
 
+function assertDirectoryPlanShiftEligibility(
+  plan: { name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null },
+  shiftId: string | null | undefined,
+): void {
+  const mode = (plan.shift_selection_mode ?? 'ALL_SHIFTS').trim().toUpperCase();
+  const bound = Array.isArray(plan.applicable_shift_ids)
+    ? plan.applicable_shift_ids.map((x) => String(x ?? '').trim()).filter(Boolean)
+    : [];
+  if (bound.length === 0 || mode === 'ALL_SHIFTS') return;
+  if (!shiftId) {
+    throw new AdminMembersDirectoryConflictException(
+      `Selected plan "${plan.name ?? ''}" requires a matching shift to be assigned`,
+    );
+  }
+  if (mode === 'ALL_COMBO' && bound.length > 1) {
+    throw new AdminMembersDirectoryConflictException(
+      `Selected plan "${plan.name ?? ''}" is a multi-shift combo bundle and cannot be assigned to a single shift`,
+    );
+  }
+  if (!bound.includes(shiftId.trim())) {
+    throw new AdminMembersDirectoryConflictException(
+      `Selected plan "${plan.name ?? ''}" is not eligible for the selected shift`,
+    );
+  }
+}
+
 export async function insertMemberAndClaimResources(manager: EntityManager, input: MemberCreateInput): Promise<AdminMembersDirectoryDomain> {
   await assertAdminApplicantNotBlacklisted(manager, input.libraryId, input.branchId, input.phone);
   if (input.planId) {
-    const pRows = (await manager.query(`SELECT id::text AS id FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.planId])) as Array<{ id: string }>;
+    const pRows = (await manager.query(
+      `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [input.libraryId, input.planId],
+    )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
     if (!pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+    assertDirectoryPlanShiftEligibility(pRows[0], input.shiftId);
   }
   if (input.shiftId) {
     const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.branchId, input.shiftId])) as Array<{ id: string }>;
@@ -114,9 +146,17 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   )) as Array<{ branch_id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null; plan_id: string | null; expiry_date: string | null }>;
   const cur = curRows[0];
   if (!cur) return null;
-  if (patch.planId) {
-    const pRows = (await manager.query(`SELECT id::text AS id FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, patch.planId])) as Array<{ id: string }>;
-    if (!pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+  const nextPlanId = patch.planId ?? cur.plan_id;
+  const nextShiftId = patch.shiftId ?? cur.shift_id;
+  if (patch.planId || (patch.shiftId && nextPlanId)) {
+    const pRows = (await manager.query(
+      `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, nextPlanId],
+    )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
+    if (patch.planId && !pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+    if (pRows[0]) assertDirectoryPlanShiftEligibility(pRows[0], nextShiftId);
   }
   if (patch.shiftId) {
     const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, cur.branch_id, patch.shiftId])) as Array<{ id: string }>;
@@ -124,7 +164,16 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   }
   if (patch.seatId !== undefined && patch.seatId !== cur.seat_id) {
     if (cur.seat_id) {
-      await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, cur.seat_id]);
+      await manager.query(
+        `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM public.admin_members o
+               WHERE o.library_id = $1::uuid AND o.seat_id = $2::uuid AND o.id <> $3::uuid
+                 AND o.status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED') AND o.deleted_at IS NULL
+            )`,
+        [libraryId, cur.seat_id, memberId],
+      );
       await closeActiveSeatHistoryTx(manager, libraryId, cur.branch_id, memberId);
     }
     if (patch.seatId) {
@@ -170,12 +219,17 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
 
 export async function softDeleteMemberRecord(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<boolean> {
   const prevRows = (await manager.query(
-    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
+    `SELECT branch_id::text AS branch_id, seat_id::text AS seat_id, COALESCE(due_fee_minor, 0)::text AS due_fee_minor
+       FROM public.admin_members
+      WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
     [libraryId, memberId, branchId ?? null],
-  )) as Array<{ branch_id?: string | null; seat_id?: string | null }>;
+  )) as Array<{ branch_id?: string | null; seat_id?: string | null; due_fee_minor?: string }>;
   const prevBranchId = prevRows[0]?.branch_id ?? branchId ?? null;
   const prevSeatId = prevRows[0]?.seat_id ?? null;
   if (prevRows[0]) {
+    if (BigInt(prevRows[0].due_fee_minor ?? '0') > 0n) {
+      throw new AdminMembersDirectoryConflictException('Cannot delete member with pending dues; collect or waive dues first');
+    }
     const heldRows = (await manager.query(`SELECT id FROM public.admin_security_deposits WHERE library_id = $1::uuid AND member_id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`, [libraryId, memberId])) as Array<{ id: string }>;
     if (heldRows[0]) throw new AdminMembersDirectoryConflictException('Cannot delete member with a held security deposit; settle or refund the deposit first');
   }
@@ -187,7 +241,16 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
   )) as Array<{ id: string }>;
   if (!rows[0]) return false;
   if (prevSeatId) {
-    await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, prevSeatId]);
+    await manager.query(
+      `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM public.admin_members o
+             WHERE o.library_id = $1::uuid AND o.seat_id = $2::uuid AND o.id <> $3::uuid
+               AND o.status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED') AND o.deleted_at IS NULL
+          )`,
+      [libraryId, prevSeatId, memberId],
+    );
   }
   if (prevBranchId) {
     await closeActiveSeatHistoryTx(manager, libraryId, prevBranchId, memberId);

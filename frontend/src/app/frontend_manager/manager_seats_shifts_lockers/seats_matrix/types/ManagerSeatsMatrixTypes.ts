@@ -10,6 +10,7 @@ export interface SeatMatrixBranchShift {
   startTime: string;
   endTime: string;
   capacity: number;
+  capacityIsAuto?: boolean;
   active: boolean;
 }
 

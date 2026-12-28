@@ -37,9 +37,14 @@ const RETURNING_COLUMNS = `id::text AS id, library_id::text AS library_id, branc
   ), '') AS branch_name,
   settlement_date::text AS settlement_date, shift_name, manager_id::text AS manager_id, manager_name,
   opening_cash_minor::text AS opening_cash_minor, cash_collected_minor::text AS cash_collected_minor,
-  upi_collected_minor::text AS upi_collected_minor, expenses_paid_minor::text AS expenses_paid_minor,
+  upi_collected_minor::text AS upi_collected_minor,
+  COALESCE(card_collected_minor, 0)::text AS card_collected_minor,
+  COALESCE(bank_collected_minor, 0)::text AS bank_collected_minor,
+  expenses_paid_minor::text AS expenses_paid_minor,
   expected_closing_cash_minor::text AS expected_closing_cash_minor,
-  actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
+  actual_handover_cash_minor::text AS actual_handover_cash_minor,
+  COALESCE(retained_float_minor, 0)::text AS retained_float_minor,
+  difference_minor::text AS difference_minor,
   currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
   status, discrepancy_reason, resolution_action, approved_by, approved_at, created_at`;
 
@@ -50,7 +55,9 @@ async function applySalaryShortageDeduction(
   settlement: AdminAccountingDailySettlementDomain,
   shortageMinor: string,
 ): Promise<void> {
-  if (!settlement.managerId || !UUID_RE.test(settlement.managerId)) return;
+  if (!settlement.managerId || !UUID_RE.test(settlement.managerId)) {
+    throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: settlement has no linked staff manager ID.');
+  }
   const staffRows = (await manager.query(
     `SELECT id::text AS id, COALESCE(base_salary_minor, 0)::text AS base_salary_minor, currency
        FROM public.admin_staff
@@ -60,45 +67,78 @@ async function applySalaryShortageDeduction(
     [settlement.libraryId, settlement.branchId, settlement.managerId],
   )) as Array<{ id: string; base_salary_minor: string; currency: string }>;
   const staff = staffRows[0];
-  if (!staff) return;
+  if (!staff) {
+    throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: matching active staff record not found in this branch.');
+  }
+  // FIN-06: Block salary deduction on currency mismatch between staff record and settlement.
+  const staffCurrency = (staff.currency || settlement.currency).trim().toUpperCase();
+  const settlementCurrency = settlement.currency.trim().toUpperCase();
+  if (staffCurrency !== settlementCurrency) {
+    throw new AdminAccountingSettlementConflictException(`Cannot apply DEDUCT_SALARY: staff currency (${staffCurrency}) does not match settlement currency (${settlementCurrency}).`);
+  }
 
   const payrollMonth = settlement.settlementDate.slice(0, 7);
-  if (!/^\d{4}-\d{2}$/.test(payrollMonth)) return;
+  if (!/^\d{4}-\d{2}$/.test(payrollMonth)) {
+    throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: invalid settlement date for payroll month.');
+  }
 
-  const updated = extractReturningRows<{ id: string }>(
-    await manager.query(
-      `UPDATE public.admin_staff_payrolls
-          SET deductions_minor = deductions_minor + $4::bigint,
-              net_amount_minor = GREATEST(0, net_amount_minor - $4::bigint),
-              revision = revision + 1,
-              updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3
-          AND status::text IN ('PENDING', 'ON_HOLD') AND deleted_at IS NULL
-        RETURNING id::text AS id`,
-      [settlement.libraryId, staff.id, payrollMonth, shortageMinor],
-    ),
-  );
-  if (updated[0]) return;
-
-  const existing = (await manager.query(
-    `SELECT id::text AS id FROM public.admin_staff_payrolls
-      WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 AND deleted_at IS NULL LIMIT 1`,
+  const deduct = BigInt(shortageMinor);
+  const existingPayrolls = (await manager.query(
+    `SELECT id::text AS id, status::text AS status, COALESCE(net_amount_minor, 0)::text AS net_amount_minor
+       FROM public.admin_staff_payrolls
+      WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 AND deleted_at IS NULL
+      LIMIT 1 FOR UPDATE`,
     [settlement.libraryId, staff.id, payrollMonth],
-  )) as Array<{ id: string }>;
-  if (existing[0]) return; // Skip already-disbursed payrolls; never mutate paid-out records.
+  )) as Array<{ id: string; status: string; net_amount_minor: string }>;
+  const existingPayroll = existingPayrolls[0];
+  if (existingPayroll && !['PENDING', 'ON_HOLD'].includes(String(existingPayroll.status).toUpperCase())) {
+    throw new AdminAccountingSettlementConflictException(`Cannot apply DEDUCT_SALARY: ${payrollMonth} payroll is already ${existingPayroll.status}. Adjust the next month's payroll or waive explicitly.`);
+  }
+  if (existingPayroll) {
+    const netNow = BigInt(existingPayroll.net_amount_minor || '0');
+    if (deduct > netNow) {
+      throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: shortage exceeds remaining net salary on the current pending payroll.');
+    }
+    const updated = extractReturningRows<{ id: string }>(
+      await manager.query(
+        `UPDATE public.admin_staff_payrolls
+            SET deductions_minor = deductions_minor + $4::bigint,
+                net_amount_minor = GREATEST(0, net_amount_minor - $4::bigint),
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $5::uuid AND staff_id = $2::uuid AND payroll_month = $3
+            AND status::text IN ('PENDING', 'ON_HOLD') AND deleted_at IS NULL
+          RETURNING id::text AS id`,
+        [settlement.libraryId, staff.id, payrollMonth, shortageMinor, settlement.branchId],
+      ),
+    );
+    if (!updated[0]) {
+      throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: payroll could not be updated concurrently.');
+    }
+    return;
+  }
 
   const gross = BigInt(staff.base_salary_minor || '0');
-  const deduct = BigInt(shortageMinor);
-  const net = gross > deduct ? gross - deduct : 0n;
-  await manager.query(
-    `INSERT INTO public.admin_staff_payrolls
-       (id, library_id, branch_id, staff_id, payroll_month, gross_amount_minor, allowances_minor, deductions_minor,
-        advance_salary_deduction_minor, net_amount_minor, currency, status, revision)
-     VALUES
-       ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::bigint, 0, $7::bigint, 0, $8::bigint, $9, 'PENDING'::public.admin_staff_payrolls_status_enum, 0)
-     ON CONFLICT (library_id, staff_id, payroll_month) WHERE deleted_at IS NULL DO NOTHING`,
-    [randomUUID(), settlement.libraryId, settlement.branchId, staff.id, payrollMonth, gross.toString(), deduct.toString(), net.toString(), staff.currency || settlement.currency],
+  if (deduct > gross) {
+    throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: shortage exceeds staff base salary.');
+  }
+  const net = gross - deduct;
+  const inserted = extractReturningRows<{ id: string }>(
+    await manager.query(
+      `INSERT INTO public.admin_staff_payrolls
+         (id, library_id, branch_id, staff_id, payroll_month, gross_amount_minor, allowances_minor, deductions_minor,
+          advance_salary_deduction_minor, net_amount_minor, currency, status, revision)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::bigint, 0, $7::bigint, 0, $8::bigint, $9, 'PENDING'::public.admin_staff_payrolls_status_enum, 0)
+       ON CONFLICT (library_id, staff_id, payroll_month) WHERE deleted_at IS NULL DO NOTHING
+       RETURNING id::text AS id`,
+      [randomUUID(), settlement.libraryId, settlement.branchId, staff.id, payrollMonth, gross.toString(), deduct.toString(), net.toString(), staffCurrency],
+    ),
   );
+  // FIN-06: Fail loudly on concurrent payroll creation conflict instead of silently losing the shortage deduction.
+  if (!inserted[0]) {
+    throw new AdminAccountingSettlementConflictException('Cannot apply DEDUCT_SALARY: concurrent payroll record already exists for this month; retry approval.');
+  }
 }
 
 @Injectable()
@@ -114,7 +154,8 @@ export class AdminAccountingDailySettlementWriteRepository {
     const dup = (await manager.query(`SELECT id::text AS id FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date AND LOWER(shift_name) = LOWER($4) AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.branchId, input.settlementDate, input.shiftName])) as Array<{ id: string }>;
     if (dup[0]) throw new AdminAccountingSettlementConflictException();
     const expectedClosing = BigInt(input.openingCashMinor) + BigInt(input.cashCollectedMinor) - BigInt(input.expensesPaidMinor);
-    const difference = BigInt(input.actualHandoverCashMinor) - expectedClosing;
+    const retainedFloat = BigInt(input.retainedFloatMinor ?? 0);
+    const difference = (BigInt(input.actualHandoverCashMinor) + retainedFloat) - expectedClosing;
     const status = difference === 0n ? AdminDailySettlementStatus.PENDING_APPROVAL : AdminDailySettlementStatus.DISCREPANCY_FLAGGED;
     const rows = extractReturningRows<SettlementRow>(
       await manager.query(
@@ -122,10 +163,10 @@ export class AdminAccountingDailySettlementWriteRepository {
           (id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name, opening_cash_minor,
            cash_collected_minor, upi_collected_minor, expenses_paid_minor, expected_closing_cash_minor,
            actual_handover_cash_minor, difference_minor, currency, bank_deposit_slip_url, bank_reference_number,
-           manager_notes, status, revision)
+           manager_notes, status, revision, retained_float_minor, card_collected_minor, bank_collected_minor)
          VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6::uuid, $7, $8::bigint,
                  $9::bigint, $10::bigint, $11::bigint, $12::bigint,
-                 $13::bigint, $14::bigint, $15, $16, $17, $18, $19, 0)
+                 $13::bigint, $14::bigint, $15, $16, $17, $18, $19, 0, $20::bigint, $21::bigint, $22::bigint)
          RETURNING ${RETURNING_COLUMNS}`,
         [
           randomUUID(), input.libraryId, input.branchId, input.settlementDate, input.shiftName,
@@ -133,6 +174,7 @@ export class AdminAccountingDailySettlementWriteRepository {
           String(input.cashCollectedMinor), String(input.upiCollectedMinor), String(input.expensesPaidMinor),
           String(expectedClosing), String(input.actualHandoverCashMinor), String(difference),
           input.currency, input.bankDepositSlipUrl, input.bankReferenceNumber, input.managerNotes, status,
+          retainedFloat.toString(), String(input.cardCollectedMinor ?? 0), String(input.bankCollectedMinor ?? 0),
         ],
       ),
     );

@@ -37,6 +37,50 @@ export async function settleDepositsOnAlumniArchival(
 ): Promise<SettledAlumniDepositResult> {
   const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [];
 
+  if (String(p.depositStatus).toUpperCase() === 'FORFEITED') {
+    const rawForfeited: unknown = await manager.query(
+      `UPDATE public.admin_security_deposits
+          SET status = 'FORFEITED'::public.admin_security_deposits_status_enum,
+              deduction_amount_minor = deposit_amount_minor,
+              deduction_reason = COALESCE(deduction_reason, 'Forfeited upon alumni archival'),
+              revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
+        RETURNING id, COALESCE(deposit_amount_minor, 0)::bigint::text AS dep_text,
+                  COALESCE(deduction_amount_minor, 0)::bigint::text AS prev_ded_text, currency`,
+      [p.libraryId, p.branchId, p.memberId],
+    );
+    const forfeitedDeps = (
+      Array.isArray(rawForfeited) && Array.isArray(rawForfeited[0])
+        ? rawForfeited[0]
+        : Array.isArray(rawForfeited)
+          ? rawForfeited
+          : []
+    ) as Array<{ id?: string; dep_text?: string; prev_ded_text?: string; currency?: string }>;
+    let totalForfeitedMinor = 0n;
+    for (const dep of forfeitedDeps) {
+      if (!dep?.id) continue;
+      const depBig = BigInt(dep.dep_text ?? '0');
+      const cur = dep.currency || p.currency || 'INR';
+      totalForfeitedMinor += depBig;
+      if (depBig > 0n) {
+        const jId = randomUUID();
+        await manager.query(
+          `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
+                  ($9::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`,
+          [randomUUID(), p.libraryId, jId, depBig.toString(), cur, p.branchId, dep.id, p.leftDate, randomUUID()],
+        );
+      }
+      outboxEvents.push({
+        eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED,
+        aggregateId: dep.id,
+        payload: { memberId: p.memberId, branchId: p.branchId, outcome: 'FORFEITED' },
+      });
+    }
+    return { totalDepositMinor: totalForfeitedMinor, outboxEvents };
+  }
+
   if (p.depositStatus !== 'REFUNDED' && p.depositStatus !== 'SETTLED') {
     const heldRows = (await manager.query(
       `SELECT COALESCE(SUM(GREATEST(deposit_amount_minor - deduction_amount_minor, 0)), 0)::bigint::text AS total_minor

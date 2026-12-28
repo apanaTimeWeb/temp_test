@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Command controller for public password recovery requests (Rule 44, Rule 48, Rule 103, Rule 116).
 // FLOW: HTTP POST /auth/forgot-password -> PublicAuthPasswordRecoveryCommandController -> PublicAuthPasswordRecoveryService
 
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Res, SetMetadata, UseFilters } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Res, SetMetadata, UseFilters, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import { CoreRateLimitTierGuard } from '@/core/http/guards/core-rate-limit-tier.guard.js';
 
 import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
 import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
@@ -24,6 +26,7 @@ interface HeaderWriterResponse {
  */
 @ApiTags('Public Auth - Password Recovery')
 @Public()
+@UseGuards(CoreRateLimitTierGuard)
 @UseFilters(PublicAuthHttpExceptionFilter)
 @Controller(['api/v1/auth', 'auth'])
 export class PublicAuthPasswordRecoveryCommandController {

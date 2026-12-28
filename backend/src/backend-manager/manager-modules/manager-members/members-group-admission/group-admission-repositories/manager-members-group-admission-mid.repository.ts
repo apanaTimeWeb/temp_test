@@ -97,7 +97,10 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     const branchClause = resolvedBranchId ? ' AND branch_id = $2::uuid' : '';
 
     const rawPlans = (await manager.query(
-      `SELECT id, name, price_minor::bigint::text AS "priceMinor"
+      `SELECT id, name, price_minor::bigint::text AS "priceMinor",
+              compare_price_minor::bigint::text AS "comparePriceMinor",
+              applicable_shift_ids AS "applicableShiftIds",
+              COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS "shiftSelectionMode"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
@@ -110,8 +113,24 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
           )
         ORDER BY price_minor ASC, id ASC LIMIT 200`,
       [libraryId, resolvedBranchId ?? null],
-    )) as Array<{ id: string; name: string; priceMinor: string }>;
-    const plans = rawPlans.map((p) => ({ id: p.id, name: p.name, priceMinor: parseSafeGroupMinor(p.priceMinor) }));
+    )) as Array<{
+      id: string;
+      name: string;
+      priceMinor: string;
+      comparePriceMinor?: string | null;
+      applicableShiftIds?: unknown;
+      shiftSelectionMode?: string;
+    }>;
+    const plans = rawPlans.map((p) => ({
+      id: p.id,
+      name: p.name,
+      priceMinor: parseSafeGroupMinor(p.priceMinor),
+      comparePriceMinor: p.comparePriceMinor ? parseSafeGroupMinor(p.comparePriceMinor) : null,
+      applicableShiftIds: Array.isArray(p.applicableShiftIds)
+        ? p.applicableShiftIds.map((x) => String(x ?? '').trim()).filter(Boolean)
+        : [],
+      shiftSelectionMode: p.shiftSelectionMode || 'ALL_SHIFTS',
+    }));
 
     const shifts = (await manager.query(
       `SELECT id, name FROM public.admin_shifts

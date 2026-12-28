@@ -97,9 +97,9 @@ export class PublicAuthPasswordResetService {
         fieldErrors,
       );
     }
-    if (dto.identity !== undefined && dto.identity.trim().length === 0) {
-      throw new PublicAuthPasswordResetValidationException('Identity must not be blank', {
-        identity: ['Identity must not be blank'],
+    if (!dto.identity || dto.identity.trim().length === 0) {
+      throw new PublicAuthPasswordResetValidationException('Identity is required', {
+        identity: ['Identity is required'],
       });
     }
     return { dto, suppliedKey };
@@ -120,17 +120,16 @@ export class PublicAuthPasswordResetService {
 
     const requestId = options?.requestId && UUID_V4_RE.test(options.requestId) ? options.requestId : randomUUID();
     const digest = createHash('sha256').update(dto.otp).digest('hex');
-    const rawIdentity = dto.identity?.trim();
-    const isEmail = Boolean(rawIdentity && rawIdentity.includes('@'));
-    const normalizedEmail = rawIdentity && isEmail ? rawIdentity.toLowerCase() : '';
-    const normalizedPhone = rawIdentity && !isEmail ? rawIdentity.replace(/\s+/g, '') : '';
-    const canonicalIdentity = rawIdentity ? (isEmail ? normalizedEmail : normalizedPhone) : null;
+    const rawIdentity = dto.identity.trim();
+    const isEmail = rawIdentity.includes('@');
+    const normalizedEmail = isEmail ? rawIdentity.toLowerCase() : '';
+    const normalizedPhone = !isEmail ? rawIdentity.replace(/\s+/g, '') : '';
+    const canonicalIdentity = isEmail ? normalizedEmail : normalizedPhone;
     const passwordDigest = createHash('sha256').update(dto.newPassword).digest('hex');
     const requestFingerprint = createHash('sha256')
       .update(JSON.stringify({ identity: canonicalIdentity, otpDigest: digest, passwordDigest }))
       .digest('hex');
 
-    let failedUserIdForAttemptIncrement: string | null = null;
     let deferredAuthError: HttpException | null = null;
     let replayed = false;
     let result: ApiSuccess<PublicAuthPasswordResetResponseDto>;
@@ -153,17 +152,18 @@ export class PublicAuthPasswordResetService {
           }
         }
 
-        let boundUserId: string | undefined;
-        if (rawIdentity) {
-          const matchedUserId = await this.readRepository.findUserIdByIdentity(manager, normalizedEmail, normalizedPhone);
-          if (!matchedUserId) throw new PublicAuthPasswordResetOtpInvalidException();
-          boundUserId = matchedUserId;
-          await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${matchedUserId}`]);
+        const matchedUserId = await this.readRepository.findUserIdByIdentity(manager, normalizedEmail, normalizedPhone);
+        if (!matchedUserId) {
+          deferredAuthError = new PublicAuthPasswordResetOtpInvalidException();
+          return null as unknown as ApiSuccess<PublicAuthPasswordResetResponseDto>;
         }
+        const boundUserId = matchedUserId;
+        await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${matchedUserId}`]);
 
         const record = await this.readRepository.findActiveOtpByDigest(manager, digest, boundUserId);
         if (!record) {
-          if (boundUserId) failedUserIdForAttemptIncrement = boundUserId;
+          // SEC-10: Increment failed OTP attempts inside the locked transaction so concurrent guesses cannot bypass max_attempts.
+          await this.writeRepository.incrementFailedOtpAttempts(manager, boundUserId);
           deferredAuthError = new PublicAuthPasswordResetOtpInvalidException();
           return null as unknown as ApiSuccess<PublicAuthPasswordResetResponseDto>;
         }
@@ -171,6 +171,20 @@ export class PublicAuthPasswordResetService {
           throw new PublicAuthPasswordResetOtpAttemptsExceededException();
         }
         await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${record.userId}`]);
+
+        const pwPolicy = typeof this.readRepository.findPlatformPasswordPolicy === 'function'
+          ? await this.readRepository.findPlatformPasswordPolicy(manager)
+          : null;
+        if (pwPolicy) {
+          const violations: string[] = [];
+          if (dto.newPassword.length < pwPolicy.minLength) violations.push(`Password must be at least ${pwPolicy.minLength} characters`);
+          if (pwPolicy.requireUpper && !/[A-Z]/.test(dto.newPassword)) violations.push('Password must include an uppercase letter');
+          if (pwPolicy.requireNumbers === true && !/\d/.test(dto.newPassword)) violations.push('Password must include a number');
+          if (pwPolicy.requireSymbol && !/[^A-Za-z0-9\s]/.test(dto.newPassword)) violations.push('Password must include a special symbol');
+          if (violations.length > 0) {
+            throw new PublicAuthPasswordResetValidationException(violations.join('; '), { newPassword: violations });
+          }
+        }
 
         if (!(await this.writeRepository.consumeOtp(manager, record.id))) {
           throw new PublicAuthPasswordResetOtpInvalidException();
@@ -232,13 +246,6 @@ export class PublicAuthPasswordResetService {
     }
 
     if (deferredAuthError) {
-      if (failedUserIdForAttemptIncrement) {
-        try {
-          await this.writeRepository.incrementFailedOtpAttempts(this.dataSource.manager, failedUserIdForAttemptIncrement);
-        } catch {
-          this.logger.warn(`[${requestId}] Failed to increment OTP attempt counter`);
-        }
-      }
       throw deferredAuthError;
     }
 

@@ -96,8 +96,10 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
         const daysOverdue = Number.isFinite(dueMs) ? Math.max(0, Math.floor((nowMs - dueMs) / 86_400_000)) : 0;
         const agingBucket: OutstandingRevenueBucketRecord['agingBucket'] =
           daysOverdue <= 7 ? '0-7d' : daysOverdue <= 30 ? '8-30d' : daysOverdue <= 60 ? '31-60d' : '60+d';
-        const balanceDueNum = Number(r.balance_due ?? 0);
+        const hasExplicitBalance = r.balance_due !== null && r.balance_due !== undefined && String(r.balance_due).trim() !== '';
+        const balanceDueNum = hasExplicitBalance ? Number(r.balance_due) : NaN;
         const amountNum = Number(r.amount ?? r.subtotal ?? 0);
+        const outstandingAmount = Number.isFinite(balanceDueNum) ? Math.max(0, balanceDueNum) : Math.max(0, amountNum);
 
         return {
           libraryId: String(r.library_id && r.library_id.trim() ? r.library_id : r.id),
@@ -106,7 +108,7 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
           dueDate: dueStr,
           daysOverdue,
           agingBucket,
-          outstandingAmount: balanceDueNum > 0 ? balanceDueNum : amountNum,
+          outstandingAmount,
           status: normalizeStatus(r.status),
           contact: String(r.email ?? r.contact ?? ''),
           phone: typeof r.phone === 'string' && r.phone.trim() ? r.phone.trim() : '',
@@ -132,26 +134,35 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
 
     try {
       const [row] = (await ds.query(
-        `SELECT
+        `WITH inv_net AS (
+           SELECT
+             CASE WHEN i.invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(i.invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', i.updated_at))::date END AS eff_date,
+             UPPER(COALESCE(i.status, '')) AS inv_status,
+             COALESCE(i.paid_amount, CASE WHEN UPPER(COALESCE(i.status, '')) = 'PAID' THEN COALESCE(i.amount, 0) ELSE 0 END)::numeric AS raw_paid,
+             COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id), 0)::numeric / 100 AS cn_amount,
+             COALESCE(i.cgst, 0) + COALESCE(i.sgst, 0) + COALESCE(i.igst, 0) AS tax_amount
+           FROM public.superadmin_billing_invoices_records i
+           WHERE i.deleted_at IS NULL
+         )
+         SELECT
            COALESCE(SUM(CASE
-             WHEN (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END) >= DATE_TRUNC('month', TIMEZONE('UTC', NOW()))::date
-              AND UPPER(status) = 'PAID'
-             THEN COALESCE(amount, 0) ELSE 0 END), 0)::numeric(18,2)::text AS monthly_collected,
+             WHEN eff_date >= DATE_TRUNC('month', TIMEZONE('UTC', NOW()))::date
+              AND inv_status IN ('PAID', 'PARTIALLY PAID', 'REFUNDED')
+             THEN GREATEST(0, raw_paid - cn_amount) ELSE 0 END), 0)::numeric(18,2)::text AS monthly_collected,
            COALESCE(SUM(CASE
-             WHEN (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END) >= DATE_TRUNC('year', TIMEZONE('UTC', NOW()))::date
-              AND UPPER(status) IN ('PAID', 'PARTIALLY PAID')
-             THEN CASE WHEN COALESCE(paid_amount, 0) > 0 THEN paid_amount ELSE COALESCE(amount, 0) END ELSE 0 END), 0)::numeric(18,2)::text AS annual_revenue,
+             WHEN eff_date >= DATE_TRUNC('year', TIMEZONE('UTC', NOW()))::date
+              AND inv_status IN ('PAID', 'PARTIALLY PAID', 'REFUNDED')
+             THEN GREATEST(0, raw_paid - cn_amount) ELSE 0 END), 0)::numeric(18,2)::text AS annual_revenue,
            COALESCE(SUM(CASE
-             WHEN (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END) >= DATE_TRUNC('year', TIMEZONE('UTC', NOW()))::date
-              AND UPPER(status) IN ('PAID', 'PARTIALLY PAID')
-             THEN COALESCE(cgst, 0) + COALESCE(sgst, 0) + COALESCE(igst, 0) ELSE 0 END), 0)::numeric(18,2)::text AS annual_gst
-         FROM public.superadmin_billing_invoices_records
-         WHERE deleted_at IS NULL`,
+             WHEN eff_date >= DATE_TRUNC('year', TIMEZONE('UTC', NOW()))::date
+              AND inv_status IN ('PAID', 'PARTIALLY PAID')
+             THEN tax_amount ELSE 0 END), 0)::numeric(18,2)::text AS annual_gst
+         FROM inv_net`,
       )) as Array<{ monthly_collected?: string | number; annual_revenue?: string | number; annual_gst?: string | number }>;
 
       return {
-        monthlyCollectionsInr: Number(row?.monthly_collected ?? 0),
-        annualRevenueInr: Number(row?.annual_revenue ?? 0),
+        monthlyCollectionsInr: Math.max(0, Number(row?.monthly_collected ?? 0)),
+        annualRevenueInr: Math.max(0, Number(row?.annual_revenue ?? 0)),
         annualGstInr: Number(row?.annual_gst ?? 0),
       };
     } catch (error: unknown) {

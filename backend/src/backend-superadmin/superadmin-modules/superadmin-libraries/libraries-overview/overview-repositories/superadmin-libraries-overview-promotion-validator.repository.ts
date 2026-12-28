@@ -51,7 +51,8 @@ export class SuperadminLibrariesOverviewPromotionValidatorRepository {
     tx: LibraryTx,
     codeRaw: string,
     planId: string,
-    billingCycle: 'MONTHLY' | 'HALF_YEARLY' | 'YEARLY',
+    billingCycle: 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY',
+    expectedCurrency?: string,
   ): Promise<Readonly<LibraryPromotionQuote>> {
     const cleanCode = codeRaw.trim().toUpperCase();
     if (!cleanCode || !/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(cleanCode) || !uuid(planId)) {
@@ -73,7 +74,9 @@ export class SuperadminLibrariesOverviewPromotionValidatorRepository {
         ? (plan.yearly_minor ?? String(BigInt(plan.monthly_minor) * 12n))
         : billingCycle === 'HALF_YEARLY'
           ? (plan.half_yearly_minor ?? String(BigInt(plan.monthly_minor) * 6n))
-          : plan.monthly_minor;
+          : billingCycle === 'QUARTERLY'
+            ? String(BigInt(plan.monthly_minor) * 3n)
+            : plan.monthly_minor;
     const baseMinor = BigInt(baseMinorStr);
 
     const promoRows = (await tx.query(
@@ -99,19 +102,27 @@ export class SuperadminLibrariesOverviewPromotionValidatorRepository {
     }
 
     const kind: 'PERCENT' | 'FIXED' = promo.discount_kind === 'FIXED' ? 'FIXED' : 'PERCENT';
+    const targetCurrency = String(expectedCurrency ?? plan.currency ?? 'INR').trim().toUpperCase() || 'INR';
+    const promoCurrency = String(promo.currency ?? 'INR').trim().toUpperCase() || 'INR';
+    if (kind === 'FIXED' && promoCurrency !== targetCurrency) {
+      throw new BadRequestException('LIBRARY.PROMO.CURRENCY_MISMATCH');
+    }
     const pctNum = promo.discount_percent !== null ? Number(promo.discount_percent) : null;
-    const discountMinor =
-      kind === 'PERCENT'
-        ? (baseMinor * BigInt(Math.round(Math.min(100, Math.max(0, pctNum ?? 0)) * 10000))) / 1_000_000n
-        : BigInt(promo.discount_amount_minor ?? '0') > baseMinor
-          ? baseMinor
-          : BigInt(promo.discount_amount_minor ?? '0');
+    const discountMinor = (() => {
+      if (kind === 'PERCENT') {
+        const fixed = Math.min(100, Math.max(0, Number.isFinite(pctNum) ? Number(pctNum) : 0)).toFixed(4);
+        const [intPart = '0', fracPart = '0000'] = fixed.split('.');
+        return (baseMinor * BigInt(`${intPart}${fracPart}`) + 500_000n) / 1_000_000n;
+      }
+      const rawFixed = BigInt(promo.discount_amount_minor ?? '0');
+      return rawFixed > baseMinor ? baseMinor : rawFixed < 0n ? 0n : rawFixed;
+    })();
     const finalMinor = baseMinor > discountMinor ? baseMinor - discountMinor : 0n;
     const effectiveDiscountPercent =
       kind === 'PERCENT' && pctNum !== null
-        ? Math.round(pctNum * 100) / 100
+        ? Number(pctNum.toFixed(2))
         : baseMinor > 0n
-          ? Math.round((Number(discountMinor) / Number(baseMinor)) * 10000) / 100
+          ? Number((discountMinor * 10_000n + baseMinor / 2n) / baseMinor) / 100
           : 0;
 
     return Object.freeze({
@@ -124,7 +135,7 @@ export class SuperadminLibrariesOverviewPromotionValidatorRepository {
       computedDiscountMinor: discountMinor.toString(),
       finalAmountMinor: finalMinor.toString(),
       effectiveDiscountPercent,
-      currency: String(plan.currency ?? promo.currency ?? 'INR').trim().toUpperCase(),
+      currency: targetCurrency,
     });
   }
 }

@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Validated request DTO for password reset (Rule 3, Rule 37, Rule 46, Rule 116).
 // FLOW: HTTP Body -> PublicAuthPasswordResetRequestDto -> Controller -> Service
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
 
 const trimString = ({ value }: { value: unknown }): unknown => (typeof value === 'string' ? value.trim() : value);
 
@@ -13,13 +13,13 @@ const trimString = ({ value }: { value: unknown }): unknown => (typeof value ===
  * `confirmPassword` is client-only and rejected by `forbidNonWhitelisted`.
  */
 export class PublicAuthPasswordResetRequestDto {
-  /** Optional email or phone identity bound to the OTP challenge. */
-  @ApiPropertyOptional({ example: 'owner@takshila.org', maxLength: 254, description: 'Email or phone identity bound to the OTP challenge.' })
+  /** Required email or phone identity bound to the OTP challenge. */
+  @ApiProperty({ example: 'owner@takshila.org', maxLength: 254, description: 'Email or phone identity bound to the OTP challenge.' })
   @Transform(trimString)
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(254)
-  declare identity?: string;
+  declare identity: string;
 
   /** Exactly 6 ASCII digits matching the issued recovery OTP. */
   @ApiProperty({ example: '123456', minLength: 6, maxLength: 6 })

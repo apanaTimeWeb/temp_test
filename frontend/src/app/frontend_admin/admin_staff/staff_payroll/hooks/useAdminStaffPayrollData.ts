@@ -9,6 +9,7 @@ import {
 import { useAdminStaffPayrollStatusMutation } from '@/app/frontend_admin/admin_staff/staff_payroll/hooks/useAdminStaffPayrollStatusMutation';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
+import { formatAdminStaffPayrollCurrency } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/formatAdminStaffPayrollCurrency';
 import { resolveAdminStaffPayrollErrorMessage, toPayrollApiError } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -74,7 +75,8 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       singleKeyRef.current = null;
       const target = records.find((r) => r.id === input.payrollId);
       await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
-      toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
+      const formattedAmount = formatAdminStaffPayrollCurrency(target?.netPayable ?? 0, 2, undefined, target?.currency);
+      toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: formattedAmount }), { id: 'admin-staff-payroll-disburse' });
     },
     onError: (err: Error) => {
       toast.error(fmtErr(err, 'TOAST_DISBURSE_ERROR'), { id: 'admin-staff-payroll-disburse-error' });
@@ -84,26 +86,36 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const disburseBulkMutation = useMutation({
     mutationFn: async (selectedMonth: string) => {
       const pendingList = records.filter((r) => r.status === 'PENDING' && (!selectedMonth || r.month === selectedMonth));
-      if (pendingList.length === 0) return { empty: true, succeededIds: [] as string[], totalDisbursedSum: 0 };
-      const totalDisbursedSum = pendingList.reduce((acc, r) => acc + r.netPayable, 0);
-      const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
+      if (pendingList.length === 0) return { empty: true, succeededIds: [] as string[], failedCount: 0, totalDisbursedSum: 0, currency: 'INR' };
       const results = await Promise.allSettled(
         pendingList.map(async (r) => {
           const existingKey = bulkKeyMapRef.current.get(r.id) ?? createIdempotencyKey();
           bulkKeyMapRef.current.set(r.id, existingKey);
-          const res = await disburseAdminStaffPayroll({ payrollId: r.id, paymentMethod: 'BANK_TRANSFER', transactionRef: bulkRef }, existingKey);
+          // FIN-04: Never fabricate synthetic NEFT bank references; omit so user/backend supplies authoritative UTR.
+          const res = await disburseAdminStaffPayroll({ payrollId: r.id, paymentMethod: 'BANK_TRANSFER' }, existingKey);
           if (res.success) bulkKeyMapRef.current.delete(r.id);
-          return { id: r.id, ok: res.success };
+          return { id: r.id, ok: res.success, netPayable: r.netPayable, currency: r.currency ?? 'INR' };
         }),
       );
-      const succeededIds = results.flatMap((r) => (r.status === 'fulfilled' && r.value.ok ? [r.value.id] : []));
-      if (succeededIds.length === 0) throw new Error(t('TOAST_BULK_ERROR'));
-      return { empty: false, succeededIds, totalDisbursedSum };
+      const succeeded = results.flatMap((r) => (r.status === 'fulfilled' && r.value.ok ? [r.value] : []));
+      const failedCount = pendingList.length - succeeded.length;
+      if (succeeded.length === 0) throw new Error(t('TOAST_BULK_ERROR'));
+      const totalDisbursedSum = succeeded.reduce((acc, r) => acc + r.netPayable, 0);
+      const bulkCurrency = succeeded[0]?.currency ?? 'INR';
+      return { empty: false, succeededIds: succeeded.map((s) => s.id), failedCount, totalDisbursedSum, currency: bulkCurrency };
     },
     onSuccess: async (result) => {
       if (result.empty) { toast.info(t('TOAST_BULK_NONE'), { id: 'admin-staff-payroll-bulk-none' }); return; }
       await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
-      toast.success(t('TOAST_BULK_SUCCESS', { amount: result.totalDisbursedSum.toLocaleString('en-IN'), count: result.succeededIds.length }), { id: 'admin-staff-payroll-bulk-success' });
+      const formattedTotal = formatAdminStaffPayrollCurrency(result.totalDisbursedSum, 2, undefined, result.currency);
+      if (result.failedCount > 0) {
+        toast.warning(
+          t('TOAST_BULK_PARTIAL', { amount: formattedTotal, count: result.succeededIds.length, failedCount: result.failedCount }),
+          { id: 'admin-staff-payroll-bulk-partial' },
+        );
+        return;
+      }
+      toast.success(t('TOAST_BULK_SUCCESS', { amount: formattedTotal, count: result.succeededIds.length }), { id: 'admin-staff-payroll-bulk-success' });
     },
     onError: (err: Error) => {
       toast.error(fmtErr(err, 'TOAST_BULK_ERROR'), { id: 'admin-staff-payroll-bulk-error' });

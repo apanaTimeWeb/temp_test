@@ -12,6 +12,7 @@ import {
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
   PublicAuthSignInIpNotAllowedException,
+  PublicAuthSignInLibraryInactiveException,
   PublicAuthSignInRefreshTokenExpiredException,
   PublicAuthSignInRefreshTokenInvalidException,
   PublicAuthSignInRefreshTokenReusedException,
@@ -175,16 +176,12 @@ test('auth-sign-in verifies password, enforces lockout/role/library, scrubs LOGI
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_CREATED'), true);
   assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_CREATED' && e.requestId === reqId), true);
 
-  const headers: Record<string, string> = {};
   const controller = new PublicAuthSignInCommandController(service);
-  const replayed = await controller.login(idemKey, idemKey, { email: 'owner@takshila.org', password: 'Secret123', role: PublicAuthSignInRole.SUPERADMIN }, {
-    setHeader: (k, v) => { headers[k] = v; },
-  });
-  assert.equal(replayed.success, true);
-  assert.equal(replayed.data.accessToken, '[REDACTED]');
-  assert.equal(replayed.data.refreshToken, '[REDACTED]');
-  assert.equal(headers['X-Cache'], 'IDEMPOTENCY_HIT');
-  assert.equal(headers['X-Request-Id'], reqId);
+  // Pre-existing security hardening: never replay redacted token placeholders as a 200 login session.
+  await assert.rejects(
+    () => controller.login(idemKey, idemKey, { email: 'owner@takshila.org', password: 'Secret123', role: PublicAuthSignInRole.SUPERADMIN }),
+    (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
+  );
 
   // Conflicting & blank headers rejected with 400
   await assert.rejects(
@@ -206,12 +203,12 @@ test('auth-sign-in verifies password, enforces lockout/role/library, scrubs LOGI
     (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
   );
 
-  // Suspended library blocks non-superadmin login
+  // Suspended library blocks non-superadmin login with explicit AUTH.LIBRARY_INACTIVE
   const suspended = createSignInDataSource({ libraryId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', libraryActive: false });
   const suspendedSvc = new PublicAuthSignInService(suspended.dataSource);
   await assert.rejects(
     () => suspendedSvc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' }),
-    (err: unknown) => err instanceof PublicAuthSignInRoleNotAssignedException,
+    (err: unknown) => err instanceof PublicAuthSignInLibraryInactiveException && err.errorCode === 'AUTH.LIBRARY_INACTIVE' && err.getStatus() === 403,
   );
 
   // Failed attempt scrubs raw email from LOGIN_FAILED outbox event
@@ -321,14 +318,11 @@ test('auth-sign-in rotates refresh tokens, audits reuse revocation, emits SESSIO
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_REFRESHED'), true);
   assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_REFRESHED'), true);
 
-  const replayHeaders: Record<string, string> = {};
-  const idempotentRetry = await controller.refresh(refreshIdem, refreshIdem, { refreshToken: loginRes.data.refreshToken }, {
-    setHeader: (k, v) => { replayHeaders[k] = v; },
-  });
-  assert.equal(idempotentRetry.data.sessionId, rotated.data.sessionId);
-  assert.equal(idempotentRetry.data.accessToken, '[REDACTED]');
-  assert.equal(idempotentRetry.data.refreshToken, '[REDACTED]');
-  assert.equal(replayHeaders['X-Cache'], 'IDEMPOTENCY_HIT');
+  // Pre-existing security hardening: never replay redacted token placeholders as a 200 refresh session.
+  await assert.rejects(
+    () => controller.refresh(refreshIdem, refreshIdem, { refreshToken: loginRes.data.refreshToken }),
+    (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
+  );
 
   // Reuse old token -> revoke session + emit SESSION_REVOKED + write REFRESH_TOKEN_REUSED audit log
   await assert.rejects(

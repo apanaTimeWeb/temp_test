@@ -134,7 +134,11 @@ export class ManagerFinanceSubscriptionsReadRepository {
   ): Promise<ManagerSubscriptionOptionsDomain> {
     const planRows = (await manager.query(
       `SELECT id::text AS id, name, COALESCE(duration_days, 30)::int AS "durationDays",
-              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", currency, branch_applicability AS "branchApplicability",
+              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText",
+              compare_price_minor::bigint::text AS "comparePriceMinorText",
+              applicable_shift_ids AS "applicableShiftIds",
+              COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS "shiftSelectionMode",
+              currency, branch_applicability AS "branchApplicability",
               shift_rates_minor AS "shiftRatesMinor"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND COALESCE(status::text, 'ACTIVE') = 'ACTIVE' AND deleted_at IS NULL
@@ -142,6 +146,7 @@ export class ManagerFinanceSubscriptionsReadRepository {
       [libraryId],
     )) as Array<{
       id: string; name: string; durationDays: number; priceMinorText: string;
+      comparePriceMinorText?: string | null; applicableShiftIds?: unknown; shiftSelectionMode?: string;
       currency: string; branchApplicability: string | null; shiftRatesMinor?: Record<string, unknown> | null;
     }>;
     const shiftParams: unknown[] = [libraryId];
@@ -164,6 +169,13 @@ export class ManagerFinanceSubscriptionsReadRepository {
     return {
       plans: filteredPlans.map((p) => {
         const big = BigInt(p.priceMinorText || '0');
+        const cmpBig = p.comparePriceMinorText ? BigInt(p.comparePriceMinorText) : null;
+        const comparePriceMinor = cmpBig !== null && cmpBig > 0n
+          ? (cmpBig > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(cmpBig))
+          : null;
+        const applicableShiftIds = Array.isArray(p.applicableShiftIds)
+          ? p.applicableShiftIds.map((x) => String(x ?? '').trim()).filter(Boolean)
+          : [];
         let shiftRatesMinor: Record<string, number> | null = null;
         if (p.shiftRatesMinor && typeof p.shiftRatesMinor === 'object') {
           const parsedMap: Record<string, number> = {};
@@ -176,6 +188,9 @@ export class ManagerFinanceSubscriptionsReadRepository {
         return {
           id: p.id, name: p.name, durationDays: p.durationDays,
           priceMinor: big > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(big),
+          comparePriceMinor,
+          applicableShiftIds,
+          shiftSelectionMode: p.shiftSelectionMode || 'ALL_SHIFTS',
           currency: p.currency || 'INR', branchApplicability: p.branchApplicability ?? null,
           shiftRatesMinor,
         };

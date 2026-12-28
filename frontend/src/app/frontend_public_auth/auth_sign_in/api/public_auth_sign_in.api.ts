@@ -11,6 +11,7 @@ import type {
   PublicAuthApiErrorMessages,
   PublicAuthApiValidationError,
   PublicAuthLoginRequest,
+  PublicAuthMfaVerifyVariables,
 } from '@/app/frontend_public_auth/auth_sign_in/types/public_auth_sign_in.types';
 
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -39,6 +40,8 @@ const signInDataSchema = z
     refreshExpiresAt: z.string().optional(),
     idempotencyKey: z.string().nullable().optional(),
     mustChangePassword: z.boolean().optional(),
+    mfaRequired: z.boolean().optional(),
+    mfaChallengeToken: z.string().optional(),
   })
   .passthrough();
 
@@ -161,5 +164,42 @@ export async function loginPublicAuth(payload: PublicAuthLoginRequest, idempoten
     );
   }
 
+  return envelope;
+}
+
+/**
+ * Submits POST /api/auth/mfa/verify to complete a TOTP or single-use recovery-code challenge (SEC-01).
+ */
+export async function verifyPublicAuthMfa(payload: PublicAuthMfaVerifyVariables): Promise<PublicAuthApiEnvelope> {
+  let response: Response;
+  try {
+    response = await apiFetch(PUBLIC_AUTH_SIGN_IN_API.mfaVerify, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch {
+    throw new PublicAuthApiError('AUTH_SERVICE_UNREACHABLE', 'CONNECTION');
+  }
+  let rawResponse: unknown;
+  try {
+    rawResponse = await response.json();
+  } catch {
+    throw new PublicAuthApiError('AUTH_RESPONSE_INVALID', 'UNEXPECTED_RESPONSE');
+  }
+  const parsedResponse = authApiEnvelopeSchema.safeParse(rawResponse);
+  if (!parsedResponse.success) {
+    throw new PublicAuthApiError('AUTH_RESPONSE_INVALID', 'UNEXPECTED_RESPONSE');
+  }
+  const envelope = parsedResponse.data;
+  if (!response.ok || !envelope.success) {
+    throw new PublicAuthApiError(
+      'AUTH_REQUEST_REJECTED',
+      'REQUEST_REJECTED',
+      envelope.success ? [] : (envelope.validationErrors ?? []),
+      envelope.success ? undefined : envelope.errorCode,
+      envelope.success ? response.status : (envelope.statusCode ?? response.status),
+    );
+  }
   return envelope;
 }

@@ -143,16 +143,17 @@ test('auth-password-reset consumes OTP, writes async scrypt hash, revokes sessio
   assert.equal(ctx.wasAttemptsIncremented(), true);
   assert.match(ctx.getSql().incrementSql, /deleted_at IS NULL/);
 
-  // Exhausted attempts, blank/mismatched headers, blank identity, invalid DTO, missing DB.
+  // Exhausted attempts, missing identity, blank/mismatched headers, blank identity, invalid DTO, missing DB.
   await assert.rejects(
-    () => new PublicAuthPasswordResetService(createResetDataSource({ attemptCount: 5 }).dataSource).resetPassword({ otp: '482910', newPassword: 'NewPassword1' }),
+    () => new PublicAuthPasswordResetService(createResetDataSource({ attemptCount: 5 }).dataSource).resetPassword({ identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword1' }),
     (err: unknown) => err instanceof PublicAuthPasswordResetOtpAttemptsExceededException,
   );
-  await assert.rejects(() => service.resetPassword({ otp: '482910', newPassword: 'NewPassword1' }, '   '), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
+  await assert.rejects(() => service.resetPassword({ otp: '482910', newPassword: 'NewPassword1' }), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
+  await assert.rejects(() => service.resetPassword({ identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword1' }, '   '), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
   await assert.rejects(() => service.resetPassword({ identity: '   ', otp: '482910', newPassword: 'NewPassword1' }), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
-  await assert.rejects(() => controller.resetPassword(key1, '22222222-2222-4222-8222-222222222222', { otp: '482910', newPassword: 'NewPassword1' }), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
-  await assert.rejects(() => service.resetPassword({ otp: '12345', newPassword: 'weak' }), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
-  await assert.rejects(() => new PublicAuthPasswordResetService().resetPassword({ otp: '482910', newPassword: 'NewPassword1' }), (err: unknown) => err instanceof PublicAuthPasswordResetDatabaseUnavailableException);
+  await assert.rejects(() => controller.resetPassword(key1, '22222222-2222-4222-8222-222222222222', { identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword1' }), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
+  await assert.rejects(() => service.resetPassword({ identity: 'owner@takshila.org', otp: '12345', newPassword: 'weak' }), (err: unknown) => err instanceof PublicAuthPasswordResetValidationException);
+  await assert.rejects(() => new PublicAuthPasswordResetService().resetPassword({ identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword1' }), (err: unknown) => err instanceof PublicAuthPasswordResetDatabaseUnavailableException);
 });
 
 test('auth-password-reset maps 23505 idempotency conflict to 409, sanitizes DB errors, and holds registry/locales/mocks/filter invariants', async () => {

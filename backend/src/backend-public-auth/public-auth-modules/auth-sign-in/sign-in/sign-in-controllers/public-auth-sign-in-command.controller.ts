@@ -1,14 +1,23 @@
 // RESPONSIBILITY: Command controller for public auth sign-in mutations (CQRS Lite Rule 48, Rule 103, Swagger Rule 116).
 // FLOW: HTTP POST /auth/{login,refresh,logout} -> PublicAuthSignInCommandController -> PublicAuthSignInService
 
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res, SetMetadata, UseFilters } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res, SetMetadata, UseFilters, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import { CoreRateLimitTierGuard } from '@/core/http/guards/core-rate-limit-tier.guard.js';
 
 import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
 import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
 
 import { PUBLIC_AUTH_SIGN_IN_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 import { resolveSignInIdempotencyHeaders } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-validation.helper.js';
+import {
+  AUTH_REFRESH_COOKIE_NAME,
+  buildClearRefreshCookieHeader,
+  buildRefreshCookieHeader,
+  parseCookieValue,
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-cookie.helper.js';
+import { PublicAuthMfaVerifyRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-mfa-verify-request.dto.js';
 import {
   PublicAuthLogoutRequestDto,
   PublicAuthRefreshRequestDto,
@@ -28,6 +37,7 @@ interface HeaderWriterResponse {
  */
 @ApiTags('Public Auth - Sign In')
 @Public()
+@UseGuards(CoreRateLimitTierGuard)
 @UseFilters(PublicAuthHttpExceptionFilter)
 @Controller(['api/v1/auth', 'auth'])
 export class PublicAuthSignInCommandController {
@@ -74,6 +84,40 @@ export class PublicAuthSignInCommandController {
     if (response?.setHeader) {
       response.setHeader('X-Request-Id', result.requestId);
       if (replayed) response.setHeader('X-Cache', 'IDEMPOTENCY_HIT');
+      if (!result.data.mfaRequired && result.data.refreshToken) {
+        response.setHeader('Set-Cookie', buildRefreshCookieHeader(result.data.refreshToken, result.data.refreshExpiresAt));
+      }
+    }
+    return result;
+  }
+
+  /** Verifies a 6-digit TOTP or single-use recovery code to complete an MFA-protected sign-in (SEC-01). */
+  @Post('mfa/verify')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_SIGN_IN_RATE_TIER)
+  @ApiOperation({ summary: 'Verify TOTP or recovery code to complete sign-in challenge' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'MFA verified and session issued', type: PublicAuthSignInResponseDto })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid or expired challenge/code' })
+  async verifyMfa(
+    @Body() body: PublicAuthMfaVerifyRequestDto,
+    @Res({ passthrough: true }) response?: HeaderWriterResponse,
+    @Headers('x-request-id') requestIdHeader?: string,
+    @Req() request?: { ip?: string; socket?: { remoteAddress?: string }; headers?: Record<string, string | string[] | undefined> },
+    @Headers('user-agent') userAgentHeader?: string,
+  ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
+    const reqUa = request?.headers?.['user-agent'];
+    const effectiveUserAgent = userAgentHeader ?? (typeof reqUa === 'string' ? reqUa : Array.isArray(reqUa) ? reqUa[0] : undefined);
+    const result = await this.service.verifyMfa(body, {
+      requestId: requestIdHeader?.trim(),
+      ipAddress: request?.ip ?? request?.socket?.remoteAddress,
+      userAgent: effectiveUserAgent,
+      headers: request?.headers,
+    });
+    if (response?.setHeader) {
+      response.setHeader('X-Request-Id', result.requestId);
+      if (result.data.refreshToken) {
+        response.setHeader('Set-Cookie', buildRefreshCookieHeader(result.data.refreshToken, result.data.refreshExpiresAt));
+      }
     }
     return result;
   }
@@ -100,11 +144,15 @@ export class PublicAuthSignInCommandController {
     @Body() body: PublicAuthRefreshRequestDto,
     @Res({ passthrough: true }) response?: HeaderWriterResponse,
     @Headers('x-request-id') requestIdHeader?: string,
+    @Req() request?: { ip?: string; socket?: { remoteAddress?: string }; headers?: Record<string, string | string[] | undefined> },
   ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
     const effectiveKey = resolveSignInIdempotencyHeaders(idempotencyKey, xIdempotencyKey);
+    const cookieToken = parseCookieValue(request?.headers?.cookie, AUTH_REFRESH_COOKIE_NAME);
+    const refreshPayload = body?.refreshToken ? body : cookieToken ? { refreshToken: cookieToken } : body;
     let replayed = false;
-    const result = await this.service.refresh(body, effectiveKey, {
+    const result = await this.service.refresh(refreshPayload, effectiveKey, {
       requestId: requestIdHeader?.trim(),
+      ipAddress: request?.ip ?? request?.socket?.remoteAddress,
       onReplay: () => {
         replayed = true;
       },
@@ -112,13 +160,17 @@ export class PublicAuthSignInCommandController {
     if (response?.setHeader) {
       response.setHeader('X-Request-Id', result.requestId);
       if (replayed) response.setHeader('X-Cache', 'IDEMPOTENCY_HIT');
+      if (result.data.refreshToken) {
+        response.setHeader('Set-Cookie', buildRefreshCookieHeader(result.data.refreshToken, result.data.refreshExpiresAt));
+      }
     }
     return result;
   }
 
-  /** Revokes the persistent session referenced by the supplied refresh token. */
+  /** Revokes the persistent session referenced by the supplied refresh token or HttpOnly cookie. */
   @Post('logout')
   @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_SIGN_IN_RATE_TIER)
   @ApiOperation({ summary: 'Revoke persistent session for the supplied refresh token' })
   @ApiHeader({ name: 'X-Request-Id', required: false, description: 'Optional UUIDv4 request correlation header' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Session revoked' })
@@ -127,10 +179,14 @@ export class PublicAuthSignInCommandController {
     @Body() body: PublicAuthLogoutRequestDto,
     @Res({ passthrough: true }) response?: HeaderWriterResponse,
     @Headers('x-request-id') requestIdHeader?: string,
+    @Req() request?: { headers?: Record<string, string | string[] | undefined> },
   ): Promise<ApiSuccess<{ signedOut: true }>> {
-    const result = await this.service.logout(body, { requestId: requestIdHeader?.trim() });
+    const cookieToken = parseCookieValue(request?.headers?.cookie, AUTH_REFRESH_COOKIE_NAME);
+    const logoutPayload = body?.refreshToken ? body : cookieToken ? { refreshToken: cookieToken } : body;
+    const result = await this.service.logout(logoutPayload, { requestId: requestIdHeader?.trim() });
     if (response?.setHeader) {
       response.setHeader('X-Request-Id', result.requestId);
+      response.setHeader('Set-Cookie', buildClearRefreshCookieHeader());
     }
     return result;
   }

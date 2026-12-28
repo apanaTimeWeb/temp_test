@@ -21,7 +21,20 @@ import {
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-runtime.helper.js';
 import { issueSessionTokenPair } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-session-pair.helper.js';
 import { isIpAllowedByPolicy, maskAttemptedEmail, parseUserAgentMetadata, resolveSafeClientLocation } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
-import { hashSessionSecret } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
+import {
+  hashSessionSecret,
+  signMfaChallengeJwt,
+  verifyMfaChallengeJwt,
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
+import {
+  decryptSecretEnvelope,
+  resolveVaultKey,
+} from '@/core/security/core-secret-vault.helper.js';
+import {
+  consumeMfaRecoveryCode,
+  verifyTotpCode,
+} from '@/core/security/core-totp.helper.js';
+import { PublicAuthMfaVerifyRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-mfa-verify-request.dto.js';
 import {
   resolveSignInRequestId,
   sortSignInLockKeys,
@@ -36,6 +49,7 @@ import {
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
   PublicAuthSignInIpNotAllowedException,
+  PublicAuthSignInLibraryInactiveException,
   PublicAuthSignInRoleNotAssignedException,
   PublicAuthSignInTransactionFailedException,
   PublicAuthSignInValidationException,
@@ -51,6 +65,8 @@ import type { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-a
 import type { SignInExecutionOptions } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 type WarmCachePayload = { actorId: string; sessionId: string; role: string; expiresAtMs: number; libraryId?: string; branchId?: string; permissions: string[] };
+// Pre-computed dummy scrypt hash (random salt + 64-byte digest) for constant-time unknown-user rejection.
+const DUMMY_PASSWORD_HASH = '0123456789abcdef0123456789abcdef:' + '0'.repeat(128);
 
 /**
  * Handles password verification, 5-strike lockout enforcement, payload-bound idempotency,
@@ -149,22 +165,41 @@ export class PublicAuthSignInService {
           if (existing) {
             if (existing.requestFingerprint !== requestFingerprint) throw new PublicAuthSignInIdempotencyConflictException();
             if (existing.responsePayload && typeof existing.responsePayload === 'object') {
+              const cached = existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
+              // SEC-08: Never return redacted placeholders as a valid 200 login session.
+              if (cached.data?.accessToken === '[REDACTED]' || cached.data?.refreshToken === '[REDACTED]') {
+                throw new PublicAuthSignInIdempotencyConflictException();
+              }
               replayed = true;
-              return existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
+              return cached;
             }
           }
         }
 
+        const platformIpAllowed = typeof this.readRepository.evaluatePlatformIpRules === 'function'
+          ? await this.readRepository.evaluatePlatformIpRules(manager, options?.ipAddress)
+          : true;
+        if (!platformIpAllowed) {
+          failureToRecord = { userId: null, reason: 'IP_NOT_ALLOWED', error: new PublicAuthSignInIpNotAllowedException() };
+          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+        }
+        const platformLoginPolicy = typeof this.readRepository.findPlatformLoginPolicy === 'function'
+          ? await this.readRepository.findPlatformLoginPolicy(manager)
+          : null;
+        const effectiveLockoutWindow = platformLoginPolicy?.lockDurationMinutes ?? PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES;
+        const platformMaxAttempts = platformLoginPolicy?.maxFailed ?? PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+
         const user = await this.readRepository.findUserByEmail(manager, emailKey);
         if (!user) {
+          await verifySignInPasswordAsync(dto.password, DUMMY_PASSWORD_HASH);
           failureToRecord = { userId: null, reason: 'INVALID_CREDENTIALS', error: new PublicAuthSignInInvalidCredentialsException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
-        const recentFailures = await this.readRepository.countRecentFailedAttempts(manager, user.id, PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES);
+        const recentFailures = await this.readRepository.countRecentFailedAttempts(manager, user.id, effectiveLockoutWindow);
         let preloadedPolicy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> | undefined;
         let preloadedLibraryId: string | null = null;
-        if (recentFailures >= PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS) {
-          let effectivePreCheckLimit = PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+        if (recentFailures >= platformMaxAttempts) {
+          let effectivePreCheckLimit = platformMaxAttempts;
           if (dto.role !== PublicAuthSignInRole.SUPERADMIN && typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function' && typeof this.readRepository.findSecurityPolicy === 'function') {
             const preClaims = await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, dto.role);
             preloadedLibraryId = preClaims.libraryId ?? null;
@@ -172,7 +207,7 @@ export class PublicAuthSignInService {
               try {
                 preloadedPolicy = await this.readRepository.findSecurityPolicy(manager, preClaims.libraryId);
                 if (preloadedPolicy && preloadedPolicy.maxFailedAttempts >= 1) {
-                  effectivePreCheckLimit = Math.max(3, preloadedPolicy.maxFailedAttempts);
+                  effectivePreCheckLimit = Math.min(platformMaxAttempts, Math.max(3, preloadedPolicy.maxFailedAttempts));
                 }
               } catch (err) {
                 const pgCode = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
@@ -214,7 +249,9 @@ export class PublicAuthSignInService {
             this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${authClaims.libraryId} requestId=${requestId}`);
           }
         }
-        const maxAttempts = policy && policy.maxFailedAttempts >= 1 ? Math.max(3, policy.maxFailedAttempts) : PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+        const maxAttempts = policy && policy.maxFailedAttempts >= 1
+          ? Math.min(platformMaxAttempts, Math.max(3, policy.maxFailedAttempts))
+          : platformMaxAttempts;
         if (recentFailures >= maxAttempts) {
           failureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, reason: 'ACCOUNT_LOCKED', error: new PublicAuthSignInAccountLockedException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
@@ -224,11 +261,42 @@ export class PublicAuthSignInService {
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
         if (dto.role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
-          failureToRecord = { userId: user.id, libraryId: authClaims.libraryId, reason: 'LIBRARY_INACTIVE', error: new PublicAuthSignInRoleNotAssignedException() };
+          failureToRecord = { userId: user.id, libraryId: authClaims.libraryId, reason: 'LIBRARY_INACTIVE', error: new PublicAuthSignInLibraryInactiveException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
-        if (policy?.mfaRequired) {
-          this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId} requestId=${requestId}`);
+        const platformMfaPolicy = typeof this.readRepository.findPlatformMfaPolicy === 'function'
+          ? await this.readRepository.findPlatformMfaPolicy(manager)
+          : null;
+        if (user.mfaEnabled && user.mfaSecretEncrypted) {
+          const mfaChallengeToken = signMfaChallengeJwt(
+            { sub: user.id, email: user.email, role: dto.role, libraryId: authClaims.libraryId, branchId: authClaims.branchId, ttlMinutes: 5 },
+            runtimeConfig.jwtSecret,
+          );
+          const challengeExpiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
+          return {
+            success: true,
+            message: 'AUTH.MFA_REQUIRED',
+            data: this.mapper.toResponseDto({
+              sessionId: '00000000-0000-0000-0000-000000000000',
+              accessToken: '',
+              refreshToken: '',
+              userId: user.id,
+              email: user.email,
+              displayName: user.displayName,
+              role: dto.role,
+              expiresAt: challengeExpiresAt,
+              refreshExpiresAt: challengeExpiresAt,
+              idempotencyKey: trimmedKey,
+              mustChangePassword: Boolean(user.isTemporaryPassword),
+              mfaRequired: true,
+              mfaChallengeToken,
+            }),
+            requestId,
+            statusCode: HttpStatus.OK,
+          };
+        }
+        if (policy?.mfaRequired || (platformMfaPolicy?.enabled && (dto.role === PublicAuthSignInRole.SUPERADMIN || !platformMfaPolicy.enforceSuperadminsOnly))) {
+          this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId ?? 'PLATFORM'} role=${dto.role} requestId=${requestId}`);
         }
 
         const timezone =
@@ -246,7 +314,10 @@ export class PublicAuthSignInService {
           },
           runtimeConfig,
         );
-        const policyExpiryMs = policy && policy.sessionTimeoutMinutes > 0 ? Date.now() + policy.sessionTimeoutMinutes * 60_000 : Number.POSITIVE_INFINITY;
+        const tenantTimeoutMin = policy && policy.sessionTimeoutMinutes > 0 ? policy.sessionTimeoutMinutes : Number.POSITIVE_INFINITY;
+        const platformTimeoutMin = platformLoginPolicy && platformLoginPolicy.sessionTimeoutMinutes > 0 ? platformLoginPolicy.sessionTimeoutMinutes : Number.POSITIVE_INFINITY;
+        const effectiveTimeoutMin = Math.min(tenantTimeoutMin, platformTimeoutMin);
+        const policyExpiryMs = Number.isFinite(effectiveTimeoutMin) ? Date.now() + effectiveTimeoutMin * 60_000 : Number.POSITIVE_INFINITY;
         const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyExpiryMs)).toISOString();
 
         await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash, ipAddress: options?.ipAddress ?? null, device: clientMeta.device, browser: clientMeta.browser, location: clientLocation });
@@ -284,6 +355,132 @@ export class PublicAuthSignInService {
       options?.onReplay?.();
       return result;
     }
+    await this.warmCachePostCommit(warmPayload, requestId);
+    return result;
+  }
+
+  /** Completes a TOTP or single-use recovery-code MFA challenge and issues the real session pair (SEC-01). */
+  async verifyMfa(
+    rawInput: unknown,
+    options?: SignInExecutionOptions,
+  ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new PublicAuthSignInDatabaseUnavailableException();
+    }
+    const dto = validateSignInDto(PublicAuthMfaVerifyRequestDto, rawInput, 'Invalid MFA verification payload');
+    const requestId = resolveSignInRequestId(options?.requestId);
+    const runtimeConfig = readSignInRuntimeConfig(this.configService);
+    const verified = verifyMfaChallengeJwt(dto.mfaChallengeToken, runtimeConfig.jwtSecret);
+    if (!verified.valid) {
+      throw new PublicAuthSignInInvalidCredentialsException();
+    }
+    const mfaKey = resolveVaultKey(process.env, ['MFA_ENCRYPTION_KEY']);
+    if (!mfaKey) {
+      throw new PublicAuthSignInTransactionFailedException();
+    }
+    const clientMeta = parseUserAgentMetadata(options?.userAgent);
+    const clientLocation = resolveSafeClientLocation(options?.location, options?.headers);
+    let warmPayload: WarmCachePayload | null = null;
+
+    const result = await this.dataSource.transaction(async (manager) => {
+      await this.writeRepository.applyTransactionTimeout(manager);
+      const user = await this.readRepository.findUserByIdForMfa(manager, verified.sub);
+      if (!user || user.status.toUpperCase() !== 'ACTIVE' || !user.mfaEnabled || !user.mfaSecretEncrypted) {
+        throw new PublicAuthSignInInvalidCredentialsException();
+      }
+      const role = verified.role as PublicAuthSignInRole;
+      let secretBase32: string;
+      try {
+        secretBase32 = decryptSecretEnvelope(user.mfaSecretEncrypted, mfaKey);
+      } catch {
+        // Support legacy colon-less/unencrypted base32 secrets only if format fails? No — fail closed.
+        throw new PublicAuthSignInTransactionFailedException();
+      }
+
+      if (dto.isRecoveryCode) {
+        const consumed = consumeMfaRecoveryCode(dto.code, user.mfaRecoveryCodesHashes ?? []);
+        if (!consumed.matched) {
+          throw new PublicAuthSignInInvalidCredentialsException();
+        }
+        await this.writeRepository.updateMfaRecoveryCodes(manager, user.id, consumed.remainingHashes);
+      } else if (!verifyTotpCode(secretBase32, dto.code)) {
+        throw new PublicAuthSignInInvalidCredentialsException();
+      }
+
+      const authClaims =
+        typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function'
+          ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, role)
+          : { permissions: [] };
+      const timezone =
+        authClaims.libraryId && typeof this.readRepository.findLibraryTimezone === 'function'
+          ? await this.readRepository.findLibraryTimezone(manager, authClaims.libraryId)
+          : 'Asia/Kolkata';
+
+      const sessionId = randomUUID();
+      const issued = issueSessionTokenPair(
+        {
+          userId: user.id,
+          sessionId,
+          email: user.email,
+          displayName: user.displayName,
+          role,
+          libraryId: authClaims.libraryId,
+          branchId: authClaims.branchId,
+          idempotencyKey: null,
+          mustChangePassword: Boolean(user.isTemporaryPassword),
+          timezone,
+        },
+        runtimeConfig,
+      );
+      await this.writeRepository.createSession(manager, {
+        sessionId,
+        userId: user.id,
+        expiresAtIso: issued.refreshExpiresAt,
+        sessionTokenHash: issued.sessionTokenHash,
+        ipAddress: options?.ipAddress ?? null,
+        device: clientMeta.device,
+        browser: clientMeta.browser,
+        location: clientLocation,
+      });
+      await this.writeRepository.recordAttempt(manager, {
+        userId: user.id,
+        libraryId: authClaims.libraryId ?? null,
+        attemptedEmailMasked: maskAttemptedEmail(user.email),
+        status: 'SUCCESS',
+        failureReason: null,
+        ipAddress: options?.ipAddress ?? null,
+        device: clientMeta.device,
+        browser: clientMeta.browser,
+        location: clientLocation,
+      });
+      await this.writeRepository.insertAuditLog(manager, {
+        actorId: user.id,
+        actorRole: role.toUpperCase(),
+        operation: 'MFA_CHALLENGE_VERIFIED',
+        resourceType: 'user_session',
+        resourceId: sessionId,
+        requestId,
+        detail: dto.isRecoveryCode ? 'MFA verified via recovery code' : 'MFA verified via TOTP',
+        newValue: { sessionId, role, method: dto.isRecoveryCode ? 'RECOVERY_CODE' : 'TOTP' },
+      });
+      warmPayload = {
+        actorId: user.id,
+        sessionId,
+        role,
+        expiresAtMs: Date.parse(issued.refreshExpiresAt),
+        libraryId: authClaims.libraryId,
+        branchId: authClaims.branchId,
+        permissions: authClaims.permissions,
+      };
+      return {
+        success: true as const,
+        message: 'AUTH.SIGN_IN_SUCCESS',
+        data: this.mapper.toResponseDto(issued.sessionDomain),
+        requestId,
+        statusCode: HttpStatus.OK,
+      };
+    });
+
     await this.warmCachePostCommit(warmPayload, requestId);
     return result;
   }

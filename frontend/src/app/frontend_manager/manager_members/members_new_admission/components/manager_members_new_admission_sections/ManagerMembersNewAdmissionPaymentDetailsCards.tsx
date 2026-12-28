@@ -11,6 +11,7 @@ interface SecurityDepositCardProps {
   watchedSecurityDeposit: string;
   watchedLocker?: string;
   defaultSecurityDeposit?: number;
+  lockerPolicySecurityDeposit?: number;
 }
 
 export function ManagerMembersNewAdmissionSecurityDepositCard({
@@ -19,9 +20,11 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
   watchedSecurityDeposit,
   watchedLocker,
   defaultSecurityDeposit,
+  lockerPolicySecurityDeposit,
 }: SecurityDepositCardProps) {
-  const stdDeposit = Math.max(0, Math.round(defaultSecurityDeposit ?? 500));
-  const lockerDeposit = stdDeposit > 0 ? stdDeposit * 2 : 1000;
+  const stdDeposit = Math.max(0, Number((defaultSecurityDeposit ?? 500).toFixed(2)));
+  const hasPolicyLockerDeposit = typeof lockerPolicySecurityDeposit === 'number' && Number.isFinite(lockerPolicySecurityDeposit) && lockerPolicySecurityDeposit > 0;
+  const lockerDeposit = hasPolicyLockerDeposit ? Math.max(0, Number(lockerPolicySecurityDeposit.toFixed(2))) : (stdDeposit > 0 ? Number((stdDeposit * 2).toFixed(2)) : 1000);
   return (
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-primary bg-surface space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -43,12 +46,12 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
         </div>
         <div className="flex items-center gap-1.5 text-xs">
           {[
-            { val: '0', label: `${formatAdmissionInr(0)} None`, active: !watchedSecurityDeposit || watchedSecurityDeposit === '0' },
-            { val: String(stdDeposit), label: `${formatAdmissionInr(stdDeposit)} Standard Desk`, active: watchedSecurityDeposit === String(stdDeposit) },
-            { val: String(lockerDeposit), label: `${formatAdmissionInr(lockerDeposit)} Desk + Locker`, active: watchedSecurityDeposit === String(lockerDeposit) },
+            { key: 'none', val: '0', label: `${formatAdmissionInr(0)} None`, active: !watchedSecurityDeposit || watchedSecurityDeposit === '0' },
+            { key: 'standard', val: String(stdDeposit), label: `${formatAdmissionInr(stdDeposit)} Standard Desk`, active: watchedSecurityDeposit === String(stdDeposit) },
+            { key: 'locker', val: String(lockerDeposit), label: `${formatAdmissionInr(lockerDeposit)} Desk + Locker${hasPolicyLockerDeposit ? ' (Policy)' : ''}`, active: watchedSecurityDeposit === String(lockerDeposit) },
           ].map((preset) => (
             <button
-              key={preset.val}
+              key={preset.key}
               type="button"
               onClick={() => setValue?.('securityDeposit', preset.val, { shouldValidate: true, shouldDirty: true })}
               className={`px-2.5 py-1 rounded-lg border text-xs font-medium motion-safe:transition-colors cursor-pointer ${
@@ -71,7 +74,8 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
             {...register('securityDeposit')}
             type="number"
             min="0"
-            step="1"
+            step="0.01"
+            inputMode="decimal"
             onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
             className="mgr-input mgr-input-with-icon"
             placeholder={String(stdDeposit)}
@@ -80,7 +84,11 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
         {watchedLocker && (
           <div className="text-xs text-warning-text bg-warning-bg border border-warning px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
             <Info size={14} />
-            <span>Personal locker allotted — {formatAdmissionInr(stdDeposit)} or {formatAdmissionInr(lockerDeposit)} security deposit recommended.</span>
+            <span>
+              Personal locker allotted — {hasPolicyLockerDeposit
+                ? `branch locker policy deposit is ${formatAdmissionInr(lockerDeposit)} (tracked separately in Security Deposits ledger).`
+                : `${formatAdmissionInr(stdDeposit)} or ${formatAdmissionInr(lockerDeposit)} security deposit recommended.`}
+            </span>
           </div>
         )}
       </div>

@@ -2,9 +2,11 @@
 // FLOW: SuperadminImportMigrationService -> SuperadminImportMigrationStoreRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { SuperadminImportMigrationConflictException, SuperadminImportMigrationInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-exceptions/superadmin-import-migration-exceptions.js';
 import { readImportStageArtifactAsync, removeImportStageArtifactAsync, writeImportStageArtifactAsync } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-artifact.helper.js';
@@ -25,7 +27,11 @@ const BATCH_COLS = 'id, library_id, entity_type, row_count, status, requested_by
 export class SuperadminImportMigrationStoreRepository {
   private readonly reader: SuperadminImportMigrationReadRepository;
 
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource, @Optional() readRepository?: SuperadminImportMigrationReadRepository) {
+  constructor(
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() readRepository?: SuperadminImportMigrationReadRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+  ) {
     this.reader = readRepository ?? new SuperadminImportMigrationReadRepository(dataSource);
   }
 
@@ -118,7 +124,7 @@ export class SuperadminImportMigrationStoreRepository {
         const branchId = String(artifact.branchId ?? meta.branchId ?? '');
         if (!branchId) throw new SuperadminImportMigrationConflictException('IMPORT.MIGRATION.BRANCH_REQUIRED', 'Import batch is missing target branchId.');
         const strategy = input.duplicateStrategy ?? String(current.duplicate_strategy ?? 'SKIP');
-        const execMeta = await executeImportCommitAsync(query, { entityType: String(current.entity_type), libraryId: String(current.library_id), branchId, duplicateStrategy: strategy, rows: artifact.rows });
+        const execMeta = await executeImportCommitAsync(query, { entityType: String(current.entity_type), libraryId: String(current.library_id), branchId, duplicateStrategy: strategy, rows: artifact.rows, quotaPolicy: this.quotaPolicy });
         const importedTotal = execMeta.insertedCount + execMeta.overwrittenCount;
         const nextMeta = { ...meta, branchId, executionMode: 'LIVE_DB_TRANSACTION', insertedIds: execMeta.insertedIds, overwrittenRows: execMeta.overwrittenRows, insertedCount: execMeta.insertedCount, overwrittenCount: execMeta.overwrittenCount, skippedCount: execMeta.skippedCount };
         const updated = unwrapReturningRows<ImportBatchRow>(await query(`UPDATE public.superadmin_import_migration_batches SET status = 'COMPLETED', duplicate_strategy = $2, rollback_snapshot_id = $3, imported_records = $4, metadata = $5::jsonb, completed_at = NOW(), updated_at = NOW() WHERE id = $1::uuid AND status = 'VALIDATED' RETURNING ${BATCH_COLS}`, [input.batchId, strategy, snapshotId, importedTotal, JSON.stringify(nextMeta)]));

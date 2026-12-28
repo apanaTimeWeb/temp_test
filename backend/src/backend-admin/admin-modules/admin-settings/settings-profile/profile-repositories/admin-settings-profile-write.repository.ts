@@ -11,7 +11,10 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 
 import { ADMIN_SETTINGS_PROFILE_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { deriveProfileInitials } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile-password.helper.js';
-import { AdminSettingsProfileTransactionFailedException } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-exceptions/admin-settings-profile.exceptions.js';
+import {
+  AdminSettingsProfileConflictException,
+  AdminSettingsProfileTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-exceptions/admin-settings-profile.exceptions.js';
 import {
   AdminSettingsProfileMapper,
   type AdminSettingsProfileDbRow,
@@ -36,6 +39,30 @@ export class AdminSettingsProfileWriteRepository {
    * [Scope: TENANT_DB] Upserts tenant profile settings matching UQ_adm_prof_set_library_id and syncs public.libraries metadata.
    */
   async upsertProfile(manager: EntityManager, input: UpsertProfileSettingInput): Promise<AdminSettingsProfileDomain> {
+    const existingCurrencyRows = (await manager.query(
+      `SELECT currency_code FROM public.admin_profile_settings WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [input.libraryId],
+    )) as Array<{ currency_code?: string | null }>;
+    const previousCurrency = existingCurrencyRows[0]?.currency_code?.trim().toUpperCase();
+    const nextCurrency = input.currencyCode.trim().toUpperCase();
+    if (previousCurrency && previousCurrency !== nextCurrency) {
+      // SEC-06: Refuse currency mutation once any non-deleted financial records exist for this library.
+      const financialRows = (await manager.query(
+        `SELECT (
+           EXISTS (SELECT 1 FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL) OR
+           EXISTS (SELECT 1 FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL) OR
+           EXISTS (SELECT 1 FROM public.admin_security_deposits WHERE library_id = $1::uuid AND deleted_at IS NULL) OR
+           EXISTS (SELECT 1 FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL)
+         ) AS has_records`,
+        [input.libraryId],
+      )) as Array<{ has_records?: boolean }>;
+      if (financialRows[0]?.has_records) {
+        throw new AdminSettingsProfileConflictException(
+          'Cannot change currency code after payments, expenses, security deposits, or payroll records exist.',
+        );
+      }
+    }
+
     const computedInitials = input.initials ?? deriveProfileInitials(input.libraryName);
 
     const rows = extractReturningRows(await manager.query(

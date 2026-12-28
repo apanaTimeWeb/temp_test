@@ -6,7 +6,9 @@ import type { QueryRunnerExecutor } from '@/backend-superadmin/superadmin-module
 export interface ArchivalSweepResult {
   readonly scannedRules: number;
   readonly archivedRecords: number;
+  readonly eligibleRecords: number;
   readonly skippedLegalHold: number;
+  readonly mode: 'NON_DESTRUCTIVE_EVALUATION';
   readonly executedAt: string;
 }
 
@@ -21,7 +23,7 @@ export async function executeArchivalSweepAsync(executor: QueryRunnerExecutor): 
     `SELECT COUNT(*)::int AS cnt FROM public.superadmin_data_archival_policies_records
      WHERE deleted_at IS NULL AND id LIKE 'record:%' AND legal_hold = true`,
   )) as Array<{ cnt?: number }>;
-  let archivedRecords = 0;
+  let eligibleRecords = 0;
   for (const rule of rules) {
     const days = Math.max(30, Number(rule.archive_after_days ?? rule.retention_period_days ?? 365));
     await executor.query(
@@ -33,8 +35,15 @@ export async function executeArchivalSweepAsync(executor: QueryRunnerExecutor): 
         `SELECT COUNT(*)::int AS cnt FROM public.audit_logs WHERE occurred_at < NOW() - ($1::int * INTERVAL '1 day')`,
         [days],
       )) as Array<{ cnt?: number }>;
-      archivedRecords += Number(oldLogs[0]?.cnt ?? 0);
+      eligibleRecords += Number(oldLogs[0]?.cnt ?? 0);
     }
   }
-  return { scannedRules: rules.length, archivedRecords, skippedLegalHold: Number(holds[0]?.cnt ?? 0), executedAt };
+  return {
+    scannedRules: rules.length,
+    archivedRecords: 0,
+    eligibleRecords,
+    skippedLegalHold: Number(holds[0]?.cnt ?? 0),
+    mode: 'NON_DESTRUCTIVE_EVALUATION',
+    executedAt,
+  };
 }

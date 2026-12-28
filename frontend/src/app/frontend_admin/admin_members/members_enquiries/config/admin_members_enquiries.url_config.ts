@@ -8,8 +8,16 @@ export const ADMIN_MEMBERS_ENQUIRIES_ROUTES = {
   ADD: '/admin/admin_members/members_enquiries?view=enquiries%2Fadd',
   DETAIL: (id: string) =>
     `/admin/admin_members/members_enquiries?view=enquiries%2Fdetail&id=${encodeURIComponent(id)}` as const,
-  CONVERT_TO_MEMBER: (name: string, phone: string) =>
-    `/admin/admin_members/members_directory?view=add&name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}` as const,
+  CONVERT_TO_MEMBER: (name: string, phone: string, enquiryId?: string, branchId?: string) => {
+    const params = new URLSearchParams({ view: 'add', name, phone });
+    if (enquiryId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(enquiryId)) {
+      params.set('enquiryId', enquiryId);
+    }
+    if (branchId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(branchId)) {
+      params.set('branchId', branchId);
+    }
+    return `/admin/admin_members/members_directory?${params.toString().replace(/\+/g, '%20')}` as const;
+  },
 } as const;
 
 export const ADMIN_MEMBERS_ENQUIRIES_API = {

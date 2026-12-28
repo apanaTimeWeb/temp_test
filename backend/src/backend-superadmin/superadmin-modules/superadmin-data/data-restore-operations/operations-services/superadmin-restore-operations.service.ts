@@ -110,7 +110,7 @@ export class SuperadminRestoreOperationsService {
       throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', formatRestoreZodIssues(parsed.error));
     }
     const targetLibraryId = parsed.data.targetLibraryId ?? parsed.data.targetTenantId ?? null;
-    if (parsed.data.targetType && parsed.data.confirmationText !== 'CONFIRM-RESTORE') {
+    if (parsed.data.confirmationText !== 'CONFIRM-RESTORE') {
       throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.CONFIRMATION_REQUIRED', 'confirmationText must equal CONFIRM-RESTORE.');
     }
     if (parsed.data.targetType === 'SPECIFIC_TENANT' && !targetLibraryId) {
@@ -131,8 +131,8 @@ export class SuperadminRestoreOperationsService {
       snapshotId: parsed.data.snapshotId,
       targetLibraryId,
       operationType: isDrill ? 'SANDBOX_DRILL' : operationType,
-      status: isDrill ? 'COMPLETED' : 'VERIFIED_READY',
-      reason: `${parsed.data.reason} [Verified SHA-256 & ${verified.tableEntries} tables via pg_restore --list]`,
+      status: 'VERIFIED_READY',
+      reason: `${parsed.data.reason} [Verification only: SHA-256 & ${verified.tableEntries} tables via pg_restore --list; destructive restore not executed]`,
       actorId: actor.actorId,
       actorRole: actor.roleId,
       checksumVerified: true,
@@ -143,8 +143,8 @@ export class SuperadminRestoreOperationsService {
       ...saved,
       restoreJobId: saved.id,
       startedAt: saved.createdAt,
-      estimatedCompletionAt: isDrill ? saved.createdAt : '',
-      sandboxIsolationVerified: isDrill,
+      estimatedCompletionAt: '',
+      sandboxIsolationVerified: false,
       auditLogId: saved.id,
     };
   }
@@ -166,8 +166,8 @@ export class SuperadminRestoreOperationsService {
       snapshotId: parsed.data.snapshotId,
       targetLibraryId,
       operationType: 'SANDBOX_DRILL',
-      status: 'COMPLETED',
-      reason: `${baseNotes} [SHA-256 OK, ${verified.tableEntries} tables / ${verified.entryCount} entries]`,
+      status: 'VERIFIED_READY',
+      reason: `${baseNotes} [Archive verification only — SHA-256 OK, ${verified.tableEntries} tables / ${verified.entryCount} entries; isolated DB restore not executed]`,
       actorId: actor.actorId,
       actorRole: actor.roleId,
       checksumVerified: true,
@@ -175,9 +175,9 @@ export class SuperadminRestoreOperationsService {
     });
     return {
       id: saved.id, snapshotId: saved.snapshotId, snapshotNumber: `SNP-${saved.snapshotId.slice(0, 8).toUpperCase()}`,
-      executedAt: saved.createdAt, durationSeconds: verified.durationSeconds, status: 'PASSED',
+      executedAt: saved.createdAt, durationSeconds: verified.durationSeconds, status: 'VERIFICATION_ONLY',
       simulatedRtoMinutes: Math.max(1, Math.ceil(verified.durationSeconds / 60)),
-      checksumMatch: true, tenantIsolationPass: true, notes: saved.reason, operatorId: saved.actorId,
+      checksumMatch: true, tenantIsolationPass: false, notes: saved.reason, operatorId: saved.actorId,
     };
   }
 

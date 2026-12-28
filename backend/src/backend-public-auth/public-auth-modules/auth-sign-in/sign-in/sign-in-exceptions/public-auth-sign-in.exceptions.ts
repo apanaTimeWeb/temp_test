@@ -114,6 +114,24 @@ export class PublicAuthSignInRoleNotAssignedException extends HttpException {
   }
 }
 
+/** Thrown when the tenant library linked to a non-superadmin sign-in or refresh is inactive, draft, maintenance, or suspended (SEC-03). */
+export class PublicAuthSignInLibraryInactiveException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.LIBRARY_INACTIVE.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.LIBRARY_INACTIVE.messageKey;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.LIBRARY_INACTIVE.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.LIBRARY_INACTIVE.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.LIBRARY_INACTIVE.messageKey,
+        message: 'AUTH.LIBRARY_INACTIVE',
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 /** Thrown when the client IP address is denied by the tenant's IP allowlist policy. */
 export class PublicAuthSignInIpNotAllowedException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.IP_NOT_ALLOWED.errorCode;

@@ -27,9 +27,13 @@ const SELECT_COLUMNS = `s.id::text AS id, s.library_id::text AS library_id, s.br
   COALESCE(b.name, '') AS branch_name, s.settlement_date::text AS settlement_date,
   s.shift_name, s.manager_id::text AS manager_id, s.manager_name,
   s.opening_cash_minor::text AS opening_cash_minor, s.cash_collected_minor::text AS cash_collected_minor,
-  s.upi_collected_minor::text AS upi_collected_minor, s.expenses_paid_minor::text AS expenses_paid_minor,
+  s.upi_collected_minor::text AS upi_collected_minor,
+  COALESCE(s.card_collected_minor, 0)::text AS card_collected_minor,
+  COALESCE(s.bank_collected_minor, 0)::text AS bank_collected_minor,
+  s.expenses_paid_minor::text AS expenses_paid_minor,
   s.expected_closing_cash_minor::text AS expected_closing_cash_minor,
   s.actual_handover_cash_minor::text AS actual_handover_cash_minor,
+  COALESCE(s.retained_float_minor, 0)::text AS retained_float_minor,
   s.difference_minor::text AS difference_minor, s.currency, s.bank_deposit_slip_url,
   s.bank_reference_number, s.manager_notes, s.admin_notes, s.status,
   s.discrepancy_reason, s.resolution_action,
@@ -65,6 +69,18 @@ export class AdminAccountingDailySettlementReadRepository {
       [actorId],
     )) as Array<{ name?: string | null }>;
     return rows[0]?.name ?? null;
+  }
+
+  /** [Scope: TENANT_DB] Resolves linked master_user_id for a staff manager UUID so maker-checker blocks both IDs (FIN-06). */
+  async findStaffMasterUserId(manager: EntityManager, libraryId: string, managerId: string): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT master_user_id::text AS master_user_id
+         FROM public.admin_staff
+        WHERE library_id = $1::uuid AND (id = $2::uuid OR master_user_id = $2::uuid) AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, managerId],
+    )) as Array<{ master_user_id?: string | null }>;
+    return rows[0]?.master_user_id ?? null;
   }
 
   /** [Scope: TENANT_DB] Lists daily settlements with pagination, filters, and escaped LIKE search. */
@@ -146,7 +162,7 @@ export class AdminAccountingDailySettlementReadRepository {
     branchId: string,
     settlementDate: string,
     currency: string,
-    client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number },
+    client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number; retainedFloatMinor?: string | number },
   ): Promise<AdminAccountingServerCashbookSummary> {
     return queryServerCashbookSummary(manager, libraryId, branchId, settlementDate, currency, client);
   }

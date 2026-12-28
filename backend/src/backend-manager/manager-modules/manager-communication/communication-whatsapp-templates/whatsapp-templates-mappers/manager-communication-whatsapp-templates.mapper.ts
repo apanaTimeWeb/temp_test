@@ -26,6 +26,12 @@ export interface WhatsappPreviewVars {
   readonly libraryName?: string;
   readonly seat?: string;
   readonly phone?: string;
+  readonly shift?: string;
+  readonly smartId?: string;
+  readonly receipt?: string;
+  readonly url?: string;
+  readonly days?: string;
+  readonly time?: string;
 }
 
 /** Normalizes null/empty/whitespace category strings to 'GENERAL' for non-null manager DTO parity. */
@@ -55,16 +61,27 @@ export function findUnknownWhatsappTemplateTokens(body: string): string[] {
 
 /** Replaces supported single- and double-brace placeholders consistently for preview and server-side test dispatch. */
 export function renderWhatsappTemplatePreview(body: string, vars: WhatsappPreviewVars): string {
-  const replaceToken = (names: string, fallback: string) =>
-    new RegExp(`\\{\\{\\s*(?:${names})\\s*\\}\\}|\\{\\s*(?:${names})\\s*\\}`, 'gi');
-  return body
-    .replaceAll(replaceToken('student_?name|name_of_student|student|name', ''), vars.studentName || '[Student Name]')
-    .replaceAll(replaceToken('fee_?amount|amount|fees|fee', ''), vars.amount || '[Amount]')
-    .replaceAll(replaceToken('due_?date|expiry_?date|valid_?till|date', ''), vars.dueDate || '[Due Date]')
-    .replaceAll(replaceToken('membership_?plan|plan_?name|plan', ''), vars.planName || '[Plan Name]')
-    .replaceAll(replaceToken('library_?name|branch_?name|library|branch', ''), vars.libraryName || '[Library Name]')
-    .replaceAll(replaceToken('seat_?number|seat_?no|cabin|seat', ''), vars.seat || '[Seat]')
-    .replaceAll(replaceToken('phone_?number|phone|mobile|contact', ''), vars.phone || '[Phone]');
+  const replaceToken = (names: string, fallback: string): string => fallback;
+  const apply = (input: string, names: string, value: string | undefined, fallback: string): string =>
+    input.replaceAll(
+      new RegExp(`\\{\\{\\s*(?:${names})\\s*\\}\\}|\\{\\s*(?:${names})\\s*\\}`, 'gi'),
+      value && value.length > 0 ? value : replaceToken(names, fallback),
+    );
+  let out = body;
+  out = apply(out, 'student_?name|name_of_student|student|name', vars.studentName, '[Student Name]');
+  out = apply(out, 'fee_?amount|amount|fees|fee', vars.amount, '[Amount]');
+  out = apply(out, 'due_?date|expiry_?date|valid_?till|date', vars.dueDate, '[Due Date]');
+  out = apply(out, 'membership_?plan|plan_?name|plan', vars.planName, '[Plan Name]');
+  out = apply(out, 'library_?name|branch_?name|library|branch', vars.libraryName, '[Library Name]');
+  out = apply(out, 'seat_?number|seat_?no|cabin|seat', vars.seat, '[Seat]');
+  out = apply(out, 'phone_?number|phone|mobile|contact', vars.phone, '[Phone]');
+  out = apply(out, 'shift', vars.shift, '[Shift]');
+  out = apply(out, 'smart_?id', vars.smartId, '[Smart ID]');
+  out = apply(out, 'receipt_?number|receipt_?no|receipt', vars.receipt, '[Receipt No]');
+  out = apply(out, 'url|link', vars.url, '[URL]');
+  out = apply(out, 'days', vars.days, '[Days]');
+  out = apply(out, 'time', vars.time, '[Time]');
+  return out;
 }
 
 export class ManagerCommunicationWhatsappTemplatesMapper {

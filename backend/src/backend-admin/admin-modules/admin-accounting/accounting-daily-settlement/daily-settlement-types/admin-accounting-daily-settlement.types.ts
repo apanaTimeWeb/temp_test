@@ -17,9 +17,12 @@ export interface SettlementRow {
   readonly opening_cash_minor: string;
   readonly cash_collected_minor: string;
   readonly upi_collected_minor: string;
+  readonly card_collected_minor?: string | null;
+  readonly bank_collected_minor?: string | null;
   readonly expenses_paid_minor: string;
   readonly expected_closing_cash_minor: string;
   readonly actual_handover_cash_minor: string;
+  readonly retained_float_minor?: string | null;
   readonly difference_minor: string;
   readonly currency: string;
   readonly bank_deposit_slip_url: string | null;
@@ -58,8 +61,11 @@ export interface CreateSettlementInput {
   readonly openingCashMinor: string | number;
   readonly cashCollectedMinor: string | number;
   readonly upiCollectedMinor: string | number;
+  readonly cardCollectedMinor?: string | number;
+  readonly bankCollectedMinor?: string | number;
   readonly expensesPaidMinor: string | number;
   readonly actualHandoverCashMinor: string | number;
+  readonly retainedFloatMinor?: string | number;
   readonly currency: string;
   readonly bankDepositSlipUrl: string | null;
   readonly bankReferenceNumber: string | null;

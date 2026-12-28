@@ -38,7 +38,8 @@ export async function assertNoActivePaymentPromiseTx(
   const rows = (await manager.query(
     `SELECT id::text AS id FROM public.manager_payment_promises
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-        AND status::text IN ('PENDING', 'OVERDUE') AND expected_date >= $4::date
+        AND status::text = 'PENDING' AND promised_amount_minor > 0
+        AND expected_date >= $4::date AND expected_date <= ($4::date + 30)
         AND deleted_at IS NULL
       LIMIT 1`,
     [libraryId, branchId, memberId, businessDate],

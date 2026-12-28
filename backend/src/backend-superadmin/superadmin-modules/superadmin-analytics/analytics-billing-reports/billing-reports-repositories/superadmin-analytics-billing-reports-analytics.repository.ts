@@ -67,11 +67,12 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
                     ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint AS paid_minor,
                     ROUND(COALESCE(i.balance_due, i.amount, 0) * 100)::bigint AS balance_minor,
                     UPPER(COALESCE(i.status, 'PENDING')) AS payment_status,
+                    COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id), 0)::bigint AS cn_minor,
                     'INR'::text AS currency
              ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
            )
            SELECT
-             COALESCE(SUM(fi.paid_minor) FILTER (WHERE fi.payment_status IN ('PAID', 'PARTIALLY PAID')), 0)::text AS paid_minor,
+             COALESCE(SUM(GREATEST(0::bigint, fi.paid_minor - fi.cn_minor)) FILTER (WHERE fi.payment_status IN ('PAID', 'PARTIALLY PAID', 'REFUNDED')), 0)::text AS paid_minor,
              COALESCE(SUM(fi.amount_minor), 0)::text AS total_minor,
              COUNT(*) FILTER (WHERE fi.payment_status IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID'))::int AS pending_count,
              COALESCE(SUM(fi.balance_minor) FILTER (WHERE fi.payment_status IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID')), 0)::text AS pending_minor,
@@ -85,17 +86,17 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
         ) as Promise<DetailedKpiSqlRow[]>,
         ds.query(
           `SELECT COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct') AS plan_name,
-                  COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS revenue_minor,
+                  COALESCE(SUM(GREATEST(0::bigint, ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint - COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id), 0)::bigint)) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID', 'REFUNDED')), 0)::text AS revenue_minor,
                   COUNT(DISTINCT i.library_id)::int AS subscriber_count
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
            GROUP BY COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct')
-           ORDER BY COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0) DESC,
+           ORDER BY COALESCE(SUM(GREATEST(0::bigint, ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint - COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id), 0)::bigint)) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID', 'REFUNDED')), 0) DESC,
                     SUM(COALESCE(i.amount, 0)) DESC NULLS LAST`,
           params,
         ) as Promise<PlanWiseSqlRow[]>,
         ds.query(
           `SELECT TO_CHAR(DATE_TRUNC('month', ${BILLING_INVOICE_DATE_SQL_EXPR}), 'YYYY-MM') AS period,
-                  COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS collected_minor,
+                  COALESCE(SUM(GREATEST(0::bigint, ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint - COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id), 0)::bigint)) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID', 'REFUNDED')), 0)::text AS collected_minor,
                   COALESCE(SUM(ROUND(COALESCE(i.balance_due, i.amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, 'PENDING')) IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID')), 0)::text AS pending_minor
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
            GROUP BY DATE_TRUNC('month', ${BILLING_INVOICE_DATE_SQL_EXPR}) ORDER BY DATE_TRUNC('month', ${BILLING_INVOICE_DATE_SQL_EXPR}) ASC`,
@@ -112,6 +113,7 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
            LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
            WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL')
              AND UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'
+             AND (s.starts_at IS NULL OR s.starts_at <= NOW())
              AND (s.expires_at IS NULL OR s.expires_at > NOW())
              AND ($1::uuid IS NULL OR s.library_id = $1::uuid) AND ($2::text IS NULL OR COALESCE(NULLIF(BTRIM(p.name), ''), '') = $2::text)
              AND ($3::text IS NULL OR UPPER(l.status) = UPPER($3::text)) AND ($4::text IS NULL OR COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) = $4::text)`,
@@ -120,16 +122,15 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
       ]);
 
       const kpi = kpiRows[0] ?? {};
-      const paidMinorStr = String(kpi.paid_minor ?? '0');
       const totalMinorStr = String(kpi.total_minor ?? '0');
-      const paidMinorBig = BigInt(paidMinorStr);
+      const netRevenueMinorBig = BigInt(String(kpi.paid_minor ?? '0'));
       const mrrMinorBig = BigInt(String(mrrRows[0]?.mrr_minor ?? '0'));
 
       return {
-        totals: { paidMinor: paidMinorStr, totalMinor: totalMinorStr },
+        totals: { paidMinor: netRevenueMinorBig.toString(), totalMinor: totalMinorStr },
         currency: kpi.primary_currency ?? 'INR',
         kpis: {
-          totalRevenueMinor: Number(paidMinorBig),
+          totalRevenueMinor: Number(netRevenueMinorBig),
           mrrMinor: Number(mrrMinorBig),
           yrrMinor: Number(mrrMinorBig * 12n),
           pendingInvoicesCount: Number(kpi.pending_count ?? 0),

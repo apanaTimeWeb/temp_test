@@ -63,18 +63,19 @@ export async function validateReferralParticipants(
     throw new ManagerMembersReferralBonusConflictException('Self-referral is not allowed');
   }
 
+  // OPS-08: Block cross-referrer and whitespace/case-normalized duplicate claims for the same referred student.
   const dupRows = (await manager.query(
     `SELECT 1 AS ok FROM public.admin_referrals r
-      WHERE r.library_id = $1::uuid AND r.referrer_member_id = $2::uuid AND r.deleted_at IS NULL
+      WHERE r.library_id = $1::uuid AND r.deleted_at IS NULL
         AND EXISTS (
           SELECT 1 FROM jsonb_array_elements_text(COALESCE(r.referred_member_names, '[]'::jsonb)) AS nm
-           WHERE LOWER(BTRIM(nm)) = LOWER(BTRIM($3))
+           WHERE REGEXP_REPLACE(LOWER(BTRIM(nm)), '\\s+', ' ', 'g') = REGEXP_REPLACE(LOWER(BTRIM($2)), '\\s+', ' ', 'g')
         )
       LIMIT 1`,
-    [libraryId, member.id, canonicalReferredName],
+    [libraryId, canonicalReferredName],
   )) as Array<{ ok: number }>;
   if (dupRows.length > 0) {
-    throw new ManagerMembersReferralBonusConflictException('Duplicate referral bonus already exists for this member pair');
+    throw new ManagerMembersReferralBonusConflictException('This referred member has already been claimed under a referral bonus');
   }
 
   return { referrerId: member.id, branchId: member.branch_id, currency: member.currency || 'INR', referredName: canonicalReferredName };
@@ -89,13 +90,17 @@ export async function postReferralVoucherJournal(
     readonly amountMinor: bigint;
     readonly currency: string;
     readonly entryDate: string;
+    readonly mode?: ReferralVoucherDbMode;
     readonly reverse?: boolean;
   },
 ): Promise<void> {
   if (input.amountMinor <= 0n) return;
   const sourceType = input.reverse ? 'REFERRAL_PAYOUT_REVERSAL' : 'REFERRAL_PAYOUT_VOUCHER';
-  const debitAccount = input.reverse ? 'REFERRAL_VOUCHER_PAYOUT' : 'MEMBER_REFERRAL_LIABILITY';
-  const creditAccount = input.reverse ? 'MEMBER_REFERRAL_LIABILITY' : 'REFERRAL_VOUCHER_PAYOUT';
+  // OPS-08: Map payout mode to real settlement account instead of generic REFERRAL_VOUCHER_PAYOUT.
+  const counterAccount =
+    input.mode === 'CASH_UPI' ? 'CASH_RECEIPTS' : input.mode === 'FEE_ADJUSTMENT' ? 'ACCOUNTS_RECEIVABLE' : 'REFERRAL_VOUCHER_PAYOUT';
+  const debitAccount = input.reverse ? counterAccount : 'MEMBER_REFERRAL_LIABILITY';
+  const creditAccount = input.reverse ? 'MEMBER_REFERRAL_LIABILITY' : counterAccount;
   await manager.query(
     `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
      VALUES ($1::uuid, $2::uuid, $7::uuid, $10, $8::uuid, $9::date, $3::uuid, $11, 'DEBIT', $4::bigint, $5),
@@ -128,10 +133,10 @@ export async function reverseVoucherInTx(
     throw new ManagerMembersReferralBonusForbiddenException('Cross-branch access denied');
   }
   const vRows = (await manager.query(
-    `SELECT id, amount_minor::text, currency FROM public.admin_referral_payout_vouchers
+    `SELECT id, amount_minor::text, currency, mode::text AS mode FROM public.admin_referral_payout_vouchers
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND referral_id = $3::uuid AND id = $4::uuid AND deleted_at IS NULL FOR UPDATE`,
     [input.libraryId, ref.branch_id, input.referralId, input.voucherId],
-  )) as Array<{ id: string; amount_minor: string; currency: string }>;
+  )) as Array<{ id: string; amount_minor: string; currency: string; mode?: string }>;
   const voucher = vRows[0];
   if (!voucher) throw new ManagerMembersReferralBonusNotFoundException('Payout voucher not found');
   const amountBig = BigInt(voucher.amount_minor || '0');
@@ -153,6 +158,7 @@ export async function reverseVoucherInTx(
     amountMinor: amountBig,
     currency: voucher.currency || ref.currency || 'INR',
     entryDate: input.entryDate,
+    mode: voucher.mode === 'CASH_UPI' || voucher.mode === 'FEE_ADJUSTMENT' ? voucher.mode : undefined,
     reverse: true,
   });
   if (ref.referrer_member_id && amountBig > 0n) {

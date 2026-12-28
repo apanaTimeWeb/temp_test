@@ -8,7 +8,10 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SETTINGS_BRANCHES_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
-import { AdminSettingsBranchesTransactionFailedException } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-exceptions/admin-settings-branches.exceptions.js';
+import {
+  AdminSettingsBranchesConflictException,
+  AdminSettingsBranchesTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-exceptions/admin-settings-branches.exceptions.js';
 import {
   AdminSettingsBranchesMapper,
   type AdminSettingsBranchDbRow,
@@ -68,6 +71,54 @@ export class AdminSettingsBranchesWriteRepository {
 
   /** Upserts branch operational settings preserving live public.branches defaults on first write and allowing explicit null clears. */
   async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
+    if (input.status === 'INACTIVE') {
+      // SEC-07: Serialize branch status transitions per library to prevent concurrent last-branch deactivation.
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`branch_status:${input.libraryId.toLowerCase()}`]);
+      const guardRows = (await manager.query(
+        `SELECT
+           (SELECT COUNT(*)::int FROM public.branches b
+             WHERE b.library_id = $1::uuid AND b.id <> $2::uuid AND b.deleted_at IS NULL
+               AND LOWER(COALESCE(b.status, 'active')) = 'active') AS other_active_branches,
+           (SELECT COUNT(*)::int FROM public.admin_members m
+             WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.deleted_at IS NULL
+               AND m.status::text = 'ACTIVE') AS active_members,
+           (SELECT COUNT(*)::int FROM public.admin_daily_settlements ds
+             WHERE ds.library_id = $1::uuid AND ds.branch_id = $2::uuid AND ds.deleted_at IS NULL
+               AND ds.status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED')) AS open_settlements`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ other_active_branches?: number; active_members?: number; open_settlements?: number }>;
+      if (Number(guardRows[0]?.other_active_branches ?? 0) === 0) {
+        throw new AdminSettingsBranchesConflictException('Cannot deactivate the last active branch of the library.');
+      }
+      if (Number(guardRows[0]?.active_members ?? 0) > 0) {
+        throw new AdminSettingsBranchesConflictException(`Cannot deactivate branch with ${Number(guardRows[0]?.active_members)} active member(s). Transfer or exit members first.`);
+      }
+      if (Number(guardRows[0]?.open_settlements ?? 0) > 0) {
+        throw new AdminSettingsBranchesConflictException(`Cannot deactivate branch with ${Number(guardRows[0]?.open_settlements)} open daily settlement(s). Resolve pending or flagged settlements first.`);
+      }
+    }
+    if (input.totalCapacity !== null && input.totalCapacity !== undefined) {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${input.libraryId.toLowerCase()}:SEATS`]);
+      const seatCntRows = (await manager.query(
+        `SELECT COUNT(*)::int AS cnt FROM public.admin_seats WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ cnt: number }>;
+      const activeSeats = Number(seatCntRows[0]?.cnt ?? 0);
+      if (activeSeats > 0 && input.totalCapacity < activeSeats) {
+        throw new AdminSettingsBranchesConflictException(`Cannot shrink seat capacity (${input.totalCapacity}) below existing active seats (${activeSeats}).`);
+      }
+    }
+    if (input.lockerCapacity !== null && input.lockerCapacity !== undefined) {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${input.libraryId.toLowerCase()}:LOCKERS`]);
+      const lockerCntRows = (await manager.query(
+        `SELECT COUNT(*)::int AS cnt FROM public.admin_lockers WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ cnt: number }>;
+      const activeLockers = Number(lockerCntRows[0]?.cnt ?? 0);
+      if (activeLockers > 0 && input.lockerCapacity < activeLockers) {
+        throw new AdminSettingsBranchesConflictException(`Cannot shrink locker capacity (${input.lockerCapacity}) below existing active lockers (${activeLockers}).`);
+      }
+    }
     const hasManager = input.managerName !== undefined;
     const hasTiming = input.timingLabel !== undefined;
     const hasPhone = input.phone !== undefined;

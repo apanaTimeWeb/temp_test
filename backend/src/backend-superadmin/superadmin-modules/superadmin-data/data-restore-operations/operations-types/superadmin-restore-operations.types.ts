@@ -7,7 +7,7 @@ export interface RestoreOperationsOverviewDto {
   readonly totalSnapshots: number;
   readonly verifiedSnapshots: number;
   readonly lastDrillResult: {
-    readonly status: 'PASSED' | 'RUNNING' | 'FAILED' | 'SCHEDULED' | 'NOT_TESTED';
+    readonly status: 'PASSED' | 'VERIFICATION_ONLY' | 'RUNNING' | 'FAILED' | 'SCHEDULED' | 'NOT_TESTED';
     readonly simulatedRtoMinutes: number | null;
     readonly executedAt: string;
   };
@@ -41,7 +41,7 @@ export interface RestoreDrillViewRecord {
   readonly snapshotNumber: string;
   readonly executedAt: string;
   readonly durationSeconds: number;
-  readonly status: 'PASSED' | 'RUNNING' | 'FAILED' | 'SCHEDULED' | 'NOT_TESTED';
+  readonly status: 'PASSED' | 'VERIFICATION_ONLY' | 'RUNNING' | 'FAILED' | 'SCHEDULED' | 'NOT_TESTED';
   readonly simulatedRtoMinutes: number | null;
   readonly checksumMatch: boolean;
   readonly tenantIsolationPass: boolean;

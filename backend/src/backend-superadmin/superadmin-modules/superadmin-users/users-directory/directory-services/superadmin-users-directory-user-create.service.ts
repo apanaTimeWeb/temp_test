@@ -88,6 +88,12 @@ export class SuperadminUsersDirectoryUserCreateService {
     return res;
   }
 
+  private async resolveCanonicalTargetId(id: string): Promise<string> {
+    const trimmed = id.trim();
+    const found = await this.repository.findByIdAsync(trimmed);
+    return (found?.id ?? trimmed).trim().toLowerCase();
+  }
+
   async create(
     actor: UsersDirectoryActorContext,
     rawInput: unknown,
@@ -98,6 +104,10 @@ export class SuperadminUsersDirectoryUserCreateService {
       throw new SuperadminUsersDirectoryValidationException(
         `USERS.DIRECTORY.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
       );
+    }
+    const requestedRole: string = parsed.data.role;
+    if (requestedRole === 'SuperAdmin' && String(actor.roleId ?? '').toUpperCase() !== 'SUPERADMIN') {
+      throw new SuperadminUsersDirectoryValidationException('Only SuperAdmin actors can assign the SuperAdmin role');
     }
 
     if (await this.repository.findByUsernameOrEmailAsync(parsed.data.username, parsed.data.email)) {
@@ -154,6 +164,13 @@ export class SuperadminUsersDirectoryUserCreateService {
         `USERS.DIRECTORY.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
       );
     }
+    if (parsed.data.role === 'SuperAdmin' && String(actor.roleId ?? '').toUpperCase() !== 'SUPERADMIN') {
+      throw new SuperadminUsersDirectoryValidationException('Only SuperAdmin actors can assign the SuperAdmin role');
+    }
+    const canonicalTargetId = await this.resolveCanonicalTargetId(id);
+    if (actor.actorId && actor.actorId.trim().toLowerCase() === canonicalTargetId && parsed.data.role && parsed.data.role !== 'SuperAdmin') {
+      throw new SuperadminUsersDirectoryValidationException('You cannot downgrade your own active SuperAdmin role');
+    }
     const updated = await this.repository.updateByIdAsync(id, parsed.data, actor, 'UPDATE_DIRECTORY_USER');
     if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
     await this.audit?.record({
@@ -179,6 +196,10 @@ export class SuperadminUsersDirectoryUserCreateService {
     if (!parsed.success) {
       throw new SuperadminUsersDirectoryValidationException('USERS.DIRECTORY.INVALID_STATUS');
     }
+    const canonicalTargetId = await this.resolveCanonicalTargetId(id);
+    if (actor.actorId && actor.actorId.trim().toLowerCase() === canonicalTargetId && parsed.data.status === 'Suspended') {
+      throw new SuperadminUsersDirectoryValidationException('You cannot suspend your own active account');
+    }
     const updated = await this.repository.updateByIdAsync(id, { status: parsed.data.status }, actor, 'UPDATE_DIRECTORY_USER_STATUS');
     if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
     await this.audit?.record({
@@ -202,7 +223,8 @@ export class SuperadminUsersDirectoryUserCreateService {
     if (!id || id.trim().length === 0) {
       throw new SuperadminUsersDirectoryValidationException('USERS.DIRECTORY.USER_ID_REQUIRED');
     }
-    if (actor.actorId && actor.actorId.toLowerCase() === id.trim().toLowerCase()) {
+    const canonicalTargetId = await this.resolveCanonicalTargetId(id);
+    if (actor.actorId && actor.actorId.trim().toLowerCase() === canonicalTargetId) {
       throw new SuperadminUsersDirectoryValidationException('You cannot delete your own active account');
     }
     const deleted = await this.repository.softDeleteByIdAsync(id.trim(), actor);
