@@ -47,14 +47,40 @@ export async function allocateMatrixSeatRecord(
   }
 
   let resolvedPlanId: string | null = input.planId ?? null;
-  if (!resolvedPlanId && input.planName?.trim()) {
+  let resolvedPlanMeta: { name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null } | null = null;
+  if (resolvedPlanId) {
     const plRows = (await manager.query(
-      `SELECT id::text AS id FROM public.admin_membership_plans
+      `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, resolvedPlanId],
+    )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
+    if (!plRows[0]) throw new AdminSeatsMatrixValidationException('Selected plan not found or inactive');
+    resolvedPlanMeta = plRows[0];
+  } else if (input.planName?.trim()) {
+    const plRows = (await manager.query(
+      `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND LOWER(name) = LOWER($2) AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
       [libraryId, input.planName.trim()],
-    )) as Array<{ id: string }>;
+    )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
     if (!plRows[0]) throw new AdminSeatsMatrixValidationException(`Plan '${input.planName.trim()}' not found or inactive`);
     resolvedPlanId = plRows[0].id;
+    resolvedPlanMeta = plRows[0];
+  }
+  if (resolvedPlanMeta) {
+    const bound = Array.isArray(resolvedPlanMeta.applicable_shift_ids)
+      ? resolvedPlanMeta.applicable_shift_ids.map((x) => String(x ?? '').trim()).filter(Boolean)
+      : [];
+    const mode = (resolvedPlanMeta.shift_selection_mode ?? 'ALL_SHIFTS').trim().toUpperCase();
+    if (bound.length > 0 && mode !== 'ALL_SHIFTS') {
+      if (mode === 'ALL_COMBO' && bound.length > 1) {
+        throw new AdminSeatsMatrixConflictException(`Plan '${resolvedPlanMeta.name ?? ''}' is a multi-shift combo bundle and cannot be allocated to a single shift`);
+      }
+      if (!resolvedShiftId || !bound.includes(resolvedShiftId.trim())) {
+        throw new AdminSeatsMatrixConflictException(`Plan '${resolvedPlanMeta.name ?? ''}' is not eligible for the selected shift`);
+      }
+    }
   }
 
   let resolvedLockerId: string | null = null;

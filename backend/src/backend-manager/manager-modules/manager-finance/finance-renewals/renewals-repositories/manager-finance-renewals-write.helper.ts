@@ -30,6 +30,8 @@ export interface RenewalPlanRow {
   price_minor_text: string;
   duration_days: number;
   currency: string;
+  applicable_shift_ids?: unknown;
+  shift_selection_mode?: string | null;
 }
 
 export async function isMemberBlacklistedTx(
@@ -86,20 +88,71 @@ export async function resolvePlanForRenewalTx(
   libraryId: string,
   planId: string | null,
 ): Promise<RenewalPlanRow> {
-  const rows = (planId
-    ? await manager.query(
-        `SELECT id, COALESCE(price_minor, 0)::bigint::text AS price_minor_text, duration_days, currency
-           FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, planId],
-      )
-    : await manager.query(
-        `SELECT id, COALESCE(price_minor, 0)::bigint::text AS price_minor_text, duration_days, currency
-           FROM public.admin_membership_plans WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
-        [libraryId],
-      )
-  ) as RenewalPlanRow[];
+  if (!planId) {
+    throw new ManagerFinanceRenewalsValidationException(
+      'Member has no assigned plan; select an active membership plan or choose Manual / Without Plan renewal.',
+    );
+  }
+  const rows = (await manager.query(
+    `SELECT id, COALESCE(price_minor, 0)::bigint::text AS price_minor_text, duration_days, currency,
+            applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+       FROM public.admin_membership_plans
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, planId],
+  )) as RenewalPlanRow[];
   if (!rows[0]) throw new ManagerFinanceRenewalsNotFoundException('Membership plan not found');
   return rows[0];
+}
+
+/** Enforces admin_membership_plans shift-binding rules during renewal checkout. */
+export function assertRenewalPlanShiftEligibility(
+  plan: RenewalPlanRow,
+  memberShiftId: string | null,
+): void {
+  const boundIds = Array.isArray(plan.applicable_shift_ids)
+    ? Array.from(new Set(plan.applicable_shift_ids.map((v) => String(v).trim().toLowerCase()).filter(Boolean)))
+    : [];
+  const mode = String(plan.shift_selection_mode ?? 'ALL_SHIFTS').toUpperCase();
+  if (boundIds.length === 0 || mode === 'ALL_SHIFTS') return;
+  if (!memberShiftId || !boundIds.includes(memberShiftId.trim().toLowerCase())) {
+    throw new ManagerFinanceRenewalsConflictException(
+      'Selected membership plan is not eligible for this member\'s assigned shift.',
+    );
+  }
+  if (mode === 'ALL_COMBO' && boundIds.length > 1) {
+    throw new ManagerFinanceRenewalsConflictException(
+      'Multi-shift combo plan cannot be applied to a single-shift renewal; choose a matching plan or Manual renewal.',
+    );
+  }
+}
+
+/** Computes BigInt pro-rata manual renewal fee from the member's branch shift rate (monthly × days / 30). */
+export async function resolveManualRenewalShiftPricingTx(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  shiftId: string | null,
+  durationDays: number,
+  fallbackCurrency: string | null | undefined,
+): Promise<{ basePriceBig: bigint; currency: string; durationDays: number }> {
+  const safeDays = Math.min(3650, Math.max(1, Math.trunc(durationDays || 30)));
+  if (!shiftId) {
+    return { basePriceBig: 0n, currency: (fallbackCurrency ?? 'INR').trim().toUpperCase(), durationDays: safeDays };
+  }
+  const rows = (await manager.query(
+    `SELECT COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor_text, currency
+       FROM public.admin_shifts
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, branchId, shiftId],
+  )) as Array<{ price_minor_text?: string; currency?: string }>;
+  const monthlyBig = parseSafeRenewalMinor(rows[0]?.price_minor_text ?? '0', 'monthly_price_minor');
+  const basePriceBig = monthlyBig > 0n ? (monthlyBig * BigInt(safeDays) + 15n) / 30n : 0n;
+  return {
+    basePriceBig,
+    currency: (rows[0]?.currency ?? fallbackCurrency ?? 'INR').trim().toUpperCase(),
+    durationDays: safeDays,
+  };
 }
 
 export function assertCurrencyAndDiscount(

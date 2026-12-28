@@ -121,4 +121,30 @@ export class PublicAuthRegistrationReadRepository {
       responsePayload: row.response_payload,
     };
   }
+
+  /** Reads platform password policy (`superadmin_security_password_policies`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformPasswordPolicy(
+    manager: EntityManager,
+  ): Promise<{ minLength: number; requireUpper: boolean; requireSymbol: boolean; requireNumbers: boolean | null } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT min_length, require_upper, require_symbol, require_numbers
+         FROM public.superadmin_security_password_policies
+         WHERE scope_key = 'PLATFORM' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ min_length: number; require_upper: boolean; require_symbol: boolean; require_numbers: boolean | null }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        minLength: Math.max(8, Number(row.min_length) || 8),
+        requireUpper: Boolean(row.require_upper),
+        requireSymbol: Boolean(row.require_symbol),
+        requireNumbers: row.require_numbers ?? null,
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
+  }
 }

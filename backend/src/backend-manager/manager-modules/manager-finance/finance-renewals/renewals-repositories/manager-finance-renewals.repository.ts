@@ -16,11 +16,14 @@ import {
   renewalMinorToSafeNumber,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
+import { validateAndConsumeRenewalCouponTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-coupon.helper.js';
 import { syncRenewalPromisesAndTrustTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-promise-sync.helper.js';
 import { autoReleaseSeatsTx, releaseSingleSeatTx, resolveRenewalActorDisplayName } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
 import {
   assertCurrencyAndDiscount,
+  assertRenewalPlanShiftEligibility,
   lockMemberForRenewalTx,
+  resolveManualRenewalShiftPricingTx,
   resolvePlanForRenewalTx,
   settleRenewalFinesTx,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-write.helper.js';
@@ -53,14 +56,35 @@ export class ManagerFinanceRenewalsRepository {
     actor: ManagerRenewalsActorContext,
   ): Promise<ManagerFinanceRenewalResultDomain> {
     const member = await lockMemberForRenewalTx(manager, libraryId, memberId, actor, input.businessDate);
-    const plan = await resolvePlanForRenewalTx(manager, libraryId, input.planId ?? member.plan_id);
+    const isManual = input.manualMode === true;
+    const plan = isManual ? null : await resolvePlanForRenewalTx(manager, libraryId, input.planId ?? member.plan_id);
+    if (plan) assertRenewalPlanShiftEligibility(plan, member.shift_id);
     const baseStart = member.expiry_date && member.expiry_date > input.businessDate ? member.expiry_date : input.businessDate;
-    const newExpiryDate = addUtcDaysToIsoDate(baseStart, plan.duration_days || 30);
-    const planPriceBig = parseSafeRenewalMinor(plan.price_minor_text, 'price_minor');
+    const manualPricing = isManual
+      ? await resolveManualRenewalShiftPricingTx(manager, libraryId, member.branch_id, member.shift_id, input.durationDays ?? 30, member.currency)
+      : null;
+    const durationDays = plan ? (plan.duration_days || 30) : (manualPricing?.durationDays ?? 30);
+    const newExpiryDate = addUtcDaysToIsoDate(baseStart, durationDays);
+    const planPriceBig = plan ? parseSafeRenewalMinor(plan.price_minor_text, 'price_minor') : (manualPricing?.basePriceBig ?? 0n);
+    const resolvedPlanId = plan ? plan.id : null;
+    const resolvedPlanCurrency = plan ? plan.currency : (manualPricing?.currency ?? member.currency);
     const priorDueBig = parseSafeRenewalMinor(member.due_fee_minor_text ?? '0', 'due_fee_minor');
-    const discountBig = BigInt(input.discountMinor);
+    const requestedDiscountBig = BigInt(input.discountMinor);
     const paidBig = BigInt(input.amountPaidMinor);
-    const currency = assertCurrencyAndDiscount(member.currency, plan.currency, planPriceBig, discountBig);
+    const currency = assertCurrencyAndDiscount(member.currency, resolvedPlanCurrency, planPriceBig, requestedDiscountBig);
+    const couponResult = await validateAndConsumeRenewalCouponTx(manager, {
+      libraryId,
+      branchId: member.branch_id,
+      businessDate: input.businessDate,
+      currency,
+      grossBig: planPriceBig,
+      requestedDiscountBig,
+      couponCode: input.couponCode,
+    });
+    const discountBig = couponResult.discountBig;
+    const effectiveRemark = couponResult.couponCode
+      ? `${input.remark} | Coupon:${couponResult.couponCode}`.slice(0, MANAGER_RENEWALS_LIMITS.REMARK_MAX)
+      : input.remark;
 
     const paymentId = randomUUID();
     const subscriptionId = randomUUID();
@@ -84,7 +108,7 @@ export class ManagerFinanceRenewalsRepository {
               due_fee_minor = $6::bigint,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
-      [libraryId, member.branch_id, plan.id, newExpiryDate, paidBig.toString(), newTotalDueBig.toString(), memberId],
+      [libraryId, member.branch_id, resolvedPlanId, newExpiryDate, paidBig.toString(), newTotalDueBig.toString(), memberId],
     );
     const priorDueReductionBig = priorDueBig > newTotalDueBig ? priorDueBig - newTotalDueBig : 0n;
     await syncRenewalPromisesAndTrustTx(
@@ -110,16 +134,18 @@ export class ManagerFinanceRenewalsRepository {
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date,
         $9::bigint, $10::bigint, $11::bigint, $12::bigint, $13::bigint, $14, 'ACTIVE'::public.manager_member_subscriptions_status_enum)`,
       [
-        subscriptionId, libraryId, member.branch_id, memberId, plan.id, member.shift_id, baseStart, newExpiryDate,
+        subscriptionId, libraryId, member.branch_id, memberId, resolvedPlanId, member.shift_id, baseStart, newExpiryDate,
         planPriceBig.toString(), discountBig.toString(), totalBig.toString(), feePaymentBig.toString(), cycleDueBig.toString(), currency,
       ],
     );
-    let planName: string | null = null;
-    const planNameRows = (await manager.query(
-      `SELECT name FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, plan.id],
-    )) as Array<{ name?: string }>;
-    planName = planNameRows[0]?.name ?? null;
+    let planName: string | null = isManual ? 'Manual / Custom' : null;
+    if (resolvedPlanId) {
+      const planNameRows = (await manager.query(
+        `SELECT name FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, resolvedPlanId],
+      )) as Array<{ name?: string }>;
+      planName = planNameRows[0]?.name ?? null;
+    }
     let shiftName: string | null = null;
     if (member.shift_id) {
       const shiftRows = (await manager.query(
@@ -130,16 +156,16 @@ export class ManagerFinanceRenewalsRepository {
     }
     await manager.query(
       `INSERT INTO public.admin_payments (
-        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
+        id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor,
         late_fee_minor, currency, mode, received_by, status, remark,
         plan_name, shift_name, period_start, period_end
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, $12::bigint, $8,
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $17::uuid, $6::date, $7::bigint, $12::bigint, $8,
         $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11,
         $13, $14, $15::date, $16::date)`,
       [
         paymentId, libraryId, member.branch_id, receiptNumber, memberId, input.businessDate,
-        feePaymentBig.toString(), currency, input.paymentMode, receivedBy, input.remark, fineTotalBig.toString(),
-        planName, shiftName, baseStart, newExpiryDate,
+        feePaymentBig.toString(), currency, input.paymentMode, receivedBy, effectiveRemark, fineTotalBig.toString(),
+        planName, shiftName, baseStart, newExpiryDate, couponResult.couponId,
       ],
     );
     if (paidBig > 0n) {
@@ -164,9 +190,9 @@ export class ManagerFinanceRenewalsRepository {
       actor, libraryId, resourceType: 'admin_members', resourceId: memberId,
       operation: 'FINANCE_MEMBER_RENEWED', detail: `Renewed member via ${receiptNumber}`,
       oldValue: { expiryDate: member.expiry_date, planId: member.plan_id },
-      newValue: { newExpiryDate, planId: plan.id, receiptNumber, amountPaidMinor: input.amountPaidMinor, fineSettledMinor: renewalMinorToSafeNumber(fineTotalBig, 'fineSettledMinor'), dueFeeMinor },
+      newValue: { newExpiryDate, planId: resolvedPlanId, manualMode: isManual, durationDays, couponId: couponResult.couponId, couponCode: couponResult.couponCode, discountMinor: renewalMinorToSafeNumber(discountBig, 'discountMinor'), receiptNumber, amountPaidMinor: input.amountPaidMinor, fineSettledMinor: renewalMinorToSafeNumber(fineTotalBig, 'fineSettledMinor'), dueFeeMinor },
       outboxEvents: [
-        { eventType: MANAGER_RENEWALS_EVENTS.SUBSCRIPTION_RENEWED, aggregateId: subscriptionId, payload: { memberId, branchId: member.branch_id, planId: plan.id, newExpiryDate } },
+        { eventType: MANAGER_RENEWALS_EVENTS.SUBSCRIPTION_RENEWED, aggregateId: subscriptionId, payload: { memberId, branchId: member.branch_id, planId: resolvedPlanId, newExpiryDate } },
         { eventType: MANAGER_RENEWALS_EVENTS.PAYMENT_CREATED, aggregateId: paymentId, payload: { memberId, branchId: member.branch_id, receiptNumber, amountMinor: input.amountPaidMinor, fineMinor: renewalMinorToSafeNumber(fineTotalBig, 'fineMinor'), mode: input.paymentMode, currency } },
       ],
     });

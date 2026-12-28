@@ -68,7 +68,9 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     await assertGroupApplicantsNotBlacklisted(manager, libraryId, input.branchId, input.members, input.coordinatorPhone);
     await assertGroupPhonesNotActiveMembers(manager, libraryId, input.members);
     const planRows = (await manager.query(
-      `SELECT id, duration_days, currency, price_minor::text AS price_minor FROM public.admin_membership_plans
+      `SELECT id, name, duration_days, currency, price_minor::text AS price_minor,
+              applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
           AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
@@ -77,9 +79,35 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
             OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
         LIMIT 1 FOR UPDATE`,
       [libraryId, input.planId, input.branchId],
-    )) as Array<{ id: string; duration_days: number; currency: string; price_minor?: string }>;
+    )) as Array<{
+      id: string;
+      name?: string;
+      duration_days: number;
+      currency: string;
+      price_minor?: string;
+      applicable_shift_ids?: unknown;
+      shift_selection_mode?: string;
+    }>;
     const plan = planRows[0];
     if (!plan) throw new ManagerGroupAdmissionNotFoundException('Active membership plan not found');
+
+    const boundShiftIds = Array.isArray(plan.applicable_shift_ids)
+      ? plan.applicable_shift_ids.map((x) => String(x ?? '').trim()).filter(Boolean)
+      : [];
+    const shiftMode = (plan.shift_selection_mode ?? 'ALL_SHIFTS').trim().toUpperCase();
+    if (boundShiftIds.length > 0 && shiftMode !== 'ALL_SHIFTS') {
+      if (shiftMode === 'ALL_COMBO' && boundShiftIds.length > 1) {
+        throw new ManagerGroupAdmissionConflictException(
+          `Plan "${plan.name ?? input.planId}" is a multi-shift combo bundle and cannot be used in single-shift group admission`,
+        );
+      }
+      const mismatched = input.members.find((m) => !boundShiftIds.includes(m.shiftId.trim()));
+      if (mismatched) {
+        throw new ManagerGroupAdmissionConflictException(
+          `Member "${mismatched.fullName}" shift is not eligible for plan "${plan.name ?? input.planId}"`,
+        );
+      }
+    }
 
     const seatIds = input.members.map((m) => m.seatId);
     if (new Set(seatIds).size !== seatIds.length) throw new ManagerGroupAdmissionConflictException('Duplicate seatIds in group admission payload');

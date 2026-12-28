@@ -22,7 +22,14 @@ export interface AdminSeatsMatrixCellDomain {
 
 export interface AdminSeatsMatrixOptionsDomain {
   readonly shifts: ReadonlyArray<{ id: string; name: string; startTime: string; endTime: string }>;
-  readonly plans: ReadonlyArray<{ id: string; name: string; durationDays: number }>;
+  readonly plans: ReadonlyArray<{
+    id: string;
+    name: string;
+    durationDays: number;
+    comparePriceMinor?: string | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: string;
+  }>;
   readonly lockers: ReadonlyArray<{ id: string; lockerCode: string }>;
 }
 

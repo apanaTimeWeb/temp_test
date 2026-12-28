@@ -155,7 +155,11 @@ export class ManagerFinanceRenewalsService {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.renewMember(em, validLibraryId, validId, {
-          planId: validPlanId, amountPaidMinor: dto.amountPaidMinor, discountMinor: dto.discountMinor ?? 0,
+          planId: dto.manualMode ? undefined : validPlanId,
+          manualMode: dto.manualMode === true,
+          durationDays: dto.durationDays,
+          amountPaidMinor: dto.amountPaidMinor, discountMinor: dto.discountMinor ?? 0,
+          couponCode: sanitizeRenewalsText(dto.couponCode, 40),
           paymentMode, remark: sanitizeRenewalsText(dto.remark, MANAGER_RENEWALS_LIMITS.REMARK_MAX) ?? 'Membership renewal', businessDate,
           fineIds: dto.fineIds?.length ? dto.fineIds.map((fid) => assertRenewalsUuid(fid, 'fineIds')) : undefined,
         }, scopedActor);
@@ -269,7 +273,16 @@ export class ManagerFinanceRenewalsService {
   async listAvailablePlans(
     libraryId: string | undefined,
     actor: ManagerRenewalsActorContext = {},
-  ): Promise<ApiSuccess<Array<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string }>>> {
+  ): Promise<ApiSuccess<Array<{
+    id: string;
+    name: string;
+    durationDays: number;
+    priceMinor: number;
+    comparePriceMinor: number | null;
+    applicableShiftIds: string[];
+    shiftSelectionMode: string;
+    currency: string;
+  }>>> {
     const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
     const ds = assertRenewalsDb(this.dataSource);
     return runRenewalsOp(async () => {

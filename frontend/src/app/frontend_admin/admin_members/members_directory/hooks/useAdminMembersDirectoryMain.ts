@@ -35,9 +35,17 @@ export default function useAdminMembersDirectoryMain() {
   const requestedMemberId = searchParams?.get('id') ?? null;
   const requestedName = searchParams?.get('name') ?? null;
   const requestedPhone = searchParams?.get('phone') ?? null;
+  const requestedEnquiryId = searchParams?.get('enquiryId') ?? null;
+  const requestedBranchId = searchParams?.get('branchId') ?? null;
   const prefillMember = useMemo(
-    () => sanitizeMemberPrefillParams({ view: requestedTab, name: requestedName, phone: requestedPhone }),
-    [requestedTab, requestedName, requestedPhone],
+    () => sanitizeMemberPrefillParams({
+      view: requestedTab,
+      name: requestedName,
+      phone: requestedPhone,
+      enquiryId: requestedEnquiryId,
+      branchId: requestedBranchId,
+    }),
+    [requestedTab, requestedName, requestedPhone, requestedEnquiryId, requestedBranchId],
   );
   const [localActiveTab, setLocalActiveTab] = useState<AdminMembersDirectoryTab>(() =>
     resolveAdminMembersDirectoryView(requestedTab),
@@ -105,6 +113,7 @@ export default function useAdminMembersDirectoryMain() {
     selectedBranch,
     branches,
     memberOptions,
+    prefillMember,
     setActiveTab,
     setViewingMember,
     setEditingMember,

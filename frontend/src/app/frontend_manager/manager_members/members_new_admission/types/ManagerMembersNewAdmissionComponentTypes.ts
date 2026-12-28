@@ -51,6 +51,7 @@ export interface ManagerMembersNewAdmissionAdmissionPaymentSectionProps {
   onClearCoupon?: () => void;
   defaultRegistrationFee?: number;
   defaultSecurityDeposit?: number;
+  lockerPolicySecurityDeposit?: number;
   durationDays?: number;
   selectedPlanLabel?: string;
 }

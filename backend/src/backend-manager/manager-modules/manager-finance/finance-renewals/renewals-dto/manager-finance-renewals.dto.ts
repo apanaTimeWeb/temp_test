@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_RENEWALS_FILTERS,
@@ -100,6 +100,19 @@ export class RenewManagerMemberDto {
   @IsUUID()
   planId?: string;
 
+  @ApiPropertyOptional({ description: 'When true, renew without a membership plan using member shift rate pro-rated by durationDays.' })
+  @IsOptional()
+  @IsBoolean()
+  manualMode?: boolean;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 3650, default: 30, description: 'Custom renewal duration in days for manual/no-plan renewals.' })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(3650)
+  durationDays?: number;
+
   @ApiProperty({ minimum: 1, maximum: MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsInt()
@@ -119,6 +132,13 @@ export class RenewManagerMemberDto {
   @Transform(({ value }) => normalizeMode(value))
   @IsIn(MANAGER_RENEWALS_PAYMENT_MODES)
   paymentMode!: ManagerRenewalsPaymentMode;
+
+  @ApiPropertyOptional({ maxLength: 40, description: 'Optional active promo coupon code validated atomically against admin_coupons.' })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  couponCode?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_RENEWALS_LIMITS.REMARK_MAX })
   @Transform(({ value }) => sanitizeOptional(value))

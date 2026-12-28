@@ -51,7 +51,15 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
 export interface GroupAdmissionOptionsPayload {
   branchId?: string;
   branches?: Array<{ id: string; name?: string }>;
-  plans?: Array<{ id: string; name: string; priceMinor?: number; price_minor?: number }>;
+  plans?: Array<{
+    id: string;
+    name: string;
+    priceMinor?: number;
+    price_minor?: number;
+    comparePriceMinor?: number | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: string;
+  }>;
   shifts?: Array<{ id: string; name: string }>;
   availableSeats?: Array<{ id: string; seatCode?: string; seat_code?: string; zoneLabel?: string | null; zone_label?: string | null; status?: string }>;
   seats?: Array<{ id: string; seatCode?: string; seat_code?: string; zoneLabel?: string | null; zone_label?: string | null; status?: string }>;

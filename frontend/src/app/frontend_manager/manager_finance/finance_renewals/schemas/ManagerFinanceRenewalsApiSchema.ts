@@ -8,7 +8,9 @@ const RawRenewalRowSchema = z.object({
   name: z.string().nullable().optional(),
   smartId: z.string().nullable().optional().default(''),
   shift: z.string().nullable().optional(),
+  shiftId: z.string().nullable().optional(),
   shiftName: z.string().nullable().optional(),
+  shiftMonthlyPriceMinor: z.coerce.number().optional(),
   seatCode: z.string().nullable().optional(),
   plan: z.string().nullable().optional(),
   planName: z.string().nullable().optional(),
@@ -40,6 +42,8 @@ export const ManagerFinanceRenewalsListPayloadSchema = z
       studentName: row.studentName ?? row.name ?? '',
       smartId: row.smartId ?? '',
       shift: row.shift ?? row.shiftName ?? '',
+      shiftId: row.shiftId ?? undefined,
+      shiftMonthlyPriceMinor: row.shiftMonthlyPriceMinor ?? undefined,
       plan: row.plan ?? row.planName ?? '',
       planId: row.planId ?? undefined,
       planPriceMinor: row.planPriceMinor ?? undefined,
@@ -92,6 +96,9 @@ export const ManagerFinanceRenewalPlanOptionSchema = z.object({
   name: z.string(),
   durationDays: z.coerce.number(),
   priceMinor: z.coerce.number(),
+  comparePriceMinor: z.coerce.number().nullable().optional(),
+  applicableShiftIds: z.array(z.string()).optional().default([]),
+  shiftSelectionMode: z.string().optional().default('ALL_SHIFTS'),
   currency: z.string(),
 }).strict();
 

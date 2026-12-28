@@ -92,7 +92,15 @@ export interface MemberWaiverInput {
 }
 
 export interface MemberOptionsResult {
-  readonly plans: Array<{ id: string; name: string; priceMinor: string; durationDays: number }>;
+  readonly plans: Array<{
+    id: string;
+    name: string;
+    priceMinor: string;
+    durationDays: number;
+    comparePriceMinor?: string | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: string;
+  }>;
   readonly shifts: Array<{ id: string; name: string; startTime: string; endTime: string }>;
   readonly seats: Array<{ id: string; seatCode: string }>;
   readonly lockers: Array<{ id: string; lockerCode: string }>;

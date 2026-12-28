@@ -59,6 +59,39 @@ export interface SubscriptionPlanRow {
   readonly status: string;
   readonly branch_applicability: string | null;
   readonly shift_rates_minor?: Record<string, number | string> | null;
+  readonly applicable_shift_ids?: unknown;
+  readonly shift_selection_mode?: string | null;
+  readonly compare_price_minor_text?: string | null;
+}
+
+export function normalizePlanShiftIds(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((x) => String(x ?? '').trim()).filter(Boolean);
+}
+
+/** Enforces shift-bound plan compatibility on single-shift subscription renew/upgrade (409 Conflict). */
+export function assertSubscriptionPlanShiftEligibility(
+  plan: SubscriptionPlanRow,
+  shiftId: string | null | undefined,
+): void {
+  const mode = (plan.shift_selection_mode ?? 'ALL_SHIFTS').trim().toUpperCase();
+  const bound = normalizePlanShiftIds(plan.applicable_shift_ids);
+  if (bound.length === 0 || mode === 'ALL_SHIFTS') return;
+  if (!shiftId) {
+    throw new ManagerFinanceSubscriptionsConflictException(
+      `Plan "${plan.name}" requires a matching shift to be assigned`,
+    );
+  }
+  if (mode === 'ALL_COMBO' && bound.length > 1) {
+    throw new ManagerFinanceSubscriptionsConflictException(
+      `Plan "${plan.name}" is a multi-shift combo bundle and cannot be applied to a single shift`,
+    );
+  }
+  if (!bound.includes(shiftId.trim())) {
+    throw new ManagerFinanceSubscriptionsConflictException(
+      `Plan "${plan.name}" is not applicable to the selected shift`,
+    );
+  }
 }
 
 export interface SubscriptionShiftRow {
@@ -191,14 +224,18 @@ export async function resolvePlanForSubscriptionTx(
   const rows = (planId
     ? await manager.query(
         `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS price_minor_text,
-                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability, shift_rates_minor
+                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability, shift_rates_minor,
+                applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode,
+                compare_price_minor::bigint::text AS compare_price_minor_text
            FROM public.admin_membership_plans
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, planId],
       )
     : await manager.query(
         `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS price_minor_text,
-                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability, shift_rates_minor
+                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability, shift_rates_minor,
+                applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode,
+                compare_price_minor::bigint::text AS compare_price_minor_text
            FROM public.admin_membership_plans
           WHERE library_id = $1::uuid AND LOWER(name) = LOWER($2) AND deleted_at IS NULL LIMIT 1`,
         [libraryId, (planName ?? '').trim()],

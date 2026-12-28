@@ -9,6 +9,7 @@ import {
   resolveMemberBranchId,
   resolveMemberOptionIds,
   type MemberFormOptionsArg,
+  type MemberPrefillParams,
 } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryFormHelpers';
 import { resolveAdminMembersDirectoryErrorMessage } from '@/app/frontend_admin/admin_members/members_directory/utils/resolveAdminMembersDirectoryErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
@@ -21,13 +22,14 @@ interface UseAdminMembersDirectoryMutationsArgs {
   selectedBranch: { id: string; name: string } | null | undefined;
   branches: ReadonlyArray<{ id: string; name: string }>;
   memberOptions?: MemberFormOptionsArg;
+  prefillMember?: MemberPrefillParams;
   setActiveTab: (tab: AdminMembersDirectoryTab) => void;
   setViewingMember: (updater: AdminMembersMember | null | ((cur: AdminMembersMember | null) => AdminMembersMember | null)) => void;
   setEditingMember: (member: AdminMembersMember | null) => void;
 }
 
 export function useAdminMembersDirectoryMutations({
-  selectedBranch, branches, memberOptions, setActiveTab, setViewingMember, setEditingMember,
+  selectedBranch, branches, memberOptions, prefillMember, setActiveTab, setViewingMember, setEditingMember,
 }: UseAdminMembersDirectoryMutationsArgs) {
   const t = useTranslations('ADMIN_MEMBERS');
   const queryClient = useQueryClient();
@@ -82,7 +84,7 @@ export function useAdminMembersDirectoryMutations({
   };
 
   const handleAddMember = (values: AdminMembersCreateFormValues) => {
-    const targetBranchId = resolveMemberBranchId(values.branch, branches, selectedBranch);
+    const targetBranchId = resolveMemberBranchId(values.branch || prefillMember?.branchId, branches, selectedBranch);
     if (!targetBranchId) { toast.error(t('NO_ACTIVE_BRANCH_ENROLL'), { id: 'admin-members-directory-no-branch' }); return; }
     const ids = resolveMemberOptionIds(values, memberOptions);
     const { joinDate, expiryDate } = getEnrollmentDateWindow(ids.planDurationDays);
@@ -94,6 +96,7 @@ export function useAdminMembersDirectoryMutations({
       ...(resolvedDepartment ? { department: resolvedDepartment } : {}),
       ...(ids.planId ? { planId: ids.planId } : {}), ...(ids.shiftId ? { shiftId: ids.shiftId } : {}),
       ...(ids.seatId ? { seatId: ids.seatId } : {}), ...(ids.lockerId ? { lockerId: ids.lockerId } : {}),
+      ...(prefillMember?.enquiryId ? { enquiryId: prefillMember.enquiryId } : {}),
     };
     const sig = JSON.stringify({ op: 'CREATE', payload });
     if (createKeyRef.current?.signature !== sig) createKeyRef.current = { signature: sig, key: createIdempotencyKey() };

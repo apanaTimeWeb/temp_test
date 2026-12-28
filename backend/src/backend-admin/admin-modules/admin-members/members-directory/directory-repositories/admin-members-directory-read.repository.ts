@@ -157,14 +157,25 @@ export async function queryMemberFormOptions(
           )
         )`
     : '';
-  const [plans, shifts, seats, lockers] = await Promise.all([
+  const [rawPlans, shifts, seats, lockers] = await Promise.all([
     manager.query(
-      `SELECT id::text AS id, name, price_minor::text AS "priceMinor", duration_days AS "durationDays"
+      `SELECT id::text AS id, name, price_minor::text AS "priceMinor", duration_days AS "durationDays",
+              compare_price_minor::bigint::text AS "comparePriceMinor",
+              applicable_shift_ids AS "applicableShiftIds",
+              COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS "shiftSelectionMode"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL${planBranchClause}
         ORDER BY duration_days ASC, name ASC, id ASC LIMIT 100`,
       branchParams,
-    ) as Promise<MemberOptionsResult['plans']>,
+    ) as Promise<Array<{
+      id: string;
+      name: string;
+      priceMinor: string;
+      durationDays: number;
+      comparePriceMinor?: string | null;
+      applicableShiftIds?: unknown;
+      shiftSelectionMode?: string;
+    }>>,
     manager.query(
       `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime"
          FROM public.admin_shifts
@@ -187,5 +198,16 @@ export async function queryMemberFormOptions(
       resourceParams,
     ) as Promise<MemberOptionsResult['lockers']>,
   ]);
+  const plans: MemberOptionsResult['plans'] = rawPlans.map((p) => ({
+    id: p.id,
+    name: p.name,
+    priceMinor: p.priceMinor,
+    durationDays: p.durationDays,
+    comparePriceMinor: p.comparePriceMinor ?? null,
+    applicableShiftIds: Array.isArray(p.applicableShiftIds)
+      ? p.applicableShiftIds.map((x) => String(x ?? '').trim()).filter(Boolean)
+      : [],
+    shiftSelectionMode: p.shiftSelectionMode || 'ALL_SHIFTS',
+  }));
   return { plans, shifts, seats, lockers };
 }

@@ -61,8 +61,28 @@ export async function queryBranchShifts(
   const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
   const branchClause = branchId ? ' AND sh.branch_id = $2::uuid' : '';
   return (await manager.query(
-    `SELECT sh.id, sh.name, sh.start_time AS "startTime", sh.end_time AS "endTime", sh.capacity, sh.active
+    `SELECT sh.id, sh.name, sh.start_time AS "startTime", sh.end_time AS "endTime",
+            CASE
+              WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt
+              WHEN COALESCE(sh.capacity, 0) > 0 THEN
+                CASE
+                  WHEN COALESCE(seat_cap.physical_cnt, 0) > 0 THEN LEAST(sh.capacity, seat_cap.physical_cnt)
+                  ELSE sh.capacity
+                END
+              ELSE COALESCE(seat_cap.physical_cnt, 0)
+            END AS capacity,
+            (COALESCE(sh.capacity, 0) = 0) AS "capacityIsAuto",
+            sh.active
        FROM public.admin_shifts sh
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*) FILTER (WHERE st.shift_id = sh.id)::int AS cnt,
+                COUNT(*)::int AS physical_cnt
+           FROM public.admin_seats st
+          WHERE st.library_id = sh.library_id AND st.branch_id = sh.branch_id
+            AND (st.shift_id IS NULL OR st.shift_id = sh.id)
+            AND st.deleted_at IS NULL
+            AND st.status::text NOT IN ('MAINTENANCE', 'BROKEN')
+       ) seat_cap ON true
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL AND sh.active = true${branchClause}
       ORDER BY sh.start_time ASC, sh.name ASC, sh.id ASC
       LIMIT 100`,

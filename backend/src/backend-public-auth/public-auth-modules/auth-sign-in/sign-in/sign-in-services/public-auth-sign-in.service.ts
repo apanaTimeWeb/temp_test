@@ -155,16 +155,29 @@ export class PublicAuthSignInService {
           }
         }
 
+        const platformIpAllowed = typeof this.readRepository.evaluatePlatformIpRules === 'function'
+          ? await this.readRepository.evaluatePlatformIpRules(manager, options?.ipAddress)
+          : true;
+        if (!platformIpAllowed) {
+          failureToRecord = { userId: null, reason: 'IP_NOT_ALLOWED', error: new PublicAuthSignInIpNotAllowedException() };
+          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+        }
+        const platformLoginPolicy = typeof this.readRepository.findPlatformLoginPolicy === 'function'
+          ? await this.readRepository.findPlatformLoginPolicy(manager)
+          : null;
+        const effectiveLockoutWindow = platformLoginPolicy?.lockDurationMinutes ?? PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES;
+        const platformMaxAttempts = platformLoginPolicy?.maxFailed ?? PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+
         const user = await this.readRepository.findUserByEmail(manager, emailKey);
         if (!user) {
           failureToRecord = { userId: null, reason: 'INVALID_CREDENTIALS', error: new PublicAuthSignInInvalidCredentialsException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
-        const recentFailures = await this.readRepository.countRecentFailedAttempts(manager, user.id, PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES);
+        const recentFailures = await this.readRepository.countRecentFailedAttempts(manager, user.id, effectiveLockoutWindow);
         let preloadedPolicy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> | undefined;
         let preloadedLibraryId: string | null = null;
-        if (recentFailures >= PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS) {
-          let effectivePreCheckLimit = PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+        if (recentFailures >= platformMaxAttempts) {
+          let effectivePreCheckLimit = platformMaxAttempts;
           if (dto.role !== PublicAuthSignInRole.SUPERADMIN && typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function' && typeof this.readRepository.findSecurityPolicy === 'function') {
             const preClaims = await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, dto.role);
             preloadedLibraryId = preClaims.libraryId ?? null;
@@ -214,7 +227,7 @@ export class PublicAuthSignInService {
             this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${authClaims.libraryId} requestId=${requestId}`);
           }
         }
-        const maxAttempts = policy && policy.maxFailedAttempts >= 1 ? Math.max(3, policy.maxFailedAttempts) : PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+        const maxAttempts = policy && policy.maxFailedAttempts >= 1 ? Math.max(3, policy.maxFailedAttempts) : platformMaxAttempts;
         if (recentFailures >= maxAttempts) {
           failureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, reason: 'ACCOUNT_LOCKED', error: new PublicAuthSignInAccountLockedException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
@@ -227,8 +240,11 @@ export class PublicAuthSignInService {
           failureToRecord = { userId: user.id, libraryId: authClaims.libraryId, reason: 'LIBRARY_INACTIVE', error: new PublicAuthSignInRoleNotAssignedException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
-        if (policy?.mfaRequired) {
-          this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId} requestId=${requestId}`);
+        const platformMfaPolicy = typeof this.readRepository.findPlatformMfaPolicy === 'function'
+          ? await this.readRepository.findPlatformMfaPolicy(manager)
+          : null;
+        if (policy?.mfaRequired || (platformMfaPolicy?.enabled && (dto.role === PublicAuthSignInRole.SUPERADMIN || !platformMfaPolicy.enforceSuperadminsOnly))) {
+          this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId ?? 'PLATFORM'} role=${dto.role} requestId=${requestId}`);
         }
 
         const timezone =
@@ -246,7 +262,10 @@ export class PublicAuthSignInService {
           },
           runtimeConfig,
         );
-        const policyExpiryMs = policy && policy.sessionTimeoutMinutes > 0 ? Date.now() + policy.sessionTimeoutMinutes * 60_000 : Number.POSITIVE_INFINITY;
+        const tenantTimeoutMin = policy && policy.sessionTimeoutMinutes > 0 ? policy.sessionTimeoutMinutes : Number.POSITIVE_INFINITY;
+        const platformTimeoutMin = platformLoginPolicy && platformLoginPolicy.sessionTimeoutMinutes > 0 ? platformLoginPolicy.sessionTimeoutMinutes : Number.POSITIVE_INFINITY;
+        const effectiveTimeoutMin = Math.min(tenantTimeoutMin, platformTimeoutMin);
+        const policyExpiryMs = Number.isFinite(effectiveTimeoutMin) ? Date.now() + effectiveTimeoutMin * 60_000 : Number.POSITIVE_INFINITY;
         const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyExpiryMs)).toISOString();
 
         await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash, ipAddress: options?.ipAddress ?? null, device: clientMeta.device, browser: clientMeta.browser, location: clientLocation });

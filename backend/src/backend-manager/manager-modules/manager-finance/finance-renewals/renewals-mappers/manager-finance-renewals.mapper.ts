@@ -40,7 +40,11 @@ export class ManagerFinanceRenewalsMapper {
       planName: row.planName,
       planPriceMinor: renewalMinorToSafeNumber(parseSafeRenewalMinor(row.planPriceMinorText, 'planPriceMinor'), 'planPriceMinor'),
       dueFeeMinor: renewalMinorToSafeNumber(parseSafeRenewalMinor(row.dueFeeMinorText, 'dueFeeMinor'), 'dueFeeMinor'),
+      shiftId: row.shiftId ?? null,
       shiftName: row.shiftName,
+      shiftMonthlyPriceMinor: row.shiftMonthlyPriceMinorText !== undefined && row.shiftMonthlyPriceMinorText !== null
+        ? renewalMinorToSafeNumber(parseSafeRenewalMinor(row.shiftMonthlyPriceMinorText, 'shiftMonthlyPriceMinor'), 'shiftMonthlyPriceMinor')
+        : 0,
       seatCode: row.seatCode,
       expiryDate: row.expiryDate,
       lastPaymentDate: row.lastPaymentDate ?? null,

@@ -182,4 +182,77 @@ export class PublicAuthSignInReadRepository {
       ipAllowlist: allowlist,
     };
   }
+
+  /** Reads platform-wide login policy (`superadmin_security_login_policies`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformLoginPolicy(
+    manager: EntityManager,
+  ): Promise<{ maxFailed: number; lockDurationMinutes: number; sessionTimeoutMinutes: number; forceLogout: boolean } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT max_failed, lock_duration_minutes, session_timeout_minutes, force_logout
+         FROM public.superadmin_security_login_policies
+         WHERE scope_key = 'PLATFORM' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ max_failed: number; lock_duration_minutes: number; session_timeout_minutes: number; force_logout: boolean }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        maxFailed: Math.max(3, Number(row.max_failed) || 5),
+        lockDurationMinutes: Math.max(1, Number(row.lock_duration_minutes) || 15),
+        sessionTimeoutMinutes: Math.max(1, Number(row.session_timeout_minutes) || 1440),
+        forceLogout: Boolean(row.force_logout),
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
+  }
+
+  /** Evaluates active `superadmin_security_ip_rules` CIDR rules (`ALLOWED` overrides `BLOCKED`; invalid/empty IP fails open). */
+  async evaluatePlatformIpRules(manager: EntityManager, ipAddress?: string | null): Promise<boolean> {
+    const clean = (ipAddress ?? '').trim().replace(/^::ffff:/i, '');
+    if (!clean || !/^[0-9a-fA-F.:]+$/.test(clean)) return true;
+    try {
+      const rows = (await manager.query(
+        `SELECT rule_type
+         FROM public.superadmin_security_ip_rules
+         WHERE deleted_at IS NULL AND ($1::inet <<= ip_range)
+         LIMIT 50`,
+        [clean],
+      )) as Array<{ rule_type: string }>;
+      if (rows.length === 0) return true;
+      if (rows.some((r) => String(r.rule_type).toUpperCase() === 'ALLOWED')) return true;
+      return !rows.some((r) => String(r.rule_type).toUpperCase() === 'BLOCKED');
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01' || code === '22P02') return true;
+      throw err;
+    }
+  }
+
+  /** Reads platform MFA policy (`superadmin_security_mfa_policies`); fail-open (`null`) on PG 42P01 or empty. */
+  async findPlatformMfaPolicy(
+    manager: EntityManager,
+  ): Promise<{ enabled: boolean; enforceSuperadminsOnly: boolean; requireForAdmins: boolean | null } | null> {
+    try {
+      const rows = (await manager.query(
+        `SELECT enabled, enforce_superadmins_only, require_for_admins
+         FROM public.superadmin_security_mfa_policies
+         WHERE scope_key = 'PLATFORM' AND deleted_at IS NULL
+         LIMIT 1`,
+      )) as Array<{ enabled: boolean; enforce_superadmins_only: boolean; require_for_admins: boolean | null }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        enabled: Boolean(row.enabled),
+        enforceSuperadminsOnly: Boolean(row.enforce_superadmins_only),
+        requireForAdmins: row.require_for_admins ?? null,
+      };
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
+    }
+  }
 }

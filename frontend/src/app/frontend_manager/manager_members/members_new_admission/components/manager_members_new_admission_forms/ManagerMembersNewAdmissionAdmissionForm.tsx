@@ -339,6 +339,11 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 appliedCouponCode={appliedCoupon?.code ?? null} onApplyCoupon={() => void handleApplyCoupon()}
                 onClearCoupon={handleClearCoupon} defaultRegistrationFee={liveOptions.pricingRules?.defaultRegistrationFee}
                 defaultSecurityDeposit={liveOptions.pricingRules?.defaultSecurityDeposit}
+                lockerPolicySecurityDeposit={
+                  liveOptions.lockerPolicy && liveOptions.lockerPolicy.securityDepositMinor > 0
+                    ? Math.round(liveOptions.lockerPolicy.securityDepositMinor / 100)
+                    : undefined
+                }
                 durationDays={activeDurationDays} selectedPlanLabel={selectedPlan?.name}
               />
             </div>

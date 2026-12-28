@@ -172,6 +172,20 @@ export class PublicAuthPasswordResetService {
         }
         await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${record.userId}`]);
 
+        const pwPolicy = typeof this.readRepository.findPlatformPasswordPolicy === 'function'
+          ? await this.readRepository.findPlatformPasswordPolicy(manager)
+          : null;
+        if (pwPolicy) {
+          const violations: string[] = [];
+          if (dto.newPassword.length < pwPolicy.minLength) violations.push(`Password must be at least ${pwPolicy.minLength} characters`);
+          if (pwPolicy.requireUpper && !/[A-Z]/.test(dto.newPassword)) violations.push('Password must include an uppercase letter');
+          if (pwPolicy.requireNumbers === true && !/\d/.test(dto.newPassword)) violations.push('Password must include a number');
+          if (pwPolicy.requireSymbol && !/[^A-Za-z0-9\s]/.test(dto.newPassword)) violations.push('Password must include a special symbol');
+          if (violations.length > 0) {
+            throw new PublicAuthPasswordResetValidationException(violations.join('; '), { newPassword: violations });
+          }
+        }
+
         if (!(await this.writeRepository.consumeOtp(manager, record.id))) {
           throw new PublicAuthPasswordResetOtpInvalidException();
         }

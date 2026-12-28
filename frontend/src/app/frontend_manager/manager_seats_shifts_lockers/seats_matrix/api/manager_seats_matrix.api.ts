@@ -180,6 +180,7 @@ export async function fetchManagerSeatMatrixShifts(): Promise<SeatMatrixBranchSh
     startTime: optionalString(item, 'startTime') ?? '',
     endTime: optionalString(item, 'endTime') ?? '',
     capacity: requiredFiniteNumber(item, 'capacity'),
+    capacityIsAuto: typeof item.capacityIsAuto === 'boolean' ? item.capacityIsAuto : undefined,
     active: item.active !== false,
   }));
 }

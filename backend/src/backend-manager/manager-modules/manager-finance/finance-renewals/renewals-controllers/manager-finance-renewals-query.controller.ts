@@ -102,7 +102,16 @@ export class ManagerFinanceRenewalsQueryController {
   listAvailablePlans(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<Array<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string }>>> {
+  ): Promise<ApiSuccess<Array<{
+    id: string;
+    name: string;
+    durationDays: number;
+    priceMinor: number;
+    comparePriceMinor: number | null;
+    applicableShiftIds: string[];
+    shiftSelectionMode: string;
+    currency: string;
+  }>>> {
     return this.service.listAvailablePlans(libraryId, extractVerifiedActor(req));
   }
 }

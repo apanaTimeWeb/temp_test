@@ -29,7 +29,14 @@ export interface ManagerGroupSqlRow {
 
 export interface ManagerGroupOptionsPayload {
   readonly branchId?: string;
-  readonly plans: ReadonlyArray<{ id: string; name: string; priceMinor: number }>;
+  readonly plans: ReadonlyArray<{
+    id: string;
+    name: string;
+    priceMinor: number;
+    comparePriceMinor?: number | null;
+    applicableShiftIds?: string[];
+    shiftSelectionMode?: string;
+  }>;
   readonly shifts: ReadonlyArray<{ id: string; name: string }>;
   readonly availableSeats: ReadonlyArray<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;
   readonly seats: ReadonlyArray<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;

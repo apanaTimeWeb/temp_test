@@ -11,7 +11,9 @@ export interface ManagerFinanceRenewalRowDomain {
   planName: string;
   planPriceMinor: number;
   dueFeeMinor: number;
+  shiftId?: string | null;
   shiftName: string;
+  shiftMonthlyPriceMinor?: number;
   seatCode: string;
   expiryDate: string;
   lastPaymentDate: string | null;

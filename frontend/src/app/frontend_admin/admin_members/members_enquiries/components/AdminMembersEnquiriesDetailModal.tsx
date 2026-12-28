@@ -101,7 +101,7 @@ export default function AdminMembersEnquiriesDetailModal({
             {(resolvedEnquiry.status === 'Visited' || resolvedEnquiry.status === 'Interested') && (
               <Link
                 data-testid="admin_members_enquiries-detail_modal-convert"
-                href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(resolvedEnquiry.name, resolvedEnquiry.phone)}
+                href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(resolvedEnquiry.name, resolvedEnquiry.phone, resolvedEnquiry.id, resolvedEnquiry.branchId)}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 title={tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
               >

@@ -143,24 +143,64 @@ export class ManagerFinanceRenewalsReadRepository {
     return { id: row.id, fineType: row.fineType, remainingMinor, currency: row.currency || 'INR', status: row.status };
   }
 
-  /** Lists active membership plans inside tenant scope for the renewal checkout selector. */
+  /** Lists active membership plans inside tenant scope for the renewal checkout selector (with shift binding metadata). */
   async listAvailablePlans(
     manager: EntityManager,
     libraryId: string,
-  ): Promise<Array<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string }>> {
+  ): Promise<Array<{
+    id: string;
+    name: string;
+    durationDays: number;
+    priceMinor: number;
+    comparePriceMinor: number | null;
+    applicableShiftIds: string[];
+    shiftSelectionMode: string;
+    currency: string;
+  }>> {
     const rows = (await manager.query(
       `SELECT id::text AS id, name, COALESCE(duration_days, 30)::int AS "durationDays",
-              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", currency
+              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText",
+              compare_price_minor::bigint::text AS "comparePriceMinorText",
+              applicable_shift_ids AS "applicableShiftIds",
+              COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS "shiftSelectionMode",
+              currency
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid
+          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+          AND deleted_at IS NULL
         ORDER BY duration_days ASC, name ASC, id ASC
         LIMIT 100`,
       [libraryId],
-    )) as Array<{ id: string; name: string; durationDays: number; priceMinorText: string; currency: string }>;
+    )) as Array<{
+      id: string;
+      name: string;
+      durationDays: number;
+      priceMinorText: string;
+      comparePriceMinorText: string | null;
+      applicableShiftIds: unknown;
+      shiftSelectionMode: string;
+      currency: string;
+    }>;
     return rows.map((r) => {
       const pBig = BigInt(r.priceMinorText || '0');
       const priceMinor = pBig > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(pBig);
-      return { id: r.id, name: r.name, durationDays: r.durationDays, priceMinor, currency: r.currency || 'INR' };
+      const cmpBig = r.comparePriceMinorText ? BigInt(r.comparePriceMinorText) : null;
+      const comparePriceMinor = cmpBig !== null && cmpBig > 0n
+        ? (cmpBig > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(cmpBig))
+        : null;
+      const applicableShiftIds = Array.isArray(r.applicableShiftIds)
+        ? r.applicableShiftIds.map((x) => String(x).trim()).filter(Boolean)
+        : [];
+      return {
+        id: r.id,
+        name: r.name,
+        durationDays: r.durationDays,
+        priceMinor,
+        comparePriceMinor,
+        applicableShiftIds,
+        shiftSelectionMode: r.shiftSelectionMode || 'ALL_SHIFTS',
+        currency: r.currency || 'INR',
+      };
     });
   }
 }

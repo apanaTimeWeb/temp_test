@@ -30,6 +30,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   onClearCoupon,
   defaultRegistrationFee,
   defaultSecurityDeposit,
+  lockerPolicySecurityDeposit,
   durationDays = 30,
   selectedPlanLabel,
 }: ManagerMembersNewAdmissionAdmissionPaymentSectionProps) {
@@ -111,6 +112,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             watchedSecurityDeposit={watchedSecurityDeposit || ''}
             watchedLocker={watchedLocker}
             defaultSecurityDeposit={defaultSecurityDeposit}
+            lockerPolicySecurityDeposit={lockerPolicySecurityDeposit}
           />
 
           <div className="mgr-form-field">

@@ -113,7 +113,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
         <div className="flex flex-wrap items-center gap-2">
           {(enquiry.status === 'Visited' || enquiry.status === 'Interested') && (
-            <Link data-testid="admin_members_enquiries-detail_page-convert" href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2.5 text-xs font-semibold text-primary-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <Link data-testid="admin_members_enquiries-detail_page-convert" href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone, enquiry.id, enquiry.branchId)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2.5 text-xs font-semibold text-primary-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               <UserPlus size={15} strokeWidth={2} aria-hidden="true" />
               {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
             </Link>

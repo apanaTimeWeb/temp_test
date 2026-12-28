@@ -22,11 +22,43 @@ const MEMBER_RETURNING_COLS = `
   total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
   currency, consecutive_absent_days, created_at`;
 
+function assertDirectoryPlanShiftEligibility(
+  plan: { name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null },
+  shiftId: string | null | undefined,
+): void {
+  const mode = (plan.shift_selection_mode ?? 'ALL_SHIFTS').trim().toUpperCase();
+  const bound = Array.isArray(plan.applicable_shift_ids)
+    ? plan.applicable_shift_ids.map((x) => String(x ?? '').trim()).filter(Boolean)
+    : [];
+  if (bound.length === 0 || mode === 'ALL_SHIFTS') return;
+  if (!shiftId) {
+    throw new AdminMembersDirectoryConflictException(
+      `Selected plan "${plan.name ?? ''}" requires a matching shift to be assigned`,
+    );
+  }
+  if (mode === 'ALL_COMBO' && bound.length > 1) {
+    throw new AdminMembersDirectoryConflictException(
+      `Selected plan "${plan.name ?? ''}" is a multi-shift combo bundle and cannot be assigned to a single shift`,
+    );
+  }
+  if (!bound.includes(shiftId.trim())) {
+    throw new AdminMembersDirectoryConflictException(
+      `Selected plan "${plan.name ?? ''}" is not eligible for the selected shift`,
+    );
+  }
+}
+
 export async function insertMemberAndClaimResources(manager: EntityManager, input: MemberCreateInput): Promise<AdminMembersDirectoryDomain> {
   await assertAdminApplicantNotBlacklisted(manager, input.libraryId, input.branchId, input.phone);
   if (input.planId) {
-    const pRows = (await manager.query(`SELECT id::text AS id FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.planId])) as Array<{ id: string }>;
+    const pRows = (await manager.query(
+      `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [input.libraryId, input.planId],
+    )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
     if (!pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+    assertDirectoryPlanShiftEligibility(pRows[0], input.shiftId);
   }
   if (input.shiftId) {
     const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.branchId, input.shiftId])) as Array<{ id: string }>;
@@ -114,9 +146,17 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   )) as Array<{ branch_id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null; plan_id: string | null; expiry_date: string | null }>;
   const cur = curRows[0];
   if (!cur) return null;
-  if (patch.planId) {
-    const pRows = (await manager.query(`SELECT id::text AS id FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, patch.planId])) as Array<{ id: string }>;
-    if (!pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+  const nextPlanId = patch.planId ?? cur.plan_id;
+  const nextShiftId = patch.shiftId ?? cur.shift_id;
+  if (patch.planId || (patch.shiftId && nextPlanId)) {
+    const pRows = (await manager.query(
+      `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, nextPlanId],
+    )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
+    if (patch.planId && !pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+    if (pRows[0]) assertDirectoryPlanShiftEligibility(pRows[0], nextShiftId);
   }
   if (patch.shiftId) {
     const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, cur.branch_id, patch.shiftId])) as Array<{ id: string }>;

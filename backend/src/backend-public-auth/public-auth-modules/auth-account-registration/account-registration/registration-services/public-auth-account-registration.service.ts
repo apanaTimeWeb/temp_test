@@ -219,6 +219,20 @@ export class PublicAuthAccountRegistrationService {
           throw new PublicAuthRegistrationRoleProvisioningException();
         }
 
+        const pwPolicy = typeof this.readRepository.findPlatformPasswordPolicy === 'function'
+          ? await this.readRepository.findPlatformPasswordPolicy(manager)
+          : null;
+        if (pwPolicy) {
+          const violations: string[] = [];
+          if (dto.password.length < pwPolicy.minLength) violations.push(`Password must be at least ${pwPolicy.minLength} characters`);
+          if (pwPolicy.requireUpper && !/[A-Z]/.test(dto.password)) violations.push('Password must include an uppercase letter');
+          if (pwPolicy.requireNumbers === true && !/\d/.test(dto.password)) violations.push('Password must include a number');
+          if (pwPolicy.requireSymbol && !/[^A-Za-z0-9\s]/.test(dto.password)) violations.push('Password must include a special symbol');
+          if (violations.length > 0) {
+            throw new PublicAuthRegistrationValidationException(violations.join('; '), { password: violations });
+          }
+        }
+
         const userId = randomUUID();
         const registrationId = randomUUID();
         const passwordHash = await PublicAuthAccountRegistrationService.hashPassword(dto.password);
