@@ -41,7 +41,7 @@ export function AdminSeatsMatrixHeader({
               : tOr('headerTitleBranch', `${activeBranchFilter} · Floor Plan & Seat Matrix`, { branch: activeBranchFilter })}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary">
-            {tOr('headerSubtitle', 'Visual desk layout, 4-shift real-time occupancy (Morning, Afternoon, Evening, Night), and student allocations')}
+            {tOr('headerSubtitle', 'Visual desk layout, real-time shift occupancy, and student allocations')}
           </p>
         </div>
 

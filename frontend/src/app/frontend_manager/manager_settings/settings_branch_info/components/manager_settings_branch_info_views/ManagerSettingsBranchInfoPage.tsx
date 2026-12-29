@@ -24,7 +24,7 @@ import { toast } from '@/lib/toast';
 /** Main branch information dashboard view with live Wi-Fi QR standee and clipboard actions. */
 export default function ManagerSettingsBranchInfoPage() {
   const tManagerUi = useTranslations('manager.manager_branch_info.ui');
-  const { branchData, isLoading, isError, isWifiError, isSaving, refetch, saveWifiSettings } = useManagerBranchInfoForm();
+  const { branchData, isLoading, isError, isWifiError, hasWifiPassword, isSaving, refetch, revealWifiCredentials, saveWifiSettings } = useManagerBranchInfoForm();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const [isWifiModalOpen, setIsWifiModalOpen] = useState(false);
@@ -136,7 +136,10 @@ export default function ManagerSettingsBranchInfoPage() {
           <button
             type="button"
             data-testid="manager_settings_branch_info-btn-wifi-standee"
-            onClick={() => setIsWifiModalOpen(true)}
+            onClick={() => {
+          void revealWifiCredentials();
+          setIsWifiModalOpen(true);
+        }}
             className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-warning-bg hover:opacity-80 text-warning border border-warning motion-safe:transition-all cursor-pointer shadow-sm"
             title={tManagerUi('open_wifi_standee_title')}
           >
@@ -189,7 +192,10 @@ export default function ManagerSettingsBranchInfoPage() {
         branchData={branchData}
         copiedKey={copiedKey}
         onCopy={(text, label, key) => void copyToClipboard(text, label, key)}
-        onOpenWifiModal={() => setIsWifiModalOpen(true)}
+        onOpenWifiModal={() => {
+          void revealWifiCredentials();
+          setIsWifiModalOpen(true);
+        }}
       />
 
       <ManagerSettingsBranchInfoKpis branchData={branchData} />
@@ -204,14 +210,21 @@ export default function ManagerSettingsBranchInfoPage() {
         <div className="lg:col-span-5 space-y-4">
           <ManagerSettingsBranchInfoWifiCard
             wifiConfig={wifiConfig}
+            hasWifiPassword={hasWifiPassword}
             wifiFrequency={branchData.wifiFrequency}
             pageQrSvg={pageQrState.svg}
             qrUnavailableReason={pageQrState.reason}
             showPagePassword={showPagePassword}
-            setShowPagePassword={setShowPagePassword}
+            setShowPagePassword={(next) => {
+              if (next) void revealWifiCredentials();
+              setShowPagePassword(next);
+            }}
             copiedKey={copiedKey}
             onCopy={(text, label, key) => void copyToClipboard(text, label, key)}
-            onOpenModal={() => setIsWifiModalOpen(true)}
+            onOpenModal={() => {
+              void revealWifiCredentials();
+              setIsWifiModalOpen(true);
+            }}
           />
           <ManagerSettingsBranchInfoContactsAndAudit branchData={branchData} />
         </div>

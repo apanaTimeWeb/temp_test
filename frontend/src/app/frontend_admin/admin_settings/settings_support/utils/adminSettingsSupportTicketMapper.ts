@@ -4,10 +4,31 @@ import { displayValue } from '@/lib/display_value';
 export type SupportTicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type SupportTicketLifecycleStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
 
+export type SupportTicketMessageRole =
+  | 'tenant_admin'
+  | 'library_admin'
+  | 'manager'
+  | 'branch_manager'
+  | 'admin'
+  | 'superadmin'
+  | 'support_agent'
+  | 'system';
+
+const ALLOWED_PUBLIC_ROLES = new Set<SupportTicketMessageRole>([
+  'tenant_admin',
+  'library_admin',
+  'manager',
+  'branch_manager',
+  'admin',
+  'superadmin',
+  'support_agent',
+  'system',
+]);
+
 export interface LiveSupportTicketMessage {
   id: string;
   sender: string;
-  role: 'tenant_admin' | 'support_agent' | 'system';
+  role: SupportTicketMessageRole;
   timestamp: string;
   text: string;
 }
@@ -50,8 +71,10 @@ function mapPublicMessages(raw: unknown): LiveSupportTicketMessage[] {
   for (const entry of raw) {
     if (!entry || typeof entry !== 'object') continue;
     const msg = entry as Record<string, unknown>;
-    const role = String(msg.role ?? '').trim().toLowerCase();
-    if (role !== 'tenant_admin' && role !== 'support_agent' && role !== 'system') continue;
+    const isInternal = msg.isInternalNote;
+    if (isInternal !== undefined && isInternal !== false && String(isInternal).toLowerCase() !== 'false') continue;
+    const role = String(msg.role ?? '').trim().toLowerCase() as SupportTicketMessageRole;
+    if (!ALLOWED_PUBLIC_ROLES.has(role)) continue;
     const text = String(msg.text ?? '').trim();
     if (!text) continue;
     out.push({

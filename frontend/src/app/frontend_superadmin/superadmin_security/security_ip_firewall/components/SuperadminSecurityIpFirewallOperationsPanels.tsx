@@ -186,7 +186,9 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-text-primary">{rule.reason}</td>
-                        <td className="py-3.5 px-4 text-text-secondary text-xs font-mono whitespace-nowrap">{rule.date}</td>
+                        <td className="py-3.5 px-4 text-text-secondary text-xs font-mono whitespace-nowrap">
+                          {Number.isNaN(Date.parse(rule.date)) ? rule.date : new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(rule.date))}
+                        </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"

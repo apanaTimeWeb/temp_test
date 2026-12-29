@@ -113,6 +113,18 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 }
             }, async (tx, subInput) => {
                 await subscriptionBootstrap.attachInitialSubscription(tx, subInput);
+            }, async userIds => {
+                try {
+                    await Promise.allSettled(userIds.flatMap(uid => {
+                        const norm = uid.toLowerCase();
+                        return [
+                            authCache.delByPrefix(`session:${norm}:`),
+                            authCache.delByPrefix(`perms:${norm}:`),
+                        ];
+                    }));
+                } catch {
+                    logger.warn('LIBRARY.USER_AUTH_CACHE.INVALIDATE_FAILED');
+                }
             });
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }

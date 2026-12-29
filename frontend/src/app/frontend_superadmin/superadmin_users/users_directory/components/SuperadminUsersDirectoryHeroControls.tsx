@@ -88,7 +88,7 @@ export default function SuperadminUsersDirectoryHeroControls({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">{t('COPY.USERS_ACCESS_CONTROL')}</h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success whitespace-nowrap shrink-0">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 <span>RBAC Active</span>
               </span>

@@ -213,7 +213,7 @@ export function ManagerSeatsMatrixTableView({
           Showing {filteredTableSeats.length === 0 ? 0 : page * pageSize + 1}–
           {Math.min((page + 1) * pageSize, filteredTableSeats.length)} of {filteredTableSeats.length} results
         </span>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 w-full sm:w-auto">
           <div className="flex items-center gap-1.5">
             <label htmlFor="rows-per-page-seats-matrix" className="text-xs text-text-secondary whitespace-nowrap">
               Rows per page:
@@ -239,7 +239,7 @@ export function ManagerSeatsMatrixTableView({
             >
               Previous
             </button>
-            <span className="text-xs text-text-secondary px-1">
+            <span className="text-xs text-text-secondary px-1 whitespace-nowrap">
               Page {page + 1} of {totalTablePages}
             </span>
             <button

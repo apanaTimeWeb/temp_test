@@ -4,7 +4,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
-import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional, UnauthorizedException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -316,24 +316,26 @@ export class PublicAuthAccountRegistrationService {
     const bearer = /^Bearer\s+(\S+)$/i.exec((authorizationHeader ?? '').trim())?.[1];
     const jwtSecret = resolveRuntimeJwtSecret();
     if (!bearer || !jwtSecret) {
-      throw new PublicAuthRegistrationValidationException('Valid Bearer access token is required');
+      throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Valid Bearer access token is required' });
     }
     const parts = bearer.split('.');
-    if (parts.length !== 3) throw new PublicAuthRegistrationValidationException('Invalid access token');
+    if (parts.length !== 3) {
+      throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Invalid access token' });
+    }
     const expectedSig = createHmac('sha256', jwtSecret).update(`${parts[0]}.${parts[1]}`).digest('base64url');
     const actualBuf = Buffer.from(parts[2]);
     const expectedBuf = Buffer.from(expectedSig);
     if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
-      throw new PublicAuthRegistrationValidationException('Invalid access token signature');
+      throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Invalid access token signature' });
     }
     let claims: Record<string, unknown>;
     try {
       claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as Record<string, unknown>;
     } catch {
-      throw new PublicAuthRegistrationValidationException('Invalid access token payload');
+      throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Invalid access token payload' });
     }
     if (claims.tokenType === 'refresh' || (typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now())) {
-      throw new PublicAuthRegistrationValidationException('Access token expired or invalid');
+      throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Access token expired or invalid' });
     }
     const userId = typeof claims.sub === 'string' ? claims.sub.trim() : '';
     const name = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.name ?? ''));

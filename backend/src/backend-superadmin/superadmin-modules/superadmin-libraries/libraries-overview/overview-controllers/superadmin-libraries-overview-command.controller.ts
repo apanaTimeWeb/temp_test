@@ -8,6 +8,7 @@ import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin
 import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { uuid } from '@/core/database/database-policy.js';
 import { CorePlatformRequestService, newRequestId } from '@/core/http/services/core-platform-request.service.js';
 import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
 
@@ -120,6 +121,7 @@ export class LibraryDirectoryCommandController {
   @Post(':id/admin-account')
   @Header('Cache-Control', 'no-store')
   async createAdminAccount(@Param('id') id: string, @Req() req: Request, @Body() body: unknown, @Res({ passthrough: true }) res: Response) {
+    if (!uuid(id)) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const { caller, key, operations } = await this.prepare(req);
     try {
       const receipt = await operations.createAdminAccount(id, key, body);
@@ -137,6 +139,7 @@ export class LibraryDirectoryCommandController {
   @Post(':id/impersonate')
   @Header('Cache-Control', 'no-store')
   async startImpersonation(@Param('id') id: string, @Req() req: Request, @Body() body: unknown, @Res({ passthrough: true }) res: Response) {
+    if (!uuid(id)) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const { caller, key, operations } = await this.prepare(req);
     try {
       const receipt = await operations.startImpersonation(id, key, body);

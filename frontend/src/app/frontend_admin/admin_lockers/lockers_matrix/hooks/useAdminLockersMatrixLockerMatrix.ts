@@ -70,7 +70,7 @@ export function useAdminLockersLockerMatrix(branchId?: string) {
               : undefined;
         return {
           uuid: item.id !== undefined ? String(item.id) : undefined,
-          id: item.lockerNumber.replace(/^L-/, ''),
+          id: item.lockerNumber,
           status,
           student: studentName,
           smartId: typeof rec.smartId === 'string' && rec.smartId.trim() ? rec.smartId : undefined,

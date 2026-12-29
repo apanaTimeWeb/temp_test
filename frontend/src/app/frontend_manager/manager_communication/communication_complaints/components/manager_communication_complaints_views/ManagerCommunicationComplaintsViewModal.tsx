@@ -233,7 +233,7 @@ export function ManagerCommunicationComplaintsViewModal({
                   onEscalateHq(viewItem);
                 }}
                 className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-info-bg text-info-text border border-info cursor-pointer"
-                aria-label={tUi('aria_escalate_hq', { id: viewItem.id })}
+                aria-label={tUi('aria_escalate_hq', { id: viewItem.id.slice(0, 8).toUpperCase() })}
               >
                 <ArrowUpRight size={13} aria-hidden="true" />
                 <span>{tUi('action_escalate_hq')}</span>
@@ -247,7 +247,7 @@ export function ManagerCommunicationComplaintsViewModal({
                   onStatusChange(viewItem.id, 'Open');
                 }}
                 className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-warning-bg text-warning-text border border-warning cursor-pointer"
-                aria-label={tUi('aria_reopen', { id: viewItem.id })}
+                aria-label={tUi('aria_reopen', { id: viewItem.id.slice(0, 8).toUpperCase() })}
               >
                 <RotateCcw size={13} aria-hidden="true" />
                 <span>{tUi('action_reopen')}</span>

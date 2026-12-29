@@ -27,7 +27,20 @@ export function buildPendingCols(
   isMutating = false,
 ): NativeColumn[] {
   return [
-    { field: 'id', headerName: tManagerUi('fine_id'), width: 110 },
+    {
+      field: 'id',
+      headerName: tManagerUi('fine_id'),
+      width: 120,
+      cellRenderer: (p: NativeCellParams) => {
+        const raw = String(p.value ?? '');
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw);
+        return (
+          <span className="font-mono text-xs font-semibold text-text-primary" title={raw}>
+            {isUuid ? `FN-${raw.slice(0, 8).toUpperCase()}` : (raw || '—')}
+          </span>
+        );
+      },
+    },
     { field: 'member', headerName: tManagerUi('member_6853c9'), flex: 1 },
     { field: 'type', headerName: tManagerUi('type'), flex: 1, valueFormatter: (p) => translateFineType(p.value) },
     { field: 'amount', headerName: tManagerUi('amount_43dc85'), width: 110, valueFormatter: (p: NativeCellParams) => formatCurrency(Number(p.value ?? 0)) },

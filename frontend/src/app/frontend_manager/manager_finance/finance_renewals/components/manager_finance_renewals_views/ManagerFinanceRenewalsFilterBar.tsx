@@ -71,7 +71,7 @@ export default function ManagerFinanceRenewalsFilterBar({
             type="text"
             aria-label="Search student, smart ID, or plan"
             aria-describedby={countId}
-            placeholder="Search student, smart ID, or plan..."
+            placeholder="Search name, ID, plan..."
             className="mgr-input !pl-10 !pr-11 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
@@ -141,7 +141,7 @@ export default function ManagerFinanceRenewalsFilterBar({
         )}
         </div>
 
-        <span id={countId} className="mgr-badge mgr-badge--info font-mono text-xs shrink-0">
+        <span id={countId} className="mgr-badge mgr-badge--info !normal-case font-mono text-xs shrink-0">
           {searchedCount} of {totalVisibleCount}
         </span>
       </div>

@@ -53,10 +53,16 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     },
   ): Promise<void> {
     const outboxId = randomUUID();
+    const candidateLibId = toNullableUuid(input.libraryId);
+    let verifiedLibId: string | null = null;
+    if (candidateLibId) {
+      const libRows = extractReturningRows<{ id?: string }>(await query('SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1', [candidateLibId]));
+      if (libRows.length > 0) verifiedLibId = candidateLibId;
+    }
     await query(
       `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, device, detail, library_id, old_value, new_value, ip_address, created_at)
        VALUES ($1, $2, $3, $4, NOW(), 'SUCCESS', 'tenant_feature_override', $5::text, $6, NULL, NULL, $7, $8, NULL, $9::jsonb, NULL, NOW())`,
-      [randomUUID(), toNullableUuid(input.actorId), input.actorRole, input.operation, input.resourceId, randomUUID(), input.detail, toNullableUuid(input.libraryId), JSON.stringify(input.payload)],
+      [randomUUID(), toNullableUuid(input.actorId), input.actorRole, input.operation, input.resourceId, randomUUID(), input.detail, verifiedLibId, JSON.stringify(input.payload)],
     );
     await query(
       `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, published_at, attempt_count, status)

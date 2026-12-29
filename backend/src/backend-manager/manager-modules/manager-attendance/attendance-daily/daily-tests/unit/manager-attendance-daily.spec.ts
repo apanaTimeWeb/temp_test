@@ -257,7 +257,7 @@ describe('ManagerAttendanceDaily behavioral unit suite', () => {
     );
     assert.equal(bulk.data.length, 1);
     const insertSql = insertCalls.find((s) => s.includes('INSERT INTO public.manager_member_attendances')) ?? '';
-    assert.match(insertSql, /ON CONFLICT \(library_id, member_id, attendance_date\) WHERE deleted_at IS NULL/);
+    assert.match(insertSql, /ON CONFLICT \(library_id, member_id, attendance_date, COALESCE\(shift_id, '00000000-0000-0000-0000-000000000000'::uuid\)\) WHERE deleted_at IS NULL/);
     assert.equal(insertSql.includes('deleted_at = NULL'), false);
 
     // Client-supplied overstayFineMinor rejected without matching policy

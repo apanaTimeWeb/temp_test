@@ -87,6 +87,7 @@ export async function runScheduledAutoInvoiceSweep(dataSource: DataSource, now: 
        JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
        LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
       WHERE s.deleted_at IS NULL
+        AND UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'
         AND COALESCE(s.recurring_amount_minor, 0) > 0
         AND (s.starts_at IS NULL OR s.starts_at <= $2::timestamptz)
         AND (

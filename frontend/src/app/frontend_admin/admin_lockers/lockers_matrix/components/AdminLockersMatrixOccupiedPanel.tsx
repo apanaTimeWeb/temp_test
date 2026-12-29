@@ -84,7 +84,7 @@ export function AdminLockersMatrixOccupiedPanel({
       <div className="grid grid-cols-2 gap-2.5 text-xs">
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Contact Phone</span>
-          <p className="mt-1 font-mono font-medium text-text-primary">{displayValue(locker.phone, '—')}</p>
+          <p className="mt-1 font-mono font-medium text-text-primary">{locker.phone ? (locker.phone.replace(/\D/g, '').length >= 4 ? `••••••${locker.phone.replace(/\D/g, '').slice(-4)}` : locker.phone) : '—'}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Library Shift</span>
@@ -99,6 +99,13 @@ export function AdminLockersMatrixOccupiedPanel({
           <p className="mt-1 font-mono text-success-text font-semibold">{displayValue(locker.keyNumber ? `${locker.keyNumber} · ${locker.expiry ?? 'Active'}` : locker.expiry, '—')}</p>
         </div>
       </div>
+
+      {locker.lostKeyReported && (
+        <div className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text flex items-center justify-between">
+          <span>Lost Key Reported</span>
+          <span className="font-mono">{formatAdminLockersMatrixCurrency(locker.lostKeyFine ?? 0, locale)}</span>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 mt-2">
         <button

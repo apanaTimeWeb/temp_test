@@ -143,7 +143,7 @@ export function ManagerCommunicationComplaintsTableRow({
               disabled={!onStatusChange}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-warning bg-warning-bg text-warning-text cursor-pointer disabled:opacity-50"
               title={tUi('action_mark_in_progress')}
-              aria-label={tUi('aria_mark_in_progress', { id: complaint.id })}
+              aria-label={tUi('aria_mark_in_progress', { id: complaint.id.slice(0, 8).toUpperCase() })}
             >
               <RefreshCw size={14} aria-hidden="true" />
             </button>
@@ -161,7 +161,7 @@ export function ManagerCommunicationComplaintsTableRow({
               }
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text cursor-pointer"
               title={tUi('action_resolve_whatsapp')}
-              aria-label={tUi('aria_mark_resolved', { id: complaint.id })}
+              aria-label={tUi('aria_mark_resolved', { id: complaint.id.slice(0, 8).toUpperCase() })}
             >
               <CheckCircle size={14} aria-hidden="true" />
             </button>
@@ -173,7 +173,7 @@ export function ManagerCommunicationComplaintsTableRow({
               onClick={() => onEscalateHq(complaint)}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text cursor-pointer"
               title={tUi('action_escalate_hq')}
-              aria-label={tUi('aria_escalate_hq', { id: complaint.id })}
+              aria-label={tUi('aria_escalate_hq', { id: complaint.id.slice(0, 8).toUpperCase() })}
             >
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
@@ -185,7 +185,7 @@ export function ManagerCommunicationComplaintsTableRow({
               onClick={() => onStatusChange(complaint.id, 'Open')}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-warning bg-warning-bg text-warning-text cursor-pointer"
               title={tUi('action_reopen')}
-              aria-label={tUi('aria_reopen', { id: complaint.id })}
+              aria-label={tUi('aria_reopen', { id: complaint.id.slice(0, 8).toUpperCase() })}
             >
               <RotateCcw size={14} aria-hidden="true" />
             </button>

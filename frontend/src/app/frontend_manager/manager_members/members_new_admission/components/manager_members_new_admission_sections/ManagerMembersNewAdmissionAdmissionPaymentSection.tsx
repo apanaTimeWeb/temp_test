@@ -72,9 +72,9 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
       <div className="mgr-card-body">
         <div className="mgr-form-grid">
           <div className="mgr-form-field">
-            <label className="mgr-label flex items-center justify-between" htmlFor="admission-plan-summary">
+            <label className="mgr-label flex items-center justify-between gap-2" htmlFor="admission-plan-summary">
               <span>{tManagerUi('subscription_plan')}</span>
-              <a href="#manager-admission-plan-mode-title" className="text-xs font-semibold text-primary-text hover:underline">
+              <a href="#manager-admission-plan-mode-title" className="text-xs font-semibold text-primary-text hover:underline shrink-0">
                 Change at top
               </a>
             </label>

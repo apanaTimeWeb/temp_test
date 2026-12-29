@@ -3,7 +3,16 @@
 
 import type { AdminSettingsSupportTicketMessage } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 
-const PUBLIC_MESSAGE_ROLES = new Set(['tenant_admin', 'support_agent', 'system']);
+const PUBLIC_MESSAGE_ROLES = new Set([
+  'tenant_admin',
+  'library_admin',
+  'manager',
+  'branch_manager',
+  'admin',
+  'superadmin',
+  'support_agent',
+  'system',
+]);
 
 function readSafeOwnValue(obj: Record<string, unknown>, key: string): { ok: true; value: unknown } | { ok: false } {
   const desc = Object.getOwnPropertyDescriptor(obj, key);

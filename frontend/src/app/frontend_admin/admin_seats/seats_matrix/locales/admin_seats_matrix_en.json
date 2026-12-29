@@ -137,7 +137,7 @@
     "toastBulkFailed": "{count} seat(s) failed: {error}",
     "headerTitleAll": "Library Management · Seat Matrix",
     "headerTitleBranch": "{branch} · Floor Plan & Seat Matrix",
-    "headerSubtitle": "Visual desk layout, 4-shift real-time occupancy (Morning, Afternoon, Evening, Night), and student allocations",
+    "headerSubtitle": "Visual desk layout, real-time shift occupancy, and student allocations",
     "viewFloorPlan": "Floor Plan",
     "viewTable": "Table View",
     "bulkGenerateTitle": "Bulk Generate consecutive desks for new hall/branch",

@@ -86,8 +86,11 @@ export function useSuperadminCommunicationNoticesColumns({
       headerName: tCopy('COPY.NOTICES_AUDIENCE_COLUMN'),
       width: 210,
       cellRenderer: (p: ICellRendererParams) => {
+        const targetCount = p.data.targetLibraryIds?.length ?? p.data.targetLibrariesCount ?? 0;
+        const rawLibLabel = tCopy('COPY.NOTICES_LIBRARIES_SHORT');
+        const libLabel = targetCount === 1 && rawLibLabel === 'Libraries' ? 'Library' : rawLibLabel;
         const scopeLabel = p.data.audienceScope === 'SPECIFIC_LIBRARIES'
-          ? `${p.data.targetLibraryIds?.length ?? p.data.targetLibrariesCount ?? 0} ${tCopy('COPY.NOTICES_LIBRARIES_SHORT')}`
+          ? `${targetCount} ${libLabel}`
           : tCopy('COPY.NOTICES_AUDIENCE_ALL_SHORT');
         const roles = (p.data.targetRoles ?? ['ADMIN', 'MANAGER'])
           .map((r) => (r === 'ADMIN' ? 'Admin' : 'Manager'))

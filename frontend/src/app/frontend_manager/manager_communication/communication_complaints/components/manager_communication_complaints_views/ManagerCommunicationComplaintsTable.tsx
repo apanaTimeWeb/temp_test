@@ -124,7 +124,7 @@ export function ManagerCommunicationComplaintsTable({
                     type="button"
                     onClick={() => onEscalateHq(complaint)}
                     className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-info bg-info-bg text-xs font-semibold text-info-text cursor-pointer"
-                    aria-label={tUi('aria_escalate_hq', { id: complaint.id })}
+                    aria-label={tUi('aria_escalate_hq', { id: complaint.id.slice(0, 8).toUpperCase() })}
                   >
                     <ArrowUpRight size={14} aria-hidden="true" /> {tUi('action_escalate_hq')}
                   </button>
@@ -134,7 +134,7 @@ export function ManagerCommunicationComplaintsTable({
                     type="button"
                     onClick={() => onStatusChange(complaint.id, 'Open')}
                     className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-warning bg-warning-bg text-xs font-semibold text-warning-text cursor-pointer"
-                    aria-label={tUi('aria_reopen', { id: complaint.id })}
+                    aria-label={tUi('aria_reopen', { id: complaint.id.slice(0, 8).toUpperCase() })}
                   >
                     <RotateCcw size={14} aria-hidden="true" /> {tUi('action_reopen')}
                   </button>

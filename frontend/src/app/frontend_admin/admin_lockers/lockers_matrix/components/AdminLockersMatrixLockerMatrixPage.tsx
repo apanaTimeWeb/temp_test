@@ -59,10 +59,10 @@ export function AdminLockersLockerMatrixPage() {
 
   const policyQuery = useAdminLockerPolicy(selectedBranchId);
   const pricingPolicy: LockerPricingPolicy = useMemo(() => ({
-    monthlyRent: policyQuery.data?.monthlyRent ?? 200,
-    securityDeposit: policyQuery.data?.securityDeposit ?? 500,
-    lostKeyFee: policyQuery.data?.lostKeyFee ?? 150,
-    lateFeePerDay: policyQuery.data?.lateFeePerDay ?? 20,
+    monthlyRent: policyQuery.data?.monthlyRent ?? 0,
+    securityDeposit: policyQuery.data?.securityDeposit ?? 0,
+    lostKeyFee: policyQuery.data?.lostKeyFee ?? 0,
+    lateFeePerDay: policyQuery.data?.lateFeePerDay ?? 0,
     branchName: selectedBranch?.name ?? 'All Branches',
     currency: policyQuery.data?.currency ?? 'INR',
   }), [policyQuery.data, selectedBranch?.name]);

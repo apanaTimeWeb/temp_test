@@ -70,6 +70,14 @@ export class SuperadminAnalyticsBillingReportsWriteRepository {
           : [];
         const verifiedActorId = actorRows[0]?.id ?? null;
 
+        const libRows = candidateLibraryId
+          ? ((await manager.query(
+              `SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1`,
+              [candidateLibraryId],
+            )) as Array<{ id: string }>)
+          : [];
+        const verifiedLibraryId = libRows[0]?.id ?? null;
+
         await manager.query(
           `INSERT INTO public.audit_logs (
              id, actor_id, actor_role, operation, occurred_at, outcome,
@@ -84,7 +92,7 @@ export class SuperadminAnalyticsBillingReportsWriteRepository {
             input.format,
             requestId,
             input.reason ?? `Exported ${input.recordCount} billing analytics records (${input.format})`,
-            candidateLibraryId,
+            verifiedLibraryId,
             safeIp,
           ],
         );

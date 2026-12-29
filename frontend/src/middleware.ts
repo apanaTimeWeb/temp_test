@@ -39,7 +39,14 @@ export function middleware(request: NextRequest) {
 
   const refreshCookie = request.cookies.get(REFRESH_COOKIE_NAME)?.value?.trim() ?? '';
   if (!refreshCookie || isTokenExpiredOrMalformed(refreshCookie)) {
-    const loginUrl = new URL('/auth/login', request.url);
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/auth/login';
+    loginUrl.search = '';
+    const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+    const hostHeader = forwardedHost || request.headers.get('host')?.trim();
+    if (hostHeader) {
+      loginUrl.host = hostHeader;
+    }
     return NextResponse.redirect(loginUrl);
   }
 

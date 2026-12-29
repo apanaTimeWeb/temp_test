@@ -8,6 +8,7 @@ import { createAdminSettingsSupportHarness } from '@/backend-admin/admin-modules
 import { AdminSettingsSupportQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-controllers/admin-settings-support-query.controller.js';
 import { mapAdminSettingsSupportListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-rag.mapper.js';
 import { AdminSettingsSupportMapper } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
+import { filterAdminPublicMessages } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-sync.helper.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
 import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
@@ -162,5 +163,21 @@ describe('AdminSettingsSupport unit suite', () => {
     assert.equal(outboxCalls[0].sql.includes('$6::int'), true);
     assert.equal(outboxCalls[0].params[5], 1);
     assert.ok(sqls.some((s) => s.includes('admin_support_tickets_priority_enum') && s.includes('admin_support_tickets_status_enum')));
+  });
+
+  it('filterAdminPublicMessages keeps canonical public roles while stripping internal notes and unknown roles', () => {
+    const out = filterAdminPublicMessages([
+      { id: '1', sender: 'Support Team', role: 'superadmin', timestamp: '2026-12-29T10:00:00Z', text: 'SA public reply' },
+      { id: '2', sender: 'Branch Manager', role: 'manager', timestamp: '2026-12-29T10:01:00Z', text: 'Mgr reply' },
+      { id: '3', sender: 'Internal SA', role: 'superadmin', isInternalNote: true, timestamp: '2026-12-29T10:02:00Z', text: 'SECRET' },
+      { id: '4', sender: 'Unknown', role: 'intruder', timestamp: '2026-12-29T10:03:00Z', text: 'BAD' },
+    ]);
+    assert.deepEqual(
+      out.map((m) => [m.id, m.role, m.text]),
+      [
+        ['1', 'superadmin', 'SA public reply'],
+        ['2', 'manager', 'Mgr reply'],
+      ],
+    );
   });
 });

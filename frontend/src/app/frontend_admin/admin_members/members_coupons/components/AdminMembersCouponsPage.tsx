@@ -47,7 +47,17 @@ export default function AdminCouponsPage() {
   const couponsQuery = useAdminCouponsListQuery();
   const { createMutation, updateMutation, deleteMutation } = useAdminCouponsMutations();
   const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranch, isAllBranches } = useAdminBranch();
+  const branchNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const b of branches) map.set(b.id.trim().toLowerCase(), b.name);
+    return map;
+  }, [branches]);
+  const resolveBranchLabel = useCallback((raw?: string | null) => {
+    const trimmed = (raw ?? '').trim();
+    if (!trimmed) return 'All Branches';
+    return branchNameById.get(trimmed.toLowerCase()) ?? trimmed;
+  }, [branchNameById]);
   const couponsKpisQuery = useAdminCouponsKpisQuery(isAllBranches ? undefined : selectedBranch?.id);
 
   const visibleCoupons = useMemo(() => {
@@ -140,13 +150,14 @@ export default function AdminCouponsPage() {
       minWidth: 150,
       sortable: true,
       cellRenderer: ({ data }) => {
-        const branch = data.branchApplicability || 'All Branches';
-        const isGlobal = !branch || ['all', 'all branches'].includes(branch.trim().toLowerCase());
+        const rawBranch = data.branchApplicability || 'All Branches';
+        const isGlobal = !rawBranch || ['all', 'all branches'].includes(rawBranch.trim().toLowerCase());
+        const branchLabel = isGlobal ? 'All Branches' : resolveBranchLabel(rawBranch);
         const badgeClass = isGlobal ? 'border-info bg-info-bg text-info-text' : 'border-border-focus bg-primary-subtle text-primary-text';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeClass}`}>
             <Building2 size={12} aria-hidden="true" />
-            {branch}
+            {branchLabel}
           </span>
         );
       },
@@ -220,7 +231,7 @@ export default function AdminCouponsPage() {
         );
       },
     },
-  ], [locale, t, updateMutation.isPending, handleToggleCoupon]);
+  ], [locale, t, updateMutation.isPending, handleToggleCoupon, resolveBranchLabel]);
 
   return (
     <>

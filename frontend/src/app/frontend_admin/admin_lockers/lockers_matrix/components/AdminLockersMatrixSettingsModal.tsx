@@ -144,7 +144,7 @@ export function AdminLockersMatrixSettingsModal({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <form id="locker-settings-form" onSubmit={handleSave} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-5">
           <div className="space-y-1.5">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Quick Pricing Presets</span>
             <div className="flex flex-wrap gap-2">
@@ -255,24 +255,26 @@ export function AdminLockersMatrixSettingsModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
-            >
-              {t('cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <Save size={15} aria-hidden="true" />
-              <span>{isSaving ? 'Saving...' : 'Save Policy Settings'}</span>
-            </button>
-          </div>
         </form>
+
+        <div className="shrink-0 flex items-center justify-end gap-2.5 border-t border-border bg-card px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+          >
+            {t('cancel')}
+          </button>
+          <button
+            type="submit"
+            form="locker-settings-form"
+            disabled={isSaving}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Save size={15} aria-hidden="true" />
+            <span>{isSaving ? 'Saving...' : 'Save Policy Settings'}</span>
+          </button>
+        </div>
       </DialogContent>
     </Dialog>
   );

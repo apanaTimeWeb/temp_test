@@ -20,7 +20,9 @@ export function sanitizeRedisHostLabel(rawUrl: string | undefined): string {
 }
 
 export async function probeRedisAsync(rawUrl: string | undefined, redisEnabledFlag: boolean, timeoutMs = 600): Promise<RedisProbeResult> {
-  if (!rawUrl && !redisEnabledFlag) return { status: 'DISABLED', latencyMs: null, host: 'Not Configured' };
+  if (!redisEnabledFlag) {
+    return { status: 'DISABLED', latencyMs: null, host: rawUrl ? sanitizeRedisHostLabel(rawUrl) : 'Not Configured' };
+  }
   const targetUrl = rawUrl?.trim() || 'redis://127.0.0.1:6379';
   let parsed: URL;
   try {

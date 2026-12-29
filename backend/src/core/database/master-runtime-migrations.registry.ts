@@ -271,6 +271,9 @@ import { ManagerAttendanceDailyMultiShiftUniqueIndex1796600000174 } from '@/back
 import { SuperadminIntegrationsAddEncryptedSecretColumns1796600000175 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-migrations/1796600000175-SuperadminIntegrations-AddEncryptedSecretColumns.js';
 import { CoreIdentityAddMfaRecoveryCodes1796600000176 } from '@/core/identity/migrations/master/1796600000176-CoreIdentity-AddMfaRecoveryCodes.js';
 import { AdminStaffDirectoryAddJoinExitDates1796600000177 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000177-AdminStaffDirectory-AddJoinExitDates.js';
+import { ManagerFinanceFinesPaymentsAddRevisionColumn1796600000178 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000178-ManagerFinanceFinesPayments-AddRevisionColumn.js';
+import { ManagerAssetsMaintenanceAddRevisionColumn1796600000179 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-migrations/1796600000179-ManagerAssetsMaintenance-AddRevisionColumn.js';
+import { SuperadminSubscriptionsOverviewAllowNullMoneyOnEndedTrial1796600000180 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000180-SuperadminSubscriptionsOverview-AllowNullMoneyOnEndedTrial.js';
 import { ManagerMembersAlumniPartialUniqueActiveMember1796600000157 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000157-ManagerMembersAlumni-PartialUniqueActiveMember.js';
 import { ManagerFinanceCollectFeeAddFinesPaidMinor1796600000158 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-migrations/1796600000158-ManagerFinanceCollectFee-AddFinesPaidMinor.js';
 import { ManagerFinanceFinesPaymentsAddPaidInvariantAndJoinTable1796600000159 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000159-ManagerFinanceFinesPayments-AddPaidInvariantAndJoinTable.js';
@@ -559,4 +562,7 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminIntegrationsAddEncryptedSecretColumns1796600000175,
   CoreIdentityAddMfaRecoveryCodes1796600000176,
   AdminStaffDirectoryAddJoinExitDates1796600000177,
+  ManagerFinanceFinesPaymentsAddRevisionColumn1796600000178,
+  ManagerAssetsMaintenanceAddRevisionColumn1796600000179,
+  SuperadminSubscriptionsOverviewAllowNullMoneyOnEndedTrial1796600000180,
 ] as const;

@@ -171,7 +171,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-primary text-primary-text flex items-center justify-center font-bold text-xs shrink-0">
-                          {item.studentName.slice(0, 2).toUpperCase()}
+                          {item.studentName.trim().split(/\s+/).filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'ST'}
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">

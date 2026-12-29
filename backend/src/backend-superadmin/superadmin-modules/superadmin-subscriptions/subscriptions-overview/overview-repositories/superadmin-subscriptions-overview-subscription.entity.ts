@@ -13,7 +13,7 @@ import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 @Check("CHK_superadmin_saas_subscriptions_cycle", "billing_cycle IN ('MONTHLY','HALF_YEARLY','YEARLY')")
 @Check("CHK_superadmin_saas_subscriptions_status", "status IN ('DRAFT','TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED','CANCELLED','EXPIRED')")
 @Check("CHK_superadmin_saas_subscriptions_dates", "expires_at IS NULL OR expires_at > starts_at")
-@Check("CHK_superadmin_saas_subscriptions_money", "(recurring_amount_minor IS NULL AND currency IS NULL AND status IN ('DRAFT','TRIAL')) OR (recurring_amount_minor IS NOT NULL AND recurring_amount_minor >= 0 AND currency IS NOT NULL AND currency ~ '^[A-Z]{3}$')")
+@Check("CHK_superadmin_saas_subscriptions_money", "(recurring_amount_minor IS NULL AND currency IS NULL AND status IN ('DRAFT','TRIAL','EXPIRED','CANCELLED')) OR (recurring_amount_minor IS NOT NULL AND recurring_amount_minor >= 0 AND currency IS NOT NULL AND currency ~ '^[A-Z]{3}$')")
 @Check("CHK_superadmin_saas_subscriptions_grace", "grace_period_days IS NULL OR grace_period_days >= 0")
 @Check("CHK_superadmin_saas_subscriptions_discount", "discount_percent IS NULL OR (discount_percent >= 0 AND discount_percent <= 100)")
 @Check("CHK_superadmin_saas_subscriptions_revision", "revision >= 0")

@@ -106,8 +106,16 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
         const requestId = randomUUID();
         const eventId = randomUUID();
         const resolvedAggregateId = UUID_V4_REGEX.test(updated.record_id) ? updated.record_id : requestId;
-        const resolvedLibraryId =
+        const rawLibraryId =
           typeof updated.library_id === 'string' && UUID_V4_REGEX.test(updated.library_id) ? updated.library_id : null;
+        let resolvedLibraryId: string | null = null;
+        if (rawLibraryId) {
+          const libRows = (await manager.query(
+            `SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1`,
+            [rawLibraryId],
+          )) as Array<{ id?: string }>;
+          resolvedLibraryId = libRows.length > 0 ? rawLibraryId : null;
+        }
 
         await manager.query(
           `INSERT INTO public.audit_logs (

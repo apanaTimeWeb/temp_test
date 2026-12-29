@@ -224,14 +224,24 @@ export function AdminSettingsSupportTicketDetailDialog({
                     <div
                       key={msg.id || `${msg.role}-${msg.timestamp}`}
                       className={`rounded-lg border p-2.5 space-y-1 ${
-                        msg.role === 'support_agent'
+                        msg.role === 'support_agent' || msg.role === 'superadmin'
                           ? 'border-info bg-info-bg'
                           : 'border-border bg-card'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-semibold text-text-primary">
-                          {msg.sender} ({msg.role === 'support_agent' ? t('ROLE_SUPPORT_TEAM') : msg.role === 'system' ? t('ROLE_SYSTEM') : t('ROLE_LIBRARY_ADMIN')})
+                          {(() => {
+                            const roleLabel =
+                              msg.role === 'support_agent' || msg.role === 'superadmin'
+                                ? t('ROLE_SUPPORT_TEAM')
+                                : msg.role === 'system'
+                                  ? t('ROLE_SYSTEM')
+                                  : t('ROLE_LIBRARY_ADMIN');
+                            return msg.sender.trim().toLowerCase() === roleLabel.trim().toLowerCase()
+                              ? msg.sender
+                              : `${msg.sender} (${roleLabel})`;
+                          })()}
                         </span>
                         <span className="font-mono text-text-secondary">{msg.timestamp.slice(0, 16).replace('T', ' ')}</span>
                       </div>

@@ -286,6 +286,7 @@ export const AUTH_DOMAIN_EVENT_TYPES = Object.freeze([
   'AUTH.SIGN_IN.SESSION_CREATED',
   'AUTH.SIGN_IN.SESSION_REFRESHED',
   'AUTH.SIGN_IN.SESSION_REVOKED',
+  'LIBRARY.ONBOARDING.DRAFT_CREATED',
 ] as const);
 
 export type ResourceChangeEventType = typeof RESOURCE_CHANGE_EVENT_TYPES[number];

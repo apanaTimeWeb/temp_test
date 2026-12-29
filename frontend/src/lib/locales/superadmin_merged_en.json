@@ -4347,7 +4347,7 @@
       "TOGGLE_ACCESS": "Feature Access"
     },
     "COPY": {
-      "HEADER_TITLE": "13. Integration & API Management",
+      "HEADER_TITLE": "Integration & API Management",
       "HEADER_BADGE": "SaaS Enterprise Hub",
       "HEADER_SUBTITLE": "Control payment gateways, SMS, WhatsApp, Email, Cloud Storage, Barcode/QR, Biometrics, Webhooks & API keys.",
       "TAB_PROVIDERS": "Providers",
