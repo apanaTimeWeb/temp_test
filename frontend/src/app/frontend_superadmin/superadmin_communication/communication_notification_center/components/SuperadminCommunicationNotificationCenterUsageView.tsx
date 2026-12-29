@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useSuperadminUsageAnalyticsQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
+import { superadminCommunicationNotificationCenterFormatCurrency } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/utils/SuperadminCommunicationNotificationCenterFormatCurrency';
 
 export function SuperadminCommunicationNotificationCenterUsageView() {
   const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
@@ -150,7 +151,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
               <div className="col-span-2 pt-1.5 border-t border-border flex items-center justify-between">
                 <span className="text-xs text-text-secondary">Estimated Spend:</span>
                 <span className="font-bold text-text-primary text-xs">
-                  ₹{(data.costInMinorUnits / 100).toFixed(2)}
+                  {superadminCommunicationNotificationCenterFormatCurrency(data.costInMinorUnits)}
                 </span>
               </div>
             </div>
