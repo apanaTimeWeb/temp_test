@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Bounded MASTER_DB schema/permission and Redis readiness evidence; never run DDL.
 import {databaseName} from '@/core/database/database-policy.js';
 export interface HostProbeSource {readonly isInitialized:boolean;query(sql:string,params?:unknown[]):Promise<unknown>}
-export interface HostProbeRedis {readonly status:string;ping():Promise<unknown>}
+export interface HostProbeRedis {readonly status:string;ping():Promise<unknown>;call?(command:string,...args:string[]):Promise<unknown>}
 // Only columns exercised by the current Plans host; conditional schemas deliberately excluded.
 const schemaColumns=Object.freeze({
  users:'id status deleted_at',user_sessions:'id user_id status revoked_at expires_at deleted_at',roles:'id scope deleted_at',permissions:'id permission_key deleted_at',
@@ -46,7 +46,7 @@ export class CoreHostReadinessService {
    const found=await this.source.query(columnProbeSql,[this.columns.map(x=>x.table),this.columns.map(x=>x.column)]);schema=hasRequiredColumns(found,this.columns);if(!schema)return;
    const grants=await this.source.query('SELECT permission_key FROM public.permissions WHERE deleted_at IS NULL AND permission_key=ANY($1::text[])',[this.permissionKeys]);permissions=Array.isArray(grants)&&grants.length===this.permissionKeys.length&&this.permissionKeys.every(key=>grants.filter(x=>x?.permission_key===key).length===1);
   }catch{/* sanitized readiness evidence only */}};
-  const cache=async()=>{if(this.redis===null){redis=true;return;}try{redis=this.redis.status==='ready'&&await this.redis.ping()==='PONG';}catch{/* unavailable */}};
+  const cache=async()=>{if(this.redis===null){redis=true;return;}try{if(this.redis.status!=='ready'||await this.redis.ping()!=='PONG')return;if(typeof this.redis.call==='function'){const len=await this.redis.call('XLEN','__library_os_readiness_streams_probe__');redis=typeof len==='number'&&Number.isInteger(len)&&len>=0;return;}redis=true;}catch{/* unavailable or Streams unsupported (e.g. Redis < 5.0) */}};
   await Promise.all([db(),cache()]);return Object.freeze({ready:!this.draining&&database&&schema&&permissions&&redis,database,schema,permissions,redis});
  }
 }

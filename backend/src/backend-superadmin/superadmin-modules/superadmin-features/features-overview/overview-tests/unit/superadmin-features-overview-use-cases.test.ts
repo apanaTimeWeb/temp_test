@@ -79,7 +79,7 @@ test('features-overview fails closed on uninitialized DataSource and rejects unk
   );
 });
 
-test('features-overview returns full 34 Admin + 36 Manager catalog with includeCatalog and locks CORE modules', async () => {
+test('features-overview returns full 34 Admin + 37 Manager catalog with includeCatalog and locks CORE modules', async () => {
   const { listQuery, toggleService, entitlementService, superadminActor } = createFeaturesOverviewHarness();
 
   const adminCatalog = await listQuery.execute(superadminActor, {
@@ -94,7 +94,7 @@ test('features-overview returns full 34 Admin + 36 Manager catalog with includeC
     portalScope: 'MANAGER',
   });
   assert.ok('items' in managerCatalog);
-  assert.equal(managerCatalog.total, 36);
+  assert.equal(managerCatalog.total, 37);
 
   await assert.rejects(
     () =>
