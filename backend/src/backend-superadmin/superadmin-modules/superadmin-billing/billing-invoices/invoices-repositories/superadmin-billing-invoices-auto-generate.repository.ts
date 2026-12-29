@@ -121,7 +121,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
                   gst_tax_config->>'igstRate' AS igst_rate
              FROM public.superadmin_settings_general_records
             WHERE deleted_at IS NULL
-            ORDER BY updated_at DESC NULLS LAST, id DESC
+            ORDER BY updated_at DESC NULLS LAST, settings_key DESC
             LIMIT 1`,
         )) as Array<{ platform_state?: string; cgst_rate?: string; sgst_rate?: string; igst_rate?: string }>;
       } catch (err) {

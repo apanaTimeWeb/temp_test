@@ -15,8 +15,8 @@ function readRegisteredMigrationSymbols(relativePath, arrayExportName) {
     .filter(Boolean);
 }
 
-test('MASTER_RUNTIME_MIGRATIONS covers all 273 migrations with unique class names', () => {
-  assert.equal(MASTER_RUNTIME_MIGRATIONS.length, 273);
+test('MASTER_RUNTIME_MIGRATIONS covers all 278 migrations with unique class names', () => {
+  assert.equal(MASTER_RUNTIME_MIGRATIONS.length, 278);
   const loadedClassNames = MASTER_RUNTIME_MIGRATIONS.map((MigrationClass) => {
     const instance = new MigrationClass();
     assert.equal(typeof instance.up, 'function');

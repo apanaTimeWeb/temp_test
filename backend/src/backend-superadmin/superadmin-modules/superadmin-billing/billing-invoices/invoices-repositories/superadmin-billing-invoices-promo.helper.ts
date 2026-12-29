@@ -47,7 +47,7 @@ export async function loadGstTaxRates(manager: QueryableManager): Promise<GstTax
               gst_tax_config->>'igstRate' AS igst_rate
          FROM public.superadmin_settings_general_records
         WHERE deleted_at IS NULL
-        ORDER BY updated_at DESC NULLS LAST, id DESC
+        ORDER BY updated_at DESC NULLS LAST, settings_key DESC
         LIMIT 1`,
     )) as Array<{ cgst_rate?: string | null; sgst_rate?: string | null; igst_rate?: string | null }>;
     const row = rows[0];
