@@ -146,7 +146,7 @@ export class AdminSettingsProfileService {
       return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, {
         id: validLibraryId, libraryId: validLibraryId, libraryName, initials: deriveProfileInitials(libraryName),
         contactEmail: lib?.contact_email ?? '—', contactPhone: lib?.contact_phone ?? '—',
-        businessTimezone: ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
+        businessTimezone: (lib?.timezone ?? '').trim() || ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
         saasSubscriptionStatus: 'ACTIVE', saasPlanId: null, saasSubscriptionId: null,
         platformConfigDefaultId: null, updatedAt: new Date().toISOString(), ...(signedInAccount ? { signedInAccount } : {}),
       });

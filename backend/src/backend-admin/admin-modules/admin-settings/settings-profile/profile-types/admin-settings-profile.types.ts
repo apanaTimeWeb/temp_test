@@ -42,6 +42,7 @@ export interface AdminSettingsProfileLibraryFallbackRow {
   readonly name?: string | null;
   readonly contact_email?: string | null;
   readonly contact_phone?: string | null;
+  readonly timezone?: string | null;
 }
 
 export interface AdminSettingsProfileUserCredentialRow {
