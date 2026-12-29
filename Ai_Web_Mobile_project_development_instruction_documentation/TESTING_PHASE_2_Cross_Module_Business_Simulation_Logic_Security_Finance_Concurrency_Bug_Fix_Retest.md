@@ -85,6 +85,14 @@ For **every** project, explicitly scan the codebase and mark each capability bel
 2. **Negative-only ≠ happy-path tested.** Testing `POST .../not-a-uuid/impersonate → 400` does **NOT** test impersonation. Testing spoofed `.exe` upload `→ 400` does **NOT** test valid upload → download → delete. Testing `wrong password → 401` does **NOT** test login → session → protected action.
 3. **Read-only (`GET 200`) ≠ module tested!** If a module owns ANY `POST`/`PUT`/`PATCH`/`DELETE` handler (e.g., `assign`, `transfer`, `swap`, `release`, `approve`, `refund`, `reverse`, `cancel`, `delete`), calling `GET list → 200` marks it **`READ_ONLY_VERIFIED`**, **NEVER** `FULL_LIFECYCLE_VERIFIED`.
 4. **API `200` ≠ UI verified.** Where a screen exists, the UI step stays `NOT_RUN` / `BLOCKED` until actually exercised in a real browser (and across separate authenticated sessions for multi-role handoffs).
+5. **Exact Proof-Layer Tagging (No Layer Inflation):** Tag every executed assertion with the **exact** layer that actually ran it:
+   - `LIVE_HTTP` — real HTTP request through routing, auth guards, DTO validation, handler, DB, and response serialization
+   - `LIVE_BROWSER_UI` — real browser interaction (`click`, `submit`, reload persistence, visual state) against the running build
+   - `LIVE_SWEEP_FN` — direct invocation of a scheduler/cron/worker function against real DB fixtures *(NOT `LIVE_HTTP`!)*
+   - `LIVE_DB_TX` — direct repository/service/SQL transaction test against a real database *(NOT `LIVE_HTTP`!)*
+   - `UNIT_MOCKED` — unit/integration test with mocked dependencies *(NOT live verification!)*
+   - `STATIC_ONLY` — source/schema/migration inspection only *(NOT runtime proof!)*
+   **Forbidden:** Never label a direct service call, `LIVE_SWEEP_FN`, or `LIVE_DB_TX` test as `"HTTP verified"`, `"end-to-end"`, or `"UI verified"`. If a layer was not executed directly, state the exact tag used.
 
 ### Gate H — Per-Action / State-Transition Matrix (Zero Missing Writes)
 In addition to the Module Coverage Matrix, programmatically extract **every `POST`/`PUT`/`PATCH`/`DELETE` route** across all backend controllers into an **Action Coverage Matrix**:
@@ -133,7 +141,7 @@ Create `qa_phase2/runs/<run-id>/` (relative paths below; shared bug registry is 
 2. **`Har_Feature_Ka_Owner_Entry_Points_Permissions_Aur_Requirements.md`**
    - Feature ID, canonical owner, UI entry points, role/plan/flag restrictions, code paths, missing/duplicate classification, contract status.
 3. **`Test_Cases_Expected_Results_Actual_Results_Evidence_Aur_Retest_History.md`**
-   - Stable case ID, owner, scope, criticality + rationale, expected outcome/source, fixture/initial state, trigger, observable assertions, required mode (`REAL_RUNTIME` / `MOCKED` / `STATIC_ONLY`), evidence layers, attempt history.
+   - Stable case ID, owner, scope, criticality + rationale, expected outcome/source, fixture/initial state, trigger, observable assertions, required mode (`REAL_RUNTIME` / `MOCKED` / `STATIC_ONLY`), exact proof-layer tag per assertion (`LIVE_HTTP` | `LIVE_BROWSER_UI` | `LIVE_SWEEP_FN` | `LIVE_DB_TX` | `UNIT_MOCKED` | `STATIC_ONLY`), attempt history.
    - `PASS` requires every required assertion matched with evidence in the required mode.
    - `FAIL` = observed mismatch against `CLEAR` contract. An unexplained retry pass does **NOT** clear a `FAIL` — diagnose first.
    - `BLOCKED` = named missing prerequisite/contract/infra. `NOT_RUN` = planned but unattempted. `N/A` = evidenced non-applicable.
@@ -209,7 +217,11 @@ Also include **Decisions Required / Suspected Missing Features** in each flow re
 5. **First Owner Update (before seeding):** Send build, scope, `INFRA_MODE`, `Journeys Y`, `Discovered Modules A`, every Flow ID (1-line Hinglish), any `OUT_OF_AUTHORIZED_SCOPE` / `BLOCKED_BY_INFRA` items, and link the checklist. Invite corrections, then proceed with authorized work.
 
 ### Phase B — Deterministic Seed & Full Live Execution
-Seed realistic synthetic history covering every applicable domain module (**never** omit HR/Payroll, Attendance, Renewals, Transfers, Deposits/Refunds, Assets, or Dunning when those modules exist!). For each flow run all applicable families:
+Seed realistic synthetic history covering every applicable domain module (**never** omit HR/Payroll, Attendance, Renewals, Transfers, Deposits/Refunds, Assets, or Dunning when those modules exist!).
+- **Legacy, `NULL`-Field & Deleted-Parent Fixture Rule (Mandatory):** Never test exclusively against spotless, freshly seeded active records. For financial, lifecycle, status-transition, and audit-writing mutations, include:
+  - **(a) `NULL` / optional-field records** — e.g., free/trial subscriptions with unset price or currency, optional dates, nullable metadata/contact fields — and verify `CHECK` constraints, calculations, and serializers handle `NULL` cleanly (distinguishing `NULL` from valid `0`/`false`).
+  - **(b) Historical / deleted-parent / archived records** — e.g., child invoices, tickets, logs, or assignments whose parent org/tenant/user/resource is archived, soft-deleted, or missing — and verify foreign-key guards in audit/event writes return safe behavior instead of unhandled `500` DB constraint errors.
+For each flow run all applicable families:
 1. **Realistic lifecycle simulation** (full happy-path create → approve → activate → edit → renew → transfer → suspend → reactivate → refund → expire → restore → close).
 2. **Business rule breaker** (invalid amounts/states, skipped/reordered steps, tampered read-only fields, boundaries, partial payments, duplicates). Assert clear structured field errors + readable UI feedback (preserving generic messages for auth/enumeration protection).
 3. **Cross-module & edit-and-use consistency** (write via owner → verify every reader, aggregate, dashboard, export, invoice, ledger, audit, cache, event, notification; distinguish documented eventual consistency from permanent break).
@@ -223,6 +235,7 @@ Seed realistic synthetic history covering every applicable domain module (**neve
 
 ### Phase C — Repair Loop, Final Combined Regression & Quality Gate
 - **Repair loop (for `IN_SCOPE` defects):** Reproduce → save evidence → root cause → blast radius → focused regression test → minimal canonical fix → rebuild/restart → rerun original scenario on real runtime → verify persistence + positive/negative + regressions → update registry/report.
+- **Bug-Class Sibling Hunt (Mandatory After Every Confirmed Fix):** Do **NOT** stop at fixing the single failing endpoint or screen. Immediately scan the **entire repository** for the same root-cause bug pattern (e.g., missing optimistic-lock/version column, stale upsert/conflict target, unvalidated foreign key in audit/event writes, missing timezone cast on date-only columns, unmasked PII in alternate views/modals, hardcoded counts/labels, missing `CHECK`/nullability handling) and verify every match — fixing confirmed twins or logging them explicitly with owner/status before closing the run.
 - **Final combined build check:** Run typecheck, lint, affected unit/integration suites, SQL/route/locale parity gates, and release build. Rerun affected integration cases and original reproductions for repaired `CRITICAL`/`HIGH` defects.
 - **Reconcile before reporting:** Re-read saved artifacts; match bug IDs, links, case counts (`PASS + FAIL + BLOCKED + NOT_RUN + N/A`), `Journeys X/Y`, **`Live Modules B/A`**, working-tree diff (zero leftover debug flags/bypass/secrets), encoding hygiene, and disposable cleanup.
 
@@ -231,7 +244,7 @@ Seed realistic synthetic history covering every applicable domain module (**neve
 ## 6. OWNER REPLY & FINAL DELIVERABLE FORMAT (PLAIN HINGLISH)
 
 Every owner-facing reply (interim update, blocker, handoff, final) must stand alone in simple Hinglish:
-1. **Is baar kis flow par kaam hua?** — Plain-language before/after for each touched flow + **Kaise test kiya?** (explicitly distinguish: Real Browser UI / Live API+DB / Sweep / Unit Only / Mocked). Mention what UI step or module is still unverified.
+1. **Is baar kis flow par kaam hua?** — Plain-language before/after for each touched flow + **Kaise test kiya?** (cite exact proof-layer tag per assertion: `LIVE_BROWSER_UI` / `LIVE_HTTP` / `LIVE_SWEEP_FN` / `LIVE_DB_TX` / `UNIT_MOCKED` / `STATIC_ONLY` — never label a non-HTTP test as `"HTTP verified"`). Mention what UI step or module is still unverified.
 2. **Untested / Unit-Only / Infra-Blocked Modules (ZERO HIDING):** — Explicit bullet list of every module in the repo that was **NOT** run live end-to-end (e.g., Payroll, Attendance, Assets, Valid Impersonation, Redis Streams, SMTP, S3), with exact reason (`UNTESTED`, `UNIT_ONLY`, `BLOCKED_BY_INFRA`, or `OUT_OF_AUTHORIZED_SCOPE`).
 3. **Poore project mein abhi kaunse bugs khule hain?** — Re-read shared registry across all phases/runs; list every open/retest-pending/failed/blocked bug once (highest severity first) + list `second_ai=pending` separately.
 4. **Agla flow kaunsa hai & Aapse kya chahiye?** — Exact next eligible journey (actor, action, expected outcome). For any approval question, state clearly: **Approve karne par** (what changes & how verified) vs **Abhi approve na karein toh** (what stays blocked/broken).
