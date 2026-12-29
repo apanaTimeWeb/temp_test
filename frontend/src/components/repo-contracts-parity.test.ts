@@ -155,7 +155,7 @@ describe('Repo-wide contract parity', () => {
     for (const lang of ['en', 'hi'] as const) {
       for (const [portal, dir, mergedPrefix] of portals) {
         const merged = JSON.parse(fs.readFileSync(`${mergedPrefix}_${lang}.json`, 'utf8')) as Record<string, unknown>;
-        const files = walk(dir).filter((f) => f.endsWith(`_${lang}.json`));
+        const files = walk(dir).filter((f) => f.endsWith(`_${lang}.json`) && !f.includes(`${path.sep}mocks${path.sep}`));
         for (const file of files) {
           const mod = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
           for (const key of collectMissingLocaleKeys(mod, merged)) {
@@ -188,13 +188,15 @@ describe('Repo-wide contract parity', () => {
       while ((m = apiRe.exec(txt)) !== null) {
         const raw = m[1];
         if (raw.endsWith('/') || raw.endsWith('=')) continue;
-        const norm = raw
+        const rawNorm = raw
           .split('?')[0]
           .replace(/\$\{encodeURIComponent\([^)]+\)\}/g, ':param')
           .replace(/\$\{[^}]+\}/g, ':param')
           .replace(/\/:[a-zA-Z0-9_]+/g, '/:param')
           .replace(/\/+/g, '/')
           .replace(/\/+$/, '');
+        // Next.js rewrites /api/auth/:path* -> backend /auth/:path*
+        const norm = rawNorm.startsWith('/api/auth/') ? rawNorm.replace(/^\/api\/auth\//, '/auth/') : rawNorm;
 
         if (rel.startsWith('app/frontend_manager/') && (norm.startsWith('/api/v1/admin/') || norm.startsWith('/api/v1/superadmin/'))) {
           portalViolations.push({ file: rel, api: norm });

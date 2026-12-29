@@ -136,6 +136,20 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     });
   }
 
+  /** Returns true only when an active (non-deleted) row exists in public.superadmin_archive_records. */
+  async archiveRecordExistsAsync(recordId: string): Promise<boolean> {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(recordId)) {
+      return false;
+    }
+    return this.runRead('Failed to verify archive record existence in PostgreSQL', async (ds) => {
+      const rows = (await ds.query(
+        `SELECT 1 FROM public.superadmin_archive_records WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+        [recordId],
+      )) as Array<Record<string, unknown>>;
+      return rows.length > 0;
+    });
+  }
+
   /** Lists archived records with parameterized allowlisted filters and deterministic ordering. */
   async listArchiveRecordsAsync(filters?: { entityType?: string; storageTier?: string }): Promise<ArchivedRecordItemView[]> {
     const entityType = filters?.entityType && filters.entityType !== 'ALL' ? filters.entityType : null;

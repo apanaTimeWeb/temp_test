@@ -149,6 +149,11 @@ export class AdminStaffDirectoryWriteRepository {
             WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
           [masterUserId],
         );
+        await manager.query(
+          `UPDATE public.role_user_assignments SET deleted_at = NOW(), updated_at = NOW()
+            WHERE user_id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+          [masterUserId, libraryId],
+        );
       }
     }
     return { id: rows[0]!.id, masterUserId };

@@ -81,6 +81,7 @@ export interface PublicAuthApiErrorMessages {
   invalidCredentials?: string;
   accountLocked?: string;
   accountInactive?: string;
+  libraryInactive?: string;
   roleNotAssigned?: string;
   idempotencyConflict?: string;
   databaseUnavailable?: string;

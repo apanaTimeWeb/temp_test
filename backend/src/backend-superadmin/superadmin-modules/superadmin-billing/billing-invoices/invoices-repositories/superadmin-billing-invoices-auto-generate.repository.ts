@@ -121,7 +121,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
                   gst_tax_config->>'igstRate' AS igst_rate
              FROM public.superadmin_settings_general_records
             WHERE deleted_at IS NULL
-            ORDER BY updated_at DESC NULLS LAST, id DESC
+            ORDER BY updated_at DESC NULLS LAST, settings_key DESC
             LIMIT 1`,
         )) as Array<{ platform_state?: string; cgst_rate?: string; sgst_rate?: string; igst_rate?: string }>;
       } catch (err) {
@@ -138,6 +138,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
           INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
           LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
           WHERE s.deleted_at IS NULL
+            AND UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'
             AND COALESCE(s.recurring_amount_minor, 0) > 0
             AND (s.starts_at IS NULL OR s.starts_at <= $2::timestamptz)
             AND (

@@ -36,6 +36,7 @@ export function useSuperadminDashboardOverview() {
   const locale = useLocale();
   const scope = useMemo(() => readSessionScope(), []);
   const [filters, setFiltersRaw] = useState<SuperadminDashboardFilterState>(SUPERADMIN_DASHBOARD_INITIAL_FILTERS);
+  const [loginRole, setLoginRole] = useState<'ALL' | 'SUPERADMIN' | 'ADMIN' | 'MANAGER'>('ALL');
 
   const setFilters = useCallback((next: SuperadminDashboardFilterState) => {
     setFiltersRaw((prev) => ({
@@ -62,11 +63,12 @@ export function useSuperadminDashboardOverview() {
       branch: filters.branch,
       plan: filters.plan,
       status: filters.status,
+      loginRole,
     }),
     enabled: !hasInvalidCustomRange && !isCustomIncomplete,
     placeholderData: (prev) => prev,
     queryFn: async () => {
-      const res = await fetchSuperadminDashboardOverview(filters);
+      const res = await fetchSuperadminDashboardOverview({ ...filters, loginRole });
       if (!res.success) {
         throw new Error('Failed to load dashboard telemetry');
       }
@@ -89,6 +91,8 @@ export function useSuperadminDashboardOverview() {
   return {
     filters,
     setFilters,
+    loginRole,
+    setLoginRole,
     liveData,
     infraHealth: liveData.infraHealth ?? SUPERADMIN_DASHBOARD_DEFAULT_INFRA_HEALTH,
     activeKpis,
@@ -97,6 +101,9 @@ export function useSuperadminDashboardOverview() {
     hasQueryError: isError,
     refreshing: isFetching,
     handleRefresh: () => { void refetch(); },
-    handleResetFilters: () => { setFiltersRaw(SUPERADMIN_DASHBOARD_INITIAL_FILTERS); },
+    handleResetFilters: () => {
+      setFiltersRaw(SUPERADMIN_DASHBOARD_INITIAL_FILTERS);
+      setLoginRole('ALL');
+    },
   };
 }

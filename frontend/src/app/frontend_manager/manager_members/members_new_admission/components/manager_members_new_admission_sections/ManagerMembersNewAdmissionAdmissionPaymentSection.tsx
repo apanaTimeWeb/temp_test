@@ -35,7 +35,8 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   selectedPlanLabel,
   maxManualDiscount,
 }: ManagerMembersNewAdmissionAdmissionPaymentSectionProps) {
-  const stdRegFee = Math.max(0, Number((defaultRegistrationFee ?? 200).toFixed(2)));
+  const hasConfiguredRegFee = typeof defaultRegistrationFee === 'number' && Number.isFinite(defaultRegistrationFee) && defaultRegistrationFee > 0;
+  const stdRegFee = hasConfiguredRegFee ? Math.max(0, Number(defaultRegistrationFee.toFixed(2))) : 0;
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const watchedPlan = watch ? watch('plan') : '';
   const watchedCouponCode = watch ? watch('couponCode') : '';
@@ -71,9 +72,9 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
       <div className="mgr-card-body">
         <div className="mgr-form-grid">
           <div className="mgr-form-field">
-            <label className="mgr-label flex items-center justify-between" htmlFor="admission-plan-summary">
+            <label className="mgr-label flex items-center justify-between gap-2" htmlFor="admission-plan-summary">
               <span>{tManagerUi('subscription_plan')}</span>
-              <a href="#manager-admission-plan-mode-title" className="text-xs font-semibold text-primary-text hover:underline">
+              <a href="#manager-admission-plan-mode-title" className="text-xs font-semibold text-primary-text hover:underline shrink-0">
                 Change at top
               </a>
             </label>
@@ -98,9 +99,11 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                 Registration Fee <span className="text-text-secondary font-normal text-xs">(One-Time)</span>
               </label>
               <div className="flex items-center gap-1.5 text-xs">
-                <button type="button" onClick={() => { setValue?.('registrationFee', String(stdRegFee), { shouldValidate: true, shouldDirty: true }); setValue?.('waiveRegistrationFee', false, { shouldDirty: true }); }} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
-                  {`${formatAdmissionInr(stdRegFee)} Standard`}
-                </button>
+                {hasConfiguredRegFee && (
+                  <button type="button" onClick={() => { setValue?.('registrationFee', String(stdRegFee), { shouldValidate: true, shouldDirty: true }); setValue?.('waiveRegistrationFee', false, { shouldDirty: true }); }} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
+                    {`${formatAdmissionInr(stdRegFee)} Standard`}
+                  </button>
+                )}
                 <button type="button" onClick={() => { setValue?.('registrationFee', '0', { shouldValidate: true, shouldDirty: true }); setValue?.('waiveRegistrationFee', true, { shouldDirty: true }); }} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
                   {`${formatAdmissionInr(0)} Waived`}
                 </button>

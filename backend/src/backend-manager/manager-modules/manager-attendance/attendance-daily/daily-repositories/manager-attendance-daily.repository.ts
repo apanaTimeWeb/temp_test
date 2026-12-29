@@ -132,7 +132,7 @@ export class ManagerAttendanceDailyRepository {
           $11::public.manager_member_attendances_check_in_method_enum, $12::boolean, 0,
           $13::boolean, $14, CASE WHEN $16::text = 'SET' THEN NOW() ELSE NULL END
         )
-        ON CONFLICT (library_id, member_id, attendance_date) WHERE deleted_at IS NULL
+        ON CONFLICT (library_id, member_id, attendance_date, COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE deleted_at IS NULL
         DO UPDATE SET
           status = EXCLUDED.status,
           in_time = COALESCE(EXCLUDED.in_time, public.manager_member_attendances.in_time),

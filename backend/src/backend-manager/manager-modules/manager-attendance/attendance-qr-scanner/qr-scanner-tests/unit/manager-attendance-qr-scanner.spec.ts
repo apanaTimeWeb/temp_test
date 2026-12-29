@@ -244,8 +244,25 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
     assert.equal(scanned.statusCode, HttpStatus.OK);
     assert.equal(scanned.data.action, 'CHECK_IN');
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.manager_member_attendances'));
-    assert.match(ins?.sql ?? '', /ON CONFLICT \(library_id, member_id, attendance_date\) WHERE deleted_at IS NULL/);
+    assert.ok(ins, 'expected INSERT INTO public.manager_member_attendances');
     assert.equal((ins?.sql ?? '').includes('deleted_at = NULL'), false);
+    // Shift-aware duplicate guard relies on UQ_mgr_mem_att_member_date_shift_active (23505 -> 409 Conflict)
+    assert.match(calls.find((c) => c.sql.includes('FROM public.manager_member_attendances'))?.sql ?? '', /COALESCE\(shift_id/);
+    const em23505 = {
+      query: async (sql: string) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '08:15' }];
+        if (sql.includes('FROM public.manager_member_id_cards')) return [{ id: ATT_ID, status: 'ACTIVE', member_id: MEMBER_ID }];
+        if (sql.includes('FROM public.admin_members m')) return [mockMember()];
+        if (sql.includes('INSERT INTO public.manager_member_attendances')) {
+          throw Object.assign(new Error('duplicate key'), { code: '23505' });
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(em23505).processScan(LIB_ID, { smartId: validToken }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAttendanceQrScannerConflictException,
+    );
     const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(auditCall);
     assert.match(String(auditCall.params.find((p) => typeof p === 'string' && p.includes('SIGNED_QR')) ?? ''), /SIGNED_QR/);

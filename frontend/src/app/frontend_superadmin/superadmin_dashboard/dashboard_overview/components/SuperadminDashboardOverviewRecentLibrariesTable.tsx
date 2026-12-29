@@ -130,7 +130,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
         const status = p.data?.status ?? 'inactive';
         const config = STATUS_STYLES[status] ?? STATUS_STYLES.inactive;
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${config.badge}`}>
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${config.badge}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${config.dot} ${status === 'active' ? 'motion-safe:animate-pulse' : ''}`} />
             <span>{config.label}</span>
           </span>

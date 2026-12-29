@@ -19,16 +19,27 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 
+type LoginRoleFilter = 'ALL' | 'SUPERADMIN' | 'ADMIN' | 'MANAGER';
+
 interface SuperadminDashboardOverviewRecentActivityAuditProps {
   adminLogins: SuperadminDashboardAdminLoginRecord[];
   superadminActivities: SuperadminDashboardAuditRecord[];
+  roleFilter?: LoginRoleFilter;
+  onRoleFilterChange?: (role: LoginRoleFilter) => void;
 }
 
 export default function SuperadminDashboardOverviewRecentActivityAudit({
   adminLogins,
   superadminActivities,
+  roleFilter: controlledRoleFilter,
+  onRoleFilterChange,
 }: SuperadminDashboardOverviewRecentActivityAuditProps) {
-  const [roleFilter, setRoleFilter] = useState<'ALL' | 'SUPERADMIN' | 'ADMIN' | 'MANAGER'>('ALL');
+  const [localRoleFilter, setLocalRoleFilter] = useState<LoginRoleFilter>('ALL');
+  const roleFilter = controlledRoleFilter ?? localRoleFilter;
+  const setRoleFilter = (next: LoginRoleFilter) => {
+    if (onRoleFilterChange) onRoleFilterChange(next);
+    else setLocalRoleFilter(next);
+  };
   const visibleLogins = useMemo(
     () => (roleFilter === 'ALL' ? adminLogins : adminLogins.filter((l) => String(l.role ?? '').toUpperCase() === roleFilter)),
     [adminLogins, roleFilter],
@@ -170,7 +181,7 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
           <span>Live PostgreSQL security event stream</span>
-          <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY} className="text-info-text hover:underline">
+          <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.ACTIVE_SESSIONS} className="text-info-text hover:underline">
             Active Sessions ➔
           </Link>
         </div>
@@ -227,7 +238,8 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
                     {act.target}
                   </p>
                   <p className="text-xs text-text-secondary">
-                    By <strong className="text-text-primary">{act.actor}</strong> • IP: {act.ipAddress}
+                    By <strong className="text-text-primary">{act.actor}</strong>
+                    {act.ipAddress?.trim() ? ` • IP: ${act.ipAddress.trim()}` : ' • IP: —'}
                   </p>
                 </div>
 

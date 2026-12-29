@@ -22,6 +22,7 @@ export const SUPERADMIN_SETTINGS_TABS = [
 export const SETTINGS_SECTION_PILLS = [
   { id: 'all', label: 'All Settings', icon: Sliders },
   { id: 'platform_regional', label: 'Platform & Regional', icon: Globe },
+  { id: 'gst_tax', label: 'GST & Tax', icon: Landmark },
   { id: 'branch_defaults', label: 'Branch Settings', icon: Building2 },
   { id: 'security_policies', label: 'Password & MFA', icon: ShieldCheck },
   { id: 'upload_restrictions', label: 'Upload Restrictions', icon: HardDrive },

@@ -239,7 +239,8 @@
       "PAGINATION_PREV": "Previous",
       "PAGINATION_NEXT": "Next",
       "PAGINATION_PAGE_OF": "Page {page} of {total}",
-      "CLEAR": "Clear"
+      "CLEAR": "Clear",
+      "PRINT_REPORT": "Print"
     },
     "ASSETS": {
       "LIVE_UNAVAILABLE": "Live asset records are not connected. Sample rows are hidden outside explicit development demo mode; asset changes are disabled.",
@@ -1351,7 +1352,7 @@
     "LEADERBOARD_COL_REVENUE_PERIOD": "Revenue ({period})",
     "LEADERBOARD_COL_EXPENSES_PERIOD": "Expenses ({period})",
     "LEADERBOARD_COL_PROFIT_PERIOD": "Net Profit ({period})",
-    "LEADERBOARD_ACTIVE_MEMBER_PCT": "Active members (%)",
+    "LEADERBOARD_ACTIVE_MEMBER_PCT": "Renewal rate (%)",
     "LEADERBOARD_COL_BOTTLENECK_ALERT": "Key Bottleneck / Alert",
     "REALIZED_CUSTOM_SUB": "Realized ({start} to {end})",
     "REALIZED_CUSTOM_UNSET_SUB": "Select start & end dates (showing MTD)",
@@ -5606,7 +5607,7 @@
     "toastBulkFailed": "{count} seat(s) failed: {error}",
     "headerTitleAll": "Library Management · Seat Matrix",
     "headerTitleBranch": "{branch} · Floor Plan & Seat Matrix",
-    "headerSubtitle": "Visual desk layout, 4-shift real-time occupancy (Morning, Afternoon, Evening, Night), and student allocations",
+    "headerSubtitle": "Visual desk layout, real-time shift occupancy, and student allocations",
     "viewFloorPlan": "Floor Plan",
     "viewTable": "Table View",
     "bulkGenerateTitle": "Bulk Generate consecutive desks for new hall/branch",
@@ -9577,5 +9578,31 @@
       "NEXT": "Next",
       "PAGE": "Page"
     }
-  }
+  },
+  "CREATE_NO_SHIFTS_CONFIGURED": "No active shifts configured in Settings.",
+  "CREATE_NO_STAFF_AVAILABLE": "No active staff members found for this branch.",
+  "CREATE_SEARCH_STAFF": "Search staff...",
+  "CREATE_SELECT_STAFF": "Select staff member",
+  "CREATE_SELECT_SHIFT": "Select shift (optional)",
+  "CREATE_SELECT_SHIFT_REQUIRED": "Select shift",
+  "CREATE_LOADING_STAFF": "Loading staff...",
+  "CREATE_LOADING_SHIFTS": "Loading shifts...",
+  "SLIP_SUGGESTED_LOP": "Suggested LOP (attendance ref.)",
+  "TOAST_BULK_PARTIAL": "Disbursed {amount} for {count} staff; {failedCount} failed. Please retry failed rows.",
+  "BULK_DISBURSE_CONFIRM_DESC": "Confirm disbursing {count} pending salary payout(s)? This posts immutable ledger entries.",
+  "FIELD_NOTES": "Notes (Optional)",
+  "FIELD_NOTES_PLACEHOLDER": "Optional payment or audit note...",
+  "BTN_CREATE_PAYROLL": "Create Payroll",
+  "ACTION_EDIT": "Edit Payroll",
+  "ACTION_EDIT_SHORT": "Edit",
+  "EDIT_MODAL_TITLE": "Edit Pending Payroll",
+  "EDIT_ADVANCE_LABEL": "Advance Recovery",
+  "EDIT_NEGATIVE_NET_ERROR": "Net payable salary cannot be negative.",
+  "BTN_SAVE_EDIT": "Save Changes",
+  "TOAST_EDIT_SUCCESS": "Payroll entry updated.",
+  "TOAST_EDIT_ERROR": "Failed to update payroll entry.",
+  "BTN_AUTO_GENERATE": "Auto-Generate Month",
+  "AUTOGEN_DIALOG_TITLE": "Auto-Generate Monthly Payroll Drafts",
+  "BTN_CONFIRM_AUTO_GENERATE": "Generate Drafts",
+  "TOAST_AUTOGEN_ERROR": "Failed to auto-generate payroll drafts."
 }

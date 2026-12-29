@@ -10,6 +10,7 @@ import {
   formatAdminCouponsDiscount,
 } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
 import { printCouponsRosterHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsPrintHtml';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
@@ -32,6 +33,12 @@ function parseStatusFilter(value: string): CouponStatusFilter {
 export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoupon, onToggleCoupon, onDeleteCoupon, isMutating = false, coupons, columns, isError, isPending, onRetry, kpis }: AdminCouponsOverviewSectionProps) {
   const t = useTranslations('ADMIN_COUPONS');
   const locale = useLocale();
+  const { branches } = useAdminBranch();
+  const branchNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const b of branches) map.set(b.id.trim().toLowerCase(), b.name);
+    return map;
+  }, [branches]);
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-coupons-admin-coupons-results-section-1-page', 0);
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<CouponStatusFilter>('status', 'All', {
@@ -157,7 +164,13 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoup
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-mono font-bold text-text-primary">{coupon.code}</div>
-                  <div className="text-xs text-text-secondary">{displayValue(coupon.branchApplicability)}</div>
+                  <div className="text-xs text-text-secondary">
+                    {(() => {
+                      const raw = (coupon.branchApplicability ?? '').trim();
+                      if (!raw) return displayValue(raw);
+                      return branchNameById.get(raw.toLowerCase()) ?? raw;
+                    })()}
+                  </div>
                 </div>
                 <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-text-primary">
                   {coupon.status === 'Active' ? t('STATUS_ACTIVE') : coupon.status === 'Expired' ? t('STATUS_EXPIRED') : coupon.status === 'Disabled' ? t('STATUS_DISABLED') : coupon.status === 'Exhausted' ? (typeof t.has === 'function' && t.has('STATUS_EXHAUSTED') ? t('STATUS_EXHAUSTED') : 'Exhausted') : displayValue(coupon.status)}

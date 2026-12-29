@@ -63,7 +63,8 @@ describe('superadmin_analytics/analytics_platform_reports audit regressions', ()
     expect(tableSrc).toContain('platform-reports-mobile-cards');
 
     const scopeSrc = read('utils/SuperadminAnalyticsPlatformReportsScope.ts');
-    expect(scopeSrc).toContain('user_superadmin');
+    expect(scopeSrc).toContain("getCurrentUser('superadmin')");
+    expect(scopeSrc).not.toContain('localStorage');
 
     const printSrc = read('utils/SuperadminAnalyticsPlatformReportsPrintUtils.ts');
     expect(printSrc).not.toContain('Multi-Region');

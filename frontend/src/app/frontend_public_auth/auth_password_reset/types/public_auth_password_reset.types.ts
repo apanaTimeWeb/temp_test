@@ -3,6 +3,7 @@ import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 /** Frozen reset request body; confirmPassword is client-only and excluded. */
 export interface PublicAuthPasswordResetRequest {
+  identity: string;
   otp: string;
   newPassword: string;
 }
@@ -76,6 +77,8 @@ export interface PublicAuthPasswordResetApiErrorMessages {
 
 /** Localized validation copy supplied to the module-owned Zod schema factory. */
 export interface PublicAuthPasswordResetSchemaMessages {
+  identityRequired: string;
+  identityMax: string;
   otpLength: string;
   otpDigits: string;
   passwordMin: string;

@@ -103,7 +103,7 @@
   .mgr-students-theme .id-card--front,
   .id-card--front {
     background: linear-gradient(135deg, var(--color-card) 0%, var(--color-info-bg) 50%, var(--color-card) 100%) !important;
-    color: var(--color-surface-zebra) !important;
+    color: var(--color-text-primary) !important;
     padding: 14px 16px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -113,7 +113,7 @@
   .mgr-students-theme .mgr-idcard-back,
   .mgr-idcard-back {
     background: radial-gradient(135% 100% at 85% 10%, var(--color-card) 0%, var(--color-card) 45%, var(--color-page) 100%) !important;
-    color: var(--color-surface-zebra) !important;
+    color: var(--color-text-primary) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     display: flex !important;
     flex-direction: column !important;
@@ -181,7 +181,7 @@
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    background: linear-gradient(90deg, var(--color-surface-zebra), var(--color-border));
+    background: linear-gradient(90deg, var(--color-text-primary), var(--color-text-secondary));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -265,7 +265,7 @@
   .card-name {
     font-size: 14px;
     font-weight: 700;
-    color: var(--color-surface-zebra);
+    color: var(--color-text-primary);
     letter-spacing: -0.01em;
     text-transform: capitalize;
     margin-bottom: 2px;
@@ -359,7 +359,7 @@
   .card-detail-value {
     font-size: 9px;
     font-weight: 700;
-    color: var(--color-border);
+    color: var(--color-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -398,7 +398,7 @@
   .card-validity-value {
     font-size: 9px;
     font-weight: 700;
-    color: var(--color-border);
+    color: var(--color-text-primary);
     margin-top: 1px;
     line-height: 1.2;
   }
@@ -939,7 +939,7 @@
     right: 4px;
     font-size: 8px;
     font-weight: 700;
-    color: var(--color-border);
+    color: var(--color-text-primary);
     background: rgba(0, 0, 0, 0.6);
     padding: 1px 4px;
     border-radius: 3px;
@@ -1197,7 +1197,7 @@
 .mgr-success-info-value--mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 .mgr-barcode-primary { fill: var(--color-info); }
 .mgr-barcode-secondary { fill: var(--color-purple-text); }
-.mgr-barcode-muted { fill: var(--color-surface-zebra); }
+.mgr-barcode-muted { fill: var(--color-text-primary); }
 @media (max-width: 767px) {.mgr-admission-layout { grid-template-columns: 1fr; } .mgr-admission-summary-card { position: static; }}
 .mgr-success-close { min-width: 44px; min-height: 44px; }
 

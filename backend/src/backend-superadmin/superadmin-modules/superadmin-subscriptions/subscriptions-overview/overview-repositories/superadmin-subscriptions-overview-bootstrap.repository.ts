@@ -153,10 +153,24 @@ export class SuperadminSubscriptionsOverviewBootstrapRepository {
       );
     }
 
+    const eventId = randomUUID();
+    const requestId = input.idempotencyKey && uuid(input.idempotencyKey) ? input.idempotencyKey : randomUUID();
+    const eventPayload = JSON.stringify({
+      aggregateId: subscriptionId,
+      revision: 0,
+      requestId,
+      libraryId: input.libraryId,
+    });
     await tx.query(
-      `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-       VALUES ($1::uuid, $2::uuid, 'SUBSCRIPTIONS.SUBSCRIPTION.CREATED', $3::uuid, $4::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
-      [randomUUID(), randomUUID(), subscriptionId, JSON.stringify({ subscriptionId, libraryId: input.libraryId, planId: plan.id, status, actorId: input.actorId, revision: 0 })],
+      `WITH logged AS (
+         INSERT INTO public.events_log (id, event_id, event_type, aggregate_type, aggregate_id, occurred_at, library_id, schema_version, payload)
+         VALUES ($1::uuid, $2::uuid, 'SUBSCRIPTIONS.SUBSCRIPTION.CREATED', 'SUBSCRIPTION', $3::uuid, CURRENT_TIMESTAMP, $4::uuid, 1, $5::jsonb)
+         RETURNING event_id
+       )
+       INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, published_at, attempt_count, status)
+       SELECT $6::uuid, event_id, 'SUBSCRIPTIONS.SUBSCRIPTION.CREATED', $3::uuid, $5::jsonb, 1, CURRENT_TIMESTAMP, NULL, 0, 'PENDING'
+       FROM logged`,
+      [randomUUID(), eventId, subscriptionId, input.libraryId, eventPayload, randomUUID()],
     );
 
     return Object.freeze({ subscriptionId, status, planName: plan.name });

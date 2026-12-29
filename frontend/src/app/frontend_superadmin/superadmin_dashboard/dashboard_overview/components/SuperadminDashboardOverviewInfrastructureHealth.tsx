@@ -21,12 +21,15 @@ import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/
 interface SuperadminDashboardOverviewInfrastructureHealthProps {
   health: SuperadminDashboardInfrastructureHealthExtended;
   tickets: SuperadminDashboardSupportTicketItem[];
+  totalOpenTickets?: number;
 }
 
 export default function SuperadminDashboardOverviewInfrastructureHealth({
   health,
   tickets,
+  totalOpenTickets,
 }: SuperadminDashboardOverviewInfrastructureHealthProps) {
+  const trackedTickets = typeof totalOpenTickets === 'number' && Number.isFinite(totalOpenTickets) ? Math.max(totalOpenTickets, tickets.length) : tickets.length;
   const isHealthy = health.serverStatus === 'healthy' && health.databaseStatus === 'healthy';
   const isDown = health.serverStatus === 'down' || health.databaseStatus === 'down';
   const hasBackup = health.backupStatus === 'success' && Boolean(health.lastBackup && health.lastBackup !== '—');
@@ -44,7 +47,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
   };
 
   return (
-    <section aria-label="System Infrastructure & Support Tickets" className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+    <section aria-label="System Infrastructure & Support Tickets" className="grid grid-cols-1 lg:grid-cols-12 lg:items-start gap-5 mb-6">
       <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col justify-between">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">
@@ -170,7 +173,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
                   <span>Open Support Tickets</span>
                   <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary-text border border-border">
-                    {tickets.length} Active
+                    {trackedTickets} Active
                   </span>
                 </h3>
                 <p className="text-xs text-text-secondary">Library owner escalations synced from all portals</p>
@@ -223,7 +226,10 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-          <span>{tickets.length} open ticket(s) currently tracked</span>
+          <span>
+            {trackedTickets} open ticket(s) currently tracked
+            {trackedTickets > tickets.length ? ` (latest ${tickets.length} shown)` : ''}
+          </span>
           <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SUPPORT_TICKETS} className="text-primary-text hover:underline">
             Resolve All
           </Link>

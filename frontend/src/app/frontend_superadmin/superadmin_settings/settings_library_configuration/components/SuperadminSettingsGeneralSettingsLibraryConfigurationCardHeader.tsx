@@ -9,5 +9,5 @@ import type { SuperadminSystemCardHeaderProps } from '@/app/frontend_superadmin/
  * @param parameter Input required by the declared feature contract. Declared type: SuperadminSystemCardHeaderProps.
  */
 export function SuperadminSettingsGeneralSettingsLibraryConfigurationCardHeader({ children, className }: SuperadminSystemCardHeaderProps) {
-  return <div className={cn('sys-card-header', className)}>{children}</div>;
+  return <div className={cn('flex flex-col gap-1.5 border-b border-border px-6 py-5', className)}>{children}</div>;
 }

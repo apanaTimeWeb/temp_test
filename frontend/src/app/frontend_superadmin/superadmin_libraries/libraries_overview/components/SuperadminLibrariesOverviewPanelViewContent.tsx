@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Render audited library profile overview, real organization contact metadata, and link to Branches Overview (no fabricated rows).
 import React from 'react';
 import Link from 'next/link';
-import { IndianRupee, Building, Users, Mail, Phone, UserCheck, MapPin, ArrowUpRight, Globe } from 'lucide-react';
+import { Building, Users, Mail, Phone, UserCheck, MapPin, ArrowUpRight, Globe } from 'lucide-react';
 import { displayValue } from '@/lib/display_value';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 import { SuperadminLibrariesFormatMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewFormattingUtilities';
@@ -29,7 +29,6 @@ export default function SuperadminLibrariesOverviewPanelViewContent({
             {t('COPY.LIFETIME_REVENUE_SAMPLE')}
           </p>
           <p className="text-2xl font-black text-success-text flex items-center gap-1">
-            <IndianRupee size={18} strokeWidth={2} />
             <span>{SuperadminLibrariesFormatMajorPreviewCurrency(lib.revenue, 'INR', locale)}</span>
           </p>
         </div>

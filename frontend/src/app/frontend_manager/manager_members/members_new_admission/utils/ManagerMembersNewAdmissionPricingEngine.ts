@@ -15,10 +15,10 @@ export function calculateAdmissionFee(
 
   let monthlyBaseShiftFee = 0;
   if (selectedShifts.includes('Full Day')) {
-    monthlyBaseShiftFee = config.shifts.find((s) => s.id === 'Full Day')?.monthlyPrice ?? 1500;
+    monthlyBaseShiftFee = config.shifts.find((s) => s.id === 'Full Day')?.monthlyPrice ?? 0;
   } else {
     for (const shiftId of selectedShifts) {
-      monthlyBaseShiftFee += config.shifts.find((s) => s.id === shiftId)?.monthlyPrice ?? 700;
+      monthlyBaseShiftFee += config.shifts.find((s) => s.id === shiftId)?.monthlyPrice ?? 0;
     }
   }
 

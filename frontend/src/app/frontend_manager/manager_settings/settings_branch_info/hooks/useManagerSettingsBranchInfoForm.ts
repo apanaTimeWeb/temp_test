@@ -67,7 +67,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
 
   const wifiQuery = useQuery({
     queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.wifiCredentials(scope.libraryId, scope.branchId, scope.userId),
-    enabled: query.isSuccess,
+    enabled: false,
     staleTime: 0,
     gcTime: 0,
     queryFn: async () => {
@@ -135,6 +135,8 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     isLoading: query.isPending,
     isError: query.isError,
     isWifiError: wifiQuery.isError,
+    hasWifiPassword: Boolean((query.data as { hasWifiPassword?: boolean } | undefined)?.hasWifiPassword),
+    revealWifiCredentials: wifiQuery.refetch,
     refetch: query.refetch,
     isSaving: updateMutation.isPending || wifiMutation.isPending,
     branchData,

@@ -9,6 +9,28 @@ import type { EntityManager } from 'typeorm';
 import type { AdmissionOutboxEventItem, ManagerAdmissionActorContext } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function resolveActorDisplayName(manager: EntityManager, libraryId: string, actorId: string | null | undefined): Promise<string> {
+  const trimmed = actorId?.trim();
+  if (!trimmed) return 'Front Desk';
+  if (!UUID_RE.test(trimmed)) return trimmed.slice(0, 120);
+  const rows = (await manager.query(
+    `SELECT COALESCE(
+       (SELECT NULLIF(BTRIM(s.name), '')
+          FROM public.admin_staff s
+         WHERE s.library_id = $2::uuid AND s.master_user_id = $1::uuid AND s.deleted_at IS NULL
+         LIMIT 1),
+       (SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.email), ''))
+          FROM public.users u
+         WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+         LIMIT 1),
+       'Front Desk'
+     ) AS display_name`,
+    [trimmed, libraryId],
+  )) as Array<{ display_name?: string | null }>;
+  const resolved = rows[0]?.display_name?.trim();
+  return resolved && !UUID_RE.test(resolved) ? resolved.slice(0, 120) : 'Front Desk';
+}
 const CASH_ACCOUNT_BY_MODE: Record<string, string> = {
   UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT',
 };
@@ -55,9 +77,10 @@ export async function insertAdmissionFinancialsAndEnquiry(
   ]);
   const paymentId = randomUUID();
   const receiptNumber = `RCP-ADM-${input.joinDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+  const actorDisplayName = await resolveActorDisplayName(manager, input.libraryId, input.actorId);
   await manager.query(SQL_QUERY_5, [
     paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.appliedCouponId,
-    input.joinDate, input.amountPaidMinor.toString(), input.currency, input.paymentMode, input.actorId ?? 'Front Desk', paymentStatus,
+    input.joinDate, input.amountPaidMinor.toString(), input.currency, input.paymentMode, actorDisplayName, paymentStatus,
     (input.paymentRemarks ?? '').trim().slice(0, 250) || null,
   ]);
   // Balanced accrual double-entry: DR AR / CR Revenue (gross), DR Discount / CR AR, DR Cash / CR AR.
@@ -71,7 +94,7 @@ export async function insertAdmissionFinancialsAndEnquiry(
   });
   if (input.securityDepositMinor > 0n) {
     const depId = randomUUID();
-    await manager.query(SQL_INSERT_DEPOSIT, [depId, input.libraryId, input.branchId, input.memberId, input.securityDepositMinor.toString(), input.currency, input.actorId ?? 'Front Desk', input.joinDate, input.seatCode, input.paymentMode]);
+    await manager.query(SQL_INSERT_DEPOSIT, [depId, input.libraryId, input.branchId, input.memberId, input.securityDepositMinor.toString(), input.currency, actorDisplayName, input.joinDate, input.seatCode, input.paymentMode]);
     await postJournalPair(manager, { libraryId: input.libraryId, branchId: input.branchId, sourceType: 'SECURITY_DEPOSIT', sourceId: depId, entryDate: input.joinDate, debitAccount: cashAccount, creditAccount: 'SECURITY_DEPOSIT_LIABILITY', amountMinor: input.securityDepositMinor, currency: input.currency });
     input.outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.DEPOSIT_CREATED, aggregateId: depId, payload: { depositId: depId, memberId: input.memberId, branchId: input.branchId, amountMinor: input.securityDepositMinor.toString(), currency: input.currency } });
   }

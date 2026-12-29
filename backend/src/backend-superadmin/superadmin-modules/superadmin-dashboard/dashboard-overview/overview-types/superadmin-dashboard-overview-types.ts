@@ -144,6 +144,7 @@ export interface DashboardOverviewSnapshot {
   recentBranchRows: DashboardRecentBranchRow[];
   openTicketRows: DashboardTicketRow[];
   loginRows: DashboardLoginRow[];
+  alertLoginRows?: DashboardLoginRow[];
   auditRows: DashboardAuditRow[];
   superadminAuditRows?: DashboardAuditRow[];
   failedInvoiceRows?: DashboardInvoiceAlertRow[];

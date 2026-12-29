@@ -214,6 +214,7 @@ export default function PublicAuthSignInPage() {
             invalidCredentials: t('errors.invalidCredentials'),
             accountLocked: t('errors.accountLocked'),
             accountInactive: t('errors.accountInactive'),
+            libraryInactive: t('errors.libraryInactive'),
             roleNotAssigned: t('errors.roleNotAssigned'),
             idempotencyConflict: t('errors.idempotencyConflict'),
             databaseUnavailable: t('errors.databaseUnavailable'),

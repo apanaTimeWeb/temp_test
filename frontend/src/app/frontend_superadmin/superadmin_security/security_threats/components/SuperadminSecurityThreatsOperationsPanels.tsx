@@ -189,7 +189,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({
         )}
 
         <span className="text-xs text-danger-text font-medium px-2.5 py-1 rounded-lg bg-danger-bg border border-danger sm:ml-auto tabular-nums">
-          {total} matching incidents
+          {total} matching {total === 1 ? 'incident' : 'incidents'}
         </span>
       </div>
 

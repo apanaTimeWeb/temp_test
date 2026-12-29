@@ -82,7 +82,7 @@ export function buildSubscriptionsOverviewColumns({
               {displayValue(p.value as string)}
             </span>
             <span className="text-xs text-text-secondary">
-              {branches !== null ? t('COPY.BRANCHES_ALLOWED_COUNT', { count: branches }) : displayValue(null)}
+              {branches !== null ? `${branches} ${branches === 1 ? 'Branch' : 'Branches'}` : displayValue(null)}
             </span>
           </div>
         );

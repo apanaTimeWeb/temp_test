@@ -53,10 +53,16 @@ export class SuperadminExportManagementStoreRepository {
     throw new SuperadminExportManagementInternalException(code, message);
   }
   private async writeAuditAndOutbox(executor: QueryRunnerExecutor, params: { actorId: string | null; operation: string; resourceId: string; libraryId: string | null; reason: string; detail: Record<string, unknown> }): Promise<void> {
+    const candidateLibId = normalizeUuidOrNull(params.libraryId);
+    let safeLibraryId: string | null = null;
+    if (candidateLibId) {
+      const libRows = (await executor.query('SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1', [candidateLibId])) as Array<{ id?: string }>;
+      if (Array.isArray(libRows) && libRows.length > 0) safeLibraryId = candidateLibId;
+    }
     await executor.query(
       `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, library_id, reason, detail, created_at)
        VALUES ($1::uuid, $2::uuid, 'SUPERADMIN', $3, NOW(), 'SUCCESS', 'EXPORT_JOB', $4::text, $5::uuid, $6, $7, NOW())`,
-      [randomUUID(), normalizeUuidOrNull(params.actorId), params.operation, params.resourceId, normalizeUuidOrNull(params.libraryId), params.reason, JSON.stringify(params.detail)],
+      [randomUUID(), normalizeUuidOrNull(params.actorId), params.operation, params.resourceId, safeLibraryId, params.reason, JSON.stringify(params.detail)],
     );
     await executor.query(
       `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)

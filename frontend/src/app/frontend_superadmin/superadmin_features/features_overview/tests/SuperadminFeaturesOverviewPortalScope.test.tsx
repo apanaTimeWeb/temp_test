@@ -45,10 +45,10 @@ function renderClient() {
 }
 
 describe('Superadmin Features Overview - Portal Scope Tabs & CORE Lock', () => {
-  it('mirrors exact canonical counts (34 Admin + 36 Manager) with unique IDs', () => {
+  it('mirrors exact canonical counts (34 Admin + 37 Manager) with unique IDs', () => {
     expect(ADMIN_PORTAL_MODULES).toHaveLength(34);
-    expect(MANAGER_PORTAL_MODULES).toHaveLength(36);
-    expect(new Set([...ADMIN_PORTAL_MODULES, ...MANAGER_PORTAL_MODULES].map((m) => m.id)).size).toBe(70);
+    expect(MANAGER_PORTAL_MODULES).toHaveLength(37);
+    expect(new Set([...ADMIN_PORTAL_MODULES, ...MANAGER_PORTAL_MODULES].map((m) => m.id)).size).toBe(71);
   });
 
   it('switches to Admin and Manager tabs, disables toggles on CORE modules, and isolates overrides', async () => {
@@ -56,7 +56,7 @@ describe('Superadmin Features Overview - Portal Scope Tabs & CORE Lock', () => {
 
     expect(screen.getByTestId('superadmin_features-portal-tab-both').textContent).toContain('16');
     expect(screen.getByTestId('superadmin_features-portal-tab-admin').textContent).toContain('34');
-    expect(screen.getByTestId('superadmin_features-portal-tab-manager').textContent).toContain('36');
+    expect(screen.getByTestId('superadmin_features-portal-tab-manager').textContent).toContain('37');
 
     fireEvent.click(screen.getByTestId('superadmin_features-portal-tab-admin'));
     expect(screen.getByTestId('superadmin_features-core-badge-admin:dashboard-overview')).toBeTruthy();
@@ -68,8 +68,8 @@ describe('Superadmin Features Overview - Portal Scope Tabs & CORE Lock', () => {
 
     fireEvent.click(screen.getByTestId('superadmin_features-portal-tab-manager'));
     expect(screen.getByTestId('superadmin_features-core-badge-manager:finance-collect-fee')).toBeTruthy();
-    expect(screen.getByPlaceholderText('Search 36 modules, endpoints, or descriptions...')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'All Modules (36)' })).toBeTruthy();
+    expect(screen.getByPlaceholderText('Search 37 modules, endpoints, or descriptions...')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'All Modules (37)' })).toBeTruthy();
     expect(screen.getByText('QR Scanner')).toBeTruthy();
 
     const expensesCard = screen.getByText('Expenses').closest('div.p-5') as HTMLElement;

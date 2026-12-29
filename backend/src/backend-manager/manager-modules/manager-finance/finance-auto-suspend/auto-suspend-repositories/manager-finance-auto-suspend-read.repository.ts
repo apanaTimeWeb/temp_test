@@ -148,12 +148,10 @@ export class ManagerFinanceAutoSuspendReadRepository {
     const ruleParams: unknown[] = [libraryId];
     const statParams: unknown[] = [libraryId, businessDate];
     let ruleBranch = '';
-    let statBranch = '';
     if (branchId) {
       ruleParams.push(branchId);
       ruleBranch = ` AND branch_id = $${ruleParams.length}::uuid`;
       statParams.push(branchId);
-      statBranch = ` AND branch_id = $${statParams.length}::uuid`;
     }
     const [ruleRows, statRows, auditRows] = await Promise.all([
       manager.query(
@@ -170,7 +168,7 @@ export class ManagerFinanceAutoSuspendReadRepository {
       manager.query(
         `SELECT COUNT(*) FILTER (WHERE status::text = 'SUSPENDED')::int AS currently_suspended
            FROM public.admin_members
-          WHERE library_id = $1::uuid AND deleted_at IS NULL${statBranch}`,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL${ruleBranch}`,
         ruleParams,
       ) as Promise<Array<{ currently_suspended: number }>>,
       manager.query(
@@ -189,9 +187,9 @@ export class ManagerFinanceAutoSuspendReadRepository {
       currentlySuspended: Number(statRows[0]?.currently_suspended ?? 0),
       autoRestoredThisMonth: Number(auditRows[0]?.auto_restored_month ?? 0),
       manualRestores: Number(auditRows[0]?.manual_restores ?? 0),
+      maxConsecutiveAbsentDays: Number(rule?.max_consecutive_absent_days ?? MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD),
+      releaseSeatOnSuspend: Boolean(rule?.release_seat_on_suspend ?? false),
       ...(rule ? {
-        maxConsecutiveAbsentDays: Number(rule.max_consecutive_absent_days ?? MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD),
-        releaseSeatOnSuspend: Boolean(rule.release_seat_on_suspend),
         sendWhatsappWarning: Boolean(rule.send_whatsapp_warning),
         ruleEnabled: Boolean(rule.enabled),
       } : {}),

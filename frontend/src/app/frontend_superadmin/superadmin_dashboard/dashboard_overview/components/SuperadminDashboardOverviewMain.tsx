@@ -23,7 +23,7 @@ export default function SuperadminDashboardOverviewMain() {
   const t = useTranslations('SUPERADMIN_DASHBOARD');
   const { available: contractAvailable } = useSuperadminDashboardOverviewAvailability();
   const {
-    filters, setFilters, liveData, infraHealth, activeKpis, activeLibraries, activeBranches,
+    filters, setFilters, loginRole, setLoginRole, liveData, infraHealth, activeKpis, activeLibraries, activeBranches,
     activePendingBranches, activePendingUpgrades, activeAlerts, activeTickets,
     accountOptions, branchOptions, planOptions, hasQueryError, refreshing,
     handleRefresh, handleResetFilters,
@@ -35,7 +35,7 @@ export default function SuperadminDashboardOverviewMain() {
   const retryLbl = t('COPY.RETRY_MODULE_ROUTE');
 
   return (
-    <main className="w-full max-w-full min-w-0 pb-12">
+    <div className="w-full max-w-full min-w-0 pb-12">
       {/* Hero / Header Banner */}
       <div className="w-full max-w-full min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -133,11 +133,11 @@ export default function SuperadminDashboardOverviewMain() {
       </SuperadminDashboardOverviewSectionBoundary>
 
       <SuperadminDashboardOverviewSectionBoundary sectionName="infra-health" title={errTitle} message={errMsg} retryLabel={retryLbl}>
-        <SuperadminDashboardOverviewInfrastructureHealth health={infraHealth} tickets={activeTickets} />
+        <SuperadminDashboardOverviewInfrastructureHealth health={infraHealth} tickets={activeTickets} totalOpenTickets={liveData.openSupportTickets} />
       </SuperadminDashboardOverviewSectionBoundary>
 
       <SuperadminDashboardOverviewSectionBoundary sectionName="activity-audit" title={errTitle} message={errMsg} retryLabel={retryLbl}>
-        <SuperadminDashboardOverviewRecentActivityAudit adminLogins={liveData.adminLogins ?? []} superadminActivities={liveData.superadminActivities ?? []} />
+        <SuperadminDashboardOverviewRecentActivityAudit adminLogins={liveData.adminLogins ?? []} superadminActivities={liveData.superadminActivities ?? []} roleFilter={loginRole} onRoleFilterChange={setLoginRole} />
       </SuperadminDashboardOverviewSectionBoundary>
 
       <SuperadminDashboardOverviewSectionBoundary sectionName="recent-tables" title={errTitle} message={errMsg} retryLabel={retryLbl}>
@@ -152,6 +152,6 @@ export default function SuperadminDashboardOverviewMain() {
           <SuperadminDashboardOverviewRecentActivityFeed items={liveData.recentActivities ?? []} />
         </section>
       </SuperadminDashboardOverviewSectionBoundary>
-    </main>
+    </div>
   );
 }

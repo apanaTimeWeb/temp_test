@@ -5,6 +5,10 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { X, Building2, MapPin, Phone, Mail, Clock, Armchair, Wallet, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { displayValue } from '@/lib/display_value';
+import {
+  formatBranchAddress,
+  maskBranchPhone,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
 import type {
   SuperadminBranchRecord,
   SuperadminLibraryOption,
@@ -120,11 +124,11 @@ export default function SuperadminBranchesOverviewDetailsModal({
             <p className="text-xs font-bold text-text-primary flex items-center gap-1.5">
               <MapPin size={18} strokeWidth={2} /> Location &amp; Address
             </p>
-            <p className="text-text-primary">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
+            <p className="text-text-primary">{formatBranchAddress(branch.address, branch.city, branch.state, branch.pinCode)}</p>
             <div className="flex flex-wrap items-center gap-4 text-text-secondary pt-1">
               <span className="flex items-center gap-1">
                 <Phone size={14} aria-hidden="true" />
-                {displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}
+                {displayValue(maskBranchPhone(branch.phone))}
               </span>
               <span className="flex items-center gap-1">
                 <Mail size={14} aria-hidden="true" />
@@ -137,7 +141,7 @@ export default function SuperadminBranchesOverviewDetailsModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-info-text mb-1">Branch Help Desk Contact</p>
-              <p className="font-semibold text-text-primary">{displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}</p>
+              <p className="font-semibold text-text-primary">{displayValue(maskBranchPhone(branch.phone))}</p>
               <p className="text-text-secondary mt-0.5">{displayValue(branch.email)}</p>
               <p className="text-xs text-text-secondary mt-1">Branch managers are created and assigned by the Library Admin.</p>
             </div>

@@ -5,7 +5,7 @@ import { PUBLIC_AUTH_PASSWORD_RESET_SCENARIOS } from '@/app/frontend_public_auth
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 
 const VALID_UUID_V4 = '550e8400-e29b-41d4-a716-446655440000';
-const BASE_PAYLOAD = { otp: '123456', newPassword: 'SyntheticPassword1' } as const;
+const BASE_PAYLOAD = { identity: 'qa@library.test', otp: '123456', newPassword: 'SyntheticPassword1' } as const;
 
 function makeResponse(body: unknown, ok = true, status = ok ? StatusCodes.OK : StatusCodes.BAD_REQUEST): Response {
   return { ok, status, json: async () => body } as Response;

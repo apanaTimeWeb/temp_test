@@ -86,7 +86,7 @@
       "TABLE_SEATS": "seats",
       "TABLE_SEATS_OF_CAP": "/ {cap} cap",
       "TABLE_PLAN_QUOTA": "Plan quota",
-      "TABLE_ACTIVE_STUDENTS": "{count} active students",
+      "TABLE_ACTIVE_STUDENTS": "{count, plural, one {# active student} other {# active students}}",
       "DUPLICATE_TITLE": "Duplicate Branch",
       "DUPLICATE_MESSAGE": "Create a copy of \"{name}\" ({code}) under {library}? A new branch code will be assigned and this uses 1 branch slot from the library plan.",
       "DUPLICATE_CONFIRM": "Create Copy",

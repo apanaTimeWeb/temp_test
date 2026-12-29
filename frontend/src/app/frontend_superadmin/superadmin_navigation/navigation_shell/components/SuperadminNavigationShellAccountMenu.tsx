@@ -48,6 +48,14 @@ export default function SuperadminNavigationShellAccountMenu({
         type="button"
         className="sa-avatar-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         onClick={() => setAccountOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setAccountOpen((o) => !o);
+          } else if (e.key === 'Escape') {
+            setAccountOpen(false);
+          }
+        }}
         aria-expanded={accountOpen}
         aria-haspopup="true"
         aria-label={t('COPY.SUPER_ADMIN')}

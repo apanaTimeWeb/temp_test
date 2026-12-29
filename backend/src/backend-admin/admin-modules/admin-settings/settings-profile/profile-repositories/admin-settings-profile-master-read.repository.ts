@@ -45,7 +45,7 @@ export class AdminSettingsProfileMasterReadRepository {
   ): Promise<AdminSettingsProfileLibraryFallbackRow | null> {
     assertSeparateMasterReadManager(manager);
     const rows = (await manager.query(
-      `SELECT id::text AS id, name, contact_email, contact_phone
+      `SELECT id::text AS id, name, contact_email, contact_phone, timezone
        FROM public.libraries
        WHERE id = $1::uuid AND deleted_at IS NULL
        LIMIT 1`,

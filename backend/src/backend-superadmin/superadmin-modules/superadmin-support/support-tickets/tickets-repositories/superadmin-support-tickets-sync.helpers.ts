@@ -91,7 +91,7 @@ export function buildTenantSyncedMessages(rawMessages: unknown): TenantSyncedMes
 }
 
 export function countSupportReplies(messages: ReadonlyArray<TenantSyncedMessage>): number {
-  return messages.filter((m) => m.role === 'support_agent' || m.role === 'system').length;
+  return messages.filter((m) => m.role === 'support_agent' || m.role === 'superadmin' || m.role === 'system').length;
 }
 
 export function getSlaTargetHours(priority: SupportTicketPriority): number {

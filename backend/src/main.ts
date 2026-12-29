@@ -113,6 +113,18 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 }
             }, async (tx, subInput) => {
                 await subscriptionBootstrap.attachInitialSubscription(tx, subInput);
+            }, async userIds => {
+                try {
+                    await Promise.allSettled(userIds.flatMap(uid => {
+                        const norm = uid.toLowerCase();
+                        return [
+                            authCache.delByPrefix(`session:${norm}:`),
+                            authCache.delByPrefix(`perms:${norm}:`),
+                        ];
+                    }));
+                } catch {
+                    logger.warn('LIBRARY.USER_AUTH_CACHE.INVALIDATE_FAILED');
+                }
             });
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
@@ -199,7 +211,7 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
         await app.listen(c.port, '127.0.0.1');
-        if (c.outbox.enabled) {
+        if (c.outbox.enabled && activeRedis !== null) {
             worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); });
             worker.start();
             superadminWorker = new CoreResourceChangeOutboxWorker(

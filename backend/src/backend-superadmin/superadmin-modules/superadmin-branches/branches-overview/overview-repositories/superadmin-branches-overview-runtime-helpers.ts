@@ -110,7 +110,11 @@ export async function persistBranchAuditAndOutbox(
   const requestId = randomUUID();
   const eventId = randomUUID();
   const resolvedAggregateId = UUID_REGEX.test(params.branchId) ? params.branchId : requestId;
-  const resolvedLibraryId = params.libraryId && UUID_REGEX.test(params.libraryId) ? params.libraryId : null;
+  let resolvedLibraryId: string | null = null;
+  if (params.libraryId && UUID_REGEX.test(params.libraryId)) {
+    const libs = unwrapRows(await runner.query('SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1', [params.libraryId]));
+    resolvedLibraryId = libs.length > 0 ? params.libraryId : null;
+  }
   await runner.query(
     `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, new_value, library_id)
      VALUES (gen_random_uuid(), $1, 'SUPERADMIN', $2, CURRENT_TIMESTAMP, 'SUCCESS', 'branch', $3, $4, $5::jsonb, $6)`,

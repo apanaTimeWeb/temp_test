@@ -5,6 +5,7 @@
 :root,
 html.dark,
 :root.dark {
+  color-scheme: dark;
   /* Dark mode (Default) as mandated by SMART GYM 360 luxury gold theme */
   --color-primary: #FACC15;
   --color-primary-text: #FACC15;
@@ -100,6 +101,7 @@ html.dark,
 html.light,
 :root.light,
 html:not(.dark) {
+  color-scheme: light;
   /* Light mode as mandated by WEB_FRONTEND_UI_UX_DESIGN.md */
   --color-primary: #EAB308;
   --color-primary-text: #854D0E;

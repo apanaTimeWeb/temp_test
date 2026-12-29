@@ -57,7 +57,7 @@ describe('Superadmin Integrations Overview Module Integration', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/13\. Integration & API Management/i)).toBeInTheDocument();
+      expect(screen.getByText(/^Integration & API Management$/i)).toBeInTheDocument();
     });
 
     expect(

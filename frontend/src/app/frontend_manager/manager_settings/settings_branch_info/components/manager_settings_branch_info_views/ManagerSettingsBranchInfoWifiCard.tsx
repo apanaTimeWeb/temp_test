@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 interface ManagerSettingsBranchInfoWifiCardProps {
   wifiConfig: { ssid: string; password: string; security: WifiQrSecurity };
+  hasWifiPassword?: boolean;
   wifiFrequency?: string;
   pageQrSvg: { viewBox: string; path: string } | null;
   qrUnavailableReason?: 'missing' | 'too_long' | null;
@@ -19,6 +20,7 @@ interface ManagerSettingsBranchInfoWifiCardProps {
 /** Highlighted card showing student Wi-Fi QR thumbnail, credentials, and standee modal actions. */
 export function ManagerSettingsBranchInfoWifiCard({
   wifiConfig,
+  hasWifiPassword = false,
   wifiFrequency,
   pageQrSvg,
   qrUnavailableReason = null,
@@ -147,7 +149,9 @@ export function ManagerSettingsBranchInfoWifiCard({
             </div>
             <span className="font-mono font-bold text-warning text-xs truncate block mt-0.5">
               {!wifiConfig.password
-                ? (wifiConfig.security === 'nopass' ? tUi('wifi_open_network_label') : '—')
+                ? (hasWifiPassword
+                    ? '••••••••••••'
+                    : (wifiConfig.security === 'nopass' ? tUi('wifi_open_network_label') : '—'))
                 : showPagePassword
                   ? wifiConfig.password
                   : '••••••••••••'}

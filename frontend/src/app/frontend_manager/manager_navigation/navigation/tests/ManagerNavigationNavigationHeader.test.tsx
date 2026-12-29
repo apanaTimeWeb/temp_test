@@ -247,4 +247,29 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     expect(document.cookie).toContain('NEXT_LOCALE=hi');
     expect(routerRefreshMock).toHaveBeenCalledTimes(2);
   });
+
+  it('uses server meta.total for unread badge when present (BUG-0034)', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      meta: { total: 2, page: 1, limit: 20, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      data: [{
+        id: 'notif-1',
+        title: 'Alert 1',
+        description: 'Unread alert',
+        createdAt: '2026-12-27T08:30:00.000Z',
+        category: 'General',
+        priority: 'info',
+        isRead: false,
+        branchName: 'Central Library',
+      }],
+      requestId: 'req-meta-total',
+    });
+
+    renderHeader();
+    const bellBtn = screen.getByTestId('manager-bell-btn');
+    await waitFor(() => {
+      expect(bellBtn.getAttribute('aria-label')).toContain('2');
+    });
+  });
 });

@@ -52,7 +52,7 @@
     "CHART_PLAN_TITLE": "Plan-Wise Income Breakdown",
     "CHART_PLAN_SUB": "Revenue contribution per subscription tier",
     "CHART_PLAN_EMPTY": "No plan-wise revenue records for the selected filters.",
-    "CHART_SUBSCRIBERS": "{count} active subscribers",
+    "CHART_SUBSCRIBERS": "{count, plural, one {# active subscriber} other {# active subscribers}}",
     "CHART_TOP_PLAN": "{plan} accounts generate {percentage}% of total SaaS revenue",
     "CHART_PLAN_FOOTER": "Plan revenue distribution updates from live billing data",
     "FILTER_SEARCH_PLACEHOLDER": "Search by invoice number, library, transaction ID...",

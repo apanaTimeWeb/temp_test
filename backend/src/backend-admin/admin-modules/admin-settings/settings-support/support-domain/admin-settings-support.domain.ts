@@ -4,7 +4,15 @@
 export interface AdminSettingsSupportTicketMessage {
   readonly id: string;
   readonly sender: string;
-  readonly role: 'tenant_admin' | 'support_agent' | 'system';
+  readonly role:
+    | 'tenant_admin'
+    | 'library_admin'
+    | 'manager'
+    | 'branch_manager'
+    | 'admin'
+    | 'superadmin'
+    | 'support_agent'
+    | 'system';
   readonly timestamp: string;
   readonly text: string;
 }

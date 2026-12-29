@@ -63,12 +63,23 @@ export async function writeWalletTopUpAuditAndOutbox(
     }
   }
 
+  let resolvedLibraryId: string | null = null;
+  if (UUID_REGEX.test(params.libraryId)) {
+    const libRows = (await executor.query(
+      'SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1',
+      [params.libraryId],
+    )) as Array<{ id: string }>;
+    if (Array.isArray(libRows) && libRows.length > 0) {
+      resolvedLibraryId = params.libraryId;
+    }
+  }
+
   await executor.query(
     `INSERT INTO public.audit_logs (
        id, actor_id, actor_role, operation, occurred_at, outcome,
        resource_type, resource_id, request_id, old_value, new_value, library_id
      )
-     VALUES (gen_random_uuid(), $1, $2, 'COMMUNICATION.WALLET.TOP_UP', CURRENT_TIMESTAMP, 'SUCCESS', 'MESSAGING_WALLET', $3::uuid, $4, $5::jsonb, $6::jsonb, $3::uuid)`,
+     VALUES (gen_random_uuid(), $1, $2, 'COMMUNICATION.WALLET.TOP_UP', CURRENT_TIMESTAMP, 'SUCCESS', 'MESSAGING_WALLET', $3::uuid, $4, $5::jsonb, $6::jsonb, $7::uuid)`,
     [
       resolvedActorId,
       params.audit.actorRole,
@@ -76,6 +87,7 @@ export async function writeWalletTopUpAuditAndOutbox(
       requestId,
       JSON.stringify(params.prev),
       JSON.stringify({ amountInr: params.amountInr, additionalWaCredits: params.additionalWaCredits, balance: params.balanceInr, waCredits: params.waCredits }),
+      resolvedLibraryId,
     ],
   );
 

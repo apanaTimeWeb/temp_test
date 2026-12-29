@@ -110,7 +110,7 @@ export function getPublicAuthPasswordResetApiErrorMessage(
 }
 
 /**
- * Submits POST /api/auth/reset-password with { otp, newPassword } and strict UUIDv4 Idempotency-Key.
+ * Submits POST /api/auth/reset-password with { identity, otp, newPassword } and strict UUIDv4 Idempotency-Key.
  * Uses host apiFetch (returns raw Response for /api/auth/* routes per src/lib/api.ts:110-126).
  */
 export async function resetPublicAuthPassword(

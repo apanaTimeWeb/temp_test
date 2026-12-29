@@ -5,6 +5,10 @@ import {
   escapeLikePattern,
   mapAdminNotificationRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
+import {
+  buildAdminNotificationInboxSource,
+  getAdminNoticeByIdForUpdate,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center-notices.helper.js';
 import { AdminNotificationPriority } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center-notification.entity.js';
 
 import type { EntityManager } from 'typeorm';
@@ -15,7 +19,6 @@ import type {
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-types/admin-communication-notification-center.types.js';
 
 const ADMIN_ROLE_PREDICATE = `COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb`;
-const BRANCH_NAME_EXPR = `CASE WHEN n.branch_id IS NULL THEN 'All Branches' WHEN b.name IS NOT NULL THEN b.name ELSE 'Archived Branch' END AS branch_name`;
 const NOTIFICATION_COLUMNS = `n.id, n.library_id, n.branch_id, n.title, n.message, n.category, n.priority, n.icon, n.action_link, n.created_at, n.updated_at`;
 
 const BY_ID_FOR_UPDATE_SQL = `SELECT n.*,
@@ -49,22 +52,9 @@ export async function listAdminNotifications(
   manager: EntityManager,
   filter: AdminNotificationListFilter,
 ): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number; unreadCount: number; totalAlerts: number; highPriorityCount: number; byCategory: Record<string, number> }> {
-  const params: unknown[] = [filter.libraryId];
-  let userJoinSql = '';
-  let isReadExpr = 'n.is_read';
-  let selectCols = `n.*, ${BRANCH_NAME_EXPR}`;
-  let whereSql = ` WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}`;
-  if (filter.userId) {
-    params.push(filter.userId);
-    userJoinSql = ` LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $${params.length}::uuid`;
-    isReadExpr = 'COALESCE(nr.is_read, n.is_read)';
-    selectCols = `${NOTIFICATION_COLUMNS}, ${isReadExpr} AS is_read, ${BRANCH_NAME_EXPR}`;
-    whereSql += ` AND nr.dismissed_at IS NULL`;
-  }
-  if (filter.branchId) {
-    params.push(filter.branchId);
-    whereSql += ` AND (n.branch_id = $${params.length}::uuid OR n.branch_id IS NULL)`;
-  }
+  const { sourceSql, params: baseParams } = buildAdminNotificationInboxSource(filter.libraryId, filter.userId, filter.branchId);
+  const params: unknown[] = [...baseParams];
+  let whereSql = ` WHERE TRUE`;
   if (filter.category) {
     const requestedCat = filter.category.trim().toLowerCase();
     if (requestedCat === 'general') {
@@ -80,22 +70,21 @@ export async function listAdminNotifications(
   }
   if (filter.highOnly) {
     params.push([AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]);
-    whereSql += ` AND n.priority = ANY($${params.length}::public.admin_notifications_priority_enum[])`;
+    whereSql += ` AND n.priority = ANY($${params.length}::text[])`;
   } else if (filter.priority) {
     params.push(filter.priority);
-    whereSql += ` AND n.priority = $${params.length}::public.admin_notifications_priority_enum`;
+    whereSql += ` AND n.priority = $${params.length}::text`;
   }
   if (filter.unreadOnly) {
-    whereSql += ` AND ${isReadExpr} = false`;
+    whereSql += ` AND n.is_read = false`;
   }
   if (filter.search) {
     params.push(`%${escapeLikePattern(filter.search)}%`);
     const idx = `$${params.length}`;
-    whereSql += ` AND (n.title ILIKE ${idx} ESCAPE '\\' OR n.message ILIKE ${idx} ESCAPE '\\' OR n.category ILIKE ${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE ${idx} ESCAPE '\\')`;
+    whereSql += ` AND (n.title ILIKE ${idx} ESCAPE '\\' OR n.message ILIKE ${idx} ESCAPE '\\' OR n.category ILIKE ${idx} ESCAPE '\\' OR COALESCE(n.branch_name, '') ILIKE ${idx} ESCAPE '\\')`;
   }
 
-  const fromSql = `FROM public.admin_notifications n${userJoinSql}
-       LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL`;
+  const fromSql = `FROM ${sourceSql} n`;
   const countRows = (await manager.query(`SELECT COUNT(*)::text AS total ${fromSql} ${whereSql}`, params)) as Array<{ total?: string }>;
   const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
 
@@ -103,34 +92,20 @@ export async function listAdminNotifications(
   const offset = (Math.max(1, Math.trunc(filter.page)) - 1) * safeLimit;
   const dataParams = [...params, safeLimit, offset];
   const rows = (await manager.query(
-    `SELECT ${selectCols} ${fromSql} ${whereSql} ORDER BY n.created_at DESC, n.id DESC LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
+    `SELECT n.* ${fromSql} ${whereSql} ORDER BY n.created_at DESC, n.id DESC LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
     dataParams,
   )) as AdminNotificationSqlRow[];
 
-  const unreadParams: unknown[] = [filter.libraryId, filter.branchId ?? null];
-  let unreadUserJoin = '';
-  let unreadPred = 'n.is_read = false';
-  if (filter.userId) {
-    unreadParams.push(filter.userId);
-    unreadUserJoin = ` LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid`;
-    unreadPred = `nr.dismissed_at IS NULL AND COALESCE(nr.is_read, n.is_read) = false`;
-  }
   const unreadRows = (await manager.query(
-    `SELECT COUNT(*) FILTER (WHERE ${unreadPred})::int AS total,
-            COUNT(*) FILTER (WHERE ${filter.userId ? 'nr.dismissed_at IS NULL' : 'TRUE'})::int AS total_alerts,
-            COUNT(*) FILTER (WHERE ${filter.userId ? 'nr.dismissed_at IS NULL AND ' : ''}n.priority = ANY($${unreadParams.length + 1}::public.admin_notifications_priority_enum[]))::int AS high_priority_count
-       FROM public.admin_notifications n${unreadUserJoin}
-      WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-        AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}`,
-    [...unreadParams, [AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]],
+    `SELECT COUNT(*) FILTER (WHERE n.is_read = false)::int AS total,
+            COUNT(*)::int AS total_alerts,
+            COUNT(*) FILTER (WHERE n.priority = ANY($${baseParams.length + 1}::text[]))::int AS high_priority_count
+       ${fromSql}`,
+    [...baseParams, [AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]],
   )) as Array<{ total?: number | string; total_alerts?: number | string; high_priority_count?: number | string }>;
   const categoryRows = (await manager.query(
-    `SELECT n.category AS category, COUNT(*)::int AS cnt
-       FROM public.admin_notifications n${unreadUserJoin}
-      WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-        AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}${filter.userId ? ' AND nr.dismissed_at IS NULL' : ''}
-      GROUP BY n.category`,
-    unreadParams,
+    `SELECT n.category AS category, COUNT(*)::int AS cnt ${fromSql} GROUP BY n.category`,
+    baseParams,
   )) as Array<{ category?: string; cnt?: number | string }>;
   const byCategory: Record<string, number> = {};
   for (const row of categoryRows) {
@@ -156,7 +131,8 @@ export async function getAdminNotificationByIdForUpdate(
   const rows = (userId
     ? await manager.query(BY_ID_FOR_UPDATE_USER_SQL, [libraryId, id, branchId ?? null, userId])
     : await manager.query(BY_ID_FOR_UPDATE_SQL, [libraryId, id, branchId ?? null])) as AdminNotificationSqlRow[];
-  return rows[0] ? mapAdminNotificationRow(rows[0]) : null;
+  if (rows[0]) return mapAdminNotificationRow(rows[0]);
+  return getAdminNoticeByIdForUpdate(manager, libraryId, id, branchId, userId);
 }
 
 export async function checkNotificationBranchOwnership(

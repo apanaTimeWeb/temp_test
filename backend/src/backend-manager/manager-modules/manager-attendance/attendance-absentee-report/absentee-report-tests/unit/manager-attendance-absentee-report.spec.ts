@@ -140,7 +140,7 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
     );
     assert.equal(res.statusCode, HttpStatus.OK);
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.manager_member_attendances'));
-    assert.match(ins?.sql ?? '', /ON CONFLICT \(library_id, member_id, attendance_date\) WHERE deleted_at IS NULL/);
+    assert.match(ins?.sql ?? '', /ON CONFLICT \(library_id, member_id, attendance_date, COALESCE\(shift_id, '00000000-0000-0000-0000-000000000000'::uuid\)\) WHERE deleted_at IS NULL/);
     assert.match(ins?.sql ?? '', /WHERE public\.manager_member_attendances\.status::text IN \('ABSENT', 'EXCUSED'\)/);
     assert.equal(ins?.params[4], '2026-12-21');
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));

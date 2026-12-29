@@ -73,7 +73,7 @@ export function ManagerSeatsMatrixToolbar({
                 viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              <LayoutGrid size={13} /> ⊞ Grid
+              <LayoutGrid size={13} /> Grid
             </button>
             <button
               type="button"
@@ -83,7 +83,7 @@ export function ManagerSeatsMatrixToolbar({
                 viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              <List size={13} /> ☰ Table
+              <List size={13} /> Table
             </button>
           </div>
 

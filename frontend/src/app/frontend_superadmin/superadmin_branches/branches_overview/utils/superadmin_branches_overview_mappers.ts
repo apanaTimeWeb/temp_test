@@ -85,3 +85,25 @@ export function buildLocalAuditEntry(log: Omit<BranchAuditLog, 'id' | 'timestamp
     timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
   };
 }
+
+/** Masks all phone digits except the trailing 4 across spaces/hyphens (Rule 43). */
+export function maskBranchPhone(phone?: string | null): string | null {
+  if (!phone) return null;
+  const totalDigits = (phone.match(/\d/g) ?? []).length;
+  if (totalDigits <= 4) return phone;
+  let seen = 0;
+  return phone.replace(/\d/g, (digit) => (++seen <= totalDigits - 4 ? '*' : digit));
+}
+
+/** Formats address parts without trailing commas or orphan hyphens when state/pin is absent. */
+export function formatBranchAddress(
+  address?: string | null,
+  city?: string | null,
+  state?: string | null,
+  pinCode?: string | null,
+): string {
+  const locality = [address, city, state].map((v) => v?.trim() ?? '').filter(Boolean).join(', ');
+  const pin = pinCode?.trim() ?? '';
+  if (locality && pin) return `${locality} - ${pin}`;
+  return locality || pin || '—';
+}

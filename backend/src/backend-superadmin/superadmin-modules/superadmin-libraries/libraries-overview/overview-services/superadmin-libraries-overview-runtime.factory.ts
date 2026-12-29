@@ -38,7 +38,7 @@ import {normalizeLibraryDirectoryFilter} from '@/backend-superadmin/superadmin-m
 export interface LibraryOperations {executeCommand(key:string,command:DirectoryCommand):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;softDelete(id:string,key:string,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;createAdminAccount(libraryId:string,key:string,input:unknown):Promise<Readonly<ProvisionedLibraryAdminReceipt>>;startImpersonation(libraryId:string,key:string,input:unknown):Promise<Readonly<{libraryId:string;auditLogged:boolean;requestId:string;expiresAt:string}>>;createConfigured(key:string,draftInput:unknown,organizationInput:unknown):Promise<Readonly<LibraryReceipt>>;listPlanOptions():Promise<readonly LibraryPlanOptionRecord[]>;validatePromotion(code:string,planId:string,billingCycle:'MONTHLY'|'HALF_YEARLY'|'YEARLY'):Promise<Readonly<LibraryPromotionQuote>>;listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>;readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
 export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
 export interface LibraryPlanAttachInput {readonly libraryId:string;readonly planId:string;readonly actorId:string;readonly billingCycle:'MONTHLY'|'HALF_YEARLY'|'YEARLY';readonly isTrial:boolean;readonly couponCode?:string;readonly idempotencyKey?:string}
-export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,onLibraryAccessChanged?:(libraryId:string)=>Promise<void>|void,onLibraryCreatedWithPlan?:(tx:LibraryTx,input:LibraryPlanAttachInput)=>Promise<void>):Promise<LibraryRuntime>{
+export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,onLibraryAccessChanged?:(libraryId:string)=>Promise<void>|void,onLibraryCreatedWithPlan?:(tx:LibraryTx,input:LibraryPlanAttachInput)=>Promise<void>,onTenantUsersRevoked?:(userIds:readonly string[])=>Promise<void>|void):Promise<LibraryRuntime>{
  const permissions=Object.freeze({...c.permissions}),keys=[permissions.LIST,permissions.DETAIL,permissions.CREATE,permissions.REPLACE],db=c.masterDatabase,scopeKey=c.scopeKey;
  invariant(uuid(scopeKey)&&scopeKey===scopeKey.toLowerCase()&&new Set(keys).size===4&&keys.every(k=>typeof k==='string'&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
  const organizationPermission=permissions.CONFIGURE_ORGANIZATION;
@@ -84,6 +84,7 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     return create ? Object.keys(data).length===4 && typeof data.code==='string' && data.status===createdStatus : Object.keys(data).length===2;
    };
    let createdLibraryId:string|null=null;
+   let revokedUserIds:string[]=[];
    const replay = await withIdempotencyLease(leases,identity,report,()=>retry.runAuthorizedResponse(identity,{approve},authorize,async tx=>{
     let receipt:LibraryReceipt;
     let createReceipt:LibraryCreateReceipt|null=null;
@@ -105,7 +106,14 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
      createdLibraryId=receipt.id;
     }
     else if(command.kind==='replace') receipt=await writes.replace(tx,command.id,command.revision,command.draft);
-    else receipt=await settings.update(tx,command);
+    else {
+     receipt=await settings.update(tx,command);
+     if(command.kind==='status'&&['SUSPENDED','MAINTENANCE','DRAFT'].includes(String(command.status??'').toUpperCase())){
+      const uRaw=await tx.query("SELECT DISTINCT rua.user_id::text AS user_id FROM public.role_user_assignments rua WHERE rua.library_id=$1::uuid AND rua.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments sa JOIN public.roles r ON r.id=sa.role_id AND r.deleted_at IS NULL WHERE sa.user_id=rua.user_id AND sa.deleted_at IS NULL AND LOWER(r.name)='superadmin')",[command.id]);
+      const uRows=(Array.isArray(uRaw)&&Array.isArray(uRaw[0])?uRaw[0]:uRaw) as Array<{user_id?:string}>;
+      revokedUserIds=uRows.map(r=>r.user_id).filter((uid):uid is string=>typeof uid==='string'&&uid.length>0);
+     }
+    }
     const grant=await auth(tx,action,true);
     const eventType=create?'LIBRARIES.LIBRARY.CREATED':'LIBRARIES.LIBRARY.UPDATED';
     await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.'+command.kind.toUpperCase(),
@@ -123,6 +131,9 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    if(!replay.replayed&&onLibraryAccessChanged){
     if(command.kind==='status'||command.kind==='settings') await onLibraryAccessChanged(target);
     else if(command.kind==='create'&&createdLibraryId&&(command.planId||command.status)) await onLibraryAccessChanged(createdLibraryId);
+   }
+   if(!replay.replayed&&revokedUserIds.length>0&&onTenantUsersRevoked){
+    await onTenantUsersRevoked(revokedUserIds);
    }
    return replay;
   }
@@ -196,7 +207,7 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    invariant(parsed.success,'LIBRARY.IMPERSONATION.VALIDATION_FAILED');
    const target=libraryId.toLowerCase();
    const expiresAt=new Date(Date.now()+30*60_000).toISOString();
-   return source.transaction(async tx=>{
+   return source.transaction('REPEATABLE READ',async tx=>{
     const grant=await auth(tx,'DETAIL',false);
     const lib=await reads.detail(tx,target);
     invariant(lib!==null,'LIBRARY.NOT_FOUND');
@@ -217,8 +228,12 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     const data=body?.data;
     return response.statusCode===HttpStatus.OK&&body?.message==='Library deleted'&&!!data&&uuid(data.id)&&data.id===target&&data.deleted===true&&typeof data.revision==='number';
    };
+   let deletedRevokedUserIds:string[]=[];
    const replay = await withIdempotencyLease(leases,identityScope,report,()=>retry.runAuthorizedResponse(identityScope,{approve},authorize,async tx=>{
     const receipt=await settings.softDelete(tx,target,expectedRevision);
+    const uRaw=await tx.query("SELECT DISTINCT rua.user_id::text AS user_id FROM public.role_user_assignments rua WHERE rua.library_id=$1::uuid AND rua.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments sa JOIN public.roles r ON r.id=sa.role_id AND r.deleted_at IS NULL WHERE sa.user_id=rua.user_id AND sa.deleted_at IS NULL AND LOWER(r.name)='superadmin')",[target]);
+    const uRows=(Array.isArray(uRaw)&&Array.isArray(uRaw[0])?uRaw[0]:uRaw) as Array<{user_id?:string}>;
+    deletedRevokedUserIds=uRows.map(r=>r.user_id).filter((uid):uid is string=>typeof uid==='string'&&uid.length>0);
     const grant=await auth(tx,deleteAction,true);
     await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.DELETE',resourceType:'LIBRARY',resourceId:receipt.id,libraryId:receipt.id,requestId,ipAddress,oldValue:{revision:receipt.priorRevision},newValue:{revision:receipt.revision}});
     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.DELETED',aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
@@ -226,6 +241,9 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    }));
    if(!replay.replayed&&onLibraryAccessChanged){
     await onLibraryAccessChanged(target);
+   }
+   if(!replay.replayed&&deletedRevokedUserIds.length>0&&onTenantUsersRevoked){
+    await onTenantUsersRevoked(deletedRevokedUserIds);
    }
    return replay;
   }

@@ -140,13 +140,31 @@ export class AdminSettingsProfileService {
       const signedInAccount = actorId && ADMIN_SETTINGS_PROFILE_UUID_RE.test(actorId) && typeof this.readRepository.findSignedInAccount === 'function'
         ? await this.readRepository.findSignedInAccount(ds.manager, actorId.toLowerCase(), actor?.actorRole)
         : null;
-      if (domain) return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, { ...this.mapper.toResponseDto(domain), ...(signedInAccount ? { signedInAccount } : {}) });
-      const lib = await this.readRepository.findLibraryFallback(ds.manager, validLibraryId);
+      const lib = typeof this.readRepository.findLibraryFallback === 'function'
+        ? await this.readRepository.findLibraryFallback(ds.manager, validLibraryId)
+        : null;
+      if (domain) {
+        const dto = this.mapper.toResponseDto(domain);
+        const libraryName = (lib?.name ?? '').trim() || dto.libraryName;
+        const contactEmail = (lib?.contact_email ?? '').trim() || dto.contactEmail;
+        const contactPhone = (lib?.contact_phone ?? '').trim() || dto.contactPhone;
+        const businessTimezone = (lib?.timezone ?? '').trim() || dto.businessTimezone;
+        const initials = libraryName !== dto.libraryName ? deriveProfileInitials(libraryName) : dto.initials;
+        return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, {
+          ...dto,
+          libraryName,
+          initials,
+          contactEmail,
+          contactPhone,
+          businessTimezone,
+          ...(signedInAccount ? { signedInAccount } : {}),
+        });
+      }
       const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
       return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, {
         id: validLibraryId, libraryId: validLibraryId, libraryName, initials: deriveProfileInitials(libraryName),
         contactEmail: lib?.contact_email ?? '—', contactPhone: lib?.contact_phone ?? '—',
-        businessTimezone: ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
+        businessTimezone: (lib?.timezone ?? '').trim() || ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
         saasSubscriptionStatus: 'ACTIVE', saasPlanId: null, saasSubscriptionId: null,
         platformConfigDefaultId: null, updatedAt: new Date().toISOString(), ...(signedInAccount ? { signedInAccount } : {}),
       });

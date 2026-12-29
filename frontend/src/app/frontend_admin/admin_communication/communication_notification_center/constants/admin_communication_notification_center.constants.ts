@@ -13,6 +13,7 @@ export const ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES: ReadonlyArray<{
   { id: 'Operations', labelKey: 'FILTER_OPERATIONS', icon: '🪑' },
   { id: 'Attendance', labelKey: 'FILTER_ATTENDANCE', icon: '📅' },
   { id: 'General', labelKey: 'FILTER_GENERAL', icon: '📌' },
+  { id: 'Platform Notice', labelKey: 'FILTER_PLATFORM_NOTICE', icon: '📢' },
   { id: 'High Only', labelKey: 'FILTER_HIGH_PRIORITY_ONLY', icon: '🔴' },
 ];
 

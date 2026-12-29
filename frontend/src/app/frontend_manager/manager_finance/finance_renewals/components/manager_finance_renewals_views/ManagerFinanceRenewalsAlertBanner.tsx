@@ -48,7 +48,8 @@ export default function ManagerFinanceRenewalsAlertBanner({
               type="button"
               data-testid="manager-finance-1click-3day-whatsapp"
               onClick={onSend3DayReminders}
-              className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
+              disabled={expiringCount === 0}
+              className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-on-success shadow-sm motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
               title="1-Click WhatsApp reminder to all students expiring in <= 3 days"
             >
               <MessageSquare size={13} />

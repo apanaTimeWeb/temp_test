@@ -64,7 +64,7 @@
       radial-gradient(ellipse 400px 200px at 90% 100%, rgba(99, 102, 241, 0.22), transparent 55%),
       radial-gradient(ellipse 300px 150px at 50% 50%, rgba(34, 211, 238, 0.05), transparent 60%),
       linear-gradient(135deg, var(--color-card) 0%, var(--color-card) 40%, var(--color-info-bg) 70%, var(--color-card) 100%) !important;
-    color: var(--color-surface-zebra) !important;
+    color: var(--color-text-primary) !important;
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;

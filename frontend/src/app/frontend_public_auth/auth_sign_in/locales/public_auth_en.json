@@ -85,6 +85,7 @@
       "mfaInvalidCode": "Invalid or expired verification code. Please try again.",
       "accountLocked": "Account temporarily locked after repeated failed attempts. Try again later or reset your password.",
       "accountInactive": "This account is inactive. Contact your administrator for assistance.",
+      "libraryInactive": "Your library is not active yet. Please contact the platform administrator to activate your account.",
       "roleNotAssigned": "You do not have permission to sign in with the selected workspace role.",
       "idempotencyConflict": "This sign-in request conflicted with an earlier attempt. Refresh and try again.",
       "databaseUnavailable": "Authentication service is temporarily unavailable. Please try again shortly.",

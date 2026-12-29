@@ -32,8 +32,8 @@ function resolveDurationTier(tiers: DurationTierConfig[], planDurationKey: strin
 export function calculateAdmissionFee(input: CalculationInput, config: LibraryPricingConfig = getLibraryPricingConfig()): CalculationResult {
   const { selectedShifts, planDurationKey, floor, hasLocker, manualDiscount = 0 } = input;
   const monthlyBaseShiftFee = selectedShifts.includes('Full Day')
-    ? (config.shifts.find((s) => s.id === 'Full Day')?.monthlyPrice ?? 1500)
-    : selectedShifts.reduce((sum, id) => sum + (config.shifts.find((s) => s.id === id)?.monthlyPrice ?? 700), 0);
+    ? (config.shifts.find((s) => s.id === 'Full Day')?.monthlyPrice ?? 0)
+    : selectedShifts.reduce((sum, id) => sum + (config.shifts.find((s) => s.id === id)?.monthlyPrice ?? 0), 0);
 
   const hasMultiShiftCombo = !selectedShifts.includes('Full Day') && selectedShifts.length > 1;
   const comboDiscountMonthly = hasMultiShiftCombo ? Math.round((monthlyBaseShiftFee * config.multiShiftDiscountPercent) / 100) : 0;

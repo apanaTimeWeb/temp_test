@@ -109,6 +109,7 @@ export interface SuperadminDashboardFilterState {
   branch: string;
   plan: string;
   status: string;
+  loginRole?: 'ALL' | 'SUPERADMIN' | 'ADMIN' | 'MANAGER';
 }
 
 export interface SuperadminDashboardFilterOptions {

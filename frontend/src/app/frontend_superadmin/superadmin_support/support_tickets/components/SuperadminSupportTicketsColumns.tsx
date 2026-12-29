@@ -30,18 +30,23 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         minWidth: 200,
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => (
           <div className="py-1 min-w-0 max-w-[300px] 2xl:max-w-[360px]">
-            <div className="flex items-start gap-1.5 min-w-0">
-              <span className="text-xs font-mono font-bold text-primary-text bg-primary-subtle px-1.5 py-0.5 rounded border border-primary shrink-0">
-                {p.data?.id}
-              </span>
-              {p.data?.slaBreach && p.data?.status !== 'Resolved' && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger-text border border-danger shrink-0" title="SLA Breached">
-                  <AlertTriangle size={10} className="mr-0.5 text-danger-text" /> SLA
+            <div className="flex flex-col items-start gap-1 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className="text-xs font-mono font-bold text-primary-text bg-primary-subtle px-1.5 py-0.5 rounded border border-primary shrink-0"
+                  title={p.data?.id}
+                >
+                  {p.data?.id && p.data.id.length > 14 ? `${p.data.id.slice(0, 8)}…` : p.data?.id}
                 </span>
-              )}
+                {p.data?.slaBreach && p.data?.status !== 'Resolved' && (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger-text border border-danger shrink-0" title="SLA Breached">
+                    <AlertTriangle size={10} className="mr-0.5 text-danger-text" /> SLA
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
-                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left whitespace-normal break-words leading-snug cursor-pointer block min-w-0 flex-1"
+                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left whitespace-normal break-words leading-snug cursor-pointer block min-w-0 w-full"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (p.data) setSelected(p.data);

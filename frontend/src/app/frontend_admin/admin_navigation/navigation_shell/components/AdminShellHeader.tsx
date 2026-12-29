@@ -188,7 +188,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
     queryClient?.clear();
     toast.success(t('SIGNED_OUT_SUCCESS') || 'Signed out successfully', { id: 'admin-shell-sign-out' });
     setShowLogoutModal(false);
-    router.replace('/frontend_public_auth/auth_sign_in');
+    router.replace('/auth/login');
   }, [queryClient, router, t]);
 
   useEffect(() => {

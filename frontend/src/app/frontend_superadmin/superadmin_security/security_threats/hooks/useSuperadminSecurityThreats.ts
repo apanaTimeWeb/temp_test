@@ -63,7 +63,7 @@ export function useSuperadminSecurityThreats() {
 
   const securityRows: SuperadminSecurityFailedLogin[] = useMemo(
     () => (threatsQuery.data?.items ?? []).map((item) => ({
-      id: item.id, ip: item.sourceIp, user: item.targetEmail?.trim() || item.severity,
+      id: item.id, ip: item.sourceIp, user: item.targetEmail?.trim() || '—',
       time: item.detectedAt, reason: item.reason?.trim() || item.description,
       severity: item.severity, status: item.status, description: item.description,
     })),

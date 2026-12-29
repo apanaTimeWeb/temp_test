@@ -518,7 +518,8 @@
       "PAGINATION_PREV": "पिछला",
       "PAGINATION_NEXT": "अगला",
       "PAGINATION_PAGE_OF": "पृष्ठ {page} / {total}",
-      "CLEAR": "साफ़ करें"
+      "CLEAR": "साफ़ करें",
+      "PRINT_REPORT": "प्रिंट"
     },
     "SHIFT_GAP": {
       "TITLE": "शिफ्ट गैप विश्लेषक",
@@ -1347,7 +1348,7 @@
     "LEADERBOARD_COL_REVENUE_PERIOD": "राजस्व ({period})",
     "LEADERBOARD_COL_EXPENSES_PERIOD": "खर्च ({period})",
     "LEADERBOARD_COL_PROFIT_PERIOD": "शुद्ध लाभ ({period})",
-    "LEADERBOARD_ACTIVE_MEMBER_PCT": "सक्रिय सदस्य (%)",
+    "LEADERBOARD_ACTIVE_MEMBER_PCT": "नवीनीकरण दर (%)",
     "LEADERBOARD_COL_BOTTLENECK_ALERT": "मुख्य बाधा / चेतावनी",
     "REALIZED_CUSTOM_SUB": "प्राप्त ({start} से {end})",
     "REALIZED_CUSTOM_UNSET_SUB": "प्रारंभ और समाप्ति तिथि चुनें (MTD दिखाया जा रहा है)",
@@ -9577,5 +9578,31 @@
       "NEXT": "अगला",
       "PAGE": "पृष्ठ"
     }
-  }
+  },
+  "CREATE_NO_SHIFTS_CONFIGURED": "सेटिंग्स में कोई सक्रिय शिफ्ट कॉन्फ़िगर नहीं है।",
+  "CREATE_NO_STAFF_AVAILABLE": "इस शाखा के लिए कोई सक्रिय कर्मचारी नहीं मिला।",
+  "CREATE_SEARCH_STAFF": "कर्मचारी खोजें...",
+  "CREATE_SELECT_STAFF": "कर्मचारी चुनें",
+  "CREATE_SELECT_SHIFT": "शिफ्ट चुनें (वैकल्पिक)",
+  "CREATE_SELECT_SHIFT_REQUIRED": "शिफ्ट चुनें",
+  "CREATE_LOADING_STAFF": "कर्मचारी लोड हो रहे हैं...",
+  "CREATE_LOADING_SHIFTS": "शिफ्ट लोड हो रही हैं...",
+  "SLIP_SUGGESTED_LOP": "सुझावित LOP (उपस्थिति संदर्भ)",
+  "TOAST_BULK_PARTIAL": "{count} कर्मचारियों को {amount} का भुगतान हुआ; {failedCount} विफल रहे। कृपया विफल पंक्तियों का पुनः प्रयास करें।",
+  "BULK_DISBURSE_CONFIRM_DESC": "क्या आप {count} लंबित वेतन भुगतान जारी करने की पुष्टि करते हैं? इससे अपरिवर्तनीय लेज़र प्रविष्टियाँ दर्ज होंगी।",
+  "FIELD_NOTES": "नोट्स (वैकल्पिक)",
+  "FIELD_NOTES_PLACEHOLDER": "वैकल्पिक भुगतान या ऑडिट नोट...",
+  "BTN_CREATE_PAYROLL": "पेरोल बनाएँ",
+  "ACTION_EDIT": "पेरोल संपादित करें",
+  "ACTION_EDIT_SHORT": "संपादित",
+  "EDIT_MODAL_TITLE": "लंबित पेरोल संपादित करें",
+  "EDIT_ADVANCE_LABEL": "अग्रिम वसूली",
+  "EDIT_NEGATIVE_NET_ERROR": "शुद्ध देय वेतन ऋणात्मक नहीं हो सकता।",
+  "BTN_SAVE_EDIT": "बदलाव सहेजें",
+  "TOAST_EDIT_SUCCESS": "पेरोल रिकॉर्ड अपडेट हुआ।",
+  "TOAST_EDIT_ERROR": "पेरोल रिकॉर्ड अपडेट नहीं हो सका।",
+  "BTN_AUTO_GENERATE": "मासिक ड्राफ़्ट स्वतः बनाएँ",
+  "AUTOGEN_DIALOG_TITLE": "मासिक पेरोल ड्राफ़्ट स्वतः बनाएँ",
+  "BTN_CONFIRM_AUTO_GENERATE": "ड्राफ़्ट बनाएँ",
+  "TOAST_AUTOGEN_ERROR": "मासिक पेरोल ड्राफ़्ट बनाने में विफल।"
 }

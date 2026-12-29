@@ -19,6 +19,10 @@ import {
   toIsoDateOnly,
   toIsoTimestamp,
 } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-mappers/superadmin-dashboard-overview.mapper.js';
+import {
+  buildAuditClause, buildBranchClause, buildLibraryClause, buildLoginClause,
+  buildRoleAssignmentClause, buildSessionClause, buildSubscriptionClause, buildTicketClause,
+} from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-where.helper.js';
 import { SuperadminDashboardOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-read.repository.js';
 import type { DashboardFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-types/superadmin-dashboard-overview-types.js';
 import { resolveDashboardFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-mappers/superadmin-dashboard-overview-filters.helper.js';
@@ -173,4 +177,85 @@ test('typed exceptions expose errorCode/messageKey and controller binds Superadm
   assert.equal(new SuperadminDashboardOverviewInternalException().errorCode, 'DASHBOARD.OVERVIEW.INTERNAL_ERROR');
   const interceptors = Reflect.getMetadata(INTERCEPTORS_METADATA, SuperadminDashboardOverviewController) as unknown[];
   assert.ok(Array.isArray(interceptors) && interceptors.includes(SuperadminResponseInterceptor));
+});
+
+test('where helper avoids duplicate params, excludes deleted libraries, and isolates alerts from loginRole filter', async () => {
+  const libId = '00000000-0000-4000-8000-000000000001';
+  const branchId = '00000000-0000-4000-8000-000000000002';
+  const planId = '00000000-0000-4000-8000-000000000003';
+  const empty: DashboardFilterCriteria = {
+    timeRange: 'all', sinceDate: null, untilDate: null, libraryId: null, branchId: null, planId: null, status: null, loginRole: null,
+  };
+  const scoped: DashboardFilterCriteria = { ...empty, libraryId: libId, branchId, planId, status: 'active', loginRole: 'MANAGER' };
+
+  // Unfiltered mode excludes soft-deleted libraries without hiding NULL platform rows
+  assert.match(buildBranchClause(empty).andSql, /NOT EXISTS .* ld\.deleted_at IS NOT NULL AND ld\.id = b\.library_id/);
+  assert.match(buildSubscriptionClause(empty).andSql, /NOT EXISTS .* ld\.deleted_at IS NOT NULL AND ld\.id = s\.library_id/);
+  assert.match(buildTicketClause(empty).andSql, /NOT EXISTS .* ld\.deleted_at IS NOT NULL AND ld\.id::text = t\.library_id/);
+  assert.match(buildAuditClause(empty).andSql, /NOT EXISTS .* ld\.deleted_at IS NOT NULL AND ld\.id = a\.library_id/);
+
+  // Branch & subscription clauses emit zero duplicate libraryId/planId/branchId parameters
+  const brSql = buildBranchClause(scoped, true);
+  assert.deepEqual(brSql.params, [libId, branchId, 'active', planId]);
+  const pendBrSql = buildBranchClause(scoped, false);
+  assert.deepEqual(pendBrSql.params, [libId, branchId, planId]);
+  const subSql = buildSubscriptionClause(scoped);
+  assert.deepEqual(subSql.params, [libId, planId, 'active', branchId]);
+  assert.match(buildRoleAssignmentClause(scoped).andSql, /rua\.branch_ref_id/);
+  assert.match(buildSessionClause(scoped).andSql, /user_sessions\.user_id/);
+  assert.match(buildLoginClause(scoped).andSql, /role_info\.role_name/);
+  assert.match(buildLibraryClause(scoped).andSql, /l\.status/);
+
+  // Repository runs an extra role-unfiltered login query ONLY when loginRole is set
+  const unfilteredCalls: string[] = [];
+  const filteredCalls: Array<{ sql: string; params: unknown[] }> = [];
+  const repoUnfiltered = new SuperadminDashboardOverviewReadRepository({
+    isInitialized: true,
+    query: async (sql: string) => {
+      if (sql.includes('FROM public.user_login_attempts')) unfilteredCalls.push(sql);
+      return [];
+    },
+  } as unknown as DataSource);
+  await repoUnfiltered.fetchOverviewSnapshot(empty);
+  assert.equal(unfilteredCalls.length, 1);
+
+  const repoFiltered = new SuperadminDashboardOverviewReadRepository({
+    isInitialized: true,
+    query: async (sql: string, params: unknown[] = []) => {
+      if (sql.includes('FROM public.user_login_attempts')) filteredCalls.push({ sql, params });
+      return [];
+    },
+  } as unknown as DataSource);
+  await repoFiltered.fetchOverviewSnapshot({ ...empty, loginRole: 'MANAGER' });
+  assert.equal(filteredCalls.length, 2);
+  assert.equal(filteredCalls.filter((c) => c.sql.includes("LOWER(COALESCE(role_info.role_name, '')) =")).length, 1);
+  assert.equal(filteredCalls.filter((c) => c.params.includes('manager')).length, 1);
+
+  // Service keeps ADMIN failed-login alerts even when loginRole filters adminLogins to MANAGER
+  const mockWithAlerts = {
+    isDatabaseReady: () => true,
+    fetchOverviewSnapshot: async () => ({
+      dbLatencyMs: 3,
+      recentLibRows: [],
+      pendingBranchRows: [],
+      recentBranchRows: [],
+      openTicketRows: [],
+      loginRows: [{ id: 'log-mgr', email: 'mgr@apex.in', display_name: 'Mgr', role_name: 'manager', status: 'SUCCESS', created_at: '2026-12-10T10:00:00.000Z' }],
+      alertLoginRows: [
+        { id: 'log-mgr', email: 'mgr@apex.in', display_name: 'Mgr', role_name: 'manager', status: 'SUCCESS', created_at: '2026-12-10T10:00:00.000Z' },
+        { id: 'log-adm-fail', email: 'admin@apex.in', display_name: 'Adm', role_name: 'admin', status: 'FAILED', created_at: '2026-12-10T10:05:00.000Z' },
+      ],
+      auditRows: [],
+    }),
+  } as unknown as SuperadminDashboardOverviewReadRepository;
+  const svc = new SuperadminDashboardOverviewService(mockWithAlerts);
+  const res = await svc.getOverview(
+    { actorId: 'sa-1', roleId: 'SUPERADMIN', permissions: ['superadmin.dashboard.overview.view'] },
+    'json',
+    { loginRole: 'MANAGER' },
+  );
+  assert.ok('adminLogins' in res);
+  assert.equal(res.adminLogins.length, 1);
+  assert.equal(res.adminLogins[0]?.role, 'MANAGER');
+  assert.ok(res.alerts.some((a) => a.id === 'alert-log-adm-fail'));
 });

@@ -119,10 +119,12 @@ export class SuperadminSupportTicketsAccessLeaseRepository {
         const scopeKey = SCOPE_TO_KEY[params.scope];
         const meta = normalizeAuditMeta(auditMeta);
 
+        const existingLib = (await tx.query(`SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1`, [ticket.library_id])) as Array<{ id?: string }>;
+        const safeAuditLibraryId = Array.isArray(existingLib) && existingLib.length > 0 ? ticket.library_id : null;
         await tx.query(
           `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, new_value, library_id, ip_address)
            VALUES ($1::uuid,$2::uuid,$3,'SUPPORT_ACCESS_GRANTED',CURRENT_TIMESTAMP,'SUCCESS','SUPPORT_ACCESS_GRANT',$4::text,$5::uuid,$6::jsonb,$7::uuid,$8::inet)`,
-          [auditLogId, grantorId, meta.actorRole, grantId, meta.requestId, JSON.stringify({ grantId, ticketId: params.ticketId, libraryId: ticket.library_id, granteeUserId: params.granteeUserId, scopeKey, durationMinutes: params.durationMinutes, expiresAt: expiresAt.toISOString() }), ticket.library_id, meta.ipAddress],
+          [auditLogId, grantorId, meta.actorRole, grantId, meta.requestId, JSON.stringify({ grantId, ticketId: params.ticketId, libraryId: ticket.library_id, granteeUserId: params.granteeUserId, scopeKey, durationMinutes: params.durationMinutes, expiresAt: expiresAt.toISOString() }), safeAuditLibraryId, meta.ipAddress],
         );
         await tx.query(
           `INSERT INTO public.support_access_grants (id, created_at, updated_at, ticket_id, library_id, grantee_user_id, grantor_user_id, scope_key, justification, granted_at, expires_at, revoked_at, audit_log_id)
@@ -131,7 +133,7 @@ export class SuperadminSupportTicketsAccessLeaseRepository {
         );
         await tx.query(
           `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-           VALUES ($1::uuid,$2::uuid,'support.access_lease.granted',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
+           VALUES ($1::uuid,$2::uuid,'SUPPORT.ACCESS_LEASE.GRANTED',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
           [randomUUID(), randomUUID(), grantId, JSON.stringify({ grantId, ticketId: params.ticketId, libraryId: ticket.library_id, granteeUserId: params.granteeUserId, scopeKey, expiresAt: expiresAt.toISOString() })],
         );
         const lease: SupportAccessLeaseRecord = {
@@ -154,6 +156,8 @@ export class SuperadminSupportTicketsAccessLeaseRepository {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (tx) => {
+        const ticketCheck = (await tx.query(`SELECT id FROM public.superadmin_support_tickets_records WHERE id = $1 AND deleted_at IS NULL LIMIT 1`, [ticketId])) as Array<{ id: string }>;
+        if (!ticketCheck[0]) throw new SuperadminSupportTicketsNotFoundException('SUPPORT.TICKETS.NOT_FOUND', `Support ticket ${ticketId} not found.`);
         const updated = (await tx.query(`UPDATE public.support_access_grants SET revoked_at = NOW(), updated_at = NOW() WHERE ticket_id = $1::uuid AND revoked_at IS NULL RETURNING id`, [ticketId])) as Array<{ id: string }>;
         await tx.query(`UPDATE public.superadmin_support_tickets_records SET time_limited_access = $2::jsonb, updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL`, [ticketId, JSON.stringify({ hasActiveAccess: false, persistedInDb: true })]);
         const actorId = await resolveAuditableActorId(tx, auditMeta.actorId);
@@ -165,7 +169,7 @@ export class SuperadminSupportTicketsAccessLeaseRepository {
         );
         await tx.query(
           `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-           VALUES ($1::uuid,$2::uuid,'support.access_lease.revoked',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
+           VALUES ($1::uuid,$2::uuid,'SUPPORT.ACCESS_LEASE.REVOKED',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
           [randomUUID(), randomUUID(), ticketId, JSON.stringify({ ticketId, revokedCount: updated.length })],
         );
         return { revokedCount: updated.length, ticketId };

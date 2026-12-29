@@ -45,8 +45,8 @@ export function SuperadminUsageOverviewOverageBanner({
                 </span>
               </div>
               <p className="text-xs text-text-secondary leading-relaxed">
-                {t('banner_exceeded_desc', { count: exceededCount })}
-                {t('banner_pending_suffix')}
+                {t('banner_exceeded_desc', { count: exceededCount })}{' '}
+                {t('banner_pending_suffix').replace(/^add-on/, 'Add-on')}
               </p>
             </div>
           </div>

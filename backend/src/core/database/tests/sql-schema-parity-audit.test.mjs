@@ -378,7 +378,7 @@ test('all runtime public.* SQL tables and INSERT/UPDATE/alias/single-table WHERE
         }
         for (const ocm of cleaned.matchAll(/ON\s+CONFLICT\s*\(([^)]+)\)/gi)) {
           for (const oc of ocm[1].split(',').map((s) => s.trim().replace(/["`]/g, '').toLowerCase())) {
-            if (oc && !oc.includes('(') && !cols.has(oc)) {
+            if (oc && !oc.includes('(') && !oc.startsWith("'") && !/^\d+$/.test(oc) && !cols.has(oc)) {
               violations.push(`${rel}: ON CONFLICT unknown column ${tbl}.${oc}`);
             }
           }

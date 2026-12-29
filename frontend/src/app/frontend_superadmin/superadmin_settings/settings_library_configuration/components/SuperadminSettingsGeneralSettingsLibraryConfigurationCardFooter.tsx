@@ -9,5 +9,5 @@ import type { SuperadminSystemCardFooterProps } from '@/app/frontend_superadmin/
  * @param parameter Input required by the declared feature contract. Declared type: SuperadminSystemCardFooterProps.
  */
 export function SuperadminSettingsGeneralSettingsLibraryConfigurationCardFooter({ children, className }: SuperadminSystemCardFooterProps) {
-  return <div className={cn('sys-card-footer', className)}>{children}</div>;
+  return <div className={cn('flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface px-6 py-4 rounded-b-2xl', className)}>{children}</div>;
 }

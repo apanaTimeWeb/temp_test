@@ -82,10 +82,17 @@ export async function writeAuditAndOutboxWithManager(
   const requestId = randomUUID();
   const eventId = randomUUID();
   const resolvedAggregateId = UUID_V4_REGEX.test(params.resourceId) ? params.resourceId : requestId;
-  const libraryId =
+  const rawLibraryId =
     typeof params.payload.libraryId === 'string' && UUID_V4_REGEX.test(params.payload.libraryId)
       ? params.payload.libraryId
       : null;
+  const libRows = rawLibraryId
+    ? ((await manager.query(
+        `SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1`,
+        [rawLibraryId],
+      )) as Array<{ id?: string }>)
+    : [];
+  const libraryId = libRows.length > 0 ? rawLibraryId : null;
   const userRows = UUID_V4_REGEX.test(params.actorId)
     ? ((await manager.query(
         `SELECT id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,

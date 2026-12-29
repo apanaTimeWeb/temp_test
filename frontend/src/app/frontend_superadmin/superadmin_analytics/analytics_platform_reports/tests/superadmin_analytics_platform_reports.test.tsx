@@ -161,12 +161,8 @@ describe('SuperadminAnalyticsPlatformReports', () => {
     expect(libHeader?.getAttribute('aria-sort')).toBe('ascending');
   });
 
-  it('shows honest >100 export cap notice in ExportModal and uses user_superadmin scope', () => {
-    window.localStorage.setItem('user_superadmin', JSON.stringify({
-      role: 'SUPERADMIN', userId: 'u-1', tenantId: 't-1', branchId: 'b-1', sessionId: 's-1',
-    }));
-    expect(readPlatformReportsCacheScope()).toBe('SUPERADMIN:analytics_platform_reports:t-1:b-1:u-1:s-1');
-    window.localStorage.removeItem('user_superadmin');
+  it('shows honest >100 export cap notice in ExportModal and uses host auth scope', () => {
+    expect(readPlatformReportsCacheScope()).toBe('superadmin:analytics_platform_reports:anonymous');
 
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>

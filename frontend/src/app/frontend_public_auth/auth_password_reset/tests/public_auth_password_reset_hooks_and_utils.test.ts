@@ -31,6 +31,8 @@ const UUID_ONE = '11111111-1111-4111-8111-111111111111';
 const UUID_TWO = '22222222-2222-4222-8222-222222222222';
 
 const SCHEMA_MESSAGES = {
+  identityRequired: 'Identity required',
+  identityMax: 'Identity too long',
   otpLength: 'OTP length invalid',
   otpDigits: 'OTP digits only',
   passwordMin: 'Password too short',
@@ -95,13 +97,13 @@ describe('auth_password_reset hooks, schema & url guard', () => {
     const { result } = renderHook(() => usePublicAuthPasswordResetMutation(), { wrapper });
     await act(async () => {
       await result.current.mutateAsync({
-        payload: { otp: '123456', newPassword: 'ValidPassword1' },
+        payload: { identity: 'qa@library.test', otp: '123456', newPassword: 'ValidPassword1' },
         idempotencyKey: UUID_ONE,
       });
     });
 
     expect(resetPublicAuthPassword).toHaveBeenCalledWith(
-      { otp: '123456', newPassword: 'ValidPassword1' },
+      { identity: 'qa@library.test', otp: '123456', newPassword: 'ValidPassword1' },
       UUID_ONE,
     );
 
@@ -124,6 +126,7 @@ describe('auth_password_reset hooks, schema & url guard', () => {
 
     expect(
       schema.safeParse({
+        identity: 'qa@library.test',
         otp: '123456',
         newPassword: 'ValidPassword1',
         confirmPassword: 'ValidPassword1',
@@ -132,6 +135,16 @@ describe('auth_password_reset hooks, schema & url guard', () => {
 
     expect(
       schema.safeParse({
+        identity: '   ',
+        otp: '123456',
+        newPassword: 'ValidPassword1',
+        confirmPassword: 'ValidPassword1',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      schema.safeParse({
+        identity: 'qa@library.test',
         otp: '12ab56',
         newPassword: 'ValidPassword1',
         confirmPassword: 'ValidPassword1',
@@ -140,6 +153,7 @@ describe('auth_password_reset hooks, schema & url guard', () => {
 
     expect(
       schema.safeParse({
+        identity: 'qa@library.test',
         otp: '123456',
         newPassword: 'a'.repeat(PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS.PASSWORD_MAX + 1) + 'A1',
         confirmPassword: 'a'.repeat(PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS.PASSWORD_MAX + 1) + 'A1',
@@ -147,6 +161,7 @@ describe('auth_password_reset hooks, schema & url guard', () => {
     ).toBe(false);
 
     const mismatch = schema.safeParse({
+      identity: 'qa@library.test',
       otp: '123456',
       newPassword: 'ValidPassword1',
       confirmPassword: 'DifferentPassword1',

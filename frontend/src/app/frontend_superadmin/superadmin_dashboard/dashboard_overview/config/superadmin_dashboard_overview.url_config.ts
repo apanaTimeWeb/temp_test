@@ -13,6 +13,7 @@ const SUPERADMIN_DASHBOARD_URLS = {
   FEATURES: '/superadmin/superadmin_features/features_overview',
   USAGE: '/superadmin/superadmin_usage/usage_overview',
   SECURITY: '/superadmin/superadmin_security/security_overview',
+  ACTIVE_SESSIONS: '/superadmin/superadmin_security/security_active_sessions',
   REPORTS: '/superadmin/superadmin_analytics/analytics_platform_reports',
   SUPPORT_TICKETS: '/superadmin/superadmin_support/support_tickets',
   NOTIFICATIONS: '/superadmin/superadmin_communication/communication_notification_center',

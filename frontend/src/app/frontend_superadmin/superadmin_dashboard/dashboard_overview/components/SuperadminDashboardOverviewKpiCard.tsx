@@ -144,7 +144,7 @@ export default function SuperadminDashboardOverviewKpiCard({
 
       <div className="flex items-start justify-between relative z-10 gap-3">
         <div className="flex items-center gap-1.5 min-w-0">
-          <p className="text-xs sm:text-sm font-semibold text-text-secondary uppercase tracking-wider truncate">{displayTitle}</p>
+          <p className="text-xs sm:text-sm font-semibold text-text-secondary uppercase tracking-wider leading-tight break-words">{displayTitle}</p>
           {href && (
             <ArrowUpRight size={14} className="text-text-secondary group-hover:text-text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:transition-all shrink-0" />
           )}

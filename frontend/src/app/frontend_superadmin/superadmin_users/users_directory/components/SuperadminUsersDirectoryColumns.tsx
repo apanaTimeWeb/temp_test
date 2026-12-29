@@ -191,9 +191,14 @@ export function useUsersDirectoryColumns({
         flex: 1,
         minWidth: 120,
         cellClass: 'sa-cell-muted-sm',
-        cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => (
-          <span className="text-text-secondary text-xs">{p.value === 'Never' ? t('COPY.NEVER') : p.value ?? ''}</span>
-        ),
+        cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => {
+          const val = p.value ?? '';
+          if (val === 'Never' || !val) return <span className="text-text-secondary text-xs">{t('COPY.NEVER')}</span>;
+          const formatted = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val)
+            ? `${val.slice(0, 10)} ${val.slice(11, 16)}`
+            : val;
+          return <span className="text-text-secondary text-xs whitespace-nowrap tabular-nums" title={val}>{formatted}</span>;
+        },
       },
       {
         headerName: t('COPY.TABLE_COLUMN_ACTIONS'),

@@ -88,7 +88,7 @@ export class ManagerAttendanceAbsenteeReportRepository {
           `INSERT INTO public.manager_member_attendances (
              id, library_id, branch_id, member_id, attendance_date, status, parent_notified
            ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, true)
-           ON CONFLICT (library_id, member_id, attendance_date) WHERE deleted_at IS NULL
+           ON CONFLICT (library_id, member_id, attendance_date, COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE deleted_at IS NULL
            DO UPDATE SET parent_notified = true, updated_at = NOW()
            WHERE public.manager_member_attendances.status::text IN ('ABSENT', 'EXCUSED')
            RETURNING id::text AS id`,
@@ -147,7 +147,7 @@ export class ManagerAttendanceAbsenteeReportRepository {
           `INSERT INTO public.manager_member_attendances (
              id, library_id, branch_id, member_id, attendance_date, status, excused, leave_reason, leave_duration
            ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, $7::boolean, $8, $9)
-           ON CONFLICT (library_id, member_id, attendance_date) WHERE deleted_at IS NULL
+           ON CONFLICT (library_id, member_id, attendance_date, COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE deleted_at IS NULL
            DO UPDATE SET
              status = EXCLUDED.status,
              excused = EXCLUDED.excused,

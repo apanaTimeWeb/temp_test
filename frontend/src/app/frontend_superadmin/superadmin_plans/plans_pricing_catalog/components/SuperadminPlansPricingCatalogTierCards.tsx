@@ -37,7 +37,7 @@ export default function SuperadminPlansPricingCatalogTierCards({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 2xl:grid-cols-4">
       {plans.map((p) => {
         const isPop = p.isPopular;
         const isActive = p.active !== false;
@@ -116,7 +116,9 @@ export default function SuperadminPlansPricingCatalogTierCards({
                       {displayValue(p.tierType ?? null)}
                     </span>
                     <span className="text-xs text-text-secondary">
-                      · {t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: subCount })}
+                      · {subCount === 1
+                        ? t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: 1 }).replace(/subscribers\b/, 'subscriber')
+                        : t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: subCount })}
                     </span>
                   </div>
                 </div>

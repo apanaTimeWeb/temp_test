@@ -9,5 +9,5 @@ import type { SuperadminSystemCardProps } from '@/app/frontend_superadmin/supera
  * @param parameter Input required by the declared feature contract. Declared type: SuperadminSystemCardProps.
  */
 export function SuperadminSettingsGeneralSettingsLibraryConfigurationCard({ children, className }: SuperadminSystemCardProps) {
-  return <div className={cn('sys-card', className)}>{children}</div>;
+  return <div className={cn('rounded-2xl border border-border bg-card shadow-card', className)}>{children}</div>;
 }

@@ -39,7 +39,7 @@
     "RPO_TARGET_LABEL": "Target RPO SLA",
     "RPO_TARGET_SUB": "Local snapshot window",
     "RPO_ACTUAL_LABEL": "Last Verified Backup Age",
-    "RPO_VALUE_MINS": "{mins} mins",
+    "RPO_VALUE_MINS": "{mins, plural, one {# min} other {# mins}}",
     "RPO_NOT_RECORDED": "No backup yet",
     "RPO_MARGIN_SAFE": "Safe buffer: {mins}m margin",
     "RPO_OVER_TARGET": "Exceeds target by {mins}m",

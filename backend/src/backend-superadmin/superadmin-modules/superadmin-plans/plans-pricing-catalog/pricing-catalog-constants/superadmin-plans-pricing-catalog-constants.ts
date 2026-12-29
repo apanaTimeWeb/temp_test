@@ -17,6 +17,10 @@ export const SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS = Object.freeze({
   BACKUP_POLICIES: ['Daily', 'Weekly', 'Realtime'] as const,
   SUPPORT_LEVELS: ['Standard', 'Priority', 'Dedicated 24/7'] as const,
   TIER_TYPES: ['Starter', 'Professional', 'Enterprise', 'Custom'] as const,
+  // Authoritative UPPERCASE values enforced by snapshot domain & PG CHECK constraints (HTTP boundary maps/validates wire enums).
+  CANONICAL_WIRE_BACKUP_POLICIES: ['DAILY', 'WEEKLY', 'REALTIME'] as const,
+  CANONICAL_WIRE_SUPPORT_LEVELS: ['STANDARD', 'PRIORITY', 'DEDICATED'] as const,
+  CANONICAL_WIRE_TIER_TYPES: ['STARTER', 'PROFESSIONAL', 'ENTERPRISE', 'CUSTOM'] as const,
   ALLOWED_SORT_FIELDS: ['id', 'name', 'monthlyMinor', 'tierType', 'createdAt', 'updatedAt'] as const,
   ERROR_CODES: Object.freeze({
     NOT_FOUND: 'PLANS.RESOURCE.NOT_FOUND',

@@ -78,8 +78,8 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     {
       id: 'storage',
       title: t('kpi_storage'),
-      used: `${summary.totalStorageGbLimit} GB`,
-      limit: t('kpi_unmetered'),
+      used: `${summary.totalStorageGbUsed ?? 0} GB`,
+      limit: summary.totalStorageGbLimit > 0 ? `${summary.totalStorageGbLimit} GB` : t('kpi_unmetered'),
       pct: 0,
       pctLabel: '—',
       icon: HardDrive,

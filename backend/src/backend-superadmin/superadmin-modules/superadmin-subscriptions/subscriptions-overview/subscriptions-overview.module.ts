@@ -3,6 +3,8 @@
 
 import { Module } from '@nestjs/common';
 
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
+
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
 import { SuperadminSubscriptionsOverviewCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-command.controller.js';
 import { SuperadminSubscriptionsOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-query.controller.js';
@@ -52,21 +54,21 @@ const RagMap = SuperadminSubscriptionsOverviewRagMapper;
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionCreateService,
-      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
-        new SuperadminSubscriptionsOverviewSubscriptionCreateService(a, r, m),
-      inject: [Auth, Repo, ResMap],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype, e: CoreFeatureEntitlementService) =>
+        new SuperadminSubscriptionsOverviewSubscriptionCreateService(a, r, m, undefined, undefined, undefined, e),
+      inject: [Auth, Repo, ResMap, CoreFeatureEntitlementService],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionUpdateService,
-      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
-        new SuperadminSubscriptionsOverviewSubscriptionUpdateService(a, r, m),
-      inject: [Auth, Repo, ResMap],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype, e: CoreFeatureEntitlementService) =>
+        new SuperadminSubscriptionsOverviewSubscriptionUpdateService(a, r, m, undefined, undefined, undefined, e),
+      inject: [Auth, Repo, ResMap, CoreFeatureEntitlementService],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionActionService,
-      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
-        new SuperadminSubscriptionsOverviewSubscriptionActionService(a, r, m),
-      inject: [Auth, Repo, ResMap],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype, e: CoreFeatureEntitlementService) =>
+        new SuperadminSubscriptionsOverviewSubscriptionActionService(a, r, m, undefined, undefined, undefined, e),
+      inject: [Auth, Repo, ResMap, CoreFeatureEntitlementService],
     },
     {
       provide: SuperadminSubscriptionsOverviewBulkWhatsappDispatchService,

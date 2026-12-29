@@ -18,6 +18,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-dto/superadmin-data-archival-retention-policy.dto.js';
 import {
   SuperadminDataArchivalRetentionPolicyInternalException,
+  SuperadminDataArchivalRetentionPolicyNotFoundException,
   SuperadminDataArchivalRetentionPolicyValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-exceptions/superadmin-data-archival-retention-policy-exceptions.js';
 import {
@@ -141,6 +142,9 @@ export class SuperadminDataArchivalRetentionPolicyService {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
     }
     const existing = await this.assertReadRepository().findRuleByIdAsync(cleanId);
+    if (!existing) {
+      throw new SuperadminDataArchivalRetentionPolicyNotFoundException(cleanId);
+    }
     const retentionPeriodDays =
       parsed.data.retentionPeriodDays ?? parsed.data.archiveAfterDays ?? existing?.retentionPeriodDays ?? 365;
     const archiveAfterDays = parsed.data.archiveAfterDays ?? retentionPeriodDays;
@@ -185,7 +189,11 @@ export class SuperadminDataArchivalRetentionPolicyService {
     if (!cleanId) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException('ARCHIVAL.RECORD_ID.REQUIRED');
     }
-    const existingAction = await this.assertReadRepository().getRecordActionAsync(cleanId);
+    const readRepo = this.assertReadRepository();
+    if (!(await readRepo.archiveRecordExistsAsync(cleanId))) {
+      throw new SuperadminDataArchivalRetentionPolicyNotFoundException(cleanId);
+    }
+    const existingAction = await readRepo.getRecordActionAsync(cleanId);
     if (existingAction?.legalHold) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(
         'Cannot unarchive record while statutory legal hold is active',
@@ -228,7 +236,11 @@ export class SuperadminDataArchivalRetentionPolicyService {
     if (!parsed.success) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
     }
-    const existingAction = await this.assertReadRepository().getRecordActionAsync(cleanId);
+    const readRepo = this.assertReadRepository();
+    if (!(await readRepo.archiveRecordExistsAsync(cleanId))) {
+      throw new SuperadminDataArchivalRetentionPolicyNotFoundException(cleanId);
+    }
+    const existingAction = await readRepo.getRecordActionAsync(cleanId);
     const legalHold = parsed.data.legalHold ?? !(existingAction?.legalHold ?? false);
     await this.assertWriteRepository().saveRecordActionAsync({
       recordId: cleanId,
