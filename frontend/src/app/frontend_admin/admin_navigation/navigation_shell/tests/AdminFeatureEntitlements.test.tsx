@@ -18,8 +18,8 @@ import {
 import shellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
 
 describe('Admin feature entitlement gating', () => {
-  it('maps all 34 Admin submodules 1:1 with unique moduleIds and resolves /admin and /frontend_admin paths', () => {
-    expect(ADMIN_FEATURE_ROUTE_MAPPINGS).toHaveLength(34);
+  it('maps all 35 Admin submodules with 34 unique moduleIds (assets_maintenance intentionally reuses admin:assets-register) and resolves /admin and /frontend_admin paths', () => {
+    expect(ADMIN_FEATURE_ROUTE_MAPPINGS).toHaveLength(35);
     expect(new Set(ADMIN_FEATURE_ROUTE_MAPPINGS.map((m) => m.moduleId)).size).toBe(34);
     expect(resolveAdminModuleIdForPath('/admin/admin_lockers/lockers_matrix')).toBe('admin:lockers-matrix');
     expect(resolveAdminModuleIdForPath('/frontend_admin/admin_accounting/accounts_expenses?tab=all')).toBe('admin:accounting-expenses');

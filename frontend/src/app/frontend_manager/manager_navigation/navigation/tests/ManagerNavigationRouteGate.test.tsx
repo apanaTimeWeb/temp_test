@@ -9,6 +9,7 @@ const mockPathname = vi.hoisted(() => ({ value: '/manager' }));
 vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname.value,
   useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
 }));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => <button type="button">Theme</button> }));
 

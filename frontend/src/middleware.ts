@@ -20,7 +20,7 @@ function isTokenExpiredOrMalformed(token: string): boolean {
     const normalized = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
     const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), '=');
     const decoded = JSON.parse(atob(padded)) as { exp?: unknown };
-    if (typeof decoded.exp !== 'number') return false;
+    if (typeof decoded.exp !== 'number' || !Number.isFinite(decoded.exp)) return true;
     return decoded.exp * 1000 <= Date.now();
   } catch {
     return true;

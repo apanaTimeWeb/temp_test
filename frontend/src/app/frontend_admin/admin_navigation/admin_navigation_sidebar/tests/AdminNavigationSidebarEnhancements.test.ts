@@ -45,11 +45,11 @@ describe('AdminNavigationSidebar Enhancements', () => {
     expect(isSidebarLinkActive('/admin/admin_accounting/accounts_expenses', '/admin/admin_finance')).toBe(false);
   });
 
-  it('registers all 11 canonical domains and all 34 business submodules with unique hrefs', () => {
+  it('registers all 11 canonical domains and all 35 business submodules with unique hrefs', () => {
     expect(ADMIN_SIDEBAR_NAV).toHaveLength(11);
     expect(ADMIN_NAVIGATION_GROUPS).toHaveLength(11);
     const allSubmoduleHrefs = ADMIN_NAVIGATION_GROUPS.flatMap((g) => g.submodules.map((s) => s.href));
-    expect(allSubmoduleHrefs).toHaveLength(34);
-    expect(new Set(allSubmoduleHrefs).size).toBe(34);
+    expect(allSubmoduleHrefs).toHaveLength(35);
+    expect(new Set(allSubmoduleHrefs).size).toBe(35);
   });
 });

@@ -31,7 +31,7 @@ describe('Admin primary navigation', () => {
     const { ADMIN_ROUTES } = await import('@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes');
     const values = Object.values(ADMIN_ROUTES).filter((value): value is Extract<(typeof ADMIN_ROUTES)[keyof typeof ADMIN_ROUTES], string> => typeof value === 'string' && /^\/admin\/admin_[a-z0-9_]+\/[a-z0-9_]+$/.test(value));
     expect(new Set(values).size).toBe(values.length);
-    expect(values.length).toBe(34);
+    expect(values.length).toBe(35);
     expect(values.every((value) => !value.includes('?view='))).toBe(true);
   });
 });

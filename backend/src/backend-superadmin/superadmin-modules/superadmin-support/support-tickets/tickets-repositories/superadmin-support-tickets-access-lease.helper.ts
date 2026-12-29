@@ -131,7 +131,7 @@ export class SuperadminSupportTicketsAccessLeaseRepository {
         );
         await tx.query(
           `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-           VALUES ($1::uuid,$2::uuid,'support.access_lease.granted',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
+           VALUES ($1::uuid,$2::uuid,'SUPPORT.ACCESS_LEASE.GRANTED',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
           [randomUUID(), randomUUID(), grantId, JSON.stringify({ grantId, ticketId: params.ticketId, libraryId: ticket.library_id, granteeUserId: params.granteeUserId, scopeKey, expiresAt: expiresAt.toISOString() })],
         );
         const lease: SupportAccessLeaseRecord = {
@@ -165,7 +165,7 @@ export class SuperadminSupportTicketsAccessLeaseRepository {
         );
         await tx.query(
           `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-           VALUES ($1::uuid,$2::uuid,'support.access_lease.revoked',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
+           VALUES ($1::uuid,$2::uuid,'SUPPORT.ACCESS_LEASE.REVOKED',$3::uuid,$4::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
           [randomUUID(), randomUUID(), ticketId, JSON.stringify({ ticketId, revokedCount: updated.length })],
         );
         return { revokedCount: updated.length, ticketId };

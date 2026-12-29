@@ -7,7 +7,6 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { PUBLIC_AUTH_SIGN_IN_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in-events.constants.js';
 import {
-  PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
   PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES,
@@ -117,7 +116,7 @@ export class PublicAuthSignInService {
       await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, libraryId: libraryId ?? null, attemptedEmailMasked: attemptedEmailMasked ?? null, status: 'FAILED', failureReason, ipAddress: ipAddress ?? null, device: clientMeta?.device ?? null, browser: clientMeta?.browser ?? null, location: location ?? null });
       await this.writeRepository.insertOutboxEvent(this.dataSource.manager, {
         eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.LOGIN_FAILED,
-        aggregateId: userId ?? PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
+        aggregateId: userId ?? randomUUID(),
         payload: { userId, libraryId: libraryId ?? null, emailSha256, failureReason, requestId },
       });
     } catch (err) {

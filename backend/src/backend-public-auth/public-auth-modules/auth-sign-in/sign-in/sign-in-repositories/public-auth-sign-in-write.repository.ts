@@ -6,10 +6,7 @@ import { isIP } from 'node:net';
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
-  PUBLIC_AUTH_SIGN_IN_TX_TIMEOUT_MS,
-} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { PUBLIC_AUTH_SIGN_IN_TX_TIMEOUT_MS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -182,7 +179,7 @@ export class PublicAuthSignInWriteRepository {
         randomUUID(),
         randomUUID(),
         input.eventType,
-        input.aggregateId || PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
+        input.aggregateId || randomUUID(),
         JSON.stringify(input.payload),
       ],
     );
