@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { recordCorePasswordHistory } from '@/core/security/core-password-policy.helper.js';
 import { MANAGER_SECURITY_EVENTS } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-constants/manager-settings-security.constants.js';
 import { ManagerSettingsSecurityValidationException } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-exceptions/manager-settings-security.exceptions.js';
 import { extractSecurityReturningRows } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-mappers/manager-settings-security.mapper.js';
@@ -144,12 +145,23 @@ export class ManagerSettingsSecurityRepository {
     return rows[0];
   }
 
-  async updateUserPassword(manager: EntityManager, libraryId: string, actor: ManagerSecurityActorContext, userId: string, newHash: string): Promise<number> {
+  async updateUserPassword(
+    manager: EntityManager,
+    libraryId: string,
+    actor: ManagerSecurityActorContext,
+    userId: string,
+    newHash: string,
+    previousHash?: string | null,
+    keepHistoryCount = 10,
+  ): Promise<number> {
     await manager.query(
-      `UPDATE public.users SET password_hash = $1, is_temporary_password = false, password_changed_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+      `UPDATE public.users SET password_hash = $1, is_temporary_password = false, password_changed_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
         WHERE id = $2::uuid AND deleted_at IS NULL`,
       [newHash, userId],
     );
+    if (previousHash) {
+      await recordCorePasswordHistory(manager, userId, previousHash, keepHistoryCount);
+    }
     const revoked = extractSecurityReturningRows<{ id: string }>(
       await manager.query(
         `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = revision + 1

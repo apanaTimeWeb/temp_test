@@ -15,6 +15,7 @@ import {
   resolveSecurityErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import { createIdempotencyKey } from '@/lib/api';
+import { refreshAuthSession } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -63,6 +64,7 @@ export function useManagerSettingsSecurityMutations(
     },
     onSuccess: () => {
       verifyKeyRef.current = null;
+      void refreshAuthSession('manager', true);
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
       toast.success(tUi('two_factor_activated_toast'), { id: 'manager-security-2fa-enabled' });
     },

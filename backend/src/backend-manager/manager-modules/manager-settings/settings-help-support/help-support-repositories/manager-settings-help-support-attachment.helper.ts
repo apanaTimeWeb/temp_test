@@ -11,7 +11,10 @@ import {
   resolveUploadRoot,
   saveScopedFile,
 } from '@/core/storage/core-local-file-storage.service.js';
+import { assertCoreLibraryStorageQuota } from '@/core/storage/core-storage-quota.helper.js';
 import { ManagerSettingsHelpSupportValidationException } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
+
+import type { EntityManager } from 'typeorm';
 
 export const MAX_SUPPORT_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 const LEGACY_SUPPORT_UPLOAD_ROOT = path.resolve(resolveUploadRoot(), 'support-attachments');
@@ -41,6 +44,7 @@ export function sanitizeAttachmentDisplayName(rawName: string): string {
 export async function saveValidatedSupportAttachment(
   libraryId: string,
   file: UploadedSupportFileLike | undefined,
+  manager?: Pick<EntityManager, 'query'>,
 ): Promise<ValidatedSupportAttachment> {
   if (!file || !Buffer.isBuffer(file.buffer) || file.buffer.length === 0) {
     throw new ManagerSettingsHelpSupportValidationException('Attachment file is empty or missing');
@@ -53,6 +57,9 @@ export async function saveValidatedSupportAttachment(
     throw new ManagerSettingsHelpSupportValidationException(
       'Unsupported file format. Only PNG, JPG, WEBP, and PDF files are allowed.',
     );
+  }
+  if (manager) {
+    await assertCoreLibraryStorageQuota(manager, libraryId, file.buffer.length);
   }
   const stored = await saveScopedFile(resolveLibraryStorageDir(libraryId, 'support'), file.buffer, detected.ext);
   return {

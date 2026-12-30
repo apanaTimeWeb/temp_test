@@ -197,7 +197,7 @@ export class AdminSettingsSupportService {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validTicketId = this.assertUuid(ticketId, 'ticketId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const savedMeta = await saveValidatedAdminSupportAttachment(validLibraryId, file);
+    const savedMeta = await saveValidatedAdminSupportAttachment(validLibraryId, file, this.assertDb().manager);
     try {
       const { ticket, previousStorageKey } = await this.assertDb().transaction((manager) =>
         this.writeRepository.attachFileToTicket(manager, validLibraryId, validTicketId, validBranchId, savedMeta),

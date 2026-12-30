@@ -12,7 +12,8 @@ import {
   closeActiveMatrixHistoryByMemberTx,
   insertActiveMatrixHistoryTx,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-history.helper.js';
-import { checkMatrixSeatActiveMember } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-read.repository.js';
+
+import { assertMatrixSeatShiftAvailable } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-overlap.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -30,9 +31,6 @@ export async function allocateMatrixSeatRecord(
 ): Promise<{ id: string; status: string; memberId: string }> {
   if (seat.status === 'MAINTENANCE' || seat.status === 'BROKEN') {
     throw new AdminSeatsMatrixConflictException('Seat is under maintenance and cannot be allocated');
-  }
-  if (await checkMatrixSeatActiveMember(manager, libraryId, seat.id)) {
-    throw new AdminSeatsMatrixConflictException('Seat already has an active member assigned');
   }
 
   let resolvedShiftId: string | null = input.shiftId ?? null;
@@ -115,6 +113,7 @@ export async function allocateMatrixSeatRecord(
   }
 
   await assertMatrixMemberNotBlacklisted(manager, libraryId, seat.branch_id, existingMember?.id ?? null, [cleanPhone, existingMember?.phone ?? null]);
+  await assertMatrixSeatShiftAvailable(manager, libraryId, seat.branch_id, seat.id, resolvedShiftId, existingMember?.id ?? null);
 
   let memberId = existingMember?.id ?? null;
   if (existingMember && memberId) {

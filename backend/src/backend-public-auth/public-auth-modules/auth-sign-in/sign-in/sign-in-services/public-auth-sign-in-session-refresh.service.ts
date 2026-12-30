@@ -202,11 +202,18 @@ export class PublicAuthSignInSessionRefreshService {
             ? await this.readRepository.findLibraryAndBranchNames(manager, authClaims.libraryId, authClaims.branchId)
             : {};
 
+        const userMfaCheck =
+          typeof this.readRepository.findUserByIdForMfa === 'function'
+            ? await this.readRepository.findUserByIdForMfa(manager, session.userId)
+            : null;
+        const mfaEnrollmentRequired = Boolean(policy?.mfaRequired && !userMfaCheck?.mfaEnabled);
+
         const issued = issueSessionTokenPair(
           {
             userId: session.userId, sessionId: session.sessionId, email: session.email, displayName: session.displayName, role,
             libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: session.isTemporaryPassword,
+            mfaEnrollmentRequired,
             timezone,
             ...orgNames,
           },

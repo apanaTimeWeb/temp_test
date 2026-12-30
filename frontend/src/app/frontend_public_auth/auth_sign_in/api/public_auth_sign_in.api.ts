@@ -41,6 +41,7 @@ const signInDataSchema = z
     refreshExpiresAt: z.string().optional(),
     idempotencyKey: z.string().nullable().optional(),
     mustChangePassword: z.boolean().optional(),
+    mfaEnrollmentRequired: z.boolean().optional(),
     mfaRequired: z.boolean().optional(),
     mfaChallengeToken: z.string().optional(),
   })

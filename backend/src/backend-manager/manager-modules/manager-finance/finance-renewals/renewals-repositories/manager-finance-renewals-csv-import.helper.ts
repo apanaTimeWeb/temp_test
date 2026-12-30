@@ -36,6 +36,7 @@ export async function importRenewalsCsvTx(
 ): Promise<RenewalCsvImportResult> {
   const errors: Array<{ row: number; smartId: string; reason: string }> = [];
   const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [];
+  const approvedBranchCache = new Map<string, boolean>();
   let renewedCount = 0;
 
   for (const row of rows) {
@@ -110,6 +111,23 @@ export async function importRenewalsCsvTx(
         })();
     const priorDueBig = BigInt(member.prior_due_minor_text || '0');
     const paidBig = row.amountPaidMinor !== null ? BigInt(row.amountPaidMinor) : planPriceBig;
+    if (paidBig > 0n) {
+      let isLocked = approvedBranchCache.get(member.branch_id);
+      if (isLocked === undefined) {
+        const lockedDayRows = (await manager.query(
+          `SELECT id FROM public.admin_daily_settlements
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+              AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+          [libraryId, member.branch_id, businessDate.slice(0, 10)],
+        )) as Array<{ id: string }>;
+        isLocked = lockedDayRows.length > 0;
+        approvedBranchCache.set(member.branch_id, isLocked);
+      }
+      if (isLocked) {
+        errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Daily settlement for this date is APPROVED and locked; renewal payment skipped' });
+        continue;
+      }
+    }
     if (paidBig > BigInt(Number.MAX_SAFE_INTEGER) || paidBig < BigInt(Number.MIN_SAFE_INTEGER)) {
       errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Payment amount exceeds safe integer precision' });
       continue;

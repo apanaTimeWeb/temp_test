@@ -67,6 +67,7 @@ export class PublicAuthSignInMapper {
       refreshExpiresAt: domain.refreshExpiresAt,
       idempotencyKey: domain.idempotencyKey,
       mustChangePassword: Boolean(domain.mustChangePassword),
+      ...(domain.mfaEnrollmentRequired ? { mfaEnrollmentRequired: true } : {}),
       ...(domain.timezone ? { timezone: domain.timezone } : {}),
       ...(domain.libraryName ? { libraryName: domain.libraryName } : {}),
       ...(domain.branchName ? { branchName: domain.branchName } : {}),

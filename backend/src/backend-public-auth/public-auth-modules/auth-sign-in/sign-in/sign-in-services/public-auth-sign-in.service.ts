@@ -305,14 +305,19 @@ export class PublicAuthSignInService {
             statusCode: HttpStatus.OK,
           };
         }
+        let mfaEnrollmentRequired = false;
         if (policy?.mfaRequired || (platformMfaPolicy?.enabled && (dto.role === PublicAuthSignInRole.SUPERADMIN || !platformMfaPolicy.enforceSuperadminsOnly))) {
-          failureToRecord = {
-            userId: user.id,
-            libraryId: authClaims.libraryId ?? null,
-            reason: 'MFA_ENROLLMENT_REQUIRED',
-            error: new PublicAuthSignInMfaEnrollmentRequiredException(),
-          };
-          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+          if (dto.role === PublicAuthSignInRole.ADMIN || dto.role === PublicAuthSignInRole.MANAGER) {
+            mfaEnrollmentRequired = true;
+          } else {
+            failureToRecord = {
+              userId: user.id,
+              libraryId: authClaims.libraryId ?? null,
+              reason: 'MFA_ENROLLMENT_REQUIRED',
+              error: new PublicAuthSignInMfaEnrollmentRequiredException(),
+            };
+            return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+          }
         }
 
         const timezone =
@@ -330,6 +335,7 @@ export class PublicAuthSignInService {
             userId: user.id, sessionId, email: user.email, displayName: user.displayName, role: dto.role,
             libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: Boolean(user.isTemporaryPassword),
+            mfaEnrollmentRequired,
             timezone,
             ...orgNames,
           },
@@ -344,7 +350,7 @@ export class PublicAuthSignInService {
         await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash, ipAddress: options?.ipAddress ?? null, device: clientMeta.device, browser: clientMeta.browser, location: clientLocation });
         await this.writeRepository.recordAttempt(manager, { userId: user.id, libraryId: authClaims.libraryId ?? null, attemptedEmailMasked: maskedEmail, status: 'SUCCESS', failureReason: null, ipAddress: options?.ipAddress ?? null, device: clientMeta.device, browser: clientMeta.browser, location: clientLocation });
         await this.writeRepository.insertOutboxEvent(manager, { eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED, aggregateId: sessionId, payload: { sessionId, userId: user.id, role: dto.role, expiresAt: effectiveExpiryIso } });
-        await this.writeRepository.insertAuditLog(manager, { actorId: user.id, actorRole: dto.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_CREATED, resourceType: 'user_session', resourceId: sessionId, requestId, detail: 'Authenticated user session issued', newValue: { sessionId, role: dto.role, expiresAt: effectiveExpiryIso } });
+        await this.writeRepository.insertAuditLog(manager, { actorId: user.id, actorRole: dto.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_CREATED, resourceType: 'user_session', resourceId: sessionId, requestId, detail: mfaEnrollmentRequired ? 'Restricted MFA-enrollment session issued' : 'Authenticated user session issued', newValue: { sessionId, role: dto.role, expiresAt: effectiveExpiryIso, ...(mfaEnrollmentRequired ? { mfaEnrollmentRequired: true } : {}) } });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {
           success: true, message: 'AUTH.SIGN_IN_SUCCESS', data: this.mapper.toResponseDto({ ...issued.sessionDomain, refreshExpiresAt: effectiveExpiryIso }),

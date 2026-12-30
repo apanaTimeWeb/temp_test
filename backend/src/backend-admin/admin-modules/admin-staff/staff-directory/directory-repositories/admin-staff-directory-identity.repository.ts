@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { recordCorePasswordHistory } from '@/core/security/core-password-policy.helper.js';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import {
@@ -120,9 +121,15 @@ export class AdminStaffDirectoryIdentityRepository {
     const masterUserId = staff.master_user_id;
     await this.assertTenantManagerUser(manager, input.libraryId, masterUserId);
 
+    const prevUserRows = (await manager.query(
+      `SELECT password_hash FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
+      [masterUserId],
+    )) as Array<{ password_hash?: string | null }>;
+    const previousPasswordHash = prevUserRows[0]?.password_hash ?? null;
+
     const updated = extractReturningRows(await manager.query(
       `UPDATE public.users
-          SET password_hash = $2, is_temporary_password = $3, locked_at = NULL, lock_reason = NULL,
+          SET password_hash = $2, is_temporary_password = $3, password_changed_at = clock_timestamp(), locked_at = NULL, lock_reason = NULL,
               status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
               revision = revision + 1, updated_at = CURRENT_TIMESTAMP
         WHERE id = $1::uuid AND deleted_at IS NULL
@@ -137,6 +144,9 @@ export class AdminStaffDirectoryIdentityRepository {
       [masterUserId, input.passwordHash, input.requirePasswordChange, input.libraryId],
     )) as Array<{ id: string }>;
     if (updated.length === 0) throw new AdminStaffDirectoryNotFoundException('Linked platform user account is not reachable in this tenant');
+    if (previousPasswordHash) {
+      await recordCorePasswordHistory(manager, masterUserId, previousPasswordHash, 10);
+    }
 
     await manager.query(
       `UPDATE public.user_sessions

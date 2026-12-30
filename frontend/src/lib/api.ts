@@ -315,6 +315,21 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
     const authFailureStatus = error.statusCode ?? response.status;
     if (authFailureStatus === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED || authFailureStatus === AUTH_FAILURE_HTTP_STATUS.FORBIDDEN) {
       apiAuthFailureHandler?.(error);
+      if (
+        typeof window !== 'undefined' &&
+        authFailureStatus === AUTH_FAILURE_HTTP_STATUS.FORBIDDEN &&
+        error.errorCode === 'AUTH.MFA.ENROLLMENT_REQUIRED'
+      ) {
+        const p = window.location.pathname || '';
+        const target = p.startsWith('/manager') || p.startsWith('/frontend_manager')
+          ? '/manager/manager_settings/settings_security?tab=2fa&forceMfaEnroll=1'
+          : p.startsWith('/admin') || p.startsWith('/frontend_admin')
+            ? '/admin/admin_settings/settings_security?view=login-security&forceMfaEnroll=1'
+            : null;
+        if (target && !p.endsWith('/settings_security')) {
+          window.location.replace(target);
+        }
+      }
     }
     throw error;
   }

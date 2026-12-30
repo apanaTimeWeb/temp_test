@@ -140,7 +140,7 @@
     "PLACEHOLDER_NEW_PASSWORD": "नया मज़बूत पासवर्ड चुनें",
     "PLACEHOLDER_CONFIRM_PASSWORD": "नया पासवर्ड पुनः दर्ज करें",
     "PASSWORD_REQS_TITLE": "पासवर्ड सुरक्षा आवश्यकताएँ:",
-    "PASSWORD_REQ_LENGTH": "न्यूनतम 8 अक्षर (अधिकतम 128)",
+    "PASSWORD_REQ_LENGTH": "न्यूनतम 12 अक्षर (अधिकतम 128)",
     "PASSWORD_REQ_UPPER": "कम से कम एक बड़ा अक्षर (A-Z)",
     "PASSWORD_REQ_NUMBER": "कम से कम एक अंक (0-9)",
     "PASSWORD_REQ_SPECIAL": "विशेष अक्षर अनुशंसित है",

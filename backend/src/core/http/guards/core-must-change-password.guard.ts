@@ -17,6 +17,28 @@ const ALLOWLISTED_PATH_PATTERNS: readonly RegExp[] = [
   /^\/(?:api\/v1\/)?superadmin\/[a-z0-9/_-]+\/password$/i,
 ];
 
+const MFA_ENROLLMENT_GET_ALLOWLIST: readonly RegExp[] = [
+  /^\/(?:api\/v1\/)?admin\/settings\/security(?:\/policy)?$/i,
+  /^\/(?:api\/v1\/)?admin\/settings\/security\/mfa\/status$/i,
+  /^\/(?:api\/v1\/)?manager\/settings\/security$/i,
+  /^\/(?:api\/v1\/)?admin\/navigation\/(?:entitlements|branches|notifications)$/i,
+  /^\/(?:api\/v1\/)?manager\/navigation\/(?:entitlements|branches|notifications|profile)$/i,
+  /^\/(?:api\/v1\/)?admin\/settings\/profile$/i,
+];
+
+const MFA_ENROLLMENT_POST_ALLOWLIST: readonly RegExp[] = [
+  /^\/(?:api\/v1\/)?admin\/settings\/security\/mfa\/(?:setup|verify)$/i,
+  /^\/(?:api\/v1\/)?manager\/settings\/security\/mfa\/(?:setup|verify)$/i,
+];
+
+function isMfaEnrollmentAllowed(method: string | undefined, path: string): boolean {
+  const m = (method ?? '').toUpperCase();
+  if (isAllowlistedRoute(m, path)) return true;
+  if (m === 'GET') return MFA_ENROLLMENT_GET_ALLOWLIST.some((p) => p.test(path));
+  if (m === 'POST') return MFA_ENROLLMENT_POST_ALLOWLIST.some((p) => p.test(path));
+  return false;
+}
+
 interface GuardRequest {
   readonly method?: string;
   readonly originalUrl?: string;
@@ -24,7 +46,7 @@ interface GuardRequest {
   readonly path?: string;
   readonly requestId?: string;
   readonly headers?: Record<string, string | string[] | undefined>;
-  readonly user?: { readonly mustChangePassword?: unknown };
+  readonly user?: { readonly mustChangePassword?: unknown; readonly mfaEnrollmentRequired?: unknown };
 }
 
 function normalizeRequestPath(req: GuardRequest | undefined): string {
@@ -120,6 +142,20 @@ export class CoreMustChangePasswordGuard implements CanActivate {
         statusCode: HttpStatus.FORBIDDEN,
         requestId,
       });
+    }
+    if (req?.user?.mfaEnrollmentRequired === true || claims?.mfaEnrollmentRequired === true) {
+      if (!isMfaEnrollmentAllowed(req?.method, path)) {
+        const requestId = req?.requestId?.trim() || randomUUID();
+        throw new ForbiddenException({
+          success: false,
+          message: 'Two-factor authentication setup is required before accessing this resource.',
+          data: null,
+          error: 'FORBIDDEN',
+          errorCode: 'AUTH.MFA.ENROLLMENT_REQUIRED',
+          statusCode: HttpStatus.FORBIDDEN,
+          requestId,
+        });
+      }
     }
     if (req?.user?.mustChangePassword !== true && claims?.mustChangePassword !== true) return true;
 

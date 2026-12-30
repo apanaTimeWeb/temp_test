@@ -12,6 +12,7 @@ import {
   resolveUploadRoot,
   saveScopedFile,
 } from '@/core/storage/core-local-file-storage.service.js';
+import { assertCoreLibraryStorageQuota } from '@/core/storage/core-storage-quota.helper.js';
 import {
   ManagerNewAdmissionForbiddenException,
   ManagerNewAdmissionNotFoundException,
@@ -85,6 +86,7 @@ export async function saveMemberPhotoTx(
     throw new ManagerNewAdmissionValidationException('Unsupported photo format. Only PNG, JPG, and WEBP are allowed.');
   }
   const member = await assertScopedMember(manager, libraryId, memberId, actor, true);
+  await assertCoreLibraryStorageQuota(manager, libraryId, file.buffer.length);
   const photoDir = resolveLibraryStorageDir(libraryId, 'members/photos');
   const stored = await saveScopedFile(photoDir, file.buffer, detected.ext);
   try {
@@ -139,6 +141,7 @@ export async function saveMemberDocumentTx(
   if (filtered.length >= 20) {
     throw new ManagerNewAdmissionValidationException('Maximum 20 KYC documents allowed per member.');
   }
+  await assertCoreLibraryStorageQuota(manager, libraryId, file.buffer.length);
   const docDir = resolveLibraryStorageDir(libraryId, 'members/kyc');
   const stored = await saveScopedFile(docDir, file.buffer, detected.ext);
   const displayName = sanitizeDisplayName(file.originalname);

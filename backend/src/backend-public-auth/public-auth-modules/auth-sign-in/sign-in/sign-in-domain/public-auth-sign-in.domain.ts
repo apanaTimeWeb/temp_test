@@ -33,6 +33,7 @@ export interface PublicAuthSignInSessionDomain {
   readonly refreshExpiresAt: string;
   readonly idempotencyKey: string | null;
   readonly mustChangePassword?: boolean;
+  readonly mfaEnrollmentRequired?: boolean;
   readonly timezone?: string;
   readonly libraryName?: string;
   readonly branchName?: string;

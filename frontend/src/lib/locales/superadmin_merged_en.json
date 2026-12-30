@@ -2208,7 +2208,7 @@
       "PROFILE_PWD_SHOW_CONFIRM": "Show confirm password",
       "PROFILE_PWD_HIDE_CONFIRM": "Hide confirm password",
       "PROFILE_PWD_CHECKLIST": "Password Checklist:",
-      "PROFILE_PWD_RULE_LEN": "At least 8 characters",
+      "PROFILE_PWD_RULE_LEN": "At least 12 characters",
       "PROFILE_PWD_RULE_NUM": "Contains number (0-9)",
       "PROFILE_PWD_RULE_SYM": "Contains special symbol",
       "PROFILE_PWD_NOTE": "Updating your password signs out all other active sessions immediately.",

@@ -12,6 +12,7 @@ export interface SignedAccessTokenInput {
   readonly libraryId?: string;
   readonly branchId?: string;
   readonly mustChangePassword?: boolean;
+  readonly mfaEnrollmentRequired?: boolean;
 }
 
 export interface SignedRefreshTokenInput {
@@ -60,6 +61,7 @@ export function signAccessJwt(input: SignedAccessTokenInput, secret: string): st
   if (input.libraryId) claims.libraryId = input.libraryId;
   if (input.branchId) claims.branchId = input.branchId;
   if (input.mustChangePassword) claims.mustChangePassword = true;
+  if (input.mfaEnrollmentRequired) claims.mfaEnrollmentRequired = true;
   return signHs256Jwt(claims, secret);
 }
 

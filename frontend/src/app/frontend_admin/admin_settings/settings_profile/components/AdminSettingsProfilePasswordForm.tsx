@@ -230,7 +230,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
           <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-text-secondary">
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              {tOr('PASSWORD_REQ_LENGTH', 'Minimum 8 characters (max 128)')}
+              {tOr('PASSWORD_REQ_LENGTH', 'Minimum 12 characters (max 128)')}
             </li>
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />

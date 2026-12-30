@@ -218,6 +218,25 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
             </div>
           </div>
 
+          {model.membersQuery?.isError && (
+            <div
+              role="alert"
+              data-testid="admin_members-members_directory-load-error"
+              className="rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text flex flex-wrap items-center justify-between gap-3"
+            >
+              <span>{model.membersQuery.error instanceof Error && model.membersQuery.error.message ? model.membersQuery.error.message : t('ROUTE_ERROR_TITLE')}</span>
+              <button
+                type="button"
+                data-testid="admin_members-members_directory-retry-btn"
+                onClick={() => void model.membersQuery?.refetch?.()}
+                className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                {t('ROUTE_ERROR_RETRY')}
+              </button>
+            </div>
+          )}
+
+          {!model.membersQuery?.isError && (
           <AdminMembersMemberTable
             members={branchFilteredMembers}
             filterStatus={memberListConfig.filterStatus}
@@ -230,6 +249,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
             onToggleSelectAll={toggleSelectAll}
             onFilteredIdsChange={setTableFilteredIds}
           />
+          )}
         </section>
       )}
 

@@ -116,6 +116,15 @@ export async function insertMemberAndClaimResources(manager: EntityManager, inpu
     if (!enqRows[0]) throw new AdminMembersDirectoryConflictException('Referenced enquiry could not be converted');
   }
   if (BigInt(input.totalPaidMinor) > 0n) {
+    const lockedDayRows = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [input.libraryId, input.branchId, input.joinDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedDayRows.length > 0) {
+      throw new AdminMembersDirectoryConflictException('Daily settlement for this date is APPROVED and locked; enrollment payments cannot be recorded.');
+    }
     const receiptNo = `RCP-ADM-${randomBytes(4).toString('hex').toUpperCase()}`;
     await manager.query(
       `INSERT INTO public.admin_payments (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark, revision)
