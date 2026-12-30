@@ -11,6 +11,7 @@ import { TENANT_MODULE_OVERRIDE_SCHEMA } from '@/app/frontend_superadmin/superad
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { SuperadminFeaturesToggleSwitch } from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesToggleSwitch';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface OverrideModalProps {
   module: ModuleDefinition;
@@ -87,7 +88,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => { if (e.target === e.currentTarget && !isSaving) onClose(); }}
     >
@@ -274,6 +275,6 @@ export default function SuperadminFeaturesOverviewOverrideModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

@@ -25,6 +25,7 @@ import type { LibraryUsageRecord } from '@/app/frontend_superadmin/superadmin_us
 import { calculateUsagePercent, getQuotaColorClasses } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewFormatters';
 import { OVERAGE_POLICIES } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/constants/SuperadminUsageOverviewConstants';
 import { SUPERADMIN_USAGE_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/config/superadmin_usage_overview.url_config';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminUsageOverviewDetailDrawerProps {
   library: LibraryUsageRecord | null;
@@ -68,7 +69,7 @@ export function SuperadminUsageOverviewDetailDrawer({
   ];
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
       role="dialog"
@@ -255,6 +256,6 @@ export function SuperadminUsageOverviewDetailDrawer({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

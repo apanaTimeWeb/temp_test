@@ -26,6 +26,7 @@ export interface LockedAdmissionContext {
   readonly extraShiftMonthlyMinor: bigint;
   readonly shiftCount: number;
   readonly extraIds: string[];
+  readonly lockerMonthlyRentMinor: bigint | null;
 }
 
 /** True only when seat code or zone explicitly designates a reserved/private cabin desk. */
@@ -93,11 +94,17 @@ export async function lockAndValidateAdmission(
   const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string; name?: string; monthly_price_minor?: string }>;
   if (!shiftRows[0]) throw new ManagerNewAdmissionNotFoundException('Active shift not found in branch');
   const extraIds = Array.from(new Set((dto.additionalShiftIds ?? []).filter((id) => id !== dto.shiftId)));
+  const isFullDayName = (name?: string | null) => /\bfull[\s_-]*day\b/i.test(String(name ?? ''));
   let extraShiftMonthlyMinor = 0n;
+  const selectedShiftNames: string[] = [String(shiftRows[0].name ?? '')];
   for (const sId of extraIds) {
-    const eRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, sId])) as Array<{ id: string; monthly_price_minor?: string }>;
+    const eRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, sId])) as Array<{ id: string; name?: string; monthly_price_minor?: string }>;
     if (!eRows[0]) throw new ManagerNewAdmissionNotFoundException('Additional shift not found in branch');
+    selectedShiftNames.push(String(eRows[0].name ?? ''));
     extraShiftMonthlyMinor += BigInt(eRows[0].monthly_price_minor ?? '0');
+  }
+  if (extraIds.length > 0 && selectedShiftNames.some((n) => isFullDayName(n))) {
+    throw new ManagerNewAdmissionValidationException('Full Day shift already covers all daily shifts and cannot be combined with other shifts.');
   }
   if (plan) {
     const boundIds = Array.isArray(plan.applicable_shift_ids)
@@ -124,11 +131,34 @@ export async function lockAndValidateAdmission(
   const seatRows = (await manager.query(SQL_QUERY_1, [libraryId, dto.branchId, dto.seatId])) as SeatLookupRow[];
   const seat = seatRows[0];
   if (!seat) throw new ManagerNewAdmissionNotFoundException('Seat not found in branch');
-  if (seat.status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected seat is already occupied or unavailable');
+  if (seat.status === 'MAINTENANCE' || seat.status === 'BROKEN') {
+    throw new ManagerNewAdmissionConflictException('Selected seat is under maintenance or unavailable');
+  }
+  const requestedShiftIds = Array.from(new Set([dto.shiftId, ...extraIds]));
+  const hasFullDaySelected = selectedShiftNames.some((n) => isFullDayName(n));
+  const seatOccupants = (await manager.query(
+    `SELECT m.id, m.shift_id::text AS shift_id, COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])::text[] AS extra_ids, sh.name AS shift_name
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.seat_id = $3::uuid
+        AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum`,
+    [libraryId, dto.branchId, dto.seatId],
+  )) as Array<{ id: string; shift_id: string | null; extra_ids: string[] | null; shift_name: string | null }>;
+  for (const occ of seatOccupants) {
+    const occShiftIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]);
+    const occIsFullDay = isFullDayName(occ.shift_name);
+    if (hasFullDaySelected || occIsFullDay || requestedShiftIds.some((id) => occShiftIds.has(id))) {
+      throw new ManagerNewAdmissionConflictException('Selected seat is already occupied for the chosen shift');
+    }
+  }
+  let lockerMonthlyRentMinor: bigint | null = null;
   if (dto.lockerId) {
     const lockerRows = (await manager.query(SQL_QUERY_2, [libraryId, dto.branchId, dto.lockerId])) as LockerLookupRow[];
     if (!lockerRows[0]) throw new ManagerNewAdmissionNotFoundException('Locker not found in branch');
     if (lockerRows[0].status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected locker is already allotted or unavailable');
+    if (lockerRows[0].monthly_rent_minor !== undefined && lockerRows[0].monthly_rent_minor !== null && /^\d+$/.test(String(lockerRows[0].monthly_rent_minor))) {
+      lockerMonthlyRentMinor = BigInt(lockerRows[0].monthly_rent_minor);
+    }
   }
   if (dto.enquiryId) {
     const enqRows = (await manager.query(SQL_CHECK_ENQUIRY, [libraryId, dto.enquiryId])) as Array<{ id: string; branch_id: string; status?: string }>;
@@ -140,6 +170,7 @@ export async function lockAndValidateAdmission(
     plan, seat, shiftName: shiftRows[0].name ?? null,
     primaryShiftMonthlyMinor: BigInt(shiftRows[0].monthly_price_minor ?? '0'),
     extraShiftMonthlyMinor, shiftCount: 1 + extraIds.length, extraIds,
+    lockerMonthlyRentMinor,
   };
 }
 
@@ -150,6 +181,7 @@ export async function computeAuthoritativeGrossMinor(
   hasLocker: boolean, hasReservedCabinSeat: boolean, registrationFeeMinor: number,
   waiveRegistrationFee = false,
   isShiftBoundPlan = false,
+  lockerMonthlyRentMinor: bigint | null = null,
 ): Promise<bigint> {
   const safeDays = BigInt(Math.max(1, Math.trunc(durationDays || 30)));
   const isWholeMonths = Number(safeDays) >= 30 && Number(safeDays) % 30 === 0;
@@ -189,15 +221,19 @@ export async function computeAuthoritativeGrossMinor(
   }
   let lockerMinor = 0n;
   if (hasLocker) {
-    const polRows = (await manager.query(
-      `SELECT monthly_rent_minor::bigint::text AS rent FROM public.admin_locker_policies
-        WHERE library_id = $1::uuid AND (branch_id = $2::uuid OR branch_id IS NULL) AND deleted_at IS NULL
-        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, id ASC LIMIT 1`,
-      [libraryId, branchId],
-    )) as Array<{ rent?: string }>;
-    const hasPolicy = polRows[0]?.rent !== undefined && polRows[0]?.rent !== null;
-    const effRent = hasPolicy ? BigInt(polRows[0].rent as string) : parseRupeeToMinorBigInt(cfg?.lockerMonthlyFee);
-    lockerMinor = proRate(effRent >= 0n ? effRent : 0n);
+    if (lockerMonthlyRentMinor !== null) {
+      lockerMinor = proRate(lockerMonthlyRentMinor >= 0n ? lockerMonthlyRentMinor : 0n);
+    } else {
+      const polRows = (await manager.query(
+        `SELECT monthly_rent_minor::bigint::text AS rent FROM public.admin_locker_policies
+          WHERE library_id = $1::uuid AND (branch_id = $2::uuid OR branch_id IS NULL) AND deleted_at IS NULL
+          ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, id ASC LIMIT 1`,
+        [libraryId, branchId],
+      )) as Array<{ rent?: string }>;
+      const hasPolicy = polRows[0]?.rent !== undefined && polRows[0]?.rent !== null;
+      const effRent = hasPolicy ? BigInt(polRows[0].rent as string) : parseRupeeToMinorBigInt(cfg?.lockerMonthlyFee);
+      lockerMinor = proRate(effRent >= 0n ? effRent : 0n);
+    }
   }
   const seatSurchargeMinor = hasReservedCabinSeat ? proRate(parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee)) : 0n;
   const netBeforeTenureMinor = baseMinor + lockerMinor + seatSurchargeMinor;

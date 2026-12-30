@@ -6,6 +6,7 @@
 import { AlertCircle, Copy, Key, Lock, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ApiKeyCreatedResult } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminIntegrationsOverviewApiKeySecretModalProps {
   newKeyResult: ApiKeyCreatedResult | null;
@@ -30,7 +31,7 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -94,6 +95,6 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 };

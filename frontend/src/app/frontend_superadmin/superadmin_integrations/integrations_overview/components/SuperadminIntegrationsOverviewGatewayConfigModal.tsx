@@ -10,6 +10,7 @@ import type {
   IntegrationEnvironment,
   IntegrationGatewayItem,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminIntegrationsOverviewGatewayConfigModalProps {
   gateway: IntegrationGatewayItem | null;
@@ -55,7 +56,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -182,6 +183,6 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 };

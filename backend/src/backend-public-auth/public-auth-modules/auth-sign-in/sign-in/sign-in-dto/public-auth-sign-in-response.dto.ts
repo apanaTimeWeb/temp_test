@@ -45,6 +45,12 @@ export class PublicAuthSignInResponseDto {
   @ApiPropertyOptional({ example: 'Asia/Kolkata', description: 'Tenant IANA timezone from public.libraries.timezone (fallback Asia/Kolkata).' })
   timezone?: string;
 
+  @ApiPropertyOptional({ example: 'Takshila Central Library', description: 'Tenant library display name from public.libraries.name.' })
+  libraryName?: string;
+
+  @ApiPropertyOptional({ example: 'Main Branch', description: 'Assigned branch display name from public.branches.name (when branch-scoped).' })
+  branchName?: string;
+
   @ApiPropertyOptional({ description: 'True when TOTP/recovery MFA verification is required before issuing a session.' })
   mfaRequired?: boolean;
 

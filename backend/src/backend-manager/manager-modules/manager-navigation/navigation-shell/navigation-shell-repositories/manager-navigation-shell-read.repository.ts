@@ -142,7 +142,15 @@ export class ManagerNavigationShellReadRepository {
                   (SELECT l.name FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1),
                   ''
                 )
-              END AS branch_label
+              END AS branch_label,
+              EXISTS (
+                SELECT 1 FROM public.admin_staff s
+                 WHERE s.library_id = $2::uuid
+                   AND s.master_user_id = u.id
+                   AND s.photo_storage_key IS NOT NULL
+                   AND BTRIM(s.photo_storage_key) <> ''
+                   AND s.deleted_at IS NULL
+              ) AS has_photo
          FROM public.users u
         WHERE u.id = $1::uuid
           AND u.deleted_at IS NULL
@@ -162,5 +170,25 @@ export class ManagerNavigationShellReadRepository {
     const row = rows[0];
     if (!row) return null;
     return mapProfileRowToDomain(row, { tenantId: libraryId, branchId, userId: actorId });
+  }
+
+  /**
+   * Fetches the authenticated manager's private staff photo metadata strictly scoped to library and master_user_id.
+   */
+  async findHeaderProfilePhoto(
+    libraryId: string,
+    actorId: string,
+    branchId: string | null,
+  ): Promise<{ storageKey: string; mimeType: string } | null> {
+    const rows = (await this.assertDb().query(
+      `SELECT s.photo_storage_key, s.photo_mime FROM public.admin_staff s
+        WHERE s.library_id = $1::uuid AND s.master_user_id = $2::uuid
+          AND ($3::uuid IS NULL OR s.branch_id = $3::uuid)
+          AND s.photo_storage_key IS NOT NULL AND BTRIM(s.photo_storage_key) <> '' AND s.deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, actorId, branchId],
+    )) as Array<{ photo_storage_key: string | null; photo_mime: string | null }>;
+    const row = rows[0];
+    return row?.photo_storage_key ? { storageKey: row.photo_storage_key, mimeType: row.photo_mime || 'image/png' } : null;
   }
 }

@@ -11,6 +11,7 @@ import {
   type HttpMethod,
   type ProbeScenario,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/hooks/useSuperadminIntegrationsApiGuardProbe';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface ApiGuardSimulatorModalProps {
   isOpen: boolean;
@@ -67,7 +68,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <ModalPortal><div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="w-full max-w-2xl rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog flex flex-col max-h-[90vh] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
@@ -198,7 +199,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
           <button type="button" onClick={onClose} className="min-h-11 w-full sm:w-auto px-4 py-2 rounded-xl border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer">Close</button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 };
 export default SuperadminIntegrationsOverviewApiGuardSimulatorModal;

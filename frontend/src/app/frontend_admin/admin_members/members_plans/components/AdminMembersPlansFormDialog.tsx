@@ -314,12 +314,14 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
         </form>
 
         {confirmDiscard && (
-          <div role="alertdialog" aria-modal="true" aria-labelledby="admin-plans-discard-title" className="mt-4 rounded-xl border border-warning bg-warning-bg p-4">
-            <h3 id="admin-plans-discard-title" className="text-sm font-bold text-warning-text flex items-center gap-1.5"><AlertTriangle size={16} aria-hidden="true" /> {t('UNSAVED_CHANGES_TITLE')}</h3>
-            <p className="mt-1 text-xs text-text-primary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover" onClick={() => { setConfirmDiscard(false); setPendingNavigation(null); }}>{t('KEEP_EDITING')}</button>
-              <button type="button" className="rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90" onClick={discardDraft}>{t('DISCARD_CHANGES')}</button>
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4" onClick={(e) => e.stopPropagation()}>
+            <div role="alertdialog" aria-modal="true" aria-labelledby="admin-plans-discard-title" className="w-full max-w-sm rounded-2xl border border-warning bg-overlay p-5 shadow-dialog">
+              <h3 id="admin-plans-discard-title" className="text-sm font-bold text-warning-text flex items-center gap-1.5"><AlertTriangle size={16} aria-hidden="true" /> {t('UNSAVED_CHANGES_TITLE')}</h3>
+              <p className="mt-2 text-xs text-text-primary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
+              <div className="mt-4 flex justify-end gap-2">
+                <button type="button" autoFocus className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover cursor-pointer" onClick={() => { setConfirmDiscard(false); setPendingNavigation(null); }}>{t('KEEP_EDITING')}</button>
+                <button type="button" className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 cursor-pointer" onClick={discardDraft}>{t('DISCARD_CHANGES')}</button>
+              </div>
             </div>
           </div>
         )}

@@ -124,6 +124,7 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
       tenantId: d?.tenantId?.trim() || localProfile.tenantId,
       branchId: d?.branchId !== undefined ? d.branchId : localProfile.branchId,
       userId: d?.userId?.trim() || localProfile.userId,
+      photoUrl: typeof d?.photoUrl === 'string' && d.photoUrl.trim() ? d.photoUrl.trim() : null,
       isReady,
     };
   }, [isReady, localProfile, profileQuery.data]);

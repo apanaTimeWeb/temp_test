@@ -11,6 +11,7 @@ export const SuperadminFeaturesOverviewPlanEntitlementUpdateSchema = z
     starterPlanAllowed: z.boolean(),
     professionalPlanAllowed: z.boolean(),
     enterprisePlanAllowed: z.boolean(),
+    customPlanAllowed: z.boolean().optional(),
   })
   .strict();
 
@@ -23,4 +24,6 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateRequestDto {
   declare professionalPlanAllowed: boolean;
   @ApiProperty()
   declare enterprisePlanAllowed: boolean;
+  @ApiProperty({ required: false })
+  declare customPlanAllowed?: boolean;
 }

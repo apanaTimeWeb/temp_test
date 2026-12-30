@@ -93,7 +93,9 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     assert.equal(c?.sql.includes("'INR'"), false);
     assert.ok(c?.sql.includes('s.status::text = ANY('));
     assert.ok(c?.sql.includes("ESCAPE '\\'"));
-    assert.ok(c?.sql.includes('ORDER BY gap_days DESC, seat_code ASC, seat_id ASC'));
+    assert.ok(c?.sql.includes('ORDER BY gap_days DESC,'));
+    assert.ok(c?.sql.includes("REGEXP_REPLACE(seat_code, '[0-9]+$', '')"));
+    assert.ok(c?.sql.includes('seat_code ASC, seat_id ASC'));
     assert.ok(c?.sql.includes('AND seat_id IS NOT NULL'));
     assert.ok(c?.sql.includes("status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE')"));
     assert.ok(c?.sql.includes('AND expiry_date <= (NOW() AT TIME ZONE tenant_tz.tz)::date'));

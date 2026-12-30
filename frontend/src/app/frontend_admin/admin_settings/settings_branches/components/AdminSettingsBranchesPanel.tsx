@@ -143,20 +143,6 @@ export default function AdminSettingsBranchesPanel() {
                 {t('INACTIVE_LABEL')}: <strong>{totalInactive}</strong>
               </span>
             )}
-            <button
-              type="button"
-              data-testid="admin-add-branch-button"
-              disabled={isAddBranchBlocked}
-              title={addBranchBlockedReason || tOr('ADD_BRANCH', 'Add Branch')}
-              onClick={() => {
-                clearServerValidationErrors();
-                setCreateOpen(true);
-              }}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Plus size={15} aria-hidden="true" />
-              <span>{tOr('ADD_BRANCH', 'Add Branch')}</span>
-            </button>
           </div>
         </div>
 
@@ -231,15 +217,6 @@ export default function AdminSettingsBranchesPanel() {
           </>
         )}
       </section>
-
-      <AdminSettingsBranchesCreateModal
-        open={createOpen}
-        isSaving={isCreating}
-        quota={quota}
-        serverValidationErrors={serverValidationErrors}
-        onClose={() => { clearServerValidationErrors(); setCreateOpen(false); }}
-        onCreate={handleCreateBranch}
-      />
 
       <AdminSettingsBranchesEditModal
         branch={editingBranch}

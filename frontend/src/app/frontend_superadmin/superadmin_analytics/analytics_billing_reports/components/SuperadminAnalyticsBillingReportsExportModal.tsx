@@ -17,6 +17,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 import { attachModalFocusTrap } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFocus';
 import { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface ExportResult {
   report?: BillingReportsOverviewData;
@@ -146,7 +147,7 @@ export function SuperadminAnalyticsBillingReportsExportModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -272,6 +273,6 @@ export function SuperadminAnalyticsBillingReportsExportModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

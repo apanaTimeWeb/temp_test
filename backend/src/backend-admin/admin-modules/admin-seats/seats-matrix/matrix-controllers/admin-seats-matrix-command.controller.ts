@@ -13,7 +13,7 @@ import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/ad
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
 import { ADMIN_SEATS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
-import { AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
+import { AdminSeatsMatrixBulkCreateDto, AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
 import {
   AdminSeatsMatrixAllocateSeatDto,
   AdminSeatsMatrixCreateSeatDto,
@@ -51,6 +51,23 @@ export class AdminSeatsMatrixCommandController {
     @Body() body: AdminSeatsMatrixCreateSeatDto,
   ): Promise<ApiSuccess<unknown>> {
     return this.service.createSeat(libraryId, body, resolveAuthorizedBranchId(tenantContext, body?.branchId), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @Post('seats/bulk-create')
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Atomically bulk-create seats (From X to Y) in a single transaction respecting plan limits' })
+  bulkCreateSeats(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Body() body: AdminSeatsMatrixBulkCreateDto,
+  ): Promise<ApiSuccess<unknown>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.bulkCreateSeats(libraryId, scopedBody, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)

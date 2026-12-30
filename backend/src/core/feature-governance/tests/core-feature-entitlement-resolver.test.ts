@@ -34,12 +34,13 @@ test('canonical portal catalog maintains exact 1:1 counts (34 Admin + 37 Manager
   }
 });
 
-test('normalizePlanTier maps known tiers accurately and defaults unknown/CUSTOM conservatively to Starter', () => {
+test('normalizePlanTier maps known tiers accurately including explicit CUSTOM and defaults unknown conservatively to Starter', () => {
   assert.equal(normalizePlanTier('ENTERPRISE'), 'Enterprise');
   assert.equal(normalizePlanTier('Enterprise Annual'), 'Enterprise');
   assert.equal(normalizePlanTier('PROFESSIONAL'), 'Professional');
   assert.equal(normalizePlanTier('Pro Plan'), 'Professional');
-  assert.equal(normalizePlanTier('CUSTOM'), 'Starter');
+  assert.equal(normalizePlanTier('CUSTOM'), 'Custom');
+  assert.equal(normalizePlanTier('Custom Plan'), 'Custom');
   assert.equal(normalizePlanTier(null), 'Starter');
   assert.equal(normalizePlanTier('UNKNOWN_TIER'), 'Starter');
 });

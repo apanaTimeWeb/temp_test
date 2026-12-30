@@ -31,6 +31,7 @@ const FIELD_TO_GOVERNANCE_LEVEL = {
   starterPlanAllowed: 'starter',
   professionalPlanAllowed: 'professional',
   enterprisePlanAllowed: 'enterprise',
+  customPlanAllowed: 'custom',
 } as const;
 
 export async function fetchPlatformModuleStates(options?: {
@@ -79,7 +80,7 @@ export async function fetchFeatureTenants(): Promise<FeaturesApiResponse<Feature
 
 export async function updatePlatformToggle(
   moduleId: string,
-  field: 'platformDefault' | 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed',
+  field: 'platformDefault' | 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed' | 'customPlanAllowed',
   value: boolean,
   idempotencyKey = createIdempotencyKey(),
 ): Promise<FeaturesApiResponse<{ moduleId: string; field: string; value: boolean }>> {

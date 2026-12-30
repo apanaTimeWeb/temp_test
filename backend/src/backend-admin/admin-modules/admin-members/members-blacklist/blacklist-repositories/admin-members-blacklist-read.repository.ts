@@ -184,7 +184,10 @@ export async function queryBlacklistSeatOptions(
     `SELECT s.id::text AS id, s.seat_code AS "seatCode", s.branch_id::text AS "branchId", s.status::text AS status
        FROM public.admin_seats s
       WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL${branchSql}
-      ORDER BY s.seat_code ASC, s.id ASC
+      ORDER BY
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+        s.seat_code ASC, s.id ASC
       LIMIT 500`,
     params,
   )) as Array<{ id: string; seatCode: string; branchId: string; status: string }>;

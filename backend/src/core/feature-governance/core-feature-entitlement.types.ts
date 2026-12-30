@@ -7,7 +7,7 @@ export type FeaturePortal = (typeof FEATURE_PORTALS)[number];
 export const FEATURE_PORTAL_SCOPES = ['ADMIN', 'MANAGER', 'BOTH'] as const;
 export type FeaturePortalScope = (typeof FEATURE_PORTAL_SCOPES)[number];
 
-export const FEATURE_PLAN_TIERS = ['Starter', 'Professional', 'Enterprise'] as const;
+export const FEATURE_PLAN_TIERS = ['Starter', 'Professional', 'Enterprise', 'Custom'] as const;
 export type FeaturePlanTier = (typeof FEATURE_PLAN_TIERS)[number];
 
 export const FEATURE_OVERRIDE_STATUSES = ['Force_Enabled', 'Force_Disabled'] as const;
@@ -65,6 +65,7 @@ export interface FeatureModuleStateEntry {
   readonly starterPlanAllowed: boolean;
   readonly professionalPlanAllowed: boolean;
   readonly enterprisePlanAllowed: boolean;
+  readonly customPlanAllowed?: boolean;
 }
 
 export interface FeatureOverrideEntry {

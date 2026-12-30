@@ -54,8 +54,18 @@ export function AdminSeatsMatrixBulkDeleteModal({
   const count = hasValidRange ? endNum - startNum + 1 : 0;
   const cleanPrefix = prefix.trim().toUpperCase();
 
+  const prefixOptions = useMemo(() => {
+    const set = new Set<string>(['']);
+    for (const s of seats) {
+      if (s.branchId && branchId && s.branchId !== branchId) continue;
+      const m = /^([^0-9]*)[0-9]+$/.exec(s.id.trim().toUpperCase());
+      if (m) set.add(m[1] ?? '');
+    }
+    return Array.from(set).sort();
+  }, [seats, branchId]);
+
   const preview = useMemo(() => {
-    if (!hasValidRange || count > 200 || !branchId) return { freeCodes: [] as string[], protectedCodes: [] as string[] };
+    if (!hasValidRange || count > 1000 || !branchId) return { freeCodes: [] as string[], protectedCodes: [] as string[] };
     const codeSet = new Set(
       Array.from({ length: count }, (_, i) => {
         const n = startNum + i;
@@ -82,7 +92,7 @@ export function AdminSeatsMatrixBulkDeleteModal({
     e.preventDefault();
     if (!branchId || branchId.toUpperCase() === 'ALL') { setValidationError(tOr('bulkDeleteErrBranch', 'Please select a target branch.')); return; }
     if (!hasValidRange) { setValidationError(tOr('bulkDeleteErrRange', 'End number must be greater than or equal to start number (minimum 1).')); return; }
-    if (count > 200) { setValidationError(tOr('bulkDeleteErrMax', 'Maximum 200 seats can be removed in a single batch.')); return; }
+    if (count > 1000) { setValidationError(tOr('bulkDeleteErrMax', 'Maximum 1000 seats can be removed in a single batch.')); return; }
     if (confirmText.trim().toUpperCase() !== 'DELETE') { setValidationError(tOr('bulkDeleteErrConfirm', 'Type DELETE to confirm bulk removal.')); return; }
     setValidationError(null);
     onDeleteRange({ branchId, prefix: cleanPrefix, startNumber: startNum, endNumber: endNum, padWidth: cleanPrefix ? 2 : 1 });
@@ -118,8 +128,12 @@ export function AdminSeatsMatrixBulkDeleteModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label htmlFor="bulk-delete-seat-prefix" className="text-xs font-semibold text-text-secondary block mb-1">{tOr('bulkDeletePrefix', 'Prefix (Optional)')}</label>
-              <input id="bulk-delete-seat-prefix" type="text" maxLength={16} placeholder="e.g. S-, A-, CAB-" value={prefix} onChange={(e) => { setPrefix(e.target.value); setValidationError(null); }} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+              <label htmlFor="bulk-delete-seat-prefix" className="text-xs font-semibold text-text-secondary block mb-1">{tOr('bulkDeletePrefix', 'Prefix')}</label>
+              <select id="bulk-delete-seat-prefix" value={prefix} onChange={(e) => { setPrefix(e.target.value); setValidationError(null); }} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-mono text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+                {prefixOptions.map((opt) => (
+                  <option key={opt || '__NONE__'} value={opt}>{opt || 'No prefix (1, 2, 3...)'}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="bulk-delete-seat-start" className="text-xs font-semibold text-text-secondary block mb-1">{tOr('bulkDeleteFrom', 'From Number *')}</label>
@@ -148,7 +162,7 @@ export function AdminSeatsMatrixBulkDeleteModal({
 
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border">
             <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{tOr('cancel', 'Cancel')}</button>
-            <button type="submit" data-testid="admin_seat_matrix-bulk-delete-submit" disabled={isSubmitting || !hasValidRange || count > 200 || confirmText.trim().toUpperCase() !== 'DELETE'} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer disabled:opacity-50">
+            <button type="submit" data-testid="admin_seat_matrix-bulk-delete-submit" disabled={isSubmitting || !hasValidRange || count > 1000 || confirmText.trim().toUpperCase() !== 'DELETE'} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer disabled:opacity-50">
               {isSubmitting ? tOr('bulkDeleting', 'Deleting…') : tOr('bulkDeleteSubmit', `Delete ${preview.freeCodes.length > 0 ? preview.freeCodes.length : count} Free Seats`, { count: preview.freeCodes.length > 0 ? preview.freeCodes.length : count })}
             </button>
           </div>

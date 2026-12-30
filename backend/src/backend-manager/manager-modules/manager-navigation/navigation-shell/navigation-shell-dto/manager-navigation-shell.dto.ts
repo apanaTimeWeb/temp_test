@@ -48,4 +48,5 @@ export interface ManagerNavigationProfileData {
   readonly tenantId: string;
   readonly branchId: string | null;
   readonly userId: string;
+  readonly photoUrl: string | null;
 }

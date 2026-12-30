@@ -14,7 +14,7 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Camera, Check, Copy, MessageSquare, Printer, ShieldCheck, UserPlus } from 'lucide-react';
+import { Camera, Check, Copy, Eye, EyeOff, MessageSquare, Printer, ShieldCheck, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -33,6 +33,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, onUploa
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [createdManagerCreds, setCreatedManagerCreds] = useState<ManagerAppointmentCreds | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
+  const [showManualPassword, setShowManualPassword] = useState(false);
   const [salaryRupees, setSalaryRupees] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
@@ -86,7 +87,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, onUploa
 
   const form = useForm<AdminStaffDirectoryCreateManagerFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active', staffCode: '', roleLabel: 'Branch Manager', baseSalaryMinor: '', currency: 'INR', bankName: '', accountNoMasked: '', ifsc: '' },
+    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active', staffCode: '', roleLabel: 'Branch Manager', baseSalaryMinor: '', currency: 'INR', bankName: '', accountNoMasked: '', ifsc: '', upiId: '' },
     mode: 'onBlur',
   });
   const passwordSetup = form.watch('passwordSetup');
@@ -219,17 +220,29 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, onUploa
           {passwordSetup === 'manual' && (
             <div>
               <label htmlFor="admin-staff-users-manual-password" className="admin-label">{t('MANUAL_PASSWORD')}</label>
-              <input
-                id="admin-staff-users-manual-password"
-                type="password"
-                autoComplete="new-password"
-                maxLength={128}
-                className="admin-input"
-                placeholder={t('MANUAL_PASSWORD_PLACEHOLDER')}
-                {...form.register('manualPassword')}
-                aria-invalid={Boolean(errors.manualPassword)}
-                aria-describedby={errors.manualPassword ? 'admin-staff-users-manual-password-error' : undefined}
-              />
+              <div className="relative">
+                <input
+                  id="admin-staff-users-manual-password"
+                  type={showManualPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  maxLength={128}
+                  className="admin-input pe-12"
+                  placeholder={t('MANUAL_PASSWORD_PLACEHOLDER')}
+                  {...form.register('manualPassword')}
+                  aria-invalid={Boolean(errors.manualPassword)}
+                  aria-describedby={errors.manualPassword ? 'admin-staff-users-manual-password-error' : undefined}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowManualPassword((prev) => !prev)}
+                  aria-label={showManualPassword ? 'Hide password' : 'Show password'}
+                  aria-controls="admin-staff-users-manual-password"
+                  data-testid="admin_staff_directory-manual-password-toggle"
+                  className="absolute end-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary cursor-pointer"
+                >
+                  {showManualPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                </button>
+              </div>
               {errors.manualPassword && (
                 <p id="admin-staff-users-manual-password-error" className="admin-error" role="alert">
                   {errors.manualPassword.message}

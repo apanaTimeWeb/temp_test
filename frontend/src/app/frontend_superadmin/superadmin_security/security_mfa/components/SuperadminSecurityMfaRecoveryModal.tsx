@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Lock, AlertTriangle, Check, Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSecurityMfaRecoveryModalProps {
   isOpen: boolean;
@@ -92,7 +93,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
@@ -179,6 +180,6 @@ export default function SuperadminSecurityMfaRecoveryModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

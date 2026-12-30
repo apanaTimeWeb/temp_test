@@ -3,7 +3,7 @@
 
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
 import {
-  createAdminMatrixSeat,
+  bulkCreateAdminMatrixSeats,
   updateAdminMatrixSeatShift,
   updateAdminSeatMatrixStatus,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix_api';
@@ -102,33 +102,34 @@ export function useAdminSeatsMatrixStatusMutations() {
       toast.error(t('toastBulkBranchRequired'), { id: 'admin-seat-matrix-bulk-error' });
       return { okCount: 0, failedCount: newSeats.length };
     }
-    if (isBulkGenerating) return { okCount: 0, failedCount: 0 };
+    if (isBulkGenerating || newSeats.length === 0) return { okCount: 0, failedCount: 0 };
     setIsBulkGenerating(true);
     setBulkProgress({ done: 0, total: newSeats.length });
-    let okCount = 0;
-    let failedCount = 0;
-    let firstError: unknown = null;
     try {
-      for (let i = 0; i < newSeats.length; i += 5) {
-        const results = await Promise.allSettled(
-          newSeats.slice(i, i + 5).map((s) =>
-            createAdminMatrixSeat(
-              { branchId: targetBranchId, seatCode: String(s.id), ...(s.plan ? { zoneLabel: s.plan } : {}), status: s.status === 'maintenance' ? 'MAINTENANCE' : 'FREE' },
-              createIdempotencyKey(),
-            ),
-          ),
-        );
-        let chunkOk = 0;
-        for (const r of results) {
-          if (r.status === 'fulfilled') { okCount += 1; chunkOk += 1; }
-          else { failedCount += 1; if (!firstError) firstError = r.reason; }
-        }
-        setBulkProgress({ done: Math.min(newSeats.length, i + 5), total: newSeats.length });
-        if (chunkOk > 0) invalidateSeatPeers();
+      const firstId = String(newSeats[0]?.id ?? '').trim();
+      const firstMatch = /^([^0-9]*)([0-9]+)$/.exec(firstId);
+      const lastMatch = /^([^0-9]*)([0-9]+)$/.exec(String(newSeats[newSeats.length - 1]?.id ?? '').trim());
+      const prefix = firstMatch ? (firstMatch[1] ?? '') : '';
+      const startNumber = firstMatch ? Number(firstMatch[2]) : 1;
+      const endNumber = lastMatch ? Number(lastMatch[2]) : startNumber + newSeats.length - 1;
+      const padWidth = prefix ? 2 : 1;
+      const status = newSeats[0]?.status === 'maintenance' ? 'MAINTENANCE' : 'FREE';
+      const result = await bulkCreateAdminMatrixSeats(
+        { branchId: targetBranchId, prefix, startNumber, endNumber, padWidth, status, zoneLabel: 'Standard' },
+        createIdempotencyKey(),
+      );
+      setBulkProgress({ done: newSeats.length, total: newSeats.length });
+      invalidateSeatPeers();
+      if (result.totalCreated > 0) {
+        toast.success(t('toastBulkCreated', { count: result.totalCreated }), { id: 'admin-seat-matrix-bulk-success' });
       }
-      if (okCount > 0) { invalidateSeatPeers(); toast.success(t('toastBulkCreated', { count: okCount }), { id: 'admin-seat-matrix-bulk-success' }); }
-      if (failedCount > 0) toast.error(t('toastBulkFailed', { count: failedCount, error: resolveAdminSeatsMatrixErrorMessage(firstError, errorMessages) }), { id: 'admin-seat-matrix-bulk-error' });
-      return { okCount, failedCount };
+      if (result.skippedCodes.length > 0 && result.totalCreated === 0) {
+        toast.info(`All ${result.skippedCodes.length} seat(s) already exist.`, { id: 'admin-seat-matrix-bulk-skipped' });
+      }
+      return { okCount: result.totalCreated, failedCount: 0 };
+    } catch (err) {
+      toast.error(resolveAdminSeatsMatrixErrorMessage(err, errorMessages), { id: 'admin-seat-matrix-bulk-error' });
+      return { okCount: 0, failedCount: newSeats.length };
     } finally {
       setIsBulkGenerating(false);
       setBulkProgress(null);

@@ -11,7 +11,9 @@ export function mapLibraryLookupRows(items: unknown[]): SuperadminLibraryOption[
       const lib = (raw ?? {}) as Record<string, unknown>;
       const tierRaw = String(lib.planTier ?? '').trim();
       const planTier: SuperadminLibraryOption['planTier'] =
-        tierRaw === 'Enterprise' || tierRaw === 'Professional' || tierRaw === 'Starter' ? tierRaw : undefined;
+        tierRaw === 'Enterprise' || tierRaw === 'Professional' || tierRaw === 'Starter' || tierRaw === 'Custom'
+          ? tierRaw
+          : undefined;
       return {
         id: String(lib.id ?? ''),
         name: String(lib.name ?? lib.libraryName ?? 'Library'),

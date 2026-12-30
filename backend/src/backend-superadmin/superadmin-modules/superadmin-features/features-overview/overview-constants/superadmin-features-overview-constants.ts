@@ -30,6 +30,7 @@ export const SUPERADMIN_GOVERNANCE_LEVELS = [
   'starter',
   'professional',
   'enterprise',
+  'custom',
 ] as const;
 
 export const CANONICAL_LIBRARY_MODULE_CATALOG = [
@@ -72,6 +73,7 @@ export function buildCanonicalModuleDefault(moduleId: string) {
       starterPlanAllowed: defaults.starterPlanAllowed,
       professionalPlanAllowed: defaults.professionalPlanAllowed,
       enterprisePlanAllowed: defaults.enterprisePlanAllowed,
+      customPlanAllowed: Boolean(entry.isCore),
       updatedAt: new Date().toISOString(),
     } as const;
   }
@@ -93,6 +95,7 @@ export function buildCanonicalModuleDefault(moduleId: string) {
     starterPlanAllowed: defaults.starterPlanAllowed,
     professionalPlanAllowed: defaults.professionalPlanAllowed,
     enterprisePlanAllowed: defaults.enterprisePlanAllowed,
+    customPlanAllowed: Boolean(portalEntry.isCore),
     updatedAt: new Date().toISOString(),
   } as const;
 }

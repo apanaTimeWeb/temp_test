@@ -11,6 +11,7 @@ import { X, Settings, ShieldCheck, Info } from 'lucide-react';
 import type { RetentionRuleRecord } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 import { RetentionRuleFormSchema, type RetentionRuleFormData } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/schemas/superadmin_data_archive_retention.schemas';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface RuleModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export function SuperadminDataArchiveRetentionRuleModal({ isOpen, mode, rule, on
   const isEnabled = watch('isEnabled');
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="rule-modal-title"
@@ -186,6 +187,6 @@ export function SuperadminDataArchiveRetentionRuleModal({ isOpen, mode, rule, on
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

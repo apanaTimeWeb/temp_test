@@ -17,6 +17,7 @@ import {
   SUPERADMIN_BACKUP_STORAGE_TARGETS,
   SUPERADMIN_BACKUP_ENCRYPTION_STANDARDS,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/constants/superadmin_data_backup_operations.constants';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminDataBackupOperationsScheduleModalProps {
   isOpen: boolean;
@@ -108,7 +109,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
@@ -290,6 +291,6 @@ export function SuperadminDataBackupOperationsScheduleModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

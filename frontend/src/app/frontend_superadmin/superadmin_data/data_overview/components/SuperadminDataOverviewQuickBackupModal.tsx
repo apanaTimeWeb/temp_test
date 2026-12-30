@@ -12,6 +12,7 @@ import {
   SuperadminDataQuickBackupPayloadSchema,
   type SuperadminDataQuickBackupPayload,
 } from '@/app/frontend_superadmin/superadmin_data/data_overview/schemas/superadmin_data_overview.schemas';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminDataOverviewQuickBackupModalProps {
   isOpen: boolean;
@@ -69,7 +70,7 @@ export function SuperadminDataOverviewQuickBackupModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
@@ -181,6 +182,6 @@ export function SuperadminDataOverviewQuickBackupModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

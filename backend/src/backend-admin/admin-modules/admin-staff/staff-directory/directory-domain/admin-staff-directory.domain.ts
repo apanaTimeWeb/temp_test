@@ -7,6 +7,7 @@ export interface AdminStaffBankDetailsDomain {
   readonly accountNoMasked?: string;
   readonly ifsc?: string;
   readonly bankName?: string;
+  readonly upiId?: string;
 }
 
 export interface AdminStaffDirectoryDomain {

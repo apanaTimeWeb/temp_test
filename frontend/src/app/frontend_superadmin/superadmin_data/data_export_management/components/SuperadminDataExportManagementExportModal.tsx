@@ -25,6 +25,7 @@ import {
   DEFAULT_EXPORT_ENTITIES,
   EXPORT_DATA_ENTITIES,
 } from '@/app/frontend_superadmin/superadmin_data/data_export_management/constants/superadmin_data_export_management.constants';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -77,7 +78,7 @@ export function SuperadminDataExportManagementExportModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
@@ -215,6 +216,6 @@ export function SuperadminDataExportManagementExportModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

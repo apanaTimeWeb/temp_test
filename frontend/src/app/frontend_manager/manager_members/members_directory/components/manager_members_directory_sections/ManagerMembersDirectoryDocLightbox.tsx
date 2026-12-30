@@ -1,5 +1,6 @@
 'use client';
 
+import { useAuthenticatedImageUrl } from '@/lib/use_authenticated_image_url';
 import { FileText, X } from 'lucide-react';
 import Image from 'next/image';
 
@@ -24,6 +25,7 @@ export function ManagerMembersDirectoryDocLightbox({
   memberId,
   memberJoinDate,
 }: ManagerMembersDirectoryDocLightboxProps) {
+  const resolvedPhotoUrl = useAuthenticatedImageUrl(photoUrl, 'manager');
   const initials = memberName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'MB';
   return (
     <>
@@ -37,8 +39,8 @@ export function ManagerMembersDirectoryDocLightbox({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative w-full h-80 overflow-hidden rounded-xl bg-primary-subtle flex items-center justify-center">
-              {photoUrl ? (
-                <Image src={photoUrl} alt={memberName} fill unoptimized className="object-cover" />
+              {resolvedPhotoUrl ? (
+                <Image src={resolvedPhotoUrl} alt={memberName} fill unoptimized className="object-cover" />
               ) : (
                 <div className="flex flex-col items-center gap-2 text-primary-text">
                   <span className="text-5xl font-black tracking-wider">{initials}</span>

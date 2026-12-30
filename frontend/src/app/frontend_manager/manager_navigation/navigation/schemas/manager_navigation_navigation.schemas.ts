@@ -47,6 +47,7 @@ export const ManagerNavigationProfilePayloadSchema = z
     tenantId: z.string().optional(),
     branchId: z.string().nullable().optional(),
     userId: z.string().optional(),
+    photoUrl: z.string().nullable().optional(),
   })
   .strip();
 
@@ -70,7 +71,7 @@ export type ManagerFeatureDecision = z.infer<typeof ManagerFeatureDecisionSchema
 
 export const ManagerPortalEntitlementsPayloadSchema = z.object({
   portal: z.literal('MANAGER'),
-  planTier: z.enum(['Starter', 'Professional', 'Enterprise']),
+  planTier: z.enum(['Starter', 'Professional', 'Enterprise', 'Custom']),
   subscriptionStatus: z.string().optional(),
   subscriptionExpired: z.boolean().optional(),
   isBillingRecoveryOnly: z.boolean().optional(),

@@ -6,7 +6,7 @@ export const SQL_QUERY_1 = `SELECT id, status::text AS status, seat_code, zone_l
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`;
 
-export const SQL_QUERY_2 = `SELECT id, status::text AS status
+export const SQL_QUERY_2 = `SELECT id, status::text AS status, monthly_rent_minor::bigint::text AS monthly_rent_minor
            FROM public.admin_lockers
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
           FOR UPDATE`;

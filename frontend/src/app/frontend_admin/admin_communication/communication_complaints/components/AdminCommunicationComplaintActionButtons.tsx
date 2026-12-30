@@ -2,6 +2,7 @@
 
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import type { Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
+import { getCurrentUser } from '@/lib/auth';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { CheckCircle2, Clock, Eye, MessageCircle, RotateCcw, ShieldAlert } from 'lucide-react';
 
@@ -11,9 +12,11 @@ function formatComplaintRef(id: string): string {
 
 function buildComplaintWhatsappMessage(c: Complaint): string {
   const ref = formatComplaintRef(c.id);
+  const user = getCurrentUser('admin');
+  const org = user?.libraryName?.trim() || user?.branchName?.trim() || 'Library Administration';
   return c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED
-    ? `Hello ${c.student}, your library grievance (${ref}: "${c.title}") has been marked RESOLVED by ${c.resolvedBy || 'Library Admin'}. Note: ${c.resolvedNote || 'Issue has been addressed'}.`
-    : `Hello ${c.student}, regarding your library grievance (${ref}: "${c.title}"): our administration is actively addressing this issue.`;
+    ? `Hello ${c.student}, your ${org} grievance (${ref}: "${c.title}") has been marked RESOLVED by ${c.resolvedBy || org}. Note: ${c.resolvedNote || 'Issue has been addressed'}.`
+    : `Hello ${c.student}, regarding your ${org} grievance (${ref}: "${c.title}"): our team is actively addressing this issue.`;
 }
 
 function buildComplaintWhatsappHref(c: Complaint): string {

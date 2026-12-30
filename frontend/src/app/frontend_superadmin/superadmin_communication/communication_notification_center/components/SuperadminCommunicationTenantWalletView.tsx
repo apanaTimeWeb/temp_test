@@ -12,6 +12,7 @@ import {
 import type { TenantMessagingWallet } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { createIdempotencyKey } from '@/lib/api';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export function SuperadminCommunicationTenantWalletView() {
   const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
@@ -209,7 +210,7 @@ export function SuperadminCommunicationTenantWalletView() {
 
       {/* Top-up Modal */}
       {selectedWallet && (
-        <div
+        <ModalPortal><div
           role="dialog"
           aria-modal="true"
           aria-labelledby="wallet-topup-modal-title"
@@ -283,7 +284,7 @@ export function SuperadminCommunicationTenantWalletView() {
               </div>
             </form>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
     </div>
   );

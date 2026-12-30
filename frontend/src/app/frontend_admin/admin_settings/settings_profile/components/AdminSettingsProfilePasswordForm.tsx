@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect,useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { clearAuthState, revokeSessionBestEffort } from '@/lib/auth';
 import { toast } from '@/lib/toast';
 
 /** Submits password change to the authenticated Admin Portal password endpoint. */
@@ -38,12 +39,13 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
       await changePassword(values);
       reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
       onDirtyChange(false);
-      toast.success(tOr('TOAST_PASSWORD_SAVED', 'Password updated successfully!'), {
+      toast.success(tOr('TOAST_PASSWORD_SAVED', 'Password updated successfully! Please sign in again.'), {
         id: 'admin_settings-settings_profile-components-AdminSettingsProfilePasswordForm-toast-21-1',
       });
-      if (forcePasswordReset) {
-        router.replace(ADMIN_SETTINGS_PROFILE_ROUTES.DASHBOARD);
-      }
+      await revokeSessionBestEffort('admin');
+      clearAuthState('admin');
+      void forcePasswordReset;
+      router.replace('/auth/login');
     } catch (err) {
       if (err instanceof ApiResponseError && Array.isArray(err.validationErrors)) {
         const fieldMap: Record<string, keyof AdminProfilePasswordFormValues> = {

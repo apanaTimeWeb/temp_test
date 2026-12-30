@@ -6,6 +6,7 @@ import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seat
 import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { CheckCircle2, ExternalLink, GraduationCap, MessageCircle, ShieldCheck, X, ZoomIn } from 'lucide-react';
 import { formatTime12h } from '@/lib/format_time_12h';
+import { useAuthenticatedImageUrl } from '@/lib/use_authenticated_image_url';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -41,6 +42,15 @@ export function ManagerSeatsMatrixStudentProfileModal({
   onNavigateToDirectory,
 }: ManagerSeatsMatrixStudentProfileModalProps) {
   const [isZoomed, setIsZoomed] = useState(false);
+
+  const matchedCandidateForPhoto = isOpen && seat?.student
+    ? candidates.find(
+        (c) =>
+          c.name.toLowerCase() === seat.student!.toLowerCase() ||
+          (seat.smartId && c.smartId.toLowerCase() === seat.smartId.toLowerCase()),
+      )
+    : undefined;
+  const resolvedPhotoUrl = useAuthenticatedImageUrl(matchedCandidateForPhoto?.photoUrl, 'manager');
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -126,8 +136,8 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 onClick={() => setIsZoomed(true)}
                 aria-label={`Zoom photo of ${studentName}`}
               >
-                {photoUrl ? (
-                  <Image src={photoUrl} alt={studentName} fill unoptimized sizes="96px" className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base" />
+                {resolvedPhotoUrl ? (
+                  <Image src={resolvedPhotoUrl} alt={studentName} fill unoptimized sizes="96px" className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base" />
                 ) : (
                   <span className="text-xl font-black text-text-primary tracking-wider">{initials}</span>
                 )}

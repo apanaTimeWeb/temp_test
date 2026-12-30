@@ -69,7 +69,10 @@ export class AdminSeatsManagementReadRepository {
               s.shift_id::text AS shift_id, s.status::text AS status, occ.assigned_to, s.maintenance_note,
               s.last_maintenance_date::text AS last_maintenance_date, s.created_at
        ${joinsSql}${whereSql}
-       ORDER BY s.seat_code ASC, s.id ASC
+       ORDER BY
+         CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+         CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+         s.seat_code ASC, s.id ASC
        LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
       dataParams,
     )) as AdminSeatDbRow[];

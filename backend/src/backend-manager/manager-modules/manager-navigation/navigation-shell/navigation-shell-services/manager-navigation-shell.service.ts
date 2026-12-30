@@ -25,6 +25,7 @@ import {
 import { ManagerNavigationShellReadRepository } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-repositories/manager-navigation-shell-read.repository.js';
 import { ManagerNavigationShellWriteRepository } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-repositories/manager-navigation-shell-write.repository.js';
 import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
+import { readScopedFile, resolveLibraryStorageDir } from '@/core/storage/core-local-file-storage.service.js';
 
 import type { DataSource } from 'typeorm';
 import type {
@@ -170,6 +171,26 @@ export class ManagerNavigationShellService {
       requestId: requestId?.trim() || randomUUID(),
       statusCode: HttpStatus.OK,
     };
+  }
+
+  /** Streams the authenticated manager's private staff profile photo bytes scoped to verified tenant/actor. */
+  async getHeaderProfilePhoto(
+    libraryId: string | undefined,
+    actorId: string | undefined,
+    branchId: string | undefined,
+  ): Promise<{ buffer: Buffer; mimeType: string }> {
+    const validLibraryId = this.assertTenantUuid(libraryId);
+    const validUserId = this.assertActorUuid(actorId);
+    const validBranchId = this.normalizeUuid(branchId);
+    const meta = await this.readRepo.findHeaderProfilePhoto(validLibraryId, validUserId, validBranchId);
+    if (!meta) throw new ManagerNavigationShellProfileNotFoundException();
+    const dir = resolveLibraryStorageDir(validLibraryId, 'staff/photos');
+    try {
+      const buffer = await readScopedFile(dir, meta.storageKey, { allowPdf: false });
+      return { buffer, mimeType: meta.mimeType };
+    } catch {
+      throw new ManagerNavigationShellProfileNotFoundException();
+    }
   }
 
   /** Resolves branch-scoped MANAGER portal entitlements without leaking internal libraryId/branchId fields. */

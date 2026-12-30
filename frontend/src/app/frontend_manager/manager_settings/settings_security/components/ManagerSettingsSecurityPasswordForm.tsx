@@ -7,6 +7,7 @@ import {
   DEFAULT_MANAGER_PASSWORD_POLICY,
 } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecuritySchema';
 import type { ManagerPasswordPolicyRule } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import { clearAuthState, revokeSessionBestEffort } from '@/lib/auth';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -101,7 +102,9 @@ export function ManagerSettingsSecurityPasswordForm({ passwordPolicy }: ManagerS
     if (!outcome.ok) { setStatusMessage({ type: 'error', text: outcome.error }); return; }
     setStatusMessage({ type: 'success', text: tUi('password_updated_success') });
     setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
-    if (forcePasswordReset) router.replace(MANAGER_SETTINGS_SECURITY_ROUTES.DASHBOARD);
+    await revokeSessionBestEffort('manager');
+    clearAuthState('manager');
+    router.replace('/auth/login');
   };
 
   return (

@@ -5,6 +5,7 @@
 import { AlertTriangle, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { SuperadminCommunicationNotice as Notice } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminCommunicationNoticesConfirmModalsProps {
   deleteItem: Notice | null;
@@ -37,7 +38,7 @@ export function SuperadminCommunicationNoticesConfirmModals({
   return (
     <>
       {deleteItem && (
-        <div
+        <ModalPortal><div
           role="dialog"
           aria-modal="true"
           aria-labelledby="notice-delete-title"
@@ -76,11 +77,11 @@ export function SuperadminCommunicationNoticesConfirmModals({
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
 
       {broadcastItem && (
-        <div
+        <ModalPortal><div
           role="dialog"
           aria-modal="true"
           aria-labelledby="notice-broadcast-title"
@@ -145,7 +146,7 @@ export function SuperadminCommunicationNoticesConfirmModals({
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
     </>
   );

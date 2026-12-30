@@ -19,7 +19,7 @@ export type AdminFeatureDecision = z.infer<typeof AdminFeatureDecisionSchema>;
 
 export const AdminPortalEntitlementsPayloadSchema = z.object({
   portal: z.literal('ADMIN'),
-  planTier: z.enum(['Starter', 'Professional', 'Enterprise']),
+  planTier: z.enum(['Starter', 'Professional', 'Enterprise', 'Custom']),
   subscriptionStatus: z.string().optional(),
   subscriptionExpired: z.boolean().optional(),
   isBillingRecoveryOnly: z.boolean().optional(),

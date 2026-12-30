@@ -13,7 +13,7 @@ export interface SuperadminBranchesOverviewLibraryLookupItemDto {
   readonly name: string;
   readonly plan: string;
   readonly planName: string;
-  readonly planTier: 'Starter' | 'Professional' | 'Enterprise';
+  readonly planTier: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
   readonly subscriptionStatus: string;
   readonly maxBranchesAllowed: number;
   readonly branchLimit: number | null;

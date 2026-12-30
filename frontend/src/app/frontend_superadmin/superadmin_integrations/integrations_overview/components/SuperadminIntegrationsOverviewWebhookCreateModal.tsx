@@ -10,6 +10,7 @@ import {
   type WebhookEventName,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/constants/superadmin_integrations_overview.constants';
 import type { WebhookCreatePayload } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminIntegrationsOverviewWebhookCreateModalProps {
   isOpen: boolean;
@@ -51,7 +52,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -143,6 +144,6 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 };

@@ -80,7 +80,7 @@ describe('AdminLockersMatrix unit suite', () => {
 
     const res = await service.listLockers(LIB_ID, BRANCH_ID, 'FREE', 1, 50, '50%_key');
     assert.equal(res.meta?.total, 1);
-    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY l.locker_code ASC, l.id ASC')), true);
+    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes("REGEXP_REPLACE(l.locker_code, '[0-9]+$', '')") && c.sql.includes('l.locker_code ASC, l.id ASC')), true);
     assert.equal(calls.some((c) => c.params.includes('%50\\%\\_key%')), true);
   });
 
@@ -144,7 +144,7 @@ describe('AdminLockersMatrix unit suite', () => {
       if (sql.includes('locker_code) = ANY') || sql.includes('locker_code = ANY')) return [{ locker_code: 'L-02' }];
       if (sql.includes('INSERT INTO public.admin_lockers')) {
         const rows = [];
-        for (let i = 2; i < params.length; i += 2) rows.push(sampleLocker({ id: String(params[i]), locker_code: String(params[i + 1]) }));
+        for (let i = 3; i < params.length; i += 2) rows.push(sampleLocker({ id: String(params[i]), locker_code: String(params[i + 1]) }));
         return [rows, rows.length];
       }
       if (sql.includes('UPDATE public.admin_locker_policies')) return [[], 0];

@@ -67,7 +67,10 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
     }
     if (
       (existing.isCore || isCoreModuleId(existing.moduleId)) &&
-      (!parsed.data.starterPlanAllowed || !parsed.data.professionalPlanAllowed || !parsed.data.enterprisePlanAllowed)
+      (!parsed.data.starterPlanAllowed ||
+        !parsed.data.professionalPlanAllowed ||
+        !parsed.data.enterprisePlanAllowed ||
+        parsed.data.customPlanAllowed === false)
     ) {
       throw new SuperadminFeaturesOverviewConflictException(
         'FEATURES.OVERVIEW.CORE_MODULE_LOCKED',
@@ -80,6 +83,9 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       starterPlanAllowed: parsed.data.starterPlanAllowed,
       professionalPlanAllowed: parsed.data.professionalPlanAllowed,
       enterprisePlanAllowed: parsed.data.enterprisePlanAllowed,
+      customPlanAllowed:
+        parsed.data.customPlanAllowed ??
+        Boolean(('customPlanAllowed' in existing ? existing.customPlanAllowed : undefined) ?? existing.isCore ?? false),
       updatedAt: new Date().toISOString(),
     });
 

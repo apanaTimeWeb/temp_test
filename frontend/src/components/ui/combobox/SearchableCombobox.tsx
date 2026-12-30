@@ -111,8 +111,8 @@ export function SearchableCombobox({
     const minWidth = rect.width > 0 ? undefined : 220;
     setPopoverStyle(
       openAbove
-        ? { bottom: Math.max(pad, window.innerHeight - rect.top + 6), left, width, minWidth }
-        : { top: Math.max(pad, rect.bottom + 6), left, width, minWidth },
+        ? { bottom: Math.max(pad, window.innerHeight - rect.top + 6), left, width, minWidth, maxHeight: Math.max(160, rect.top - pad * 2), overflowY: 'auto' }
+        : { top: Math.max(pad, rect.bottom + 6), left, width, minWidth, maxHeight: Math.max(160, window.innerHeight - rect.bottom - pad * 2), overflowY: 'auto' },
     );
   }, []);
 

@@ -165,7 +165,7 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
     await service.updateSecurityPolicy(LIB_ID, { branchId: BR_A, mfaRequired: true }, { actorId: USER_ID, actorBranchId: BR_A, actorRole: 'ADMIN' });
     assert.equal(queries.some((q) => /INSERT INTO|UPDATE/i.test(q.sql) && q.sql.includes('user_mfa_enrollments')), false);
 
-    // Password change revokes other active sessions inside the same transaction
+    // Password change revokes ALL active sessions (including current) inside the same transaction
     timeline.length = 0;
     queries.length = 0;
     const pwRes = await service.changePassword(
@@ -175,6 +175,9 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
     );
     assert.equal(pwRes.data.revokedSessionsCount, 1);
     assert.deepEqual(timeline, ['txCommitted', 'invalidateUser']);
-    assert.equal(queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && q.sql.includes('id <> $2::uuid')), true);
+    assert.equal(
+      queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && !q.sql.includes('id <> $2::uuid')),
+      true,
+    );
   });
 });

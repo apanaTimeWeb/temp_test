@@ -3,7 +3,7 @@
 export type FeatureCategory = 'core' | 'operations' | 'finance' | 'engagement' | 'developer';
 export type FeaturePortalScope = 'ADMIN' | 'MANAGER' | 'BOTH';
 export type GovernanceLevel = 'platform_default' | 'plan_entitlement' | 'account_override' | 'branch_override';
-export type PlanTier = 'Starter' | 'Professional' | 'Enterprise';
+export type PlanTier = 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
 
 export interface ModuleDefinition {
   id: string;
@@ -30,6 +30,7 @@ export interface PlatformModuleState {
   starterPlanAllowed: boolean; // Level 2: Plan entitlements
   professionalPlanAllowed: boolean;
   enterprisePlanAllowed: boolean;
+  customPlanAllowed?: boolean;
 }
 
 export interface TenantModuleOverride {

@@ -267,12 +267,14 @@ export function AdminCouponsDialog({
           </form>
 
           {confirmDiscard && (
-            <div role="alertdialog" aria-modal="true" aria-labelledby="admin-coupon-discard-title" className="rounded-xl border border-warning bg-warning-bg p-4">
-              <h3 id="admin-coupon-discard-title" className="text-xs font-bold text-warning-text">{t('UNSAVED_CHANGES_TITLE')}</h3>
-              <p className="mt-1 text-xs text-text-primary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
-              <div className="mt-3 flex justify-end gap-2">
-                <button type="button" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover" onClick={() => { setConfirmDiscard(false); setPendingNavigation(null); }}>{t('KEEP_EDITING')}</button>
-                <button type="button" className="rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90" onClick={discardDraft}>{t('DISCARD_CHANGES')}</button>
+            <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop p-4" role="presentation">
+              <div role="alertdialog" aria-modal="true" aria-labelledby="admin-coupon-discard-title" className="w-full max-w-md rounded-xl border border-warning bg-overlay p-6 shadow-dialog">
+                <h3 id="admin-coupon-discard-title" className="text-sm font-bold text-warning-text">{t('UNSAVED_CHANGES_TITLE')}</h3>
+                <p className="mt-2 text-xs text-text-primary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
+                <div className="mt-4 flex justify-end gap-2">
+                  <button type="button" className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover" onClick={() => { setConfirmDiscard(false); setPendingNavigation(null); }}>{t('KEEP_EDITING')}</button>
+                  <button type="button" className="min-h-11 rounded-lg bg-danger px-3 py-2 text-xs font-semibold text-on-danger hover:opacity-90" onClick={discardDraft}>{t('DISCARD_CHANGES')}</button>
+                </div>
               </div>
             </div>
           )}

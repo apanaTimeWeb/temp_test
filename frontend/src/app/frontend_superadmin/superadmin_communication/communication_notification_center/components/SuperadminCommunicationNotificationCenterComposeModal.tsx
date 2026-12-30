@@ -24,6 +24,7 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { createIdempotencyKey } from '@/lib/api';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export function SuperadminCommunicationNotificationCenterComposeModal() {
   const { isComposeOpen, setIsComposeOpen } = useSuperadminCommunicationNotificationCenterStore();
@@ -114,7 +115,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         const hasDraft = Boolean(watch('title')?.trim() || watch('message')?.trim());
@@ -272,6 +273,6 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

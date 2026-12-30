@@ -23,7 +23,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
 
-type CreatePayload = { branchId: string; name: string; username: string; email: string; phone: string; password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; staffCode?: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } };
+type CreatePayload = { branchId: string; name: string; username: string; email: string; phone: string; password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; staffCode?: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string; upiId?: string } };
 type UpdateVars = { managerId: string; status: AdminStaffDirectoryManager['status']; apiStatus: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; idempotencyKey: string };
 type IdempotencySlot = { sig: string; key: string } | null;
 
@@ -98,7 +98,7 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
     if (!targetBranchId) return 'blocked';
     if (managers.some((m) => m.username.toLowerCase() === values.username.trim().toLowerCase() || m.email.toLowerCase() === values.email.trim().toLowerCase())) return 'duplicate';
     const manualPassword = values.passwordSetup === 'manual' ? (values.manualPassword?.trim() ?? '') : undefined;
-    const bankDetails = { ...(values.bankName?.trim() ? { bankName: values.bankName.trim() } : {}), ...(values.accountNoMasked?.trim() ? { accountNoMasked: values.accountNoMasked.trim() } : {}), ...(values.ifsc?.trim() ? { ifsc: values.ifsc.trim().toUpperCase() } : {}) };
+    const bankDetails = { ...(values.bankName?.trim() ? { bankName: values.bankName.trim() } : {}), ...(values.accountNoMasked?.trim() ? { accountNoMasked: values.accountNoMasked.trim() } : {}), ...(values.ifsc?.trim() ? { ifsc: values.ifsc.trim().toUpperCase() } : {}), ...(values.upiId?.trim() ? { upiId: values.upiId.trim() } : {}) };
     const payload: CreatePayload = {
       branchId: targetBranchId, name: values.fullName.trim(), username: values.username.trim(), email: values.email.trim(), phone: values.phone.trim(), status: values.initialStatus === 'Suspended' ? 'SUSPENDED' : 'ACTIVE',
       ...(manualPassword ? { password: manualPassword } : {}), ...(values.staffCode?.trim() ? { staffCode: values.staffCode.trim() } : {}), ...(values.roleLabel?.trim() ? { roleLabel: values.roleLabel.trim() } : {}), ...(values.baseSalaryMinor?.trim() ? { baseSalaryMinor: values.baseSalaryMinor.trim() } : {}), ...(values.currency?.trim() ? { currency: values.currency.trim().toUpperCase() } : {}), ...(Object.keys(bankDetails).length > 0 ? { bankDetails } : {}),

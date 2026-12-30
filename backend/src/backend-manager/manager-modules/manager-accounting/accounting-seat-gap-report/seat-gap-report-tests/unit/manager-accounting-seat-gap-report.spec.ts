@@ -141,7 +141,8 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     assert.match(reportSql, /'FREE', 'MAINTENANCE', 'BROKEN'/);
     assert.match(reportSql, /s\.branch_id = \$\d+::uuid/);
     assert.match(reportSql, /s\.zone_label AS floor_label/);
-    assert.match(reportSql, /ORDER BY gap_days DESC, s\.seat_code ASC, s\.id ASC/);
+    assert.match(reportSql, /ORDER BY gap_days DESC,\s+CASE WHEN s\.seat_code ~ '\[0-9\]\+\$' THEN REGEXP_REPLACE\(s\.seat_code, '\[0-9\]\+\$', ''\)/);
+    assert.match(reportSql, /s\.seat_code ASC, s\.id ASC/);
 
     await assert.rejects(
       () => svc.getReport(LIB_ID, OTHER_BRANCH_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID }),

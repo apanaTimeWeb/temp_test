@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { useSuperadminUsersDirectoryUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryUnsavedChangesGuard';
 import { useSuperadminUsersDirectoryModalLibraries } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryModalLibraries';
 import { SuperadminUsersDirectoryModalAssignmentFields } from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModalAssignmentFields';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 /** Accessible, schema-validated editor for the preview-only users experience. */
 export default function SuperadminUsersDirectoryModal({ showModal, editUser, onClose, handleSave }: SuperadminUsersModalProps) {
@@ -147,7 +148,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
   });
 
   return (
-    <div
+    <ModalPortal><div
       className="sa-wizard-modal-overlay fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestCloseRef.current();
@@ -261,6 +262,6 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

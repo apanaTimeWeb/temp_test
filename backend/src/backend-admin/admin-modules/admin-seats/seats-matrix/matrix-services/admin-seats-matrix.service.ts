@@ -19,7 +19,7 @@ import {
   ADMIN_SEATS_MATRIX_MESSAGES,
   SEAT_MATRIX_UUID_RE,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
-import { AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
+import { AdminSeatsMatrixBulkCreateDto, AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
 import {
   AdminSeatsMatrixAllocateSeatDto,
   AdminSeatsMatrixCreateSeatDto,
@@ -38,7 +38,7 @@ import {
 import { isValidMatrixCalendarDate } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-mappers/admin-seats-matrix.mapper.js';
 import { AdminSeatsMatrixRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix.repository.js';
 import { AdminSeatsMatrixBulkWriteRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-bulk-write.repository.js';
-import { executeBulkDeleteSeats } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix-bulk.helper.js';
+import { executeBulkCreateSeats, executeBulkDeleteSeats } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix-bulk.helper.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -249,16 +249,10 @@ export class AdminSeatsMatrixService {
         if (!seat) throw new AdminSeatsMatrixNotFoundException('Seat not found');
         if (shiftId && !(await this.repository.shiftExists(manager, validLibraryId, seat.branch_id, shiftId))) throw new AdminSeatsMatrixNotFoundException('Shift not found in branch');
         const updated = await this.repository.updateSeatShift(manager, validLibraryId, validSeatId, seat.branch_id, dto.shiftName, shiftId);
-        await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MATRIX_EVENTS.SHIFT_UPDATED, resourceId: validSeatId, requestId,
-          oldValue: { shiftId: seat.shift_id ?? null }, newValue: { shiftId: updated.shiftId, shiftName: updated.shiftName },
-          payload: { libraryId: validLibraryId, branchId: seat.branch_id, seatId: validSeatId, shiftId: updated.shiftId },
-        });
+        await this.emitAuditAndOutbox(manager, { libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MATRIX_EVENTS.SHIFT_UPDATED, resourceId: validSeatId, requestId, oldValue: { shiftId: seat.shift_id ?? null }, newValue: { shiftId: updated.shiftId, shiftName: updated.shiftName }, payload: { libraryId: validLibraryId, branchId: seat.branch_id, seatId: validSeatId, shiftId: updated.shiftId } });
         return { success: true, message: ADMIN_SEATS_MATRIX_MESSAGES.SHIFT_UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 
   /** Creates a seat atomically from the matrix workflow with branch check, audit, and outbox. */
@@ -269,25 +263,29 @@ export class AdminSeatsMatrixService {
     if (!dto.seatCode.trim()) throw new AdminSeatsMatrixValidationException('Seat code must not be blank');
     const targetBranchId = this.assertUuid(authorizedBranchId ?? dto.branchId, 'branchId');
     const requestId = randomUUID();
-    const ds = this.assertDb();
     try {
-      return await ds.transaction(async (manager) => {
+      return await this.assertDb().transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, targetBranchId))) throw new AdminSeatsMatrixNotFoundException('Branch not found');
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
-        }
+        if (this.quotaPolicy) await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
         const created = await this.repository.createSeat(manager, validLibraryId, targetBranchId, dto.seatCode.trim().toUpperCase(), dto.zoneLabel?.trim() || null, dto.status ?? 'FREE');
-        await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MATRIX_EVENTS.SEAT_CREATED, resourceId: created.id, requestId,
-          oldValue: null, newValue: { seatCode: created.seatCode, status: created.status, branchId: targetBranchId },
-          payload: { libraryId: validLibraryId, branchId: targetBranchId, seatId: created.id, seatCode: created.seatCode },
-        });
+        await this.emitAuditAndOutbox(manager, { libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MATRIX_EVENTS.SEAT_CREATED, resourceId: created.id, requestId, oldValue: null, newValue: { seatCode: created.seatCode, status: created.status, branchId: targetBranchId }, payload: { libraryId: validLibraryId, branchId: targetBranchId, seatId: created.id, seatCode: created.seatCode } });
         return { success: true, message: ADMIN_SEATS_MATRIX_MESSAGES.SEAT_CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) { this.mapPgError(err); }
   }
 
-  /** Bulk soft-deletes unoccupied FREE seats in a branch range (max 200 per batch); skips occupied/maintenance seats. */
+  /** Atomically bulk-creates seats (max 1000 per request) in one transaction respecting plan seat_limit & branch capacity. */
+  async bulkCreateSeats(libraryId: string | undefined, rawInput: unknown, actor?: MatrixActorContext): Promise<ApiSuccess<{ createdIds: string[]; createdCodes: string[]; skippedCodes: string[]; totalCreated: number }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminSeatsMatrixBulkCreateDto, rawInput);
+    this.assertUuid(dto.branchId, 'branchId');
+    try {
+      return await executeBulkCreateSeats({ ds: this.assertDb(), repository: this.repository, bulkWriteRepository: this.bulkWriteRepository, quotaPolicy: this.quotaPolicy, libraryId: validLibraryId, actorId, actorRole, dto });
+    } catch (err) { this.mapPgError(err); }
+  }
+
+  /** Bulk soft-deletes unoccupied FREE seats in a branch range (max 1000 per batch); skips occupied/maintenance seats. */
   async bulkDeleteSeats(libraryId: string | undefined, rawInput: unknown, actor?: MatrixActorContext): Promise<ApiSuccess<AdminSeatsMatrixBulkDeleteResultDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { actorId, actorRole } = this.assertActor(actor);

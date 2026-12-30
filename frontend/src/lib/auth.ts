@@ -238,13 +238,21 @@ export function persistAuthSession(sessionData: AuthSessionPayload): void {
         writeBrowserStorageItem(keys.refreshToken, sessionData.refreshToken);
       }
       let resolvedTimezone = typeof sessionData.timezone === 'string' && sessionData.timezone.trim() ? sessionData.timezone.trim() : undefined;
-      if (!resolvedTimezone) {
+      let resolvedLibraryName = typeof sessionData.libraryName === 'string' && sessionData.libraryName.trim() ? sessionData.libraryName.trim() : undefined;
+      let resolvedBranchName = typeof sessionData.branchName === 'string' && sessionData.branchName.trim() ? sessionData.branchName.trim() : undefined;
+      if (!resolvedTimezone || !resolvedLibraryName || !resolvedBranchName) {
         const existingRaw = safeReadStorage(keys.user);
         if (existingRaw) {
           try {
-            const existingParsed = JSON.parse(existingRaw) as { timezone?: unknown };
-            if (typeof existingParsed?.timezone === 'string' && existingParsed.timezone.trim()) {
+            const existingParsed = JSON.parse(existingRaw) as { timezone?: unknown; libraryName?: unknown; branchName?: unknown };
+            if (!resolvedTimezone && typeof existingParsed?.timezone === 'string' && existingParsed.timezone.trim()) {
               resolvedTimezone = existingParsed.timezone.trim();
+            }
+            if (!resolvedLibraryName && typeof existingParsed?.libraryName === 'string' && existingParsed.libraryName.trim()) {
+              resolvedLibraryName = existingParsed.libraryName.trim();
+            }
+            if (!resolvedBranchName && typeof existingParsed?.branchName === 'string' && existingParsed.branchName.trim()) {
+              resolvedBranchName = existingParsed.branchName.trim();
             }
           } catch {
             // Ignore parse error
@@ -253,7 +261,13 @@ export function persistAuthSession(sessionData: AuthSessionPayload): void {
       }
       writeBrowserStorageItem(
         keys.user,
-        JSON.stringify({ ...sessionData, role, ...(resolvedTimezone ? { timezone: resolvedTimezone } : {}) }),
+        JSON.stringify({
+          ...sessionData,
+          role,
+          ...(resolvedTimezone ? { timezone: resolvedTimezone } : {}),
+          ...(resolvedLibraryName ? { libraryName: resolvedLibraryName } : {}),
+          ...(resolvedBranchName ? { branchName: resolvedBranchName } : {}),
+        }),
       );
       if (sessionData.mustChangePassword) {
         writeBrowserStorageItem(keys.mustChangePassword, 'true');

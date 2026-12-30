@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, FileText, MessageSquare, Phone, ShieldCheck, Tag, UserCheck, UserPlus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import { getCurrentUser } from '@/lib/auth';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface AdminMembersEnquiriesDetailModalProps {
@@ -66,7 +67,9 @@ export default function AdminMembersEnquiriesDetailModal({
       : cleanPhoneDigits.length === 11 && cleanPhoneDigits.startsWith('0')
         ? `91${cleanPhoneDigits.slice(1)}`
         : cleanPhoneDigits;
-  const whatsappMessage = `Hello ${resolvedEnquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`;
+  const sessionUser = getCurrentUser('admin');
+  const enquiryOrgName = sessionUser?.libraryName?.trim() || sessionUser?.branchName?.trim() || 'Library';
+  const whatsappMessage = `Hello ${resolvedEnquiry.name}, greetings from ${enquiryOrgName}! We are reaching out regarding your enquiry.`;
   const whatsappUrl = waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}` : undefined;
   const followUps = resolvedEnquiry.followUps || [];
 

@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 export interface AdminLockersMatrixBulkGenerateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onGenerate: (payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number }) => void;
+  onGenerate: (payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number; monthlyRentMinor?: number }) => void;
   branches: ReadonlyArray<{ id: string; name: string; code?: string }>;
   defaultBranchId?: string;
   existingLockerCodes: readonly string[];
@@ -35,6 +35,7 @@ export function AdminLockersMatrixBulkGenerateModal({
   const [prefix, setPrefix] = useState('L-');
   const [startNumStr, setStartNumStr] = useState('1');
   const [endNumStr, setEndNumStr] = useState('20');
+  const [monthlyRentStr, setMonthlyRentStr] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function AdminLockersMatrixBulkGenerateModal({
 
   const existingSet = new Set(existingLockerCodes.map((c) => c.trim().toUpperCase()));
   const duplicateCount =
-    count > 0 && count <= 200
+    count > 0 && count <= 1000
       ? Array.from({ length: count }, (_, i) => formatCode(startNum + i)).filter((c) => existingSet.has(c)).length
       : 0;
 
@@ -79,16 +80,28 @@ export function AdminLockersMatrixBulkGenerateModal({
       setValidationError('End number must be greater than or equal to start number (minimum 1).');
       return;
     }
-    if (count > 200) {
-      setValidationError('Maximum 200 lockers can be generated in a single batch.');
+    if (count > 1000) {
+      setValidationError('Maximum 1000 lockers can be generated in a single batch.');
       return;
     }
     if (duplicateCount === count) {
       setValidationError(`All ${count} locker codes (${formatCode(startNum)} – ${formatCode(endNum)}) already exist.`);
       return;
     }
+    const rentMajor = monthlyRentStr.trim() === '' ? null : Number(monthlyRentStr);
+    if (rentMajor !== null && (!Number.isFinite(rentMajor) || rentMajor < 0)) {
+      setValidationError('Enter a valid non-negative monthly locker rent.');
+      return;
+    }
     setValidationError(null);
-    onGenerate({ branchId, prefix: cleanPrefix, startNumber: startNum, endNumber: endNum, padWidth: 2 });
+    onGenerate({
+      branchId,
+      prefix: cleanPrefix,
+      startNumber: startNum,
+      endNumber: endNum,
+      padWidth: 2,
+      ...(rentMajor !== null ? { monthlyRentMinor: Math.round(rentMajor * 100) } : {}),
+    });
   };
 
   return (
@@ -104,7 +117,7 @@ export function AdminLockersMatrixBulkGenerateModal({
                 Bulk Generate Lockers (From X to Y)
               </DialogTitle>
               <p className="text-xs text-text-secondary">
-                Create consecutive physical lockers in a branch (up to 200 per batch)
+                Create consecutive physical lockers in a single request (up to 1000 per batch, respects plan limit)
               </p>
             </div>
           </div>
@@ -210,6 +223,24 @@ export function AdminLockersMatrixBulkGenerateModal({
                 className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="bulk-locker-rent" className="text-xs font-semibold text-text-secondary block mb-1">
+              Monthly Rent per Locker (₹, Optional — falls back to branch policy)
+            </label>
+            <input
+              id="bulk-locker-rent"
+              data-testid="admin_lockers_matrix-bulk-rent-input"
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={monthlyRentStr}
+              onChange={(e) => { setMonthlyRentStr(e.target.value); setValidationError(null); }}
+              placeholder="e.g. 200"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
+            />
           </div>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-2">

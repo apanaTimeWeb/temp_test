@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { X, Send, CheckCircle2, MessageSquare, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import type { SuperadminUserData } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export interface SuperadminUsersBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -97,7 +98,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -281,6 +282,6 @@ export default function SuperadminUsersBulkWhatsAppModal({
           </div>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

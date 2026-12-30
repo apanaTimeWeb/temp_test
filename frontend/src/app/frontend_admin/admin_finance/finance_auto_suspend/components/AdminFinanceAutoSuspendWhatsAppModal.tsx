@@ -9,6 +9,7 @@ import { AlertCircle, Armchair, Copy, MessageCircle, Phone, Send, User, X } from
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
+import { getCurrentUser } from '@/lib/auth';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
@@ -33,11 +34,16 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
   useEffect(() => {
     if (!isOpen || !student) return;
     setPhone(student.phone || '');
-    const branchLabel = student.branch && student.branch !== '—' ? student.branch : tl('WA_DEFAULT_BRANCH', 'the library');
+    const sessionUser = getCurrentUser('admin');
+    const libName = sessionUser?.libraryName?.trim();
+    const branchLabel = student.branch && student.branch !== '—'
+      ? student.branch
+      : sessionUser?.branchName?.trim() || libName || tl('WA_DEFAULT_BRANCH', 'the library');
+    const orgLabel = libName || (student.branch && student.branch !== '—' ? student.branch : 'Library Administration');
     const duesStr = formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency);
     setMessage(
-      tl('WA_MESSAGE_TEMPLATE', `Dear ${student.studentName} (Smart ID: ${student.smartId}),\n\nThis is an official notice regarding your library membership at ${branchLabel}.\n\nYour allotted seat ${student.seat} (${student.shift} Shift) is currently suspended due to pending subscription fee of ${duesStr} (${student.daysOverdue} days overdue).\n\nKindly clear your pending balance online or at the reception desk to restore your turnstile gate access immediately.\n\nWarm regards,\nLibrary Administration`, {
-        name: student.studentName, smartId: student.smartId, branch: branchLabel, seat: student.seat, shift: student.shift, dues: duesStr, days: student.daysOverdue,
+      tl('WA_MESSAGE_TEMPLATE', `Dear ${student.studentName} (Smart ID: ${student.smartId}),\n\nThis is an official notice regarding your library membership at ${branchLabel}.\n\nYour allotted seat ${student.seat} (${student.shift} Shift) is currently suspended due to pending subscription fee of ${duesStr} (${student.daysOverdue} days overdue).\n\nKindly clear your pending balance online or at the reception desk to restore your turnstile gate access immediately.\n\nWarm regards,\n${orgLabel}`, {
+        name: student.studentName, smartId: student.smartId, branch: branchLabel, seat: student.seat, shift: student.shift, dues: duesStr, days: student.daysOverdue, org: orgLabel,
       }),
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps

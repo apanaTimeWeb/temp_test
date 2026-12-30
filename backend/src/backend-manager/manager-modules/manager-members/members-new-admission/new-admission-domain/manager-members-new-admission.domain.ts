@@ -54,8 +54,8 @@ export interface ManagerNewAdmissionOptionsDomain {
     shiftSelectionMode?: 'ALL_SHIFTS' | 'ANY_ONE' | 'ALL_COMBO' | 'ANY_SUBSET';
   }>;
   shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
-  availableSeats: Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
-  availableLockers: Array<{ id: string; lockerCode: string; keyNumber: string | null }>;
+  availableSeats: Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null; occupiedShiftIds?: string[] }>;
+  availableLockers: Array<{ id: string; lockerCode: string; keyNumber: string | null; monthlyRentMinor?: string | null }>;
   referrers: Array<{ id: string; memberCode: string; name: string }>;
   lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
   pricingRules?: ManagerNewAdmissionPricingRulesDomain | null;

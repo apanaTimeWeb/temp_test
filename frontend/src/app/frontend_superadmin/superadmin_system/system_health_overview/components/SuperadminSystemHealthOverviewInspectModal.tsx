@@ -1,6 +1,7 @@
 'use client';
 import { X, Server, CheckCircle, AlertTriangle, Terminal } from 'lucide-react';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface InspectModalProps {
   service: ServiceNode | null;
@@ -26,7 +27,7 @@ export default function SuperadminSystemHealthOverviewInspectModal({
   ];
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
+    <ModalPortal><div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -99,6 +100,6 @@ export default function SuperadminSystemHealthOverviewInspectModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

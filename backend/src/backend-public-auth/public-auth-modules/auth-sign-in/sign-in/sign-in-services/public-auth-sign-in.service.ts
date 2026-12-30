@@ -302,6 +302,10 @@ export class PublicAuthSignInService {
           authClaims.libraryId && typeof this.readRepository.findLibraryTimezone === 'function'
             ? await this.readRepository.findLibraryTimezone(manager, authClaims.libraryId)
             : 'Asia/Kolkata';
+        const orgNames =
+          authClaims.libraryId && typeof this.readRepository.findLibraryAndBranchNames === 'function'
+            ? await this.readRepository.findLibraryAndBranchNames(manager, authClaims.libraryId, authClaims.branchId)
+            : {};
 
         const sessionId = randomUUID();
         const issued = issueSessionTokenPair(
@@ -310,6 +314,7 @@ export class PublicAuthSignInService {
             libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: Boolean(user.isTemporaryPassword),
             timezone,
+            ...orgNames,
           },
           runtimeConfig,
         );
@@ -414,6 +419,10 @@ export class PublicAuthSignInService {
         authClaims.libraryId && typeof this.readRepository.findLibraryTimezone === 'function'
           ? await this.readRepository.findLibraryTimezone(manager, authClaims.libraryId)
           : 'Asia/Kolkata';
+      const orgNames =
+        authClaims.libraryId && typeof this.readRepository.findLibraryAndBranchNames === 'function'
+          ? await this.readRepository.findLibraryAndBranchNames(manager, authClaims.libraryId, authClaims.branchId)
+          : {};
 
       const sessionId = randomUUID();
       const issued = issueSessionTokenPair(
@@ -428,6 +437,7 @@ export class PublicAuthSignInService {
           idempotencyKey: null,
           mustChangePassword: Boolean(user.isTemporaryPassword),
           timezone,
+          ...orgNames,
         },
         runtimeConfig,
       );

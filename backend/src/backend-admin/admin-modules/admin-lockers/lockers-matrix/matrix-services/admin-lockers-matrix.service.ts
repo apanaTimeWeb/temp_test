@@ -137,14 +137,14 @@ export class AdminLockersMatrixService {
     }
   }
 
-  /** Bulk generates consecutive lockers (max 200) skipping existing active or soft-deleted codes. */
+  /** Bulk generates consecutive lockers (max 1000 per request) skipping existing active or soft-deleted codes. */
   async bulkCreateLockers(libraryId: string | undefined, rawInput: unknown, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockersBulkResultDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { actorId, actorRole } = this.assertActor(actor);
     const dto = this.validateDto(AdminLockersBulkCreateDto, rawInput);
     if (dto.endNumber < dto.startNumber) throw new AdminLockersMatrixValidationException('End number must be greater than or equal to start number.');
     const count = dto.endNumber - dto.startNumber + 1;
-    if (count > 200) throw new AdminLockersMatrixValidationException('Maximum 200 lockers can be generated in a single batch.');
+    if (count > 1000) throw new AdminLockersMatrixValidationException('Maximum 1000 lockers can be generated in a single batch.');
     const cleanPrefix = (dto.prefix ?? 'L-').trim().toUpperCase();
     const width = Math.max(2, dto.padWidth ?? 2);
     const codes = Array.from({ length: count }, (_, idx) => {
@@ -159,7 +159,7 @@ export class AdminLockersMatrixService {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
         if (!this.bulkWriteRepository) throw new AdminLockersMatrixTransactionFailedException();
-        const result = await this.bulkWriteRepository.bulkCreateLockers(manager, validLibraryId, branchId, codes, this.quotaPolicy);
+        const result = await this.bulkWriteRepository.bulkCreateLockers(manager, validLibraryId, branchId, codes, this.quotaPolicy, dto.monthlyRentMinor ?? null);
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.BULK_CREATED, resourceType: 'admin_locker_batch', resourceId: branchId, requestId,
           oldValue: null, newValue: { totalCreated: result.totalCreated, skippedCount: result.skippedCodes.length },
@@ -172,14 +172,14 @@ export class AdminLockersMatrixService {
     }
   }
 
-  /** Bulk soft-deletes unoccupied FREE lockers in a branch range (max 200 per batch); skips occupied/maintenance lockers. */
+  /** Bulk soft-deletes unoccupied FREE lockers in a branch range (max 1000 per batch); skips occupied/maintenance lockers. */
   async bulkDeleteLockers(libraryId: string | undefined, rawInput: unknown, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockersBulkDeleteResultDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { actorId, actorRole } = this.assertActor(actor);
     const dto = this.validateDto(AdminLockersBulkCreateDto, rawInput);
     if (dto.endNumber < dto.startNumber) throw new AdminLockersMatrixValidationException('End number must be greater than or equal to start number.');
     const count = dto.endNumber - dto.startNumber + 1;
-    if (count > 200) throw new AdminLockersMatrixValidationException('Maximum 200 lockers can be deleted in a single batch.');
+    if (count > 1000) throw new AdminLockersMatrixValidationException('Maximum 1000 lockers can be deleted in a single batch.');
     const cleanPrefix = (dto.prefix ?? 'L-').trim().toUpperCase();
     const width = Math.max(2, dto.padWidth ?? 2);
     const codes = Array.from({ length: count }, (_, idx) => {

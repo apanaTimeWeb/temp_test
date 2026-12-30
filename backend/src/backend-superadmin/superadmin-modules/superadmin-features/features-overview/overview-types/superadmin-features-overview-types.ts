@@ -3,8 +3,8 @@
 
 export type FeatureCategory = 'core' | 'operations' | 'finance' | 'engagement' | 'developer';
 export type FeaturePortalScope = 'ADMIN' | 'MANAGER' | 'BOTH';
-export type PlanTier = 'Starter' | 'Professional' | 'Enterprise';
-export type GovernanceToggleLevel = 'platform_default' | 'starter' | 'professional' | 'enterprise';
+export type PlanTier = 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
+export type GovernanceToggleLevel = 'platform_default' | 'starter' | 'professional' | 'enterprise' | 'custom';
 
 export interface PlatformModuleStateRecord {
   readonly moduleId: string;
@@ -21,6 +21,7 @@ export interface PlatformModuleStateRecord {
   readonly starterPlanAllowed: boolean;
   readonly professionalPlanAllowed: boolean;
   readonly enterprisePlanAllowed: boolean;
+  readonly customPlanAllowed?: boolean;
   readonly updatedAt: string;
 }
 

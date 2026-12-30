@@ -81,7 +81,10 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                   </div>
                 </>
               )}
-              <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('paid_now')}</span><span className="mgr-text-success">{formatCurrency(amountPaidMinor, currency)}</span></div>
+              <div className="mgr-summary-row"><span className="mgr-summary-label">{depositMinor > 0 ? 'Fee Paid Now' : tManagerUi('paid_now')}</span><span className="mgr-text-success">{formatCurrency(amountPaidMinor, currency)}</span></div>
+              {depositMinor > 0 && (
+                <div className="mgr-summary-row"><span className="mgr-summary-label font-semibold">Total Collected Today</span><span className="mgr-text-success font-bold">{formatCurrency(amountPaidMinor + depositMinor, currency)}</span></div>
+              )}
               {balanceMinor > 0 && (
                 <div className="mgr-summary-row">
                   <span className="mgr-summary-label">{tManagerUi('balance_due')}</span>

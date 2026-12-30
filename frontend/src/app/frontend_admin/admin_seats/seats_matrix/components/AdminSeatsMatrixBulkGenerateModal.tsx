@@ -45,18 +45,16 @@ export default function AdminSeatsMatrixBulkGenerateModal({
   const [startNumStr, setStartNumStr] = useState('1');
   const [endNumStr, setEndNumStr] = useState('50');
   const [defaultStatus, setDefaultStatus] = useState<DefaultSeatStatus>('free');
-  const [hallCategory, setHallCategory] = useState('Standard Dedicated');
 
   const startNum = startNumStr.trim() === '' ? NaN : Number(startNumStr);
   const endNum = endNumStr.trim() === '' ? NaN : Number(endNumStr);
   const hasValidRange = Number.isInteger(startNum) && Number.isInteger(endNum) && startNum >= 1 && endNum >= startNum;
   const totalSeatsToGenerate = hasValidRange ? endNum - startNum + 1 : 0;
 
-  const applyPreset = (presetPrefix: string, start: number, end: number, cat: string) => {
+  const applyPreset = (presetPrefix: string, start: number, end: number) => {
     setPrefix(presetPrefix);
     setStartNumStr(String(start));
     setEndNumStr(String(end));
-    setHallCategory(cat);
   };
 
   const handleGenerate = (e: React.FormEvent) => {
@@ -65,8 +63,8 @@ export default function AdminSeatsMatrixBulkGenerateModal({
       toast.error('Enter valid start and end seat numbers (end must be ≥ start).', { id: 'admin-seats-bulk-invalid-range' });
       return;
     }
-    if (totalSeatsToGenerate > 200) {
-      toast.error('Maximum 200 seats can be generated in a single batch.', { id: 'admin-seats-bulk-limit' });
+    if (totalSeatsToGenerate > 1000) {
+      toast.error('Maximum 1000 seats can be generated in a single batch.', { id: 'admin-seats-bulk-limit' });
       return;
     }
 
@@ -84,7 +82,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
         status: defaultStatus,
         branchId: branchObj.id,
         branchName: branchObj.name,
-        plan: hallCategory,
+        plan: 'Standard',
       });
     }
 
@@ -136,16 +134,16 @@ export default function AdminSeatsMatrixBulkGenerateModal({
           <div className="space-y-2">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Quick Presets</span>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => applyPreset('', 1, 50, 'Standard Dedicated')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
+              <button type="button" onClick={() => applyPreset('', 1, 50)} className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
                 Seats 1 – 50
               </button>
-              <button type="button" onClick={() => applyPreset('', 51, 100, 'Standard Dedicated')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
+              <button type="button" onClick={() => applyPreset('', 51, 100)} className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
                 Seats 51 – 100
               </button>
-              <button type="button" onClick={() => applyPreset('CAB-', 1, 20, 'Premium Reserved Cabin')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
+              <button type="button" onClick={() => applyPreset('CAB-', 1, 20)} className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
                 20 Cabins (CAB-01..20)
               </button>
-              <button type="button" onClick={() => applyPreset('A-', 1, 30, 'Dedicated AC Zone')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success motion-safe:transition-colors">
+              <button type="button" onClick={() => applyPreset('A-', 1, 30)} className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary hover:text-text-primary hover:border-success motion-safe:transition-colors">
                 Section A (A-01..30)
               </button>
             </div>
@@ -167,24 +165,6 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 clearable={false}
                 countLabel="branches"
               />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="bulk-seat-category" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Armchair size={13} className="text-purple-text" aria-hidden="true" />
-                <span>Desk Category / Zone</span>
-              </label>
-              <select
-                id="bulk-seat-category"
-                value={hallCategory}
-                onChange={(e) => setHallCategory(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
-              >
-                <option value="Standard Dedicated">Standard Dedicated Desk</option>
-                <option value="Premium Reserved Cabin">Premium Private Cabin</option>
-                <option value="Dedicated AC Zone">AC Silent Study Zone</option>
-                <option value="Night Owl Special Desk">Night Owl Special Desk</option>
-              </select>
             </div>
 
             <div className="space-y-1.5">
@@ -225,8 +205,13 @@ export default function AdminSeatsMatrixBulkGenerateModal({
             </div>
           </div>
 
+          {totalSeatsToGenerate > 1000 && (
+            <p role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+              Maximum 1,000 seats can be generated in a single atomic request. Split into ranges of up to 1,000.
+            </p>
+          )}
           <p className="text-xs text-text-secondary">
-            Safety limit: maximum <strong>200 seats</strong> per batch. For more seats, run another batch with the next range (e.g. 201–400).
+            Seats are created atomically in a single request and strictly capped by your active SuperAdmin plan limit.
           </p>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2">
@@ -267,7 +252,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
             <button
               type="submit"
               data-testid="admin_seat_matrix-bulk-submit"
-              disabled={totalSeatsToGenerate <= 0}
+              disabled={totalSeatsToGenerate <= 0 || totalSeatsToGenerate > 1000}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Plus size={15} aria-hidden="true" />

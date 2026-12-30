@@ -26,11 +26,11 @@ export default function SuperadminFeaturesOverviewPageClient() {
   const {
     overrides, portalTab, setPortalTab, bundleCount, adminCount, managerCount, totalCatalogCount,
     selectedTenantId, selectedBranchId, selectedTenant, selectedBranch,
-    categoryFilter, searchQuery, notification, isOverrideModalOpen, targetModule,
+    categoryFilter, planFilter, planStateFilter, searchQuery, notification, isOverrideModalOpen, targetModule,
     computedModules, filteredModules, tenantsList,
-    setSelectedTenantId, setSelectedBranchId, setCategoryFilter, setSearchQuery,
+    setSelectedTenantId, setSelectedBranchId, setCategoryFilter, setPlanFilter, setPlanStateFilter, setSearchQuery,
     togglePlatformDefault, togglePlanEntitlement, toggleLibraryModule, resetModuleOverride,
-    clearOverridesByIds, enableAllForCurrentScope, disableAllForCurrentScope, resetAllForCurrentScope,
+    clearOverridesByIds, enableAllForCurrentScope, disableAllForCurrentScope, resetAllForCurrentScope, setGlobalAll,
     saveOverride, removeOverride, openOverrideModalForModule, closeOverrideModal,
     isRefreshing, loadError, refreshAll,
   } = useSuperadminFeaturesOverviewState();
@@ -116,6 +116,20 @@ export default function SuperadminFeaturesOverviewPageClient() {
         selectedTenant={selectedTenant} selectedBranch={selectedBranch}
         onSelectTenant={setSelectedTenantId} onSelectBranch={setSelectedBranchId}
         onEnableAll={enableAllForCurrentScope} onDisableAll={disableAllForCurrentScope} onResetAll={resetAllForCurrentScope}
+        onGlobalEnableAll={() => requestConfirm({
+          title: 'Enable All Modules Globally?',
+          message: 'This turns ON Platform Default for every non-core module in the active tab across all libraries.',
+          confirmLabel: 'Enable All',
+          isDestructive: false,
+          onConfirm: () => { void setGlobalAll(true); },
+        })}
+        onGlobalDisableAll={() => requestConfirm({
+          title: 'Disable All Non-Core Modules Globally?',
+          message: 'This turns OFF Platform Default for every non-core module in the active tab across all libraries. Core modules remain locked ON.',
+          confirmLabel: 'Disable All',
+          isDestructive: true,
+          onConfirm: () => { void setGlobalAll(false); },
+        })}
       />
 
       <SuperadminFeaturesOverviewPortalTabs
@@ -126,7 +140,9 @@ export default function SuperadminFeaturesOverviewPageClient() {
       <SuperadminFeaturesOverviewCategoryTabs
         categoryFilter={categoryFilter} searchQuery={searchQuery} viewMode={viewMode}
         totalCount={computedModules.length} filteredCount={filteredModules.length}
+        planFilter={planFilter} planStateFilter={planStateFilter}
         onCategoryChange={setCategoryFilter} onSearchChange={setSearchQuery} onViewModeChange={setViewMode}
+        onPlanFilterChange={setPlanFilter} onPlanStateFilterChange={setPlanStateFilter}
       />
 
       <SuperadminFeaturesOverviewSectionBoundary sectionName={t('boundary_catalog')}>

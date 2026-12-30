@@ -33,20 +33,21 @@ export class AdminStaffDirectoryWriteRepository {
       `INSERT INTO public.admin_staff (
         library_id, branch_id, master_user_id, branch_manager_assignment_id,
         staff_code, name, username, email, phone, role_label, status,
-        base_salary_minor, currency, bank_details
+        base_salary_minor, currency, bank_details, upi_id
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::uuid,
         $5, $6, $7, LOWER($8), $9, $10, $11::public.admin_staff_status_enum,
-        $12::bigint, $13, $14::jsonb
+        $12::bigint, $13, $14::jsonb, $15
       )
       RETURNING id, library_id, branch_id, master_user_id, branch_manager_assignment_id,
                 staff_code, name, username, email, phone, role_label, status::text AS status,
-                base_salary_minor, currency, last_active_at, bank_details, revision, created_at, updated_at`,
+                base_salary_minor, currency, last_active_at, bank_details, upi_id, revision, created_at, updated_at`,
       [
         input.libraryId, input.branchId, input.masterUserId, input.branchManagerAssignmentId,
         input.staffCode, input.name, input.username, input.email, input.phone, input.roleLabel,
         input.status, input.baseSalaryMinor, input.currency,
         input.bankDetails ? JSON.stringify(input.bankDetails) : null,
+        input.bankDetails?.upiId?.trim() || null,
       ],
     )) as AdminStaffSqlRow[];
     return mapAdminStaffRowToDomain({ ...rows[0]!, branch_name: branchName });
@@ -69,7 +70,10 @@ export class AdminStaffDirectoryWriteRepository {
     if (patch.status !== undefined) { params.push(patch.status); sets.push(`status = $${params.length}::public.admin_staff_status_enum`); }
     if (patch.baseSalaryMinor !== undefined) { params.push(patch.baseSalaryMinor); sets.push(`base_salary_minor = $${params.length}::bigint`); }
     if (patch.currency !== undefined) { params.push(patch.currency); sets.push(`currency = $${params.length}`); }
-    if (patch.bankDetails !== undefined) { params.push(JSON.stringify(patch.bankDetails)); sets.push(`bank_details = $${params.length}::jsonb`); }
+    if (patch.bankDetails !== undefined) {
+      params.push(JSON.stringify(patch.bankDetails)); sets.push(`bank_details = $${params.length}::jsonb`);
+      params.push(patch.bankDetails?.upiId?.trim() || null); sets.push(`upi_id = $${params.length}`);
+    }
     params.push(authorizedBranchId ?? null);
     const branchPred = `$${params.length}::uuid`;
     const rows = extractReturningRows(await manager.query(
@@ -78,7 +82,7 @@ export class AdminStaffDirectoryWriteRepository {
           WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL
           RETURNING id, library_id, branch_id, master_user_id, branch_manager_assignment_id,
                     staff_code, name, username, email, phone, role_label, status::text AS status,
-                    base_salary_minor, currency, last_active_at, bank_details, photo_storage_key, revision, created_at, updated_at
+                    base_salary_minor, currency, last_active_at, bank_details, upi_id, photo_storage_key, revision, created_at, updated_at
        )
        SELECT u.*, b.name AS branch_name
          FROM updated u

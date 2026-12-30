@@ -1,19 +1,26 @@
 'use client';
 
 import { LEGEND_ITEMS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
+import type { SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { Armchair, Clock, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-const SHIFT_CODE_BADGES = [
-  { code: 'M', name: 'Morning', hours: 'Branch Shift 1' },
-  { code: 'A', name: 'Afternoon', hours: 'Branch Shift 2' },
-  { code: 'E', name: 'Evening', hours: 'Branch Shift 3' },
-  { code: 'N', name: 'Night', hours: 'Branch Shift 4' },
-] as const;
+interface ManagerSeatsMatrixGridLegendProps {
+  shifts?: SeatMatrixBranchShift[];
+}
 
-/** Desk status and 4-shift LED indicator legend for the interactive Seat Matrix grid. */
-export function ManagerSeatsMatrixGridLegend() {
+/** Desk status and dynamic branch shift LED indicator legend for the interactive Seat Matrix grid. */
+export function ManagerSeatsMatrixGridLegend({ shifts = [] }: ManagerSeatsMatrixGridLegendProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
+  const shiftBadges = shifts.map((shift, idx) => ({
+    key: shift.id || `${shift.name}-${idx}`,
+    code: (shift.name.trim()[0] || '?').toUpperCase(),
+    name: shift.name,
+    hours: shift.startTime && shift.endTime
+      ? `${formatTime12h(shift.startTime)}–${formatTime12h(shift.endTime)}`
+      : `Branch Shift ${idx + 1}`,
+  }));
 
   return (
     <div className="p-3.5 sm:p-4 bg-card border border-border rounded-2xl shadow-sm space-y-3.5">
@@ -64,24 +71,28 @@ export function ManagerSeatsMatrixGridLegend() {
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
           <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 shrink-0">
-            <Clock size={13} className="text-text-primary" /> 4 Daily Shifts (M/A/E/N):
+            <Clock size={13} className="text-text-primary" /> Daily Shift LEDs:
           </span>
           <div className="flex flex-wrap items-center gap-2 font-medium">
-            {SHIFT_CODE_BADGES.map((badge) => (
-              <div key={badge.code} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border">
-                <span className="w-5 h-5 rounded font-mono font-bold text-xs flex items-center justify-center bg-primary-subtle text-text-primary border border-border">
-                  {badge.code}
-                </span>
-                <span className="text-text-primary font-semibold">{badge.name}</span>
-                <span className="text-xs text-text-secondary font-mono">{badge.hours}</span>
-              </div>
-            ))}
+            {shiftBadges.length > 0 ? (
+              shiftBadges.map((badge) => (
+                <div key={badge.key} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border">
+                  <span className="w-5 h-5 rounded font-mono font-bold text-xs flex items-center justify-center bg-primary-subtle text-text-primary border border-border">
+                    {badge.code}
+                  </span>
+                  <span className="text-text-primary font-semibold">{badge.name}</span>
+                  <span className="text-xs text-text-secondary font-mono">{badge.hours}</span>
+                </div>
+              ))
+            ) : (
+              <span className="text-xs text-text-secondary">No active branch shifts configured.</span>
+            )}
           </div>
         </div>
 
         <div className="text-xs text-text-secondary flex items-center gap-1.5 shrink-0 bg-surface px-3 py-1 rounded-lg border border-border">
           <Info size={13} className="text-text-primary shrink-0" />
-          <span>Each desk supports 4 daily shifts. Green LED = shift is vacant; Red LED = shift is booked.</span>
+          <span>LED badges match this branch&apos;s active shifts. Green = shift vacant; Red = shift booked.</span>
         </div>
       </div>
     </div>

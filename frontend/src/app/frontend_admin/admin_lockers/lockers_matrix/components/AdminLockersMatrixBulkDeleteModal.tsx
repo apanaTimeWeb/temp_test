@@ -54,8 +54,18 @@ export function AdminLockersMatrixBulkDeleteModal({
   const count = hasValidRange ? endNum - startNum + 1 : 0;
   const cleanPrefix = prefix.trim().toUpperCase();
 
+  const prefixOptions = useMemo(() => {
+    const set = new Set<string>(['L-']);
+    for (const l of lockers) {
+      if (l.branchId && branchId && l.branchId !== branchId) continue;
+      const m = /^([^0-9]*)[0-9]+$/.exec(l.id.trim().toUpperCase());
+      if (m) set.add(m[1] ?? '');
+    }
+    return Array.from(set).sort();
+  }, [lockers, branchId]);
+
   const preview = useMemo(() => {
-    if (!hasValidRange || count > 200 || !branchId) return { freeCodes: [] as string[], protectedCodes: [] as string[] };
+    if (!hasValidRange || count > 1000 || !branchId) return { freeCodes: [] as string[], protectedCodes: [] as string[] };
     const codeSet = new Set(Array.from({ length: count }, (_, i) => {
       const n = startNum + i;
       return `${cleanPrefix}${n < 100 ? String(n).padStart(2, '0') : String(n)}`.toUpperCase();
@@ -80,7 +90,7 @@ export function AdminLockersMatrixBulkDeleteModal({
     e.preventDefault();
     if (!branchId || branchId.toUpperCase() === 'ALL') { setValidationError(tOr('lockerBulkDeleteErrBranch', 'Please select a target branch.')); return; }
     if (!hasValidRange) { setValidationError(tOr('lockerBulkDeleteErrRange', 'End number must be greater than or equal to start number (minimum 1).')); return; }
-    if (count > 200) { setValidationError(tOr('lockerBulkDeleteErrMax', 'Maximum 200 lockers can be removed in a single batch.')); return; }
+    if (count > 1000) { setValidationError(tOr('lockerBulkDeleteErrMax', 'Maximum 1000 lockers can be removed in a single batch.')); return; }
     if (confirmText.trim().toUpperCase() !== 'DELETE') { setValidationError(tOr('lockerBulkDeleteErrConfirm', 'Type DELETE to confirm bulk removal.')); return; }
     setValidationError(null);
     onDeleteRange({ branchId, prefix: cleanPrefix, startNumber: startNum, endNumber: endNum, padWidth: 2 });
@@ -117,7 +127,11 @@ export function AdminLockersMatrixBulkDeleteModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label htmlFor="bulk-delete-locker-prefix" className="text-xs font-semibold text-text-secondary block mb-1">{tOr('lockerBulkDeletePrefix', 'Prefix')}</label>
-              <input id="bulk-delete-locker-prefix" type="text" maxLength={16} value={prefix} onChange={(e) => { setPrefix(e.target.value); setValidationError(null); }} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-mono text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+              <select id="bulk-delete-locker-prefix" value={prefix} onChange={(e) => { setPrefix(e.target.value); setValidationError(null); }} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-mono text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+                {prefixOptions.map((opt) => (
+                  <option key={opt || '__NONE__'} value={opt}>{opt || 'No prefix (1, 2, 3...)'}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="bulk-delete-locker-start" className="text-xs font-semibold text-text-secondary block mb-1">{tOr('lockerBulkDeleteFrom', 'From Number *')}</label>
@@ -146,7 +160,7 @@ export function AdminLockersMatrixBulkDeleteModal({
 
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border">
             <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{tOr('cancel', 'Cancel')}</button>
-            <button type="submit" data-testid="admin_lockers_matrix-bulk-delete-submit" disabled={isSubmitting || !hasValidRange || count > 200 || confirmText.trim().toUpperCase() !== 'DELETE'} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer disabled:opacity-50">
+            <button type="submit" data-testid="admin_lockers_matrix-bulk-delete-submit" disabled={isSubmitting || !hasValidRange || count > 1000 || confirmText.trim().toUpperCase() !== 'DELETE'} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer disabled:opacity-50">
               {isSubmitting ? tOr('lockerBulkDeleting', 'Deleting…') : tOr('lockerBulkDeleteSubmit', `Delete ${preview.freeCodes.length > 0 ? preview.freeCodes.length : count} Free Lockers`, { count: preview.freeCodes.length > 0 ? preview.freeCodes.length : count })}
             </button>
           </div>

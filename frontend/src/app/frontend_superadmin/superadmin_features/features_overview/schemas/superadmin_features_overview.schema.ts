@@ -16,7 +16,7 @@ export const TENANT_MODULE_OVERRIDE_SCHEMA = z.object({
 
 export const PLATFORM_MODULE_TOGGLE_SCHEMA = z.object({
   moduleId: z.string().min(1),
-  level: z.enum(['platform_default', 'starter', 'professional', 'enterprise']),
+  level: z.enum(['platform_default', 'starter', 'professional', 'enterprise', 'custom']),
   enabled: z.boolean(),
 });
 
@@ -29,6 +29,7 @@ export const PlatformModuleStateResponseSchema = z.object({
   starterPlanAllowed: z.boolean(),
   professionalPlanAllowed: z.boolean(),
   enterprisePlanAllowed: z.boolean(),
+  customPlanAllowed: z.boolean().optional(),
 });
 
 export const TenantModuleOverrideResponseSchema = z.object({
@@ -47,11 +48,19 @@ export const TenantModuleOverrideResponseSchema = z.object({
   updatedBy: z.string().min(1),
 });
 
+function normalizeTenantPlanTier(val: unknown): 'Starter' | 'Professional' | 'Enterprise' | 'Custom' {
+  const upper = String(val ?? '').trim().toUpperCase();
+  if (upper === 'CUSTOM' || upper.includes('CUSTOM')) return 'Custom';
+  if (upper === 'ENTERPRISE' || upper.includes('ENTERPRISE')) return 'Enterprise';
+  if (upper === 'PROFESSIONAL' || upper === 'PRO' || upper.includes('PRO')) return 'Professional';
+  return 'Starter';
+}
+
 export const FeatureTenantOptionSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   code: z.string().default(''),
-  planTier: z.enum(['Starter', 'Professional', 'Enterprise']).catch('Starter'),
+  planTier: z.preprocess(normalizeTenantPlanTier, z.enum(['Starter', 'Professional', 'Enterprise', 'Custom'])),
   branches: z.array(
     z.object({
       id: z.string().min(1),

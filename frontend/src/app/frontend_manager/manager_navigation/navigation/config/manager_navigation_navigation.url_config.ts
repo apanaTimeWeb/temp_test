@@ -21,4 +21,5 @@ export const MANAGER_NAVIGATION_NAVIGATION_API = {
     `/api/v1/manager/navigation/notifications/${encodeURIComponent(id)}/read`,
   NOTIFICATIONS_CLEAR_ALL: '/api/v1/manager/navigation/notifications/clear-all',
   PROFILE: '/api/v1/manager/navigation/profile',
+  PROFILE_PHOTO: '/api/v1/manager/navigation/profile/photo',
 } as const;

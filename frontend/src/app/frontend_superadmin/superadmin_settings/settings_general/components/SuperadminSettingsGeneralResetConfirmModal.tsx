@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, RotateCcw, X } from 'lucide-react';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSettingsGeneralResetConfirmModalProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="reset-modal-title"
@@ -124,6 +125,6 @@ export function SuperadminSettingsGeneralResetConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

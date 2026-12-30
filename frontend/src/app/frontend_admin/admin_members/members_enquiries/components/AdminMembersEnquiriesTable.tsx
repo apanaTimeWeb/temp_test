@@ -15,6 +15,7 @@ import { ArrowDown, ArrowUp, Clock, Eye, MessageSquare, UserPlus } from 'lucide-
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
+import { getCurrentUser } from '@/lib/auth';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 function getAdminEnquiriesEnquirySortValue(enquiry: Enquiry, field: AdminEnquiriesEnquirySortField): string {
@@ -117,7 +118,9 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
       const digits = (enquiry.phone ?? '').replace(/\D/g, '');
       const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
       const phone = clean.length === 10 ? `91${clean}` : clean;
-      const message = `Hello ${enquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`;
+      const user = getCurrentUser('admin');
+      const org = user?.libraryName?.trim() || user?.branchName?.trim() || 'Library';
+      const message = `Hello ${enquiry.name}, greetings from ${org}! We are reaching out regarding your enquiry.`;
       const text = encodeURIComponent(message);
       const popup = window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener,noreferrer');
       if (popup) popup.opener = null;

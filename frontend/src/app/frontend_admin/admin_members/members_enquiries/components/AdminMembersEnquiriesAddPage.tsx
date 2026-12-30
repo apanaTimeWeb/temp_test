@@ -21,7 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { formatTime12h } from '@/lib/format_time_12h';
-import { toast, Toaster } from '@/lib/toast';
+import { toast } from '@/lib/toast';
 
 export function AdminEnquiriesAddPage() {
   const t = useTranslations('ADMIN_ENQUIRIES');
@@ -109,7 +109,6 @@ export function AdminEnquiriesAddPage() {
 
   return (
     <>
-      <Toaster position="bottom-right" richColors />
       <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) handleClose(); }}>
         <DialogContent className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl border border-border bg-card shadow-dialog overflow-hidden p-0">
           <div className="flex min-w-0 items-center justify-between border-b border-border p-4 sm:p-6">

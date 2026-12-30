@@ -160,13 +160,13 @@ export class AdminSettingsProfileWriteRepository {
       throw new AdminSettingsProfileTransactionFailedException();
     }
     const revokeParams: unknown[] = [userId];
-    const exceptSql = exceptSessionId ? ` AND id <> $2::uuid` : '';
-    if (exceptSessionId) revokeParams.push(exceptSessionId);
+    // Revoke ALL active sessions (including current) on password change for security (Item 7).
+    void exceptSessionId;
     await manager.query(
       `UPDATE public.user_sessions
           SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = revision + 1
         WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL
-          AND LOWER(status) = 'active' AND (expires_at IS NULL OR expires_at > NOW())${exceptSql}`,
+          AND LOWER(status) = 'active' AND (expires_at IS NULL OR expires_at > NOW())`,
       revokeParams,
     );
   }

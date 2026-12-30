@@ -6,6 +6,7 @@ export const AdminStaffDirectoryBankDetailsSchema = z.object({
   accountNoMasked: z.string().trim().max(32).optional(),
   ifsc: z.string().trim().max(11).optional(),
   bankName: z.string().trim().max(80).optional(),
+  upiId: z.string().trim().max(100).optional(),
 });
 
 export const AdminStaffDirectoryApiRecordSchema = z.object({
@@ -63,12 +64,22 @@ export function createAdminStaffDirectoryCreateManagerSchema(messages: AdminStaf
     bankName: z.string().trim().max(80).optional(),
     accountNoMasked: z.string().trim().max(32).refine((v) => !v || /^(?:[X*]{2,28}[A-Za-z0-9]{2,6}|[A-Za-z0-9]{1,4})$/.test(v), messages.accountMaskedInvalid ?? 'Enter a masked account number (e.g. XXXX1234).').optional(),
     ifsc: z.string().trim().max(11).refine((v) => !v || /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v), messages.ifscInvalid ?? 'Enter a valid 11-character IFSC code (e.g. HDFC0001234).').optional(),
+    upiId: z.string().trim().max(100).refine((v) => !v || /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32}$/.test(v), 'Enter a valid UPI ID (e.g. name@bank).').optional(),
   }).superRefine((val, ctx) => {
     if (val.passwordSetup === 'manual' && (!val.manualPassword || val.manualPassword.trim().length < 8)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['manualPassword'],
         message: messages.passwordInvalid ?? 'Enter an initial password with at least 8 characters.',
+      });
+    }
+    const hasUpi = Boolean(val.upiId && val.upiId.trim().length > 0);
+    const hasBank = Boolean(val.bankName?.trim() && val.accountNoMasked?.trim() && val.ifsc?.trim());
+    if (!hasUpi && !hasBank) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['upiId'],
+        message: 'Provide either a UPI ID or complete Bank Details (Bank Name, Masked Account No., and IFSC).',
       });
     }
   });
@@ -118,6 +129,7 @@ export interface AdminStaffDirectoryBankDetails {
   accountNoMasked?: string;
   ifsc?: string;
   bankName?: string;
+  upiId?: string;
 }
 export interface AdminStaffDirectoryManager {
   id: string; branchId?: string; staffCode?: string | null; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string; baseSalaryMinor?: string; currency?: string; photoUrl?: string | null; bankDetails?: AdminStaffDirectoryBankDetails | null;

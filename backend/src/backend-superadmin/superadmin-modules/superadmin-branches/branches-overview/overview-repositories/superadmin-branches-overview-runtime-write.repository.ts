@@ -53,7 +53,7 @@ export async function execCreateBranch(ds: DataSource, actorId: string, p: Branc
             (id, library_id, code, name, city, state, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
            VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15::jsonb, $16, 0)
            RETURNING ${BRANCH_RETURNING_COLS}`,
-          [id, p.libraryId, resolvedCode, p.name, p.city, p.state ?? null, p.address, resolvedPhone, resolvedEmail, p.openingDate, p.workingHours, p.weeklyHolidays ?? null, resolvedCapacity, p.shifts ?? 2, JSON.stringify(modulesObj), p.status ?? 'active'],
+          [id, p.libraryId, resolvedCode, p.name, p.city, p.state ?? null, p.address ?? null, resolvedPhone, resolvedEmail, p.openingDate, p.workingHours, p.weeklyHolidays ?? null, resolvedCapacity, p.shifts ?? 2, JSON.stringify(modulesObj), p.status ?? 'active'],
         ),
       );
       await persistBranchAuditAndOutbox(runner, {

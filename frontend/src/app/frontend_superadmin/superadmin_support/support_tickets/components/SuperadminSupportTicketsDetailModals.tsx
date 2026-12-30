@@ -4,6 +4,7 @@ import React from 'react';
 import { CheckCircle2, RotateCcw, X, Zap } from 'lucide-react';
 import { SUPERADMIN_SUPPORT_ESCALATION_TIERS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
 import SuperadminSupportTicketsGrantAccessModal from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsGrantAccessModal';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSupportTicketsDetailModalsProps {
   showEscalateModal: boolean;
@@ -86,7 +87,7 @@ export default function SuperadminSupportTicketsDetailModals({
     <>
       {/* Escalate Modal Dialog */}
       {showEscalateModal && (
-        <div
+        <ModalPortal><div
           className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowEscalateModal(false);
@@ -145,12 +146,12 @@ export default function SuperadminSupportTicketsDetailModals({
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
 
       {/* Resolve Modal Dialog */}
       {showResolveModal && (
-        <div
+        <ModalPortal><div
           className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowResolveModal(false);
@@ -205,12 +206,12 @@ export default function SuperadminSupportTicketsDetailModals({
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
 
       {/* Reopen Modal Dialog */}
       {showReopenModal && (
-        <div
+        <ModalPortal><div
           className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowReopenModal(false);
@@ -255,7 +256,7 @@ export default function SuperadminSupportTicketsDetailModals({
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
 
       {/* Grant Time-Limited Support Access Modal */}

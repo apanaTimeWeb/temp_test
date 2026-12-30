@@ -41,6 +41,7 @@ interface ModuleStateDbRow {
   readonly starter_plan_allowed: boolean;
   readonly professional_plan_allowed: boolean;
   readonly enterprise_plan_allowed: boolean;
+  readonly custom_plan_allowed?: boolean | null;
 }
 
 interface OverrideDbRow {
@@ -145,7 +146,7 @@ export class CoreFeatureEntitlementService {
     }
     const rows = (await ds.query(
       `SELECT module_id, portal_scope, parent_module_id, is_core, platform_default,
-              starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed
+              starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed, custom_plan_allowed
        FROM public.superadmin_features_overview_records
        WHERE deleted_at IS NULL`,
     )) as ModuleStateDbRow[];
@@ -158,6 +159,7 @@ export class CoreFeatureEntitlementService {
       starterPlanAllowed: Boolean(r.starter_plan_allowed),
       professionalPlanAllowed: Boolean(r.professional_plan_allowed),
       enterprisePlanAllowed: Boolean(r.enterprise_plan_allowed),
+      customPlanAllowed: Boolean(r.custom_plan_allowed ?? false),
     }));
     await this.cache.setJson(GLOBAL_STATES_CACHE_KEY, entries, CACHE_TTL_SECONDS);
     return new Map(entries.map((entry) => [entry.moduleId, entry]));

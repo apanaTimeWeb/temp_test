@@ -39,6 +39,8 @@ export interface ManagerDirectorySqlRow {
   readonly expiry_date: string | null;
   readonly seat_code: string | null;
   readonly shift_name: string | null;
+  readonly shift_start_time?: string | null;
+  readonly shift_end_time?: string | null;
   readonly locker_code: string | null;
   readonly address: string | null;
   readonly dob: string | null;

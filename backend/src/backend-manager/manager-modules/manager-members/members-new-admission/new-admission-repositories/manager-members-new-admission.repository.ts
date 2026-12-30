@@ -93,7 +93,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     }
     const paymentMode = normalizeAdmPaymentMode(dto.paymentMode);
     const branchExists = await this.branchBelongsToLibrary(manager, libraryId, dto.branchId);
-    const { plan, seat, shiftName, primaryShiftMonthlyMinor, extraShiftMonthlyMinor, shiftCount, extraIds } =
+    const { plan, seat, shiftName, primaryShiftMonthlyMinor, extraShiftMonthlyMinor, shiftCount, extraIds, lockerMonthlyRentMinor } =
       await lockAndValidateAdmission(manager, libraryId, dto, branchExists);
     const joinDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
     const durationDays = plan ? (plan.duration_days || 30) : Math.max(1, Math.min(730, Math.trunc(dto.durationDays ?? 30)));
@@ -113,6 +113,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       Boolean(dto.lockerId), isReservedCabinSeat(seat.seat_code, seat.zone_label), dto.registrationFeeMinor ?? 0,
       Boolean(dto.waiveRegistrationFee),
       isShiftBoundPlan,
+      lockerMonthlyRentMinor,
     );
     const outboxEvents: AdmissionOutboxEventItem[] = [];
     const hasCoupon = Boolean(dto.couponId || dto.couponCode?.trim());

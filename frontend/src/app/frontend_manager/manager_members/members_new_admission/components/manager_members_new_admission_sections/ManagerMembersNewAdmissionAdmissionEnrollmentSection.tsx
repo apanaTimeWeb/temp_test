@@ -183,14 +183,30 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
 
           <div className="mgr-form-field">
             <label className="mgr-label" htmlFor="admission-locker">{tManagerUi('locker_optional')}</label>
-            <SearchableCombobox
-              id="admission-locker"
-              options={lockerOptions ?? []}
-              value={watchedLocker}
-              onChange={(val) => setValue?.('locker', val, { shouldValidate: true, shouldDirty: true })}
-              placeholder="Select Locker (Optional)..."
-              searchPlaceholder="Search locker (e.g. L-01)..."
-            />
+            <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <SearchableCombobox
+                  id="admission-locker"
+                  options={lockerOptions ?? []}
+                  value={watchedLocker}
+                  onChange={(val) => setValue?.('locker', val, { shouldValidate: true, shouldDirty: true })}
+                  placeholder="Select Locker (Optional)..."
+                  searchPlaceholder="Search locker (e.g. L-01)..."
+                />
+              </div>
+              {watchedLocker && (
+                <input
+                  type="text"
+                  readOnly
+                  aria-label="Selected locker monthly price"
+                  data-testid="admission-locker-price-readonly"
+                  value={
+                    (lockerOptions ?? []).find((o) => o.value === watchedLocker)?.badge ?? '—'
+                  }
+                  className="mgr-input w-28 shrink-0 text-center bg-floating cursor-not-allowed text-xs font-bold text-primary-text font-mono"
+                />
+              )}
+            </div>
           </div>
 
           <div className="mgr-form-field">

@@ -12,6 +12,7 @@ import {
   formatRelativeTimestamp,
   formatStatusCodeBadge,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewFormatters';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminIntegrationsOverviewLogsPanelProps {
   logs: IntegrationLogItem[];
@@ -182,7 +183,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
 
       {/* Payload Inspector Modal */}
       {selectedLog && (
-        <div
+        <ModalPortal><div
           className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
           role="dialog"
           aria-modal="true"
@@ -273,7 +274,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
     </div>
   );

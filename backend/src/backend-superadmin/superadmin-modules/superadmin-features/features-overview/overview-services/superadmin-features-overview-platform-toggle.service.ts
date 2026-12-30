@@ -81,6 +81,10 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
           : existing.professionalPlanAllowed,
       enterprisePlanAllowed:
         parsed.data.level === 'enterprise' ? parsed.data.enabled : existing.enterprisePlanAllowed,
+      customPlanAllowed:
+        parsed.data.level === 'custom'
+          ? parsed.data.enabled
+          : Boolean(('customPlanAllowed' in existing ? existing.customPlanAllowed : undefined) ?? existing.isCore ?? false),
       updatedAt: new Date().toISOString(),
     });
 

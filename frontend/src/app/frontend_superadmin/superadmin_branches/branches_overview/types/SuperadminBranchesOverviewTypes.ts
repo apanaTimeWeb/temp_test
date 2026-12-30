@@ -77,7 +77,7 @@ export interface SuperadminLibraryOption {
   name: string;
   plan?: string;
   planName?: string;
-  planTier?: 'Starter' | 'Professional' | 'Enterprise';
+  planTier?: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
   subscriptionStatus?: string;
   maxBranchesAllowed: number;
   branchLimit?: number | null;

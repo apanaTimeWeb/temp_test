@@ -22,6 +22,7 @@ export interface SeatLookupRow {
 export interface LockerLookupRow {
   id: string;
   status: string;
+  monthly_rent_minor?: string | null;
 }
 
 export interface InsertedMemberRow {

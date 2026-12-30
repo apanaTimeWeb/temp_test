@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useSuperadminLibrariesOverviewUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverviewUnsavedChangesGuard';
 import SuperadminLibrariesOverviewPanelEditForm from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewPanelEditForm';
 import SuperadminLibrariesOverviewPanelViewContent from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewPanelViewContent';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 function cityOnly(lib: SuperadminLibrariesLibrary): string {
   return (lib.city?.trim() || lib.location.split(',')[0]?.trim() || '');
@@ -149,7 +150,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-sm"
       onMouseDown={(event) => { if (event.target === event.currentTarget) void requestClose(); }}
     >
@@ -280,6 +281,6 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
           </div>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

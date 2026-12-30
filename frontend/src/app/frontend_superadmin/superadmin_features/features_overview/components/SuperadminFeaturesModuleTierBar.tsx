@@ -16,10 +16,11 @@ interface SuperadminFeaturesModuleTierBarProps {
   onTogglePlanEntitlement?: (moduleId: string, tier: PlanTier) => void;
 }
 
-const TIERS: ReadonlyArray<{ tier: PlanTier; label: string; key: 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed' }> = [
+const TIERS: ReadonlyArray<{ tier: PlanTier; label: string; key: 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed' | 'customPlanAllowed' }> = [
   { tier: 'Starter', label: 'Starter', key: 'starterPlanAllowed' },
   { tier: 'Professional', label: 'Pro', key: 'professionalPlanAllowed' },
   { tier: 'Enterprise', label: 'Enterprise', key: 'enterprisePlanAllowed' },
+  { tier: 'Custom', label: 'Custom', key: 'customPlanAllowed' },
 ];
 
 export default function SuperadminFeaturesModuleTierBar({
@@ -29,9 +30,9 @@ export default function SuperadminFeaturesModuleTierBar({
   onTogglePlanEntitlement,
 }: SuperadminFeaturesModuleTierBarProps) {
   return (
-    <div className="mt-3.5 pt-3 border-t border-border grid grid-cols-3 gap-1.5 text-xs">
+    <div className="mt-3.5 pt-3 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
       {TIERS.map(({ tier, label, key }) => {
-        const enabled = state[key];
+        const enabled = key === 'customPlanAllowed' ? Boolean(state.customPlanAllowed ?? isCore) : state[key];
         if (!onTogglePlanEntitlement) {
           return (
             <div key={tier} className="flex items-center gap-1.5 min-h-11 px-1.5">

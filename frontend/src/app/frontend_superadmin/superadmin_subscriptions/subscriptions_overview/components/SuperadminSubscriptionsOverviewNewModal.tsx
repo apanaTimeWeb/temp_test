@@ -17,6 +17,7 @@ import SuperadminSubscriptionsOverviewLibraryField from '@/app/frontend_superadm
 import SuperadminSubscriptionsOverviewPromoField from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewPromoField';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSubscriptionsOverviewNewModalProps {
   isOpen: boolean;
@@ -74,7 +75,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
       onClick={() => void handleRequestClose()}
     >
@@ -288,6 +289,6 @@ export default function SuperadminSubscriptionsOverviewNewModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

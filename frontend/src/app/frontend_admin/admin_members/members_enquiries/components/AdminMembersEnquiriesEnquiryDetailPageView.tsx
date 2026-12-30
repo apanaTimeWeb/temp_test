@@ -11,7 +11,7 @@ import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, E
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Toaster } from '@/lib/toast';
+import { getCurrentUser } from '@/lib/auth';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnquiriesEnquiryDetailPageViewProps) {
@@ -89,12 +89,13 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
       : cleanPhoneDigits.length === 11 && cleanPhoneDigits.startsWith('0')
         ? `91${cleanPhoneDigits.slice(1)}`
         : cleanPhoneDigits;
-  const whatsappMessage = `Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`;
+  const sessionUser = getCurrentUser('admin');
+  const enquiryOrgName = sessionUser?.libraryName?.trim() || sessionUser?.branchName?.trim() || 'Library';
+  const whatsappMessage = `Hello ${enquiry.name}, greetings from ${enquiryOrgName}! We are following up regarding your enquiry.`;
   const whatsappUrl = waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}` : undefined;
 
   return (
     <div className="space-y-6">
-      <Toaster position="bottom-right" />
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-card">
         <div className="flex items-center gap-3.5 min-w-0">

@@ -53,13 +53,17 @@ export function computeRemainingPlanDays(expiryDate: string | null | undefined, 
 
 export const buildSqlQuery1 = (where: string, dateIdx: number, limitIdx?: number, offsetIdx?: number): string =>
   `SELECT s.id AS uuid, s.seat_code, s.status, s.zone_label, COALESCE(s.socket_available, false) AS socket_available, s.maintenance_note,
+          COALESCE(m.shift_id, s.shift_id)::text AS shift_id,
           m.name AS student_name, m.gender AS student_gender, m.member_code AS smart_id, sh.name AS shift_name, m.expiry_date::text AS expiry_date,
           (m.expiry_date IS NOT NULL AND m.expiry_date BETWEEN $${dateIdx}::date AND ($${dateIdx}::date + INTERVAL '3 days')::date) AS is_expiring
      FROM public.admin_seats s
      LEFT JOIN public.admin_members m ON m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.seat_id = s.id AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum
      LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
     WHERE ${where}
-    ORDER BY s.seat_code ASC, s.id ASC${limitIdx && offsetIdx ? ` LIMIT $${limitIdx} OFFSET $${offsetIdx}` : ' LIMIT 1'}`;
+    ORDER BY
+      CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+      CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+      s.seat_code ASC, s.id ASC${limitIdx && offsetIdx ? ` LIMIT $${limitIdx} OFFSET $${offsetIdx}` : ' LIMIT 1'}`;
 
 export const buildSqlQuery2 = (where: string, dateIdx: number, limitIdx: number, offsetIdx: number): string =>
   `SELECT m.id, m.name AS student_name, m.member_code AS smart_id, s.seat_code AS seat_no, COALESCE(sh.name, 'Full Day') AS shift_name, lk.locker_code AS locker_no,
@@ -69,7 +73,10 @@ export const buildSqlQuery2 = (where: string, dateIdx: number, limitIdx: number,
      LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
      LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.branch_id = m.branch_id AND lk.deleted_at IS NULL
     WHERE ${where}
-    ORDER BY s.seat_code ASC, m.id ASC
+    ORDER BY
+      CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+      CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+      s.seat_code ASC, m.id ASC
     LIMIT $${limitIdx} OFFSET $${offsetIdx}`;
 
 export async function resolveBranchShiftForAllocation(

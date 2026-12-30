@@ -15,6 +15,8 @@ interface ScopeSelectorProps {
   onEnableAll?: () => void;
   onDisableAll?: () => void;
   onResetAll?: () => void;
+  onGlobalEnableAll?: () => void;
+  onGlobalDisableAll?: () => void;
 }
 
 export default function SuperadminFeaturesOverviewScopeSelector({
@@ -28,6 +30,8 @@ export default function SuperadminFeaturesOverviewScopeSelector({
   onEnableAll,
   onDisableAll,
   onResetAll,
+  onGlobalEnableAll,
+  onGlobalDisableAll,
 }: ScopeSelectorProps) {
   const isGlobal = selectedTenantId === 'global';
 
@@ -98,9 +102,35 @@ export default function SuperadminFeaturesOverviewScopeSelector({
         {/* Status Pill & Bulk Controls */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isGlobal ? (
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-info-bg text-info-text border border-border font-semibold">
-              <Shield size={14} /> Level 1: Global Platform Switches & Base Plan Matrix
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-info-bg text-info-text border border-border font-semibold">
+                <Shield size={14} /> Level 1: Global Platform Switches & Base Plan Matrix
+              </span>
+              {onGlobalEnableAll && onGlobalDisableAll && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="superadmin_features-global-enable-all"
+                    onClick={onGlobalEnableAll}
+                    title="Enable all modules across Platform Default & all plans in active tab"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  >
+                    <CheckCheck size={13} />
+                    <span>Enable All</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="superadmin_features-global-disable-all"
+                    onClick={onGlobalDisableAll}
+                    title="Disable all non-core modules across Platform Default in active tab"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  >
+                    <Ban size={13} />
+                    <span>Disable All</span>
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warning-bg text-warning-text border border-border font-bold">

@@ -186,11 +186,11 @@ export class ManagerMembersDirectoryReadRepository {
       branchParams,
     )) as Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
     const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum${branchClause} ORDER BY seat_code ASC, id ASC LIMIT 1000`,
+      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum${branchClause} ORDER BY CASE WHEN seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(seat_code, '[0-9]+$', '') ELSE seat_code END ASC, CASE WHEN seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC, seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; seatCode: string }>;
     const availableLockers = (await manager.query(
-      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum${branchClause} ORDER BY locker_code ASC, id ASC LIMIT 1000`,
+      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum${branchClause} ORDER BY CASE WHEN locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(locker_code, '[0-9]+$', '') ELSE locker_code END ASC, CASE WHEN locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC, locker_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; lockerCode: string }>;
 

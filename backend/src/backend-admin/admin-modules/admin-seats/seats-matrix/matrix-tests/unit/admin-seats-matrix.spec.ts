@@ -111,7 +111,8 @@ describe('AdminSeatsMatrix unit suite', () => {
     const res = await service.getMatrix(LIB_ID, BRANCH_ID, { page: 1, limit: 25 });
     assert.equal(res.meta?.total, 4);
     assert.equal(queries[1].includes("status = 'ACTIVE'::public.admin_members_status_enum"), true);
-    assert.equal(queries[1].includes('ORDER BY s.seat_code ASC, s.id ASC'), true);
+    assert.equal(queries[1].includes("REGEXP_REPLACE(s.seat_code, '[0-9]+$', '')"), true);
+    assert.equal(queries[1].includes('s.seat_code ASC, s.id ASC'), true);
   });
 
   it('enforces 401, FOR UPDATE lock, active-member conflict, audit, and outbox in updateStatus', async () => {

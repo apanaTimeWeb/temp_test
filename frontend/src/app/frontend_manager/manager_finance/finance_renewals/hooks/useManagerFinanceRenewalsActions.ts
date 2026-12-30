@@ -8,6 +8,7 @@ import type { RenewalCheckoutSubmission } from '@/app/frontend_manager/manager_f
 import { formatRenewalMinorInr, openRenewalWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { resolveRenewalsErrorKey, type RenewalsErrorMessageKey } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsFormatting';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -134,7 +135,13 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
   const handleRemindStudent = async (studentName: string) => {
     const student = renewalsList.find((r) => r.studentName === studentName);
     if (!student) return;
-    const msgText = `Hello ${student.studentName}, your Library subscription (${student.smartId} • ${student.plan}) ${student.daysLeft < 0 ? `expired ${Math.abs(student.daysLeft)} days ago` : `expires in ${student.daysLeft} days`}. Amount due: ${formatRenewalMinorInr(student.due)}. Please renew to maintain your seat access. — Library Administration`;
+    const sessionUser = getCurrentUser('manager');
+    const libName = sessionUser?.libraryName?.trim();
+    const branchName = sessionUser?.branchName?.trim();
+    const orgLabel = libName && branchName && libName.toLowerCase() !== branchName.toLowerCase()
+      ? `${libName} (${branchName})`
+      : libName || branchName || 'Library';
+    const msgText = `Hello ${student.studentName}, your ${orgLabel} subscription (${student.smartId} • ${student.plan}) ${student.daysLeft < 0 ? `expired ${Math.abs(student.daysLeft)} days ago` : `expires in ${student.daysLeft} days`}. Amount due: ${formatRenewalMinorInr(student.due)}. Please renew to maintain your seat access. — ${orgLabel}`;
     const wa = openRenewalWhatsAppReminder((student as { phone?: string }).phone, msgText);
     if (!wa.ok) {
       setFeedbackMsg(wa.reason === 'popup_blocked' ? tManagerUi('whatsapp_popup_blocked') : tManagerUi('whatsapp_invalid_phone'));

@@ -81,6 +81,7 @@ export function mapProfileRowToDomain(
     tenantId: scope.tenantId,
     branchId: scope.branchId,
     userId: scope.userId,
+    photoUrl: row.has_photo ? '/api/v1/manager/navigation/profile/photo' : null,
   };
 }
 
@@ -100,5 +101,6 @@ export function mapProfileDomainToDto(
     tenantId: model.tenantId,
     branchId: model.branchId,
     userId: model.userId,
+    photoUrl: model.photoUrl,
   };
 }

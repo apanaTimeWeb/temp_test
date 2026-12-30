@@ -3,6 +3,7 @@
 import React from 'react';
 import { Key, ShieldCheck, X } from 'lucide-react';
 import { SUPERADMIN_SUPPORT_ACCESS_DURATIONS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSupportTicketsGrantAccessModalProps {
   showGrantAccessModal: boolean;
@@ -40,7 +41,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
   if (!showGrantAccessModal) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
       onMouseDown={(e) => { if (e.target === e.currentTarget) setShowGrantAccessModal(false); }}
     >
@@ -150,6 +151,6 @@ export default function SuperadminSupportTicketsGrantAccessModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

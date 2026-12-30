@@ -56,9 +56,10 @@ export function evaluateSubscriptionStanding(
   return 'NORMAL';
 }
 
-/** Normalizes arbitrary plan tier_type / name values conservatively (unknown/CUSTOM -> 'Starter'). */
+/** Normalizes arbitrary plan tier_type / name values preserving explicit CUSTOM tier. */
 export function normalizePlanTier(raw: string | null | undefined): FeaturePlanTier {
   const value = (raw ?? '').trim().toUpperCase();
+  if (value === 'CUSTOM' || value.includes('CUSTOM')) return 'Custom';
   if (value === 'ENTERPRISE' || value.includes('ENTERPRISE')) return 'Enterprise';
   if (value === 'PROFESSIONAL' || value === 'PRO' || value.includes('PROFESSIONAL') || /\bPRO\b/.test(value)) {
     return 'Professional';
@@ -83,10 +84,11 @@ export function isOverrideExpired(expiresAt: string | null | undefined, nowMs: n
 
 function isPlanAllowed(
   tier: FeaturePlanTier,
-  state: Pick<FeatureModuleStateEntry, 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed'>,
+  state: Pick<FeatureModuleStateEntry, 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed' | 'customPlanAllowed'>,
 ): boolean {
   if (tier === 'Starter') return state.starterPlanAllowed;
   if (tier === 'Professional') return state.professionalPlanAllowed;
+  if (tier === 'Custom') return Boolean(state.customPlanAllowed);
   return state.enterprisePlanAllowed;
 }
 
