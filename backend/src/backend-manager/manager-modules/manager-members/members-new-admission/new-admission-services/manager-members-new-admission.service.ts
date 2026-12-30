@@ -124,6 +124,15 @@ export class ManagerMembersNewAdmissionService {
       const data = await ds.transaction(async (em) => {
         await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
         const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
+        if (dob && dob > businessDate) {
+          throw new ManagerNewAdmissionValidationException('Date of birth cannot be in the future');
+        }
+        if (promiseDueDate && promiseDueDate < businessDate) {
+          throw new ManagerNewAdmissionValidationException('Promise due date cannot be in the past');
+        }
+        if ((dto.dueFeeMinor ?? 0) > 0 && !promiseDueDate) {
+          throw new ManagerNewAdmissionValidationException('Promise due date is required when there is a pending due fee');
+        }
         return this.repository.admitMember(em, validLibraryId, sanitizedDto, undefined, scopedActor, businessDate);
       });
       return {

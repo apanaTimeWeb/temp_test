@@ -9,6 +9,12 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import {
+  isCorePasswordReused,
+  loadCorePlatformPasswordPolicy,
+  validateCorePasswordComplexity,
+} from '@/core/security/core-password-policy.helper.js';
+
 import { ADMIN_SETTINGS_PROFILE_EVENTS } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile-events.constants.js';
 import {
   ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY,
@@ -280,11 +286,20 @@ export class AdminSettingsProfileService {
         if (!user || !user.password_hash || !verifyScryptPassword(dto.currentPassword, user.password_hash)) {
           throw new AdminSettingsProfileValidationException('Current password is incorrect', { currentPassword: ['Current password is incorrect'] });
         }
+        const policy = await loadCorePlatformPasswordPolicy(manager);
+        const policyViolation = validateCorePasswordComplexity(dto.newPassword, policy);
+        if (policyViolation) {
+          throw new AdminSettingsProfileValidationException(policyViolation, { newPassword: [policyViolation] });
+        }
+        if (await isCorePasswordReused(manager, verifiedActor.actorId, dto.newPassword, user.password_hash, policy.preventHistoryCount)) {
+          const msg = `New password cannot match your current password or any of your last ${policy.preventHistoryCount} passwords`;
+          throw new AdminSettingsProfileValidationException(msg, { newPassword: [msg] });
+        }
         const rawSid = actor?.sessionId;
         const exceptSessionId = typeof rawSid === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSid)
           ? rawSid
           : undefined;
-        await this.writeRepository.updateUserPassword(manager, verifiedActor.actorId, hashScryptPassword(dto.newPassword), exceptSessionId);
+        await this.writeRepository.updateUserPassword(manager, verifiedActor.actorId, hashScryptPassword(dto.newPassword), exceptSessionId, user.password_hash, policy.preventHistoryCount);
         await this.recordMutation(manager, {
           libraryId: scopedLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_PROFILE_EVENTS.PASSWORD_CHANGED,
           resourceType: 'users', resourceId: verifiedActor.actorId, requestId,
@@ -315,6 +330,9 @@ export class AdminSettingsProfileService {
   async revokeSession(actor: AdminSettingsProfileActor | undefined, sessionId: string, libraryId?: string): Promise<ApiSuccess<{ id: string }>> {
     const verifiedActor = this.assertActor(actor);
     const trimmedSessionId = this.assertUuid(sessionId, 'Valid sessionId UUID is required', 'sessionId');
+    if (actor?.sessionId && actor.sessionId.trim().toLowerCase() === trimmedSessionId) {
+      throw new AdminSettingsProfileConflictException('Cannot revoke your current active session. Use Sign Out instead.');
+    }
     const ds = this.assertDb();
     const requestId = randomUUID();
     const scopedLibraryId = this.optionalLibraryId(libraryId);

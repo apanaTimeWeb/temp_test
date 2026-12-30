@@ -51,6 +51,7 @@ export function mapAdminCouponsApiRecords(records: readonly AdminCouponsApiRecor
       ...(resolvedAmountUnit ? { amountUnit: resolvedAmountUnit } : {}),
       ...(typeof record.usedCount === 'number' ? { usedCount: record.usedCount } : {}),
       ...(typeof record.maxUses === 'number' ? { maxUses: record.maxUses } : {}),
+      ...(typeof record.validFrom === 'string' && record.validFrom.length > 0 ? { validFrom: record.validFrom.slice(0, 10) } : {}),
       ...(typeof record.validUntil === 'string' && record.validUntil.length > 0 ? { expiry: record.validUntil.slice(0, 10) } : {}),
       ...(typeof record.branchApplicability === 'string' && record.branchApplicability.length > 0 ? { branchApplicability: record.branchApplicability } : {}),
       status: resolveAdminCouponsStatus(record.status, record.isActive),
@@ -134,6 +135,7 @@ export async function createAdminCoupon(
     discountValue: number;
     currency?: string;
     maxUses?: number;
+    validFrom?: string;
     validUntil?: string;
     branchApplicability?: string;
   },
@@ -156,7 +158,7 @@ export async function createAdminCoupon(
 
 export async function updateAdminCoupon(
   id: string,
-  payload: { status?: 'ACTIVE' | 'EXPIRED' | 'DISABLED'; maxUses?: number; validUntil?: string },
+  payload: { status?: 'ACTIVE' | 'EXPIRED' | 'DISABLED'; maxUses?: number; validFrom?: string; validUntil?: string },
   idempotencyKey: string,
 ): Promise<AdminCouponsCoupon> {
   const detailFn = ADMIN_MEMBERS_COUPONS_API.DETAIL;

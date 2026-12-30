@@ -78,6 +78,7 @@ export default function AdminCouponsPage() {
           discountType: values.type === 'Percent' ? 'PERCENT' : 'FLAT',
           discountValue: Math.round(values.discount),
           maxUses: values.maxUses,
+          ...(values.validFrom ? { validFrom: values.validFrom } : {}),
           validUntil: values.expiry,
           branchApplicability: values.branchApplicability || 'All Branches',
         },

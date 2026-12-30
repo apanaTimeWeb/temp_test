@@ -83,8 +83,9 @@ export default function SuperadminLibrariesProfileSecurityCard({
       setNewPassword('');
       setConfirmPassword('');
     } catch (err) {
+      const detail = err instanceof Error && err.message.trim().length > 0 ? err.message.trim() : tCopy('COPY.PROFILE_PWD_ERR_FAILED');
       setPasswordStatus({
-        message: `${tCopy('COPY.PROFILE_PWD_ERR_FAILED')}${formatProfileConfigurationErrorTag(err)}`,
+        message: `${detail}${formatProfileConfigurationErrorTag(err)}`,
         isError: true,
       });
     }
@@ -210,7 +211,7 @@ export default function SuperadminLibrariesProfileSecurityCard({
 
           <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-text-secondary">
             <span className="font-semibold text-text-primary">{tCopy('COPY.PROFILE_PWD_CHECKLIST')}</span>
-            <span className={`inline-flex items-center gap-1 ${newPassword.length >= 8 ? 'text-success-text font-medium' : 'text-text-secondary'}`}>
+            <span className={`inline-flex items-center gap-1 ${newPassword.length >= 12 ? 'text-success-text font-medium' : 'text-text-secondary'}`}>
               <Check size={13} aria-hidden="true" /> {tCopy('COPY.PROFILE_PWD_RULE_LEN')}
             </span>
             <span className={`inline-flex items-center gap-1 ${/[0-9]/.test(newPassword) ? 'text-success-text font-medium' : 'text-text-secondary'}`}>

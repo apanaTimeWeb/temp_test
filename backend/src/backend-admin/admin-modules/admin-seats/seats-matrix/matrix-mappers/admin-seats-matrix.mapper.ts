@@ -41,6 +41,32 @@ export function mapMatrixCellRow(r: MatrixCellSqlRow, nowMs = Date.now()): Admin
       ? (expMs < nowMs ? 'expired' : expMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied')
       : 'occupied';
   }
+  const rawAllocs = r.shift_allocations && typeof r.shift_allocations === 'object' ? r.shift_allocations : null;
+  let shiftAllocations: AdminSeatsMatrixCellDomain['shiftAllocations'];
+  if (rawAllocs) {
+    const mapped: Record<string, NonNullable<AdminSeatsMatrixCellDomain['shiftAllocations']>[string]> = {};
+    for (const [key, v] of Object.entries(rawAllocs)) {
+      if (!v || typeof v !== 'object') continue;
+      const aExp = formatMatrixDateOnly(v.expiryDate);
+      const aMs = aExp ? Date.parse(`${aExp}T23:59:59Z`) : NaN;
+      const aStatus: 'occupied' | 'expiring' | 'expired' = Number.isFinite(aMs)
+        ? (aMs < nowMs ? 'expired' : aMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied')
+        : 'occupied';
+      mapped[key] = {
+        studentName: v.studentName ?? null,
+        memberCode: v.memberCode ?? null,
+        phone: v.phone ?? null,
+        shiftId: v.shiftId ?? null,
+        shiftName: v.shiftName ?? key,
+        planName: v.planName ?? null,
+        lockerCode: v.lockerCode ?? null,
+        validFrom: formatMatrixDateOnly(v.validFrom),
+        expiryDate: aExp,
+        occupancyStatus: aStatus,
+      };
+    }
+    if (Object.keys(mapped).length > 0) shiftAllocations = mapped;
+  }
   return {
     id: r.id,
     seatCode: r.seat_code,
@@ -58,5 +84,6 @@ export function mapMatrixCellRow(r: MatrixCellSqlRow, nowMs = Date.now()): Admin
     lockerCode: r.locker_code ?? null,
     validFrom,
     expiryDate,
+    ...(shiftAllocations ? { shiftAllocations } : {}),
   };
 }

@@ -115,6 +115,17 @@ export class ManagerFinanceSubscriptionsRepository {
     });
     const expectedNetBig = grossBig - discountBig;
     const paidBig = BigInt(input.amountPaidMinor);
+    if (paidBig > 0n) {
+      const lockedDayRows = (await manager.query(
+        `SELECT id FROM public.admin_daily_settlements
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+            AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, sub.branch_id, input.businessDate.slice(0, 10)],
+      )) as Array<{ id: string }>;
+      if (lockedDayRows.length > 0) {
+        throw new ManagerFinanceSubscriptionsConflictException('Daily settlement for this date is APPROVED and locked; subscription payments cannot be recorded.');
+      }
+    }
     const priorMemberDueBig = parseSafeSubMinor(member.due_fee_minor_text, 'due_fee_minor');
     const cycleDueBig = expectedNetBig > paidBig ? expectedNetBig - paidBig : 0n;
     const nextMemberDueBig = priorMemberDueBig + expectedNetBig > paidBig ? priorMemberDueBig + expectedNetBig - paidBig : 0n;

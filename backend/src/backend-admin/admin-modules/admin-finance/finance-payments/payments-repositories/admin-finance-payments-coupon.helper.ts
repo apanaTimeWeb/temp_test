@@ -24,6 +24,7 @@ export async function redeemCouponAndComputeDiscount(
     `SELECT id, discount_type::text AS discount_type, discount_value, currency, used_count, max_uses
        FROM public.admin_coupons
       WHERE library_id = $1::uuid AND id = $2::uuid AND status::text = 'ACTIVE' AND used_count < max_uses AND deleted_at IS NULL
+        AND (valid_from IS NULL OR valid_from <= COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE))
         AND (valid_until IS NULL OR valid_until >= COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE))
         AND (discount_type::text <> 'FLAT' OR UPPER(COALESCE(currency, 'INR')) = UPPER($3))
         AND (branch_applicability IS NULL OR BTRIM(branch_applicability) = '' OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')

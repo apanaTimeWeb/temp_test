@@ -177,7 +177,7 @@
     "NOTICE_POST_BUTTON": "Post Notice",
     "NOTICE_EDIT_DIALOG_TITLE": "Edit Notice",
     "NOTICE_CREATE_DIALOG_TITLE": "Post Notice",
-    "NOTICE_FORM_DESCRIPTION": "Enter notice details. Saving is unavailable until the approved notice persistence contract is supplied.",
+    "NOTICE_FORM_DESCRIPTION": "Enter notice details, target branch, priority, validity date, and broadcast channels.",
     "NOTICE_TITLE_LABEL": "Title",
     "NOTICE_TITLE_PLACEHOLDER": "Notice title",
     "NOTICE_MESSAGE_LABEL": "Message",

@@ -41,6 +41,27 @@ export class AdminAccountingExpensesRepository {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
   }
 
+  /** Returns the current YYYY-MM-DD business date in the tenant library timezone. */
+  async getTenantTodayIso(manager: EntityManager, libraryId: string): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(timezone), ''), 'Asia/Kolkata'))::date::text AS today
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ today?: string }>;
+    return rows[0]?.today ? rows[0].today.slice(0, 10) : null;
+  }
+
+  /** Returns true if the branch+date already has an APPROVED daily settlement. */
+  async hasApprovedSettlementForDate(manager: EntityManager, libraryId: string, branchId: string, expenseDate: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId, expenseDate],
+    )) as Array<{ id: string }>;
+    return rows.length > 0;
+  }
+
   /** Resolves a non-deleted actor display name by UUID. */
   findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
     return this.readRepo.findActorDisplayName(manager, actorId);

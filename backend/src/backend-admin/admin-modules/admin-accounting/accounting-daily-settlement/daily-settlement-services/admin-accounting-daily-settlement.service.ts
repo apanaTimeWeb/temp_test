@@ -85,7 +85,7 @@ export class AdminAccountingDailySettlementService {
     const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
     const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingSettlementConflictException();
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
+    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
     const errName = err instanceof Error ? err.name : 'UnknownError';
     this.logger.error({ event: 'ADMIN_DAILY_SETTLEMENT_OPERATION_FAILED', errorName: errName, pgCode: code ?? null });
     throw new AdminAccountingSettlementTransactionFailedException();
@@ -152,6 +152,12 @@ export class AdminAccountingDailySettlementService {
         if (!branchOk) throw new AdminAccountingSettlementBranchNotFoundException();
         const resolvedCurrency = (dto.currency ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY).trim().toUpperCase();
         const settlementDate = dto.settlementDate.slice(0, 10);
+        const tenantToday = typeof this.repository.getTenantTodayIso === 'function'
+          ? await this.repository.getTenantTodayIso(manager, validLibraryId)
+          : null;
+        if (tenantToday && settlementDate > tenantToday) {
+          throw new AdminAccountingSettlementValidationException('settlementDate cannot be in the future');
+        }
         // FIN-05: Serialize sibling shift cashbook reads per branch+date inside the transaction before reading sibling shifts.
         await this.repository.acquireBranchDateLock(manager, validLibraryId, branchId, settlementDate);
         const serverCashbook = await this.repository.getServerCashbookSummary(manager, validLibraryId, branchId, settlementDate, resolvedCurrency, dto);

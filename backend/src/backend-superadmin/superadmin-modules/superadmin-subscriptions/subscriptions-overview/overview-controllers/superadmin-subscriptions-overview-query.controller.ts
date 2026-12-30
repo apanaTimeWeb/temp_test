@@ -124,8 +124,9 @@ export class SuperadminSubscriptionsOverviewQueryController {
   @ApiQuery({ name: 'code', required: true, type: String })
   @ApiQuery({ name: 'amount', required: false, type: Number })
   @ApiQuery({ name: 'planId', required: false, type: String })
+  @ApiQuery({ name: 'currency', required: false, type: String })
   @ApiResponse({ status: HttpStatus.OK, description: 'SaaS promotion code validated.' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Promo code inactive, expired, exhausted, ineligible plan, or invalid amount.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Promo code inactive, expired, exhausted, ineligible plan, currency mismatch, or invalid amount.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Promo code not found.' })
   @Get('promotions/validate')
   validatePromotion(
@@ -133,8 +134,9 @@ export class SuperadminSubscriptionsOverviewQueryController {
     @Query('code') code?: string,
     @Query('amount') amount?: string,
     @Query('planId') planId?: string,
+    @Query('currency') currency?: string,
   ) {
-    return this.listQueryService.validatePromotion(this.extractActor(req), code ?? '', parseOptionalAmount(amount), planId);
+    return this.listQueryService.validatePromotion(this.extractActor(req), code ?? '', parseOptionalAmount(amount), planId, currency);
   }
 
   @ApiOperation({ summary: 'Get subscription detail by ID' })

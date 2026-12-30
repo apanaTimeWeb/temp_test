@@ -34,6 +34,7 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
   const [isSoundEnabled, setIsSoundEnabled] = useState(true);
   const [earlyEntryWarning, setEarlyEntryWarning] = useState<EarlyEntryWarningData | null>(null);
   const [lastScanLog, setLastScanLog] = useState<QrRecentScanLog | null>(null);
+  const [lastScanError, setLastScanError] = useState<string | null>(null);
 
   const recentScansQuery = useQuery({
     queryKey: MANAGER_ATTENDANCE_QR_SCANNER_QUERY_KEYS.recentScans(tenantScope),
@@ -71,6 +72,7 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
       const logEntry: QrRecentScanLog = { ...mapped, action: input.action, overrideApplied: mapped.overrideApplied || input.overrideEarly };
       setLastScanLog(logEntry);
       setEarlyEntryWarning(null);
+      setLastScanError(null);
       setManualInput('');
       toast.success(
         tUi(input.action === 'CHECK_IN' ? 'toast_checkin_recorded' : 'toast_checkout_recorded', { name: logEntry.studentName || logEntry.smartId, smartId: logEntry.smartId }),
@@ -83,13 +85,18 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
         const earlyWarning = parseEarlyShiftError(err.rawMessage);
         if (earlyWarning) {
           setEarlyEntryWarning(earlyWarning);
+          setLastScanError(null);
           toast.error(tUi('toast_early_entry_blocked', { name: earlyWarning.studentName, shift: earlyWarning.shiftName, window: earlyWarning.shiftWindow }), { id: `qr-scanner-early-entry-${earlyWarning.smartId}` });
           return;
         }
-        toast.error(tErrors(resolveQrScannerErrorKey(err.statusCode, 'SCAN_FAILED', err.errorCode)), { id: 'qr-scanner-live-error' });
+        const resolved = tErrors(resolveQrScannerErrorKey(err.statusCode, 'SCAN_FAILED', err.errorCode));
+        setLastScanError(resolved);
+        toast.error(resolved, { id: 'qr-scanner-live-error' });
         return;
       }
-      toast.error(tErrors('SCAN_FAILED'), { id: 'qr-scanner-live-error' });
+      const fallback = tErrors('SCAN_FAILED');
+      setLastScanError(fallback);
+      toast.error(fallback, { id: 'qr-scanner-live-error' });
     },
   });
 
@@ -99,9 +106,12 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
         ? (explicitSmartId?.trim() || earlyEntryWarning?.smartId?.trim() || '')
         : (explicitSmartId?.trim() || manualInput.trim());
       if (!target) {
-        toast.error(tUi('toast_empty_input'), { id: 'qr-scanner-empty-input' });
+        const emptyMsg = tUi('toast_empty_input');
+        setLastScanError(emptyMsg);
+        toast.error(emptyMsg, { id: 'qr-scanner-empty-input' });
         return false;
       }
+      setLastScanError(null);
       if (!overrideEarly) {
         const stampKey = `${target.toUpperCase()}:${action}`;
         const now = Date.now();
@@ -126,6 +136,7 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
   return {
     manualInput, setManualInput, isSoundEnabled, setIsSoundEnabled,
     earlyEntryWarning, setEarlyEntryWarning, recentLog, recentScans,
+    lastScanError, clearLastScanError: () => setLastScanError(null),
     isLoading: recentScansQuery.isPending, isError: recentScansQuery.isError,
     recentErrorKey, refetchRecentScans: recentScansQuery.refetch,
     handleManualAction, isScanning: scanMutation.isPending,

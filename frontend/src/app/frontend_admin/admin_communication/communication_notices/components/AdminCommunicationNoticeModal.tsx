@@ -44,6 +44,7 @@ export interface AdminCommunicationNoticeModalProps {
   noticeForm: UseFormReturn<AdminCommunicationNoticeFormValues>;
   branches: readonly AdminBranchItem[];
   isEmergencyMode?: boolean;
+  submitError?: string | null;
   onRequestClose: () => void;
   onDiscard: () => void;
   onStay: () => void;
@@ -57,6 +58,7 @@ export function AdminCommunicationNoticeModal({
   noticeForm,
   branches,
   isEmergencyMode = false,
+  submitError,
   onRequestClose,
   onDiscard,
   onStay,
@@ -70,7 +72,7 @@ export function AdminCommunicationNoticeModal({
 
   return (
     <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) { if (showDiscardDialog) onStay(); else onRequestClose(); } }}>
-      <DialogContent className={`relative w-full overflow-y-auto rounded-xl border p-6 shadow-dialog max-w-2xl space-y-4 bg-overlay text-text-primary ${isEmergency ? 'border-danger' : 'border-border'}`}>
+      <DialogContent className={`relative w-full max-h-[85vh] overflow-y-auto rounded-xl border p-6 shadow-dialog max-w-2xl space-y-4 bg-overlay text-text-primary ${isEmergency ? 'border-danger' : 'border-border'}`}>
         {showDiscardDialog ? (
           <>
             <DialogTitle>{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
@@ -149,6 +151,11 @@ export function AdminCommunicationNoticeModal({
 
             <DialogDescription className="sr-only">{t('NOTICE_FORM_DESCRIPTION')}</DialogDescription>
             <form onSubmit={noticeForm.handleSubmit(onSave)} noValidate className="flex flex-col gap-3.5 space-y-4">
+              {submitError && (
+                <p role="alert" data-testid="admin_communication-notice-modal-error" className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs font-semibold text-danger-text">
+                  {submitError}
+                </p>
+              )}
               <div>
                 <label htmlFor="admin-communication-notice-title" className="uppercase tracking-[0.07em] text-sm font-semibold mb-1 block text-text-primary">
                   {t('NOTICE_TITLE_LABEL')} <span className="text-danger-text">*</span>

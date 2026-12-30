@@ -37,6 +37,10 @@ export class AdminMembersCouponCreateDto {
   @IsOptional() @IsInt() @Min(1) @Max(COUPON_INT4_MAX)
   declare maxUses?: number;
 
+  @ApiPropertyOptional({ example: '2026-01-01', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
+  @IsOptional() @IsString() @Matches(COUPON_ISO_DATE_RE)
+  declare validFrom?: string;
+
   @ApiPropertyOptional({ example: '2027-12-31', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional() @IsString() @Matches(COUPON_ISO_DATE_RE)
   declare validUntil?: string;
@@ -58,6 +62,10 @@ export class AdminMembersCouponUpdateDto {
   @ApiPropertyOptional({ minimum: 1, maximum: COUPON_INT4_MAX })
   @IsOptional() @IsInt() @Min(1) @Max(COUPON_INT4_MAX)
   declare maxUses?: number;
+
+  @ApiPropertyOptional({ example: '2026-01-01', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
+  @IsOptional() @IsString() @Matches(COUPON_ISO_DATE_RE)
+  declare validFrom?: string;
 
   @ApiPropertyOptional({ example: '2027-12-31', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional() @IsString() @Matches(COUPON_ISO_DATE_RE)

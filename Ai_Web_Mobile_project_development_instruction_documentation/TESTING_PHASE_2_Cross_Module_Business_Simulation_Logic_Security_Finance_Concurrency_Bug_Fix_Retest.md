@@ -63,10 +63,10 @@ Always track **ALL counters** side-by-side (never lump `READ_ONLY_VERIFIED` or `
    - Classify each unfinished journey once: `PLANNED` (unstarted), `PARTIAL` (started with runnable checks remaining), or `BLOCKED` (no further required step can run until a named prerequisite is met). `X + planned + partial + blocked = Y`. Derive counts from unique flow IDs on the assessed build. A retest updates the same row. If evidence becomes stale, reopen the affected row and explain the count change.
    - Before changing `Y`, compare a discovery or owner suggestion with existing journeys. Add a case to its existing journey when it shares the same business outcome. For a distinct journey or scope correction, record the affected ID, evidence, reason and old → new total in the roadmap and owner update.
 2. **`Full-Lifecycle Modules F/A`** — modules where **ALL** core state-changing actions (`create/assign`, `update/transfer/swap`, `delete/release/cancel`, `approve/reject/reverse`, plus `race/conflict` on shared resources) AND UI/DB persistence were verified live
-3. **`Read-Only/Partial Modules P/A`** — modules where only `GET 200`, quota `403`, or a subset of actions ran live *(MUST list the exact untested write actions!)*
-4. **`Untested/Unit-Only/Blocked U/A`** — must strictly satisfy **`F + P + U = A`**
+3. **`Read-Only/Partial Modules P/A`** — incomplete modules with some live action evidence, including those where another required action is `BLOCKED_BY_INFRA`. List each outstanding action and reason.
+4. **`Untested/Unit-Only/Blocked U/A`** — modules with no live action evidence. Assign each in-scope module once so `F + P + U = A`. Show blocked actions even when their module is counted in P.
 
-- **Closeout Ban:** Do **NOT** declare Phase 2 *"complete"* / *"done"* / *"sab ho gaya"* if `F < A` without explicitly printing **every `PARTIAL_WRITE` / `READ_ONLY_VERIFIED` / `UNTESTED` / `UNIT_ONLY` / `BLOCKED` module AND its exact untested action names** right in the summary!
+- **Closeout:** While `F < A`, report Phase 2 coverage as incomplete. Name each incomplete module and its outstanding actions, proof or prerequisites. Disclosing a blocker does not satisfy its release criterion.
 
 ### Gate C — Mandatory High-Risk Domain Checklist (Auto-Probe)
 For **every** project, explicitly scan the codebase and mark each capability below `APPLICABLE (Flow ID)` or `N/A (evidenced absent)` — **never assume "core flows covered it"**:
@@ -102,7 +102,7 @@ In addition to the Module Coverage Matrix, programmatically extract **every `POS
 | Module | Verb + Route | Action Name | Tested Live? | Race / Rule Check | DB/UI Verified? | Status |
 |---|---|---|---|---|---|---|
 
-- **Strict Rule:** A module reaches **`FULL_LIFECYCLE_VERIFIED`** ONLY when **every core business mutation** in that module's Action Matrix is `PASS` (or explicitly documented `N/A` / `BLOCKED_BY_INFRA`). Any missed button/route (e.g., `locker assign`, `seat swap`, `deposit forfeit`, `fine waive`) stays visible in the `PARTIAL_WRITE` count until actually run!
+- **Full-lifecycle verdict:** Count a module in `FULL_LIFECYCLE_VERIFIED` only after every applicable required action and its required effects pass live on the assessed build. Exclude a check as `N/A` only with evidence that it does not apply. Keep an applicable action with an unavailable dependency `BLOCKED_BY_INFRA`; use Gate B to count its module in P or U until verification passes.
 
 ### Gate E — Anti-False-Positive Test Assertion Rule
 1. **Never treat `404` (wrong route) or generic DTO `400` (`VALIDATION.DTO.FAILED` / unknown field) as proof of a privacy, auth, or magic-bytes check.** Always assert:

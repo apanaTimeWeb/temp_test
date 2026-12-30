@@ -132,7 +132,9 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
           </div>
           {errors.currentPassword && (
             <p id="admin-profile-current-password-error" className="flex items-center gap-1 text-xs font-medium text-danger-text" role="alert">
-              {t(getAdminProfileValidationMessageKey('currentPassword', errors.currentPassword.type))}
+              {errors.currentPassword.type === 'server' && errors.currentPassword.message
+                ? errors.currentPassword.message
+                : t(getAdminProfileValidationMessageKey('currentPassword', errors.currentPassword.type))}
             </p>
           )}
         </div>
@@ -230,7 +232,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
           <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-text-secondary">
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              {tOr('PASSWORD_REQ_LENGTH', 'Minimum 8 characters (max 128)')}
+              {tOr('PASSWORD_REQ_LENGTH', 'Minimum 12 characters (max 128)')}
             </li>
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />

@@ -245,6 +245,13 @@ export class AdminStaffPayrollService {
       ) {
         throw new AdminStaffPayrollForbiddenException('Maker-checker violation: payroll creator cannot disburse it without a distinct approver or LIBRARY_OWNER');
       }
+      const bank = existing.staff_bank_details;
+      if (dto.paymentMethod === 'UPI' && !bank?.upiId?.trim()) {
+        throw new AdminStaffPayrollValidationException('Staff member has no UPI ID on file for UPI disbursement');
+      }
+      if (dto.paymentMethod === 'BANK_TRANSFER' && !(bank?.bankName?.trim() && bank?.accountNoMasked?.trim() && bank?.ifsc?.trim())) {
+        throw new AdminStaffPayrollValidationException('Staff member is missing required bank details for BANK_TRANSFER disbursement');
+      }
       const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
       if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
       let entryDate: string | null = null;

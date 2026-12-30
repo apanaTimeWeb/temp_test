@@ -137,6 +137,9 @@ export class AdminSeatsMatrixService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validSeatId, validBranchId);
         if (!existing) throw new AdminSeatsMatrixNotFoundException('Seat not found');
+        if (dto.status === 'OCCUPIED' && !(await this.repository.hasActiveMember(manager, validLibraryId, validSeatId))) {
+          throw new AdminSeatsMatrixValidationException('Cannot manually mark a seat as OCCUPIED without an active member assigned');
+        }
         if ((dto.status === 'FREE' || dto.status === 'MAINTENANCE' || dto.status === 'BROKEN') && (await this.repository.hasActiveMember(manager, validLibraryId, validSeatId))) {
           throw new AdminSeatsMatrixConflictException(`Seat has an active member assigned; vacate seat before marking ${dto.status}`);
         }

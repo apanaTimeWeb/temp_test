@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { recordCorePasswordHistory } from '@/core/security/core-password-policy.helper.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -145,11 +146,19 @@ export class AdminSettingsProfileWriteRepository {
   /**
    * [Scope: MASTER_DB] Updates user password hash, clears temp flag, checks 0-row, and revokes other active sessions.
    */
-  async updateUserPassword(manager: EntityManager, userId: string, passwordHash: string, exceptSessionId?: string): Promise<void> {
+  async updateUserPassword(
+    manager: EntityManager,
+    userId: string,
+    passwordHash: string,
+    exceptSessionId?: string,
+    previousPasswordHash?: string | null,
+    keepHistoryCount = 10,
+  ): Promise<void> {
     const updated = extractReturningRows(await manager.query(
       `UPDATE public.users
        SET password_hash = $1,
            is_temporary_password = false,
+           password_changed_at = clock_timestamp(),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $2::uuid AND deleted_at IS NULL
@@ -158,6 +167,9 @@ export class AdminSettingsProfileWriteRepository {
     )) as Array<{ id: string }>;
     if (updated.length === 0) {
       throw new AdminSettingsProfileTransactionFailedException();
+    }
+    if (previousPasswordHash) {
+      await recordCorePasswordHistory(manager, userId, previousPasswordHash, keepHistoryCount);
     }
     const revokeParams: unknown[] = [userId];
     // Revoke ALL active sessions (including current) on password change for security (Item 7).

@@ -62,6 +62,15 @@ export async function fulfillPaymentPromiseTx(
   if (amountBig > currentDueBig) {
     throw new ManagerFinancePaymentPromisesValidationException('Promised amount exceeds current member due balance');
   }
+  const lockedDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, promise.branch_id, businessDate.slice(0, 10)],
+  )) as Array<{ id: string }>;
+  if (lockedDayRows.length > 0) {
+    throw new ManagerFinancePaymentPromisesConflictException('Daily settlement for this date is APPROVED and locked; promise payments cannot be recorded.');
+  }
 
   const paymentId = randomUUID();
   const receiptNumber = `RCP-PTP-${businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;

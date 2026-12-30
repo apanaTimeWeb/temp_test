@@ -24,6 +24,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
 > = ({ isOpen, onClose, onCreateWebhook, isCreating = false }) => {
   const [newUrl, setNewUrl] = useState('');
   const [newDesc, setNewDesc] = useState('');
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [selectedEvents, setSelectedEvents] = useState<WebhookEventName[]>([
     'tenant.created',
     'payment.success',
@@ -31,24 +32,54 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
 
   if (!isOpen) return null;
 
+  const validateWebhookUrl = (raw: string): string | null => {
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== 'https:') return 'Webhook URL must use HTTPS.';
+      const host = parsed.hostname.toLowerCase();
+      if (
+        host === 'localhost' || host === '::1' || host.endsWith('.local') ||
+        /^127\./.test(host) || /^10\./.test(host) || /^169\.254\./.test(host) ||
+        /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+      ) {
+        return 'Webhook URL must not target private, loopback, or metadata hosts.';
+      }
+      return null;
+    } catch {
+      return 'Enter a valid HTTPS webhook URL.';
+    }
+  };
+
   const handleToggleEvent = (ev: WebhookEventName) => {
     setSelectedEvents((prev) =>
       prev.includes(ev) ? prev.filter((e) => e !== ev) : [...prev, ev]
     );
   };
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newUrl.trim() || !newDesc.trim() || selectedEvents.length === 0) return;
-    onCreateWebhook({
-      url: newUrl.trim(),
-      description: newDesc.trim(),
-      events: selectedEvents,
-      isActive: true,
-    });
-    setNewUrl('');
-    setNewDesc('');
-    onClose();
+    const trimmedUrl = newUrl.trim();
+    const trimmedDesc = newDesc.trim();
+    if (!trimmedUrl || !trimmedDesc || selectedEvents.length === 0) return;
+    const validationErr = validateWebhookUrl(trimmedUrl);
+    if (validationErr) {
+      setUrlError(validationErr);
+      return;
+    }
+    setUrlError(null);
+    try {
+      await Promise.resolve(onCreateWebhook({
+        url: trimmedUrl,
+        description: trimmedDesc,
+        events: selectedEvents,
+        isActive: true,
+      }));
+      setNewUrl('');
+      setNewDesc('');
+      onClose();
+    } catch (err) {
+      setUrlError(err instanceof Error ? err.message : 'Unable to save webhook endpoint.');
+    }
   };
 
   return (
@@ -74,19 +105,27 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
           </button>
         </div>
 
-        <form onSubmit={handleCreateSubmit} className="mt-4 space-y-3.5 text-xs">
+        <form onSubmit={(e) => { void handleCreateSubmit(e); }} noValidate className="mt-4 space-y-3.5 text-xs">
           <div>
-            <label className="block font-medium text-text-primary mb-1">
+            <label htmlFor="webhook-target-url" className="block font-medium text-text-primary mb-1">
               Webhook Target URL (HTTPS only)
             </label>
-            <input maxLength={100}
+            <input maxLength={255}
+              id="webhook-target-url"
               type="url"
               required
               value={newUrl}
-              onChange={(e) => setNewUrl(e.target.value)}
+              onChange={(e) => { setNewUrl(e.target.value); if (urlError) setUrlError(null); }}
+              aria-invalid={Boolean(urlError)}
+              aria-describedby={urlError ? 'webhook-target-url-error' : undefined}
               placeholder="https://api.yourdomain.com/webhooks/listen"
-              className="w-full font-mono rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className={`w-full font-mono rounded-xl border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${urlError ? 'border-danger' : 'border-border'}`}
             />
+            {urlError ? (
+              <p id="webhook-target-url-error" role="alert" className="mt-1 text-xs font-medium text-danger-text">
+                {urlError}
+              </p>
+            ) : null}
           </div>
 
           <div>

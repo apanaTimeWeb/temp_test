@@ -115,7 +115,10 @@ describe('AdminSettingsProfile unit suite', () => {
       writeAuditLog: async () => { auditCount += 1; },
       writeOutboxEvent: async (_m: EntityManager, e: { eventType: string }) => { events.push(e.eventType); },
     } as unknown as AdminSettingsProfileWriteRepository;
-    const ds = { isInitialized: true, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager) } as unknown as DataSource;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({ query: async () => [] } as unknown as EntityManager),
+    } as unknown as DataSource;
     const service = new AdminSettingsProfileService(ds, readRepo, writeRepo, mapper, {} as AdminSettingsProfileSubscriptionRepository);
 
     await assert.rejects(() => service.updateProfile(LIB_ID, { libraryName: 'A' }), AdminSettingsProfileUnauthorizedException);
@@ -170,7 +173,10 @@ describe('AdminSettingsProfile unit suite', () => {
         outboxPayloads.push(e);
       },
     } as unknown as AdminSettingsProfileWriteRepository;
-    const ds = { isInitialized: true, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager) } as unknown as DataSource;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({ query: async () => [] } as unknown as EntityManager),
+    } as unknown as DataSource;
     const service = new AdminSettingsProfileService(ds, readRepo, writeRepo, mapper, {} as AdminSettingsProfileSubscriptionRepository);
 
     await assert.rejects(() => service.changePassword(undefined, {}), AdminSettingsProfileUnauthorizedException);
@@ -187,7 +193,7 @@ describe('AdminSettingsProfile unit suite', () => {
       AdminSettingsProfileValidationException,
     );
 
-    const ok = await service.changePassword(ACTOR, { currentPassword: 'OldPass123', newPassword: 'NewPass123', confirmPassword: 'NewPass123' }, LIB_ID);
+    const ok = await service.changePassword(ACTOR, { currentPassword: 'OldPass123', newPassword: 'NewPass123!', confirmPassword: 'NewPass123!' }, LIB_ID);
     assert.equal(ok.data.updated, true);
     assert.ok(updatedHash.includes(':'));
     assert.equal(auditCount, 1);
@@ -199,7 +205,10 @@ describe('AdminSettingsProfile unit suite', () => {
     const mapper = new AdminSettingsProfileMapper();
     const events: string[] = [];
     let auditCount = 0;
-    const ds = { isInitialized: true, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager) } as unknown as DataSource;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({ query: async () => [] } as unknown as EntityManager),
+    } as unknown as DataSource;
     const notFoundService = new AdminSettingsProfileService(
       ds, {} as AdminSettingsProfileReadRepository,
       { revokeUserSession: async () => null } as unknown as AdminSettingsProfileWriteRepository,

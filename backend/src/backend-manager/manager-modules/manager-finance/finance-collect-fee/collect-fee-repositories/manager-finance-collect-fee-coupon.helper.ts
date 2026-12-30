@@ -23,6 +23,9 @@ function assertCouponUsable(
   if (coupon.status !== 'ACTIVE') {
     throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
   }
+  if (coupon.is_not_yet_valid) {
+    throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" is not valid until ${coupon.valid_from}`);
+  }
   if (coupon.is_expired) {
     throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);
   }
@@ -57,12 +60,15 @@ export async function validateCouponQuery(
   if (!cleanCode) throw new ManagerFinanceCollectFeeValidationException('Coupon code is required');
 
   let resolvedBranchId = input.branchId ?? null;
-  if (!resolvedBranchId && input.memberId) {
+  let memberCurrency: string | null = null;
+  if (input.memberId) {
     const mRows = (await manager.query(
-      `SELECT branch_id::text AS branch_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      `SELECT branch_id::text AS branch_id, UPPER(COALESCE(NULLIF(BTRIM(currency), ''), 'INR')) AS currency
+         FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
       [libraryId, input.memberId],
-    )) as Array<{ branch_id: string | null }>;
-    resolvedBranchId = mRows[0]?.branch_id ?? null;
+    )) as Array<{ branch_id: string | null; currency?: string | null }>;
+    if (!resolvedBranchId) resolvedBranchId = mRows[0]?.branch_id ?? null;
+    memberCurrency = mRows[0]?.currency ?? null;
   }
   if (actor.actorBranchId && resolvedBranchId && resolvedBranchId !== actor.actorBranchId) {
     throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
@@ -80,8 +86,9 @@ export async function validateCouponQuery(
   const lock = forUpdate ? 'FOR UPDATE' : '';
   const rows = (await manager.query(
     `SELECT id::text AS id, code, discount_type::text AS discount_type, discount_value, currency,
-            used_count, max_uses, valid_until::text AS valid_until, branch_applicability,
-            status::text AS status, (valid_until < $3::date) AS is_expired
+            used_count, max_uses, valid_from::text AS valid_from, valid_until::text AS valid_until, branch_applicability,
+            status::text AS status, (valid_until < $3::date) AS is_expired,
+            (valid_from IS NOT NULL AND valid_from > $3::date) AS is_not_yet_valid
        FROM public.admin_coupons
       WHERE library_id = $1::uuid AND UPPER(BTRIM(code)) = UPPER(BTRIM($2)) AND deleted_at IS NULL
       LIMIT 1 ${lock}`,
@@ -93,6 +100,12 @@ export async function validateCouponQuery(
   }
 
   assertCouponUsable(coupon, resolvedBranchId, branchName);
+  const couponCurrency = (coupon.currency || 'INR').trim().toUpperCase();
+  if (coupon.discount_type === 'FLAT' && memberCurrency && couponCurrency !== memberCurrency) {
+    throw new ManagerFinanceCollectFeeValidationException(
+      `Coupon "${coupon.code}" currency (${couponCurrency}) does not match member currency (${memberCurrency})`,
+    );
+  }
   const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
   const discountValue = Number(coupon.discount_value);
   return {

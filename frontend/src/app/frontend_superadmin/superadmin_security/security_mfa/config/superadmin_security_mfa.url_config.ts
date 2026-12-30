@@ -29,6 +29,10 @@ export const SUPERADMIN_SECURITY_MFA_API = {
   RECOVERY_CODES: '/api/v1/superadmin/security/mfa/recovery-codes',
   REGENERATE_RECOVERY_CODES: '/api/v1/superadmin/security/mfa/recovery-codes/regenerate',
   ENROLLMENTS: '/api/v1/superadmin/security/mfa/enrollments',
+  SELF_STATUS: '/api/v1/superadmin/security/mfa/self/status',
+  SELF_SETUP: '/api/v1/superadmin/security/mfa/self/setup',
+  SELF_VERIFY: '/api/v1/superadmin/security/mfa/self/verify',
+  SELF_DISABLE: '/api/v1/superadmin/security/mfa/self/disable',
   TEST_AUTH: (id: string) =>
     `/api/v1/superadmin/security/mfa/enrollments/${encodeURIComponent(id)}/test-auth`,
 } as const;

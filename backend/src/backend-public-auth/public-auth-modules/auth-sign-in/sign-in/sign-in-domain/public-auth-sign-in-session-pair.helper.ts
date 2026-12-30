@@ -23,6 +23,7 @@ export interface IssueSessionTokenPairInput {
   readonly branchId?: string;
   readonly idempotencyKey: string | null;
   readonly mustChangePassword: boolean;
+  readonly mfaEnrollmentRequired?: boolean;
   readonly timezone?: string;
   readonly libraryName?: string;
   readonly branchName?: string;
@@ -53,6 +54,7 @@ export function issueSessionTokenPair(
       libraryId: input.libraryId,
       branchId: input.branchId,
       mustChangePassword: input.mustChangePassword,
+      ...(input.mfaEnrollmentRequired ? { mfaEnrollmentRequired: true } : {}),
     },
     runtimeConfig.jwtSecret,
   );
@@ -82,6 +84,7 @@ export function issueSessionTokenPair(
       refreshExpiresAt,
       idempotencyKey: input.idempotencyKey,
       mustChangePassword: input.mustChangePassword,
+      ...(input.mfaEnrollmentRequired ? { mfaEnrollmentRequired: true } : {}),
       ...(input.timezone ? { timezone: input.timezone } : {}),
       ...(input.libraryName ? { libraryName: input.libraryName } : {}),
       ...(input.branchName ? { branchName: input.branchName } : {}),

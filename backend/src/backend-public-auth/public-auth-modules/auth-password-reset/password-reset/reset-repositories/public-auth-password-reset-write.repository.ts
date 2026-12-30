@@ -91,12 +91,34 @@ export class PublicAuthPasswordResetWriteRepository {
   async updateUserPassword(manager: EntityManager, userId: string, newPasswordHash: string): Promise<boolean> {
     const updated = extractReturningRows<{ id: string }>(await manager.query(
       `UPDATE public.users
-       SET password_hash = $2, is_temporary_password = false, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       SET password_hash = $2, is_temporary_password = false, password_changed_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE id = $1::uuid AND deleted_at IS NULL
        RETURNING id::text AS id`,
       [userId, newPasswordHash],
     ));
     return Boolean(updated[0]);
+  }
+
+  /** Stores a previous password hash in `public.user_password_history` and prunes older rows (best-effort if 42P01). */
+  async recordPasswordHistory(manager: EntityManager, userId: string, previousHash: string, keepCount: number): Promise<void> {
+    if (!previousHash) return;
+    const safeKeep = Math.min(Math.max(keepCount, 10), 25);
+    try {
+      await manager.query(
+        `INSERT INTO public.user_password_history (id, user_id, password_hash) VALUES ($1::uuid, $2::uuid, $3)`,
+        [randomUUID(), userId, previousHash],
+      );
+      await manager.query(
+        `DELETE FROM public.user_password_history
+          WHERE user_id = $1::uuid AND id NOT IN (
+            SELECT id FROM public.user_password_history WHERE user_id = $1::uuid ORDER BY created_at DESC LIMIT $2
+          )`,
+        [userId, safeKeep],
+      );
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code !== '42P01') throw err;
+    }
   }
 
   /**

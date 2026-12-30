@@ -107,9 +107,16 @@ export async function resolvePlanForRenewalTx(
   if (plan.status && plan.status.toUpperCase() !== 'ACTIVE') {
     throw new ManagerFinanceRenewalsConflictException('Selected membership plan is inactive');
   }
-  if (branchId && plan.branch_applicability && plan.branch_applicability.trim() && plan.branch_applicability.trim().toUpperCase() !== 'ALL') {
-    const allowedBranches = plan.branch_applicability.split(',').map((b) => b.trim().toLowerCase()).filter(Boolean);
-    if (!allowedBranches.includes(branchId.trim().toLowerCase())) {
+  if (branchId && plan.branch_applicability && plan.branch_applicability.trim() && plan.branch_applicability.trim().toUpperCase() !== 'ALL' && plan.branch_applicability.trim().toUpperCase() !== 'ALL BRANCHES') {
+    const brRows = (await manager.query(
+      `SELECT LOWER(id::text) AS id, LOWER(COALESCE(name, '')) AS name, LOWER(COALESCE(code, '')) AS code
+         FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId],
+    )) as Array<{ id: string; name: string; code: string }>;
+    const allowedTokens = plan.branch_applicability.split(',').map((b) => b.trim().toLowerCase()).filter(Boolean);
+    const br = brRows[0];
+    const matches = allowedTokens.includes(branchId.trim().toLowerCase()) || (br && (allowedTokens.includes(br.name) || allowedTokens.includes(br.code)));
+    if (!matches) {
       throw new ManagerFinanceRenewalsConflictException('Selected membership plan is not applicable to this branch');
     }
   }

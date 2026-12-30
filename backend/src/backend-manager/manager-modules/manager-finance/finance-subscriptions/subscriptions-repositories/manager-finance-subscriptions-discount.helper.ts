@@ -19,10 +19,12 @@ interface SubscriptionCouponRow {
   readonly currency: string;
   readonly used_count: number | string;
   readonly max_uses: number | string;
+  readonly valid_from?: string | null;
   readonly valid_until: string;
   readonly branch_applicability: string | null;
   readonly status: string;
   readonly is_expired: boolean;
+  readonly is_not_yet_valid?: boolean;
 }
 
 function currencyMinorFactor(currency: string): bigint {
@@ -86,8 +88,9 @@ export async function resolveAuthorizedRenewalDiscountBig(
 
   const rows = (await manager.query(
     `SELECT id::text AS id, code, discount_type::text AS discount_type, discount_value, currency,
-            used_count, max_uses, valid_until::text AS valid_until, branch_applicability,
-            status::text AS status, (valid_until < $3::date) AS is_expired
+            used_count, max_uses, valid_from::text AS valid_from, valid_until::text AS valid_until, branch_applicability,
+            status::text AS status, (valid_until < $3::date) AS is_expired,
+            (valid_from IS NOT NULL AND valid_from > $3::date) AS is_not_yet_valid
        FROM public.admin_coupons
       WHERE library_id = $1::uuid AND UPPER(BTRIM(code)) = UPPER(BTRIM($2)) AND deleted_at IS NULL
       LIMIT 1 FOR UPDATE`,
@@ -99,6 +102,9 @@ export async function resolveAuthorizedRenewalDiscountBig(
   }
   if (coupon.status !== 'ACTIVE') {
     throw new ManagerFinanceSubscriptionsValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
+  }
+  if (coupon.is_not_yet_valid) {
+    throw new ManagerFinanceSubscriptionsValidationException(`Coupon "${coupon.code}" is not valid until ${coupon.valid_from}`);
   }
   if (coupon.is_expired) {
     throw new ManagerFinanceSubscriptionsValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);

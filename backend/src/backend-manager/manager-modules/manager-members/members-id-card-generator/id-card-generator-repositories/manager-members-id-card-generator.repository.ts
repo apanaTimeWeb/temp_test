@@ -95,12 +95,15 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
     actor: ManagerIdCardActorContext = {},
   ): Promise<ManagerMemberIdCardDomain> {
     const existing = (await manager.query(
-      `SELECT id, branch_id, print_count, status::text AS status
-         FROM public.manager_member_id_cards
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
+      `SELECT c.id, c.branch_id, c.print_count, c.status::text AS status,
+              m.status::text AS member_status, m.expiry_date::text AS member_expiry_date
+         FROM public.manager_member_id_cards c
+         LEFT JOIN public.admin_members m
+           ON m.id = c.member_id AND m.library_id = c.library_id AND m.deleted_at IS NULL
+        WHERE c.library_id = $1::uuid AND c.id = $2::uuid AND c.deleted_at IS NULL
+        FOR UPDATE OF c`,
       [libraryId, cardId],
-    )) as Array<{ id: string; branch_id: string; print_count: number; status?: string }>;
+    )) as Array<{ id: string; branch_id: string; print_count: number; status?: string; member_status?: string | null; member_expiry_date?: string | null }>;
 
     const row = existing[0];
     if (!row) throw new ManagerMembersIdCardNotFoundException('ID card not found');
@@ -109,6 +112,14 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
     }
     if (row.status && String(row.status).toUpperCase() !== 'ACTIVE') {
       throw new ManagerMembersIdCardConflictException(`Cannot print a ${String(row.status).toUpperCase()} ID card`);
+    }
+    const memberStatus = String(row.member_status ?? '').toUpperCase();
+    if (!memberStatus || memberStatus !== 'ACTIVE') {
+      throw new ManagerMembersIdCardConflictException(`Cannot print ID card for ${memberStatus || 'INACTIVE'} member`);
+    }
+    const businessDate = await this.resolveTenantBusinessDate(manager, libraryId);
+    if (row.member_expiry_date && row.member_expiry_date.slice(0, 10) < businessDate) {
+      throw new ManagerMembersIdCardConflictException('Cannot print ID card for an expired membership');
     }
 
     await manager.query(

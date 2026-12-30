@@ -63,6 +63,7 @@ export function AdminCommunicationNoticesPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Expired'>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | 'STANDARD' | 'URGENT' | 'EMERGENCY'>('all');
   const [toastState, setToastState] = useState<{ id: string; message: string } | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
 
   const currentUser = getCurrentUser('admin');
@@ -95,11 +96,11 @@ export function AdminCommunicationNoticesPage() {
 
   const requestCloseForm = () => {
     if (noticeForm.formState.isDirty) { setPendingHref(null); setShowDiscardDialog(true); return; }
-    setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
+    setSaveError(null); setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
   };
   const discardFormDraft = () => {
     const destination = pendingHref; noticeForm.reset(BLANK_NOTICE_DEFAULTS);
-    setEditItem(null); setShowAdd(false); setPendingHref(null); setShowDiscardDialog(false); setIsEmergencyMode(false);
+    setSaveError(null); setEditItem(null); setShowAdd(false); setPendingHref(null); setShowDiscardDialog(false); setIsEmergencyMode(false);
     if (destination) router.push(destination);
   };
 
@@ -114,12 +115,14 @@ export function AdminCommunicationNoticesPage() {
   };
 
   const openAdd = () => {
+    setSaveError(null);
     setIsEmergencyMode(false);
     noticeForm.reset({ title: '', message: '', validTill: '', targetBranch: 'All Branches', sendInApp: true, sendPush: false, sendWhatsApp: false, sendEmail: false, sendSms: false, priority: 'STANDARD', isEmergency: false });
     setEditItem(null); setShowAdd(true);
   };
 
   const openEmergencyBroadcast = () => {
+    setSaveError(null);
     setIsEmergencyMode(true);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -137,6 +140,7 @@ export function AdminCommunicationNoticesPage() {
     const isEmerg = n.priority === 'EMERGENCY' || n.isEmergency || false;
     const isNetworkWide = n.audienceScope === 'ALL_BRANCHES' || !n.branchId;
     setIsEmergencyMode(isEmerg);
+    setSaveError(null);
     noticeForm.reset({
       title: n.title, message: n.message, validTill: n.validTill, targetBranch: isNetworkWide ? 'All Branches' : (n.branchId ?? n.targetBranch ?? 'All Branches'),
       sendInApp: n.channels?.includes('in_app') ?? false, sendPush: n.channels?.includes('push') ?? false,
@@ -153,7 +157,8 @@ export function AdminCommunicationNoticesPage() {
       ? branches.find((b) => b.id === targetBranch || b.name.toLowerCase() === targetBranch.toLowerCase())
       : undefined;
     const targetBranchId = isNetworkWide ? undefined : (matchedBranch?.id ?? editItem?.branchId ?? undefined);
-    if (!isNetworkWide && !targetBranchId) { showToast(t('NOTICE_SELECT_BRANCH'), 'notice-branch-err'); return; }
+    if (!isNetworkWide && !targetBranchId) { const msg = t('NOTICE_SELECT_BRANCH'); setSaveError(msg); showToast(msg, 'notice-branch-err'); return; }
+    setSaveError(null);
     try {
       const payload = buildNoticePayload(values, isNetworkWide ? 'ALL_BRANCHES' : 'SINGLE_BRANCH', targetBranchId, isEmergencyMode);
       if (editItem) {
@@ -165,9 +170,12 @@ export function AdminCommunicationNoticesPage() {
         if (!res) return;
         showToast(t('NOTICE_CREATED', { title: payload.title }), 'notice-create');
       }
+      setSaveError(null);
       setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
     } catch (err) {
-      showToast(resolveAdminCommunicationNoticesErrorMessage(err, { network: t('NOTICE_ERROR_NETWORK'), timeout: t('NOTICE_ERROR_TIMEOUT'), generic: t('NOTICE_SAVE_ERROR') }), 'notice-save-err');
+      const msg = resolveAdminCommunicationNoticesErrorMessage(err, { network: t('NOTICE_ERROR_NETWORK'), timeout: t('NOTICE_ERROR_TIMEOUT'), generic: t('NOTICE_SAVE_ERROR') });
+      setSaveError(msg);
+      showToast(msg, 'notice-save-err');
     }
   };
 
@@ -229,7 +237,7 @@ export function AdminCommunicationNoticesPage() {
         </div>
       )}
 
-      <AdminCommunicationNoticeModal showAdd={showAdd} showDiscardDialog={showDiscardDialog} editItem={editItem} noticeForm={noticeForm} branches={branches} isEmergencyMode={isEmergencyMode} onRequestClose={requestCloseForm} onDiscard={discardFormDraft} onStay={() => { setShowDiscardDialog(false); setPendingHref(null); }} onSave={handleSave} />
+      <AdminCommunicationNoticeModal showAdd={showAdd} showDiscardDialog={showDiscardDialog} editItem={editItem} noticeForm={noticeForm} branches={branches} isEmergencyMode={isEmergencyMode} submitError={saveError} onRequestClose={requestCloseForm} onDiscard={discardFormDraft} onStay={() => { setShowDiscardDialog(false); setPendingHref(null); }} onSave={handleSave} />
       <AdminCommunicationNoticesConfirmDialogs deleteItem={deleteItem} broadcastItem={broadcastItem} isMutating={isMutating} onCloseDelete={() => setDeleteItem(null)} onConfirmDelete={() => void handleDelete()} onCloseBroadcast={() => setBroadcastItem(null)} onConfirmBroadcast={() => void handleBroadcastNotice(broadcastItem)} />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

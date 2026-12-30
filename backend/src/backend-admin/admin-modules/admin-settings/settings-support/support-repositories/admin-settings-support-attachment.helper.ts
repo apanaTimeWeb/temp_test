@@ -3,7 +3,6 @@
 
 import path from 'node:path';
 
-import { AdminSettingsSupportValidationException } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
 import {
   deleteScopedFileQuietly,
   detectAllowedFileMagic,
@@ -12,6 +11,10 @@ import {
   resolveUploadRoot,
   saveScopedFile,
 } from '@/core/storage/core-local-file-storage.service.js';
+import { assertCoreLibraryStorageQuota } from '@/core/storage/core-storage-quota.helper.js';
+import { AdminSettingsSupportValidationException } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
+
+import type { EntityManager } from 'typeorm';
 
 export const MAX_ADMIN_SUPPORT_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 const LEGACY_SUPPORT_UPLOAD_ROOT = path.resolve(resolveUploadRoot(), 'support-attachments');
@@ -41,6 +44,7 @@ export function sanitizeAdminAttachmentName(rawName: string): string {
 export async function saveValidatedAdminSupportAttachment(
   libraryId: string,
   file: UploadedAdminSupportFileLike | undefined,
+  manager?: Pick<EntityManager, 'query'>,
 ): Promise<ValidatedAdminSupportAttachment> {
   if (!file || !Buffer.isBuffer(file.buffer) || file.buffer.length === 0) {
     throw new AdminSettingsSupportValidationException('Attachment file is empty or missing');
@@ -51,6 +55,9 @@ export async function saveValidatedAdminSupportAttachment(
   const detected = detectAllowedFileMagic(file.buffer, true);
   if (!detected) {
     throw new AdminSettingsSupportValidationException('Unsupported file format. Only PNG, JPG, WEBP, and PDF files are allowed.');
+  }
+  if (manager) {
+    await assertCoreLibraryStorageQuota(manager, libraryId, file.buffer.length);
   }
   const stored = await saveScopedFile(resolveLibraryStorageDir(libraryId, 'support'), file.buffer, detected.ext);
   return {

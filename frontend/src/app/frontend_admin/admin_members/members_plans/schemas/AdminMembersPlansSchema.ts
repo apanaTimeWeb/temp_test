@@ -56,6 +56,18 @@ export const AdminPlansFormSchema = z.object({
   nightRate: z.string().optional(),
   fullDayRate: z.string().optional(),
   multiShiftDiscount: z.string().optional(),
+}).superRefine((data, ctx) => {
+  const rawCompare = data.comparePrice?.trim();
+  if (!rawCompare) return;
+  const priceNum = Number(data.price);
+  const compareNum = Number(rawCompare);
+  if (!Number.isFinite(compareNum) || compareNum < 0) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['comparePrice'], message: 'VALIDATION.PRICE_INVALID' });
+    return;
+  }
+  if (Number.isFinite(priceNum) && compareNum < priceNum) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['comparePrice'], message: 'VALIDATION.COMPARE_PRICE_TOO_LOW' });
+  }
 });
 
 export type AdminPlansFormValues = z.infer<typeof AdminPlansFormSchema>;

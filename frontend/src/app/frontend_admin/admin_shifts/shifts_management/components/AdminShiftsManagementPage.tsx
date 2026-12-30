@@ -42,6 +42,7 @@ export function AdminShiftsManagementPage() {
     shifts, isLoading, isError, error, refetch,
     handleToggleShiftActive, handleDeleteShift, handleSaveShift,
     handleAddShift: submitAddShift, handleImportShifts: submitImportShifts,
+    addShiftError, clearAddShiftError,
   } = useAdminShiftsManagementData(selectedBranchId, selectedBranch?.name, branches ?? []);
   const handleAddShift = (newShift: AdminShiftsShift) => submitAddShift(newShift, fallbackBranchId);
 
@@ -236,6 +237,7 @@ export function AdminShiftsManagementPage() {
       <AdminShiftsManagementAddModal
         isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)}
         onAddShift={(newShift) => handleAddShift(newShift)} selectedBranchName={selectedBranch?.name}
+        submitError={addShiftError} onClearSubmitError={clearAddShiftError}
       />
       <AdminShiftsManagementEditModal
         isOpen={Boolean(editingShift)} onClose={() => setEditingShift(null)}

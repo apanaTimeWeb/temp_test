@@ -85,7 +85,7 @@ export class AdminAccountingExpensesService {
     const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
     const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingExpensesConflictException();
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingExpensesValidationException('Invalid identifier or input format');
+    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') throw new AdminAccountingExpensesValidationException('Invalid identifier or input format');
     this.logger.error(JSON.stringify({ event: 'admin_accounting_expenses_unexpected_error', errorName: err instanceof Error ? err.name : typeof err, pgCode: code ?? null }));
     throw new AdminAccountingExpensesTransactionFailedException();
   }
@@ -163,6 +163,16 @@ export class AdminAccountingExpensesService {
         const branchId = dto.branchId.toLowerCase();
         if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, branchId))) {
           throw new AdminAccountingExpensesBranchNotFoundException();
+        }
+        const expenseDate = dto.expenseDate.slice(0, 10);
+        const tenantToday = typeof this.repository.getTenantTodayIso === 'function'
+          ? await this.repository.getTenantTodayIso(manager, validLibraryId)
+          : null;
+        if (tenantToday && expenseDate > tenantToday) {
+          throw new AdminAccountingExpensesValidationException('expenseDate cannot be in the future');
+        }
+        if (typeof this.repository.hasApprovedSettlementForDate === 'function' && (await this.repository.hasApprovedSettlementForDate(manager, validLibraryId, branchId, expenseDate))) {
+          throw new AdminAccountingExpensesConflictException('Cannot record an expense on a date whose daily settlement is already APPROVED.');
         }
         let resolvedCategoryId: string | null = null;
         let resolvedCategoryName = dto.categoryName.trim();

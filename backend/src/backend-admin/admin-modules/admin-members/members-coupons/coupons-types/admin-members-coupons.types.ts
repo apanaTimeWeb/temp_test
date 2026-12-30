@@ -15,6 +15,7 @@ export interface CouponSqlRow {
   readonly currency: string;
   readonly used_count: number;
   readonly max_uses: number;
+  readonly valid_from?: Date | string | null;
   readonly valid_until: Date | string;
   readonly branch_applicability: string | null;
   readonly status: string;
@@ -37,6 +38,7 @@ export interface CouponCreateInput {
   readonly discountValue: number;
   readonly currency: string;
   readonly maxUses: number;
+  readonly validFrom?: string | null;
   readonly validUntil: string;
   readonly branchApplicability: string | null;
 }
@@ -44,6 +46,7 @@ export interface CouponCreateInput {
 export interface CouponUpdatePatch {
   readonly status?: string | undefined;
   readonly maxUses?: number | undefined;
+  readonly validFrom?: string | null | undefined;
   readonly validUntil?: string | undefined;
 }
 

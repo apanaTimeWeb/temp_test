@@ -309,4 +309,26 @@ export class PublicAuthSignInReadRepository {
       throw err;
     }
   }
+
+  /** Returns `true` if `users.password_changed_at` is set and older than `superadmin_security_password_policy_records.expiry` days. */
+  async isUserPasswordExpired(manager: EntityManager, userId: string): Promise<boolean> {
+    try {
+      const rows = (await manager.query(
+        `SELECT (u.password_changed_at IS NOT NULL AND p.expiry > 0
+                 AND u.password_changed_at < clock_timestamp() - (p.expiry::int * interval '1 day')) AS expired
+           FROM public.users u
+           CROSS JOIN (
+             SELECT expiry FROM public.superadmin_security_password_policy_records
+              WHERE policy_key = 'default' AND deleted_at IS NULL LIMIT 1
+           ) p
+          WHERE u.id = $1::uuid AND u.deleted_at IS NULL LIMIT 1`,
+        [userId],
+      )) as Array<{ expired?: boolean | null }>;
+      return Boolean(rows[0]?.expired);
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01' || code === '42703') return false;
+      throw err;
+    }
+  }
 }

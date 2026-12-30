@@ -64,7 +64,7 @@ export function AdminStaffDirectoryEmploymentFields({
       </div>
       <div className="admin-shared-card-grid">
         <div>
-          <label htmlFor="admin-staff-users-salary" className="admin-label">Monthly Base Salary</label>
+          <label htmlFor="admin-staff-users-salary" className="admin-label">{t('PROFILE_COMPENSATION')}</label>
           <input
             id="admin-staff-users-salary"
             data-testid="admin_staff_directory-salary-rupees-input"
@@ -89,7 +89,7 @@ export function AdminStaffDirectoryEmploymentFields({
           {errors.baseSalaryMinor && <p id="admin-staff-users-salary-error" className="admin-error" role="alert">{errors.baseSalaryMinor.message}</p>}
         </div>
         <div>
-          <label htmlFor="admin-staff-users-currency" className="admin-label">Currency</label>
+          <label htmlFor="admin-staff-users-currency" className="admin-label">{t('CURRENCY')}</label>
           <select
             id="admin-staff-users-currency"
             data-testid="admin_staff_directory-currency-select"
@@ -140,7 +140,7 @@ export function AdminStaffDirectoryEmploymentFields({
       </div>
       <div>
         <label htmlFor="admin-staff-users-upi-id" className="admin-label">
-          UPI ID <span className="font-normal normal-case text-text-secondary">(Provide either UPI ID or Bank Details)</span>
+          {t('UPI_ID_LABEL')} <span className="font-normal normal-case text-text-secondary">({t('UPI_OR_BANK_HINT')})</span>
         </label>
         <input
           id="admin-staff-users-upi-id"

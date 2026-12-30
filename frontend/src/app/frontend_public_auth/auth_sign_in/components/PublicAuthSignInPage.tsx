@@ -24,6 +24,7 @@ import {
 } from '@/app/frontend_public_auth/auth_sign_in/hooks/usePublicAuthSignInMutation';
 import { createPublicAuthLoginSchema } from '@/app/frontend_public_auth/auth_sign_in/schemas/public_auth_sign_in.schemas';
 import {
+  PUBLIC_AUTH_FORCE_MFA_ENROLLMENT_REDIRECTS,
   PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS,
   PUBLIC_AUTH_ROLE_REDIRECTS,
 } from '@/app/frontend_public_auth/auth_sign_in/constants/public_auth_sign_in.constants';
@@ -121,13 +122,20 @@ export default function PublicAuthSignInPage() {
 
   const isBusy = loginMutation.isPending || mfaVerifyMutation.isPending || isSubmitting;
 
-  const completeAuthenticatedRedirect = (effectiveRole: RoleOptionConfig['id'], mustChangePassword: boolean) => {
+  const completeAuthenticatedRedirect = (
+    effectiveRole: RoleOptionConfig['id'],
+    mustChangePassword: boolean,
+    mfaEnrollmentRequired = false,
+  ) => {
     setLoginSuccess(true);
+    const mfaTarget = PUBLIC_AUTH_FORCE_MFA_ENROLLMENT_REDIRECTS[effectiveRole];
     const forcedTarget = PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS[effectiveRole];
     const target =
-      mustChangePassword && forcedTarget
-        ? forcedTarget
-        : (PUBLIC_AUTH_ROLE_REDIRECTS[effectiveRole] ?? PUBLIC_AUTH_ROLE_REDIRECTS.admin);
+      mfaEnrollmentRequired && mfaTarget
+        ? mfaTarget
+        : mustChangePassword && forcedTarget
+          ? forcedTarget
+          : (PUBLIC_AUTH_ROLE_REDIRECTS[effectiveRole] ?? PUBLIC_AUTH_ROLE_REDIRECTS.admin);
     router.replace(target);
     if (redirectTimeoutRef.current !== null) window.clearTimeout(redirectTimeoutRef.current);
     redirectTimeoutRef.current = window.setTimeout(() => {
@@ -179,9 +187,12 @@ export default function PublicAuthSignInPage() {
       const mustChangePassword = Boolean(
         loginEnvelope?.success && loginEnvelope.data && loginEnvelope.data.mustChangePassword,
       );
+      const mfaEnrollmentRequired = Boolean(
+        loginEnvelope?.success && loginEnvelope.data && loginEnvelope.data.mfaEnrollmentRequired,
+      );
       const effectiveRole =
         loginEnvelope?.success && loginEnvelope.data ? loginEnvelope.data.role : data.role;
-      completeAuthenticatedRedirect(effectiveRole, mustChangePassword);
+      completeAuthenticatedRedirect(effectiveRole, mustChangePassword, mfaEnrollmentRequired);
     } catch (error) {
       const fieldMap: Record<string, keyof PublicAuthLoginFormData> = {
         email: 'email',

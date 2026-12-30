@@ -11,6 +11,18 @@ interface SuperadminBranchesOverviewQuotaBlockBannerProps {
   onRequestSubmitted?: (note: string) => void;
 }
 
+function formatOrdinal(value: number): string {
+  const n = Math.max(1, Math.floor(value));
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1: return `${n}st`;
+    case 2: return `${n}nd`;
+    case 3: return `${n}rd`;
+    default: return `${n}th`;
+  }
+}
+
 export default function SuperadminBranchesOverviewQuotaBlockBanner({
   library,
   onRequestSubmitted,
@@ -18,9 +30,10 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [requestNote, setRequestNote] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const nextBranchLabel = formatOrdinal(Math.max(library.currentBranchCount, library.maxBranchesAllowed) + 1);
 
-  const handleSendRequest = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendRequest = (e?: React.MouseEvent | React.KeyboardEvent) => {
+    e?.preventDefault();
     if (!requestNote.trim()) return;
     setIsSubmitted(true);
     setShowRequestForm(false);
@@ -41,7 +54,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
             </span>
           </div>
           <p className="text-xs text-danger-text mt-1 leading-relaxed">
-            Library <strong>{library.name}</strong> has already provisioned all {library.maxBranchesAllowed} allowed branches in its current plan. Creating an additional 4th branch requires upgrading the plan or obtaining SuperAdmin expansion approval.
+            Library <strong>{library.name}</strong> has already provisioned all {library.maxBranchesAllowed} allowed branches in its current plan. Creating an additional {nextBranchLabel} branch requires upgrading the plan or obtaining SuperAdmin expansion approval.
           </p>
         </div>
       </div>
@@ -73,37 +86,39 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
         </div>
       )}
 
-      {/* Inline Branch Expansion Request Form */}
+      {/* Inline Branch Expansion Request Panel (div instead of nested form to avoid invalid HTML inside Create Branch form) */}
       {showRequestForm && !isSubmitted && (
-        <form onSubmit={handleSendRequest} className="mt-2.5 p-3 rounded-lg bg-card border border-border space-y-2.5">
-          <label className="block text-2xs font-semibold text-text-secondary uppercase tracking-wider">
-            Business Justification for 4th Branch
+        <div role="group" aria-label={`Business Justification for ${nextBranchLabel} Branch`} className="mt-2.5 p-3 rounded-lg bg-card border border-border space-y-2.5">
+          <label htmlFor="sa-branch-expansion-note" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider">
+            Business Justification for {nextBranchLabel} Branch
           </label>
           <textarea
+            id="sa-branch-expansion-note"
             maxLength={1000}
             rows={2}
             value={requestNote}
             onChange={(e) => setRequestNote(e.target.value)}
             placeholder="e.g. Opening new branch in South Delhi campus next month with 120 seats capacity..."
-            className="w-full rounded-lg border border-border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus outline-none"
-            required
+            className="w-full rounded-lg border border-border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowRequestForm(false)}
-              className="px-3 py-1 rounded-lg text-xs text-text-secondary hover:text-text-primary"
+              className="min-h-11 px-3 py-2 rounded-lg text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               Cancel
             </button>
             <button
-              type="submit"
-              className="px-3.5 py-1 rounded-lg bg-danger hover:opacity-90 text-on-danger text-xs font-bold motion-safe:transition-all shadow-card cursor-pointer"
+              type="button"
+              onClick={handleSendRequest}
+              disabled={!requestNote.trim()}
+              className="min-h-11 px-3.5 py-2 rounded-lg bg-danger hover:opacity-90 text-on-danger text-xs font-bold motion-safe:transition-all shadow-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               Submit Request
             </button>
           </div>
-        </form>
+        </div>
       )}
     </div>
   );

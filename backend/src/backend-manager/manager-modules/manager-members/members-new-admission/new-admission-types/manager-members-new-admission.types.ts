@@ -22,8 +22,10 @@ export interface CouponLookupRow {
   readonly currency: string;
   readonly used_count: number;
   readonly max_uses: number;
+  readonly valid_from?: string | null;
   readonly valid_until: string;
   readonly branch_applicability: string | null;
   readonly status: string;
   readonly is_expired: boolean;
+  readonly is_not_yet_valid?: boolean;
 }

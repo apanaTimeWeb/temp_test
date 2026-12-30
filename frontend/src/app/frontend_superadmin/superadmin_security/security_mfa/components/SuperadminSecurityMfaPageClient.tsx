@@ -6,6 +6,7 @@ import { ShieldAlert, AlertCircle, Fingerprint, ShieldCheck, RefreshCw } from 'l
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityMfaListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaListSkeleton';
 import SuperadminSecurityMfaPolicyPanels from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaPolicyPanels';
+import { SuperadminSecurityMfaSelfEnrollmentCard } from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaSelfEnrollmentCard';
 import SuperadminSecurityMfaSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaSectionBoundary';
 import { useSuperadminSecurityMfa } from '@/app/frontend_superadmin/superadmin_security/security_mfa/hooks/useSuperadminSecurityMfa';
 
@@ -110,9 +111,19 @@ export default function SuperadminSecurityMfaPageClient() {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-success-text tabular-nums">
-            {twoFA.enforceSuperadminsOnly ? 'Mandatory' : 'Optional'}
+            {twoFA.enabled && twoFA.enforceSuperadminsOnly
+              ? 'Mandatory'
+              : twoFA.enforceSuperadminsOnly
+                ? 'Off (Pending)'
+                : 'Optional'}
           </div>
-          <div className="text-xs text-text-secondary mt-1">100% privileged coverage</div>
+          <div className="text-xs text-text-secondary mt-1">
+            {twoFA.enabled && twoFA.enforceSuperadminsOnly
+              ? 'Enforced for all SuperAdmins'
+              : twoFA.enforceSuperadminsOnly
+                ? 'Global MFA master toggle is off'
+                : 'Enrollment optional for SuperAdmins'}
+          </div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm hover:border-border-focus motion-safe:transition-all">
@@ -154,6 +165,8 @@ export default function SuperadminSecurityMfaPageClient() {
           <div className="text-xs text-text-secondary mt-1">Single-use emergency codes</div>
         </div>
       </div>
+
+      <SuperadminSecurityMfaSelfEnrollmentCard />
 
       {/* Content */}
       <div

@@ -83,13 +83,15 @@ export function AdminFinanceRefundCreateModal({ isOpen, defaultBranchId, branche
 
   return (
     <Dialog open={isOpen} onOpenChange={(next) => { if (!next && !isSaving) onClose(); }}>
-      <DialogContent className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 shadow-dialog">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2"><RotateCcw size={18} className="text-warning-text" aria-hidden="true" /><DialogTitle className="text-base font-bold text-text-primary">{tl('REF_CREATE_MODAL_TITLE', 'Create Refund Claim')}</DialogTitle></div>
-          <button type="button" disabled={isSaving} onClick={onClose} aria-label={tl('REF_CLOSE_MODAL', 'Close modal')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><X size={18} aria-hidden="true" /></button>
+      <DialogContent className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-overlay p-0 shadow-dialog">
+        <div className="shrink-0 px-6 pt-5 pb-3 border-b border-border">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2"><RotateCcw size={18} className="text-warning-text" aria-hidden="true" /><DialogTitle className="text-base font-bold text-text-primary">{tl('REF_CREATE_MODAL_TITLE', 'Create Refund Claim')}</DialogTitle></div>
+            <button type="button" disabled={isSaving} onClick={onClose} aria-label={tl('REF_CLOSE_MODAL', 'Close modal')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><X size={18} aria-hidden="true" /></button>
+          </div>
+          {error && <p role="alert" data-testid="admin-finance-refund-create-error" className="mt-3 rounded-lg border border-danger bg-danger-bg p-2.5 text-xs text-danger-text font-semibold">{error}</p>}
         </div>
-        <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-4 space-y-3 text-xs">
-          {error && <p role="alert" className="rounded-lg border border-danger bg-danger-bg p-2.5 text-danger-text font-semibold">{error}</p>}
+        <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex-1 overflow-y-auto px-6 py-4 space-y-3 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="ref-branch" className="admin-label">{t('COL_BRANCH')} *</label><select id="ref-branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className="admin-input min-h-11" required>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
             <div><label htmlFor="ref-member" className="admin-label">{tl('REF_MEMBER_UUID', 'Member UUID')} *</label><input id="ref-member" value={memberId} onChange={(e) => setMemberId(e.target.value)} maxLength={36} placeholder="xxxxxxxx-xxxx-..." className="admin-input font-mono min-h-11" required /></div>

@@ -64,6 +64,14 @@ export const SUPERADMIN_NEW_SUBSCRIPTION_SCHEMA = z.object({
   branchesCount: z.coerce.number().int().min(1).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_BRANCHES_COUNT),
   isTrial: z.boolean().default(false),
   couponCode: z.string().trim().max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_COUPON_CODE_LENGTH).optional(),
+}).superRefine((val, ctx) => {
+  if (!val.isTrial && val.customPrice <= 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['customPrice'],
+      message: 'Price must be greater than zero for non-trial subscriptions',
+    });
+  }
 });
 
 export type SuperadminSubscriptionActionValues = z.infer<typeof SUPERADMIN_SUBSCRIPTION_ACTION_SCHEMA>;

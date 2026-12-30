@@ -35,6 +35,7 @@ export interface PublicAuthSignInResponseData {
   refreshExpiresAt?: string;
   idempotencyKey?: string | null;
   mustChangePassword?: boolean;
+  mfaEnrollmentRequired?: boolean;
   mfaRequired?: boolean;
   mfaChallengeToken?: string;
 }

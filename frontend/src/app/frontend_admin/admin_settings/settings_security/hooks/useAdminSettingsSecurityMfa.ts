@@ -6,6 +6,7 @@ import { disableAdminSecurityMfa, fetchAdminSecurityMfaStatus, setupAdminSecurit
 import { ADMIN_SETTINGS_SECURITY_QUERY_KEYS, readAdminSecurityQueryScope } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
 import { resolveAdminSettingsSecurityErrorMessage, toSecurityApiError } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
+import { refreshAuthSession } from '@/lib/auth';
 import { toast } from '@/lib/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
@@ -93,6 +94,7 @@ export function useAdminSettingsSecurityMfa() {
     },
     onSuccess: async () => {
       clearSetupState();
+      await refreshAuthSession('admin', true);
       toast.success(t('MFA_ENABLE_SUCCESS'), { id: 'admin-security-mfa-enabled' });
       await invalidateStatus();
     },

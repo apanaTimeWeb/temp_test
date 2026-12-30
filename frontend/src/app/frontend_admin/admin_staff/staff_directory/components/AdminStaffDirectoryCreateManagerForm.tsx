@@ -166,7 +166,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, onUploa
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="admin-staff-users-photo" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-within:ring-2 focus-within:ring-focus-ring">
                 <Camera size={14} aria-hidden="true" />
-                <span>{photoFile ? 'Change Photo' : 'Upload Photo'}</span>
+                <span>{photoFile ? t('CHANGE_PHOTO') : t('UPLOAD_PHOTO')}</span>
                 <input id="admin-staff-users-photo" data-testid="admin_staff_directory-photo-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelect} className="sr-only" />
               </label>
               {photoFile && (

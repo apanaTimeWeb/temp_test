@@ -55,6 +55,8 @@ export function AdminCouponsDialog({
     maxUsesPositive: t('VALIDATION_MAX_USES_POSITIVE'),
     expiryRequired: t('VALIDATION_EXPIRY_REQUIRED'),
     expiryInvalid: t('VALIDATION_EXPIRY_INVALID'),
+    validFromInvalid: t('VALIDATION_VALID_FROM_INVALID'),
+    validFromAfterExpiry: t('VALIDATION_VALID_FROM_AFTER_EXPIRY'),
   }), [t]);
 
   const form = useForm<AdminCouponsFormValues>({
@@ -237,7 +239,7 @@ export function AdminCouponsDialog({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-coupon-max-uses">{t('FIELD_MAX_USES')}</label>
@@ -245,6 +247,12 @@ export function AdminCouponsDialog({
                 </div>
                 <input id="admin-coupon-max-uses" type="number" min="1" step="1" {...form.register('maxUses')} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" placeholder="50" aria-invalid={Boolean(errors.maxUses)} />
                 {typeof errors.maxUses?.message === 'string' && <p id="admin-coupon-max-uses-error" role="alert" className="text-xs text-danger-text">{errors.maxUses.message}</p>}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-coupon-valid-from">{t('FIELD_VALID_FROM')}</label>
+                <input id="admin-coupon-valid-from" data-testid="admin_coupons-create-valid-from" type="date" {...form.register('validFrom')} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-invalid={Boolean(errors.validFrom)} aria-describedby={errors.validFrom ? 'admin-coupon-valid-from-error' : undefined} />
+                {typeof errors.validFrom?.message === 'string' && <p id="admin-coupon-valid-from-error" role="alert" className="text-xs text-danger-text">{errors.validFrom.message}</p>}
               </div>
 
               <div className="space-y-1.5">

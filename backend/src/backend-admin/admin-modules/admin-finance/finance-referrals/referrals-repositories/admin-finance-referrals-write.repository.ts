@@ -4,7 +4,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { ADMIN_FINANCE_REFERRALS_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-constants/admin-finance-referrals.constants.js';
-import { AdminFinanceReferralsTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
+import {
+  AdminFinanceReferralsConflictException,
+  AdminFinanceReferralsTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -83,6 +86,18 @@ export async function debitAndIssueVoucher(
   input: ReferralVoucherCreateInput,
   branchId?: string,
 ): Promise<AdminFinanceReferralVoucherDomain | null> {
+  if (input.utrReference?.trim()) {
+    const dupUtr = (await manager.query(
+      `SELECT id FROM public.admin_referral_payout_vouchers
+        WHERE library_id = $1::uuid AND LOWER(BTRIM(utr_reference)) = LOWER(BTRIM($2))
+          AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, input.utrReference.trim()],
+    )) as Array<{ id: string }>;
+    if (dupUtr.length > 0) {
+      throw new AdminFinanceReferralsConflictException('A referral payout voucher with this UTR reference already exists');
+    }
+  }
   const debited = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_referrals

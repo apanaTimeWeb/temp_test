@@ -9,6 +9,12 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import {
+  isCorePasswordReused,
+  loadCorePlatformPasswordPolicy,
+  recordCorePasswordHistory,
+  validateCorePasswordComplexity,
+} from '@/core/security/core-password-policy.helper.js';
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-events.constants.js';
@@ -119,18 +125,30 @@ export class SuperadminLibrariesProfileConfigurationRepository
           throw new BadRequestException('Current master password is incorrect.');
         }
 
+        const policy = await loadCorePlatformPasswordPolicy(tx);
+        const policyViolation = validateCorePasswordComplexity(newPassword, policy);
+        if (policyViolation) {
+          throw new BadRequestException(policyViolation);
+        }
+        if (await isCorePasswordReused(tx, actorId, newPassword, storedHash, policy.preventHistoryCount)) {
+          throw new BadRequestException(
+            `New password cannot match your current password or any of your last ${policy.preventHistoryCount} passwords.`,
+          );
+        }
+
         const nextSalt = randomBytes(16).toString('hex');
         const nextDerived = scryptSync(newPassword, nextSalt, 64).toString('hex');
         const rows = extractReturningRows<{ revision: number }>(
           await tx.query(
             `UPDATE public.users
-             SET password_hash = $2, is_temporary_password = false, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+             SET password_hash = $2, is_temporary_password = false, password_changed_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
              WHERE id = $1::uuid AND deleted_at IS NULL
              RETURNING revision`,
             [actorId, `${nextSalt}:${nextDerived}`],
           ),
         );
         if (rows.length === 0) throw new NotFoundException('LIBRARIES.PROFILE.NOT_FOUND');
+        await recordCorePasswordHistory(tx, actorId, storedHash, policy.preventHistoryCount);
 
         const revoked = await revokeOtherActiveSessionsTx(tx, actorId, meta?.sessionId);
         await appendProfileAuditAndOutbox(tx, {

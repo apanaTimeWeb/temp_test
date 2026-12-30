@@ -5,6 +5,10 @@ import { CoreIdentityCreateGlobalUsers1796474027874 } from '@/core/identity/migr
 import { SuperadminFeaturesOverviewAddCustomPlanAllowed1796600000181 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796600000181-SuperadminFeaturesOverview-AddCustomPlanAllowed.js';
 import { AdminStaffDirectoryAddUpiIdColumn1796600000182 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000182-AdminStaffDirectory-AddUpiIdColumn.js';
 import { AdminLockersMatrixAddMonthlyRentMinor1796600000183 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-migrations/1796600000183-AdminLockersMatrix-AddMonthlyRentMinor.js';
+import { ManagerFinancePaymentPromisesAddRevisionColumn1796600000184 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-migrations/1796600000184-ManagerFinancePaymentPromises-AddRevisionColumn.js';
+import { SuperadminSubscriptionsTightenMoneyConstraint1796600000185 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000185-SuperadminSubscriptions-TightenMoneyConstraint.js';
+import { AdminMembersCouponsAddValidFromColumn1796600000186 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-migrations/1796600000186-AdminMembersCoupons-AddValidFromColumn.js';
+import { CoreIdentityAddPasswordHistoryAndChangedAt1796600000187 } from '@/core/identity/migrations/master/1796600000187-CoreIdentity-AddPasswordHistoryAndChangedAt.js';
 import { CoreTenantRegistryCreateLibraryRegistry1796474027880 } from '@/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.js';
 import { CoreAuthorizationCreateRolePermissionAssignments1796474027886 } from '@/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.js';
 import { CoreIdentityCreateIdentitySecurityRecords1796474027892 } from '@/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.js';
@@ -571,4 +575,8 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminFeaturesOverviewAddCustomPlanAllowed1796600000181,
   AdminStaffDirectoryAddUpiIdColumn1796600000182,
   AdminLockersMatrixAddMonthlyRentMinor1796600000183,
+  ManagerFinancePaymentPromisesAddRevisionColumn1796600000184,
+  SuperadminSubscriptionsTightenMoneyConstraint1796600000185,
+  AdminMembersCouponsAddValidFromColumn1796600000186,
+  CoreIdentityAddPasswordHistoryAndChangedAt1796600000187,
 ] as const;

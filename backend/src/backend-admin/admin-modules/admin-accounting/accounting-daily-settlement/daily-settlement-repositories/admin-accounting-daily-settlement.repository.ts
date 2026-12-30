@@ -40,6 +40,16 @@ export class AdminAccountingDailySettlementRepository {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
   }
 
+  /** Returns the current YYYY-MM-DD business date in the tenant library timezone. */
+  async getTenantTodayIso(manager: EntityManager, libraryId: string): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(timezone), ''), 'Asia/Kolkata'))::date::text AS today
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ today?: string }>;
+    return rows[0]?.today ? rows[0].today.slice(0, 10) : null;
+  }
+
   /** Serializes sibling shift cashbook reads per branch+date inside the current transaction (FIN-05). */
   async acquireBranchDateLock(manager: EntityManager, libraryId: string, branchId: string, settlementDate: string): Promise<void> {
     await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2 || ':' || $3))`, [libraryId, branchId, settlementDate]);

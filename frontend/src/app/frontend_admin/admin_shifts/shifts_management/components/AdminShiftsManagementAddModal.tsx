@@ -17,6 +17,8 @@ interface AdminShiftsManagementAddModalProps {
   onClose: () => void;
   onAddShift: (shift: AdminShiftsShift) => void | boolean | Promise<void | boolean>;
   selectedBranchName?: string;
+  submitError?: string | null;
+  onClearSubmitError?: () => void;
 }
 
 function parseMinutes(hhmm: string): number {
@@ -41,7 +43,7 @@ function parseDecimalInput(raw: string): number | null {
 }
 
 export function AdminShiftsManagementAddModal({
-  isOpen, onClose, onAddShift, selectedBranchName,
+  isOpen, onClose, onAddShift, selectedBranchName, submitError, onClearSubmitError,
 }: AdminShiftsManagementAddModalProps) {
   const t = useTranslations('ADMIN_SHIFTS');
   const getLabel = (key: string, fallback: string) =>
@@ -67,14 +69,21 @@ export function AdminShiftsManagementAddModal({
       setTargetBranchId(next?.id ?? '');
       setTargetBranch(selectedBranchName || next?.name || 'All Branches');
       setConfirmDiscard(false);
+      setFormError(null);
+      onClearSubmitError?.();
     }
   }, [isOpen, selectedBranch, selectedBranchName, branches]);
 
+  const isSameStartEnd = useMemo(
+    () => Boolean(startTime && endTime && parseMinutes(startTime) === parseMinutes(endTime)),
+    [startTime, endTime],
+  );
+
   const durationHours = useMemo(() => {
     if (!startTime || !endTime) return 0;
-    let diff = parseMinutes(endTime) - parseMinutes(startTime);
-    if (diff <= 0) diff += 1440;
-    return Math.round((diff / 60) * 10) / 10;
+    const diff = parseMinutes(endTime) - parseMinutes(startTime);
+    if (diff === 0) return 0;
+    return Math.round(((diff < 0 ? diff + 1440 : diff) / 60) * 10) / 10;
   }, [startTime, endTime]);
 
   const isOvernight = useMemo(
@@ -86,6 +95,7 @@ export function AdminShiftsManagementAddModal({
     if (!startTime || !endTime) return [];
     const sMin = parseMinutes(startTime);
     const eMin = parseMinutes(endTime);
+    if (eMin === sMin) return [];
     if (eMin > sMin) return [{ left: (sMin / 1440) * 100, width: ((eMin - sMin) / 1440) * 100 }];
     return [
       { left: (sMin / 1440) * 100, width: ((1440 - sMin) / 1440) * 100 },
@@ -140,6 +150,14 @@ export function AdminShiftsManagementAddModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+    setFormError(null);
+    onClearSubmitError?.();
+    if (isSameStartEnd) {
+      setFormError(getLabel('addModalSameTimeError', 'Start time and end time cannot be the same.'));
+      const endInput = document.getElementById('shift-end-time');
+      if (endInput) { endInput.setAttribute('aria-invalid', 'true'); endInput.focus(); }
+      return;
+    }
     if (name.trim().length < 2) {
       setFormError(getLabel('addModalNameError', 'Please enter a shift title (at least 2 characters).'));
       const shiftInput = document.getElementById('shift-name-input');
@@ -218,7 +236,7 @@ export function AdminShiftsManagementAddModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {formError && <p role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text font-semibold">{formError}</p>}
+          {(formError || submitError) && <p role="alert" data-testid="admin_shifts_management-add-error" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text font-semibold">{formError ?? submitError}</p>}
 
           <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-2">
             <div className="flex items-center justify-between">
@@ -264,16 +282,22 @@ export function AdminShiftsManagementAddModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="shift-start-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> {getLabel('addModalStartTime', 'Start Time')}</label>
-              <input id="shift-start-time" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
+              <input id="shift-start-time" type="time" required value={startTime} onChange={(e) => { setStartTime(e.target.value); setFormError(null); onClearSubmitError?.(); }} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
             </div>
             <div>
               <label htmlFor="shift-end-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> {getLabel('addModalEndTime', 'End Time')}</span>
-                <span className="text-xs text-primary-text font-mono font-bold">{durationHours}h slot</span>
+                <span className={`text-xs font-mono font-bold ${isSameStartEnd ? 'text-danger-text' : 'text-primary-text'}`}>{isSameStartEnd ? 'Invalid (0h)' : `${durationHours}h slot`}</span>
               </label>
-              <input id="shift-end-time" type="time" required value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
+              <input id="shift-end-time" type="time" required aria-invalid={isSameStartEnd} aria-describedby={isSameStartEnd ? 'shift-end-time-error' : undefined} value={endTime} onChange={(e) => { setEndTime(e.target.value); setFormError(null); onClearSubmitError?.(); }} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
             </div>
           </div>
+
+          {isSameStartEnd && (
+            <p id="shift-end-time-error" role="alert" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text">
+              {getLabel('addModalSameTimeError', 'Start time and end time cannot be the same.')}
+            </p>
+          )}
 
           {isOvernight && (
             <div className="flex items-center gap-2 rounded-lg border border-purple-text bg-purple-bg px-3 py-1.5 text-xs text-purple-text">

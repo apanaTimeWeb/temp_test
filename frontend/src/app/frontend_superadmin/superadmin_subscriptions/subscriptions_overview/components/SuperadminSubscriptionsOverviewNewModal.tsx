@@ -234,9 +234,15 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 min={0}
                 step="0.01"
                 aria-invalid={Boolean(errors.customPrice)}
+                aria-describedby={errors.customPrice ? 'new-sub-price-error' : undefined}
                 {...register('customPrice', { valueAsNumber: true })}
-                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.customPrice ? 'border-danger' : 'border-border'}`}
               />
+              {errors.customPrice?.message && (
+                <p id="new-sub-price-error" role="alert" className="text-danger-text text-xs mt-1">
+                  {errors.customPrice.message}
+                </p>
+              )}
             </div>
           </div>
 

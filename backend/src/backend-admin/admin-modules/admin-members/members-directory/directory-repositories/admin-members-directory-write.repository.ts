@@ -116,6 +116,15 @@ export async function insertMemberAndClaimResources(manager: EntityManager, inpu
     if (!enqRows[0]) throw new AdminMembersDirectoryConflictException('Referenced enquiry could not be converted');
   }
   if (BigInt(input.totalPaidMinor) > 0n) {
+    const lockedDayRows = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [input.libraryId, input.branchId, input.joinDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedDayRows.length > 0) {
+      throw new AdminMembersDirectoryConflictException('Daily settlement for this date is APPROVED and locked; enrollment payments cannot be recorded.');
+    }
     const receiptNo = `RCP-ADM-${randomBytes(4).toString('hex').toUpperCase()}`;
     await manager.query(
       `INSERT INTO public.admin_payments (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark, revision)
@@ -148,6 +157,31 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   if (!cur) return null;
   const nextPlanId = patch.planId ?? cur.plan_id;
   const nextShiftId = patch.shiftId ?? cur.shift_id;
+  if (patch.planId && patch.planId !== cur.plan_id && cur.plan_id && !patch.acknowledgeFeeDelta) {
+    const priceRows = (await manager.query(
+      `SELECT id::text AS id, COALESCE(price_minor, 0)::bigint::text AS price_minor
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL`,
+      [libraryId, [cur.plan_id, patch.planId]],
+    )) as Array<{ id: string; price_minor: string }>;
+    const oldP = BigInt(priceRows.find((r) => r.id === cur.plan_id)?.price_minor ?? '0');
+    const newP = BigInt(priceRows.find((r) => r.id === patch.planId)?.price_minor ?? '0');
+    if (newP > oldP) {
+      throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced plan requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+    }
+  }
+  if (patch.shiftId && patch.shiftId !== cur.shift_id && cur.shift_id && !patch.acknowledgeFeeDelta) {
+    const shPrices = (await manager.query(
+      `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
+         FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+      [libraryId, cur.branch_id, [cur.shift_id, patch.shiftId]],
+    )) as Array<{ id: string; price_minor: string }>;
+    const oldS = BigInt(shPrices.find((r) => r.id === cur.shift_id)?.price_minor ?? '0');
+    const newS = BigInt(shPrices.find((r) => r.id === patch.shiftId)?.price_minor ?? '0');
+    if (newS > oldS) {
+      throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced shift requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+    }
+  }
   if (patch.planId || (patch.shiftId && nextPlanId)) {
     const pRows = (await manager.query(
       `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode

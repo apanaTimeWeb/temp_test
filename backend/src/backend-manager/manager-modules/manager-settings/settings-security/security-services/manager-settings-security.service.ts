@@ -9,6 +9,11 @@ import {
   ManagerSettingsSecurityUnauthorizedException,
   ManagerSettingsSecurityValidationException,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-exceptions/manager-settings-security.exceptions.js';
+import {
+  isCorePasswordReused,
+  loadCorePlatformPasswordPolicy,
+  validateCorePasswordComplexity,
+} from '@/core/security/core-password-policy.helper.js';
 import { ManagerSettingsSecurityRepository } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security.repository.js';
 import {
   ManagerChangePasswordSchema,
@@ -166,28 +171,24 @@ export class ManagerSettingsSecurityService {
     return runSecurityOp(async () => {
       let revokedSessionsCount = 0;
       await ds.transaction(async (manager) => {
-        const policy = await this.repository.getPlatformPasswordPolicy(manager);
-        if (parsed.data.newPassword.length < policy.minLength) {
-          throw new ManagerSettingsSecurityValidationException(`New password must be at least ${policy.minLength} characters per platform security policy`);
-        }
-        if (policy.requireUpper && !/[A-Z]/.test(parsed.data.newPassword)) {
-          throw new ManagerSettingsSecurityValidationException('New password must include an uppercase letter');
-        }
-        if (policy.requireLower && !/[a-z]/.test(parsed.data.newPassword)) {
-          throw new ManagerSettingsSecurityValidationException('New password must include a lowercase letter');
-        }
-        if (policy.requireNumbers && !/[0-9]/.test(parsed.data.newPassword)) {
-          throw new ManagerSettingsSecurityValidationException('New password must include a number');
-        }
-        if (policy.requireSymbol && !/[^A-Za-z0-9]/.test(parsed.data.newPassword)) {
-          throw new ManagerSettingsSecurityValidationException('New password must include a special character');
+        const policy = await loadCorePlatformPasswordPolicy(manager);
+        const policyViolation = validateCorePasswordComplexity(parsed.data.newPassword, policy);
+        if (policyViolation) {
+          throw new ManagerSettingsSecurityValidationException(policyViolation);
         }
         const user = await this.repository.lockUserForPasswordUpdate(manager, validUserId);
         if (!user || !user.password_hash || !(await verifyScryptPasswordAsync(parsed.data.currentPassword, user.password_hash))) {
           throw new ManagerSettingsSecurityValidationException('Current password is incorrect');
         }
+        if (await isCorePasswordReused(manager, validUserId, parsed.data.newPassword, user.password_hash, policy.preventHistoryCount)) {
+          throw new ManagerSettingsSecurityValidationException(
+            `New password cannot match your current password or any of your last ${policy.preventHistoryCount} passwords`,
+          );
+        }
         const newHash = await hashScryptPasswordAsync(parsed.data.newPassword);
-        revokedSessionsCount = await this.repository.updateUserPassword(manager, validLibraryId, { ...actor, sessionId: validCurrentId }, validUserId, newHash);
+        revokedSessionsCount = await this.repository.updateUserPassword(
+          manager, validLibraryId, { ...actor, sessionId: validCurrentId }, validUserId, newHash, user.password_hash, policy.preventHistoryCount,
+        );
       });
       await this.repository.invalidateUserAfterCommit(validUserId);
       return {

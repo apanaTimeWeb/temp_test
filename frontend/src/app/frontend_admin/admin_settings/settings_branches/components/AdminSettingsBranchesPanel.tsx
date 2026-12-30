@@ -20,7 +20,7 @@ import { useMemo, useState } from 'react';
 export default function AdminSettingsBranchesPanel() {
   const t = useTranslations('ADMIN_BRANCHES');
   const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
-  const { branches, quota, isLoading, isError, errorMessage, refetch, isUpdating, isCreating, createBranch, saveBranchEdit, toggleBranchStatus, serverValidationErrors, clearServerValidationErrors } = useAdminSettingsBranchesData();
+  const { branches, quota, isLoading, isError, errorMessage, refetch, isUpdating, isCreating, createBranch, saveBranchEdit, toggleBranchStatus, serverValidationErrors, serverErrorMessage, clearServerValidationErrors } = useAdminSettingsBranchesData();
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<AdminBranchSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'manager', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
@@ -223,6 +223,7 @@ export default function AdminSettingsBranchesPanel() {
         open={editingBranch !== null}
         isSaving={isUpdating}
         serverValidationErrors={serverValidationErrors}
+        serverErrorMessage={serverErrorMessage}
         onClose={() => { clearServerValidationErrors(); setEditingBranch(null); }}
         onSave={handleSaveEdit}
       />

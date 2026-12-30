@@ -275,3 +275,43 @@ export class PublicAuthSignInRefreshTokenReusedException extends HttpException {
     );
   }
 }
+
+/** Thrown when the user's password has expired per security policy and must be reset before sign-in. */
+export class PublicAuthSignInPasswordExpiredException extends HttpException {
+  readonly errorCode = 'AUTH.PASSWORD.EXPIRED';
+  readonly messageKey = 'AUTH.PASSWORD.EXPIRED';
+
+  constructor() {
+    super(
+      {
+        success: false,
+        message: 'Your password has expired by security policy. Please reset your password to sign in.',
+        data: null,
+        error: 'FORBIDDEN',
+        errorCode: 'AUTH.PASSWORD.EXPIRED',
+        statusCode: HttpStatus.FORBIDDEN,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+/** Thrown when security policy mandates MFA and the user has not completed MFA enrollment. */
+export class PublicAuthSignInMfaEnrollmentRequiredException extends HttpException {
+  readonly errorCode = 'AUTH.MFA.ENROLLMENT_REQUIRED';
+  readonly messageKey = 'AUTH.MFA.ENROLLMENT_REQUIRED';
+
+  constructor() {
+    super(
+      {
+        success: false,
+        message: 'Multi-factor authentication (MFA) enrollment is required by security policy before signing in.',
+        data: null,
+        error: 'FORBIDDEN',
+        errorCode: 'AUTH.MFA.ENROLLMENT_REQUIRED',
+        statusCode: HttpStatus.FORBIDDEN,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}

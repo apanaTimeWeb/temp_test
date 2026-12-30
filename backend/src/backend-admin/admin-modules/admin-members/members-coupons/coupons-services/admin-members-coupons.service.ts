@@ -145,14 +145,18 @@ export class AdminMembersCouponsService {
     const code = dto.code.trim().toUpperCase();
     if (!code) throw new AdminMembersCouponsValidationException('Coupon code must not be blank');
     const normalizedDiscountType = dto.discountType === 'PERCENTAGE' ? 'PERCENT' : dto.discountType;
+    const validFrom = dto.validFrom !== undefined ? this.assertCalendarDate(dto.validFrom, 'validFrom') : null;
     const rawValidUntil = dto.validUntil ?? dto.expiryDate;
     if (!rawValidUntil) throw new AdminMembersCouponsValidationException('validUntil or expiryDate is required');
     const validUntil = this.assertCalendarDate(rawValidUntil, 'validUntil');
+    if (validFrom && validFrom > validUntil) {
+      throw new AdminMembersCouponsValidationException('validFrom cannot be after validUntil');
+    }
     if (validUntil < (await this.todayInTenantTz(validLibraryId))) {
       throw new AdminMembersCouponsValidationException('validUntil cannot be in the past');
     }
-    if (normalizedDiscountType === 'PERCENT' && dto.discountValue > 100) {
-      throw new AdminMembersCouponsValidationException('Percentage discount cannot exceed 100');
+    if (normalizedDiscountType === 'PERCENT' && dto.discountValue >= 100) {
+      throw new AdminMembersCouponsValidationException('Percentage discount must be less than 100');
     }
     const requestId = randomUUID();
     const ds = this.assertDb();
@@ -160,13 +164,13 @@ export class AdminMembersCouponsService {
       return await ds.transaction(async (manager) => {
         const created = await this.repository.createCoupon(manager, {
           libraryId: validLibraryId, code, discountType: normalizedDiscountType, discountValue: dto.discountValue,
-          currency: dto.currency ?? ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY, maxUses: dto.maxUses ?? 100, validUntil, branchApplicability: dto.branchApplicability?.trim() ?? null,
+          currency: dto.currency ?? ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY, maxUses: dto.maxUses ?? 100, validFrom, validUntil, branchApplicability: dto.branchApplicability?.trim() ?? null,
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_COUPONS_EVENTS.CREATED, resourceId: created.id, requestId,
           oldValue: null,
-          newValue: { code: created.code, discountType: created.discountType, discountValue: created.discountValue, maxUses: created.maxUses, validUntil: created.validUntil, currency: created.currency, branchApplicability: created.branchApplicability },
-          payload: { libraryId: validLibraryId, couponId: created.id, code: created.code, status: created.status, validUntil: created.validUntil, currency: created.currency, branchApplicability: created.branchApplicability },
+          newValue: { code: created.code, discountType: created.discountType, discountValue: created.discountValue, maxUses: created.maxUses, validFrom: created.validFrom, validUntil: created.validUntil, currency: created.currency, branchApplicability: created.branchApplicability },
+          payload: { libraryId: validLibraryId, couponId: created.id, code: created.code, status: created.status, validFrom: created.validFrom, validUntil: created.validUntil, currency: created.currency, branchApplicability: created.branchApplicability },
         });
         return { success: true, message: ADMIN_MEMBERS_COUPONS_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
@@ -181,9 +185,10 @@ export class AdminMembersCouponsService {
     const validCouponId = this.assertUuid(couponId, 'couponId');
     const { actorId, actorRole } = this.assertActor(actor);
     const dto = this.validateDto(AdminMembersCouponUpdateDto, rawInput);
-    if (dto.status === undefined && dto.maxUses === undefined && dto.validUntil === undefined) {
+    if (dto.status === undefined && dto.maxUses === undefined && dto.validFrom === undefined && dto.validUntil === undefined) {
       throw new AdminMembersCouponsValidationException('At least one updatable field is required');
     }
+    const validFrom = dto.validFrom !== undefined ? this.assertCalendarDate(dto.validFrom, 'validFrom') : undefined;
     const validUntil = dto.validUntil !== undefined ? this.assertCalendarDate(dto.validUntil, 'validUntil') : undefined;
     const requestId = randomUUID();
     const ds = this.assertDb();
@@ -195,8 +200,13 @@ export class AdminMembersCouponsService {
           throw new AdminMembersCouponsValidationException('maxUses must not be less than current usedCount');
         }
         const effectiveMaxUses = dto.maxUses ?? Number(existing.max_uses);
+        const existingValidFrom = existing.valid_from ? formatCouponDateOnly(existing.valid_from) : '';
         const existingValidUntil = formatCouponDateOnly(existing.valid_until);
+        const effectiveValidFrom = validFrom ?? existingValidFrom;
         const effectiveValidUntil = validUntil ?? existingValidUntil;
+        if (effectiveValidFrom && effectiveValidUntil && effectiveValidFrom > effectiveValidUntil) {
+          throw new AdminMembersCouponsValidationException('validFrom cannot be after validUntil');
+        }
         if (dto.status === 'ACTIVE') {
           if (effectiveMaxUses > 0 && Number(existing.used_count) >= effectiveMaxUses) {
             throw new AdminMembersCouponsValidationException('Cannot activate an exhausted coupon; increase maxUses first');
@@ -205,13 +215,13 @@ export class AdminMembersCouponsService {
             throw new AdminMembersCouponsValidationException('Cannot activate an expired coupon; extend validUntil first');
           }
         }
-        const updated = await this.repository.updateCoupon(manager, validLibraryId, validCouponId, { status: dto.status, maxUses: dto.maxUses, validUntil });
+        const updated = await this.repository.updateCoupon(manager, validLibraryId, validCouponId, { status: dto.status, maxUses: dto.maxUses, validFrom, validUntil });
         if (!updated) throw new AdminMembersCouponsNotFoundException('Coupon not found');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_COUPONS_EVENTS.UPDATED, resourceId: updated.id, requestId,
-          oldValue: { status: existing.status, maxUses: Number(existing.max_uses), validUntil: existingValidUntil || null },
-          newValue: { status: updated.status, maxUses: updated.maxUses, validUntil: updated.validUntil },
-          payload: { libraryId: validLibraryId, couponId: updated.id, status: updated.status, maxUses: updated.maxUses, validUntil: updated.validUntil },
+          oldValue: { status: existing.status, maxUses: Number(existing.max_uses), validFrom: existingValidFrom || null, validUntil: existingValidUntil || null },
+          newValue: { status: updated.status, maxUses: updated.maxUses, validFrom: updated.validFrom, validUntil: updated.validUntil },
+          payload: { libraryId: validLibraryId, couponId: updated.id, status: updated.status, maxUses: updated.maxUses, validFrom: updated.validFrom, validUntil: updated.validUntil },
         });
         return { success: true, message: ADMIN_MEMBERS_COUPONS_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });

@@ -139,11 +139,13 @@ export function useAdminShiftsManagementMutations(
       toast.success(`Shift "${newShift.name}" created`, { id: 'admin-shifts-create' });
       return true;
     } catch (err) {
-      toast.error(resolveAdminShiftsManagementErrorMessage(err), { id: 'admin-shifts-create-error' });
+      const msg = resolveAdminShiftsManagementErrorMessage(err);
+      toast.error(msg, { id: 'admin-shifts-create-error' });
       return false;
     }
   };
 
   const { handleImportShifts } = useAdminShiftsManagementImportMutation(selectedBranchId, invalidateShiftPeers);
-  return { handleToggleShiftActive, handleDeleteShift, handleSaveShift, handleAddShift, handleImportShifts };
+  const addShiftError = createMutation.isError ? resolveAdminShiftsManagementErrorMessage(createMutation.error) : null;
+  return { handleToggleShiftActive, handleDeleteShift, handleSaveShift, handleAddShift, handleImportShifts, addShiftError, clearAddShiftError: () => createMutation.reset() };
 }

@@ -91,16 +91,18 @@ export async function lockAndValidateAdmission(
     plan = planRows[0] ?? null;
     if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
   }
-  const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string; name?: string; monthly_price_minor?: string }>;
+  const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string; name?: string; start_time?: string; end_time?: string; monthly_price_minor?: string }>;
   if (!shiftRows[0]) throw new ManagerNewAdmissionNotFoundException('Active shift not found in branch');
   const extraIds = Array.from(new Set((dto.additionalShiftIds ?? []).filter((id) => id !== dto.shiftId)));
   const isFullDayName = (name?: string | null) => /\bfull[\s_-]*day\b/i.test(String(name ?? ''));
   let extraShiftMonthlyMinor = 0n;
   const selectedShiftNames: string[] = [String(shiftRows[0].name ?? '')];
+  const selectedShiftWindows: Array<{ start?: string; end?: string }> = [{ start: shiftRows[0].start_time, end: shiftRows[0].end_time }];
   for (const sId of extraIds) {
-    const eRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, sId])) as Array<{ id: string; name?: string; monthly_price_minor?: string }>;
+    const eRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, sId])) as Array<{ id: string; name?: string; start_time?: string; end_time?: string; monthly_price_minor?: string }>;
     if (!eRows[0]) throw new ManagerNewAdmissionNotFoundException('Additional shift not found in branch');
     selectedShiftNames.push(String(eRows[0].name ?? ''));
+    selectedShiftWindows.push({ start: eRows[0].start_time, end: eRows[0].end_time });
     extraShiftMonthlyMinor += BigInt(eRows[0].monthly_price_minor ?? '0');
   }
   if (extraIds.length > 0 && selectedShiftNames.some((n) => isFullDayName(n))) {
@@ -137,17 +139,32 @@ export async function lockAndValidateAdmission(
   const requestedShiftIds = Array.from(new Set([dto.shiftId, ...extraIds]));
   const hasFullDaySelected = selectedShiftNames.some((n) => isFullDayName(n));
   const seatOccupants = (await manager.query(
-    `SELECT m.id, m.shift_id::text AS shift_id, COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])::text[] AS extra_ids, sh.name AS shift_name
+    `SELECT m.id, m.shift_id::text AS shift_id, COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])::text[] AS extra_ids,
+            sh.name AS shift_name, sh.start_time AS occ_start_time, sh.end_time AS occ_end_time
        FROM public.admin_members m
        LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
       WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.seat_id = $3::uuid
         AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum`,
     [libraryId, dto.branchId, dto.seatId],
-  )) as Array<{ id: string; shift_id: string | null; extra_ids: string[] | null; shift_name: string | null }>;
+  )) as Array<{ id: string; shift_id: string | null; extra_ids: string[] | null; shift_name: string | null; occ_start_time?: string | null; occ_end_time?: string | null }>;
+  const toRanges = (s?: string | null, e?: string | null): Array<[number, number]> => {
+    if (!s || !e || !s.includes(':') || !e.includes(':')) return [];
+    const [sh = 0, sm = 0] = s.split(':').map(Number);
+    const [eh = 0, em = 0] = e.split(':').map(Number);
+    const smTotal = sh * 60 + sm;
+    const emTotal = eh * 60 + em;
+    return emTotal > smTotal ? [[smTotal, emTotal]] : [[smTotal, 1440], [0, emTotal]];
+  };
+  const windowsOverlap = (w1: { start?: string | null; end?: string | null }, w2: { start?: string | null; end?: string | null }) => {
+    const r1 = toRanges(w1.start, w1.end);
+    const r2 = toRanges(w2.start, w2.end);
+    return r1.some(([a1, b1]) => r2.some(([a2, b2]) => a1 < b2 && a2 < b1));
+  };
   for (const occ of seatOccupants) {
     const occShiftIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]);
     const occIsFullDay = isFullDayName(occ.shift_name);
-    if (hasFullDaySelected || occIsFullDay || requestedShiftIds.some((id) => occShiftIds.has(id))) {
+    const timeOverlaps = selectedShiftWindows.some((w) => windowsOverlap(w, { start: occ.occ_start_time, end: occ.occ_end_time }));
+    if (hasFullDaySelected || occIsFullDay || requestedShiftIds.some((id) => occShiftIds.has(id)) || timeOverlaps) {
       throw new ManagerNewAdmissionConflictException('Selected seat is already occupied for the chosen shift');
     }
   }

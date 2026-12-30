@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
   ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY,
@@ -123,6 +123,10 @@ export class AdminMembersDirectoryUpdateDto {
   @ApiPropertyOptional({ maxLength: 80 })
   @IsOptional() @IsString() @MaxLength(80)
   declare department?: string;
+
+  @ApiPropertyOptional({ description: 'Must be true when upgrading to a higher-priced membership plan directly.' })
+  @IsOptional() @IsBoolean()
+  declare acknowledgeFeeDelta?: boolean;
 }
 
 export class AdminMembersDirectoryGrantWaiverDto {

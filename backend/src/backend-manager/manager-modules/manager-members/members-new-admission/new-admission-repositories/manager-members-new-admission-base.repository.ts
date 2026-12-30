@@ -66,8 +66,9 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
 
     const couponRows = (await manager.query(
       `SELECT id::text AS id, code, discount_type::text AS discount_type, discount_value, currency,
-              used_count, max_uses, valid_until::text AS valid_until, branch_applicability,
-              status::text AS status, (valid_until < $3::date) AS is_expired
+              used_count, max_uses, valid_from::text AS valid_from, valid_until::text AS valid_until, branch_applicability,
+              status::text AS status, (valid_until < $3::date) AS is_expired,
+              (valid_from IS NOT NULL AND valid_from > $3::date) AS is_not_yet_valid
          FROM public.admin_coupons
         WHERE library_id = $1::uuid AND UPPER(BTRIM(code)) = UPPER(BTRIM($2)) AND deleted_at IS NULL
         LIMIT 1${forUpdate ? ' FOR UPDATE' : ''}`,
@@ -80,6 +81,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
       throw new ManagerNewAdmissionValidationException('Coupon ID does not match the supplied coupon code');
     }
     if (coupon.status !== 'ACTIVE') throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
+    if (coupon.is_not_yet_valid) throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is not valid until ${coupon.valid_from}`);
     if (coupon.is_expired) throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);
     if (Number(coupon.used_count) >= Number(coupon.max_uses)) {
       throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" has reached its maximum usage limit`);

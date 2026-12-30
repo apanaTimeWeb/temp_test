@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MANAGER_SECURITY_DEPOSITS_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
+  ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsNotFoundException,
   ManagerFinanceSecurityDepositsValidationException,
@@ -128,6 +129,21 @@ export class ManagerFinanceSecurityDepositsRepository {
   ): Promise<ManagerFinanceSecurityDepositDomain> {
     const dep = await this.readRepo.lockOpenDeposit(manager, libraryId, id, actor);
     await assertNoActiveAdminRefund(manager, libraryId, id);
+    const dueRows = (await manager.query(
+      `SELECT COALESCE(m.due_fee_minor, 0)::bigint::text AS due_fee_minor,
+              COALESCE((SELECT SUM(GREATEST(f.amount_minor - f.waived_minor - COALESCE(f.paid_minor, 0), 0))
+                          FROM public.manager_fines f
+                         WHERE f.library_id = m.library_id AND f.branch_id = m.branch_id AND f.member_id = m.id
+                           AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL), 0)::bigint::text AS unpaid_fine_minor
+         FROM public.admin_members m
+        WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL`,
+      [libraryId, dep.branch_id, dep.member_id],
+    )) as Array<{ due_fee_minor?: string; unpaid_fine_minor?: string }>;
+    const dueBig = BigInt(dueRows[0]?.due_fee_minor ?? '0');
+    const fineBig = BigInt(dueRows[0]?.unpaid_fine_minor ?? '0');
+    if (dueBig > 0n || fineBig > 0n) {
+      throw new ManagerFinanceSecurityDepositsConflictException('Cannot refund security deposit while member has unpaid fees or fines. Collect or deduct dues first.');
+    }
     const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
     const prevDeductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
     const inlineDeductBig = input.deductionAmountMinor !== undefined ? BigInt(input.deductionAmountMinor) : 0n;

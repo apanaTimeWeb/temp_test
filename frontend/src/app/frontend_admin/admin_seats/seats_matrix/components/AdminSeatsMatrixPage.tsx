@@ -3,10 +3,7 @@
 
 import { AdminSeatsMatrixBulkDeleteModal } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixBulkDeleteModal';
 import AdminSeatsMatrixBulkGenerateModal from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixBulkGenerateModal';
-import {
-  AdminSeatsMatrixFloorPlanView,
-  computeSeatShiftOccupancy,
-} from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixFloorPlanView';
+import { AdminSeatsMatrixFloorPlanView } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixFloorPlanView';
 import { AdminSeatsMatrixHeader } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixHeader';
 import { AdminSeatsMatrixKpiGrid } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixKpiGrid';
 import {
@@ -95,20 +92,51 @@ export function AdminSeatMatrixSeatMatrixPage() {
   }, [rawSeats, activeBranchFilter, isAllBranches, selectedBranch]);
 
   const visible = useMemo(() => {
-    return branchFilteredSeats.filter((seat) => {
-      if (activeTab !== 'All') {
-        const dots = computeSeatShiftOccupancy(seat);
-        const tabLower = activeTab.trim().toLowerCase();
-        const seatShiftLower = (seat.shift ?? '').trim().toLowerCase();
-        const isFreeOrMaint = seat.status === 'free' || seat.status === 'maintenance';
-        if (!isFreeOrMaint) {
-          if (tabLower === 'morning' && !dots.morning && seatShiftLower !== tabLower) return false;
-          else if (tabLower === 'afternoon' && !dots.afternoon && seatShiftLower !== tabLower) return false;
-          else if (tabLower === 'evening' && !dots.evening && seatShiftLower !== tabLower) return false;
-          else if (tabLower === 'night' && !dots.night && seatShiftLower !== tabLower) return false;
-          else if (!['morning', 'afternoon', 'evening', 'night'].includes(tabLower) && seatShiftLower !== tabLower) return false;
-        }
-      }
+    const mapped = activeTab === 'All'
+      ? branchFilteredSeats
+      : branchFilteredSeats.map((seat) => {
+          if (seat.status === 'maintenance' || seat.hardwareStatus === 'MAINTENANCE' || seat.hardwareStatus === 'BROKEN') {
+            return seat;
+          }
+          const tabLower = activeTab.trim().toLowerCase();
+          const entries = Object.entries(seat.shiftAllocations ?? {});
+          const hit = entries.find(([k]) => {
+            const lk = k.trim().toLowerCase();
+            return lk === tabLower || lk.includes('full day');
+          });
+          if (hit) {
+            const a = hit[1];
+            return {
+              ...seat,
+              status: a.occupancyStatus ?? 'occupied',
+              student: a.studentName ?? undefined,
+              smartId: a.memberCode ?? undefined,
+              phone: a.phone ?? undefined,
+              shift: a.shiftName ?? hit[0],
+              plan: a.planName ?? undefined,
+              locker: a.lockerCode ?? undefined,
+              validFrom: a.validFrom ?? undefined,
+              expiry: a.expiryDate ?? undefined,
+            };
+          }
+          const seatShiftLower = (seat.shift ?? '').trim().toLowerCase();
+          if (seat.status !== 'free' && seatShiftLower && (seatShiftLower === tabLower || seatShiftLower.includes('full day'))) {
+            return seat;
+          }
+          return {
+            ...seat,
+            status: 'free' as const,
+            student: undefined,
+            smartId: undefined,
+            phone: undefined,
+            shift: activeTab,
+            plan: undefined,
+            locker: undefined,
+            validFrom: undefined,
+            expiry: undefined,
+          };
+        });
+    return mapped.filter((seat) => {
       if (statusFilter !== 'all' && seat.status !== statusFilter) return false;
       const q = searchQuery.trim().toLowerCase();
       if (q) {

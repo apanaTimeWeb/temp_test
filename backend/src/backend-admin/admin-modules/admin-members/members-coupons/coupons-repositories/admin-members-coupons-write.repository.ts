@@ -23,17 +23,17 @@ import type {
 const COUPON_RETURNING_COLS = `
   id::text AS id, library_id::text AS library_id, code,
   discount_type::text AS discount_type, discount_value, currency,
-  used_count, max_uses, valid_until::text AS valid_until, branch_applicability,
+  used_count, max_uses, valid_from::text AS valid_from, valid_until::text AS valid_until, branch_applicability,
   status::text AS status, created_at`;
 
 export async function insertCouponRecord(manager: EntityManager, input: CouponCreateInput): Promise<AdminMembersCouponDomain> {
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_coupons
-         (id, library_id, code, discount_type, discount_value, currency, used_count, max_uses, valid_until, branch_applicability, status, revision)
-       VALUES ($1::uuid, $2::uuid, $3, $4::public.admin_coupons_discount_type_enum, $5::int, $6, 0, $7::int, $8::date, $9, 'ACTIVE'::public.admin_coupons_status_enum, 0)
+         (id, library_id, code, discount_type, discount_value, currency, used_count, max_uses, valid_from, valid_until, branch_applicability, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3, $4::public.admin_coupons_discount_type_enum, $5::int, $6, 0, $7::int, $8::date, $9::date, $10, 'ACTIVE'::public.admin_coupons_status_enum, 0)
        RETURNING ${COUPON_RETURNING_COLS}`,
-      [randomUUID(), input.libraryId, input.code, input.discountType, input.discountValue, input.currency, input.maxUses, input.validUntil, input.branchApplicability],
+      [randomUUID(), input.libraryId, input.code, input.discountType, input.discountValue, input.currency, input.maxUses, input.validFrom ?? null, input.validUntil, input.branchApplicability],
     ),
   ) as CouponSqlRow[];
   if (!rows[0]) throw new AdminMembersCouponsTransactionFailedException();
@@ -52,11 +52,12 @@ export async function updateCouponRecord(
           SET status = COALESCE($3::public.admin_coupons_status_enum, status),
               max_uses = COALESCE($4::int, max_uses),
               valid_until = COALESCE($5::date, valid_until),
+              valid_from = COALESCE($6::date, valid_from),
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING ${COUPON_RETURNING_COLS}`,
-      [libraryId, couponId, patch.status ?? null, patch.maxUses ?? null, patch.validUntil ?? null],
+      [libraryId, couponId, patch.status ?? null, patch.maxUses ?? null, patch.validUntil ?? null, patch.validFrom ?? null],
     ),
   ) as CouponSqlRow[];
   return rows[0] ? mapCouponRow(rows[0]) : null;

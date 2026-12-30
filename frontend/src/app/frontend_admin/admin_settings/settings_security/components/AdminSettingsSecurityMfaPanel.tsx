@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast';
 import { format } from 'date-fns';
 import { AlertTriangle, Copy, Loader2, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import type { FormEvent } from 'react';
 
 function formatEnrolledAt(value: string | null): string | null {
@@ -21,6 +22,8 @@ function formatEnrolledAt(value: string | null): string | null {
 
 export default function AdminSettingsSecurityMfaPanel() {
   const t = useTranslations('ADMIN_SECURITY');
+  const searchParams = useSearchParams();
+  const forceMfaEnroll = searchParams?.get('forceMfaEnroll') === '1';
   const mfa = useAdminSettingsSecurityMfa();
 
   const handleCopy = async (value: string, toastId: string) => {
@@ -82,6 +85,13 @@ export default function AdminSettingsSecurityMfaPanel() {
           <button type="button" onClick={() => void mfa.refetchStatus()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:ring-2">
             {t('RETRY')}
           </button>
+        </div>
+      )}
+
+      {forceMfaEnroll && status && !status.enabled && (
+        <div role="status" data-testid="admin_security-mfa-required-banner" className="mt-4 flex items-start gap-3 rounded-xl border border-warning bg-warning-bg p-4 text-sm text-warning-text">
+          <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p className="font-medium">{t('MFA_ENROLL_REQUIRED_BANNER')}</p>
         </div>
       )}
 

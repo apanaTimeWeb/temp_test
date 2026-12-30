@@ -202,6 +202,7 @@ export class AdminMembersDirectoryService {
           seatId: dto.seatId === null ? null : dto.seatId?.toLowerCase(),
           lockerId: dto.lockerId === null ? null : dto.lockerId?.toLowerCase(), status: dto.status, feeStatus: dto.feeStatus,
           expiryDate, category: dto.category?.trim(), department: dto.department?.trim(),
+          acknowledgeFeeDelta: dto.acknowledgeFeeDelta,
         }, validBranchId);
         if (!updated) throw new AdminMembersDirectoryNotFoundException('Member not found');
         await this.emitAuditAndOutbox(manager, {

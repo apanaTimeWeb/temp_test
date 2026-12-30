@@ -137,7 +137,7 @@ export class ManagerSettingsHelpSupportService {
     // Authorize ticket ownership BEFORE persisting file bytes to disk (blocks unauthorized disk I/O DoS).
     await runSupportOp(() => this.repository.assertTicketWritable(ds.manager, validLibraryId, validTicketId, scopedBranchId));
 
-    const savedMeta = await saveValidatedSupportAttachment(validLibraryId, file);
+    const savedMeta = await saveValidatedSupportAttachment(validLibraryId, file, ds.manager);
     try {
       const result = await runSupportOp(() =>
         ds.transaction((em) => this.repository.attachFileToTicket(em, validLibraryId, validTicketId, scopedBranchId, savedMeta)),

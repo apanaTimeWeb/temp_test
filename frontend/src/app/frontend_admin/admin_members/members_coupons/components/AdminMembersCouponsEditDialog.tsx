@@ -8,13 +8,14 @@ import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { Pencil } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 interface AdminMembersCouponsEditDialogProps {
   coupon: AdminCouponsCoupon | null;
   isSaving: boolean;
   onClose: () => void;
-  onSave: (payload: { maxUses: number; validUntil: string }) => void;
+  onSave: (payload: { maxUses: number; validFrom?: string; validUntil: string }) => void;
 }
 
 export function AdminMembersCouponsEditDialog({
@@ -23,13 +24,16 @@ export function AdminMembersCouponsEditDialog({
   onClose,
   onSave,
 }: AdminMembersCouponsEditDialogProps) {
+  const t = useTranslations('ADMIN_COUPONS');
   const [maxUses, setMaxUses] = useState('');
+  const [validFrom, setValidFrom] = useState('');
   const [validUntil, setValidUntil] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!coupon) return;
     setMaxUses(String(coupon.maxUses ?? 100));
+    setValidFrom(coupon.validFrom ? coupon.validFrom.slice(0, 10) : '');
     setValidUntil(coupon.expiry ? coupon.expiry.slice(0, 10) : '');
     setError(null);
   }, [coupon]);
@@ -47,12 +51,20 @@ export function AdminMembersCouponsEditDialog({
       setError(`Maximum uses cannot be less than already redeemed (${coupon.usedCount}).`);
       return;
     }
+    if (validFrom && !/^\d{4}-\d{2}-\d{2}$/.test(validFrom)) {
+      setError(t('VALIDATION_VALID_FROM_INVALID'));
+      return;
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) {
-      setError('Enter a valid expiry date (YYYY-MM-DD).');
+      setError(t('VALIDATION_EXPIRY_INVALID'));
+      return;
+    }
+    if (validFrom && validFrom > validUntil) {
+      setError(t('VALIDATION_VALID_FROM_AFTER_EXPIRY'));
       return;
     }
     setError(null);
-    onSave({ maxUses: parsedMax, validUntil });
+    onSave({ maxUses: parsedMax, ...(validFrom ? { validFrom } : {}), validUntil });
   };
 
   return (
@@ -83,8 +95,24 @@ export function AdminMembersCouponsEditDialog({
           </div>
 
           <div className="space-y-1.5">
+            <label htmlFor="admin-coupon-edit-valid-from" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+              {t('FIELD_VALID_FROM')}
+            </label>
+            <input
+              id="admin-coupon-edit-valid-from"
+              data-testid="admin_coupons-edit-valid-from"
+              type="date"
+              value={validFrom}
+              aria-invalid={Boolean(error && validFrom && (validFrom > validUntil || !/^\d{4}-\d{2}-\d{2}$/.test(validFrom)))}
+              aria-describedby={error ? 'admin-coupon-edit-error' : undefined}
+              onChange={(e) => setValidFrom(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            />
+          </div>
+
+          <div className="space-y-1.5">
             <label htmlFor="admin-coupon-edit-expiry" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-              Expiry Date
+              {t('FIELD_EXPIRY')}
             </label>
             <input
               id="admin-coupon-edit-expiry"
@@ -96,7 +124,7 @@ export function AdminMembersCouponsEditDialog({
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+            <p id="admin-coupon-edit-error" role="alert" data-testid="admin_coupons-edit-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
               {error}
             </p>
           )}

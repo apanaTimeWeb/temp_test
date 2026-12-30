@@ -205,6 +205,11 @@ export class AdminStaffDirectoryService {
     const dto = this.validateDto(AdminStaffDirectoryCreateDto, rawInput, 'Invalid staff payload');
     const [name, username, phone, email] = [dto.name.trim(), dto.username.trim(), dto.phone.trim(), dto.email.trim().toLowerCase()];
     if (!name || !username || !phone) throw new AdminStaffDirectoryValidationException('name, username, and phone cannot be blank');
+    const upi = dto.bankDetails?.upiId?.trim() ?? '';
+    const hasBank = Boolean(dto.bankDetails?.bankName?.trim() && dto.bankDetails?.accountNoMasked?.trim() && dto.bankDetails?.ifsc?.trim());
+    if (!upi && !hasBank) {
+      throw new AdminStaffDirectoryValidationException('Provide either a UPI ID or complete bank details (bankName, accountNoMasked, and ifsc)');
+    }
     const roleLabel = assertSafeStaffRoleLabel(dto.roleLabel ?? 'Manager');
     const [status, rawPassword, requestId] = [dto.status ?? 'ACTIVE', dto.password?.trim(), randomUUID()];
     const plainPassword = rawPassword || generateTemporaryStaffPassword();

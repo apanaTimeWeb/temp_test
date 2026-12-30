@@ -170,6 +170,14 @@ export async function apiFetch<TResponse = unknown>(path: string, options: ApiFe
     const authFailureStatus = error.statusCode ?? response.status;
     if (authFailureStatus === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED || authFailureStatus === AUTH_FAILURE_HTTP_STATUS.FORBIDDEN) {
       apiAuthFailureHandler?.(error);
+      if (
+        typeof window !== 'undefined' &&
+        authFailureStatus === AUTH_FAILURE_HTTP_STATUS.FORBIDDEN &&
+        error.errorCode === 'AUTH.MFA.ENROLLMENT_REQUIRED' &&
+        !(window.location.pathname || '').endsWith('/settings_security')
+      ) {
+        window.location.replace('/admin/admin_settings/settings_security?view=login-security&forceMfaEnroll=1');
+      }
     }
     throw error;
   }
