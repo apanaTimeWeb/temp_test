@@ -53,4 +53,11 @@ export class ScanManagerQrAttendanceDto {
   @IsOptional()
   @IsBoolean()
   overrideEarly?: boolean;
+
+  @ApiPropertyOptional({ maxLength: 12, description: 'Optional kiosk override PIN (verified against server QR_OVERRIDE_PIN when configured)' })
+  @Transform(({ value }) => sanitizeText(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(12)
+  overridePin?: string;
 }

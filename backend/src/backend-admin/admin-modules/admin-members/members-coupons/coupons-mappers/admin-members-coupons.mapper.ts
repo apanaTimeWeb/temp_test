@@ -35,6 +35,7 @@ export function escapeCouponLikePattern(raw: string): string {
 export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
   const usedCount = Number(row.used_count);
   const maxUses = Number(row.max_uses);
+  const validFrom = row.valid_from ? formatCouponDateOnly(row.valid_from) || null : null;
   const validUntil = formatCouponDateOnly(row.valid_until);
   const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE }).format(new Date());
   const effectiveStatus = row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses
@@ -53,6 +54,7 @@ export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
     amountUnit: 'major',
     usedCount,
     maxUses,
+    validFrom,
     validUntil,
     branchApplicability: row.branch_applicability,
     status: effectiveStatus,

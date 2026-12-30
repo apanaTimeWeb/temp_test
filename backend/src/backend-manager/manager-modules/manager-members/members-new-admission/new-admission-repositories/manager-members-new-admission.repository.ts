@@ -8,6 +8,7 @@ import { Injectable } from '@nestjs/common';
 import { assertManualDiscountWithinPolicy } from '@/core/authorization/core-discount-policy.helper.js';
 import { MANAGER_NEW_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import {
+  ManagerNewAdmissionConflictException,
   ManagerNewAdmissionForbiddenException,
   ManagerNewAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
@@ -126,6 +127,17 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       securityDepositMinor: dto.securityDepositMinor, planPriceMinor: effectivePlanPriceMinor,
       expectedGrossMinor, validatedCouponDiscountMinor: hasCoupon ? validatedCouponDiscountMinor : null, hasCoupon,
     });
+    if (paidBig > 0n) {
+      const lockedDayRows = (await manager.query(
+        `SELECT id FROM public.admin_daily_settlements
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+            AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, dto.branchId, joinDate.slice(0, 10)],
+      )) as Array<{ id: string }>;
+      if (lockedDayRows.length > 0) {
+        throw new ManagerNewAdmissionConflictException('Daily settlement for this date is APPROVED and locked; admission payments cannot be recorded.');
+      }
+    }
     const manualDiscountBig = BigInt(Math.max(0, Math.trunc(dto.manualDiscountMinor ?? 0)));
     if (manualDiscountBig > 0n) {
       const capRows = (await manager.query(

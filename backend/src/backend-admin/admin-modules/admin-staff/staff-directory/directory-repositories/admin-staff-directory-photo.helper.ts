@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Safe private staff photo validation, local disk persistence, and streaming helper reusing core-local-file-storage.
 // FLOW: AdminStaffDirectoryCommandController / QueryController -> helper -> uploads/libraries/<libraryId>/staff/photos/ + admin_staff
 
+import { readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+
 import {
   deleteScopedFileQuietly,
   detectAllowedFileMagic,
@@ -9,6 +12,7 @@ import {
   saveScopedFile,
 } from '@/core/storage/core-local-file-storage.service.js';
 import {
+  AdminStaffDirectoryConflictException,
   AdminStaffDirectoryNotFoundException,
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
@@ -16,6 +20,45 @@ import {
 import type { EntityManager } from 'typeorm';
 
 export const MAX_ADMIN_STAFF_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
+
+async function computeDirBytes(rootDir: string): Promise<number> {
+  let total = 0;
+  let entries;
+  try {
+    entries = await readdir(rootDir, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  for (const entry of entries) {
+    const full = path.join(rootDir, entry.name);
+    if (entry.isDirectory()) {
+      total += await computeDirBytes(full);
+    } else if (entry.isFile()) {
+      try { total += (await stat(full)).size; } catch { /* ignore vanished temp file */ }
+    }
+  }
+  return total;
+}
+
+async function assertLibraryStorageQuota(manager: EntityManager, libraryId: string, incomingBytes: number): Promise<void> {
+  const rows = (await manager.query(
+    `SELECT p.storage_limit_bytes::text AS limit_bytes
+       FROM public.superadmin_saas_subscriptions s
+       JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
+      WHERE s.library_id = $1::uuid AND s.status IN ('ACTIVE', 'TRIAL', 'PAST_DUE', 'GRACE_PERIOD') AND s.deleted_at IS NULL
+      ORDER BY s.created_at DESC LIMIT 1`,
+    [libraryId],
+  )) as Array<{ limit_bytes?: string | null }>;
+  const rawLimit = rows[0]?.limit_bytes;
+  if (!rawLimit) return;
+  const limitBytes = BigInt(rawLimit);
+  if (limitBytes <= 0n) return;
+  const libRoot = path.dirname(path.dirname(resolveLibraryStorageDir(libraryId, 'staff/photos')));
+  const usedBytes = BigInt(await computeDirBytes(libRoot));
+  if (usedBytes + BigInt(incomingBytes) > limitBytes) {
+    throw new AdminStaffDirectoryConflictException('QUOTA.STORAGE_LIMIT.EXCEEDED: Plan storage quota exceeded. Upgrade your plan to upload more files.');
+  }
+}
 
 export interface UploadedStaffPhotoLike {
   readonly buffer?: Buffer;
@@ -50,6 +93,7 @@ export async function saveAdminStaffPhoto(
   if (existing.length === 0) {
     throw new AdminStaffDirectoryNotFoundException();
   }
+  await assertLibraryStorageQuota(manager, libraryId, file.buffer.length);
   const dir = resolveLibraryStorageDir(libraryId, 'staff/photos');
   const saved = await saveScopedFile(dir, file.buffer, detected.ext);
   try {

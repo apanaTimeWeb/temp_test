@@ -148,6 +148,19 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   if (!cur) return null;
   const nextPlanId = patch.planId ?? cur.plan_id;
   const nextShiftId = patch.shiftId ?? cur.shift_id;
+  if (patch.planId && patch.planId !== cur.plan_id && cur.plan_id && !patch.acknowledgeFeeDelta) {
+    const priceRows = (await manager.query(
+      `SELECT id::text AS id, COALESCE(price_minor, 0)::bigint::text AS price_minor
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL`,
+      [libraryId, [cur.plan_id, patch.planId]],
+    )) as Array<{ id: string; price_minor: string }>;
+    const oldP = BigInt(priceRows.find((r) => r.id === cur.plan_id)?.price_minor ?? '0');
+    const newP = BigInt(priceRows.find((r) => r.id === patch.planId)?.price_minor ?? '0');
+    if (newP > oldP) {
+      throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced plan requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+    }
+  }
   if (patch.planId || (patch.shiftId && nextPlanId)) {
     const pRows = (await manager.query(
       `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode

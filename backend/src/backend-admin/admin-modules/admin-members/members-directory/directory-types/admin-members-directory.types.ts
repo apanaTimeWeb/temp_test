@@ -80,6 +80,7 @@ export interface MemberUpdatePatch {
   readonly expiryDate?: string | undefined;
   readonly category?: string | undefined;
   readonly department?: string | undefined;
+  readonly acknowledgeFeeDelta?: boolean | undefined;
 }
 
 export interface MemberWaiverInput {

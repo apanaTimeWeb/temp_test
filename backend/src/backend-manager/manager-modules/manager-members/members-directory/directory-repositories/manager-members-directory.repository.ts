@@ -155,8 +155,15 @@ export class ManagerMembersDirectoryRepository {
     input: ManagerDirectoryGraduateInput, actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
-    if (member.status === 'BLOCKED') {
-      throw new ManagerMembersDirectoryConflictException('Blocked members cannot be graduated directly.');
+    if (member.status === 'BLOCKED' || member.status === 'SUSPENDED') {
+      throw new ManagerMembersDirectoryConflictException(`${member.status} members cannot be graduated directly.`);
+    }
+    const dupAlumni = (await manager.query(
+      `SELECT id FROM public.manager_alumni_records WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, member.id],
+    )) as Array<{ id: string }>;
+    if (dupAlumni.length > 0) {
+      throw new ManagerMembersDirectoryConflictException('Member has already been graduated to alumni.');
     }
     // OPS-02: Never refund/settle security deposit while member still owes unpaid fees/fines or holds unreleased assets.
     if (input.depositStatus === 'REFUNDED' || input.depositStatus === 'SETTLED') {

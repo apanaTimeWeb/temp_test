@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates identity-bound atomic OTP verification, async password reset, locks, and session revocation (Rule 8, 41, 52, 103).
 // FLOW: PublicAuthPasswordResetCommandController -> Service -> Read/Write Repositories -> Outbox + AuthCache
 
-import { createHash, randomBytes, randomUUID, scrypt as scryptCallback } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, scryptSync, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
 import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
@@ -37,6 +37,18 @@ import type { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/p
 
 const scryptAsync = promisify(scryptCallback);
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function verifyResetPasswordMatchesHash(password: string, storedHash: string): boolean {
+  const parts = storedHash.split(':');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+  try {
+    const derived = scryptSync(password, parts[0], 64);
+    const expected = Buffer.from(parts[1], 'hex');
+    return derived.length === expected.length && timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
 
 /** Options for correlating reset responses and signaling idempotency replays. */
 export interface ResetPasswordOptions {
@@ -175,14 +187,37 @@ export class PublicAuthPasswordResetService {
         const pwPolicy = typeof this.readRepository.findPlatformPasswordPolicy === 'function'
           ? await this.readRepository.findPlatformPasswordPolicy(manager)
           : null;
+        let historyKeepCount = 10;
+        const previousPasswordHash = typeof this.readRepository.findCurrentPasswordHash === 'function'
+          ? await this.readRepository.findCurrentPasswordHash(manager, record.userId)
+          : '';
         if (pwPolicy) {
           const violations: string[] = [];
           if (dto.newPassword.length < pwPolicy.minLength) violations.push(`Password must be at least ${pwPolicy.minLength} characters`);
           if (pwPolicy.requireUpper && !/[A-Z]/.test(dto.newPassword)) violations.push('Password must include an uppercase letter');
+          if (pwPolicy.requireLowercase && !/[a-z]/.test(dto.newPassword)) violations.push('Password must include a lowercase letter');
           if (pwPolicy.requireNumbers === true && !/\d/.test(dto.newPassword)) violations.push('Password must include a number');
           if (pwPolicy.requireSymbol && !/[^A-Za-z0-9\s]/.test(dto.newPassword)) violations.push('Password must include a special symbol');
           if (violations.length > 0) {
             throw new PublicAuthPasswordResetValidationException(violations.join('; '), { newPassword: violations });
+          }
+          if (pwPolicy.preventHistoryCount >= 1) {
+            historyKeepCount = pwPolicy.preventHistoryCount;
+            if (previousPasswordHash && verifyResetPasswordMatchesHash(dto.newPassword, previousPasswordHash)) {
+              throw new PublicAuthPasswordResetValidationException('New password cannot reuse your current password', {
+                newPassword: ['New password cannot reuse your current password'],
+              });
+            }
+            const priorCount = pwPolicy.preventHistoryCount - 1;
+            if (priorCount > 0 && typeof this.readRepository.findRecentPasswordHashes === 'function') {
+              const historyHashes = await this.readRepository.findRecentPasswordHashes(manager, record.userId, priorCount);
+              if (historyHashes.some((h) => verifyResetPasswordMatchesHash(dto.newPassword, h))) {
+                throw new PublicAuthPasswordResetValidationException(
+                  `New password cannot reuse any of your last ${pwPolicy.preventHistoryCount} passwords`,
+                  { newPassword: [`New password cannot reuse any of your last ${pwPolicy.preventHistoryCount} passwords`] },
+                );
+              }
+            }
           }
         }
 
@@ -193,6 +228,9 @@ export class PublicAuthPasswordResetService {
         const newPasswordHash = await PublicAuthPasswordResetService.hashPassword(dto.newPassword);
         if (!(await this.writeRepository.updateUserPassword(manager, record.userId, newPasswordHash))) {
           throw new PublicAuthPasswordResetOtpInvalidException();
+        }
+        if (previousPasswordHash && typeof this.writeRepository.recordPasswordHistory === 'function') {
+          await this.writeRepository.recordPasswordHistory(manager, record.userId, previousPasswordHash, historyKeepCount);
         }
         await this.writeRepository.revokeAllActiveSessions(manager, record.userId);
         await this.writeRepository.insertOutboxEvent(manager, {

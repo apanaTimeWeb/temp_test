@@ -18,6 +18,7 @@ export const ADMIN_COUPONS_EMPTY_FORM = {
   discount: '',
   type: 'Flat' as const,
   maxUses: '',
+  validFrom: '',
   expiry: '',
   branchApplicability: 'All Branches',
 };

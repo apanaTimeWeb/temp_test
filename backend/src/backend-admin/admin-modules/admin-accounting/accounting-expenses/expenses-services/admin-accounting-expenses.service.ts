@@ -164,6 +164,16 @@ export class AdminAccountingExpensesService {
         if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, branchId))) {
           throw new AdminAccountingExpensesBranchNotFoundException();
         }
+        const expenseDate = dto.expenseDate.slice(0, 10);
+        const tenantToday = typeof this.repository.getTenantTodayIso === 'function'
+          ? await this.repository.getTenantTodayIso(manager, validLibraryId)
+          : null;
+        if (tenantToday && expenseDate > tenantToday) {
+          throw new AdminAccountingExpensesValidationException('expenseDate cannot be in the future');
+        }
+        if (typeof this.repository.hasApprovedSettlementForDate === 'function' && (await this.repository.hasApprovedSettlementForDate(manager, validLibraryId, branchId, expenseDate))) {
+          throw new AdminAccountingExpensesConflictException('Cannot record an expense on a date whose daily settlement is already APPROVED.');
+        }
         let resolvedCategoryId: string | null = null;
         let resolvedCategoryName = dto.categoryName.trim();
         if (dto.categoryId) {

@@ -150,6 +150,10 @@ export class AdminShiftsManagementService {
         const branchId = dto.branchId.toLowerCase();
         const branchOk = await this.readRepository.branchExists(manager, validLibraryId, branchId);
         if (!branchOk) throw new AdminShiftsManagementNotFoundException();
+        const overlap = await this.readRepository.findOverlappingShift(manager, validLibraryId, branchId, dto.startTime, dto.endTime, dto.name.trim());
+        if (overlap) {
+          throw new AdminShiftsManagementConflictException(`Shift timing overlaps with existing shift "${overlap.name}" (${overlap.startTime}–${overlap.endTime}) in this branch`);
+        }
         const created = await this.writeRepository.createShift(manager, {
           libraryId: validLibraryId, branchId, name: dto.name.trim(), startTime: dto.startTime,
           endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, currency: dto.currency ?? ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY, capacity: dto.capacity ?? 0,
@@ -192,6 +196,14 @@ export class AdminShiftsManagementService {
         const nextStart = dto.startTime ?? existing.startTime;
         const nextEnd = dto.endTime ?? existing.endTime;
         if (nextStart === nextEnd) throw new AdminShiftsManagementValidationException('Shift startTime and endTime must differ');
+        const nextName = dto.name?.trim() ?? existing.name;
+        const nextStatus = dto.status ?? existing.status;
+        if (nextStatus === 'ACTIVE' && (dto.startTime !== undefined || dto.endTime !== undefined || dto.status === 'ACTIVE')) {
+          const overlap = await this.readRepository.findOverlappingShift(manager, validLibraryId, existing.branchId, nextStart, nextEnd, nextName, validShiftId);
+          if (overlap) {
+            throw new AdminShiftsManagementConflictException(`Shift timing overlaps with existing shift "${overlap.name}" (${overlap.startTime}–${overlap.endTime}) in this branch`);
+          }
+        }
         if (dto.status === 'INACTIVE' && existing.status === 'ACTIVE') {
           if (await this.readRepository.hasActiveMembers(manager, validLibraryId, validShiftId)) {
             throw new AdminShiftsManagementConflictException('Cannot deactivate a shift with active assigned members');

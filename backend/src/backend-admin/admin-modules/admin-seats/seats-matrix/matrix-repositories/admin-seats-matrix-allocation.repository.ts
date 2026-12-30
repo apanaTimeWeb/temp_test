@@ -119,8 +119,8 @@ export async function allocateMatrixSeatRecord(
   let memberId = existingMember?.id ?? null;
   if (existingMember && memberId) {
     const upperStatus = (existingMember.status ?? '').toUpperCase();
-    if (upperStatus === 'BLOCKED' || upperStatus === 'SUSPENDED' || upperStatus === 'BANNED') {
-      throw new AdminSeatsMatrixConflictException(`Member account is ${upperStatus} and cannot be allocated a seat`);
+    if (upperStatus === 'BLOCKED' || upperStatus === 'SUSPENDED' || upperStatus === 'BANNED' || upperStatus === 'EXPIRED') {
+      throw new AdminSeatsMatrixConflictException(`Member account is ${upperStatus} and cannot be allocated a seat without renewal or reactivation`);
     }
     await closeActiveMatrixHistoryByMemberTx(manager, libraryId, seat.branch_id, memberId);
     if (existingMember.seat_id && existingMember.seat_id !== seat.id) {

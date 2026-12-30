@@ -152,6 +152,12 @@ export class AdminAccountingDailySettlementService {
         if (!branchOk) throw new AdminAccountingSettlementBranchNotFoundException();
         const resolvedCurrency = (dto.currency ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY).trim().toUpperCase();
         const settlementDate = dto.settlementDate.slice(0, 10);
+        const tenantToday = typeof this.repository.getTenantTodayIso === 'function'
+          ? await this.repository.getTenantTodayIso(manager, validLibraryId)
+          : null;
+        if (tenantToday && settlementDate > tenantToday) {
+          throw new AdminAccountingSettlementValidationException('settlementDate cannot be in the future');
+        }
         // FIN-05: Serialize sibling shift cashbook reads per branch+date inside the transaction before reading sibling shifts.
         await this.repository.acquireBranchDateLock(manager, validLibraryId, branchId, settlementDate);
         const serverCashbook = await this.repository.getServerCashbookSummary(manager, validLibraryId, branchId, settlementDate, resolvedCurrency, dto);

@@ -152,6 +152,9 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
   async releaseLocker(manager: EntityManager, libraryId: string, lockerId: string, actor: ManagerLockerActorContext): Promise<ManagerLockerItemDomain> {
     const locker = await this.lockLocker(manager, libraryId, lockerId, actor);
     if (locker.status === 'FREE' && !locker.allotted_member_id) throw new ManagerLockersManagementConflictException('Locker is already free');
+    if (locker.lost_key_reported === true) {
+      throw new ManagerLockersManagementConflictException('Cannot release locker while a lost-key report is unresolved. Resolve or vacate via lost-key workflow first.');
+    }
 
     await manager.query(
       `UPDATE public.admin_lockers

@@ -177,7 +177,7 @@
     "NOTICE_POST_BUTTON": "सूचना पोस्ट करें",
     "NOTICE_EDIT_DIALOG_TITLE": "सूचना संपादित करें",
     "NOTICE_CREATE_DIALOG_TITLE": "सूचना पोस्ट करें",
-    "NOTICE_FORM_DESCRIPTION": "सूचना का विवरण दर्ज करें। स्वीकृत सूचना-सहेजने का अनुबंध मिलने तक सेव करना उपलब्ध नहीं है।",
+    "NOTICE_FORM_DESCRIPTION": "सूचना का विवरण, लक्षित शाखा, प्राथमिकता, मान्य तिथि और प्रसारण माध्यम दर्ज करें।",
     "NOTICE_TITLE_LABEL": "शीर्षक",
     "NOTICE_TITLE_PLACEHOLDER": "सूचना का शीर्षक",
     "NOTICE_MESSAGE_LABEL": "संदेश",

@@ -49,6 +49,8 @@ import {
   PublicAuthSignInInvalidCredentialsException,
   PublicAuthSignInIpNotAllowedException,
   PublicAuthSignInLibraryInactiveException,
+  PublicAuthSignInMfaEnrollmentRequiredException,
+  PublicAuthSignInPasswordExpiredException,
   PublicAuthSignInRoleNotAssignedException,
   PublicAuthSignInTransactionFailedException,
   PublicAuthSignInValidationException,
@@ -228,6 +230,15 @@ export class PublicAuthSignInService {
           failureToRecord = { userId: user.id, libraryId: null, reason: `ACCOUNT_${user.status.toUpperCase()}`, error: new PublicAuthSignInAccountInactiveException(user.status) };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
+        if (typeof this.readRepository.isUserPasswordExpired === 'function' && (await this.readRepository.isUserPasswordExpired(manager, user.id))) {
+          failureToRecord = {
+            userId: user.id,
+            libraryId: null,
+            reason: 'PASSWORD_EXPIRED',
+            error: new PublicAuthSignInPasswordExpiredException(),
+          };
+          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+        }
 
         const assignedRoles = await this.readRepository.findAssignedRolesByUserId(manager, user.id);
         if (!assignedRoles.includes(dto.role)) {
@@ -295,7 +306,13 @@ export class PublicAuthSignInService {
           };
         }
         if (policy?.mfaRequired || (platformMfaPolicy?.enabled && (dto.role === PublicAuthSignInRole.SUPERADMIN || !platformMfaPolicy.enforceSuperadminsOnly))) {
-          this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId ?? 'PLATFORM'} role=${dto.role} requestId=${requestId}`);
+          failureToRecord = {
+            userId: user.id,
+            libraryId: authClaims.libraryId ?? null,
+            reason: 'MFA_ENROLLMENT_REQUIRED',
+            error: new PublicAuthSignInMfaEnrollmentRequiredException(),
+          };
+          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
 
         const timezone =

@@ -64,6 +64,15 @@ export async function insertPaymentAndSyncLedger(
   if (mRows[0]?.currency && mRows[0].currency.toUpperCase() !== input.currency.toUpperCase()) {
     throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.CURRENCY_MISMATCH');
   }
+  const lockedDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [input.libraryId, input.branchId, input.paymentDate.slice(0, 10)],
+  )) as Array<{ id: string }>;
+  if (lockedDayRows.length > 0) {
+    throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.SETTLED_DAY_LOCKED');
+  }
   const snapPlan = mRows[0]?.plan_name ?? null;
   const snapShift = mRows[0]?.shift_name ?? null;
   const snapStart = mRows[0]?.period_start ? String(mRows[0].period_start).slice(0, 10) : null;
@@ -112,14 +121,23 @@ export async function reversePaymentAndPostJournal(
 ): Promise<AdminPaymentDbRow | null> {
   // Lock payment row first so concurrent refund creation/reversal cannot race (TOCTOU fix).
   const lockedRows = (await manager.query(
-    `SELECT id::text AS id FROM public.admin_payments
+    `SELECT id::text AS id, branch_id::text AS branch_id, payment_date::text AS payment_date FROM public.admin_payments
       WHERE library_id = $1::uuid AND id = $2::uuid
         AND ($3::uuid IS NULL OR branch_id = $3::uuid)
         AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
       FOR UPDATE`,
     [libraryId, paymentId, branchId ?? null],
-  )) as Array<{ id: string }>;
+  )) as Array<{ id: string; branch_id: string; payment_date: string }>;
   if (!lockedRows[0]) return null;
+  const lockedRevDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, lockedRows[0].branch_id, String(lockedRows[0].payment_date).slice(0, 10)],
+  )) as Array<{ id: string }>;
+  if (lockedRevDayRows.length > 0) {
+    throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.SETTLED_DAY_LOCKED');
+  }
   const activeRefundRows = (await manager.query(
     `SELECT id::text AS id FROM public.admin_refunds
       WHERE library_id = $1::uuid AND payment_id = $2::uuid

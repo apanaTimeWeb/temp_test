@@ -80,6 +80,16 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
       }
 
       const nextStatus = toLifecycleSubscriptionStatus(input.status);
+      if (existing.status === 'CANCELLED' && nextStatus !== 'CANCELLED') {
+        throw new SuperadminSubscriptionsOverviewConflictException(
+          `SUBSCRIPTIONS.OVERVIEW.INVALID_STATE_TRANSITION:${existing.status}->${nextStatus}`,
+        );
+      }
+      if (existing.status === 'EXPIRED' && (nextStatus === 'DRAFT' || nextStatus === 'TRIAL')) {
+        throw new SuperadminSubscriptionsOverviewConflictException(
+          `SUBSCRIPTIONS.OVERVIEW.INVALID_STATE_TRANSITION:${existing.status}->${nextStatus}`,
+        );
+      }
       const nextCycle = toStorageBillingCycle(input.cycle);
       const cycleMonthsBig = BigInt(getCycleMonths(nextCycle));
       const nextMrrMinor = majorToMinorBigInt(input.mrr);

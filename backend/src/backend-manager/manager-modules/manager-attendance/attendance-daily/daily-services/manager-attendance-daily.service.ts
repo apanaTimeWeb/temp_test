@@ -173,6 +173,9 @@ export class ManagerAttendanceDailyService {
       const data = await ds.transaction(async (em) => {
         const clock = await this.readRepository.resolveTenantBusinessClock(em, validLibraryId);
         const targetDate = explicitDate ?? clock.businessDate;
+        if (targetDate > clock.businessDate) {
+          throw new ManagerAttendanceDailyValidationException('Cannot mark attendance for a future date');
+        }
         const outcome = await this.repository.markAttendance(em, validLibraryId, dto, targetDate, clock, jwtBranchId);
         await recordDailyAttendanceAudit(em, {
           libraryId: validLibraryId, actorId: validActorId, actorRole, requestId, operation: 'DAILY_ATTENDANCE_MARKED',
@@ -204,6 +207,9 @@ export class ManagerAttendanceDailyService {
         const results: ManagerAttendanceDailyRecordDomain[] = [];
         for (const rec of dto.records) {
           const targetDate = this.assertValidDate(rec.date, 'date') ?? clock.businessDate;
+          if (targetDate > clock.businessDate) {
+            throw new ManagerAttendanceDailyValidationException('Cannot mark attendance for a future date');
+          }
           const outcome = await this.repository.markAttendance(em, validLibraryId, rec, targetDate, clock, jwtBranchId);
           results.push(outcome.record);
         }

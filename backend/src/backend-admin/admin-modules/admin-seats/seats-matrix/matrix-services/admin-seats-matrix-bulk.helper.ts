@@ -9,6 +9,7 @@ import { ADMIN_SEATS_MATRIX_EVENTS } from '@/backend-admin/admin-modules/admin-s
 import { ADMIN_SEATS_MATRIX_MESSAGES } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 import { AdminSeatsMatrixBulkCreateDto, AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
 import {
+  AdminSeatsMatrixConflictException,
   AdminSeatsMatrixNotFoundException,
   AdminSeatsMatrixQueryFailedException,
   AdminSeatsMatrixValidationException,
@@ -53,7 +54,7 @@ export async function executeBulkCreateSeats(params: {
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('SEAT_BRANCH_CAP_EXCEEDED:')) {
       const [, maxCap, curCnt, addCnt] = err.message.split(':');
-      throw new AdminSeatsMatrixValidationException(`Branch seat capacity (${maxCap}) exceeded: currently ${curCnt}, trying to add ${addCnt}.`);
+      throw new AdminSeatsMatrixConflictException(`Branch seat capacity (${maxCap}) exceeded: currently ${curCnt}, trying to add ${addCnt}.`);
     }
     throw err;
   }

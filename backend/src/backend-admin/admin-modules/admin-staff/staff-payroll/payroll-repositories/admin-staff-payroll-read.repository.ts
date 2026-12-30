@@ -99,13 +99,15 @@ export class AdminStaffPayrollReadRepository {
     gross_amount_minor?: string; allowances_minor?: string; deductions_minor?: string;
     advance_salary_deduction_minor?: string; net_amount_minor: string; currency: string;
     revision?: number; created_by?: string | null; staff_master_user_id?: string | null;
+    staff_bank_details?: { bankName?: string; accountNoMasked?: string; ifsc?: string; upiId?: string } | null;
   } | null> {
     const rows = (await manager.query(
       `SELECT p.id::text AS id, p.branch_id::text AS branch_id, p.staff_id::text AS staff_id, p.status::text AS status,
               p.gross_amount_minor::text AS gross_amount_minor, p.allowances_minor::text AS allowances_minor,
               p.deductions_minor::text AS deductions_minor, p.advance_salary_deduction_minor::text AS advance_salary_deduction_minor,
               p.net_amount_minor::text AS net_amount_minor, p.currency, p.revision,
-              p.created_by::text AS created_by, s.master_user_id::text AS staff_master_user_id
+              p.created_by::text AS created_by, s.master_user_id::text AS staff_master_user_id,
+              s.bank_details AS staff_bank_details
          FROM public.admin_staff_payrolls p
          LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id
         WHERE p.library_id = $1::uuid AND p.id = $2::uuid AND ($3::uuid IS NULL OR p.branch_id = $3::uuid) AND p.deleted_at IS NULL
@@ -116,6 +118,7 @@ export class AdminStaffPayrollReadRepository {
       gross_amount_minor?: string; allowances_minor?: string; deductions_minor?: string;
       advance_salary_deduction_minor?: string; net_amount_minor: string; currency: string;
       revision?: number; created_by?: string | null; staff_master_user_id?: string | null;
+      staff_bank_details?: { bankName?: string; accountNoMasked?: string; ifsc?: string; upiId?: string } | null;
     }>;
     return rows[0] ?? null;
   }

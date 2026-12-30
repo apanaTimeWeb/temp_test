@@ -162,6 +162,15 @@ export class ManagerFinanceFinesPaymentsRepository {
         `Payment amount must be between 1 and ${payableBig.toString()} minor units`,
       );
     }
+    const lockedDayRows = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, fine.branch_id, input.businessDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedDayRows.length > 0) {
+      throw new ManagerFinanceFinesPaymentsConflictException('Daily settlement for this date is APPROVED and locked; fine payments cannot be recorded.');
+    }
     const nextPaidBig = prevPaidBig + requestedPaidBig;
     const isFull = nextPaidBig + waivedBig >= amountBig;
     const nextStatus = isFull ? 'PAID' : 'PARTIAL';

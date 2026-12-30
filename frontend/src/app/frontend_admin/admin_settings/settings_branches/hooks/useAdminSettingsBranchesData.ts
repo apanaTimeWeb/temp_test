@@ -55,6 +55,7 @@ export function useAdminSettingsBranchesData() {
   const saveKeyRef = useRef<FingerprintedKey>(null);
   const toggleKeyRef = useRef<FingerprintedKey>(null);
   const [serverValidationErrors, setServerValidationErrors] = useState<ReadonlyArray<{ field: string; message: string }>>([]);
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
   const { refreshBranches } = useAdminBranch();
   const currentUser = getCurrentUser?.('admin') ?? null;
   const userRole = typeof currentUser?.role === 'string' && currentUser.role ? currentUser.role : 'admin';
@@ -184,6 +185,7 @@ export function useAdminSettingsBranchesData() {
     const idempotencyKey = resolveIdempotencyKey(saveKeyRef, JSON.stringify({ op: 'SAVE', branchId, dtoPayload }));
     try {
       setServerValidationErrors([]);
+      setServerErrorMessage(null);
       await saveMutation.mutateAsync({ branchId, dtoPayload, idempotencyKey });
       toast.success(t('TOAST_BRANCH_UPDATED', { name: values.name }), { id: `admin-branch-save-${branchId}` });
       onDone();
@@ -191,7 +193,9 @@ export function useAdminSettingsBranchesData() {
       if (err instanceof ApiResponseError && Array.isArray(err.validationErrors)) {
         setServerValidationErrors(err.validationErrors);
       }
-      toast.error(fmtErr(err, 'TOAST_SAVE_ERROR'), { id: 'admin-branch-save-error' });
+      const message = fmtErr(err, 'TOAST_SAVE_ERROR');
+      setServerErrorMessage(message);
+      toast.error(message, { id: 'admin-branch-save-error' });
     }
   };
 
@@ -214,6 +218,8 @@ export function useAdminSettingsBranchesData() {
     branches, quota, isQuotaLoading: quotaQuery.isLoading, isLoading: branchesQuery.isLoading, isError: branchesQuery.isError,
     error: branchesQuery.error, errorMessage: branchesQuery.isError ? fmtErr(branchesQuery.error, 'ROUTE_ERROR_TITLE') : '',
     refetch: branchesQuery.refetch, isUpdating, isCreating, createBranch, saveBranchEdit, toggleBranchStatus,
-    serverValidationErrors, clearServerValidationErrors: () => setServerValidationErrors([]),
+    serverValidationErrors,
+    serverErrorMessage,
+    clearServerValidationErrors: () => { setServerValidationErrors([]); setServerErrorMessage(null); },
   };
 }

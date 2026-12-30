@@ -24,6 +24,7 @@ export enum AdminCouponStatus {
 @Index('IDX_adm_coupons_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_coupons_val_pos', 'discount_value > 0')
 @Check('CHK_adm_coupons_uses_nonneg', 'used_count >= 0 AND max_uses > 0')
+@Check('CHK_adm_coupons_valid_range', 'valid_from IS NULL OR valid_from <= valid_until')
 export class AdminMembersCouponsCouponEntity extends BaseTenantEntity {
   @Column({ name: 'code', type: 'varchar', length: 40, comment: 'Uppercase coupon code.' })
   declare code: string;
@@ -42,6 +43,9 @@ export class AdminMembersCouponsCouponEntity extends BaseTenantEntity {
 
   @Column({ name: 'max_uses', type: 'integer', default: 100, comment: 'Maximum allowed redemptions.' })
   declare maxUses: number;
+
+  @Column({ name: 'valid_from', type: 'date', nullable: true, comment: 'Optional YYYY-MM-DD start validity date.' })
+  declare validFrom: string | null;
 
   @Column({ name: 'valid_until', type: 'date', comment: 'YYYY-MM-DD expiry date (Rule 71).' })
   declare validUntil: string;

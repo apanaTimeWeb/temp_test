@@ -110,6 +110,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
       case 'VALIDATION.NAME_TOO_LONG': return t('VALIDATION.NAME_TOO_LONG');
       case 'VALIDATION.PRICE_REQUIRED': return t('VALIDATION.PRICE_REQUIRED');
       case 'VALIDATION.PRICE_INVALID': return t('VALIDATION.PRICE_INVALID');
+      case 'VALIDATION.COMPARE_PRICE_TOO_LOW': return tOr('COMPARE_PRICE_TOO_LOW', 'Regular price must be greater than or equal to offer price.');
       case 'VALIDATION.DURATION_REQUIRED': return t('VALIDATION.DURATION_REQUIRED');
       case 'VALIDATION.DURATION_TOO_LONG': return t('VALIDATION.DURATION_TOO_LONG');
       case 'VALIDATION.DURATION_DAYS_REQUIRED': return t('VALIDATION.DURATION_DAYS_REQUIRED');
@@ -239,7 +240,8 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
             </div>
             <div>
               <label htmlFor="admin-plan-compare-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{tOr('COMPARE_PRICE_LABEL', 'Regular Price (Optional)')}</label>
-              <input id="admin-plan-compare-price" min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" {...register('comparePrice')} placeholder={tOr('COMPARE_PRICE_PLACEHOLDER', 'e.g. 600')} />
+              <input id="admin-plan-compare-price" min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" aria-invalid={Boolean(errors.comparePrice)} aria-describedby={errors.comparePrice ? 'admin-plan-compare-price-error' : undefined} {...register('comparePrice')} placeholder={tOr('COMPARE_PRICE_PLACEHOLDER', 'e.g. 600')} />
+              {errors.comparePrice && <p id="admin-plan-compare-price-error" className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.comparePrice.message)}</p>}
             </div>
             <div>
               <label htmlFor="admin-plan-duration-days" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('VALIDITY_DAYS')} <span className="text-danger-text">*</span></label>

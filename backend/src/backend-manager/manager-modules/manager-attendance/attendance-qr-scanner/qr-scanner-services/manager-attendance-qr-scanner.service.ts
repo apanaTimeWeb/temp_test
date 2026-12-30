@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Service orchestrating tenant/branch-scoped QR attendance scans, recent logs, and redacted audit logging.
 // FLOW: ManagerAttendanceQrScannerControllers -> Service -> Repository -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -119,6 +119,18 @@ export class ManagerAttendanceQrScannerService {
     const isPrivileged = PRIVILEGED_SCAN_ROLES.has(actorRole) || Boolean(actor?.roles?.some((r) => PRIVILEGED_SCAN_ROLES.has(r.trim().toUpperCase())));
     if (dto.overrideEarly && !isPrivileged) {
       throw new ManagerAttendanceQrScannerForbiddenException('Early-shift override requires authorized manager/admin role.');
+    }
+    const configuredOverridePin = process.env.QR_OVERRIDE_PIN?.trim() ?? '';
+    if (dto.overrideEarly) {
+      if (configuredOverridePin.length === 0) {
+        throw new ManagerAttendanceQrScannerForbiddenException('Kiosk override PIN is not configured; early-shift override is disabled.');
+      }
+      const providedPin = dto.overridePin?.trim() ?? '';
+      const expectedBuf = Buffer.from(configuredOverridePin, 'utf8');
+      const providedBuf = Buffer.from(providedPin, 'utf8');
+      if (expectedBuf.length !== providedBuf.length || !timingSafeEqual(expectedBuf, providedBuf)) {
+        throw new ManagerAttendanceQrScannerForbiddenException('Valid kiosk override PIN is required to bypass early-shift restriction.');
+      }
     }
     const isSignedQr = Boolean(dto.smartId?.trim().startsWith('idc1.'));
     if (!isSignedQr && !isPrivileged) {

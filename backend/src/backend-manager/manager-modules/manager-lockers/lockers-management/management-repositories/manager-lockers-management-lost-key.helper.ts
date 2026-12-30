@@ -34,7 +34,7 @@ export async function executeReportLostKeyTx(
     throw new ManagerLockersManagementConflictException('Cannot report a lost key on an unoccupied locker');
   }
   const fineBig = BigInt(input.fineMinor);
-  if (locker.lost_key_reported === true && fineBig > 0n) {
+  if (locker.lost_key_reported === true) {
     throw new ManagerLockersManagementConflictException('Lost key has already been reported for this locker');
   }
 

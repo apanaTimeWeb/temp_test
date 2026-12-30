@@ -40,6 +40,7 @@ export default function ManagerAttendanceQrScannerPage({
   const {
     manualInput, setManualInput, isSoundEnabled, setIsSoundEnabled,
     earlyEntryWarning, setEarlyEntryWarning, recentLog, recentScans,
+    lastScanError, clearLastScanError,
     isLoading, isError, recentErrorKey, refetchRecentScans,
     handleManualAction, isScanning,
   } = useManagerAttendanceQrScanner(smartId || id || '');
@@ -181,7 +182,7 @@ export default function ManagerAttendanceQrScannerPage({
                     type="text"
                     placeholder={tUi('manual_input_placeholder')}
                     value={manualInput}
-                    onChange={(e) => setManualInput(e.target.value)}
+                    onChange={(e) => { setManualInput(e.target.value); if (lastScanError) clearLastScanError(); }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -193,6 +194,17 @@ export default function ManagerAttendanceQrScannerPage({
                   />
                 </div>
               </div>
+
+              {lastScanError && (
+                <div
+                  role="alert"
+                  data-testid="qr-scanner-scan-error"
+                  className="flex items-start gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs font-semibold text-danger-text"
+                >
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>{lastScanError}</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <button

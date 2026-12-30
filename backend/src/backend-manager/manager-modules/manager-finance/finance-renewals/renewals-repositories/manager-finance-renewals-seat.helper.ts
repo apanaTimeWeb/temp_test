@@ -114,10 +114,12 @@ export async function releaseSingleSeatTx(
   businessDate?: string,
 ): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
   const rows = (await manager.query(
-    `SELECT id, branch_id, seat_id, locker_id, status::text AS status FROM public.admin_members
+    `SELECT id, branch_id, seat_id, locker_id, status::text AS status, expiry_date::text AS expiry_date,
+            COALESCE($3::date, (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)::text AS eff_date
+       FROM public.admin_members
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
-    [libraryId, memberId],
-  )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; status?: string }>;
+    [libraryId, memberId, businessDate ?? null],
+  )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; status?: string; expiry_date?: string | null; eff_date?: string | null }>;
   const member = rows[0];
   if (!member) throw new ManagerFinanceRenewalsNotFoundException('Member not found');
   if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
@@ -125,6 +127,15 @@ export async function releaseSingleSeatTx(
   }
   if ((member.status ?? '').toUpperCase() === 'BLOCKED') {
     throw new ManagerFinanceRenewalsConflictException('Blocked member status cannot be downgraded to EXPIRED');
+  }
+  const graceDays = MANAGER_RENEWALS_LIMITS.AUTO_RELEASE_GRACE_DAYS;
+  if (member.expiry_date && member.eff_date) {
+    const expMs = Date.parse(`${member.expiry_date.slice(0, 10)}T00:00:00Z`);
+    const curMs = Date.parse(`${member.eff_date.slice(0, 10)}T00:00:00Z`);
+    const daysOverdue = Number.isFinite(expMs) && Number.isFinite(curMs) ? Math.floor((curMs - expMs) / 86_400_000) : 0;
+    if (daysOverdue <= graceDays) {
+      throw new ManagerFinanceRenewalsConflictException(`Seat cannot be released before the ${graceDays}-day post-expiry grace period ends`);
+    }
   }
   await releaseMemberSeatAndExpireSubTx(manager, libraryId, member, businessDate);
   await recordRenewalAuditAndOutbox(manager, {

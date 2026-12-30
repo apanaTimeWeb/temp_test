@@ -5,8 +5,10 @@ import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { assertManualDiscountWithinPolicy } from '@/core/authorization/core-discount-policy.helper.js';
 import { MANAGER_RENEWALS_EVENTS, MANAGER_RENEWALS_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import {
+  ManagerFinanceRenewalsConflictException,
   ManagerFinanceRenewalsForbiddenException,
   ManagerFinanceRenewalsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
@@ -57,7 +59,7 @@ export class ManagerFinanceRenewalsRepository {
   ): Promise<ManagerFinanceRenewalResultDomain> {
     const member = await lockMemberForRenewalTx(manager, libraryId, memberId, actor, input.businessDate);
     const isManual = input.manualMode === true;
-    const plan = isManual ? null : await resolvePlanForRenewalTx(manager, libraryId, input.planId ?? member.plan_id);
+    const plan = isManual ? null : await resolvePlanForRenewalTx(manager, libraryId, input.planId ?? member.plan_id, member.branch_id);
     if (plan) assertRenewalPlanShiftEligibility(plan, member.shift_id);
     const baseStart = member.expiry_date && member.expiry_date > input.businessDate ? member.expiry_date : input.businessDate;
     const manualPricing = isManual
@@ -71,6 +73,17 @@ export class ManagerFinanceRenewalsRepository {
     const priorDueBig = parseSafeRenewalMinor(member.due_fee_minor_text ?? '0', 'due_fee_minor');
     const requestedDiscountBig = BigInt(input.discountMinor);
     const paidBig = BigInt(input.amountPaidMinor);
+    if (paidBig > 0n) {
+      const lockedDayRows = (await manager.query(
+        `SELECT id FROM public.admin_daily_settlements
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+            AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, member.branch_id, input.businessDate.slice(0, 10)],
+      )) as Array<{ id: string }>;
+      if (lockedDayRows.length > 0) {
+        throw new ManagerFinanceRenewalsConflictException('Daily settlement for this date is APPROVED and locked; renewal payments cannot be recorded.');
+      }
+    }
     const currency = assertCurrencyAndDiscount(member.currency, resolvedPlanCurrency, planPriceBig, requestedDiscountBig);
     const couponResult = await validateAndConsumeRenewalCouponTx(manager, {
       libraryId,
@@ -82,6 +95,18 @@ export class ManagerFinanceRenewalsRepository {
       couponCode: input.couponCode,
     });
     const discountBig = couponResult.discountBig;
+    if (!couponResult.couponCode && discountBig > 0n) {
+      const capRows = (await manager.query(
+        `SELECT max_manual_discount_percent AS pct FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, member.branch_id],
+      )) as Array<{ pct?: number | null }>;
+      assertManualDiscountWithinPolicy({
+        baseAmountMinor: planPriceBig,
+        manualDiscountMinor: discountBig,
+        actorRole: actor.actorRole,
+        branchOverridePct: capRows[0]?.pct ?? null,
+      });
+    }
     const effectiveRemark = couponResult.couponCode
       ? `${input.remark} | Coupon:${couponResult.couponCode}`.slice(0, MANAGER_RENEWALS_LIMITS.REMARK_MAX)
       : input.remark;
@@ -89,7 +114,7 @@ export class ManagerFinanceRenewalsRepository {
     const paymentId = randomUUID();
     const subscriptionId = randomUUID();
     const fineTotalBig = input.fineIds?.length
-      ? await settleRenewalFinesTx(manager, libraryId, member.branch_id, memberId, paymentId, input.fineIds, paidBig)
+      ? await settleRenewalFinesTx(manager, libraryId, member.branch_id, memberId, paymentId, input.fineIds, paidBig, member.currency)
       : 0n;
     const feePaymentBig = paidBig - fineTotalBig;
     const totalBig = planPriceBig - discountBig;

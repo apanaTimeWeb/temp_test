@@ -115,25 +115,52 @@ export class PublicAuthPasswordResetReadRepository {
   /** Reads authoritative platform password policy (`superadmin_security_password_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
   async findPlatformPasswordPolicy(
     manager: EntityManager,
-  ): Promise<{ minLength: number; requireUpper: boolean; requireSymbol: boolean; requireNumbers: boolean | null } | null> {
+  ): Promise<{ minLength: number; requireUpper: boolean; requireLowercase: boolean; requireSymbol: boolean; requireNumbers: boolean | null; preventHistoryCount: number } | null> {
     try {
       const rows = (await manager.query(
-        `SELECT length, upper, symbol, require_numbers
+        `SELECT length, upper, symbol, require_numbers, require_lowercase, prevent_history_count
          FROM public.superadmin_security_password_policy_records
          WHERE policy_key = 'default' AND deleted_at IS NULL
          LIMIT 1`,
-      )) as Array<{ length: number; upper: boolean; symbol: boolean; require_numbers: boolean | null }>;
+      )) as Array<{ length: number; upper: boolean; symbol: boolean; require_numbers: boolean | null; require_lowercase: boolean | null; prevent_history_count: number | null }>;
       const row = rows[0];
       if (!row) return null;
       return {
         minLength: Math.max(8, Number(row.length) || 8),
         requireUpper: Boolean(row.upper),
+        requireLowercase: row.require_lowercase !== false,
         requireSymbol: Boolean(row.symbol),
         requireNumbers: row.require_numbers ?? null,
+        preventHistoryCount: Math.max(0, Number(row.prevent_history_count) || 0),
       };
     } catch (err) {
       const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
       if (code === '42P01') return null;
+      throw err;
+    }
+  }
+
+  /** Reads the user's current `password_hash` for reuse validation and history tracking. */
+  async findCurrentPasswordHash(manager: EntityManager, userId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT password_hash FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [userId],
+    )) as Array<{ password_hash?: string | null }>;
+    return rows[0]?.password_hash ?? '';
+  }
+
+  /** Reads recent password hashes from `public.user_password_history` (most recent first); returns `[]` on PG 42P01. */
+  async findRecentPasswordHashes(manager: EntityManager, userId: string, limit: number): Promise<string[]> {
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 25);
+    try {
+      const rows = (await manager.query(
+        `SELECT password_hash FROM public.user_password_history WHERE user_id = $1::uuid ORDER BY created_at DESC LIMIT $2`,
+        [userId, safeLimit],
+      )) as Array<{ password_hash?: string | null }>;
+      return rows.map((r) => String(r.password_hash ?? '')).filter(Boolean);
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') return [];
       throw err;
     }
   }

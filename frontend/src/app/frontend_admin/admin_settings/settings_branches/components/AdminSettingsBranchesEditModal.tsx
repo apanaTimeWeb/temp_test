@@ -41,6 +41,7 @@ interface AdminSettingsBranchesEditModalProps {
   open: boolean;
   isSaving?: boolean;
   serverValidationErrors?: ReadonlyArray<{ field: string; message: string }>;
+  serverErrorMessage?: string | null;
   onClose: () => void;
   onSave: (branchId: string, values: AdminBranchEditFormValues) => void;
 }
@@ -52,6 +53,7 @@ export function AdminSettingsBranchesEditModal({
   open,
   isSaving = false,
   serverValidationErrors,
+  serverErrorMessage,
   onClose,
   onSave,
 }: AdminSettingsBranchesEditModalProps) {
@@ -168,7 +170,7 @@ export function AdminSettingsBranchesEditModal({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) handleRequestClose(); }}>
-      <DialogContent className="max-w-xl rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog">
+      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog">
         <DialogHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-3">
             <div className="rounded-xl border border-border-focus bg-primary-subtle p-2 text-primary-text">
@@ -186,6 +188,11 @@ export function AdminSettingsBranchesEditModal({
         </DialogHeader>
 
         <form onSubmit={submitForm} noValidate className={confirmDiscardOpen ? 'hidden' : 'space-y-4 pt-4'}>
+          {serverErrorMessage && (
+            <p role="alert" data-testid="admin-branch-edit-server-error" className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs font-semibold text-danger-text">
+              {serverErrorMessage}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="admin-branch-edit-name" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">

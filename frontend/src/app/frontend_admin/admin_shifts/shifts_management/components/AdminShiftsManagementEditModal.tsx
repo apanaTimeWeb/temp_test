@@ -73,13 +73,20 @@ export function AdminShiftsManagementEditModal({
     }
   }, [isOpen, shift, branches]);
 
+  const isSameStartEnd = useMemo(() => {
+    if (!startTime || !endTime) return false;
+    const [sH = 0, sM = 0] = startTime.split(':').map(Number);
+    const [eH = 0, eM = 0] = endTime.split(':').map(Number);
+    return (eH * 60 + eM) === (sH * 60 + sM);
+  }, [startTime, endTime]);
+
   const durationHours = useMemo(() => {
     if (!startTime || !endTime) return 0;
     const [sH = 0, sM = 0] = startTime.split(':').map(Number);
     const [eH = 0, eM = 0] = endTime.split(':').map(Number);
-    let diff = (eH * 60 + eM) - (sH * 60 + sM);
-    if (diff <= 0) diff += 24 * 60;
-    return Math.round((diff / 60) * 10) / 10;
+    const diff = (eH * 60 + eM) - (sH * 60 + sM);
+    if (diff === 0) return 0;
+    return Math.round(((diff < 0 ? diff + 24 * 60 : diff) / 60) * 10) / 10;
   }, [startTime, endTime]);
 
   const isOvernight = useMemo(() => {
@@ -100,6 +107,12 @@ export function AdminShiftsManagementEditModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSameStartEnd) {
+      toast.error(getLabel('addModalSameTimeError', 'Start time and end time cannot be the same.'), { id: 'admin-shifts-edit-invalid' });
+      const endInput = document.getElementById('edit-shift-end');
+      if (endInput) endInput.focus();
+      return;
+    }
     if (name.trim().length < 2) {
       toast.error(getLabel('editModalNameError', 'Shift name must be at least 2 characters.'), { id: 'admin-shifts-edit-invalid' });
       const nameInput = document.getElementById('edit-shift-name');

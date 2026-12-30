@@ -12,6 +12,7 @@ export interface AdminMembersCouponDomain {
   readonly amountUnit?: 'major' | 'minor';
   readonly usedCount: number;
   readonly maxUses: number;
+  readonly validFrom: string | null;
   readonly validUntil: string;
   readonly branchApplicability: string | null;
   readonly status: string;

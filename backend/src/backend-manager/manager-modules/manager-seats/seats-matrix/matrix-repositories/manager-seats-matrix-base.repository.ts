@@ -139,13 +139,49 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     const targetSeat = lockedSeats.get(dto.seatId);
     if (!targetSeat) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
     if (scopedBranchId && targetSeat.branch_id !== scopedBranchId) throw new ManagerSeatsMatrixForbiddenException('Cross-branch seat allocation denied');
-    if (targetSeat.status !== 'FREE') throw new ManagerSeatsMatrixConflictException('Target seat is not free for allocation');
+    if (targetSeat.status === 'MAINTENANCE' || targetSeat.status === 'BROKEN' || targetSeat.status === 'RESERVED') {
+      throw new ManagerSeatsMatrixConflictException('Target seat is not free for allocation');
+    }
     if (member.branch_id !== targetSeat.branch_id) throw new ManagerSeatsMatrixForbiddenException('Member belongs to a different branch');
 
     const effectiveBranchId = targetSeat.branch_id;
     const businessDate = await resolveTenantBusinessDate(manager, libraryId);
     await assertMemberEligibleForSeatAllocationTx(manager, libraryId, effectiveBranchId, member, businessDate);
     const effectiveShiftId = await resolveBranchShiftForAllocation(manager, libraryId, effectiveBranchId, dto.shiftId, member.shift_id, dto.shiftName);
+    if (targetSeat.status !== 'FREE') {
+      if (!effectiveShiftId) throw new ManagerSeatsMatrixConflictException('Target seat is not free for allocation');
+      const toMinutes = (t?: string | null): number | null => {
+        const m = String(t ?? '').trim().match(/^(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        const hh = Number(m[1]), mm = Number(m[2]);
+        return hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59 ? hh * 60 + mm : null;
+      };
+      const rangesOverlap = (aS: string | null | undefined, aE: string | null | undefined, bS: string | null | undefined, bE: string | null | undefined): boolean => {
+        const s1 = toMinutes(aS), e1 = toMinutes(aE), s2 = toMinutes(bS), e2 = toMinutes(bE);
+        if (s1 === null || e1 === null || s2 === null || e2 === null) return false;
+        const segs = (s: number, e: number): Array<[number, number]> => (e > s ? [[s, e]] : [[s, 1440], [0, e]]);
+        for (const [x1, x2] of segs(s1, e1)) for (const [y1, y2] of segs(s2, e2)) if (x1 < y2 && y1 < x2) return true;
+        return false;
+      };
+      const reqShiftRows = (await manager.query(`SELECT name, start_time, end_time FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, effectiveBranchId, effectiveShiftId])) as Array<{ name?: string; start_time?: string | null; end_time?: string | null }>;
+      const isFullDayName = (n?: string | null) => /\bfull[\s_-]*day\b/i.test(String(n ?? ''));
+      const reqShift = reqShiftRows[0];
+      const reqIsFullDay = isFullDayName(reqShift?.name);
+      const occRows = (await manager.query(
+        `SELECT m.id, m.shift_id::text AS shift_id, COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])::text[] AS extra_ids, sh.name AS shift_name, sh.start_time, sh.end_time
+           FROM public.admin_members m
+           LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+          WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.seat_id = $3::uuid
+            AND m.id <> $4::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum`,
+        [libraryId, effectiveBranchId, dto.seatId, member.id],
+      )) as Array<{ id: string; shift_id: string | null; extra_ids: string[] | null; shift_name: string | null; start_time?: string | null; end_time?: string | null }>;
+      for (const occ of occRows) {
+        const occIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]);
+        if (reqIsFullDay || isFullDayName(occ.shift_name) || occIds.has(effectiveShiftId) || rangesOverlap(reqShift?.start_time, reqShift?.end_time, occ.start_time, occ.end_time)) {
+          throw new ManagerSeatsMatrixConflictException('Target seat is already occupied for the chosen shift');
+        }
+      }
+    }
     // OPS-09: Never silently overwrite a member's existing shift_id during seat allocation.
     if (member.shift_id && effectiveShiftId && effectiveShiftId !== member.shift_id) {
       throw new ManagerSeatsMatrixConflictException('Selected shift does not match the member active shift; use shift migration instead.');
@@ -165,8 +201,10 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
               occupied_till = CASE WHEN $4::date >= occupied_from THEN $4::date ELSE NULL END,
               duration_days = CASE WHEN $4::date >= occupied_from THEN GREATEST(0, ($4::date - occupied_from)) ELSE 0 END,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND (member_id = $3::uuid OR seat_id = $5::uuid) AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
-      [libraryId, effectiveBranchId, member.id, businessDate, dto.seatId],
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid
+          AND (member_id = $3::uuid OR (seat_id = $5::uuid AND ($6::uuid IS NULL OR shift_id = $6::uuid)))
+          AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
+      [libraryId, effectiveBranchId, member.id, businessDate, dto.seatId, effectiveShiftId],
     );
     await manager.query(`UPDATE public.admin_seats SET status = 'OCCUPIED'::public.admin_seats_status_enum, shift_id = COALESCE($4::uuid, shift_id), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, effectiveBranchId, dto.seatId, effectiveShiftId]);
     await manager.query(`UPDATE public.admin_members SET seat_id = $4::uuid, shift_id = COALESCE(shift_id, $5::uuid), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, effectiveBranchId, dto.memberId, dto.seatId, effectiveShiftId]);
