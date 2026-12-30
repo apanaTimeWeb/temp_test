@@ -160,8 +160,8 @@ export default function SuperadminLibrariesCreateAccountModal({
         focusField('create-admin-email', 'Please enter a valid Admin Login Email.');
         return;
       }
-      if (admin.tempPassword && admin.tempPassword.trim().length > 0 && admin.tempPassword.trim().length < 8) {
-        focusField('create-admin-password', 'Temporary password must be at least 8 characters.');
+      if (admin.tempPassword && admin.tempPassword.trim().length > 0 && admin.tempPassword.trim().length < 12) {
+        focusField('create-admin-password', 'Temporary password must be at least 12 characters.');
         return;
       }
     } else if (step === 3 && !planSelection.planId) {

@@ -23,7 +23,7 @@ export const AdminProfilePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password.'),
   newPassword: z
     .string()
-    .min(8, 'New password must be at least 8 characters.')
+    .min(12, 'New password must be at least 12 characters.')
     .max(128, 'New password must be 128 characters or fewer.')
     .regex(/[A-Z]/, 'New password must contain at least one uppercase letter.')
     .regex(/[0-9]/, 'New password must contain at least one number.'),

@@ -47,7 +47,7 @@ export default function SuperadminLibrariesProfileSecurityCard({
       currentPasswordRef.current?.focus();
       return;
     }
-    if (!newPassword || newPassword.length < 8) {
+    if (!newPassword || newPassword.length < 12) {
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_MIN_LEN'), isError: true });
       newPasswordRef.current?.focus();
       return;

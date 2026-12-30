@@ -139,8 +139,8 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
         setError('branch', { type: 'manual', message: 'Please select a library to assign this Admin' });
         return;
       }
-      if (!values.password || values.password.trim().length < 8) {
-        setError('password', { type: 'manual', message: 'Temporary password is required (min 8 chars, 1 uppercase, 1 number)' });
+      if (!values.password || values.password.trim().length < 12) {
+        setError('password', { type: 'manual', message: 'Temporary password is required (min 12 chars, 1 uppercase, 1 number)' });
         return;
       }
     }

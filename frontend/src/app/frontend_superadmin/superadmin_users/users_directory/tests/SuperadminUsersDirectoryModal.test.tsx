@@ -45,7 +45,7 @@ function requestClose(surface: CloseSurface, container: HTMLElement) {
     return;
   }
   if (surface === 'backdrop') {
-    const overlay = container.querySelector('.sa-wizard-modal-overlay');
+    const overlay = container.ownerDocument.querySelector('.sa-wizard-modal-overlay');
     expect(overlay).toBeTruthy();
     fireEvent.mouseDown(overlay!);
     return;
@@ -83,7 +83,7 @@ describe('SuperadminUsersDirectoryModal guarded dismissal', () => {
     await settleConfirmation(false);
 
     expect(onClose).not.toHaveBeenCalled();
-    expect(container.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(container.ownerDocument.querySelector('[role="dialog"]')).toBeTruthy();
     expect((screen.getByLabelText('Full Name') as HTMLInputElement).value).toBe('Unsaved draft');
   });
 

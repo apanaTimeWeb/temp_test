@@ -42,7 +42,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
   };
 
   const emailInvalid = Boolean(data.adminEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.adminEmail.trim()));
-  const passwordTooShort = Boolean(data.tempPassword && data.tempPassword.trim().length > 0 && data.tempPassword.trim().length < 8);
+  const passwordTooShort = Boolean(data.tempPassword && data.tempPassword.trim().length > 0 && data.tempPassword.trim().length < 12);
 
   return (
     <div className="space-y-4">
@@ -174,7 +174,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
             data-testid="superadmin_libraries_overview-create-admin-password-input"
             maxLength={64}
             type={showPassword ? 'text' : 'password'}
-            placeholder="Optional: set initial temporary password (min 8 chars)"
+            placeholder="Optional: set initial temporary password (min 12 chars)"
             value={data.tempPassword ?? ''}
             onChange={(e) => onChange({ ...data, tempPassword: e.target.value })}
             aria-invalid={passwordTooShort}
@@ -191,7 +191,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
         </div>
         {passwordTooShort && (
           <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
-            Temporary password must be at least 8 characters when provided.
+            Temporary password must be at least 12 characters when provided.
           </p>
         )}
         <p className="text-xs text-text-secondary mt-1">
