@@ -61,7 +61,7 @@ export function ManagerLockersManagementClient() {
     activeDialog
   );
 
-  const { watch, setValue, reset, clearErrors, formState } = useForm({
+  const { watch, setValue, setError, reset, clearErrors, formState } = useForm({
     resolver: zodResolver(managerSeatsLockerDraftSchema),
     defaultValues: { lockerId: '' },
     mode: 'onChange',
@@ -147,6 +147,7 @@ export function ManagerLockersManagementClient() {
 
   const handleAddLocker = async () => {
     if (!newLockerId.trim()) {
+      setError('lockerId', { type: 'manual', message: 'Please enter a locker ID.' });
       toast.error('Please enter a locker ID', { id: 'locker-add-empty' });
       return;
     }

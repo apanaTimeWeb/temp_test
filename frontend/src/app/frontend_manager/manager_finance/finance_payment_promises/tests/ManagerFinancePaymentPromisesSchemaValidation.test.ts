@@ -11,7 +11,7 @@ describe('ManagerFinancePaymentPromisesSchema validation', () => {
         studentName: 'Rahul Verma',
         smartId: 'LIB-402',
         amount: '1800',
-        expectedDate: '2026-11-20',
+        expectedDate: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 7 * 86400_000)),
         remarks: 'Exam fee pending',
       };
       const result = managerFinancePaymentPromiseAddSchema.safeParse(valid);
@@ -26,7 +26,7 @@ describe('ManagerFinancePaymentPromisesSchema validation', () => {
       const invalid = {
         studentName: '   ',
         amount: '1800',
-        expectedDate: '2026-11-20',
+        expectedDate: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 7 * 86400_000)),
       };
       const result = managerFinancePaymentPromiseAddSchema.safeParse(invalid);
       expect(result.success).toBe(false);
@@ -36,7 +36,7 @@ describe('ManagerFinancePaymentPromisesSchema validation', () => {
       const invalid = {
         studentName: 'Rahul Verma',
         amount: '0',
-        expectedDate: '2026-11-20',
+        expectedDate: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 7 * 86400_000)),
       };
       const result = managerFinancePaymentPromiseAddSchema.safeParse(invalid);
       expect(result.success).toBe(false);

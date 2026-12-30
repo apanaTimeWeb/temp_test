@@ -18,6 +18,18 @@ export interface AdminSeatsMatrixCellDomain {
   readonly lockerCode: string | null;
   readonly validFrom: string | null;
   readonly expiryDate: string | null;
+  readonly shiftAllocations?: Readonly<Record<string, {
+    readonly studentName: string | null;
+    readonly memberCode: string | null;
+    readonly phone: string | null;
+    readonly shiftId: string | null;
+    readonly shiftName: string | null;
+    readonly planName: string | null;
+    readonly lockerCode: string | null;
+    readonly validFrom: string | null;
+    readonly expiryDate: string | null;
+    readonly occupancyStatus: 'occupied' | 'expiring' | 'expired';
+  }>>;
 }
 
 export interface AdminSeatsMatrixOptionsDomain {

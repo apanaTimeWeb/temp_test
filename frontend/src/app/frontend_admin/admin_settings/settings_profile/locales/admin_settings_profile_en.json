@@ -92,7 +92,7 @@
     "ERROR_BIO_TOO_LONG": "Bio must be 1000 characters or fewer.",
     "ERROR_CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
     "ERROR_NEW_PASSWORD_REQUIRED": "Enter a new password.",
-    "ERROR_NEW_PASSWORD_TOO_SHORT": "New password must be at least 8 characters.",
+    "ERROR_NEW_PASSWORD_TOO_SHORT": "New password must be at least 12 characters.",
     "ERROR_NEW_PASSWORD_TOO_LONG": "New password must be 128 characters or fewer.",
     "ERROR_NEW_PASSWORD_UPPERCASE": "New password must contain at least one uppercase letter.",
     "ERROR_NEW_PASSWORD_NUMBER": "New password must contain at least one number.",

@@ -46,25 +46,22 @@ export function parseManagerSeatShiftAllocations(raw: unknown): SeatData['shiftA
 export function matchesSeatShift(seat: SeatData, shiftTab: string): boolean {
   const target = shiftTab.trim().toLowerCase();
   if (!target || target === 'all') return true;
-  if (seat.shiftAllocations) {
-    const hasKey = Object.keys(seat.shiftAllocations).some((k) => k.trim().toLowerCase() === target);
-    if (hasKey) return true;
-  }
-  const seatShift = (seat.shift ?? '').trim().toLowerCase();
-  if (!seatShift) return seat.status === 'free';
-  if (seatShift === 'full day' || seatShift.includes('full day')) return true;
-  return seatShift === target || seatShift.includes(target) || target.includes(seatShift);
+  // Every active physical seat stays visible on a shift tab so seats booked ONLY in another shift show as vacant for the selected shift.
+  return true;
 }
 
 export function mapSeatForShiftTab(seat: SeatData, activeTab: string): SeatData {
   if (seat.status === 'maintenance' || seat.status === 'broken' || seat.status === 'reserved' || seat.status === 'unknown') {
     return seat;
   }
-  const allocKey = Object.keys(seat.shiftAllocations ?? {}).find(
-    (k) => k.trim().toLowerCase() === activeTab.trim().toLowerCase(),
-  );
-  const shiftAlloc = allocKey ? seat.shiftAllocations?.[allocKey as ShiftType] : undefined;
-  if (shiftAlloc) {
+  const target = activeTab.trim().toLowerCase();
+  const entries = Object.entries(seat.shiftAllocations ?? {});
+  const allocEntry = entries.find(([k]) => {
+    const lk = k.trim().toLowerCase();
+    return lk === target || lk.includes('full day');
+  });
+  const shiftAlloc = allocEntry?.[1];
+  if (shiftAlloc && allocEntry) {
     return {
       ...seat,
       status: shiftAlloc.status || 'occupied',
@@ -72,10 +69,23 @@ export function mapSeatForShiftTab(seat: SeatData, activeTab: string): SeatData 
       smartId: shiftAlloc.smartId,
       studentGender: shiftAlloc.studentGender,
       expiry: shiftAlloc.expiry,
-      shift: allocKey,
+      shift: allocEntry[0],
     };
   }
-  return seat;
+  const seatShift = (seat.shift ?? '').trim().toLowerCase();
+  if (seat.status !== 'free' && seatShift && (seatShift === target || seatShift.includes('full day'))) {
+    return seat;
+  }
+  // Vacant for the selected shift even if occupied in a different shift!
+  return {
+    ...seat,
+    status: 'free',
+    student: undefined,
+    smartId: undefined,
+    studentGender: undefined,
+    expiry: undefined,
+    shift: activeTab,
+  };
 }
 
 export function buildSwappedSeatOverride(donor: SeatData): Partial<SeatData> {

@@ -33,7 +33,8 @@ export async function querySeatMatrix(
             s.branch_id::text AS branch_id, b.name AS branch_name,
             s.status::text AS hardware_status, m.name AS student_name, m.member_code, m.phone,
             sh.name AS shift_name, p.name AS plan_name, l.locker_code,
-            m.join_date::text AS valid_from, m.expiry_date::text AS expiry_date
+            m.join_date::text AS valid_from, m.expiry_date::text AS expiry_date,
+            sa.shift_allocations
        FROM public.admin_seats s
        LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
        LEFT JOIN LATERAL (
@@ -44,6 +45,38 @@ export async function querySeatMatrix(
           ORDER BY mem.created_at DESC, mem.id DESC
           LIMIT 1
        ) m ON true
+       LEFT JOIN LATERAL (
+         SELECT jsonb_object_agg(
+                  sh_a.name,
+                  jsonb_build_object(
+                    'studentName', mem_a.name,
+                    'memberCode', mem_a.member_code,
+                    'phone', mem_a.phone,
+                    'shiftId', sh_a.id::text,
+                    'shiftName', sh_a.name,
+                    'planName', pl_a.name,
+                    'lockerCode', lk_a.locker_code,
+                    'validFrom', mem_a.join_date::text,
+                    'expiryDate', mem_a.expiry_date::text
+                  )
+                ) AS shift_allocations
+           FROM (
+             SELECT DISTINCT ON (mem_inner.shift_id) mem_inner.id, mem_inner.name, mem_inner.member_code,
+                    mem_inner.phone, mem_inner.shift_id, mem_inner.plan_id, mem_inner.locker_id,
+                    mem_inner.join_date, mem_inner.expiry_date, mem_inner.library_id
+               FROM public.admin_members mem_inner
+              WHERE mem_inner.seat_id = s.id AND mem_inner.library_id = s.library_id AND mem_inner.branch_id = s.branch_id
+                AND mem_inner.status = 'ACTIVE'::public.admin_members_status_enum AND mem_inner.deleted_at IS NULL
+                AND mem_inner.shift_id IS NOT NULL
+              ORDER BY mem_inner.shift_id, mem_inner.created_at DESC, mem_inner.id DESC
+           ) mem_a
+           JOIN public.admin_shifts sh_a
+             ON sh_a.id = mem_a.shift_id AND sh_a.library_id = mem_a.library_id AND sh_a.deleted_at IS NULL
+           LEFT JOIN public.admin_membership_plans pl_a
+             ON pl_a.id = mem_a.plan_id AND pl_a.library_id = mem_a.library_id AND pl_a.deleted_at IS NULL
+           LEFT JOIN public.admin_lockers lk_a
+             ON lk_a.id = mem_a.locker_id AND lk_a.library_id = mem_a.library_id AND lk_a.deleted_at IS NULL
+       ) sa ON true
        LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = s.library_id AND p.deleted_at IS NULL
        LEFT JOIN public.admin_lockers l ON l.id = m.locker_id AND l.library_id = s.library_id AND l.deleted_at IS NULL

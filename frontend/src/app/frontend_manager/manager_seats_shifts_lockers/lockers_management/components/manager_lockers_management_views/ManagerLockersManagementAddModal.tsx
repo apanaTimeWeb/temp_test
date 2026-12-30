@@ -100,7 +100,7 @@ export function ManagerLockersManagementAddModal({
             </div>
             {addError && (
               <p className="text-xs text-danger font-medium mt-1" role="alert">
-                {tManagerUi(addError)}
+                {addError.includes(' ') ? addError : tManagerUi(addError)}
               </p>
             )}
             <p className="text-xs text-text-secondary">

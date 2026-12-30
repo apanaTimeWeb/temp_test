@@ -49,7 +49,11 @@ export const managerFinancePaymentPromiseAddSchema = z.object({
   studentName: z.string().trim().min(1, 'Student name is required'),
   smartId: z.string().trim().optional(),
   amount: z.coerce.number().positive('Promised amount must be greater than 0'),
-  expectedDate: z.string().min(1, 'Expected payment date is required'),
+  expectedDate: z.string().min(1, 'Expected payment date is required').refine((val) => {
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const maxIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 30 * 86400_000));
+    return val >= todayIso && val <= maxIso;
+  }, 'Expected payment date must be between today and 30 days from today.'),
   remarks: z.string().trim().optional(),
 });
 export type ManagerFinancePaymentPromiseAddForm = z.infer<typeof managerFinancePaymentPromiseAddSchema>;

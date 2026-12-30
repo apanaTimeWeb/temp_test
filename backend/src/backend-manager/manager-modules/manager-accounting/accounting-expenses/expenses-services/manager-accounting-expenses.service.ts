@@ -107,7 +107,7 @@ export class ManagerAccountingExpensesService {
     if (err instanceof HttpException) throw err;
     const pgCode = extractPgCode(err);
     if (pgCode === '23505') throw new ManagerAccountingExpensesConflictException('Duplicate expense conflict.');
-    if (pgCode === '22P02' || pgCode === '22001' || pgCode === '23503') {
+    if (pgCode === '22P02' || pgCode === '22001' || pgCode === '22007' || pgCode === '22008' || pgCode === '23503') {
       throw new ManagerAccountingExpensesValidationException('Invalid expense reference or input format.');
     }
     throw new ManagerAccountingExpensesTransactionFailedException();

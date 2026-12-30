@@ -90,7 +90,7 @@ export class ManagerAccountingDailySettlementService {
     if (err instanceof HttpException) throw err;
     const pgCode = extractSettlementPgCode(err);
     if (pgCode === '23505') throw new ManagerAccountingDailySettlementConflictException(false, 'Duplicate settlement shift conflict.');
-    if (pgCode === '22P02' || pgCode === '22001' || pgCode === '23503') {
+    if (pgCode === '22P02' || pgCode === '22001' || pgCode === '22007' || pgCode === '22008' || pgCode === '23503') {
       throw new ManagerAccountingDailySettlementValidationException('Invalid identifier, value length, or reference.');
     }
     throw new ManagerAccountingDailySettlementTransactionFailedException();

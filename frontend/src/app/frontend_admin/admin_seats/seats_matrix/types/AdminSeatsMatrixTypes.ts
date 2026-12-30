@@ -19,6 +19,18 @@ export interface AdminSeatMatrixSeatMatrixViewModel {
   expiry?: string;
   branchId?: string;
   branchName?: string;
+  shiftAllocations?: Record<string, {
+    studentName?: string | null;
+    memberCode?: string | null;
+    phone?: string | null;
+    shiftId?: string | null;
+    shiftName?: string | null;
+    planName?: string | null;
+    lockerCode?: string | null;
+    validFrom?: string | null;
+    expiryDate?: string | null;
+    occupancyStatus?: 'occupied' | 'expiring' | 'expired';
+  }>;
 }
 
 export interface AdminSeatsMatrixHarnessProps {

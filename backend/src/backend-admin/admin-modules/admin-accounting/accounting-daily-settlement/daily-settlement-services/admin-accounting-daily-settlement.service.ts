@@ -85,7 +85,7 @@ export class AdminAccountingDailySettlementService {
     const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
     const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingSettlementConflictException();
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
+    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
     const errName = err instanceof Error ? err.name : 'UnknownError';
     this.logger.error({ event: 'ADMIN_DAILY_SETTLEMENT_OPERATION_FAILED', errorName: errName, pgCode: code ?? null });
     throw new AdminAccountingSettlementTransactionFailedException();

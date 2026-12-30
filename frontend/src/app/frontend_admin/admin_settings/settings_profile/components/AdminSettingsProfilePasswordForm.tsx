@@ -132,7 +132,9 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
           </div>
           {errors.currentPassword && (
             <p id="admin-profile-current-password-error" className="flex items-center gap-1 text-xs font-medium text-danger-text" role="alert">
-              {t(getAdminProfileValidationMessageKey('currentPassword', errors.currentPassword.type))}
+              {errors.currentPassword.type === 'server' && errors.currentPassword.message
+                ? errors.currentPassword.message
+                : t(getAdminProfileValidationMessageKey('currentPassword', errors.currentPassword.type))}
             </p>
           )}
         </div>

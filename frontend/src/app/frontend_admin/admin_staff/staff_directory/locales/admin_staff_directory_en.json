@@ -60,8 +60,8 @@
     "PASSWORD_SETUP_PREVIEW": "Automatic initial password generation",
     "PASSWORD_SETUP_MANUAL": "Set manual initial password",
     "MANUAL_PASSWORD": "Initial Password",
-    "MANUAL_PASSWORD_PLACEHOLDER": "Enter at least 8 characters",
-    "VALIDATION_PASSWORD": "Enter an initial password with at least 8 characters.",
+    "MANUAL_PASSWORD_PLACEHOLDER": "Enter at least 12 characters",
+    "VALIDATION_PASSWORD": "Enter an initial password with at least 12 characters.",
     "BRANCH_ASSIGNMENT": "Branch Assignment",
     "SELECT_BRANCH": "Select Branch",
     "INITIAL_STATUS": "Initial Status",
@@ -181,7 +181,7 @@
     "RESET_PASSWORD_REQUIRE_CHANGE": "Require password change on next login",
     "RESET_PASSWORD_SUBMIT": "Confirm Password Reset",
     "RESET_PASSWORD_SUBMITTING": "Resetting...",
-    "RESET_PASSWORD_VALIDATION": "Password must be at least 8 characters.",
+    "RESET_PASSWORD_VALIDATION": "Password must be at least 12 characters.",
     "RESET_PASSWORD_SUCCESS": "Manager password reset successfully",
     "RESET_PASSWORD_ERROR": "Failed to reset manager password",
     "RESET_PASSWORD_DONE_TITLE": "New Credentials Ready",
@@ -245,7 +245,7 @@
     "ERROR_QUOTA_LIMIT_EXCEEDED": "Your plan staff limit has been reached. Upgrade your plan to add more staff.",
     "ERROR_SUBSCRIPTION_SUSPENDED": "Your subscription is suspended. Please contact support to reactivate before adding staff.",
     "ERROR_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding staff.",
-    "EMPLOYMENT_SECTION_TITLE": "Employment, Compensation & Bank Details (Optional)",
+    "EMPLOYMENT_SECTION_TITLE": "Employment, Compensation & Bank/UPI Details (Bank or UPI Required)",
     "STAFF_CODE": "Staff Code",
     "STAFF_CODE_PLACEHOLDER": "e.g. STF-001",
     "ROLE_LABEL": "Role / Designation",
@@ -269,6 +269,10 @@
     "PHOTO_UPLOAD_SUCCESS": "Profile photo uploaded.",
     "PHOTO_ERR_TYPE": "Please choose a PNG, JPG, or WEBP image.",
     "PHOTO_ERR_SIZE": "Image must be 2 MB or smaller.",
-    "PHOTO_UPLOAD_AFTER_CREATE_FAILED": "Manager created, but profile photo upload failed. You can upload it from Edit Profile."
+    "PHOTO_UPLOAD_AFTER_CREATE_FAILED": "Manager created, but profile photo upload failed. You can upload it from Edit Profile.",
+    "UPLOAD_PHOTO": "Upload Photo",
+    "CHANGE_PHOTO": "Change Photo",
+    "UPI_ID_LABEL": "UPI ID",
+    "UPI_OR_BANK_HINT": "Provide either UPI ID or Bank Details"
   }
 }

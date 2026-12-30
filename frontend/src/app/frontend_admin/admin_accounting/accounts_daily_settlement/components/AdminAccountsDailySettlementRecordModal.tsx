@@ -46,7 +46,10 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
   const tl = useCallback((k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f), [t]);
   const schema = useMemo(() => z.object({
     branchId: z.string().trim().regex(UUID_RE, tl('VAL_BRANCH', 'Valid branch UUID is required.')),
-    settlementDate: z.string().trim().regex(ISO_DATE_RE, tl('VAL_DATE', 'Date must be YYYY-MM-DD.')),
+    settlementDate: z.string().trim().regex(ISO_DATE_RE, tl('VAL_DATE', 'Date must be YYYY-MM-DD.')).refine(
+      (v) => v <= new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+      tl('VAL_DATE_FUTURE', 'Settlement date cannot be in the future.'),
+    ),
     shiftName: z.string().trim().min(2, tl('VAL_SHIFT', 'Shift name must be 2–80 characters.')).max(80),
     managerId: z.string().trim().regex(UUID_RE, tl('VAL_MANAGER_ID', 'Valid manager UUID is required.')),
     managerName: z.string().trim().max(120),

@@ -49,15 +49,18 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const locale = useLocale();
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const dateInputRef = useRef<HTMLInputElement | null>(null);
   const shiftChoices = availableShifts && availableShifts.length > 0 ? availableShifts : FALLBACK_SHIFTS;
   const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   const [selectedShift, setSelectedShift] = useState<string>(entry?.shift || shiftChoices[0] || 'Morning');
   const [selectedDate, setSelectedDate] = useState<string>(entry?.settlementDate || defaultSettlementDate || todayIst);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setSelectedShift(entry?.shift || shiftChoices[0] || 'Morning');
     setSelectedDate(entry?.settlementDate || defaultSettlementDate || todayIst);
+    setDateError(null);
   }, [isOpen, entry?.shift, entry?.settlementDate, defaultSettlementDate, shiftChoices, todayIst]);
 
   const vm = useManagerAccountsDailySettlementHandoverForm({
@@ -126,7 +129,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pt-3 border-b border-border bg-card print:hidden">
-          <div className="flex items-center gap-2 overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => vm.setActiveTab('counter')}
@@ -166,7 +169,23 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
           </button>
         </div>
 
-        <form onSubmit={vm.submitHandover}>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            if (!entry) {
+              const rawVal = dateInputRef.current?.value ?? selectedDate;
+              const isInvalid = Boolean(dateInputRef.current && !dateInputRef.current.validity.valid);
+              if (isInvalid || !/^\d{4}-\d{2}-\d{2}$/.test(rawVal) || rawVal > todayIst) {
+                e.preventDefault();
+                setDateError(rawVal > todayIst ? 'Settlement date cannot be in the future.' : 'Enter a valid settlement date.');
+                dateInputRef.current?.focus();
+                return;
+              }
+              setDateError(null);
+            }
+            void vm.submitHandover(e);
+          }}
+        >
           <div className="p-4 sm:p-6 max-h-[65vh] overflow-y-auto space-y-4">
             {vm.isPendingCloseConfirm ? (
               <div
@@ -223,13 +242,20 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                     {tUi('date_label')}
                   </label>
                   <input
+                    ref={dateInputRef}
                     id="denom-settlement-date"
                     type="date"
-                    max={todayIst}
                     value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    aria-invalid={Boolean(dateError)}
+                    aria-describedby={dateError ? 'denom-settlement-date-err' : undefined}
+                    onChange={(e) => { setSelectedDate(e.target.value); if (dateError) setDateError(null); }}
+                    className={`w-full min-h-11 rounded-lg border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${dateError ? 'border-danger' : 'border-border'}`}
                   />
+                  {dateError ? (
+                    <p id="denom-settlement-date-err" role="alert" className="mt-1 text-xs font-medium text-danger-text">
+                      {dateError}
+                    </p>
+                  ) : null}
                 </div>
               </div>
             )}

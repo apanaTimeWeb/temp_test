@@ -20,7 +20,8 @@ export function createAdminCommunicationNoticeSchema(messages: Pick<AdminCommuni
     validTill: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, messages.noticeDateInvalid)
-      .refine((value) => isAdminCommunicationValidDate(value), messages.noticeDateInvalid),
+      .refine((value) => isAdminCommunicationValidDate(value), messages.noticeDateInvalid)
+      .refine((value) => value >= new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()), 'Valid till date cannot be in the past.'),
     targetBranch: z.string().optional(),
     sendWhatsApp: z.boolean().optional(),
     sendEmail: z.boolean().optional(),

@@ -83,7 +83,7 @@ describe('AdminStaffDirectory unit suite', () => {
     await assert.rejects(() => service.updateStaff(LIB_ID, STAFF_ID, { name: '   ' }, BRANCH_ID, ACTOR), AdminStaffDirectoryValidationException);
     await assert.rejects(() => service.deleteStaff(LIB_ID, STAFF_ID, BRANCH_ID), AdminStaffDirectoryUnauthorizedException);
     await assert.rejects(
-      () => service.createStaff(LIB_ID, { branchId: BRANCH_ID, name: 'Vikram', username: 'vikram', email: 'v@lib.test', phone: '9999999999' }, ACTOR),
+      () => service.createStaff(LIB_ID, { branchId: BRANCH_ID, name: 'Vikram', username: 'vikram', email: 'v@lib.test', phone: '9999999999', bankDetails: { upiId: 'vikram@upi' } }, ACTOR),
       AdminStaffDirectoryConflictException,
     );
   });

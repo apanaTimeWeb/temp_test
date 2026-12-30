@@ -60,12 +60,15 @@ export async function validateCouponQuery(
   if (!cleanCode) throw new ManagerFinanceCollectFeeValidationException('Coupon code is required');
 
   let resolvedBranchId = input.branchId ?? null;
-  if (!resolvedBranchId && input.memberId) {
+  let memberCurrency: string | null = null;
+  if (input.memberId) {
     const mRows = (await manager.query(
-      `SELECT branch_id::text AS branch_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      `SELECT branch_id::text AS branch_id, UPPER(COALESCE(NULLIF(BTRIM(currency), ''), 'INR')) AS currency
+         FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
       [libraryId, input.memberId],
-    )) as Array<{ branch_id: string | null }>;
-    resolvedBranchId = mRows[0]?.branch_id ?? null;
+    )) as Array<{ branch_id: string | null; currency?: string | null }>;
+    if (!resolvedBranchId) resolvedBranchId = mRows[0]?.branch_id ?? null;
+    memberCurrency = mRows[0]?.currency ?? null;
   }
   if (actor.actorBranchId && resolvedBranchId && resolvedBranchId !== actor.actorBranchId) {
     throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
@@ -97,6 +100,12 @@ export async function validateCouponQuery(
   }
 
   assertCouponUsable(coupon, resolvedBranchId, branchName);
+  const couponCurrency = (coupon.currency || 'INR').trim().toUpperCase();
+  if (coupon.discount_type === 'FLAT' && memberCurrency && couponCurrency !== memberCurrency) {
+    throw new ManagerFinanceCollectFeeValidationException(
+      `Coupon "${coupon.code}" currency (${couponCurrency}) does not match member currency (${memberCurrency})`,
+    );
+  }
   const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
   const discountValue = Number(coupon.discount_value);
   return {

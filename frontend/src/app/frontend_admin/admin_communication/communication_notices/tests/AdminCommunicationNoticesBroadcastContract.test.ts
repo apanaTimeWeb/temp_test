@@ -27,7 +27,7 @@ describe('Admin Communication Notices Broadcast Contract', () => {
     const validNotice = {
       title: 'Library Closed on Sunday',
       message: 'Maintenance scheduled from 8 AM to 6 PM',
-      validTill: '2026-05-01',
+      validTill: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 7 * 86400_000)),
       targetBranch: 'Downtown',
       sendWhatsApp: true,
       sendEmail: true,
@@ -47,7 +47,7 @@ describe('Admin Communication Notices Broadcast Contract', () => {
     const dbOnlyNotice = {
       title: 'Notice for noticeboard only',
       message: 'Silence please',
-      validTill: '2026-06-01',
+      validTill: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 14 * 86400_000)),
     };
     const parsed = AdminCommunicationNoticeSchema.safeParse(dbOnlyNotice);
     expect(parsed.success).toBe(true);

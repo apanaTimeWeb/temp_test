@@ -170,6 +170,18 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
       throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced plan requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
     }
   }
+  if (patch.shiftId && patch.shiftId !== cur.shift_id && cur.shift_id && !patch.acknowledgeFeeDelta) {
+    const shPrices = (await manager.query(
+      `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
+         FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+      [libraryId, cur.branch_id, [cur.shift_id, patch.shiftId]],
+    )) as Array<{ id: string; price_minor: string }>;
+    const oldS = BigInt(shPrices.find((r) => r.id === cur.shift_id)?.price_minor ?? '0');
+    const newS = BigInt(shPrices.find((r) => r.id === patch.shiftId)?.price_minor ?? '0');
+    if (newS > oldS) {
+      throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced shift requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+    }
+  }
   if (patch.planId || (patch.shiftId && nextPlanId)) {
     const pRows = (await manager.query(
       `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode

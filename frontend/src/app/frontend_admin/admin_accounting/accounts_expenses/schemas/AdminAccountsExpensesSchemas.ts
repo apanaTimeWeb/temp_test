@@ -41,10 +41,17 @@ function isValidIsoDate(value: string): boolean {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function isNotFutureIsoDate(value: string): boolean {
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  return value <= todayIso;
+}
+
 /** Validates a user-entered INR amount in major units before conversion to integer paise. */
 export function createAdminAccountingExpenseFormSchema(t: AdminAccountingExpenseTranslate) {
   return z.object({
-    date: z.string().min(1, t('VALIDATION_DATE_REQUIRED')).refine(isValidIsoDate, 'Date must be a valid calendar date.'),
+    date: z.string().min(1, t('VALIDATION_DATE_REQUIRED'))
+      .refine(isValidIsoDate, 'Date must be a valid calendar date.')
+      .refine(isNotFutureIsoDate, 'Expense date cannot be in the future.'),
     category: z.string().trim().min(2, t('VALIDATION_CATEGORY_REQUIRED')).max(80, t('VALIDATION_CATEGORY_REQUIRED')),
     categoryId: z.string().trim().optional(),
     description: z.string().trim().min(3, t('VALIDATION_DESCRIPTION_REQUIRED')).max(255, t('VALIDATION_DESCRIPTION_REQUIRED')),

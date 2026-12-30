@@ -169,7 +169,7 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     await partialSvc.admitMember(LIB_ID, {
       branchId: BRANCH_A, fullName: 'Aarav', phone: '9876543211',
       shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
-      amountPaidMinor: 50000, dueFeeMinor: 80000, discountMinor: 20000, couponId: COUPON_ID, couponCode: 'SAVE200', paymentMode: 'cash',
+      amountPaidMinor: 50000, dueFeeMinor: 80000, promiseDueDate: '2026-12-28', discountMinor: 20000, couponId: COUPON_ID, couponCode: 'SAVE200', paymentMode: 'cash',
     }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
     const payInsert = partialDb.calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
     // Partial payment records collected cash/UPI as PAID (so Daily Settlement counts it) while keeping member fee_status=DUE and posting balanced AR + discount entries

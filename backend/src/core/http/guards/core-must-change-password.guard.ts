@@ -21,6 +21,7 @@ const MFA_ENROLLMENT_GET_ALLOWLIST: readonly RegExp[] = [
   /^\/(?:api\/v1\/)?admin\/settings\/security(?:\/policy)?$/i,
   /^\/(?:api\/v1\/)?admin\/settings\/security\/mfa\/status$/i,
   /^\/(?:api\/v1\/)?manager\/settings\/security$/i,
+  /^\/(?:api\/v1\/)?superadmin\/security\/mfa(?:\/self\/status)?$/i,
   /^\/(?:api\/v1\/)?admin\/navigation\/(?:entitlements|branches|notifications)$/i,
   /^\/(?:api\/v1\/)?manager\/navigation\/(?:entitlements|branches|notifications|profile)$/i,
   /^\/(?:api\/v1\/)?admin\/settings\/profile$/i,
@@ -29,6 +30,7 @@ const MFA_ENROLLMENT_GET_ALLOWLIST: readonly RegExp[] = [
 const MFA_ENROLLMENT_POST_ALLOWLIST: readonly RegExp[] = [
   /^\/(?:api\/v1\/)?admin\/settings\/security\/mfa\/(?:setup|verify)$/i,
   /^\/(?:api\/v1\/)?manager\/settings\/security\/mfa\/(?:setup|verify)$/i,
+  /^\/(?:api\/v1\/)?superadmin\/security\/mfa\/self\/(?:setup|verify)$/i,
 ];
 
 function isMfaEnrollmentAllowed(method: string | undefined, path: string): boolean {

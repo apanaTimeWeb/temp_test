@@ -95,10 +95,27 @@ export class ManagerMembersDirectoryRepository {
       const newPrice = BigInt(planPrices.find((p) => p.id === refs.planId)?.price_minor ?? '0');
       const oldPrice = member.plan_id ? BigInt(planPrices.find((p) => p.id === member.plan_id)?.price_minor ?? '0') : 0n;
       if (newPrice > oldPrice) {
-        feeDeltaMinor = newPrice - oldPrice;
+        feeDeltaMinor += newPrice - oldPrice;
         if (!dto.acknowledgeFeeDelta) {
           throw new ManagerMembersDirectoryConflictException(
             'Upgrading to a higher-priced plan requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
+          );
+        }
+      }
+    }
+    if (refs.shiftId && refs.shiftId !== member.shift_id && member.shift_id) {
+      const shiftPrices = (await manager.query(
+        `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
+           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND id IN ($3::uuid, $4::uuid)`,
+        [libraryId, member.branch_id, refs.shiftId, member.shift_id],
+      )) as Array<{ id: string; price_minor: string }>;
+      const newShiftPrice = BigInt(shiftPrices.find((s) => s.id === refs.shiftId)?.price_minor ?? '0');
+      const oldShiftPrice = BigInt(shiftPrices.find((s) => s.id === member.shift_id)?.price_minor ?? '0');
+      if (newShiftPrice > oldShiftPrice) {
+        feeDeltaMinor += newShiftPrice - oldShiftPrice;
+        if (!dto.acknowledgeFeeDelta) {
+          throw new ManagerMembersDirectoryConflictException(
+            'Upgrading to a higher-priced shift requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
           );
         }
       }

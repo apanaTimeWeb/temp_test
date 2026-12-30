@@ -210,7 +210,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
         <SuperadminIntegrationsOverviewWebhooksPanel
           webhooks={webhooks}
           retries={webhookRetries}
-          onCreateWebhook={(p) => mutations.createWebhook.mutate(p)}
+          onCreateWebhook={(p) => mutations.createWebhook.mutateAsync(p)}
           onDeleteWebhook={(id) => mutations.deleteWebhook.mutate(id)}
           onTestPingWebhook={(id) => mutations.testWebhook.mutate(id)}
           onRetryDelivery={(id) => mutations.retryWebhook.mutate(id)}

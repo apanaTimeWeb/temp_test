@@ -17,6 +17,17 @@ export interface MatrixCellSqlRow {
   readonly locker_code?: string | null;
   readonly valid_from?: Date | string | null;
   readonly expiry_date: Date | string | null;
+  readonly shift_allocations?: Record<string, {
+    studentName?: string | null;
+    memberCode?: string | null;
+    phone?: string | null;
+    shiftId?: string | null;
+    shiftName?: string | null;
+    planName?: string | null;
+    lockerCode?: string | null;
+    validFrom?: string | null;
+    expiryDate?: string | null;
+  }> | null;
 }
 
 export interface MatrixSeatLockRow {

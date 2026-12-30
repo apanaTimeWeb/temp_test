@@ -85,7 +85,7 @@ export class AdminAccountingExpensesService {
     const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
     const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingExpensesConflictException();
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingExpensesValidationException('Invalid identifier or input format');
+    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') throw new AdminAccountingExpensesValidationException('Invalid identifier or input format');
     this.logger.error(JSON.stringify({ event: 'admin_accounting_expenses_unexpected_error', errorName: err instanceof Error ? err.name : typeof err, pgCode: code ?? null }));
     throw new AdminAccountingExpensesTransactionFailedException();
   }

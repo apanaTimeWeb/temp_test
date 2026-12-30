@@ -58,6 +58,7 @@ function normalizeSeatMatrixEnvelope(rawPayload: unknown): unknown {
         locker: r.locker ?? r.lockerCode ?? undefined,
         validFrom: r.validFrom ?? undefined,
         expiry: r.expiry ?? r.expiryDate ?? undefined,
+        shiftAllocations: r.shiftAllocations ?? undefined,
       };
     }),
   };
