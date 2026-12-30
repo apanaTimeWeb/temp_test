@@ -63,10 +63,15 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     () => Array.from(new Set([...catalogPlanNames, ...members.map((m) => m.type).filter((v): v is string => Boolean(v && v.trim()))])),
     [catalogPlanNames, members],
   );
-  const liveShiftFilterOptions = useMemo(
-    () => Array.from(new Set([...catalogShiftNames, ...members.map((m) => m.shift).filter((v): v is string => Boolean(v && v.trim()))])),
-    [catalogShiftNames, members],
-  );
+  const liveShiftFilterOptions = useMemo(() => {
+    const stripTiming = (raw: string) => raw.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    return Array.from(
+      new Set([
+        ...catalogShiftNames.map(stripTiming),
+        ...members.map((m) => (m.shift ? stripTiming(m.shift) : '')),
+      ].filter(Boolean)),
+    );
+  }, [catalogShiftNames, members]);
 
   const { timeFilteredMembers, timeHorizonLabel } = useManagerMembersDirectoryTimeFilter(members, undefined, {
     timeHorizon,
@@ -94,7 +99,10 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       if (!matches) return false;
     }
     if (planFilter !== 'all' && m.type !== planFilter) return false;
-    if (shiftFilter !== 'all' && m.shift !== shiftFilter) return false;
+    if (shiftFilter !== 'all') {
+      const mBase = (m.shift ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+      if (m.shift !== shiftFilter && mBase !== shiftFilter) return false;
+    }
     if (genderFilter !== 'all' && m.gender !== genderFilter) return false;
     if (expiryFilter === '7days' && !isExpiryWithinDays(m.expiryDate, 7)) return false;
     if (expiryFilter === '30days' && !isExpiryWithinDays(m.expiryDate, 30)) return false;
@@ -272,23 +280,15 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       </div>
 
       <ManagerMembersDirectoryBulkToolbar
-        selectedCount={selectedIds.length}
-        totalFilteredCount={sortedMembers.length}
-        onClearSelection={clearSelection}
-        onSelectAllFiltered={selectAllFiltered}
+        selectedCount={selectedIds.length} totalFilteredCount={sortedMembers.length}
+        onClearSelection={clearSelection} onSelectAllFiltered={selectAllFiltered}
         onOpenBulkWhatsApp={() => setIsModalOpen(true)}
       />
-
       <ManagerMembersDirectoryBulkWhatsAppModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}
         members={selectedMembers.length > 0 ? selectedMembers : sortedMembers}
-        totalMatchingCount={totalRows}
-        isPageScoped={selectedMembers.length === 0 && totalRows > sortedMembers.length}
-        onComplete={() => {
-          setIsModalOpen(false);
-          clearSelection();
-        }}
+        totalMatchingCount={totalRows} isPageScoped={selectedMembers.length === 0 && totalRows > sortedMembers.length}
+        onComplete={() => { setIsModalOpen(false); clearSelection(); }}
       />
     </div>
   );

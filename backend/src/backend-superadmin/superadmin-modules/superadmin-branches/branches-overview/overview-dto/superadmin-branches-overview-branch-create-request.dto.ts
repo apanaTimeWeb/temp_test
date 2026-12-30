@@ -23,7 +23,10 @@ export const BranchCreateRequestSchema = z
     libraryId: z.string().uuid(),
     city: z.string().trim().min(2).max(80),
     state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
-    address: z.string().trim().min(5).max(300),
+    address: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : typeof v === 'string' ? v.trim() : v),
+      z.string().min(5).max(300).optional(),
+    ),
     phone: z.string().trim().min(7).max(24).optional(),
     email: z.string().trim().email().max(254).optional(),
     capacity: z.number().int().min(1).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS).nullable().optional(),
@@ -74,8 +77,8 @@ export class SuperadminBranchesOverviewBranchCreateRequestDto {
   declare city: string;
   @ApiPropertyOptional()
   declare state?: string;
-  @ApiProperty()
-  declare address: string;
+  @ApiPropertyOptional({ description: 'Optional branch street address / premises description.' })
+  declare address?: string;
   @ApiPropertyOptional({ description: 'Branch help desk phone number.' })
   declare phone?: string;
   @ApiPropertyOptional({ description: 'Branch help desk email address.' })

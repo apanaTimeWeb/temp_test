@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsBranchesCommandController -> AdminSettingsBranchesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -41,13 +41,19 @@ export class AdminSettingsBranchesCommandController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
-  @ApiOperation({ summary: 'Create a new branch within the active SaaS plan branch_limit quota' })
+  @ApiOperation({ summary: 'Branch creation is restricted to SuperAdmin only' })
   createBranch(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminSettingsBranchCreateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
-    return this.service.createBranch(libraryId, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+    void libraryId;
+    void tenantContext;
+    void body;
+    throw new ForbiddenException({
+      message: 'New branches can only be created by SuperAdmin.',
+      errorCode: 'BRANCHES.CREATE.SUPERADMIN_ONLY',
+    });
   }
 
   @UseInterceptors(IdempotencyInterceptor)

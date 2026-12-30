@@ -236,7 +236,10 @@ export class AdminAccountingSeatGapReportRepository {
       )
       SELECT *, COUNT(*) OVER()::int AS total_count
         FROM filtered_seats
-       ORDER BY gap_days DESC, seat_code ASC, seat_id ASC
+       ORDER BY gap_days DESC,
+         CASE WHEN seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(seat_code, '[0-9]+$', '') ELSE seat_code END ASC,
+         CASE WHEN seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+         seat_code ASC, seat_id ASC
        LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`;
 
     const rawRows = (await manager.query(pageSql, pageParams)) as SeatGapSqlRow[];

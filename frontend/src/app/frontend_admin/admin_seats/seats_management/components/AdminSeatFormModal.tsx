@@ -3,6 +3,7 @@
 import type { AdminSeatShiftOption } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.api';
 import { ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS } from '@/app/frontend_admin/admin_seats/seats_management/constants/AdminSeatsManagementConstants';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -125,7 +126,7 @@ export function AdminSeatFormModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-seat-form-title"
@@ -270,6 +271,6 @@ export function AdminSeatFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

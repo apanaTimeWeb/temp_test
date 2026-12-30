@@ -89,6 +89,26 @@ export class ManagerNavigationShellQueryController {
     return result;
   }
 
+  @Get('profile/photo')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Stream authenticated manager profile photo bytes' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Authenticated manager profile photo binary bytes' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Profile photo not found' })
+  async getHeaderProfilePhoto(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerNavigationRequestContext,
+    @Res() res: Response,
+  ): Promise<void> {
+    const actorId = req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub;
+    const branchId = resolveVerifiedBranchId(req);
+    const file = await this.service.getHeaderProfilePhoto(libraryId, actorId, branchId);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.end(file.buffer);
+  }
+
   @Get('entitlements')
   @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.OK)

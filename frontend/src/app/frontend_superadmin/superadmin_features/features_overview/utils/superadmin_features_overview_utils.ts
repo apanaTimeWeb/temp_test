@@ -26,6 +26,7 @@ function matchesPortalScope(overrideScope: string | undefined, targetScope: stri
 export function isPlanEntitled(state: PlatformModuleState, tier: PlanTier): boolean {
   if (tier === 'Starter') return state.starterPlanAllowed;
   if (tier === 'Professional') return state.professionalPlanAllowed;
+  if (tier === 'Custom') return Boolean(state.customPlanAllowed);
   if (tier === 'Enterprise') return state.enterprisePlanAllowed;
   return false;
 }

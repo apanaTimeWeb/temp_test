@@ -30,11 +30,13 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
     seatCode: z.string(),
     zoneLabel: z.string().nullable().optional(),
     shiftId: z.string().nullable().optional(),
+    occupiedShiftIds: z.array(z.string()).optional().default([]),
   })).default([]),
   availableLockers: z.array(z.object({
     id: z.string().min(1),
     lockerCode: z.string(),
     keyNumber: z.string().nullable().optional(),
+    monthlyRentMinor: z.string().nullable().optional(),
   })).default([]),
   referrers: z.array(z.object({
     id: z.string().min(1),

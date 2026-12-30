@@ -78,7 +78,7 @@
     "SEAT_LABEL": "Seat",
     "DUE_SHORT": "Due",
     "WA_DEFAULT_BRANCH": "the library",
-    "WA_MESSAGE_TEMPLATE": "Dear {name} (Smart ID: {smartId}),\n\nThis is an official notice regarding your library membership at {branch}.\n\nYour allotted seat {seat} ({shift} Shift) is currently suspended due to pending subscription fee of {dues} ({days} days overdue).\n\nKindly clear your pending balance online or at the reception desk to restore your turnstile gate access immediately.\n\nWarm regards,\nLibrary Administration",
+    "WA_MESSAGE_TEMPLATE": "Dear {name} (Smart ID: {smartId}),\n\nThis is an official notice regarding your library membership at {branch}.\n\nYour allotted seat {seat} ({shift} Shift) is currently suspended due to pending subscription fee of {dues} ({days} days overdue).\n\nKindly clear your pending balance online or at the reception desk to restore your turnstile gate access immediately.\n\nWarm regards,\n{org}",
     "WA_COPIED_TOAST": "WhatsApp reminder message copied to clipboard!",
     "WA_PHONE_ERROR_TOAST": "Please enter a valid mobile number before opening WhatsApp.",
     "WA_BLOCKED_TOAST": "Popup was blocked by the browser. Please allow popups to open WhatsApp.",

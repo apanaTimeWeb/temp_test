@@ -6,6 +6,7 @@
 import { Loader2, Plus, X } from 'lucide-react';
 import React, { useState } from 'react';
 import type { ApiKeyCreatePayload } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminIntegrationsOverviewApiKeyGenerateModalProps {
   isOpen: boolean;
@@ -57,7 +58,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -189,6 +190,6 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 };

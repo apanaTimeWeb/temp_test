@@ -12,6 +12,7 @@ import SuperadminSubscriptionsOverviewQuickControls from '@/app/frontend_superad
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS, SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 import { displayValue } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewDisplayValue';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSubscriptionsOverviewActionModalProps {
   subscription: SuperadminSubscriptionRecord | null;
@@ -60,7 +61,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
   if (!isOpen || !subscription) return null;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" onClick={() => void handleRequestClose()}>
+    <ModalPortal><div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" onClick={() => void handleRequestClose()}>
       <div className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog space-y-3.5 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="action-sub-modal-title" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between pb-2.5 border-b border-border gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -185,6 +186,6 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

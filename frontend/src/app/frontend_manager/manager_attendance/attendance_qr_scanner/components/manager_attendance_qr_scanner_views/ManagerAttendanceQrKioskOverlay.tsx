@@ -10,7 +10,7 @@ import type {
 } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
 import { displayValue } from '@/lib/display_value';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import { Lock, QrCode, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
+import { Eye, EyeOff, Lock, QrCode, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -44,6 +44,7 @@ export function ManagerAttendanceQrKioskOverlay({
   const tUi = useTranslations('manager.manager_qr_scanner.ui');
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const [overridePinInput, setOverridePinInput] = useState('');
+  const [showOverridePin, setShowOverridePin] = useState(false);
   const [isOverridePromptOpen, setIsOverridePromptOpen] = useState(false);
   useModalScrollLock(true);
   useManagerAttendanceQrScannerDialogA11y(!isUnlockModalOpen, overlayRef, onOpenUnlockModal);
@@ -170,19 +171,30 @@ export function ManagerAttendanceQrKioskOverlay({
             {isOverridePromptOpen && hasSessionPin && (
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <label htmlFor="kiosk-override-pin-input" className="sr-only">{tUi('unlock_pin_label')}</label>
-                <input
-                  id="kiosk-override-pin-input"
-                  name="kioskOverridePin"
-                  type="password"
-                  autoComplete="off"
-                  maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
-                  placeholder={tUi('unlock_pin_placeholder')}
-                  value={overridePinInput}
-                  onChange={(e) => setOverridePinInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleConfirmOverride(); } }}
-                  className="min-h-11 flex-1 px-3 py-2 rounded-xl bg-card border border-danger text-xs font-mono text-text-primary outline-none focus:border-border-focus"
-                  autoFocus
-                />
+                <div className="relative flex-1">
+                  <input
+                    id="kiosk-override-pin-input"
+                    name="kioskOverridePin"
+                    type={showOverridePin ? 'text' : 'password'}
+                    autoComplete="off"
+                    maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
+                    placeholder={tUi('unlock_pin_placeholder')}
+                    value={overridePinInput}
+                    onChange={(e) => setOverridePinInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleConfirmOverride(); } }}
+                    className="min-h-11 w-full pl-3 pr-11 py-2 rounded-xl bg-card border border-danger text-xs font-mono text-text-primary outline-none focus:border-border-focus"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowOverridePin((prev) => !prev)}
+                    aria-label={showOverridePin ? 'Hide PIN' : 'Show PIN'}
+                    aria-pressed={showOverridePin}
+                    className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                  >
+                    {showOverridePin ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                  </button>
+                </div>
                 <button type="button" disabled={isScanning} onClick={() => void handleConfirmOverride()} className="min-h-11 px-4 py-2 rounded-xl bg-danger text-xs font-bold text-on-danger cursor-pointer disabled:opacity-60">
                   {tUi('early_warning_override')}
                 </button>

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Copy, Check, X, FileJson } from 'lucide-react';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminSettingsGeneralExportModalProps {
   isOpen: boolean;
@@ -80,7 +81,7 @@ export function SuperadminSettingsGeneralExportModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
@@ -141,6 +142,6 @@ export function SuperadminSettingsGeneralExportModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

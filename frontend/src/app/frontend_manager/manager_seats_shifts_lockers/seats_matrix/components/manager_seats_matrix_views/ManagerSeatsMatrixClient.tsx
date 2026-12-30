@@ -200,7 +200,7 @@ export function ManagerSeatsMatrixClient() {
         }}
         activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setPage(0); }}
         shiftOptions={branchShifts}
-        zoneOptions={Array.from(new Set(seats.map((s) => s.wing).filter((w): w is string => Boolean(w && w.trim())))).sort((a, b) => a.localeCompare(b))}
+        zoneOptions={Array.from(new Set(seats.map((s) => s.wing).filter((w): w is string => Boolean(w && w.trim())))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))}
         statusFilter={statusFilter} onStatusChange={(val) => { setStatusFilter(val); setPage(0); }}
         genderFilter={genderFilter} onGenderChange={(val) => { setGenderFilter(val); setPage(0); }}
         zoneFilter={zoneFilter} onZoneChange={(val) => { setZoneFilter(val); setPage(0); }}

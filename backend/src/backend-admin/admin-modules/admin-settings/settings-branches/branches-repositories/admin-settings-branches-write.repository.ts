@@ -107,6 +107,23 @@ export class AdminSettingsBranchesWriteRepository {
       if (activeSeats > 0 && input.totalCapacity < activeSeats) {
         throw new AdminSettingsBranchesConflictException(`Cannot shrink seat capacity (${input.totalCapacity}) below existing active seats (${activeSeats}).`);
       }
+      const seatQuotaRows = (await manager.query(
+        `SELECT p.seat_limit,
+                COALESCE((SELECT SUM(COALESCE(bs.total_capacity, 0))::int FROM public.admin_branch_settings bs WHERE bs.library_id = $1::uuid AND bs.branch_id <> $2::uuid AND bs.deleted_at IS NULL), 0) AS other_cap
+           FROM public.superadmin_saas_subscriptions s
+           JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
+          WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
+            AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD')
+          ORDER BY s.updated_at DESC, s.id DESC LIMIT 1`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ seat_limit: number | null; other_cap: number }>;
+      const seatLimit = seatQuotaRows[0]?.seat_limit;
+      const otherSeatCap = Number(seatQuotaRows[0]?.other_cap ?? 0);
+      if (seatLimit !== null && seatLimit !== undefined && Number(seatLimit) >= 0 && otherSeatCap + input.totalCapacity > Number(seatLimit)) {
+        throw new AdminSettingsBranchesConflictException(
+          `Seat capacity (${input.totalCapacity}) exceeds your active plan seat limit (${Number(seatLimit)} total, ${otherSeatCap} allocated to other branches).`,
+        );
+      }
     }
     if (input.lockerCapacity !== null && input.lockerCapacity !== undefined) {
       await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${input.libraryId.toLowerCase()}:LOCKERS`]);
@@ -117,6 +134,23 @@ export class AdminSettingsBranchesWriteRepository {
       const activeLockers = Number(lockerCntRows[0]?.cnt ?? 0);
       if (activeLockers > 0 && input.lockerCapacity < activeLockers) {
         throw new AdminSettingsBranchesConflictException(`Cannot shrink locker capacity (${input.lockerCapacity}) below existing active lockers (${activeLockers}).`);
+      }
+      const lockerQuotaRows = (await manager.query(
+        `SELECT p.locker_limit,
+                COALESCE((SELECT SUM(COALESCE(bs.locker_capacity, 0))::int FROM public.admin_branch_settings bs WHERE bs.library_id = $1::uuid AND bs.branch_id <> $2::uuid AND bs.deleted_at IS NULL), 0) AS other_cap
+           FROM public.superadmin_saas_subscriptions s
+           JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
+          WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
+            AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD')
+          ORDER BY s.updated_at DESC, s.id DESC LIMIT 1`,
+        [input.libraryId, input.branchId],
+      )) as Array<{ locker_limit: number | null; other_cap: number }>;
+      const lockerLimit = lockerQuotaRows[0]?.locker_limit;
+      const otherLockerCap = Number(lockerQuotaRows[0]?.other_cap ?? 0);
+      if (lockerLimit !== null && lockerLimit !== undefined && Number(lockerLimit) >= 0 && otherLockerCap + input.lockerCapacity > Number(lockerLimit)) {
+        throw new AdminSettingsBranchesConflictException(
+          `Locker capacity (${input.lockerCapacity}) exceeds your active plan locker limit (${Number(lockerLimit)} total, ${otherLockerCap} allocated to other branches).`,
+        );
       }
     }
     const hasManager = input.managerName !== undefined;

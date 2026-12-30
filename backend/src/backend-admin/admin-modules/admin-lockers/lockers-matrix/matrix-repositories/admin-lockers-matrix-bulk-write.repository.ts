@@ -27,6 +27,7 @@ export class AdminLockersMatrixBulkWriteRepository {
     branchId: string,
     codes: readonly string[],
     quotaPolicy?: CoreQuotaPolicyService,
+    monthlyRentMinor?: number | null,
   ): Promise<AdminLockersBulkResultDomain> {
     await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${libraryId.toLowerCase()}:LOCKERS`]);
     const upperCodes = codes.map((c) => c.toUpperCase());
@@ -67,16 +68,17 @@ export class AdminLockersMatrixBulkWriteRepository {
       await quotaPolicy.assertCanCreate({ executor: manager, libraryId, resource: 'LOCKERS', delta: codesToInsert.length });
     }
 
-    const params: unknown[] = [libraryId, branchId];
+    const rentVal = typeof monthlyRentMinor === 'number' && Number.isSafeInteger(monthlyRentMinor) && monthlyRentMinor >= 0 ? String(monthlyRentMinor) : null;
+    const params: unknown[] = [libraryId, branchId, rentVal];
     const valueClauses = codesToInsert.map((code) => {
       const idIdx = params.push(randomUUID());
       const codeIdx = params.push(code);
-      return `($${idIdx}::uuid, $1::uuid, $2::uuid, $${codeIdx}, 'FREE'::public.admin_lockers_status_enum, 0)`;
+      return `($${idIdx}::uuid, $1::uuid, $2::uuid, $${codeIdx}, 'FREE'::public.admin_lockers_status_enum, $3::bigint, 0)`;
     });
 
     const rows = extractReturningRows(
       await manager.query(
-        `INSERT INTO public.admin_lockers (id, library_id, branch_id, locker_code, status, revision)
+        `INSERT INTO public.admin_lockers (id, library_id, branch_id, locker_code, status, monthly_rent_minor, revision)
          VALUES ${valueClauses.join(', ')}
          ON CONFLICT DO NOTHING
          RETURNING ${RETURNING_LOCKER_COLS}`,

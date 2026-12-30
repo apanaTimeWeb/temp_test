@@ -134,62 +134,60 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
       [libraryId, branchId],
     )) as RawShiftRow[];
     const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode", zone_label AS "zoneLabel", shift_id AS "shiftId"
-         FROM public.admin_seats
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum
-        ORDER BY seat_code ASC, id ASC LIMIT 1000`,
+      `SELECT s.id, s.seat_code AS "seatCode", s.zone_label AS "zoneLabel", s.shift_id AS "shiftId",
+              COALESCE((
+                SELECT array_agg(DISTINCT occ.sid)
+                  FROM (
+                    SELECT m.shift_id::text AS sid
+                      FROM public.admin_members m
+                     WHERE m.library_id = s.library_id AND m.branch_id = s.branch_id
+                       AND m.seat_id = s.id AND m.deleted_at IS NULL
+                       AND m.status = 'ACTIVE'::public.admin_members_status_enum
+                       AND m.shift_id IS NOT NULL
+                    UNION
+                    SELECT unnest(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]))::text AS sid
+                      FROM public.admin_members m
+                     WHERE m.library_id = s.library_id AND m.branch_id = s.branch_id
+                       AND m.seat_id = s.id AND m.deleted_at IS NULL
+                       AND m.status = 'ACTIVE'::public.admin_members_status_enum
+                  ) occ
+                 WHERE occ.sid IS NOT NULL
+              ), ARRAY[]::text[]) AS "occupiedShiftIds"
+         FROM public.admin_seats s
+        WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
+          AND s.status NOT IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum)
+        ORDER BY
+          CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+          CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          s.seat_code ASC, s.id ASC LIMIT 1000`,
       [libraryId, branchId],
     )) as ManagerNewAdmissionOptionsDomain['availableSeats'];
     const availableLockers = (await manager.query(
-      `SELECT id, locker_code AS "lockerCode", key_number AS "keyNumber"
-         FROM public.admin_lockers
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum
-        ORDER BY locker_code ASC, id ASC LIMIT 1000`,
+      `SELECT l.id, l.locker_code AS "lockerCode", l.key_number AS "keyNumber",
+              l.monthly_rent_minor::bigint::text AS "monthlyRentMinor"
+         FROM public.admin_lockers l
+        WHERE l.library_id = $1::uuid AND l.branch_id = $2::uuid AND l.deleted_at IS NULL AND l.status = 'FREE'::public.admin_lockers_status_enum
+        ORDER BY
+          CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC,
+          CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          l.locker_code ASC, l.id ASC LIMIT 1000`,
       [libraryId, branchId],
     )) as ManagerNewAdmissionOptionsDomain['availableLockers'];
-    const referrers = (await manager.query(
-      `SELECT id, member_code AS "memberCode", name FROM public.admin_members
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_members_status_enum
-        ORDER BY name ASC, id ASC LIMIT 200`,
-      [libraryId, branchId],
-    )) as ManagerNewAdmissionOptionsDomain['referrers'];
-    const policyRaw = (await manager.query(
-      `SELECT monthly_rent_minor::bigint::text AS "monthlyRentMinor", security_deposit_minor::bigint::text AS "securityDepositMinor"
-         FROM public.admin_locker_policies
-        WHERE library_id = $1::uuid AND (branch_id = $2::uuid OR branch_id IS NULL) AND deleted_at IS NULL
-        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, id ASC LIMIT 1`,
-      [libraryId, branchId],
-    )) as Array<{ monthlyRentMinor: string; securityDepositMinor: string }>;
+    const referrers = (await manager.query(`SELECT id, member_code AS "memberCode", name FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_members_status_enum ORDER BY name ASC, id ASC LIMIT 200`, [libraryId, branchId])) as ManagerNewAdmissionOptionsDomain['referrers'];
+    const policyRaw = (await manager.query(`SELECT monthly_rent_minor::bigint::text AS "monthlyRentMinor", security_deposit_minor::bigint::text AS "securityDepositMinor" FROM public.admin_locker_policies WHERE library_id = $1::uuid AND (branch_id = $2::uuid OR branch_id IS NULL) AND deleted_at IS NULL ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, id ASC LIMIT 1`, [libraryId, branchId])) as Array<{ monthlyRentMinor: string; securityDepositMinor: string }>;
     const ruleRows = (await manager.query(`SELECT config FROM public.admin_library_pricing_rules WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId])) as Array<{ config: Record<string, unknown> | null }>;
     return buildAdmissionOptionsPayload({ plansRaw, shiftsRaw, availableSeats, availableLockers, referrers, policyRaw, rawCfg: ruleRows[0]?.config ?? null });
   }
 
-  async getBranchContext(
-    manager: EntityManager,
-    libraryId: string,
-    actor: ManagerAdmissionActorContext = {},
-  ): Promise<{ branchId: string | null; branchName: string | null }> {
+  async getBranchContext(manager: EntityManager, libraryId: string, actor: ManagerAdmissionActorContext = {}): Promise<{ branchId: string | null; branchName: string | null }> {
     if (actor.actorBranchId) {
-      const rows = (await manager.query(
-        `SELECT id AS "branchId", name AS "branchName" FROM public.branches
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-        [libraryId, actor.actorBranchId],
-      )) as Array<{ branchId: string; branchName: string | null }>;
+      const rows = (await manager.query(`SELECT id AS "branchId", name AS "branchName" FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, actor.actorBranchId])) as Array<{ branchId: string; branchName: string | null }>;
       if (!rows[0]) throw new ManagerNewAdmissionNotFoundException('Branch not found');
       return { branchId: rows[0].branchId, branchName: rows[0].branchName ?? null };
     }
-    const settingsRows = (await manager.query(
-      `SELECT s.branch_id AS "branchId", b.name AS "branchName" FROM public.admin_branch_settings s
-         LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
-        WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL ORDER BY s.created_at ASC, s.branch_id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string; branchName: string | null }>;
+    const settingsRows = (await manager.query(`SELECT s.branch_id AS "branchId", b.name AS "branchName" FROM public.admin_branch_settings s LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL ORDER BY s.created_at ASC, s.branch_id ASC LIMIT 1`, [libraryId])) as Array<{ branchId: string; branchName: string | null }>;
     if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId, branchName: settingsRows[0].branchName ?? null };
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId", name AS "branchName" FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string; branchName: string | null }>;
+    const branchRows = (await manager.query(`SELECT id AS "branchId", name AS "branchName" FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`, [libraryId])) as Array<{ branchId: string; branchName: string | null }>;
     return { branchId: branchRows[0]?.branchId ?? null, branchName: branchRows[0]?.branchName ?? null };
   }
 }

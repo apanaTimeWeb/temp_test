@@ -11,6 +11,7 @@ import type {
   BulkWhatsappDispatchResponseDto,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export interface SuperadminSubscriptionsOverviewBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -33,7 +34,7 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -191,6 +192,6 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppModal({
           </div>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

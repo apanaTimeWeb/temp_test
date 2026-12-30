@@ -68,6 +68,8 @@ export class PublicAuthSignInMapper {
       idempotencyKey: domain.idempotencyKey,
       mustChangePassword: Boolean(domain.mustChangePassword),
       ...(domain.timezone ? { timezone: domain.timezone } : {}),
+      ...(domain.libraryName ? { libraryName: domain.libraryName } : {}),
+      ...(domain.branchName ? { branchName: domain.branchName } : {}),
       ...(domain.mfaRequired ? { mfaRequired: true } : {}),
       ...(domain.mfaChallengeToken ? { mfaChallengeToken: domain.mfaChallengeToken } : {}),
     };

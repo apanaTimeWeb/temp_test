@@ -89,7 +89,7 @@ export async function createAdminStaffMember(
     branchId: string; name: string; username: string; email: string; phone: string;
     password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
     staffCode?: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string;
-    bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
+    bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string; upiId?: string };
   },
   idempotencyKey: string,
 ): Promise<AdminStaffCreateResult> {
@@ -133,7 +133,7 @@ export async function updateAdminStaffMember(
     roleLabel?: string;
     baseSalaryMinor?: string;
     currency?: string;
-    bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
+    bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string; upiId?: string };
   },
   idempotencyKey: string,
 ): Promise<void> {

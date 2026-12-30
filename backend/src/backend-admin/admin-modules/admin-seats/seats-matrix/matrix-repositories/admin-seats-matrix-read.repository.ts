@@ -48,7 +48,10 @@ export async function querySeatMatrix(
        LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = s.library_id AND p.deleted_at IS NULL
        LEFT JOIN public.admin_lockers l ON l.id = m.locker_id AND l.library_id = s.library_id AND l.deleted_at IS NULL
       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
-      ORDER BY s.seat_code ASC, s.id ASC
+      ORDER BY
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+        s.seat_code ASC, s.id ASC
       LIMIT $${baseParams.length + 1} OFFSET $${baseParams.length + 2}`,
     [...baseParams, limit, offset],
   )) as MatrixCellSqlRow[];
@@ -114,7 +117,10 @@ export async function queryMatrixOptions(
       `SELECT id::text AS id, locker_code AS "lockerCode"
          FROM public.admin_lockers
         WHERE library_id = $1::uuid${branchClause} AND status = 'FREE'::public.admin_lockers_status_enum AND deleted_at IS NULL
-        ORDER BY locker_code ASC, id ASC LIMIT 500`,
+        ORDER BY
+          CASE WHEN locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(locker_code, '[0-9]+$', '') ELSE locker_code END ASC,
+          CASE WHEN locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          locker_code ASC, id ASC LIMIT 500`,
       branchParams,
     ) as Promise<AdminSeatsMatrixOptionsDomain['lockers']>,
   ]);

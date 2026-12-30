@@ -3,9 +3,9 @@
 
 import { MANAGER_ATTENDANCE_QR_SCANNER_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
 import { useManagerAttendanceQrScannerDialogA11y } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrScannerDialogA11y';
-import { Lock, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 interface ManagerAttendanceQrKioskUnlockModalProps {
   hasSessionPin: boolean;
@@ -24,6 +24,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
 }: ManagerAttendanceQrKioskUnlockModalProps) {
   const tUi = useTranslations('manager.manager_qr_scanner.ui');
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const [showUnlockPin, setShowUnlockPin] = useState(false);
   useManagerAttendanceQrScannerDialogA11y(true, dialogRef, onClose);
 
   return (
@@ -64,24 +65,35 @@ export function ManagerAttendanceQrKioskUnlockModal({
             <label htmlFor="manager-kiosk-unlock-pin" className="sr-only">
               {tUi('unlock_pin_label')}
             </label>
-            <input
-              maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
-              id="manager-kiosk-unlock-pin"
-              name="kioskUnlockPin"
-              type="password"
-              autoComplete="off"
-              placeholder={tUi('unlock_pin_placeholder')}
-              value={unlockPin}
-              onChange={(e) => onUnlockPinChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  onUnlockKiosk();
-                }
-              }}
-              className="min-h-11 w-full text-center text-lg tracking-widest font-mono py-2 px-3 rounded-xl bg-surface-highlight border border-border text-text-primary outline-none focus:border-border-focus"
-              autoFocus
-            />
+            <div className="relative">
+              <input
+                maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
+                id="manager-kiosk-unlock-pin"
+                name="kioskUnlockPin"
+                type={showUnlockPin ? 'text' : 'password'}
+                autoComplete="off"
+                placeholder={tUi('unlock_pin_placeholder')}
+                value={unlockPin}
+                onChange={(e) => onUnlockPinChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    onUnlockKiosk();
+                  }
+                }}
+                className="min-h-11 w-full text-center text-lg tracking-widest font-mono py-2 pl-11 pr-11 rounded-xl bg-surface-highlight border border-border text-text-primary outline-none focus:border-border-focus"
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={() => setShowUnlockPin((prev) => !prev)}
+                aria-label={showUnlockPin ? 'Hide PIN' : 'Show PIN'}
+                aria-pressed={showUnlockPin}
+                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              >
+                {showUnlockPin ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
         )}
 

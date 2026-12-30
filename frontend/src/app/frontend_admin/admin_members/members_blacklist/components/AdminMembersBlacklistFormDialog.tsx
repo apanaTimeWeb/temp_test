@@ -248,12 +248,14 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
         </form>
 
         {confirmDiscard && (
-          <div role="alertdialog" aria-modal="true" aria-labelledby="admin-blacklist-discard-title" className="mt-4 rounded-lg border border-warning bg-card p-4">
-            <h3 id="admin-blacklist-discard-title" className="font-semibold text-text-primary">{t('UNSAVED_CHANGES_TITLE')}</h3>
-            <p className="mt-2 text-text-secondary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="admin-btn-ghost min-h-11" onClick={() => { setConfirmDiscard(false); setPendingNavigation(null); }}>{t('KEEP_EDITING')}</button>
-              <button type="button" className="admin-btn-danger min-h-11" onClick={discardDraft}>{t('DISCARD_CHANGES')}</button>
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop p-4" role="presentation">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="admin-blacklist-discard-title" className="w-full max-w-md rounded-xl border border-warning bg-overlay p-6 shadow-dialog">
+              <h3 id="admin-blacklist-discard-title" className="font-semibold text-text-primary">{t('UNSAVED_CHANGES_TITLE')}</h3>
+              <p className="mt-2 text-text-secondary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
+              <div className="mt-4 flex justify-end gap-2">
+                <button type="button" className="admin-btn-ghost min-h-11" onClick={() => { setConfirmDiscard(false); setPendingNavigation(null); }}>{t('KEEP_EDITING')}</button>
+                <button type="button" className="admin-btn-danger min-h-11" onClick={discardDraft}>{t('DISCARD_CHANGES')}</button>
+              </div>
             </div>
           </div>
         )}

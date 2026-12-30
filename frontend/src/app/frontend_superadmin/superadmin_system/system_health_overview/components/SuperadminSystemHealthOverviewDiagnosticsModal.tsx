@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { X, Activity, CheckCircle2, Terminal, Download, RefreshCw, ShieldCheck, Database, Server, Wifi, Cpu, Layers } from 'lucide-react';
 import { toast } from 'sonner';
 import type { SystemHealthDiagnosticStepResult } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface DiagnosticsModalProps {
   isOpen: boolean;
@@ -125,7 +126,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
+    <ModalPortal><div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
@@ -267,6 +268,6 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
           </div>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

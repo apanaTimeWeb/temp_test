@@ -10,6 +10,7 @@ import { BILLING_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superad
 import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 import { attachModalFocusTrap } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFocus';
 import { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface Props {
   record: BillingReportTableRecord | null;
@@ -51,7 +52,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency 
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -209,6 +210,6 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency 
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

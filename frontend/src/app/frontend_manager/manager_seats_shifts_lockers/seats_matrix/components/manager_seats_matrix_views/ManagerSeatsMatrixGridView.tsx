@@ -52,7 +52,7 @@ export function ManagerSeatsMatrixGridView({
 
   return (
     <>
-      <ManagerSeatsMatrixGridLegend />
+      <ManagerSeatsMatrixGridLegend shifts={shifts} />
 
       {query && (
         <div className="my-3 p-3 rounded-xl bg-primary-subtle border border-primary text-xs text-text-primary flex items-center justify-between">
@@ -109,7 +109,7 @@ export function ManagerSeatsMatrixGridView({
           </div>
         ) : (
           <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5 sm:gap-3">
-            {visibleGridSeats.map((seat) => {
+            {visibleGridSeats.map((seat, idx) => {
               const isMatch =
                 query &&
                 (seat.id.toLowerCase().includes(query) ||
@@ -120,7 +120,7 @@ export function ManagerSeatsMatrixGridView({
               return (
                 <button
                   type="button"
-                  key={seat.uuid || seat.id}
+                  key={`${seat.uuid || seat.id}-${seat.shiftId || seat.shift || ''}-${seat.smartId || idx}`}
                   onClick={() => onSelectSeat(seat)}
                   className={`min-h-20 rounded-xl p-2 flex flex-col items-center justify-between text-xs font-semibold motion-safe:transition-all cursor-pointer relative group ${
                     isMatch

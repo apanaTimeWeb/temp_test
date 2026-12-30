@@ -1,5 +1,6 @@
 'use client';
 
+import { useAuthenticatedImageUrl } from '@/lib/use_authenticated_image_url';
 import Image from 'next/image';
 
 interface ManagerSeatsMatrixStudentPhotoLightboxProps {
@@ -16,6 +17,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
   smartId,
   onClose,
 }: ManagerSeatsMatrixStudentPhotoLightboxProps) {
+  const resolvedPhotoUrl = useAuthenticatedImageUrl(photoUrl, 'manager');
   const initials = studentName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'ST';
   return (
     <div
@@ -27,8 +29,8 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative w-full h-72 rounded-xl overflow-hidden bg-primary-subtle flex items-center justify-center">
-          {photoUrl ? (
-            <Image src={photoUrl} alt={studentName} fill unoptimized sizes="384px" className="object-cover" />
+          {resolvedPhotoUrl ? (
+            <Image src={resolvedPhotoUrl} alt={studentName} fill unoptimized sizes="384px" className="object-cover" />
           ) : (
             <div className="flex flex-col items-center gap-2 text-text-primary">
               <span className="text-4xl font-black tracking-wider">{initials}</span>

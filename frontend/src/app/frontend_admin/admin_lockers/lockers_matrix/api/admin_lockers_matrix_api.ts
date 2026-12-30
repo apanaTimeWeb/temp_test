@@ -83,7 +83,7 @@ export async function createAdminLockerMatrix(
 }
 
 export async function bulkGenerateAdminLockersMatrix(
-  payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number },
+  payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number; monthlyRentMinor?: number },
   idempotencyKey: string,
 ): Promise<{ totalCreated: number; skippedCodes: string[] }> {
   const res = await apiFetch<{ totalCreated?: number; skippedCodes?: string[] }>(ADMIN_LOCKERS_MATRIX_API.BULK, {

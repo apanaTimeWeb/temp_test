@@ -52,7 +52,11 @@ export class ManagerMembersDirectoryMapper {
       joinDate: row.join_date ?? '',
       expiryDate: row.expiry_date ?? '',
       seat: row.seat_code ?? undefined,
-      shift: row.shift_name ?? undefined,
+      shift: row.shift_name
+        ? (row.shift_start_time && row.shift_end_time
+            ? `${row.shift_name} (${String(row.shift_start_time).slice(0, 5)} – ${String(row.shift_end_time).slice(0, 5)})`
+            : row.shift_name)
+        : undefined,
       locker: row.locker_code ?? undefined,
       address: row.address ?? undefined,
       dob: row.dob ?? undefined,

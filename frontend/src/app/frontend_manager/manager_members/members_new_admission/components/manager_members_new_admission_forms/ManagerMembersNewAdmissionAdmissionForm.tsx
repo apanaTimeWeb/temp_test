@@ -161,11 +161,18 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const handleToggleShift = (shiftName: string) => {
     if (eligibleShiftMeta.locked) return;
+    const isFullDay = (name: string) => /\bfull[\s_-]*day\b/i.test(name);
     let nextShifts: string[];
     if (selectedPlan && isShiftBoundAdmissionPlan(selectedPlan) && selectedPlan.shiftSelectionMode === 'ANY_ONE') {
       nextShifts = selectedShifts.includes(shiftName) ? [] : [shiftName];
+    } else if (selectedShifts.includes(shiftName)) {
+      nextShifts = selectedShifts.filter((s) => s !== shiftName);
+    } else if (isFullDay(shiftName)) {
+      // Full Day covers all daily shifts: deselect any other selected shifts.
+      nextShifts = [shiftName];
     } else {
-      nextShifts = selectedShifts.includes(shiftName) ? selectedShifts.filter((s) => s !== shiftName) : [...selectedShifts, shiftName];
+      // Selecting a regular shift strips Full Day so double-charging cannot happen.
+      nextShifts = [...selectedShifts.filter((s) => !isFullDay(s)), shiftName];
     }
     const consolidated = nextShifts.length === 0 ? '' : nextShifts.length === 1 ? nextShifts[0] : `${nextShifts.join(' + ')} (Multi-Shift)`;
     setValue('shift', consolidated, { shouldValidate: true, shouldDirty: true });
@@ -270,7 +277,32 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     selectedShifts, finalPayable: calcResult.finalPayable, discountMinor, appliedCoupon, conversionOrigin,
     maxManualDiscount: maxAllowedManualDiscount,
     photoFile, kycDocFile, submitLiveAdmission,
-    onSuccess: (student, msg) => { setPhotoFile(null); setKycDocFile(null); setAdmittedStudent(student); setDraftFeedback(msg); },
+    onSuccess: (student, msg) => {
+      const selectedLockerObj = watchedLocker
+        ? liveOptions.availableLockers.find((l) => l.lockerCode === watchedLocker || l.id === watchedLocker)
+        : undefined;
+      const lockerRentMinorRaw = selectedLockerObj?.monthlyRentMinor
+        ?? (liveOptions.lockerPolicy?.monthlyRentMinor != null ? String(liveOptions.lockerPolicy.monthlyRentMinor) : undefined);
+      const selectedShiftTimings = selectedShifts
+        .map((name) => liveOptions.shifts.find((s) => s.name === name))
+        .filter((s): s is NonNullable<typeof s> => Boolean(s && s.startTime && s.endTime))
+        .map((s) => `${s.startTime}–${s.endTime}`)
+        .join(', ');
+      setPhotoFile(null);
+      setKycDocFile(null);
+      setAdmittedStudent({
+        ...student,
+        plan: student.plan === '__MANUAL__' ? `Manual (${activeDurationDays}d)` : student.plan,
+        branchName: liveBranchName || undefined,
+        shiftTiming: selectedShiftTimings || undefined,
+        locker: selectedLockerObj?.lockerCode || (watchedLocker || undefined),
+        lockerRent: lockerRentMinorRaw && /^\d+$/.test(lockerRentMinorRaw)
+          ? String(Number(lockerRentMinorRaw) / 100)
+          : undefined,
+      });
+      setDraftFeedback(msg);
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
   });
 
   const handleResetAdmission = () => {

@@ -6,6 +6,7 @@ import {
   normalizeIdCardWhatsAppPhone,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
 import { CheckCircle2, MessageSquare, Printer, Send, ShieldCheck, X } from 'lucide-react';
+import { getCurrentUser } from '@/lib/auth';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -54,10 +55,11 @@ export function ManagerMembersIdCardBulkDispatchModal({
       return;
     }
     const displayPhone = `+${targetPhone}`;
-    const orgLabel = (student.brandName ?? '').trim() || (student.branch ?? '').trim() || 'Library Administration';
+    const user = getCurrentUser('manager');
+    const orgLabel = (student.brandName ?? '').trim() || user?.libraryName?.trim() || (student.branch ?? '').trim() || user?.branchName?.trim() || 'Library Administration';
 
     const rawMessage =
-      `Hello ${student.name},\nYour Library Smart ID Card is ready! 🪪\n\n` +
+      `Hello ${student.name},\nYour ${orgLabel} Smart ID Card is ready! 🪪\n\n` +
       `• Smart ID: ${student.smartId}\n` +
       `• Shift: ${student.shift}\n` +
       `• Assigned Seat: ${student.seat}\n` +

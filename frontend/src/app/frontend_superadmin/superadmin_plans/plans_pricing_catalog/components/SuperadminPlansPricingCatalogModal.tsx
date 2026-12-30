@@ -2,7 +2,8 @@
 // FLOW: PageClient -> SuperadminPlansPricingCatalogModal -> RHF+Zod form hook -> onSave callback.
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Package, X } from 'lucide-react';
 import SuperadminPlansPricingCatalogModalFeatures from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures';
 import SuperadminPlansPricingCatalogModalLimits from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits';
@@ -36,6 +37,8 @@ export default function SuperadminPlansPricingCatalogModal({
   t,
 }: SuperadminPlansPricingCatalogModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const confirm = useSuperadminPlansPricingCatalogConfirm();
   const { register, handleSubmit, errors, isSubmitting, isDirty, applyPreset, watch, setValue, setFocus } =
     useSuperadminPlansPricingCatalogModalForm(isOpen, editPlan);
@@ -85,19 +88,23 @@ export default function SuperadminPlansPricingCatalogModal({
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => {
+      modalRef.current?.focus();
+    }, 0);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) void requestClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, requestClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto"
       onClick={() => void requestClose()}
@@ -281,6 +288,7 @@ export default function SuperadminPlansPricingCatalogModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

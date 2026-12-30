@@ -57,9 +57,11 @@ Create a **Module Coverage Matrix** containing **EVERY** discovered module/submo
 - **Strict Rule:** Every single discovered module/capability MUST have a row mapped to a Flow ID, a standalone capability case, an evidenced `N/A`, or an explicit `UNTESTED` / `BLOCKED` entry.
 - **No Hidden Backlog:** If the user authorizes only a subset ("test only Auth + Billing"), list the remaining modules explicitly as `OUT_OF_AUTHORIZED_SCOPE` — never omit them or imply the whole app was tested.
 
-### Gate B — Hard Triple-Counter Closeout Rule (Zero Inflation)
+### Gate B — Journey and Module Progress
 Always track **ALL counters** side-by-side (never lump `READ_ONLY_VERIFIED` or `PARTIAL_WRITE` into `FULL_LIFECYCLE_VERIFIED`!):
-1. **`Journeys X/Y`** — business journeys reviewed (`FLOW-00..FLOW-N`)
+1. **`Journeys tested X/Y`** — `Y` counts unique in-scope business journeys in the saved roadmap. Setup, builds, individual cases, role handoffs within a journey, and retries do not add journeys. `X` counts distinct checked roadmap rows: every applicable required case has an evidenced `PASS` or `FAIL` in its required mode. A confirmed failure counts as tested with an open issue only when all other required checks were executed. A required browser step still pending keeps the journey outside `X` even when API and DB checks passed.
+   - Classify each unfinished journey once: `PLANNED` (unstarted), `PARTIAL` (started with runnable checks remaining), or `BLOCKED` (no further required step can run until a named prerequisite is met). `X + planned + partial + blocked = Y`. Derive counts from unique flow IDs on the assessed build. A retest updates the same row. If evidence becomes stale, reopen the affected row and explain the count change.
+   - Before changing `Y`, compare a discovery or owner suggestion with existing journeys. Add a case to its existing journey when it shares the same business outcome. For a distinct journey or scope correction, record the affected ID, evidence, reason and old → new total in the roadmap and owner update.
 2. **`Full-Lifecycle Modules F/A`** — modules where **ALL** core state-changing actions (`create/assign`, `update/transfer/swap`, `delete/release/cancel`, `approve/reject/reverse`, plus `race/conflict` on shared resources) AND UI/DB persistence were verified live
 3. **`Read-Only/Partial Modules P/A`** — modules where only `GET 200`, quota `403`, or a subset of actions ran live *(MUST list the exact untested write actions!)*
 4. **`Untested/Unit-Only/Blocked U/A`** — must strictly satisfy **`F + P + U = A`**
@@ -133,10 +135,10 @@ Whenever the app has a web UI:
 Create `qa_phase2/runs/<run-id>/` (relative paths below; shared bug registry is repo-relative). If resuming an older run, follow its checkpoint and migrate any legacy `qa/00_bug_index.md` / `00_checkpoint.json` before allocating new IDs. Use a fresh run ID for a new audit or independent verification; preserve prior runs and failed attempts.
 
 1. **`Phase_2_Business_Flows_Ka_Roadmap_Testing_Checklist_Aur_Step_by_Step_Guide.md`** *(single flow roadmap + owner checklist + **Module Coverage Matrix**)*
-   - Header: scope, build, `INFRA_MODE`, `Journeys X/Y`, **`Live Modules B/A`**.
+   - Header: scope, build, `INFRA_MODE`, journey and module counts from Gate B.
    - Full **Module Coverage Matrix** (Gate A) covering every discovered domain/submodule/job/consumer.
    - **Mandatory High-Risk Domain Checklist** (Gate C) with `APPLICABLE (Flow ID)` / `N/A (evidence)`.
-   - Checklist of stable Flow IDs (`FLOW-00..FLOW-N`) in prerequisite execution order: actor, action, outcome, current verdict, open bugs, blockers. Start planned flows `[ ]`; mark `[x]` only when verdict is `VERIFIED_CLEAN` or `COMPLETE_WITH_OPEN_ISSUES` with linked report.
+   - Checklist in prerequisite order: stable Flow ID, business outcome, actor and entry point, prerequisite IDs or setup, required proof layers, status, open bugs, blockers and report link. Keep unfinished rows `[ ]`. Mark `[x]` only for `VERIFIED_CLEAN` or `COMPLETE_WITH_OPEN_ISSUES` under Gate B.
    - API & background capability inventory (owner, caller/trigger, exposure, lifecycle, linked case ID; flag missing callers before proposing removal).
 2. **`Har_Feature_Ka_Owner_Entry_Points_Permissions_Aur_Requirements.md`**
    - Feature ID, canonical owner, UI entry points, role/plan/flag restrictions, code paths, missing/duplicate classification, contract status.
@@ -155,7 +157,7 @@ Create `qa_phase2/runs/<run-id>/` (relative paths below; shared bug registry is 
 5. **`Testing_Kahan_Ruki_Pending_Cleanup_Aur_Agla_Step.json`** *(atomic durable handoff checkpoint)*
    ```json
    {
-     "schema_version": 1,
+     "schema_version": 2,
      "phase": 2,
      "run_id": "<run-id>",
      "revision": 1,
@@ -166,11 +168,16 @@ Create `qa_phase2/runs/<run-id>/` (relative paths below; shared bug registry is 
      "environment": "<sanitized test target>",
      "build": "<branch @ commit + local changes>",
      "coverage_summary": {
-       "journeys_reviewed": 0,
+       "journeys_tested": 0,
+       "journeys_planned_unstarted": 0,
+       "journeys_partial": 0,
+       "journeys_blocked": 0,
        "journeys_total": 0,
-       "modules_live_verified": 0,
+       "modules_full_lifecycle": 0,
+       "modules_read_only_or_partial": 0,
+       "modules_untested_unit_only_or_blocked": 0,
        "modules_total": 0,
-       "modules_untested_or_unit_only": []
+       "untested_unit_only_or_blocked_module_names": []
      },
      "current_work": {"owner": "<flow>", "case_id": null, "step": "discovery"},
      "completed_through": "<milestone or none>",
@@ -178,10 +185,12 @@ Create `qa_phase2/runs/<run-id>/` (relative paths below; shared bug registry is 
      "blockers": [],
      "pending_cleanup": [],
      "artifacts": {"flow_map": "...", "ledger": "...", "fixtures": [], "reports": [], "evidence": [], "bug_ids": []},
+     "next_flow_id": null,
      "next_action": "<specific next step, prerequisites, expected observation>"
    }
    ```
    - **Save boundaries:** Persist `in_flight` before every state-changing step (seed/submit/repair/cleanup). After each case/milestone, save evidence & ledger first, then atomically replace checkpoint (temp sibling → validate JSON → replace, keep prior valid revision). On resume, reconcile `in_flight`, working-tree changes, build match, and active writer before advancing.
+   - On legacy checkpoint resume, preserve IDs, evidence, in-flight work and cleanup. Recompute Gate B counts from the roadmap and case evidence before saving schema v2. Mark missing proof pending and carry forward the next eligible flow ID.
 6. **`reports/<flow-slug>_Business_Flow_Test_Results_Bug_Proof_Fixes_Aur_Retest.md`** + **`evidence/`** + **`fixtures/Test_Data_Setup_Record_IDs_Aur_Cleanup_Plan.md`**
    - Every flow report (including passing flows) needs deterministic numbered replay steps: setup recipe, role/trigger, real menu/API, fixture ref, expected vs actual, evidence link, skipped/blocked steps, cleanup steps.
    - `fixtures/` must allow a fresh verifier to recreate equivalent synthetic records even after run-owned records are cleaned up. Do not clean another run's resources.
@@ -214,10 +223,12 @@ Also include **Decisions Required / Suspected Missing Features** in each flow re
 2. Build the **Module Coverage Matrix** (Gate A) and **Mandatory High-Risk Domain Checklist** (Gate C) from source registrations (backend controllers/routes + frontend pages + jobs/sweeps/consumers).
 3. Cross-check in **both directions**: documented outcomes → implementation, AND registered entry points/jobs/events → journeys. Trace mutating handlers to entities, migrations, constraints, and before/after state.
 4. Order flows by prerequisite chain (schedule disruptive tests like revocation/rate-limit/clock-shift/delete/restore last or on dedicated synthetic fixtures).
-5. **First Owner Update (before seeding):** Send build, scope, `INFRA_MODE`, `Journeys Y`, `Discovered Modules A`, every Flow ID (1-line Hinglish), any `OUT_OF_AUTHORIZED_SCOPE` / `BLOCKED_BY_INFRA` items, and link the checklist. Invite corrections, then proceed with authorized work.
+5. **First owner update on a fresh run:** Save the roadmap and checkpoint before seeding. Give build, scope, `INFRA_MODE`, total journeys and modules, every Flow ID with a one-line Hinglish explanation, exclusions and blockers. Link the checklist, name the first eligible flow, invite missing-flow corrections and stop. On resume, use the saved roadmap and checkpoint.
 
 ### Phase B — Deterministic Seed & Full Live Execution
-Seed realistic synthetic history covering every applicable domain module (**never** omit HR/Payroll, Attendance, Renewals, Transfers, Deposits/Refunds, Assets, or Dunning when those modules exist!).
+**One `next` authorizes one named journey.** Continue the checkpoint’s announced flow, in prerequisite order. For a queued instruction with an explicit ID, check its status and prerequisites first. If already tested, report its saved result unless a retest was requested. If blocked, explain why and name the next eligible flow without starting it. If no journey is eligible, report the prerequisite needed to resume.
+
+Seed only the synthetic fixtures needed for the selected journey. Trace its real entry point, role handoffs and business outcome. Identify seeded prerequisites separately from user actions exercised live. Complete its applicable positive and negative checks, browser handoffs, fixes and retests, then save proof, checkpoint and stop. Related regression checks can support the current fix without completing another roadmap row. Cover remaining applicable domains through their scheduled journeys.
 - **Legacy, `NULL`-Field & Deleted-Parent Fixture Rule (Mandatory):** Never test exclusively against spotless, freshly seeded active records. For financial, lifecycle, status-transition, and audit-writing mutations, include:
   - **(a) `NULL` / optional-field records** — e.g., free/trial subscriptions with unset price or currency, optional dates, nullable metadata/contact fields — and verify `CHECK` constraints, calculations, and serializers handle `NULL` cleanly (distinguishing `NULL` from valid `0`/`false`).
   - **(b) Historical / deleted-parent / archived records** — e.g., child invoices, tickets, logs, or assignments whose parent org/tenant/user/resource is archived, soft-deleted, or missing — and verify foreign-key guards in audit/event writes return safe behavior instead of unhandled `500` DB constraint errors.
@@ -237,7 +248,7 @@ For each flow run all applicable families:
 - **Repair loop (for `IN_SCOPE` defects):** Reproduce → save evidence → root cause → blast radius → focused regression test → minimal canonical fix → rebuild/restart → rerun original scenario on real runtime → verify persistence + positive/negative + regressions → update registry/report.
 - **Bug-Class Sibling Hunt (Mandatory After Every Confirmed Fix):** Do **NOT** stop at fixing the single failing endpoint or screen. Immediately scan the **entire repository** for the same root-cause bug pattern (e.g., missing optimistic-lock/version column, stale upsert/conflict target, unvalidated foreign key in audit/event writes, missing timezone cast on date-only columns, unmasked PII in alternate views/modals, hardcoded counts/labels, missing `CHECK`/nullability handling) and verify every match — fixing confirmed twins or logging them explicitly with owner/status before closing the run.
 - **Final combined build check:** Run typecheck, lint, affected unit/integration suites, SQL/route/locale parity gates, and release build. Rerun affected integration cases and original reproductions for repaired `CRITICAL`/`HIGH` defects.
-- **Reconcile before reporting:** Re-read saved artifacts; match bug IDs, links, case counts (`PASS + FAIL + BLOCKED + NOT_RUN + N/A`), `Journeys X/Y`, **`Live Modules B/A`**, working-tree diff (zero leftover debug flags/bypass/secrets), encoding hygiene, and disposable cleanup.
+- **Reconcile before reporting:** Re-read saved artifacts; match bug IDs, links, case counts (`PASS + FAIL + BLOCKED + NOT_RUN + N/A`), Gate B journey and module counts across the roadmap, ledger, checkpoint and owner reply, working-tree diff (zero leftover debug flags/bypass/secrets), encoding hygiene, and disposable cleanup.
 
 ---
 
@@ -249,13 +260,13 @@ Every owner-facing reply (interim update, blocker, handoff, final) must stand al
 3. **Poore project mein abhi kaunse bugs khule hain?** — Re-read shared registry across all phases/runs; list every open/retest-pending/failed/blocked bug once (highest severity first) + list `second_ai=pending` separately.
 4. **Agla flow kaunsa hai & Aapse kya chahiye?** — Exact next eligible journey (actor, action, expected outcome). For any approval question, state clearly: **Approve karne par** (what changes & how verified) vs **Abhi approve na karein toh** (what stays blocked/broken).
 5. **Verdicts:**
-   - `FLOW_VERDICT` per flow: `VERIFIED_CLEAN` | `COMPLETE_WITH_OPEN_ISSUES` | `BLOCKED`
+   - `FLOW_VERDICT` per journey: `PLANNED` | `PARTIAL` | `BLOCKED` | `VERIFIED_CLEAN` | `COMPLETE_WITH_OPEN_ISSUES` (Gate B). For unfinished work, name the pending user action and required proof.
    - `RELEASE_BLOCKED`: `YES` | `NO` | `UNKNOWN` (with scope & build)
    - `APPLICATION_RELEASE_STATUS`: `BLOCKED` | `CLEARED` | `UNKNOWN` (only `CLEARED` when **all** application release criteria & live module coverage pass)
 6. **Mandatory Final Progress Line (always the exact last line):**
 
 ```
-scope=<scope> | INFRA_MODE=<FULL or DEGRADED(...)> | journeys reviewed <X>/<Y> | full-lifecycle modules <F>/<A> | read-only/partial <P>/<A> | untested/unit-only/blocked <U>/<A> (<names>) | untested write actions: <list or none> | open confirmed bugs <N> | blocked: <names or none> | next action: <specific flow or owner decision>
+scope=<scope> | INFRA_MODE=<FULL or DEGRADED(...)> | journeys tested <X>/<Y> | journeys remaining <Y-X> (planned <n>, partial <n>, blocked <n>) | full-lifecycle modules <F>/<A> | read-only/partial <P>/<A> | untested/unit-only/blocked <U>/<A> (<names>) | untested write actions: <list or none> | open confirmed bugs <N> | blocked: <names or none> | next: <one Flow ID, actor and action, or blocking decision>
 ```
 
 ---

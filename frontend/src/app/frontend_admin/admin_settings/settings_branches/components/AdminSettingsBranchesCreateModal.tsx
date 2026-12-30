@@ -330,14 +330,16 @@ export function AdminSettingsBranchesCreateModal({
         </form>
 
         {confirmDiscardOpen && (
-          <div role="alertdialog" aria-modal="true" aria-labelledby="admin-branch-create-discard-title" aria-describedby="admin-branch-create-discard-desc" className="mt-4 space-y-4 rounded-xl border border-warning bg-warning-bg p-4">
-            <div>
-              <h3 id="admin-branch-create-discard-title" className="text-sm font-bold text-warning-text">{tOr('UNSAVED_CHANGES_TITLE', 'Discard unsaved branch changes?')}</h3>
-              <p id="admin-branch-create-discard-desc" className="mt-1 text-sm text-text-primary">{tOr('UNSAVED_CHANGES_DESCRIPTION', 'You have unsaved changes. Are you sure you want to leave? Your changes will be lost.')}</p>
-            </div>
-            <div className="flex flex-wrap justify-end gap-2">
-              <button ref={stayEditingBtnRef} type="button" onClick={() => setConfirmDiscardOpen(false)} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tOr('UNSAVED_CHANGES_STAY', 'Keep Editing')}</button>
-              <button type="button" onClick={handleConfirmDiscard} className="min-h-11 cursor-pointer rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tOr('UNSAVED_CHANGES_LEAVE', 'Discard Changes')}</button>
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop p-4" role="presentation">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="admin-branch-create-discard-title" aria-describedby="admin-branch-create-discard-desc" className="w-full max-w-md space-y-4 rounded-xl border border-warning bg-overlay p-5 shadow-dialog">
+              <div>
+                <h3 id="admin-branch-create-discard-title" className="text-sm font-bold text-warning-text">{tOr('UNSAVED_CHANGES_TITLE', 'Discard unsaved branch changes?')}</h3>
+                <p id="admin-branch-create-discard-desc" className="mt-1 text-sm text-text-primary">{tOr('UNSAVED_CHANGES_DESCRIPTION', 'You have unsaved changes. Are you sure you want to leave? Your changes will be lost.')}</p>
+              </div>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button ref={stayEditingBtnRef} type="button" onClick={() => setConfirmDiscardOpen(false)} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tOr('UNSAVED_CHANGES_STAY', 'Keep Editing')}</button>
+                <button type="button" onClick={handleConfirmDiscard} className="min-h-11 cursor-pointer rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tOr('UNSAVED_CHANGES_LEAVE', 'Discard Changes')}</button>
+              </div>
             </div>
           </div>
         )}

@@ -16,7 +16,6 @@ import { displayValue } from '@/lib/display_value';
 import { AlertOctagon, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Toaster } from '@/lib/toast';
 
 export { formatAdminBlacklistDate, AdminBlacklistFormDialog };
 export type { AdminBlacklistFormDialogProps };
@@ -162,7 +161,6 @@ export default function AdminMembersBlacklistMain() {
 
   return (
     <>
-      <Toaster position="bottom-right" richColors closeButton />
       <div className="w-full space-y-6 text-text-primary pb-10">
 
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:p-6 shadow-card">

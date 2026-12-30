@@ -19,6 +19,7 @@ import { SuperadminAnalyticsPlatformReportsFilterBar } from '@/app/frontend_supe
 import { SuperadminAnalyticsPlatformReportsTable } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsTable';
 import { SuperadminAnalyticsPlatformReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsExportModal';
 import SuperadminAnalyticsPlatformReportsSectionBoundary from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsSectionBoundary';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 function resolveLoadErrorMessage(error: unknown, t: (k: string) => string): string {
   const status = typeof error === 'object' && error !== null && 'statusCode' in error
@@ -168,7 +169,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
 
       {/* 6. Detail Inspection Modal */}
       {selectedRecord && (
-        <div
+        <ModalPortal><div
           className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
           role="dialog"
           aria-modal="true"
@@ -253,7 +254,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               </button>
             </div>
           </div>
-        </div>
+        </div></ModalPortal>
       )}
     </div>
   );

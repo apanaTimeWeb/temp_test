@@ -156,7 +156,9 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
     const digits = (member.phone ?? '').replace(/\D/g, '');
     const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
     const phone = clean.length === 10 ? `91${clean}` : clean;
-    const message = `Hello ${member.name}, greetings from Smart Library regarding your membership (ID: ${member.id}).`;
+    const user = getCurrentUser('admin');
+    const org = user?.libraryName?.trim() || user?.branchName?.trim() || 'Library';
+    const message = `Hello ${member.name}, greetings from ${org} regarding your membership (ID: ${member.id}).`;
     const msg = encodeURIComponent(message);
     const popup = window.open(`https://wa.me/${phone}?text=${msg}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;

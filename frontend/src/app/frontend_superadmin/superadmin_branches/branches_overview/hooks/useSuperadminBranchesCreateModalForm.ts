@@ -30,7 +30,7 @@ export function useSuperadminBranchesCreateModalForm({
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
-  const [state, setState] = useState('Uttar Pradesh');
+  const [state, setState] = useState('');
   const [address, setAddress] = useState('');
   const [pinCode, setPinCode] = useState('');
   const [phone, setPhone] = useState('');
@@ -79,7 +79,7 @@ export function useSuperadminBranchesCreateModalForm({
       setErrorMsg('Branch Code must be 2–12 characters using A-Z, 0-9, _ or -.');
       return;
     }
-    if ((address.trim() || `${city.trim()} Central Premises`).length < 5) {
+    if (address.trim().length > 0 && address.trim().length < 5) {
       setErrorMsg('Address must be at least 5 characters.');
       return;
     }
@@ -113,7 +113,7 @@ export function useSuperadminBranchesCreateModalForm({
     }
     const res = await onSubmit({
       libraryId, libraryName: parentLib?.name || 'Central Library', code: normalizedCode, name: name.trim(),
-      city: city.trim(), state: state.trim(), address: address.trim() || `${city.trim()} Central Premises`,
+      city: city.trim(), state: state.trim(), address: address.trim(),
       pinCode: pinCode.trim() || '201301', phone: resolvedPhone, email: email.trim(),
       managerName: '', managerEmail: '', managerPhone: '', adminName: 'Organization Admin', adminEmail: 'admin@libraryos.io',
       openingDate: new Date().toISOString().split('T')[0], workingHours: normalizedWorkingHours, weeklyHolidays: normalizedWeeklyHolidays,

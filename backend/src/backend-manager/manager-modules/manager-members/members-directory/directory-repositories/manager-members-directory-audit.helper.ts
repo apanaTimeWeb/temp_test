@@ -14,7 +14,7 @@ export const DIR_SELECT_SQL = `
   m.id, m.branch_id, m.member_code, m.name, m.phone, m.email, m.category,
   pl.name AS plan_name, m.status::text AS status,
   m.join_date::text AS join_date, m.expiry_date::text AS expiry_date,
-  s.seat_code, sh.name AS shift_name, lk.locker_code,
+  s.seat_code, sh.name AS shift_name, sh.start_time AS shift_start_time, sh.end_time AS shift_end_time, lk.locker_code,
   m.address, m.dob::text AS dob, m.gender, m.department,
   m.college, m.preparation_for, m.remarks, m.floor,
   m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,

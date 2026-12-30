@@ -46,16 +46,27 @@ export function filterFeatureModules(
   computedModules: ComputedFeatureModule[],
   categoryFilter: string,
   searchQuery: string,
+  planFilter: 'all' | PlanTier = 'all',
+  planStateFilter: 'all' | 'on' | 'off' = 'all',
 ): ComputedFeatureModule[] {
   const q = searchQuery.toLowerCase().trim();
-  return computedModules.filter(({ module: mod }) => {
+  return computedModules.filter(({ module: mod, state }) => {
     const matchesCategory = categoryFilter === 'all' || mod.category === categoryFilter;
+    if (!matchesCategory) return false;
+    if (planFilter !== 'all' && planStateFilter !== 'all') {
+      const entitled =
+        planFilter === 'Starter' ? state.starterPlanAllowed :
+        planFilter === 'Professional' ? state.professionalPlanAllowed :
+        planFilter === 'Custom' ? Boolean(state.customPlanAllowed ?? mod.isCore) :
+        state.enterprisePlanAllowed;
+      if (planStateFilter === 'on' && !entitled) return false;
+      if (planStateFilter === 'off' && entitled) return false;
+    }
     return (
-      matchesCategory &&
-      (!q ||
-        mod.name.toLowerCase().includes(q) ||
-        mod.key.toLowerCase().includes(q) ||
-        mod.description.toLowerCase().includes(q))
+      !q ||
+      mod.name.toLowerCase().includes(q) ||
+      mod.key.toLowerCase().includes(q) ||
+      mod.description.toLowerCase().includes(q)
     );
   });
 }

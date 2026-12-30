@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { fetchPlatformModuleStates, fetchFeatureTenants, updatePlatformToggle } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import { extractFeaturesArray } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_envelope';
-import type { FeaturePortalScope, FeatureTenantOption, ModuleDefinition, PlatformModuleState, TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
+import type { FeaturePortalScope, FeatureTenantOption, ModuleDefinition, PlanTier, PlatformModuleState, TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 import { ADMIN_PORTAL_MODULES, ALL_PORTAL_SUBMODULES, MANAGER_PORTAL_MODULES, defaultStateForModule } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview_portal_catalog';
 import { buildComputedFeatureModules, filterFeatureModules } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_filter_utils';
@@ -13,7 +13,7 @@ import { useSuperadminFeaturesOverrides } from '@/app/frontend_superadmin/supera
 
 const ALL_CATALOG_MODULES: readonly ModuleDefinition[] = [...ALL_16_LIBRARY_MODULES, ...ALL_PORTAL_SUBMODULES];
 const DEFAULT_STATES = (): PlatformModuleState[] => ALL_CATALOG_MODULES.map(defaultStateForModule);
-const FIELD_MAP = { Starter: 'starterPlanAllowed', Professional: 'professionalPlanAllowed', Enterprise: 'enterprisePlanAllowed' } as const;
+const FIELD_MAP = { Starter: 'starterPlanAllowed', Professional: 'professionalPlanAllowed', Enterprise: 'enterprisePlanAllowed', Custom: 'customPlanAllowed' } as const;
 
 export function useSuperadminFeaturesOverviewState() {
   const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
@@ -27,6 +27,8 @@ export function useSuperadminFeaturesOverviewState() {
   const [selectedTenantId, setSelectedTenantId] = useState('global');
   const [selectedBranchId, setSelectedBranchId] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [planFilter, setPlanFilter] = useState<'all' | PlanTier>('all');
+  const [planStateFilter, setPlanStateFilter] = useState<'all' | 'on' | 'off'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'info' } | null>(null);
   const [isOverrideModalOpen, setIsOverrideModalOpen] = useState(false);
@@ -77,12 +79,7 @@ export function useSuperadminFeaturesOverviewState() {
     notifyTimerRef.current = window.setTimeout(() => setNotification(null), 3500);
   }, []);
 
-  const runToggle = useCallback((
-    moduleId: string,
-    field: 'platformDefault' | 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed',
-    msg: string,
-    toastId: string,
-  ) => {
+  const runToggle = useCallback((moduleId: string, field: 'platformDefault' | 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed' | 'customPlanAllowed', msg: string, toastId: string) => {
     const prev = platformStates;
     const current = prev.find((s) => s.moduleId === moduleId);
     if (!current) return;
@@ -99,14 +96,26 @@ export function useSuperadminFeaturesOverviewState() {
   }, [platformStates, showNotification, t]);
 
   const togglePlatformDefault = useCallback((id: string) => runToggle(id, 'platformDefault', 'Platform default killswitch updated.', 'superadmin:features_overview:platform-toggle-error'), [runToggle]);
-  const togglePlanEntitlement = useCallback((id: string, tier: 'Starter' | 'Professional' | 'Enterprise') => runToggle(id, FIELD_MAP[tier], `Plan entitlement for ${tier} tier updated.`, `superadmin:features_overview:plan-toggle-error:${tier}`), [runToggle]);
+  const togglePlanEntitlement = useCallback((id: string, tier: PlanTier) => runToggle(id, FIELD_MAP[tier], `Plan entitlement for ${tier} tier updated.`, `superadmin:features_overview:plan-toggle-error:${tier}`), [runToggle]);
 
   const activeCatalog = useMemo(() => (portalTab === 'ADMIN' ? ADMIN_PORTAL_MODULES : portalTab === 'MANAGER' ? MANAGER_PORTAL_MODULES : ALL_16_LIBRARY_MODULES), [portalTab]);
   const selectedTenant = useMemo(() => tenantsList.find((t) => t.id === selectedTenantId), [tenantsList, selectedTenantId]);
   const selectedBranch = useMemo(() => (!selectedTenant || selectedBranchId === 'all' ? undefined : (selectedTenant.branches ?? []).find((b) => b.id === selectedBranchId)), [selectedTenant, selectedBranchId]);
   const overridesHook = useSuperadminFeaturesOverrides({ platformStates, selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, activeCatalog, portalTab, togglePlatformDefault, showNotification });
   const computedModules = useMemo(() => buildComputedFeatureModules(platformStates, overridesHook.overrides, selectedTenant?.planTier, selectedTenant?.id, selectedBranch?.id, activeCatalog), [platformStates, selectedTenant, selectedBranch, overridesHook.overrides, activeCatalog]);
-  const filteredModules = useMemo(() => filterFeatureModules(computedModules, categoryFilter, searchQuery), [computedModules, categoryFilter, searchQuery]);
+  const filteredModules = useMemo(() => filterFeatureModules(computedModules, categoryFilter, searchQuery, planFilter, planStateFilter), [computedModules, categoryFilter, searchQuery, planFilter, planStateFilter]);
+
+  const setGlobalAll = useCallback(async (enabled: boolean) => {
+    const targets = activeCatalog.filter((m) => !m.isCore);
+    if (targets.length === 0) return;
+    setIsRefreshing(true);
+    try {
+      const results = await Promise.allSettled(targets.map((m) => updatePlatformToggle(m.id, 'platformDefault', enabled, createIdempotencyKey())));
+      const ok = results.filter((r) => r.status === 'fulfilled' && r.value.success).length;
+      await loadStatesAndTenants();
+      showNotification(`${ok}/${targets.length} modules ${enabled ? 'enabled' : 'disabled'} globally.`, 'success');
+    } finally { setIsRefreshing(false); }
+  }, [activeCatalog, loadStatesAndTenants, showNotification]);
 
   const refreshAll = useCallback(async () => {
     setIsRefreshing(true);
@@ -118,10 +127,11 @@ export function useSuperadminFeaturesOverviewState() {
     bundleCount: ALL_16_LIBRARY_MODULES.length, adminCount: ADMIN_PORTAL_MODULES.length, managerCount: MANAGER_PORTAL_MODULES.length,
     totalCatalogCount: ALL_CATALOG_MODULES.length,
     selectedTenantId, selectedBranchId, selectedTenant, selectedBranch,
-    categoryFilter, searchQuery, notification, isOverrideModalOpen, targetModule, computedModules, filteredModules,
+    categoryFilter, planFilter, planStateFilter, searchQuery, notification, isOverrideModalOpen, targetModule, computedModules, filteredModules,
     tenantsList, isRefreshing, loadError, refreshAll,
     setSelectedTenantId: useCallback((tId: string) => { setSelectedTenantId(tId); setSelectedBranchId('all'); }, []),
-    setSelectedBranchId, setCategoryFilter, setSearchQuery, togglePlatformDefault, togglePlanEntitlement,
+    setSelectedBranchId, setCategoryFilter, setPlanFilter, setPlanStateFilter, setSearchQuery, togglePlatformDefault, togglePlanEntitlement,
+    setGlobalAll,
     toggleLibraryModule: overridesHook.toggleLibraryModule, resetModuleOverride: overridesHook.resetModuleOverride,
     clearOverridesByIds: overridesHook.clearOverridesByIds,
     enableAllForCurrentScope: overridesHook.enableAllForCurrentScope, disableAllForCurrentScope: overridesHook.disableAllForCurrentScope,

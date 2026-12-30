@@ -6,6 +6,7 @@ import type { Ref } from 'react';
 import { Tag, X } from 'lucide-react';
 import type { FieldErrors, UseFormHandleSubmit, UseFormRegister, UseFormSetFocus, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import type { PromotionPlanOption, SuperadminBillingPromoFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface CreateModalProps {
   showModal: boolean;
@@ -86,7 +87,7 @@ export default function SuperadminPlansPromotionsCreateModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestClosePromo();
@@ -269,6 +270,6 @@ export default function SuperadminPlansPromotionsCreateModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

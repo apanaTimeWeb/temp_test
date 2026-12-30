@@ -16,7 +16,6 @@ import { format, subDays } from 'date-fns';
 import { Calendar,CalendarCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Toaster } from '@/lib/toast';
 
 export function AdminStaffAttendancePage() {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
@@ -54,7 +53,6 @@ export function AdminStaffAttendancePage() {
 
   return (
     <div className="space-y-6 pb-10">
-      <Toaster position="bottom-right" richColors closeButton />
 
       {/* Executive ERP Header & Specific Date Navigator */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm">

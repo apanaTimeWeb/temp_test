@@ -19,6 +19,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/schemas/superadmin_data_restore_operations.schemas';
 import { RESTORE_TYPE_CONFIRM_KEY } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/constants/superadmin_data_restore_operations.constants';
 import { formatBytes, formatTimestamp } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/utils/superadmin_data_restore_operations_formatters';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface RestoreModalProps {
   isOpen: boolean;
@@ -78,7 +79,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
   const isMatch = watch('confirmationText') === RESTORE_TYPE_CONFIRM_KEY;
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="restore-modal-title"
@@ -184,6 +185,6 @@ export function SuperadminDataRestoreOperationsRestoreModal({
           </form>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

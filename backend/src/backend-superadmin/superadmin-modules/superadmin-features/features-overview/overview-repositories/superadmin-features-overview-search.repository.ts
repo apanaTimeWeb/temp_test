@@ -28,7 +28,7 @@ import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-
 export type { FeatureGovernanceAuditContext, FeatureTargetTenant };
 
 const FEATURES_SELECT_COLUMNS =
-  'module_id, module_key, name, description, category, min_plan_tier, portal_scope, parent_module_id, is_core, api_endpoints, platform_default, starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed, updated_at';
+  'module_id, module_key, name, description, category, min_plan_tier, portal_scope, parent_module_id, is_core, api_endpoints, platform_default, starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed, custom_plan_allowed, updated_at';
 
 @Injectable()
 export class SuperadminFeaturesOverviewSearchRepository {
@@ -77,14 +77,15 @@ export class SuperadminFeaturesOverviewSearchRepository {
         const rows = extractReturningRows<{ module_id?: string }>(await query(
           `INSERT INTO public.superadmin_features_overview_records (
              module_id, module_key, name, description, category, min_plan_tier,
-             api_endpoints, platform_default, starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed,
+             api_endpoints, platform_default, starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed, custom_plan_allowed,
              portal_scope, parent_module_id, is_core, updated_at
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12, $13, $14, NOW())
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12, $13, $14, $15, NOW())
            ON CONFLICT (module_id) DO UPDATE SET
              module_key = EXCLUDED.module_key, name = EXCLUDED.name, description = EXCLUDED.description,
              category = EXCLUDED.category, min_plan_tier = EXCLUDED.min_plan_tier, api_endpoints = EXCLUDED.api_endpoints,
              platform_default = EXCLUDED.platform_default, starter_plan_allowed = EXCLUDED.starter_plan_allowed,
              professional_plan_allowed = EXCLUDED.professional_plan_allowed, enterprise_plan_allowed = EXCLUDED.enterprise_plan_allowed,
+             custom_plan_allowed = EXCLUDED.custom_plan_allowed,
              portal_scope = EXCLUDED.portal_scope, parent_module_id = EXCLUDED.parent_module_id, is_core = EXCLUDED.is_core,
              updated_at = NOW()
            WHERE public.superadmin_features_overview_records.deleted_at IS NULL
@@ -93,6 +94,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
             record.moduleId, record.key, record.name, record.description, record.category, record.minPlanTier,
             JSON.stringify(record.apiEndpoints ?? []), Boolean(record.platformDefault),
             Boolean(record.starterPlanAllowed), Boolean(record.professionalPlanAllowed), Boolean(record.enterprisePlanAllowed),
+            Boolean(record.customPlanAllowed ?? record.isCore ?? false),
             record.portalScope ?? 'BOTH', record.parentModuleId ?? null, Boolean(record.isCore),
           ],
         ));

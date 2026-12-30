@@ -67,7 +67,10 @@ export abstract class ManagerLockersManagementRepositoryBase {
     const rows = (await manager.query(
       `SELECT ${LOCKER_SELECT_SQL} ${LOCKER_JOINS_SQL}
         WHERE ${where}
-        ORDER BY l.locker_code ASC, l.id ASC
+        ORDER BY
+          CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC,
+          CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          l.locker_code ASC, l.id ASC
         LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
       rowParams,
     )) as ManagerLockerSqlRow[];

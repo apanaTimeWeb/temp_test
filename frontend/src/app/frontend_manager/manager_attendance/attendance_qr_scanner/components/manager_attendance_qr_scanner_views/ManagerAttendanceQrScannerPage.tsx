@@ -14,7 +14,7 @@ import { useManagerAttendanceQrScanner } from '@/app/frontend_manager/manager_at
 import type { EarlyEntryWarningData, ManagerAttendanceQrCameraScanMode } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
 import type { ManagerAttendanceQrScannerMainProps } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerMainTypes';
 import { displayValue } from '@/lib/display_value';
-import { AlertCircle, ArrowRightLeft, CheckCircle2, ChevronRight, Lock, Maximize2, Search, UserCheck } from 'lucide-react';
+import { AlertCircle, ArrowRightLeft, CheckCircle2, ChevronRight, Eye, EyeOff, Lock, Maximize2, Search, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -29,6 +29,7 @@ export default function ManagerAttendanceQrScannerPage({
   const tUi = useTranslations('manager.manager_qr_scanner.ui');
   const tErrors = useTranslations('manager.manager_qr_scanner.errors');
   const [cameraScanMode, setCameraScanMode] = useState<ManagerAttendanceQrCameraScanMode>('CHECK_IN');
+  const [showSessionPin, setShowSessionPin] = useState(false);
 
   const {
     isKioskMode, isUnlockModalOpen, setIsUnlockModalOpen,
@@ -95,15 +96,24 @@ export default function ManagerAttendanceQrScannerPage({
             <input
               id="kiosk-session-pin-input"
               name="kioskSessionPin"
-              type="password"
+              type={showSessionPin ? 'text' : 'password'}
               inputMode="numeric"
               autoComplete="new-password"
               maxLength={6}
               placeholder={tUi('session_pin_placeholder')}
               value={sessionLockPin}
               onChange={(e) => setSessionLockPin(e.target.value)}
-              className="min-h-11 w-full sm:w-64 pl-9 pr-3 rounded-xl border border-border bg-card text-xs text-text-primary font-mono outline-none focus:border-border-focus"
+              className="min-h-11 w-full sm:w-64 pl-9 pr-11 rounded-xl border border-border bg-card text-xs text-text-primary font-mono outline-none focus:border-border-focus"
             />
+            <button
+              type="button"
+              onClick={() => setShowSessionPin((prev) => !prev)}
+              aria-label={showSessionPin ? 'Hide session PIN' : 'Show session PIN'}
+              aria-pressed={showSessionPin}
+              className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            >
+              {showSessionPin ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+            </button>
           </div>
 
           <button

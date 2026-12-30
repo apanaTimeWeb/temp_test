@@ -17,6 +17,7 @@ export interface ManagerNavigationProfileDto {
   tenantId?: string;
   branchId?: string | null;
   userId?: string;
+  photoUrl?: string | null;
 }
 
 export interface ManagerNavigationSessionProfile {
@@ -27,6 +28,7 @@ export interface ManagerNavigationSessionProfile {
   tenantId: string;
   branchId: string | null;
   userId: string;
+  photoUrl: string | null;
   isReady: boolean;
 }
 

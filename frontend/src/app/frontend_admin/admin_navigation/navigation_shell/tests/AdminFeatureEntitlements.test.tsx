@@ -16,6 +16,7 @@ import {
   resolveAdminModuleIdForPath,
 } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminFeatureModuleMap';
 import shellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
+import { AdminPortalEntitlementsPayloadSchema } from '@/app/frontend_admin/admin_navigation/navigation_shell/schemas/admin_navigation_shell_entitlements.schema';
 
 describe('Admin feature entitlement gating', () => {
   it('maps all 35 Admin submodules with 34 unique moduleIds (assets_maintenance intentionally reuses admin:assets-register) and resolves /admin and /frontend_admin paths', () => {
@@ -69,5 +70,19 @@ describe('Admin feature entitlement gating', () => {
     const renewLink = screen.getByTestId('admin_navigation-feature-back-dashboard');
     expect(renewLink.getAttribute('href')).toBe('/admin/admin_settings/settings_profile?view=subscription');
     expect(screen.getByText('View Plan & Renew')).toBeTruthy();
+  });
+
+  it('accepts Custom SaaS planTier in AdminPortalEntitlementsPayloadSchema', () => {
+    const parsed = AdminPortalEntitlementsPayloadSchema.safeParse({
+      portal: 'ADMIN',
+      planTier: 'Custom',
+      enabledKeys: ['dashboard'],
+      lockedKeys: [],
+      hiddenKeys: [],
+      decisions: {},
+      resolvedAt: '2026-12-30T12:00:00.000Z',
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.planTier).toBe('Custom');
   });
 });

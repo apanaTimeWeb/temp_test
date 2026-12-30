@@ -124,7 +124,7 @@ export function AdminStaffDirectoryEmploymentFields({
           {errors.accountNoMasked && <p id="admin-staff-users-bank-acc-error" className="admin-error" role="alert">{errors.accountNoMasked.message}</p>}
         </div>
         <div>
-          <label htmlFor="admin-staff-users-bank-ifsc" className="admin-label">{t('BANK_IFSC')}</label>
+          <label htmlFor="admin-staff-users-bank-ifsc" className="admin-label">{t('BANK_IFSC')} <span className="font-normal normal-case text-text-secondary">(Optional)</span></label>
           <input
             id="admin-staff-users-bank-ifsc"
             type="text"
@@ -137,6 +137,23 @@ export function AdminStaffDirectoryEmploymentFields({
           />
           {errors.ifsc && <p id="admin-staff-users-bank-ifsc-error" className="admin-error" role="alert">{errors.ifsc.message}</p>}
         </div>
+      </div>
+      <div>
+        <label htmlFor="admin-staff-users-upi-id" className="admin-label">
+          UPI ID <span className="font-normal normal-case text-text-secondary">(Provide either UPI ID or Bank Details)</span>
+        </label>
+        <input
+          id="admin-staff-users-upi-id"
+          data-testid="admin_staff_directory-upi-id-input"
+          type="text"
+          maxLength={100}
+          className="admin-input font-mono"
+          placeholder="e.g. name@okaxis / 9876543210@ybl"
+          {...register('upiId')}
+          aria-invalid={Boolean(errors.upiId)}
+          aria-describedby={errors.upiId ? 'admin-staff-users-upi-id-error' : undefined}
+        />
+        {errors.upiId && <p id="admin-staff-users-upi-id-error" className="admin-error" role="alert">{errors.upiId.message}</p>}
       </div>
     </fieldset>
   );

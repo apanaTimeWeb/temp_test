@@ -150,14 +150,12 @@ export class ManagerSettingsSecurityRepository {
         WHERE id = $2::uuid AND deleted_at IS NULL`,
       [newHash, userId],
     );
-    const revParams: unknown[] = [userId];
-    const exceptClause = actor.sessionId ? (revParams.push(actor.sessionId), ` AND id <> $2::uuid`) : '';
     const revoked = extractSecurityReturningRows<{ id: string }>(
       await manager.query(
         `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = revision + 1
-          WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL AND LOWER(status) = 'active'${exceptClause}
+          WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL AND LOWER(status) = 'active'
           RETURNING id::text AS id`,
-        revParams,
+        [userId],
       ),
     );
     await recordSecurityAuditAndOutbox(manager, {

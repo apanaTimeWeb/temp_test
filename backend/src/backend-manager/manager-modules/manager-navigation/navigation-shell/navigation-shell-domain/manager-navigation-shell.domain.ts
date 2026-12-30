@@ -22,6 +22,7 @@ export interface ManagerNavigationProfileDomainModel {
   readonly tenantId: string;
   readonly branchId: string | null;
   readonly userId: string;
+  readonly photoUrl: string | null;
 }
 
 /** Raw SQL row shape returned from notification queries. */
@@ -42,6 +43,7 @@ export interface ManagerNavigationProfileSqlRow {
   readonly email: string | null;
   readonly library_name: string | null;
   readonly branch_label: string | null;
+  readonly has_photo?: boolean | null;
 }
 
 /** Request shape carried by Express/NestJS manager navigation handlers. */

@@ -24,7 +24,7 @@ interface MatrixTableProps {
   }>;
   isGlobalScope?: boolean;
   onTogglePlatformDefault: (id: string) => void;
-  onTogglePlanEntitlement: (id: string, tier: 'Starter' | 'Professional' | 'Enterprise') => void;
+  onTogglePlanEntitlement: (id: string, tier: 'Starter' | 'Professional' | 'Enterprise' | 'Custom') => void;
   onToggleLibraryModule?: (id: string) => void;
   onResetLibraryModule?: (id: string) => void;
   onOpenOverride: (mod: ModuleDefinition) => void;
@@ -52,6 +52,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
               <th scope="col" className="py-3.5 px-3 text-center">Starter</th>
               <th scope="col" className="py-3.5 px-3 text-center">Pro</th>
               <th scope="col" className="py-3.5 px-3 text-center">Enterprise</th>
+              <th scope="col" className="py-3.5 px-3 text-center">Custom</th>
               <th scope="col" className="py-3.5 px-4 text-center">Effective Access</th>
               <th scope="col" className="py-3.5 px-4 text-right">Actions</th>
             </tr>
@@ -194,6 +195,24 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       title="Toggle Enterprise entitlement"
                     >
                       {state.enterprisePlanAllowed ? <Check size={15} /> : <X size={15} />}
+                    </button>
+                  </td>
+
+                  {/* Custom Tier Entitlement */}
+                  <td className="py-3.5 px-3 text-center">
+                    <button
+                      type="button"
+                      disabled={isCore}
+                      onClick={() => onTogglePlanEntitlement(mod.id, 'Custom')}
+                      aria-label={`Toggle Custom entitlement for ${mod.name}`}
+                      className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg motion-safe:transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                        Boolean(state.customPlanAllowed ?? isCore)
+                          ? 'text-success-text hover:bg-success-bg'
+                          : 'text-text-secondary hover:bg-surface-hover'
+                      }`}
+                      title="Toggle Custom entitlement"
+                    >
+                      {Boolean(state.customPlanAllowed ?? isCore) ? <Check size={15} /> : <X size={15} />}
                     </button>
                   </td>
 

@@ -110,8 +110,9 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
       toast.error(`Valid phone number is missing for ${selected.name}.`, { id: 'idcard-share-wa-missing' });
       return;
     }
-    const orgLabel = (selected.brandName ?? '').trim() || (selected.branch ?? '').trim() || 'Library Management';
-    const rawMsg = `Hello ${selected.name},\nYour Library Smart ID Card is ready!\n\nSmart ID: ${selected.smartId}\nShift: ${selected.shift}\nAssigned Seat: ${selected.seat}\nPlan: ${selected.plan}\n\nPlease keep these card details handy while visiting the library.\n— ${orgLabel}`;
+    const user = getCurrentUser('manager');
+    const orgLabel = (selected.brandName ?? '').trim() || user?.libraryName?.trim() || (selected.branch ?? '').trim() || user?.branchName?.trim() || 'Library Management';
+    const rawMsg = `Hello ${selected.name},\nYour ${orgLabel} Smart ID Card is ready!\n\nSmart ID: ${selected.smartId}\nShift: ${selected.shift}\nAssigned Seat: ${selected.seat}\nPlan: ${selected.plan}\n\nPlease keep these card details handy while visiting the library.\n— ${orgLabel}`;
     const popup = window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(rawMsg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
     recordManualWhatsappDispatch({ recipientPhone: targetPhone, messageContent: rawMsg, messageType: 'id_card', memberId: selected.id });

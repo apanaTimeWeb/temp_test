@@ -7,6 +7,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { ShieldAlert, RotateCcw, X } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export interface ArchiveConfirmState {
   kind: 'UNARCHIVE' | 'HOLD_APPLY' | 'HOLD_RELEASE';
@@ -43,7 +44,7 @@ export function SuperadminDataArchiveRetentionConfirmModal({ state, isBusy, onCl
   const actionKey = state.kind === 'UNARCHIVE' ? 'confirm_unarchive_btn' : state.kind === 'HOLD_APPLY' ? 'confirm_hold_apply_btn' : 'confirm_hold_release_btn';
 
   return (
-    <div
+    <ModalPortal><div
       role="dialog"
       aria-modal="true"
       aria-labelledby="archive-confirm-title"
@@ -106,6 +107,6 @@ export function SuperadminDataArchiveRetentionConfirmModal({ state, isBusy, onCl
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

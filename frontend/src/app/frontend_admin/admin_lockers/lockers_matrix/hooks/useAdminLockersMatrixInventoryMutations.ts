@@ -14,7 +14,7 @@ import {
 import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 
-type BulkPayload = { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number };
+type BulkPayload = { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number; monthlyRentMinor?: number };
 type PolicyPayload = { branchId?: string; monthlyRentMinor: number; securityDepositMinor: number; lostKeyFeeMinor: number; lateFeePerDayMinor: number; currency?: string };
 
 export function useAdminLockersMatrixInventoryMutations() {
@@ -62,7 +62,7 @@ export function useAdminLockersMatrixInventoryMutations() {
   const bulkCreateLockers = (payload: BulkPayload, onDone: () => void) => {
     if (!payload.branchId || payload.branchId.toUpperCase() === 'ALL') { toast.error('Select a specific branch before generating lockers.', { id: 'admin-lockers-bulk-error' }); return; }
     const prefixClean = (payload.prefix ?? 'L-').trim().toUpperCase();
-    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'BULK', branchId: payload.branchId, prefixClean, startNumber: payload.startNumber, endNumber: payload.endNumber, padWidth: payload.padWidth ?? null }));
+    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'BULK', branchId: payload.branchId, prefixClean, startNumber: payload.startNumber, endNumber: payload.endNumber, padWidth: payload.padWidth ?? null, monthlyRentMinor: payload.monthlyRentMinor ?? null }));
     bulkLockerMutation.mutate(
       { payload: { ...payload, prefix: prefixClean }, idempotencyKey },
       {

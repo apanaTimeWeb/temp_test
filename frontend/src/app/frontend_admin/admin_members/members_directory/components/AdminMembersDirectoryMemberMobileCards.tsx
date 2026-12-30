@@ -2,6 +2,7 @@
 // RESPONSIBILITY: AdminMembersDirectoryMemberMobileCards component owned by admin_members.
 
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
 import { toast } from '@/lib/toast';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
@@ -119,7 +120,9 @@ export default function AdminMembersDirectoryMemberMobileCards({
                   toast.error(t('WHATSAPP_PHONE_MISSING'), { id: 'admin-members-whatsapp-no-phone' });
                   return;
                 }
-                const message = `Hello ${member.name}, greetings from Library Administration!`;
+                const user = getCurrentUser('admin');
+                const org = user?.libraryName?.trim() || user?.branchName?.trim() || 'Library Administration';
+                const message = `Hello ${member.name}, greetings from ${org}!`;
                 const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
                 if (popup) popup.opener = null;
                 recordAdminManualWhatsappDispatch({

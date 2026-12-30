@@ -18,6 +18,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/constants/SuperadminCommunicationNotificationCenterNotificationConstants';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { createIdempotencyKey } from '@/lib/api';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export function SuperadminCommunicationNotificationCenterDetailModal() {
   const { selectedNotification, setSelectedNotification } = useSuperadminCommunicationNotificationCenterStore();
@@ -53,7 +54,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setSelectedNotification(null);
@@ -194,6 +195,6 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

@@ -18,6 +18,11 @@ export interface AdmittedStudentInfo {
   smartId: string;
   seat: string;
   shift: string;
+  shiftTiming?: string;
+  locker?: string;
+  lockerRent?: string;
+  branchName?: string;
+  libraryName?: string;
   plan: string;
   paymentMode: string;
   amountPaid: string;
@@ -46,35 +51,49 @@ export function ManagerMembersNewAdmissionSuccessBanner({
   let cleanPhone = student.phone.replace(/\D/g, '');
   if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
 
+  const buildWhatsAppMessage = () => {
+    const isPartial = student.isPartialPayment && Number(student.balanceDue) > 0;
+    const dueNum = Number(student.balanceDue ?? 0);
+    const depositText = student.securityDeposit && Number(student.securityDeposit) > 0
+      ? `• Refundable Security Deposit: ${formatAdmissionInr(Number(student.securityDeposit))} (Held securely in student account)\n`
+      : '';
+    const lockerText = student.locker
+      ? `• Locker: ${student.locker}${student.lockerRent && Number(student.lockerRent) > 0 ? ` (${formatAdmissionInr(Number(student.lockerRent))}/mo)` : ''}\n`
+      : '';
+    const shiftLine = student.shiftTiming ? `${student.shift} (${student.shiftTiming})` : student.shift;
+    const totalNum = Number(student.totalPayable) || (Number(student.amountPaid) + Math.max(0, dueNum));
+    const paymentBreakdown = isPartial
+      ? `• Total Fees: ${formatAdmissionInr(totalNum)}\n` +
+        `• Amount Paid Today (Token): ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n` +
+        `• Balance Due: ${formatAdmissionInr(dueNum)}${student.promiseDueDate ? ` (Promised Due Date: ${student.promiseDueDate})` : ''}\n`
+      : `• Total Fees: ${formatAdmissionInr(totalNum)}\n` +
+        `• Amount Paid: ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n` +
+        `• Balance Due: ₹0 (Paid in Full)\n`;
+    const sessionUser = getCurrentUser('manager');
+    const orgLabel = student.libraryName?.trim() || sessionUser?.libraryName?.trim() || student.branchName?.trim() || sessionUser?.branchName?.trim() || 'Our Library';
+    return (
+      `Hello ${student.fullName}, welcome to ${orgLabel}! 🎓\n\n` +
+      `Your admission is successfully confirmed:\n` +
+      `• Smart ID: ${student.smartId}\n` +
+      (student.branchName ? `• Branch: ${student.branchName}\n` : '') +
+      `• Assigned Seat: ${student.seat || 'General Study'}\n` +
+      `• Shift: ${shiftLine}\n` +
+      lockerText +
+      `• Plan: ${student.plan === '__MANUAL__' ? 'Manual' : student.plan}\n` +
+      paymentBreakdown +
+      depositText +
+      `\nYour digital ID card has been generated. Please keep these details handy during your library visits.\n\n` +
+      `— ${orgLabel} Administration`
+    );
+  };
+
   const handleConfirmSendWhatsApp = () => {
     setShowWhatsAppConfirm(false);
     if (!cleanPhone || cleanPhone.length < 7) {
       toast.error('Cannot open WhatsApp: valid phone number is missing.', { id: 'admission-wa-missing-phone' });
       return;
     }
-    const isPartial = student.isPartialPayment && Number(student.balanceDue) > 0;
-    const depositText = student.securityDeposit && Number(student.securityDeposit) > 0
-      ? `• Refundable Security Deposit: ${formatAdmissionInr(Number(student.securityDeposit))} (Held securely in student account)\n`
-      : '';
-    const paymentBreakdown = isPartial
-      ? `• Total Fees: ${formatAdmissionInr(Number(student.totalPayable) || (Number(student.amountPaid) + Number(student.balanceDue)))}\n` +
-        `• Amount Paid Today (Token): ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n` +
-        `• Remaining Balance Due: ${formatAdmissionInr(Number(student.balanceDue))}${student.promiseDueDate ? ` (Promised Due Date: ${student.promiseDueDate})` : ''}\n`
-      : `• Total Fees Paid: ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n`;
-
-    const sessionUser = getCurrentUser('manager');
-    const orgLabel = sessionUser?.libraryName?.trim() || sessionUser?.branchName?.trim() || 'Our Library';
-    const rawMessage =
-      `Hello ${student.fullName}, welcome to ${orgLabel}! 🎓\n\n` +
-      `Your admission is successfully confirmed:\n` +
-      `• Smart ID: ${student.smartId}\n` +
-      `• Assigned Seat: ${student.seat || 'General Study'}\n` +
-      `• Shift: ${student.shift}\n` +
-      `• Plan: ${student.plan}\n` +
-      paymentBreakdown +
-      depositText +
-      `\nYour digital ID card has been generated. Please keep these details handy during your library visits.\n\n` +
-      `— ${orgLabel} Administration`;
+    const rawMessage = buildWhatsAppMessage();
     const text = encodeURIComponent(rawMessage);
 
     const targetPhone = normalizeAdmissionWhatsAppPhone(cleanPhone);
@@ -118,7 +137,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
                 Admission Registered Successfully for {student.fullName}!
               </h3>
               <p className="text-xs text-text-secondary mt-0.5">
-                Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan}</strong>
+                Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan === '__MANUAL__' ? 'Manual' : student.plan}</strong>
               </p>
               <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-success-text">
                 <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
@@ -207,10 +226,13 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               </div>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Are you sure you want to resend the digital admission slip and ID card (Free WhatsApp Web) to{' '}
+              Are you sure you want to send the digital admission bill and ID card (Free WhatsApp Web) to{' '}
               <strong className="text-text-primary">{student.fullName}</strong> at{' '}
               <strong className="text-text-primary font-mono">{cleanPhone.length === 10 ? `+91 ${cleanPhone}` : cleanPhone || '—'}</strong>?
             </p>
+            <pre data-testid="admission-wa-bill-preview" className="max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface p-3 text-xs font-sans text-text-primary leading-relaxed">
+              {buildWhatsAppMessage()}
+            </pre>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"

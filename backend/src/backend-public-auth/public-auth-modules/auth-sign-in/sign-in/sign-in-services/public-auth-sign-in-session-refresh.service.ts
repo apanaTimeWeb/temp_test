@@ -197,6 +197,10 @@ export class PublicAuthSignInSessionRefreshService {
           authClaims.libraryId && typeof this.readRepository.findLibraryTimezone === 'function'
             ? await this.readRepository.findLibraryTimezone(manager, authClaims.libraryId)
             : 'Asia/Kolkata';
+        const orgNames =
+          authClaims.libraryId && typeof this.readRepository.findLibraryAndBranchNames === 'function'
+            ? await this.readRepository.findLibraryAndBranchNames(manager, authClaims.libraryId, authClaims.branchId)
+            : {};
 
         const issued = issueSessionTokenPair(
           {
@@ -204,6 +208,7 @@ export class PublicAuthSignInSessionRefreshService {
             libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: session.isTemporaryPassword,
             timezone,
+            ...orgNames,
           },
           runtimeConfig,
         );

@@ -57,7 +57,10 @@ export async function queryLockersList(
   const dataParams = [...params, safeLimit, offset];
   const rows = (await manager.query(
     `SELECT ${LOCKER_SELECT_COLS} ${LOCKER_FROM_JOINS}${whereSql}
-     ORDER BY l.locker_code ASC, l.id ASC
+     ORDER BY
+      CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC,
+      CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+      l.locker_code ASC, l.id ASC
      LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
     dataParams,
   )) as LockerSqlRow[];

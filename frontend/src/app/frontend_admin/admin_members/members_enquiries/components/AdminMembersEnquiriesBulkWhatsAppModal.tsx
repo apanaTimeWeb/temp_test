@@ -9,6 +9,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, ExternalLink, MessageSquare, Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
+import { getCurrentUser } from '@/lib/auth';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface AdminMembersEnquiriesBulkWhatsAppModalProps {
@@ -17,11 +18,16 @@ export interface AdminMembersEnquiriesBulkWhatsAppModalProps {
   enquiries: readonly Enquiry[];
 }
 
+const resolveAdminEnquiryOrgName = () => {
+  const user = getCurrentUser('admin');
+  return user?.libraryName?.trim() || user?.branchName?.trim() || 'Library';
+};
+
 const PRESET_TEMPLATES = [
   {
     id: 'demo',
     title: 'Demo Pass Invite',
-    text: 'Hello {name}, greetings from Smart Library! We invite you to experience our peaceful study environment and high-speed Wi-Fi with a free 1-day demo pass. Would you like to schedule your visit?',
+    text: `Hello {name}, greetings from ${resolveAdminEnquiryOrgName()}! We invite you to experience our peaceful study environment and high-speed Wi-Fi with a free 1-day demo pass. Would you like to schedule your visit?`,
   },
   {
     id: 'followup',

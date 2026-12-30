@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface RestartModalProps {
   service: ServiceNode | null;
@@ -35,7 +36,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
+    <ModalPortal><div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-md rounded-2xl border border-warning bg-card p-6 shadow-sm text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
@@ -93,6 +94,6 @@ export default function SuperadminSystemHealthOverviewRestartModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

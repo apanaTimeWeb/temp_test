@@ -3,6 +3,7 @@ import React from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import type { ConfirmDialogState } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewConfirm';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface ConfirmModalProps {
   dialogState: ConfirmDialogState;
@@ -32,7 +33,7 @@ export default function SuperadminFeaturesOverviewConfirmModal({
   if (!dialogState.isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
@@ -91,6 +92,6 @@ export default function SuperadminFeaturesOverviewConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

@@ -43,7 +43,7 @@ export interface LibraryPlanOption {
   readonly id: string;
   readonly name: string;
   readonly tierType: string | null;
-  readonly normalizedTier: 'Starter' | 'Professional' | 'Enterprise';
+  readonly normalizedTier: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
   readonly currency: string;
   readonly monthlyMinor: string;
   readonly halfYearlyMinor: string | null;

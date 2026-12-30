@@ -2,6 +2,9 @@
 // FLOW: run-master-migrations CLI -> MASTER_RUNTIME_MIGRATIONS -> TypeORM MigrationExecutor -> PostgreSQL
 
 import { CoreIdentityCreateGlobalUsers1796474027874 } from '@/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.js';
+import { SuperadminFeaturesOverviewAddCustomPlanAllowed1796600000181 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796600000181-SuperadminFeaturesOverview-AddCustomPlanAllowed.js';
+import { AdminStaffDirectoryAddUpiIdColumn1796600000182 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000182-AdminStaffDirectory-AddUpiIdColumn.js';
+import { AdminLockersMatrixAddMonthlyRentMinor1796600000183 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-migrations/1796600000183-AdminLockersMatrix-AddMonthlyRentMinor.js';
 import { CoreTenantRegistryCreateLibraryRegistry1796474027880 } from '@/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.js';
 import { CoreAuthorizationCreateRolePermissionAssignments1796474027886 } from '@/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.js';
 import { CoreIdentityCreateIdentitySecurityRecords1796474027892 } from '@/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.js';
@@ -565,4 +568,7 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   ManagerFinanceFinesPaymentsAddRevisionColumn1796600000178,
   ManagerAssetsMaintenanceAddRevisionColumn1796600000179,
   SuperadminSubscriptionsOverviewAllowNullMoneyOnEndedTrial1796600000180,
+  SuperadminFeaturesOverviewAddCustomPlanAllowed1796600000181,
+  AdminStaffDirectoryAddUpiIdColumn1796600000182,
+  AdminLockersMatrixAddMonthlyRentMinor1796600000183,
 ] as const;

@@ -56,16 +56,25 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       params.push(filters.branchId);
       where += ` AND s.branch_id = $${params.length}::uuid`;
     }
-    if (filters.shiftId) {
-      params.push(filters.shiftId);
-      where += ` AND s.shift_id = $${params.length}::uuid`;
-    }
     const page = Math.max(1, Number(filters.page ?? 1));
     const limit = Math.min(500, Math.max(1, Number(filters.limit ?? 100)));
     const countRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_seats s WHERE ${where}`, params)) as Array<{ total: number }>;
     const dateIdx = params.length + 1;
     const rows = (await manager.query(buildSqlQuery1(where, dateIdx, dateIdx + 1, dateIdx + 2), [...params, businessDate, limit, (page - 1) * limit])) as SeatMatrixRow[];
-    return { items: rows.map((row) => ManagerSeatsMatrixMapper.toSeatMatrixItem(row)), total: countRows[0]?.total ?? 0, page, limit };
+    const requestedShiftId = filters.shiftId?.trim().toLowerCase();
+    const mapped = rows.map((row) => {
+      const item = ManagerSeatsMatrixMapper.toSeatMatrixItem(row);
+      // Shift-wise occupancy: when viewing a specific shift, seats occupied in a DIFFERENT non-Full-Day shift are FREE (Item 24).
+      if (requestedShiftId && (item.status === 'occupied' || item.status === 'expiring')) {
+        const seatShiftId = String((row as { shift_id?: string | null }).shift_id ?? '').trim().toLowerCase();
+        const isFullDay = /\bfull[\s_-]*day\b/i.test(String(item.shift ?? ''));
+        if (seatShiftId && seatShiftId !== requestedShiftId && !isFullDay) {
+          return { ...item, status: 'free' as const, student: undefined, shift: undefined, expiry: undefined };
+        }
+      }
+      return item;
+    });
+    return { items: mapped, total: countRows[0]?.total ?? 0, page, limit };
   }
 
   protected async getSeatMatrixItemById(manager: EntityManager, libraryId: string, seatId: string, businessDate: string): Promise<ManagerSeatMatrixItemDomain> {

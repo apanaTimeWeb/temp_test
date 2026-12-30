@@ -4,15 +4,21 @@ import { Search, LayoutGrid, Table2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { SUPERADMIN_FEATURES_OVERVIEW_CONSTANTS } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 
+import type { PlanTier } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
+
 interface CategoryTabsProps {
   categoryFilter: string;
   searchQuery: string;
   viewMode: 'grid' | 'table';
   totalCount: number;
   filteredCount: number;
+  planFilter?: 'all' | PlanTier;
+  planStateFilter?: 'all' | 'on' | 'off';
   onCategoryChange: (cat: string) => void;
   onSearchChange: (query: string) => void;
   onViewModeChange: (mode: 'grid' | 'table') => void;
+  onPlanFilterChange?: (plan: 'all' | PlanTier) => void;
+  onPlanStateFilterChange?: (state: 'all' | 'on' | 'off') => void;
 }
 
 export default function SuperadminFeaturesOverviewCategoryTabs({
@@ -21,9 +27,13 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
   viewMode,
   totalCount,
   filteredCount,
+  planFilter = 'all',
+  planStateFilter = 'all',
   onCategoryChange,
   onSearchChange,
   onViewModeChange,
+  onPlanFilterChange,
+  onPlanStateFilterChange,
 }: CategoryTabsProps) {
   const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
   return (
@@ -44,8 +54,42 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
           />
         </div>
 
-        {/* View mode toggle */}
-        <div className="flex items-center gap-3 self-end md:self-auto">
+        {/* View mode & Plan Filter */}
+        <div className="flex flex-wrap items-center gap-2.5 self-end md:self-auto">
+          {onPlanFilterChange && onPlanStateFilterChange && (
+            <div className="flex items-center gap-1.5">
+              <select
+                aria-label="Filter by Plan"
+                data-testid="superadmin_features-plan-filter"
+                value={planFilter}
+                onChange={(e) => {
+                  const val = e.target.value as 'all' | PlanTier;
+                  onPlanFilterChange(val);
+                  if (val === 'all') onPlanStateFilterChange('all');
+                }}
+                className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
+              >
+                <option value="all">All Plans</option>
+                <option value="Starter">Starter</option>
+                <option value="Professional">Pro</option>
+                <option value="Enterprise">Enterprise</option>
+                <option value="Custom">Custom</option>
+              </select>
+              {planFilter !== 'all' && (
+                <select
+                  aria-label="Filter by module status on plan"
+                  data-testid="superadmin_features-plan-status-filter"
+                  value={planStateFilter}
+                  onChange={(e) => onPlanStateFilterChange(e.target.value as 'all' | 'on' | 'off')}
+                  className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
+                >
+                  <option value="all">All (ON & OFF)</option>
+                  <option value="on">ON Only</option>
+                  <option value="off">OFF Only</option>
+                </select>
+              )}
+            </div>
+          )}
           <span className="text-xs text-text-secondary font-medium">
             {t('showing_prefix')} <strong className="text-text-primary">{filteredCount}</strong> {t('showing_of', { total: totalCount })}
           </span>

@@ -10,6 +10,7 @@ import { SubscriptionOverviewHistoryItemSchema } from '@/app/frontend_superadmin
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { displayValue } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewDisplayValue';
 import { unwrapSubscriptionArray } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewEnvelope';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface HistoryEntry {
   id: string;
@@ -87,7 +88,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
   if (!isOpen || !subscription) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
       onClick={onClose}
     >
@@ -175,6 +176,6 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

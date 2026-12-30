@@ -1,3 +1,4 @@
+import { getCurrentUser } from '@/lib/auth';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface RenewalMessageItem {
@@ -69,18 +70,24 @@ export function openRenewalWhatsAppReminder(
 
 export function getRenewalTemplates() {
   const sampleDue = '{due}';
+  const user = getCurrentUser('manager');
+  const lib = user?.libraryName?.trim();
+  const branch = user?.branchName?.trim();
+  const org = lib && branch && lib.toLowerCase() !== branch.toLowerCase()
+    ? `${lib} (${branch})`
+    : lib || branch || 'Library';
   return [
     {
       label: 'Upcoming (Friendly)',
-      text: 'Hello {name}, your Library subscription ({smartId} • {plan}) is expiring on {expiry} ({daysLeft} days left). Please renew timely to retain your seat. — Library Administration',
+      text: `Hello {name}, your ${org} subscription ({smartId} • {plan}) is expiring on {expiry} ({daysLeft} days left). Please renew timely to retain your seat. — ${org}`,
     },
     {
       label: 'Critical Alert (1-3 Days)',
-      text: `Urgent: Hello {name}, your Library access ({smartId}) will expire in {daysLeft} days. Renewal fee due: ${sampleDue}. Please renew today at the desk or online. — Library Administration`,
+      text: `Urgent: Hello {name}, your ${org} access ({smartId}) will expire in {daysLeft} days. Renewal fee due: ${sampleDue}. Please renew today at the desk or online. — ${org}`,
     },
     {
       label: 'Expired Notice',
-      text: `Attention: Hello {name}, your library membership ({smartId}) expired on {expiry}. Pending renewal amount: ${sampleDue}. Kindly clear dues to avoid seat suspension. — Library Administration`,
+      text: `Attention: Hello {name}, your ${org} membership ({smartId}) expired on {expiry}. Pending renewal amount: ${sampleDue}. Kindly clear dues to avoid seat suspension. — ${org}`,
     },
   ];
 }

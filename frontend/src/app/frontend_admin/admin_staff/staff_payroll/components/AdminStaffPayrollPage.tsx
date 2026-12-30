@@ -18,7 +18,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { AlertCircle, CheckCheck, DollarSign, Download, FileSpreadsheet, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast, Toaster } from '@/lib/toast';
+import { toast } from '@/lib/toast';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -56,7 +56,6 @@ export function AdminStaffPayrollPage() {
 
   return (
     <div className="space-y-6">
-      <Toaster position="bottom-right" richColors closeButton />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
         <div className="flex flex-col gap-2">

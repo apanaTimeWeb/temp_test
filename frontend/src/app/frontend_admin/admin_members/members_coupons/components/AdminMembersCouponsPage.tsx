@@ -31,7 +31,7 @@ import { displayValue } from '@/lib/display_value';
 import { Building2, Pencil, Power, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Toaster, toast } from '@/lib/toast';
+import { toast } from '@/lib/toast';
 
 export { AdminCouponsDialog };
 export type { AdminCouponsCreateDialogProps };
@@ -235,7 +235,6 @@ export default function AdminCouponsPage() {
 
   return (
     <>
-      <Toaster position="bottom-right" richColors closeButton />
       <div className="space-y-6">
         <AdminCouponsOverviewSection
           onCreateCoupon={openCreateDialog}

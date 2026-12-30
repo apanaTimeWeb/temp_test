@@ -1,8 +1,17 @@
 'use client';
 
 import type { ManagerReceiptRecord } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage';
+import { getCurrentUser } from '@/lib/auth';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { toast } from '@/lib/toast';
+
+function resolveManagerOrgLabel(): string {
+  const user = getCurrentUser('manager');
+  const lib = user?.libraryName?.trim();
+  const branch = user?.branchName?.trim();
+  if (lib && branch && lib.toLowerCase() !== branch.toLowerCase()) return `${lib} (${branch})`;
+  return lib || branch || 'Library';
+}
 
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
@@ -80,7 +89,8 @@ export function shareReceiptViaWhatsApp(r: ManagerReceiptRecord, formatCurrency:
     toast.error('Valid 10-digit phone number required for WhatsApp.', { id: 'fines-share-whatsapp-invalid' });
     return false;
   }
-  const rawText = `Hello ${r.member}, your Library fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`;
+  const orgLabel = resolveManagerOrgLabel();
+  const rawText = `Hello ${r.member}, your ${orgLabel} fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`;
   const text = encodeURIComponent(rawText);
   const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
   if (!popup) {
@@ -103,9 +113,10 @@ export function shareReceiptViaEmail(r: ManagerReceiptRecord, formatCurrency: (n
     toast.error('Valid email address required for receipt sharing.', { id: 'fines-share-email-invalid' });
     return false;
   }
-  const subject = encodeURIComponent(`Library Receipt #${r.receiptNumber} - ${r.plan}`);
+  const orgLabel = resolveManagerOrgLabel();
+  const subject = encodeURIComponent(`${orgLabel} Receipt #${r.receiptNumber} - ${r.plan}`);
   const body = encodeURIComponent(
-    `Dear ${r.member},\n\nHere is your receipt for ${r.plan}.\nReceipt No: ${r.receiptNumber}\nTxn ID: ${r.txnId}\nAmount: ${formatCurrency(r.amount)}\nLate Fee: ${formatCurrency(r.lateFee)}\nStatus: ${r.status}\nDate: ${r.date}\n\nThank you,\nLibrary Management`,
+    `Dear ${r.member},\n\nHere is your receipt for ${r.plan}.\nReceipt No: ${r.receiptNumber}\nTxn ID: ${r.txnId}\nAmount: ${formatCurrency(r.amount)}\nLate Fee: ${formatCurrency(r.lateFee)}\nStatus: ${r.status}\nDate: ${r.date}\n\nThank you,\n${orgLabel}`,
   );
   window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
   toast.success(`Email draft opened for ${email}`, { id: 'fines-share-email' });
@@ -118,7 +129,8 @@ export function shareReceiptViaSms(r: ManagerReceiptRecord): boolean {
     toast.error('Valid 10-digit phone number required for SMS draft.', { id: 'fines-share-sms-invalid' });
     return false;
   }
-  const body = encodeURIComponent(`Library receipt #${r.receiptNumber} confirmed. Txn ID: ${r.txnId}.`);
+  const orgLabel = resolveManagerOrgLabel();
+  const body = encodeURIComponent(`${orgLabel} receipt #${r.receiptNumber} confirmed. Txn ID: ${r.txnId}.`);
   window.location.href = `sms:+${targetPhone}?body=${body}`;
   toast.success(`SMS draft opened for ${r.member}`, { id: 'fines-share-sms' });
   return true;

@@ -8,9 +8,11 @@ import { useManagerNavigationNotifications } from '@/app/frontend_manager/manage
 import { useManagerNavigationSessionProfile } from '@/app/frontend_manager/manager_navigation/navigation/hooks/useManagerNavigationSessionProfile';
 import type { ManagerNavigationHeaderProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { getAuthToken } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
 import { Building2, ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: ManagerNavigationHeaderProps) {
@@ -19,6 +21,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [avatarBlobUrl, setAvatarBlobUrl] = useState<string | null>(null);
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -57,6 +60,38 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   useEffect(() => {
     setHour(new Date().getHours());
   }, []);
+
+  // Dependency rationale: fetch private manager photo with Bearer header into an object URL and revoke on cleanup.
+  useEffect(() => {
+    const photoUrl = sessionProfile.photoUrl;
+    if (!photoUrl) {
+      setAvatarBlobUrl(null);
+      return;
+    }
+    let active = true;
+    let created: string | null = null;
+    const token = getAuthToken('manager');
+    fetch(photoUrl, {
+      credentials: 'include',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('MANAGER_PHOTO_LOAD_FAILED');
+        return res.blob();
+      })
+      .then((blob) => {
+        if (!active) return;
+        created = URL.createObjectURL(blob);
+        setAvatarBlobUrl(created);
+      })
+      .catch(() => {
+        if (active) setAvatarBlobUrl(null);
+      });
+    return () => {
+      active = false;
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [sessionProfile.photoUrl]);
 
   // Dependency rationale: register document click-outside listener once for header popovers.
   useEffect(() => {
@@ -158,8 +193,20 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
               aria-label={tManagerUi('manager_account_menu')}
               data-testid="manager-account-menu-trigger"
             >
-              <div className="mgr-avatar mgr-avatar-header" aria-hidden="true">
-                <User size={18} strokeWidth={2} />
+              <div className="mgr-avatar mgr-avatar-header relative overflow-hidden" aria-hidden={!avatarBlobUrl}>
+                {avatarBlobUrl ? (
+                  <Image
+                    src={avatarBlobUrl}
+                    alt={`${displayName} profile photo`}
+                    fill
+                    sizes="40px"
+                    unoptimized
+                    onError={() => setAvatarBlobUrl(null)}
+                    className="object-cover"
+                  />
+                ) : (
+                  <User size={18} strokeWidth={2} />
+                )}
               </div>
               <div className="mgr-avatar-details">
                 <span>{getGreeting()}</span>
@@ -180,8 +227,20 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
                 aria-label={tManagerUi('manager_account_menu')}
               >
                 <div className="mgr-profile-dropdown-header">
-                  <div className="mgr-profile-dropdown-avatar" aria-hidden="true">
-                    <User size={18} strokeWidth={2} />
+                  <div className="mgr-profile-dropdown-avatar relative overflow-hidden" aria-hidden={!avatarBlobUrl}>
+                    {avatarBlobUrl ? (
+                      <Image
+                        src={avatarBlobUrl}
+                        alt={`${displayName} profile photo`}
+                        fill
+                        sizes="44px"
+                        unoptimized
+                        onError={() => setAvatarBlobUrl(null)}
+                        className="object-cover"
+                      />
+                    ) : (
+                      <User size={18} strokeWidth={2} />
+                    )}
                   </div>
                   <div className="mgr-profile-dropdown-meta">
                     <p className="mgr-profile-dropdown-name">{displayName}</p>

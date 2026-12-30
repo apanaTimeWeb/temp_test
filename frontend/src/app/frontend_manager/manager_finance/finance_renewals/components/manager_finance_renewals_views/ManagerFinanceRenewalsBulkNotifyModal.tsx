@@ -7,6 +7,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { useManagerRenewalsDialogFocus } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/ManagerFinanceRenewalsDialogFocus';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -40,12 +41,20 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
   const subjectId = useId();
   const messageId = useId();
 
-  const [subject, setSubject] = useState(
-    channel === 'EMAIL' ? 'Library Membership Renewal Reminder' : 'Library Renewal Alert',
-  );
-  const [message, setMessage] = useState(
-    'Dear member, your library membership is approaching expiry or overdue. Please renew at the front desk to keep your seat active.',
-  );
+  const [subject, setSubject] = useState(() => {
+    const user = getCurrentUser('manager');
+    const org = user?.libraryName?.trim() || user?.branchName?.trim() || 'Library';
+    return channel === 'EMAIL' ? `${org} Membership Renewal Reminder` : `${org} Renewal Alert`;
+  });
+  const [message, setMessage] = useState(() => {
+    const user = getCurrentUser('manager');
+    const lib = user?.libraryName?.trim();
+    const branch = user?.branchName?.trim();
+    const org = lib && branch && lib.toLowerCase() !== branch.toLowerCase()
+      ? `${lib} (${branch})`
+      : lib || branch || 'library';
+    return `Dear member, your ${org} membership is approaching expiry or overdue. Please renew at the front desk to keep your seat active.`;
+  });
   const [isSending, setIsSending] = useState(false);
 
   const memberIds = useMemo(

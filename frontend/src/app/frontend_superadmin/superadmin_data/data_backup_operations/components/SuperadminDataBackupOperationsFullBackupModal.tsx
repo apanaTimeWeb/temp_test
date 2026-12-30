@@ -13,6 +13,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/schemas/superadmin_data_backup_operations.schemas';
 
 import type { SuperadminBackupLibraryOption } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface SuperadminDataBackupOperationsFullBackupModalProps {
   isOpen: boolean;
@@ -73,7 +74,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
@@ -211,6 +212,6 @@ export function SuperadminDataBackupOperationsFullBackupModal({
           </div>
         </form>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

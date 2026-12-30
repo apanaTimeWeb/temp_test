@@ -58,8 +58,11 @@ export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
   @Column({ name: 'last_active_at', type: 'timestamptz', nullable: true, comment: 'Last recorded staff activity timestamp.' })
   declare lastActiveAt: Date | null;
 
-  @Column({ name: 'bank_details', type: 'jsonb', nullable: true, comment: 'Masked payout bank details { accountNoMasked, ifsc, bankName }.' })
+  @Column({ name: 'bank_details', type: 'jsonb', nullable: true, comment: 'Masked payout bank details { accountNoMasked, ifsc, bankName, upiId }.' })
   declare bankDetails: Record<string, string> | null;
+
+  @Column({ name: 'upi_id', type: 'varchar', length: 100, nullable: true, comment: 'Normalized UPI ID for staff payout.' })
+  declare upiId: string | null;
 
   @Column({ name: 'photo_storage_key', type: 'varchar', length: 64, nullable: true, comment: 'Private local storage key for staff profile photo.' })
   declare photoStorageKey: string | null;

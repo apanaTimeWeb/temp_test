@@ -21,6 +21,7 @@ import {
   type PlatformPrintLabels,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsPrintUtils';
 import { attachModalFocusTrap } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFocus';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface Props {
   isOpen: boolean;
@@ -169,7 +170,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
   };
 
   return (
-    <div
+    <ModalPortal><div
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -294,6 +295,6 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           </button>
         </div>
       </div>
-    </div>
+    </div></ModalPortal>
   );
 }

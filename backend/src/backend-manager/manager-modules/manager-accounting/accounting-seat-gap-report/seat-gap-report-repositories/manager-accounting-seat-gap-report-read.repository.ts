@@ -116,7 +116,10 @@ export class ManagerAccountingSeatGapReportReadRepository {
       WHERE s.library_id = $1::uuid
         AND s.deleted_at IS NULL
         AND s.status::text IN ('FREE', 'MAINTENANCE', 'BROKEN')${seatBranchFilter}
-      ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC
+      ORDER BY gap_days DESC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+        s.seat_code ASC, s.id ASC
       LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`;
 
     const rows = (await manager.query(sql, [...params, limit, offset])) as SeatGapSqlRow[];

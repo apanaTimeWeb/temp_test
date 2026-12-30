@@ -38,4 +38,12 @@ export class AdminLockersBulkCreateDto {
   @Min(1)
   @Max(4)
   declare padWidth?: number;
+
+  @ApiPropertyOptional({ example: 20000, minimum: 0, maximum: Number.MAX_SAFE_INTEGER, description: 'Optional per-locker monthly rent in minor units' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
+  declare monthlyRentMinor?: number;
 }

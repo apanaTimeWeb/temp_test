@@ -54,7 +54,10 @@ export class ManagerDashboardOverviewRepository {
                 ) AS is_expiring
            FROM public.admin_seats s
           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL${branchClauseS}
-          ORDER BY s.seat_code ASC, s.id ASC
+          ORDER BY
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+        s.seat_code ASC, s.id ASC
           LIMIT $${dateIdx + 2}::int`,
         seatParams,
       ) as Promise<OverviewSeatMapRow[]>,

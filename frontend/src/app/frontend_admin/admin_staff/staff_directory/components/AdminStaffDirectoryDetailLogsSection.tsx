@@ -95,8 +95,8 @@ export default function AdminStaffDirectoryDetailLogsSection({ model }: AdminSta
                 </div>
               </div>
             )}
-            {manager.bankDetails && (manager.bankDetails.bankName || manager.bankDetails.accountNoMasked || manager.bankDetails.ifsc) && (
-              <div className="flex items-start gap-3"><Building2 size={18} aria-hidden="true" /><div><dt className="text-sm text-text-secondary">{t('PROFILE_BANK_DETAILS')}</dt><dd className="font-mono text-text-primary">{[manager.bankDetails.bankName, manager.bankDetails.accountNoMasked, manager.bankDetails.ifsc].filter(Boolean).join(' · ')}</dd></div></div>
+            {manager.bankDetails && (manager.bankDetails.bankName || manager.bankDetails.accountNoMasked || manager.bankDetails.ifsc || manager.bankDetails.upiId) && (
+              <div className="flex items-start gap-3"><Building2 size={18} aria-hidden="true" /><div><dt className="text-sm text-text-secondary">{t('PROFILE_BANK_DETAILS')}</dt><dd className="font-mono text-text-primary">{[manager.bankDetails.bankName, manager.bankDetails.accountNoMasked, manager.bankDetails.ifsc, manager.bankDetails.upiId ? `UPI: ${manager.bankDetails.upiId}` : null].filter(Boolean).join(' · ')}</dd></div></div>
             )}
           </dl>
         </section>

@@ -25,6 +25,7 @@ export interface PlatformModuleStateRow {
   readonly starter_plan_allowed: boolean;
   readonly professional_plan_allowed: boolean;
   readonly enterprise_plan_allowed: boolean;
+  readonly custom_plan_allowed?: boolean | null;
   readonly updated_at: Date | string;
 }
 
@@ -70,6 +71,7 @@ export function mapPlatformModuleRow(row: PlatformModuleStateRow): PlatformModul
     starterPlanAllowed: Boolean(row.starter_plan_allowed),
     professionalPlanAllowed: Boolean(row.professional_plan_allowed),
     enterprisePlanAllowed: Boolean(row.enterprise_plan_allowed),
+    customPlanAllowed: Boolean(row.custom_plan_allowed ?? row.is_core ?? false),
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
   };
 }

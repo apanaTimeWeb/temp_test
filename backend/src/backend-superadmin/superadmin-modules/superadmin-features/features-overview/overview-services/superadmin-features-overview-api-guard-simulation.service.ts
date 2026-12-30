@@ -133,7 +133,9 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
         ? mod.starterPlanAllowed
         : effectiveTier === 'Professional'
           ? mod.professionalPlanAllowed
-          : mod.enterprisePlanAllowed;
+          : effectiveTier === 'Custom'
+            ? Boolean(mod.customPlanAllowed)
+            : mod.enterprisePlanAllowed;
 
     let allowed = effectivePlatformDefault && planEntitled;
     let reason = !effectivePlatformDefault
