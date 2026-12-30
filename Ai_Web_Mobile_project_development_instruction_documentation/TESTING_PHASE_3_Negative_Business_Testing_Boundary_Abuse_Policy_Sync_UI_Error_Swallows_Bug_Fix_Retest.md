@@ -130,9 +130,9 @@ Negative/lifecycle branches frequently fire SQL statements that happy-path seeds
 - Never permanently modify baseline QA or real tenant records; revert temporary passwords/limits/env vars in `finally` blocks.
 - Pace logins/writes so rate limiters don't turn real tests into `429` false results (reuse JWT per role inside a run; wait/retry cleanly if `429` fires, never disabling rate limiting!).
 - **Temporary test env vars** (e.g., test `QR_OVERRIDE_PIN=4321`): restart the backend **without** test secrets after finishing and test fail-closed behavior cleanly!
-- **Teardown verification:** Soft-delete/remove all run-owned scratch libraries, plans, users, invoices, password history rows, and orphan scratch upload folders (`backend/uploads/...` — verify DB existence before deleting any disk folder!). Assert:
-  - `activeScratchLibs = 0`, `activeScratchPlans = 0`, `activeQaUsers = 0`.
-  - Confirm active/real E2E folders and DB records remain untouched.
+- **Cleanup at every execution handoff (`TEST_ONLY` and `TEST_AND_FIX`):** Use the current run's fixture manifest and recorded IDs to clean up its disposable records and files. A QA label, name prefix or missing database row alone does not establish ownership. For uploads, also verify that the recorded path is in the run's scratch area or belongs to its fixture and has no live references.
+  - If the next authorized step needs a fixture, keep its ID/path, reason and cleanup step in `pending_cleanup`. Record failed or uncertain cleanup there too. Keep `cleanup_verified=false` and report `PENDING` while anything remains.
+  - Before reporting `VERIFIED_ZERO`, reconcile all manifest entries with run-filtered DB counts and file checks, confirm run-owned temporary overrides were restored and clear resolved checkpoint entries. Preserve other runs' fixtures and baseline data.
 
 ### Gate N9 — Applicable Proof Layers and Partial Verification
 - Every `BUG-ID` / `Gap-ID` must state its verification channel(s): `API` (`LIVE_HTTP`) · `DB` (`LIVE_DB_TX` / `pg_constraint` / `information_schema`) · `UI` (`LIVE_BROWSER_UI`).
@@ -278,7 +278,7 @@ Create `qa_phase3/runs/<run-id>/` (relative paths below; shared bug registry is 
      - **Bugs:** `F/B fixed & live-verified` (`B-F remaining` — `OPEN`, `AWAITING_RETEST`, `FAILED`, `BLOCKED`)
      - **Khaas Gaps:** `C/G closed` (`P partial`, `O open`, `M mitigated/N/A`)
      - **UI Error Swallows:** `U open`
-     - **Cleanup:** `PENDING` | `VERIFIED_ZERO` (`activeScratchLibs=0, activeScratchPlans=0, activeQaUsers=0`)
+     - **Cleanup (this run):** `PENDING` (remaining fixture IDs/reasons in checkpoint) | `VERIFIED_ZERO` (Gate N8 evidence)
      - **Next Exact Step:** `<FLOW-ID or BUG-ID + actor + action>`
      ```
    - **Section 1 — Whole-Project Roadmap:** Roles → Domains → Modules → Frontend Screens/Routes → Backend Controllers/Mutating Verbs → DB Tables/Constraints → Background Jobs/Sweeps → Policy Tables/Env Flags (reuse & cross-link Phase 1/2 map if present; otherwise build fresh from source registrations so NO module is blind!).
@@ -353,8 +353,8 @@ Create `qa_phase3/runs/<run-id>/` (relative paths below; shared bug registry is 
      "next_action": "<named flow and expected outcome, authorized batch, or prerequisite>"
    }
    ```
-   - Save `in_flight` before every state-changing step; atomically swap temp sibling after validating JSON. On resume, reconcile `in_flight`, working-tree changes, active backend build, and temporary env overrides.
-5. **`reports/`** + **`evidence/`** + **`fixtures/`** (deterministic replay scripts + sanitized screenshots/recordings + DB schema & cleanup check script proving `activeScratch* = 0` & `activeQaUsers = 0`).
+   - Save `in_flight` before every state-changing step; atomically swap temp sibling after validating JSON. On resume, reconcile `in_flight`, `pending_cleanup`, fixture ownership, working-tree changes, active backend build, and temporary env overrides before retrying.
+5. **`reports/`** + **`evidence/`** + **`fixtures/`** (deterministic replay scripts, sanitized evidence, current-run fixture manifest, and ID-scoped cleanup checks per Gate N8).
    - Every confirmed defect report follows the **same 10-section template** as Phase 1 & Phase 2 (`1. Bug kya hai?`, `2. Impact`, `3. Abhi fix ya baad mein?`, `4. Expected vs actual`, `5. Reproduce steps`, `6. Proof`, `7. Root cause & repair`, `8. Verification`, `9. Independent verification [blank checklist]`, `10. History`), plus **Decisions Required / Suspected Missing Features** outside confirmed bug totals.
 
 ---
@@ -381,7 +381,7 @@ Create `qa_phase3/runs/<run-id>/` (relative paths below; shared bug registry is 
   3. Open every form/modal/action with a negative case in **real Chrome/CDP** (`LIVE_BROWSER_UI`) to catch silent error swallows, clipped alerts, fake previews, nested `<form>`, locale/placeholder bugs, and bogus POST bursts (**Gate N5**).
 - Record suspected weaknesses as `GAP-ID` with the question and missing evidence. Once a clear contract and observed mismatch establish a defect, deduplicate in the shared registry, reuse or allocate one canonical `BUG-XXXX`, and link that ID in the tracker and affected flows. Optional design improvements use `IMP-XXXX` outside bug totals.
 - Update the **Live Handoff Dashboard** + JSON checkpoint immediately after each completed flow/group so an AI switch at ANY moment loses zero progress.
-- In `TEST_AND_FIX`, apply Stage 3 to confirmed routine defects in scope before the handoff. In `TEST_ONLY`, record results and leave repairs pending. Explain user impact, save the next eligible flow and stop.
+- In `TEST_AND_FIX`, apply Stage 3 to confirmed routine defects in scope. In `TEST_ONLY`, record results and leave repairs pending. In both modes, apply Gate N8 before stopping, including a blocked handoff. Save the cleanup result, user impact and next eligible flow.
 
 ### Stage 3 — Root-Cause Repair Loop & Tick-As-You-Verify
 Use the saved repair mode and approval boundaries in §0. A broader repair batch requires separate authorization.
@@ -396,11 +396,7 @@ Use the saved repair mode and approval boundaries in §0. A broader repair batch
    - Replay the original failing case on the rebuilt artifact using every applicable proof layer, including the expected persistence effects and a valid comparison case where applicable.
    - **Live Browser CDP** on **every** repaired UI screen/modal (confirm visible `role="alert"` / toast, unclipped modal header/alert, `0` bogus POSTs, `0` console errors, `0` nested `<form>` warnings, plus sanity checks on pages touched by BE guards).
    - After a fix passes live retest, update the canonical bug and linked gap if resolved. Recompute the flow outcome from its required checks; retain the original failure and repair evidence.
-5. **Cleanup & Teardown (Gate N8):**
-   - Deactivate/soft-delete QA accounts & all run-prefixed scratch libraries/plans/invoices/history rows.
-   - Cross-check any leftover disk upload folders against `public.libraries` — delete **only** confirmed orphan/scratch folders; preserve active/real E2E folders.
-   - Restart backend cleanly **without** temporary test override PINs/flags.
-   - Verify via live DB query: `activeScratchLibs = 0`, `activeScratchPlans = 0`, `activeQaUsers = 0`, plus confirm every new column/table/`CHECK` constraint exists.
+5. **Post-repair handoff:** Apply the same Gate N8 cleanup as in Stage 2. Verify any approved schema changes on the assessed database separately from fixture cleanup.
 
 ### Stage 4 — Deep Honest Re-Audit Gate (BEFORE Saying "All Done"!)
 Before ever claiming `"all done"`, perform one **final skeptical self-audit** against your **entire** Stage 1 catalog & `Khaas Gaps` watchlist:
@@ -434,7 +430,7 @@ Keep every owner update standalone, simple, and free of unexplained jargon:
    - *(List any `second_ai=pending` separately; never pretend primary AI = independent 2nd-AI sign-off.)*
 3. **Plain-Language Impact & Deploy Checklist:**
    - Whenever an env var (e.g., `QR_OVERRIDE_PIN`) or forward-only migration is needed in production, explain **what it is, why it exists, what happens if unset (fail-closed!), and exact deploy steps** in 3–5 simple lines.
-4. **Cleanup Verification:** Print exact live DB counters (`activeScratchLibs`, `activeScratchPlans`, `activeQaUsers`, disk scratch folders cleaned).
+4. **Cleanup verification:** Give the run ID, scoped DB counts and applicable file/override checks. For `PENDING`, name the retained or unresolved fixtures, reason and next cleanup step. Report unavailable evidence as pending.
 5. **Mandatory Final Progress Line (exact last non-empty line):**
 
 ```
