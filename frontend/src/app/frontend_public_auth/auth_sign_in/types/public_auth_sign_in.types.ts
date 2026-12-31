@@ -6,14 +6,14 @@ import type { PublicAuthRole } from '@/app/frontend_public_auth/auth_sign_in/con
 export interface PublicAuthLoginRequest {
   email: string;
   password: string;
-  role: PublicAuthRole;
+  role?: PublicAuthRole;
 }
 
 /** Form values inferred from the sign-in Zod schema. */
 export interface PublicAuthLoginFormData {
   email: string;
   password: string;
-  role: PublicAuthRole;
+  role?: PublicAuthRole;
 }
 
 /** Role selector UI option configuration (navigation context only, never authorization). */
@@ -113,7 +113,7 @@ export interface PublicAuthLoginMutationVariables {
 /** Props contract for PublicAuthSignInForm. */
 export interface PublicAuthSignInFormProps {
   formRef: RefObject<HTMLFormElement>;
-  selectedRoleId: PublicAuthRole;
+  selectedRoleId?: PublicAuthRole;
   isBusy: boolean;
   loginSuccess: boolean;
   showPw: boolean;

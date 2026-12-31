@@ -12,7 +12,6 @@ import type { PublicAuthSignInFormProps } from '@/app/frontend_public_auth/auth_
 /** Accessible Sign-In credential form, error feedback, submit loader, and signup/enquiry links. */
 export default function PublicAuthSignInForm({
   formRef,
-  selectedRoleId,
   isBusy,
   loginSuccess,
   showPw,
@@ -42,8 +41,6 @@ export default function PublicAuthSignInForm({
         noValidate
         className="space-y-3"
       >
-        <input type="hidden" data-testid="auth-login-role-value" {...register('role')} value={selectedRoleId} />
-
         <div className="space-y-1">
           <label htmlFor="login-email" className="block text-xs font-bold uppercase tracking-wider text-text-primary">
             {t('LOGIN.emailLabel')}

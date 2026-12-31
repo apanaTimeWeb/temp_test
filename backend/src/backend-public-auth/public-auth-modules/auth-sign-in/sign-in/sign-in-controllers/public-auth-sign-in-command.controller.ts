@@ -43,7 +43,7 @@ interface HeaderWriterResponse {
 export class PublicAuthSignInCommandController {
   constructor(private readonly service: PublicAuthSignInService) {}
 
-  /** Authenticates a user with email, password, and requested workspace role context. */
+  /** Authenticates a user with email, password, and optional workspace role context. */
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', PUBLIC_AUTH_SIGN_IN_RATE_TIER)

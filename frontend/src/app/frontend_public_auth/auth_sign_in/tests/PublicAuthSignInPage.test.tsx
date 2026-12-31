@@ -118,7 +118,7 @@ describe('PublicAuthSignInPage critical controls', () => {
     await waitFor(() => expect(emailInput).toHaveFocus());
   });
 
-  it('updates selected role state without auto-prefilling credentials on load or role switch', () => {
+  it('renders a unified email+password sign-in form with no role selector tabs or hidden role input', () => {
     vi.stubEnv('NODE_ENV', 'test');
     vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     renderWithLocale('en');
@@ -126,12 +126,10 @@ describe('PublicAuthSignInPage critical controls', () => {
     const passwordInput = screen.getByTestId('auth-login-password-input');
     expect(emailInput).toHaveValue('');
     expect(passwordInput).toHaveValue('');
-    fireEvent.change(emailInput, { target: { value: 'custom@example.invalid' } });
-    const adminRole = screen.getByTestId('auth-login-role-admin-select');
-    fireEvent.click(adminRole);
-    expect(adminRole).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('auth-login-role-value')).toHaveValue('admin');
-    expect(emailInput).toHaveValue('custom@example.invalid');
+    expect(screen.queryByTestId('auth-login-role-superadmin-select')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('auth-login-role-admin-select')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('auth-login-role-manager-select')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('auth-login-role-value')).not.toBeInTheDocument();
   });
 
   it('toggles password visibility using the accessible control', () => {
@@ -177,13 +175,12 @@ describe('PublicAuthSignInPage critical controls', () => {
     expect(document.body).not.toHaveTextContent('Private backend detail');
   });
 
-  it('locks credentials and role selection while pending, then permits retry after rejection', async () => {
+  it('locks credentials while pending, permits retry after rejection, and redirects strictly by server-verified role', async () => {
     let rejectLogin!: (reason?: unknown) => void;
     mocks.mutateAsync.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectLogin = reject; }));
     renderWithLocale('en');
     const email = screen.getByTestId('auth-login-email-input');
     const password = screen.getByTestId('auth-login-password-input');
-    const roleButton = screen.getByTestId('auth-login-role-admin-select');
     fireEvent.change(email, { target: { value: 'person@example.invalid' } });
     fireEvent.change(password, { target: { value: 'SyntheticPassword1' } });
     fireEvent.click(screen.getByTestId('auth-login-submit'));
@@ -192,23 +189,66 @@ describe('PublicAuthSignInPage critical controls', () => {
     expect(email).toBeDisabled();
     expect(password).toBeDisabled();
     expect(screen.getByTestId('auth-login-password-toggle')).toBeDisabled();
-    expect(roleButton).toBeDisabled();
 
     await act(async () => { rejectLogin(new Error('temporary rejection')); });
     await waitFor(() => expect(screen.getByTestId('auth-login-server-error-state')).toBeInTheDocument());
     expect(email).toBeEnabled();
     expect(password).toBeEnabled();
-    expect(roleButton).toBeEnabled();
     expect(email).toHaveValue('person@example.invalid');
 
-    mocks.mutateAsync.mockResolvedValueOnce({ success: true, message: 'Accepted', data: null });
+    mocks.mutateAsync.mockResolvedValueOnce({
+      success: true,
+      message: 'Accepted',
+      data: {
+        sessionId: '22222222-2222-4222-8222-222222222222',
+        userId: '33333333-3333-4333-8333-333333333333',
+        email: 'person@example.invalid',
+        displayName: 'Platform Owner',
+        role: 'superadmin',
+        expiresAt: '2026-12-08T00:00:00.000Z',
+      },
+    });
     fireEvent.click(screen.getByTestId('auth-login-submit'));
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/superadmin/superadmin_dashboard'));
     expect(mocks.mutateAsync).toHaveBeenLastCalledWith({
-      payload: { email: 'person@example.invalid', password: 'SyntheticPassword1', role: 'superadmin' },
+      payload: { email: 'person@example.invalid', password: 'SyntheticPassword1' },
       idempotencyKey: VALID_UUID_V4,
     });
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails closed without redirecting when login succeeds without a server-verified role', async () => {
+    mocks.mutateAsync.mockResolvedValueOnce({ success: true, message: 'Accepted', data: null });
+    renderWithLocale('en');
+    fireEvent.change(screen.getByTestId('auth-login-email-input'), { target: { value: 'person@example.invalid' } });
+    fireEvent.change(screen.getByTestId('auth-login-password-input'), { target: { value: 'SyntheticPassword1' } });
+    fireEvent.click(screen.getByTestId('auth-login-submit'));
+    expect(await screen.findByTestId('auth-login-server-error-state')).toHaveTextContent(enMessages.AUTH.errors.unexpected);
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['superadmin', '/superadmin/superadmin_dashboard'],
+    ['admin', '/admin'],
+    ['manager', '/manager'],
+  ] as const)('redirects %s logins to %s using only server-returned role', async (role, expectedPath) => {
+    mocks.mutateAsync.mockResolvedValueOnce({
+      success: true,
+      message: 'Accepted',
+      data: {
+        sessionId: '22222222-2222-4222-8222-222222222222',
+        userId: '33333333-3333-4333-8333-333333333333',
+        email: `${role}@example.invalid`,
+        displayName: role,
+        role,
+        expiresAt: '2026-12-08T00:00:00.000Z',
+      },
+    });
+    renderWithLocale('en');
+    fireEvent.change(screen.getByTestId('auth-login-email-input'), { target: { value: `${role}@example.invalid` } });
+    fireEvent.change(screen.getByTestId('auth-login-password-input'), { target: { value: 'SyntheticPassword1' } });
+    fireEvent.click(screen.getByTestId('auth-login-submit'));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith(expectedPath));
   });
 
   it('uses a single h1 heading, non-clipped main container, and native WhatsApp token', () => {

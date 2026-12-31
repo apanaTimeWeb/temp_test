@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders the public sign-in page shell, role selector, error boundary, and form submission flow without direct token storage.
+// RESPONSIBILITY: Renders the unified public sign-in page shell, error boundary, and server-verified role redirect flow without direct token storage.
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -13,7 +13,6 @@ import PublicAuthSignInErrorBoundary from '@/app/frontend_public_auth/auth_sign_
 import PublicAuthSignInForm from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInForm';
 import PublicAuthSignInHero from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInHero';
 import PublicAuthSignInMfaForm from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInMfaForm';
-import PublicAuthSignInRoleSelector from '@/app/frontend_public_auth/auth_sign_in/components/PublicAuthSignInRoleSelector';
 import { PUBLIC_AUTH_SIGN_IN_ROUTES } from '@/app/frontend_public_auth/auth_sign_in/config/public_auth_sign_in.url_config';
 import { usePublicAuthIdempotencyKey } from '@/app/frontend_public_auth/auth_sign_in/hooks/usePublicAuthSignInIdempotencyKey';
 import {
@@ -27,27 +26,17 @@ import {
   PUBLIC_AUTH_FORCE_MFA_ENROLLMENT_REDIRECTS,
   PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS,
   PUBLIC_AUTH_ROLE_REDIRECTS,
+  type PublicAuthRole,
 } from '@/app/frontend_public_auth/auth_sign_in/constants/public_auth_sign_in.constants';
-import type {
-  PublicAuthLoginFormData,
-  RoleOptionConfig,
-} from '@/app/frontend_public_auth/auth_sign_in/types/public_auth_sign_in.types';
-
-const DEFAULT_ROLE: RoleOptionConfig = { id: 'superadmin', label: 'superadmin' };
-const ROLES: readonly RoleOptionConfig[] = [
-  DEFAULT_ROLE,
-  { id: 'admin', label: 'admin' },
-  { id: 'manager', label: 'manager' },
-] as const;
+import type { PublicAuthLoginFormData } from '@/app/frontend_public_auth/auth_sign_in/types/public_auth_sign_in.types';
 
 const REDIRECT_FALLBACK_DELAY_MS = 1000;
 
-/** Library OS multi-branch sign-in screen with role selection, validation, and session bootstrap. */
+/** Library OS unified sign-in screen; server-verified JWT role determines post-login workspace. */
 export default function PublicAuthSignInPage() {
   const t = useTranslations('AUTH');
   const router = useRouter();
   const [showPw, setShowPw] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<RoleOptionConfig>(DEFAULT_ROLE);
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [registeredNotice, setRegisteredNotice] = useState(false);
   const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
@@ -86,20 +75,12 @@ export default function PublicAuthSignInPage() {
   );
 
   const {
-    register,
-    handleSubmit,
-    setValue,
-    setError,
-    watch,
+    register, handleSubmit, setError, watch,
     formState: { errors, isSubmitting },
   } = useForm<PublicAuthLoginFormData>({
     resolver: zodResolver(validationSchema),
     shouldFocusError: false,
-    defaultValues: {
-      email: '',
-      password: '',
-      role: 'superadmin',
-    },
+    defaultValues: { email: '', password: '' },
   });
 
   // Reset the idempotency key whenever form values change so each edited intent gets a fresh UUIDv4.
@@ -115,18 +96,18 @@ export default function PublicAuthSignInPage() {
     }, 0);
   };
 
-  const handleRoleSelect = (role: RoleOptionConfig) => {
-    setSelectedRole(role);
-    setValue('role', role.id, { shouldValidate: true, shouldDirty: true });
-  };
-
   const isBusy = loginMutation.isPending || mfaVerifyMutation.isPending || isSubmitting;
 
   const completeAuthenticatedRedirect = (
-    effectiveRole: RoleOptionConfig['id'],
+    effectiveRole: PublicAuthRole,
     mustChangePassword: boolean,
     mfaEnrollmentRequired = false,
   ) => {
+    const defaultTarget = PUBLIC_AUTH_ROLE_REDIRECTS[effectiveRole];
+    if (!defaultTarget) {
+      setError('root.server', { type: 'server', message: t('errors.unexpected') });
+      return;
+    }
     setLoginSuccess(true);
     const mfaTarget = PUBLIC_AUTH_FORCE_MFA_ENROLLMENT_REDIRECTS[effectiveRole];
     const forcedTarget = PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS[effectiveRole];
@@ -135,7 +116,7 @@ export default function PublicAuthSignInPage() {
         ? mfaTarget
         : mustChangePassword && forcedTarget
           ? forcedTarget
-          : (PUBLIC_AUTH_ROLE_REDIRECTS[effectiveRole] ?? PUBLIC_AUTH_ROLE_REDIRECTS.admin);
+          : defaultTarget;
     router.replace(target);
     if (redirectTimeoutRef.current !== null) window.clearTimeout(redirectTimeoutRef.current);
     redirectTimeoutRef.current = window.setTimeout(() => {
@@ -154,7 +135,11 @@ export default function PublicAuthSignInPage() {
     try {
       const envelope = await mfaVerifyMutation.mutateAsync({ mfaChallengeToken, code, isRecoveryCode });
       const data = envelope?.success ? envelope.data : null;
-      completeAuthenticatedRedirect(data?.role ?? selectedRole.id, Boolean(data?.mustChangePassword));
+      if (!data?.role) {
+        setMfaError(t('errors.unexpected'));
+        return;
+      }
+      completeAuthenticatedRedirect(data.role, Boolean(data.mustChangePassword));
     } catch (error) {
       setMfaError(
         resolvePublicAuthLoginErrorMessage(error, {
@@ -173,7 +158,7 @@ export default function PublicAuthSignInPage() {
     try {
       const idempotencyKey = await getKey();
       const loginEnvelope = await loginMutation.mutateAsync({
-        payload: { email: data.email, password: data.password, role: data.role },
+        payload: { email: data.email, password: data.password },
         idempotencyKey,
       });
       clearKey();
@@ -184,21 +169,18 @@ export default function PublicAuthSignInPage() {
         return;
       }
 
-      const mustChangePassword = Boolean(
-        loginEnvelope?.success && loginEnvelope.data && loginEnvelope.data.mustChangePassword,
+      const verifiedData = loginEnvelope?.success ? loginEnvelope.data : null;
+      if (!verifiedData?.role) {
+        setError('root.server', { type: 'server', message: t('errors.unexpected') });
+        return;
+      }
+      completeAuthenticatedRedirect(
+        verifiedData.role,
+        Boolean(verifiedData.mustChangePassword),
+        Boolean(verifiedData.mfaEnrollmentRequired),
       );
-      const mfaEnrollmentRequired = Boolean(
-        loginEnvelope?.success && loginEnvelope.data && loginEnvelope.data.mfaEnrollmentRequired,
-      );
-      const effectiveRole =
-        loginEnvelope?.success && loginEnvelope.data ? loginEnvelope.data.role : data.role;
-      completeAuthenticatedRedirect(effectiveRole, mustChangePassword, mfaEnrollmentRequired);
     } catch (error) {
-      const fieldMap: Record<string, keyof PublicAuthLoginFormData> = {
-        email: 'email',
-        password: 'password',
-        role: 'role',
-      };
+      const fieldMap: Record<string, keyof PublicAuthLoginFormData> = { email: 'email', password: 'password' };
       const validationErrors = extractPublicAuthLoginValidationErrors(error);
       let hasMappedField = false;
       let hasUnknownField = false;
@@ -211,25 +193,17 @@ export default function PublicAuthSignInPage() {
           hasUnknownField = true;
         }
       }
-      if (hasMappedField) {
-        scheduleInvalidFocus();
-      }
+      if (hasMappedField) scheduleInvalidFocus();
       if (validationErrors.length === 0 || hasUnknownField) {
         setError('root.server', {
           type: 'server',
           message: resolvePublicAuthLoginErrorMessage(error, {
-            configuration: t('errors.configuration'),
-            connection: t('errors.connection'),
-            requestFailed: t('errors.requestFailed'),
-            unexpected: t('errors.unexpected'),
-            invalidCredentials: t('errors.invalidCredentials'),
-            accountLocked: t('errors.accountLocked'),
-            accountInactive: t('errors.accountInactive'),
-            libraryInactive: t('errors.libraryInactive'),
-            roleNotAssigned: t('errors.roleNotAssigned'),
-            idempotencyConflict: t('errors.idempotencyConflict'),
-            databaseUnavailable: t('errors.databaseUnavailable'),
-            rateLimited: t('errors.rateLimited'),
+            configuration: t('errors.configuration'), connection: t('errors.connection'),
+            requestFailed: t('errors.requestFailed'), unexpected: t('errors.unexpected'),
+            invalidCredentials: t('errors.invalidCredentials'), accountLocked: t('errors.accountLocked'),
+            accountInactive: t('errors.accountInactive'), libraryInactive: t('errors.libraryInactive'),
+            roleNotAssigned: t('errors.roleNotAssigned'), idempotencyConflict: t('errors.idempotencyConflict'),
+            databaseUnavailable: t('errors.databaseUnavailable'), rateLimited: t('errors.rateLimited'),
           }),
         });
       }
@@ -291,33 +265,23 @@ export default function PublicAuthSignInPage() {
                   }}
                 />
               ) : (
-                <>
-                  <PublicAuthSignInRoleSelector
-                    roles={ROLES}
-                    selectedRole={selectedRole}
-                    disabled={isBusy}
-                    onSelect={handleRoleSelect}
-                  />
-
-                  <PublicAuthSignInForm
-                    formRef={formRef}
-                    selectedRoleId={selectedRole.id}
-                    isBusy={isBusy}
-                    loginSuccess={loginSuccess}
-                    showPw={showPw}
-                    onTogglePw={() => setShowPw((prev) => !prev)}
-                    forgotPasswordHref={PUBLIC_AUTH_SIGN_IN_ROUTES.forgotPassword}
-                    signupHref={PUBLIC_AUTH_SIGN_IN_ROUTES.signup}
-                    requiredLabel={t('COMMON.required')}
-                    hidePasswordLabel={t('PASSWORD.hide')}
-                    showPasswordLabel={t('PASSWORD.show')}
-                    register={register}
-                    errors={errors}
-                    handleSubmit={handleSubmit}
-                    onSubmit={onSubmit}
-                    onInvalid={scheduleInvalidFocus}
-                  />
-                </>
+                <PublicAuthSignInForm
+                  formRef={formRef}
+                  isBusy={isBusy}
+                  loginSuccess={loginSuccess}
+                  showPw={showPw}
+                  onTogglePw={() => setShowPw((prev) => !prev)}
+                  forgotPasswordHref={PUBLIC_AUTH_SIGN_IN_ROUTES.forgotPassword}
+                  signupHref={PUBLIC_AUTH_SIGN_IN_ROUTES.signup}
+                  requiredLabel={t('COMMON.required')}
+                  hidePasswordLabel={t('PASSWORD.hide')}
+                  showPasswordLabel={t('PASSWORD.show')}
+                  register={register}
+                  errors={errors}
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  onInvalid={scheduleInvalidFocus}
+                />
               )}
             </PublicAuthSignInErrorBoundary>
           </div>

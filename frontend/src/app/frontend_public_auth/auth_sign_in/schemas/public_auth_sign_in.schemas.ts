@@ -20,5 +20,5 @@ export const createPublicAuthLoginSchema = (messages: PublicAuthSignInSchemaMess
       .string()
       .min(1, messages.passwordRequired)
       .max(PUBLIC_AUTH_SIGN_IN_FIELD_LIMITS.PASSWORD_MAX, messages.passwordMax ?? messages.passwordRequired),
-    role: z.enum(PUBLIC_AUTH_ROLE_IDS),
+    role: z.enum(PUBLIC_AUTH_ROLE_IDS).optional(),
   });
