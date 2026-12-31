@@ -145,21 +145,33 @@ export class SuperadminExportManagementService {
         );
       }
     }
+    const includeMedia = Boolean(parsed.data.includeMedia);
+    if ((parsed.data.format === 'XLSX' || parsed.data.format === 'ZIP') && !libraryId) {
+      throw new SuperadminExportManagementValidationException(
+        'EXPORT.MANAGEMENT.LIBRARY_REQUIRED',
+        'libraryId is required for Excel (.xlsx) or ZIP exit handover exports.',
+      );
+    }
     const entities = parsed.data.entities ?? (parsed.data.dataset ? [parsed.data.dataset] : ['USAGE']);
     const dataset = parsed.data.dataset ?? (scope === 'BRANCH' ? 'USAGE' : 'AUDIT_LOGS');
     const jobId = randomUUID();
+    const effectiveFormat = parsed.data.format === 'XLSX' && (scope === 'TENANT' || includeMedia) ? 'ZIP' : parsed.data.format;
     const processing = await repo.saveAsync({
-      id: jobId, dataset, scope, format: parsed.data.format, status: 'PROCESSING',
-      libraryId, branchId, entities, requestedBy: actor.actorId, reason: parsed.data.reason ?? null,
+      id: jobId, dataset, scope, format: effectiveFormat, status: 'PROCESSING',
+      libraryId, branchId, entities, includeMedia, requestedBy: actor.actorId, reason: parsed.data.reason ?? null,
     });
     if (typeof repo.generateExportArtifactAsync !== 'function' || typeof repo.markReadyAsync !== 'function') {
       return processing;
     }
     try {
-      const artifact = await repo.generateExportArtifactAsync({ jobId, format: parsed.data.format, entities, libraryId, branchId });
+      const artifact = await repo.generateExportArtifactAsync({ jobId, format: effectiveFormat, scope, includeMedia, entities, libraryId, branchId });
       const ready = await repo.markReadyAsync(jobId, actor.actorId, artifact);
       return ready ?? processing;
     } catch (err) {
+      if (err instanceof SuperadminExportManagementNotFoundException) {
+        await repo.markFailedAsync?.(jobId, actor.actorId, 'EXPORT.MANAGEMENT.LIBRARY_NOT_FOUND');
+        throw err;
+      }
       const message = sanitizeExportError(err);
       await repo.markFailedAsync?.(jobId, actor.actorId, message);
       throw new SuperadminExportManagementInternalException('EXPORT.MANAGEMENT.GENERATION_FAILED', message);
@@ -206,7 +218,7 @@ export class SuperadminExportManagementService {
     }
     let file: { buffer: Buffer; fileName: string; contentType: string };
     try {
-      file = await repo.readVerifiedArtifactAsync(existing.artifactRef, existing.format);
+      file = await repo.readVerifiedArtifactAsync(existing.artifactRef, existing.format, existing.downloadFileName);
     } catch {
       throw new SuperadminExportManagementNotFoundException('EXPORT.MANAGEMENT.ARTIFACT_MISSING', `Export artifact file for job ${id} was not found on disk.`);
     }

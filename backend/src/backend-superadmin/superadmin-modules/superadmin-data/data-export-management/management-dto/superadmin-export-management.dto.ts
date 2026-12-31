@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 export const EXPORT_DATASETS = ['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS'] as const;
 export const EXPORT_SCOPES = ['TENANT', 'BRANCH'] as const;
-export const EXPORT_FORMATS = ['CSV', 'JSON'] as const;
+export const EXPORT_FORMATS = ['CSV', 'JSON', 'XLSX', 'ZIP'] as const;
 export const EXPORT_STATUSES = ['QUEUED', 'PROCESSING', 'READY', 'CANCELLED', 'FAILED'] as const;
 
 export const ExportJobRequestSchema = z
@@ -13,6 +13,7 @@ export const ExportJobRequestSchema = z
     dataset: z.enum(EXPORT_DATASETS).optional(),
     scope: z.enum(EXPORT_SCOPES).optional(),
     format: z.enum(EXPORT_FORMATS),
+    includeMedia: z.boolean().optional().default(false),
     libraryId: z.string().uuid().optional(),
     tenantId: z.string().uuid().optional(),
     branchId: z.string().uuid().nullable().optional(),

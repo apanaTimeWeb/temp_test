@@ -13,7 +13,7 @@ export interface ExportArtifactResult {
   readonly contentType: string;
 }
 
-const EXPORT_KEY_RE = /^platform\/exports\/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(json|csv))$/i;
+const EXPORT_KEY_RE = /^platform\/exports\/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(json|csv|xlsx|zip))$/i;
 
 export function resolveExportRootDir(): string {
   const envRoot = process.env.UPLOAD_ROOT?.trim();
@@ -49,8 +49,10 @@ export function serializeDatasetToCsv(datasetMap: Record<string, ReadonlyArray<R
   return sections.join('\n\n') + '\n';
 }
 
-export function resolveExportFileMeta(format: string): { ext: 'json' | 'csv'; contentType: string } {
+export function resolveExportFileMeta(format: string): { ext: 'json' | 'csv' | 'xlsx' | 'zip'; contentType: string } {
   if (format === 'JSON') return { ext: 'json', contentType: 'application/json; charset=utf-8' };
+  if (format === 'XLSX') return { ext: 'xlsx', contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  if (format === 'ZIP') return { ext: 'zip', contentType: 'application/zip' };
   return { ext: 'csv', contentType: 'text/csv; charset=utf-8' };
 }
 

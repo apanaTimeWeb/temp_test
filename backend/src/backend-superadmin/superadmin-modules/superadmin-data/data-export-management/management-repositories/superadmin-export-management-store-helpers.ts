@@ -19,6 +19,8 @@ export interface ExportJobRecord {
   readonly reason: string | null;
   readonly artifactRef: string | null;
   readonly downloadUrl: string | null;
+  readonly downloadFileName: string | null;
+  readonly includeMedia: boolean;
   readonly sha256Checksum: string | null;
   readonly sizeBytes: number | null;
   readonly expiresAt: string;
@@ -55,7 +57,13 @@ export interface ExportJobRow {
   readonly tenant_name?: string | null;
   readonly branch_id?: string | null;
   readonly branch_name?: string | null;
-  readonly metadata?: { entities?: string[] } | null;
+  readonly metadata?: {
+    entities?: string[];
+    includeMedia?: boolean;
+    downloadFileName?: string | null;
+    mediaFileCount?: number;
+    missingMediaCount?: number;
+  } | null;
   readonly requested_by: string | null;
   readonly reason: string | null;
   readonly artifact_ref: string | null;
@@ -82,11 +90,21 @@ export function unwrapReturningRows<T>(result: unknown): T[] {
   if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') return result[0] as T[];
   return result as T[];
 }
-const KNOWN_EXPORT_ERRORS = new Set(['EXPORT.MANAGEMENT.ARTIFACT_PATH_INVALID']);
+const KNOWN_EXPORT_ERRORS = new Set(['EXPORT.MANAGEMENT.ARTIFACT_PATH_INVALID', 'EXPORT.MANAGEMENT.LIBRARY_NOT_FOUND']);
 /** Prevents leaking raw SQL, column names, or filesystem paths in HTTP 500, DB reason, or audit logs. */
 export function sanitizeExportError(error: unknown): string {
   const msg = error instanceof Error ? error.message.trim() : '';
   return KNOWN_EXPORT_ERRORS.has(msg) ? msg : 'Export artifact generation failed.';
+}
+/** Sanitizes library/branch display names for safe cross-OS Content-Disposition download filenames. */
+export function sanitizeExportFileSegment(raw: string | null | undefined, fallback: string): string {
+  const cleaned = String(raw ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+  return cleaned || fallback;
 }
 export function mapExportJobRow(row: ExportJobRow): ExportJobRecord {
   const id = String(row.id);
@@ -94,6 +112,8 @@ export function mapExportJobRow(row: ExportJobRow): ExportJobRecord {
   const updatedIso = row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at);
   const status = String(row.status);
   const entities = Array.isArray(row.metadata?.entities) && row.metadata.entities.length > 0 ? row.metadata.entities.map(String) : [String(row.dataset)];
+  const includeMedia = Boolean(row.metadata?.includeMedia);
+  const downloadFileName = typeof row.metadata?.downloadFileName === 'string' && row.metadata.downloadFileName.trim() ? row.metadata.downloadFileName.trim() : null;
   const createdMs = Date.parse(createdIso);
   return {
     id, exportNumber: `EXP-${id.slice(0, 8).toUpperCase()}`, scope: row.scope === 'BRANCH' || row.branch_id ? 'BRANCH' : 'TENANT',
@@ -103,6 +123,7 @@ export function mapExportJobRow(row: ExportJobRow): ExportJobRecord {
     branchName: row.branch_name ? String(row.branch_name) : null, entities, requestedBy: row.requested_by ? String(row.requested_by) : null,
     reason: row.reason ? String(row.reason) : null, artifactRef: row.artifact_ref ? String(row.artifact_ref) : null,
     downloadUrl: status === 'READY' && row.artifact_ref ? `/api/v1/superadmin/data/exports/jobs/${id}/download` : null,
+    downloadFileName, includeMedia,
     sha256Checksum: row.sha256_checksum ? String(row.sha256_checksum) : null, sizeBytes: row.size_bytes == null ? null : Number(row.size_bytes),
     expiresAt: Number.isFinite(createdMs) ? new Date(createdMs + 7 * 24 * 60 * 60 * 1000).toISOString() : updatedIso,
     createdAt: createdIso, updatedAt: updatedIso,

@@ -27,6 +27,8 @@ export interface ExportJobRecord {
   sizeBytes: number | null;
   sha256Checksum: string | null;
   downloadUrl: string | null;
+  downloadFileName?: string | null;
+  includeMedia?: boolean;
   status: ExportStatus;
   progressPercent: number;
   createdAt: string;
@@ -56,6 +58,7 @@ export interface CreateExportPayload {
   tenantId: string;
   branchId?: string | null;
   format: ExportFormat;
+  includeMedia?: boolean;
   entities: string[];
   reason: string;
 }

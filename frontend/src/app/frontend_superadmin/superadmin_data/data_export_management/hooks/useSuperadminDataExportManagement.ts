@@ -1,5 +1,5 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_export_management/hooks/useSuperadminDataExportManagement.ts
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ export function useSuperadminDataExportManagement() {
   const cacheScope = useMemo(() => readExportManagementCacheScope(), []);
   const exportIntentRef = useRef<{ sig: string; key: string } | null>(null);
   const cancelKeysRef = useRef<Map<string, string>>(new Map());
+  const autoOpenedFromQueryRef = useRef(false);
   const [downloadingJobId, setDownloadingJobId] = useState<string | null>(null);
   const {
     isExportModalOpen, preselectedScope, preselectedTenantId, preselectedBranchId,
@@ -45,6 +46,18 @@ export function useSuperadminDataExportManagement() {
     queryFn: () => fetchExportBranches(),
     staleTime: 5 * 60 * 1000,
   });
+
+  useEffect(() => {
+    if (autoOpenedFromQueryRef.current || typeof window === 'undefined') return;
+    if (tenantsQuery.isPending || branchesQuery.isPending) return;
+    const sp = new URLSearchParams(window.location.search);
+    const qLib = sp.get('libraryId') ?? sp.get('tenantId');
+    const qBranch = sp.get('branchId');
+    const qScope = sp.get('scope') === 'BRANCH' || qBranch ? 'BRANCH' : 'TENANT';
+    if (!qLib) return;
+    autoOpenedFromQueryRef.current = true;
+    openExportModal(qScope, qLib, qScope === 'BRANCH' ? qBranch : null);
+  }, [tenantsQuery.isPending, branchesQuery.isPending, openExportModal]);
 
   const exportMutation = useMutation({
     mutationFn: (payload: CreateExportPayload) => {
@@ -78,9 +91,10 @@ export function useSuperadminDataExportManagement() {
     onError: (err) => toast.error(`${t('toast_cancel_err')}${formatExportErrorTag(err)}`, { id: 'export-cancel-err' }),
   });
 
-  const handleDownloadExport = useCallback(async (jobId: string, exportNumber: string, format: string) => {
-    const ext = format.toUpperCase() === 'JSON' ? 'json' : 'csv';
-    const fallbackName = `${exportNumber || jobId}.${ext}`;
+  const handleDownloadExport = useCallback(async (jobId: string, exportNumber: string, format: string, downloadFileName?: string | null) => {
+    const upper = format.toUpperCase();
+    const ext = upper === 'JSON' ? 'json' : upper === 'XLSX' ? 'xlsx' : upper === 'ZIP' ? 'zip' : 'csv';
+    const fallbackName = downloadFileName?.trim() || `${exportNumber || jobId}.${ext}`;
     setDownloadingJobId(jobId);
     try {
       const { blob, fileName } = await downloadExportJob(jobId, fallbackName);

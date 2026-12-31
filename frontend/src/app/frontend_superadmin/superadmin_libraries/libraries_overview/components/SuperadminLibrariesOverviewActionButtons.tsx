@@ -2,7 +2,7 @@
 /** Responsibility: Renders horizontal non-wrapping live action controls for a library row (links directly to Branches & Features sources of truth). */
 import Link from 'next/link';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
-import { Edit2, Eye, ShieldAlert, CheckCircle, MessageSquare, Mail, Building2, Sliders, UserCheck, Copy, Trash2 } from 'lucide-react';
+import { Edit2, Eye, ShieldAlert, CheckCircle, MessageSquare, Mail, Building2, Sliders, UserCheck, Copy, Trash2, Download } from 'lucide-react';
 
 interface SuperadminLibrariesOverviewActionButtonsProps {
   library: SuperadminLibrariesLibrary;
@@ -126,6 +126,17 @@ export default function SuperadminLibrariesOverviewActionButtons({
         title="Manage Feature Entitlements & Overrides"
       >
         <Sliders size={14} strokeWidth={2} />
+      </Link>
+
+      <Link
+        href={`/superadmin/superadmin_data/data_export_management?scope=TENANT&libraryId=${encodeURIComponent(library.id)}`}
+        onClick={(e) => e.stopPropagation()}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:opacity-85 motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+        aria-label={`Export data as Excel for ${library.name}`}
+        title="Export Library Data (Excel / ZIP)"
+        data-testid={`superadmin-libraries-libraries-overview-export-data-${testIdSuffix}`}
+      >
+        <Download size={14} strokeWidth={2} />
       </Link>
 
       {onImpersonate && (

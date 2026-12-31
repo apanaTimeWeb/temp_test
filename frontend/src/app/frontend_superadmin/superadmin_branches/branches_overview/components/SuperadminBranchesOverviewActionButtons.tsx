@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Render single-line horizontal action buttons for each branch row.
-import { Eye, Edit2, ShieldAlert, CheckCircle2, XCircle, RotateCcw, Clock, BarChart2, Copy } from 'lucide-react';
+import Link from 'next/link';
+import { Eye, Edit2, ShieldAlert, CheckCircle2, XCircle, RotateCcw, Clock, BarChart2, Copy, Download } from 'lucide-react';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewActionButtonsProps {
@@ -142,6 +143,17 @@ export default function SuperadminBranchesOverviewActionButtons({
           <Copy size={14} />
         </button>
       )}
+
+      {/* 10. Export Branch Data (Excel / ZIP) */}
+      <Link
+        href={`/superadmin/superadmin_data/data_export_management?scope=BRANCH&libraryId=${encodeURIComponent(branch.libraryId)}&branchId=${encodeURIComponent(branch.id)}`}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:opacity-85 motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+        title="Export Branch Data (Excel / ZIP)"
+        aria-label={`Export data as Excel for ${branch.name}`}
+        data-testid={`superadmin-branches-branches-overview-export-data-${branch.id}`}
+      >
+        <Download size={14} />
+      </Link>
     </div>
   );
 }

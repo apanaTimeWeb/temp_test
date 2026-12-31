@@ -10,6 +10,8 @@ export const EXPORT_SCOPES = {
 } as const;
 
 export const EXPORT_FORMATS = {
+  XLSX: 'XLSX',
+  ZIP: 'ZIP',
   CSV: 'CSV',
   JSON: 'JSON',
 } as const;
