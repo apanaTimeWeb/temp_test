@@ -128,7 +128,7 @@ export function SuperadminUsersDirectoryModalAssignmentFields({
               id="superadmin-user-temp-password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Min 8 chars, 1 uppercase, 1 number"
+              placeholder="Min 12 chars, 1 uppercase, 1 number"
               className="w-full rounded-xl border border-border bg-input px-3.5 py-2 pr-10 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring font-mono"
               aria-invalid={Boolean(errors.password)}
               {...register('password')}

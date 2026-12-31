@@ -11,7 +11,7 @@
     "VALIDATION": {
       "identityRequired": "Enter your registered email or phone.",
       "identityMax": "Email or phone must not exceed 254 characters.",
-      "passwordMin": "Password must contain at least 8 characters.",
+      "passwordMin": "Password must contain at least 12 characters.",
       "passwordMax": "Password must not exceed 128 characters.",
       "passwordUppercase": "Password must include an uppercase letter.",
       "passwordNumber": "Password must include a number.",

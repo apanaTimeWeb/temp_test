@@ -175,7 +175,7 @@
     "RESET_PASSWORD_MODE_AUTO": "Auto-generate secure temporary password",
     "RESET_PASSWORD_MODE_MANUAL": "Set custom password manually",
     "RESET_PASSWORD_MANUAL_LABEL": "New Password",
-    "RESET_PASSWORD_MANUAL_PLACEHOLDER": "Minimum 8 characters",
+    "RESET_PASSWORD_MANUAL_PLACEHOLDER": "Minimum 12 characters",
     "RESET_PASSWORD_SHOW": "Show password",
     "RESET_PASSWORD_HIDE": "Hide password",
     "RESET_PASSWORD_REQUIRE_CHANGE": "Require password change on next login",

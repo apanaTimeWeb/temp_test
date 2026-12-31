@@ -15,8 +15,8 @@ export const SUPERADMIN_USERS_FORM_SCHEMA = z.object({
   password: z
     .string()
     .trim()
-    .refine((v) => v === '' || (v.length >= 8 && /[A-Z]/.test(v) && /[0-9]/.test(v)), {
-      message: 'Password must be at least 8 chars with 1 uppercase letter and 1 number',
+    .refine((v) => v === '' || (v.length >= 12 && /[A-Z]/.test(v) && /[0-9]/.test(v)), {
+      message: 'Password must be at least 12 chars with 1 uppercase letter and 1 number',
     })
     .optional(),
 }, { required_error: "SUPERADMIN_USERS.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_USERS.VALIDATION.PROVIDE_VALID_FORM_DATA" });
