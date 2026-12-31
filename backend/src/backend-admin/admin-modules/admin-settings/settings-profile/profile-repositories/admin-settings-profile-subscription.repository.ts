@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { getCoreLibraryStorageUsedBytes } from '@/core/storage/core-storage-quota.helper.js';
 import { ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
 
@@ -50,18 +51,19 @@ function buildQuotaMetric(used: number, rawLimit: number | null | undefined) {
   };
 }
 
-function buildStorageQuotaMetric(rawLimitBytes: string | number | null | undefined) {
+function buildStorageQuotaMetric(rawLimitBytes: string | number | null | undefined, usedBytes: number) {
   const hasLimit = rawLimitBytes !== null && rawLimitBytes !== undefined && String(rawLimitBytes).trim() !== '';
   const parsed = hasLimit ? Number(rawLimitBytes) : Number.NaN;
   const limit = Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : null;
+  const isExceeded = limit !== null && usedBytes > limit;
   return {
-    used: null,
+    used: usedBytes,
     total: limit ?? 0,
     limit,
     isUnlimited: limit === null,
-    isExceeded: false,
-    overBy: 0,
-    isTracked: false,
+    isExceeded,
+    overBy: isExceeded && limit !== null ? usedBytes - limit : 0,
+    isTracked: true,
   };
 }
 
@@ -110,7 +112,7 @@ export class AdminSettingsProfileSubscriptionRepository {
     const countRows = (await manager.query(
       `SELECT
          (SELECT COUNT(*)::int FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_branches,
-         (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_members,
+         (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('ACTIVE', 'SUSPENDED', 'PENDING')) AS used_members,
          (SELECT COUNT(DISTINCT rua.user_id)::int
             FROM public.role_user_assignments rua
             INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
@@ -151,6 +153,7 @@ export class AdminSettingsProfileSubscriptionRepository {
       ? (Number(sub?.sms_credits ?? 0) || 0) + (Number(sub?.whatsapp_credits ?? 0) || 0)
       : null;
 
+    const usedStorageBytes = Number(await getCoreLibraryStorageUsedBytes(libraryId));
     return {
       planName: sub?.plan_name ?? (profile?.saasPlanId ? `Plan (${profile.saasPlanId.slice(0, 8)})` : 'Library Subscription'),
       provider: sub ? 'Managed Subscription' : '—',
@@ -175,7 +178,7 @@ export class AdminSettingsProfileSubscriptionRepository {
         messages: buildQuotaMetric(usedMessages, msgQuotaTotal),
         staff: buildQuotaMetric(usedStaff, sub?.staff_limit),
         admins: buildQuotaMetric(usedAdmins, sub?.admin_limit),
-        storageBytes: buildStorageQuotaMetric(sub?.storage_limit_bytes),
+        storageBytes: buildStorageQuotaMetric(sub?.storage_limit_bytes, usedStorageBytes),
       },
     };
   }

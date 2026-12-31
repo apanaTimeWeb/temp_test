@@ -340,8 +340,9 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.equal(summary.provider, 'Managed Subscription');
     assert.deepEqual(summary.quotas.seats, { used: 20, total: 50, limit: 50, isUnlimited: false, isExceeded: false, overBy: 0 });
     assert.deepEqual(summary.quotas.lockers, { used: 3, total: 2, limit: 2, isUnlimited: false, isExceeded: true, overBy: 1 });
+    assert.ok(subSqls.some((s) => s.includes("status::text IN ('ACTIVE', 'SUSPENDED', 'PENDING')")));
     assert.deepEqual(summary.quotas.admins, { used: 2, total: 3, limit: 3, isUnlimited: false, isExceeded: false, overBy: 0 });
-    assert.deepEqual(summary.quotas.storageBytes, { used: null, total: 1073741824, limit: 1073741824, isUnlimited: false, isExceeded: false, overBy: 0, isTracked: false });
+    assert.deepEqual(summary.quotas.storageBytes, { used: 0, total: 1073741824, limit: 1073741824, isUnlimited: false, isExceeded: false, overBy: 0, isTracked: true });
   });
 
   it('enforces split-DB separation between TENANT_DB and MASTER_DB read repositories (AD-U03-B15)', async () => {
