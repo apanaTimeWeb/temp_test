@@ -184,7 +184,14 @@ export function AdminStaffAttendanceCreateModal({ isOpen, onClose, onSuccess }: 
                   <option value="">{shiftQuery.isLoading ? tOr('CREATE_LOADING_SHIFTS', 'Loading shifts...') : shiftOptions.length === 0 ? '—' : tOr('CREATE_SELECT_SHIFT_REQUIRED', 'Select shift')}</option>
                   {shiftOptions.map((sh) => <option key={sh.id} value={sh.id}>{sh.timing ? `${sh.name} (${sh.timing})` : sh.name}</option>)}
                 </select>
-                {!shiftQuery.isLoading && shiftOptions.length === 0 ? <p className="mt-1 text-xs text-warning-text">{tOr('CREATE_NO_SHIFTS_CONFIGURED', 'No active shifts configured in Settings.')}</p> : null}
+                {!shiftQuery.isLoading && shiftOptions.length === 0 ? (
+                  <p className="mt-1 text-xs text-warning-text">
+                    {tOr('CREATE_NO_SHIFTS_CONFIGURED', 'No active shifts configured in Settings.')}{' '}
+                    <a href="/admin/admin_shifts/shifts_management" className="underline font-semibold text-primary-text hover:opacity-80">
+                      Configure Shifts
+                    </a>
+                  </p>
+                ) : null}
               </div>
               <div><label htmlFor="att-r-days" className="block text-xs font-semibold text-text-secondary">Days (comma-separated) *</label><input id="att-r-days" type="text" required value={daysActive} onChange={(e) => setDaysActive(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary" /></div>
             </div>
@@ -192,7 +199,7 @@ export function AdminStaffAttendanceCreateModal({ isOpen, onClose, onSuccess }: 
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2">
                 <div><label htmlFor="att-l-from" className="block text-xs font-semibold text-text-secondary">From *</label><input id="att-l-from" type="date" required value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-2 text-xs text-text-primary" /></div>
-                <div><label htmlFor="att-l-to" className="block text-xs font-semibold text-text-secondary">To *</label><input id="att-l-to" type="date" required value={toDate} onChange={(e) => setToDate(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-2 text-xs text-text-primary" /></div>
+                <div><label htmlFor="att-l-to" className="block text-xs font-semibold text-text-secondary">To *</label><input id="att-l-to" type="date" min={fromDate || undefined} required value={toDate} onChange={(e) => setToDate(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-2 text-xs text-text-primary" /></div>
                 <div><label htmlFor="att-l-type" className="block text-xs font-semibold text-text-secondary">Type *</label><select id="att-l-type" value={leaveType} onChange={(e) => setLeaveType(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-2 text-xs text-text-primary">{['CASUAL', 'SICK', 'VACATION', 'EMERGENCY', 'UNPAID'].map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
               </div>
               <div><label htmlFor="att-l-reason" className="block text-xs font-semibold text-text-secondary">Reason *</label><input id="att-l-reason" type="text" maxLength={255} required value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary" /></div>

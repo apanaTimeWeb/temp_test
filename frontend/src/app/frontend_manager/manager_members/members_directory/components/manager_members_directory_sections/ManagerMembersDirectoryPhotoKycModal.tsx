@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerMembersDirectoryAvatar } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryAvatar';
 import { ManagerMembersDirectoryDocLightbox } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDocLightbox';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { maskManagerMemberPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryPrivacy';
@@ -35,6 +36,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
   onQuickWhatsApp,
 }: ManagerMembersDirectoryPhotoKycModalProps) {
   const [isZoomed, setIsZoomed] = useState(false);
+  const [hasLoadedPhoto, setHasLoadedPhoto] = useState(false);
   const [selectedDocPreview, setSelectedDocPreview] = useState<string | null>(null);
 
   // Close on Escape key
@@ -97,7 +99,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   {member.status}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary">Verified Student Identity & KYC Card</p>
+              <p className="text-xs text-text-secondary">Student Identity &amp; KYC Card</p>
             </div>
           </div>
           <button
@@ -121,14 +123,26 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 onClick={() => setIsZoomed(true)}
                 title="Click to View Pass"
               >
-                <span className="text-3xl font-black text-primary-text tracking-wider">{initials}</span>
+                <ManagerMembersDirectoryAvatar
+                  photoUrl={member.photoUrl}
+                  name={member.name}
+                  sizePx={144}
+                  onStatusChange={setHasLoadedPhoto}
+                  fallback={<span className="text-3xl font-black text-primary-text tracking-wider">{initials}</span>}
+                />
                 <div className="absolute inset-0 bg-page/80 opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-text-primary gap-1 font-semibold text-xs">
                   <ZoomIn size={14} /> Zoom
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full">
-                <CheckCircle2 size={12} /> Photo Verified
-              </span>
+              {hasLoadedPhoto ? (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full">
+                  <CheckCircle2 size={12} /> Photo Uploaded
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-warning-text bg-warning-bg px-2 py-0.5 rounded-full">
+                  No Photo Uploaded
+                </span>
+              )}
             </div>
 
             {/* Quick Desk Parameters */}
@@ -183,7 +197,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
           {/* KYC Documents Section */}
           <div className="space-y-2">
             <h3 className="font-bold flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary">
-              <FileText size={14} className="text-primary-text" /> Verified KYC Documents ({documents.length} Attached)
+              <FileText size={14} className="text-primary-text" /> KYC Documents ({documents.length} Attached)
             </h3>
             {documents.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -248,7 +262,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
       {/* Lightboxes */}
       <ManagerMembersDirectoryDocLightbox
         isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview}
-        memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate}
+        photoUrl={member.photoUrl ?? undefined} memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate}
       />
     </div>
   );

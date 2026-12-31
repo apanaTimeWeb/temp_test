@@ -13,12 +13,14 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
+import { apiFetch } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -65,10 +67,14 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
     }
   }), [tl]);
 
-  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting: formBusy } } = useForm<FormValues>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors, isSubmitting: formBusy } } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { branchId: '', settlementDate: defaultDate, shiftName: 'Morning Shift', managerId: '', managerName: '', currency: 'INR', openingCash: '0', cashCollected: '0', upiCollected: '0', expensesPaid: '0', actualHandoverCash: '0', bankReferenceNumber: '', bankDepositSlipUrl: '', managerNotes: '' },
+    defaultValues: { branchId: '', settlementDate: defaultDate, shiftName: '', managerId: '', managerName: '', currency: 'INR', openingCash: '0', cashCollected: '0', upiCollected: '0', expensesPaid: '0', actualHandoverCash: '0', bankReferenceNumber: '', bankDepositSlipUrl: '', managerNotes: '' },
   });
+  const [shiftOptions, setShiftOptions] = useState<Array<{ id: string; name: string }>>([]);
+  const [staffOptions, setStaffOptions] = useState<Array<{ id: string; name: string; roleLabel?: string | null }>>([]);
+  const watchedBranchId = watch('branchId');
+  const watchedManagerId = watch('managerId');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -78,6 +84,32 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
     const userName = typeof (user as { displayName?: string; name?: string } | null)?.displayName === 'string' ? (user as { displayName?: string }).displayName ?? '' : '';
     reset({ branchId: resolvedBranch, settlementDate: defaultDate, shiftName: 'Morning Shift', managerId: userId, managerName: userName, currency: 'INR', openingCash: '0', cashCollected: '0', upiCollected: '0', expensesPaid: '0', actualHandoverCash: '0', bankReferenceNumber: '', bankDepositSlipUrl: '', managerNotes: '' });
   }, [isOpen, defaultBranchId, defaultDate, branches, reset]);
+
+  useEffect(() => {
+    if (!isOpen || !UUID_RE.test((watchedBranchId ?? '').trim())) { setShiftOptions([]); setStaffOptions([]); return; }
+    let cancelled = false;
+    const qs = `?branchId=${encodeURIComponent(watchedBranchId.trim())}`;
+    void apiFetch<Array<{ id: string; name: string }>>(`/api/v1/admin/staff/attendance/shift-options${qs}`, { method: 'GET' })
+      .then((res) => { if (!cancelled && res.success && Array.isArray(res.data)) setShiftOptions(res.data); })
+      .catch(() => { if (!cancelled) setShiftOptions([]); });
+    void apiFetch<Array<{ id: string; name: string; roleLabel?: string | null }>>(`/api/v1/admin/staff/attendance/staff-options${qs}`, { method: 'GET' })
+      .then((res) => { if (!cancelled && res.success && Array.isArray(res.data)) setStaffOptions(res.data); })
+      .catch(() => { if (!cancelled) setStaffOptions([]); });
+    return () => { cancelled = true; };
+  }, [isOpen, watchedBranchId]);
+
+  const currentAdminOption = useMemo(() => {
+    const user = getCurrentUser('admin');
+    const uid = typeof user?.userId === 'string' && UUID_RE.test(user.userId) ? user.userId : '';
+    const uname = typeof (user as { displayName?: string } | null)?.displayName === 'string' ? ((user as { displayName?: string }).displayName || 'Current Admin') : 'Current Admin';
+    return uid ? { id: uid, name: uname, roleLabel: 'ADMIN' } : null;
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const combinedManagerOptions = useMemo(() => {
+    const list = [...staffOptions];
+    if (currentAdminOption && !list.some((s) => s.id === currentAdminOption.id)) list.unshift(currentAdminOption);
+    return list;
+  }, [staffOptions, currentAdminOption]);
 
   const busy = isSubmitting || formBusy;
   const watchedCurrency = (watch('currency') ?? '').trim().toUpperCase();
@@ -117,11 +149,9 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <label htmlFor="rec-branch" className="block text-xs font-semibold text-text-primary">{tl('BRANCH', 'Branch')} *</label>
-              {branches.length > 0 ? (
-                <select id="rec-branch" {...register('branchId')} className={inputCls(Boolean(errors.branchId))}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
-              ) : (
-                <input id="rec-branch" {...register('branchId')} placeholder="UUID" maxLength={36} className={`${inputCls(Boolean(errors.branchId))} font-mono`} />
-              )}
+              <select id="rec-branch" disabled={branches.length === 0} {...register('branchId')} className={inputCls(Boolean(errors.branchId))}>
+                {branches.length === 0 ? <option value="">No branches available</option> : branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
               {errEl('rec-branch-err', errors.branchId?.message)}
             </div>
             <div className="space-y-1">
@@ -131,8 +161,17 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
             </div>
             <div className="space-y-1">
               <label htmlFor="rec-shift" className="block text-xs font-semibold text-text-primary">{tl('SHIFT', 'Shift Name')} *</label>
-              <input id="rec-shift" list="rec-shift-presets" maxLength={80} {...register('shiftName')} className={inputCls(Boolean(errors.shiftName))} />
-              <datalist id="rec-shift-presets">{SHIFT_PRESETS.map((s) => <option key={s} value={s} />)}</datalist>
+              {shiftOptions.length > 0 ? (
+                <select id="rec-shift" {...register('shiftName')} className={inputCls(Boolean(errors.shiftName))}>
+                  <option value="">Select shift...</option>
+                  {shiftOptions.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+                </select>
+              ) : (
+                <>
+                  <input id="rec-shift" list="rec-shift-presets" maxLength={80} {...register('shiftName')} className={inputCls(Boolean(errors.shiftName))} />
+                  <datalist id="rec-shift-presets">{SHIFT_PRESETS.map((s) => <option key={s} value={s} />)}</datalist>
+                </>
+              )}
               {errEl('rec-shift-err', errors.shiftName?.message)}
             </div>
             <div className="space-y-1">
@@ -148,8 +187,24 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
               {errEl('rec-ccy-err', errors.currency?.message)}
             </div>
             <div className="space-y-1">
-              <label htmlFor="rec-mgr-id" className="block text-xs font-semibold text-text-primary">{tl('MANAGER_ID', 'Manager UUID')} *</label>
-              <input id="rec-mgr-id" maxLength={36} {...register('managerId')} className={`${inputCls(Boolean(errors.managerId))} font-mono`} />
+              <label htmlFor="rec-mgr-id" className="block text-xs font-semibold text-text-primary">{tl('MANAGER_LABEL', 'Manager / Staff')} *</label>
+              <SearchableCombobox
+                id="rec-mgr-id"
+                value={watchedManagerId}
+                onChange={(val) => {
+                  setValue('managerId', val, { shouldValidate: true, shouldDirty: true });
+                  const matched = combinedManagerOptions.find((m) => m.id === val);
+                  if (matched) setValue('managerName', matched.name, { shouldDirty: true });
+                }}
+                options={combinedManagerOptions.map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                  subLabel: s.roleLabel ?? undefined,
+                }))}
+                placeholder="Select manager / staff..."
+                searchPlaceholder="Search staff name..."
+                countLabel="staff"
+              />
               {errEl('rec-mgr-id-err', errors.managerId?.message)}
             </div>
             <div className="space-y-1">

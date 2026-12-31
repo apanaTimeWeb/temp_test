@@ -21,8 +21,11 @@ import { useMemo } from 'react';
 export function useManagerAttendanceMonthlyHistoryData(
   resolvedMonth: string | undefined,
   scope: ManagerAttendanceMonthlyHistoryTenantScope = {},
+  customRange?: { startDate?: string; endDate?: string },
 ) {
   const sessionUser = getCurrentUser('manager');
+  const startDate = customRange?.startDate?.trim() || undefined;
+  const endDate = customRange?.endDate?.trim() || undefined;
   const tenantScope = useMemo<ManagerAttendanceMonthlyHistoryTenantScope>(
     () => ({
       tenantId: scope.tenantId ?? sessionUser?.tenantId ?? sessionUser?.libraryId ?? null,
@@ -33,11 +36,12 @@ export function useManagerAttendanceMonthlyHistoryData(
   );
 
   const query = useQuery({
-    queryKey: MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS.byMonth(resolvedMonth, tenantScope),
+    queryKey: [...MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS.byMonth(resolvedMonth, tenantScope), startDate ?? '', endDate ?? ''],
     staleTime: 30_000,
     queryFn: async (): Promise<Student[]> => {
       const res = await fetchAllMonthlyHistoryPages({
         month: resolvedMonth,
+        ...(startDate && endDate ? { startDate, endDate } : {}),
         branchId: tenantScope.branchId ?? undefined,
       });
       if (!res.success) {

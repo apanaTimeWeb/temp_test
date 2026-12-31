@@ -57,10 +57,12 @@ export default function SuperadminLibrariesProfileHero({
             <RefreshCw size={14} className={isRefreshingProfile ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
             {isRefreshingProfile ? tCopy('COPY.PROFILE_REFRESHING') : tCopy('COPY.PROFILE_REFRESH')}
           </Button>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text shadow-xs">
-            <ShieldCheck size={13} className="text-success-text" aria-hidden="true" />
-            {tCopy('COPY.PROFILE_VERIFIED_BADGE')}
-          </span>
+          {profileTelemetry?.status?.toUpperCase() === 'ACTIVE' && profileTelemetry?.mfaEnabled && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text shadow-xs">
+              <ShieldCheck size={13} className="text-success-text" aria-hidden="true" />
+              {tCopy('COPY.PROFILE_VERIFIED_BADGE')}
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text shadow-xs">
             <Award size={13} className="text-primary-text" aria-hidden="true" />
             {profileTelemetry?.role ?? tCopy('COPY.PROFILE_ROOT_AUTHORITY')}

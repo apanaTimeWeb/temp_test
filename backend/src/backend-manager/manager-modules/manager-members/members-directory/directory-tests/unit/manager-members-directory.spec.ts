@@ -146,8 +146,10 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     const dsGrad = makeDs((sql, params) => {
       gradQueries.push({ sql, params });
       if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
-        return [{ id: MEM_ID, branch_id: BR_A, seat_id: null, shift_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
+        return [{ id: MEM_ID, branch_id: BR_A, seat_id: null, shift_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE', due_fee_minor: '0' }];
       }
+      if (sql.includes('FROM public.manager_alumni_records')) return [];
+      if (sql.includes('FROM public.manager_fines')) return [{ unpaid_fine_minor: '0' }];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
       return [sampleRow({ status: 'EXPIRED' })];

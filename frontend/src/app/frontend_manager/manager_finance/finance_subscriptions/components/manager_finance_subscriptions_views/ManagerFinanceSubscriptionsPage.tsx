@@ -11,6 +11,7 @@ import ManagerFinanceSubscriptionsTable from '@/app/frontend_manager/manager_fin
 import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
 import { useManagerSubscriptionsFormatting } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsFormattingHook';
 import { useManagerFinanceSubscriptionsData } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsData';
+import { useManagerFinanceSubscriptionFilterOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionFilterOptions';
 import { useManagerSubscriptionsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsUrlFilters';
 import type { ManagerFinanceSubscriptionsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { CheckCircle, Search, X } from 'lucide-react';
@@ -62,17 +63,19 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const [sortField, setSortField] = useState<SubSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
+  const { apiPlans, apiShifts } = useManagerFinanceSubscriptionFilterOptions();
+
   useEffect(() => {
     setPage(0);
   }, [statusFilter, planFilter, shiftFilter]);
 
   const planOptions = useMemo(
-    () => Array.from(new Set(rows.map((r) => r.plan).filter((p): p is string => Boolean(p && p.trim())))).sort((a, b) => a.localeCompare(b)),
-    [rows],
+    () => Array.from(new Set([...apiPlans, ...rows.map((r) => r.plan).filter((p): p is string => Boolean(p && p.trim()))])).sort((a, b) => a.localeCompare(b)),
+    [apiPlans, rows],
   );
   const shiftOptions = useMemo(
-    () => Array.from(new Set(rows.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
-    [rows],
+    () => Array.from(new Set([...apiShifts, ...rows.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim()))])).sort((a, b) => a.localeCompare(b)),
+    [apiShifts, rows],
   );
 
   const filteredRows = useMemo(() => {

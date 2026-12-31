@@ -25,7 +25,14 @@ export function printSuperadminBranchesRoster(
   const dateStr = new Date().toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const totalCapacity = branches.reduce((acc, b) => acc + (b.capacity || 0), 0);
   const activeCount = branches.filter((b) => b.status === 'active').length;
-  const totalDues = branches.reduce((acc, b) => acc + (b.memberDues || 0), 0);
+  const formatBranchMoney = (amount: number, currency = 'INR') => {
+    const code = (currency || 'INR').trim().toUpperCase();
+    if (code === 'INR') return formatCurrencyInr(amount);
+    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount); } catch { return `${code} ${amount.toLocaleString(locale)}`; }
+  };
+  const duesByCurrency = new Map<string, number>();
+  for (const b of branches) duesByCurrency.set((b.currency || 'INR').trim().toUpperCase(), (duesByCurrency.get((b.currency || 'INR').trim().toUpperCase()) ?? 0) + (b.memberDues || 0));
+  const totalDuesText = duesByCurrency.size === 0 ? formatCurrencyInr(0) : Array.from(duesByCurrency.entries()).map(([cur, amt]) => formatBranchMoney(amt, cur)).join(' + ');
 
   const html = `
     <!DOCTYPE html>
@@ -70,7 +77,7 @@ export function printSuperadminBranchesRoster(
           <div class="kpi-chip"><span>Total Branches</span><strong>${escapeHtml(branches.length)}</strong></div>
           <div class="kpi-chip"><span>Active Branches</span><strong>${escapeHtml(activeCount)}</strong></div>
           <div class="kpi-chip"><span>Total Seating Capacity</span><strong>${escapeHtml(totalCapacity.toLocaleString(locale))}</strong></div>
-          <div class="kpi-chip"><span>Member Dues</span><strong>${escapeHtml(formatCurrencyInr(totalDues))}</strong></div>
+          <div class="kpi-chip"><span>Member Dues</span><strong>${escapeHtml(totalDuesText)}</strong></div>
         </div>
         <table>
           <thead>
@@ -95,7 +102,7 @@ export function printSuperadminBranchesRoster(
                 <td><span class="badge ${b.status === 'active' ? 'badge-active' : b.status === 'suspended' ? 'badge-suspended' : 'badge-closed'}">${escapeHtml(formatBranchStatusLabel(b.status))}</span></td>
                 <td>${escapeHtml(b.capacity)}</td>
                 <td>${escapeHtml(b.activeMembers)}</td>
-                <td>${escapeHtml(formatCurrencyInr(b.memberDues))}</td>
+                <td>${escapeHtml(formatBranchMoney(b.memberDues, b.currency))}</td>
               </tr>
             `).join('')}
           </tbody>

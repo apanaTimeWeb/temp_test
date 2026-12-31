@@ -160,11 +160,20 @@ export class ManagerFinanceSubscriptionsReadRepository {
          FROM public.admin_shifts WHERE ${shiftWhere} ORDER BY name ASC, id ASC LIMIT 100`,
       shiftParams,
     )) as Array<{ id: string; name: string; monthlyPriceMinorText: string }>;
+    let branchNameLower = '';
+    if (branchId) {
+      const bRows = (await manager.query(
+        `SELECT LOWER(BTRIM(name)) AS name FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, branchId],
+      )) as Array<{ name?: string }>;
+      branchNameLower = String(bRows[0]?.name ?? '').trim().toLowerCase();
+    }
     const filteredPlans = planRows.filter((p) => {
       if (!branchId) return true;
       const raw = (p.branchApplicability ?? '').trim();
-      if (!raw || raw.toUpperCase() === 'ALL') return true;
-      return raw.split(',').map((s) => s.trim().toLowerCase()).includes(branchId.trim().toLowerCase());
+      if (!raw || ['all', 'all branches'].includes(raw.toLowerCase())) return true;
+      const tokens = raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      return tokens.includes(branchId.trim().toLowerCase()) || (Boolean(branchNameLower) && tokens.includes(branchNameLower));
     });
     return {
       plans: filteredPlans.map((p) => {

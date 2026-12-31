@@ -66,6 +66,18 @@ export class ManagerAttendanceDailyQueryController {
     return query.format === 'rag' ? mapManagerAttendanceDailyListToRag(res) : res;
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_DAILY_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch shifts for daily attendance filtering' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, branchId, extractActor(req));
+  }
+
   @Get('export-csv')
   @UseGuards(CorePlanCapabilityGuard)
   @RequirePlanCapability('exportAccess')

@@ -66,6 +66,7 @@ export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminM
     dueFeeMinor: row.dueFeeMinor !== undefined ? Number(row.dueFeeMinor) : undefined,
     currencyCode: row.currency ? String(row.currency) : 'INR',
     consecutiveAbsent: row.consecutiveAbsentDays !== undefined ? Number(row.consecutiveAbsentDays) : undefined,
+    photoUrl: typeof row.photoUrl === 'string' && row.photoUrl.trim() ? row.photoUrl.trim() : null,
     ...(documents && documents.length > 0 ? { documents } : {}),
   };
 }

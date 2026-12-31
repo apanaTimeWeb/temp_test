@@ -209,7 +209,24 @@ export default function SuperadminLibrariesOverviewPageClient() {
     }
   }, [confirmAction, deleteLibrary, showToast, t]);
 
-  const totalRevenue = libraries.reduce((sum, l) => sum + l.revenue, 0);
+  const revByCurrency = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const l of libraries) {
+      const cur = (l.currency || 'INR').trim().toUpperCase();
+      map.set(cur, (map.get(cur) ?? 0) + (l.revenue || 0));
+    }
+    return map;
+  }, [libraries]);
+  const totalRevenue = revByCurrency.get('INR') ?? 0;
+  const revenueDisplay = useMemo(() => {
+    if (revByCurrency.size === 0) return undefined;
+    if (revByCurrency.size === 1 && revByCurrency.has('INR')) return undefined;
+    return Array.from(revByCurrency.entries())
+      .map(([cur, amt]) => {
+        try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur, maximumFractionDigits: Number.isInteger(amt) ? 0 : 2 }).format(amt); } catch { return `${cur} ${amt.toLocaleString(locale)}`; }
+      })
+      .join(' + ');
+  }, [locale, revByCurrency]);
   const activeCount = libraries.filter((l) => l.status === 'Active').length;
   const totalStudents = libraries.reduce((sum, l) => sum + (l.students || 0), 0);
 
@@ -256,7 +273,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       )}
       <SuperadminLibrariesOverviewHeader onCreateNew={() => setIsCreateModalOpen(true)} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} onRefresh={() => void refetch()} isRefreshing={loading} />
       <SuperadminLibrariesCreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onLibraryCreated={handleLibraryCreated} />
-      <SuperadminLibrariesOverviewStatsCards totalCount={libraries.length} activeCount={activeCount} totalStudents={totalStudents} totalRevenue={totalRevenue} locale={locale} />
+      <SuperadminLibrariesOverviewStatsCards totalCount={libraries.length} activeCount={activeCount} totalStudents={totalStudents} totalRevenue={totalRevenue} revenueDisplay={revenueDisplay} locale={locale} />
       <SuperadminLibrariesOverviewFilterBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} planFilter={planFilter} setPlanFilter={setPlanFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} hasActiveFilters={searchQuery !== '' || planFilter !== 'all' || statusFilter !== 'all'} onResetFilters={() => { setSearchQuery(''); setPlanFilter('all'); setStatusFilter('all'); }} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} filteredCount={filteredLibraries.length} totalCount={libraries.length} planOptions={Array.from(new Set(libraries.map((l) => String(l.plan ?? '').trim()).filter(Boolean)))} />
       <section className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <SuperadminLibrariesOverviewSemanticTable<SuperadminLibrariesLibrary>

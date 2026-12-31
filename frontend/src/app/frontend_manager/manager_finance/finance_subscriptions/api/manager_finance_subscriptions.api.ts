@@ -97,7 +97,7 @@ export async function fetchManagerSubscriptions(
   return { ...res, data: rawList.map((r) => normalizeSubscriptionRow(r, todayMs)) };
 }
 
-const ExportCsvSchema = z.object({ filename: z.string(), csv: z.string(), count: z.coerce.number() }).strict();
+const ExportCsvSchema = z.object({ filename: z.string(), csv: z.string(), count: z.coerce.number() });
 
 export async function exportManagerSubscriptionsReport(
   params?: Omit<FetchManagerSubscriptionsParams, 'page' | 'limit'>,

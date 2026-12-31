@@ -7,13 +7,17 @@ import type {
   ManagerMembersDirectoryRecord,
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { useMemo } from 'react';
+import { formatTime12h } from '@/lib/format_time_12h';
+import { useMemo, useRef } from 'react';
 
 export type EditTab = 'personal' | 'seat_locker' | 'guardian_goal' | 'plan_status';
 
 export interface ManagerMembersDirectoryEditFormTabsProps {
   activeTab: EditTab;
   formData: ManagerMembersDirectoryRecord;
+  memberId?: string;
+  originalSeat?: string;
+  originalLocker?: string;
   tenantScope?: ManagerMembersDirectoryTenantScope;
   onChange: (field: keyof ManagerMembersDirectoryRecord, value: string) => void;
   errorId?: string;
@@ -23,30 +27,39 @@ const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / 
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
 
 function formatShiftTimeLabel(startTime?: string | null, endTime?: string | null): string {
-  const s = (startTime ?? '').trim().slice(0, 5);
-  const e = (endTime ?? '').trim().slice(0, 5);
-  if (s && e) return `${s} – ${e}`;
+  const s = (startTime ?? '').trim();
+  const e = (endTime ?? '').trim();
+  if (s && e) return `${formatTime12h(s)} – ${formatTime12h(e)}`;
   return 'Configured Shift';
 }
 
 export function ManagerMembersDirectoryEditFormTabs({
   activeTab,
   formData,
+  memberId,
+  originalSeat,
+  originalLocker,
   tenantScope,
   onChange,
   errorId,
 }: ManagerMembersDirectoryEditFormTabsProps) {
-  const editOptions = useManagerMembersDirectoryAllEditOptions(tenantScope);
+  const editOptions = useManagerMembersDirectoryAllEditOptions(tenantScope, memberId);
   const planOptions = editOptions.plans;
+  const initialShiftRef = useRef<{ memberId?: string; shift: string }>({ memberId, shift: formData.shift ?? '' });
+  if (initialShiftRef.current.memberId !== memberId) {
+    initialShiftRef.current = { memberId, shift: formData.shift ?? '' };
+  }
+  const originalShiftNames = initialShiftRef.current.shift;
   const liveShifts = useMemo(() => {
     const dbShifts = (editOptions.shifts ?? [])
       .filter((s) => Boolean(s?.name?.trim()))
       .map((s) => ({
         id: s.name.trim(),
+        shiftUuid: s.id ?? undefined,
         label: s.name.trim(),
         hours: formatShiftTimeLabel(s.startTime, s.endTime),
       }));
-    const existingNames = (formData.shift ?? '')
+    const existingNames = originalShiftNames
       .split('+')
       .map((part) => part.replace(/\(.*\)/, '').trim())
       .filter(Boolean);
@@ -55,28 +68,25 @@ export function ManagerMembersDirectoryEditFormTabs({
     for (const name of existingNames) {
       if (!seen.has(name.toLowerCase())) {
         seen.add(name.toLowerCase());
-        merged.push({ id: name, label: name, hours: 'Current Assignment' });
+        merged.push({ id: name, shiftUuid: undefined, label: name, hours: 'Current Assignment' });
       }
     }
     return merged;
-  }, [editOptions.shifts, formData.shift]);
+  }, [editOptions.shifts, originalShiftNames]);
   const livePlans = useMemo(
     () => Array.from(new Set(planOptions.map((p) => String(p?.name ?? '').trim()).filter(Boolean))),
     [planOptions],
   );
   const liveSeats = useMemo(() => {
     const dbSeats = (editOptions.availableSeats ?? []).map((s) => s.seatCode).filter(Boolean);
-    return Array.from(new Set([...(formData.seat && formData.seat !== 'Unassigned' ? [formData.seat] : []), ...dbSeats]));
-  }, [editOptions.availableSeats, formData.seat]);
+    const keep = [originalSeat, formData.seat].filter((s): s is string => Boolean(s && s !== 'Unassigned'));
+    return Array.from(new Set([...keep, ...dbSeats]));
+  }, [editOptions.availableSeats, originalSeat, formData.seat]);
   const liveLockers = useMemo(() => {
     const dbLockers = (editOptions.availableLockers ?? []).map((l) => l.lockerCode).filter(Boolean);
-    return Array.from(
-      new Set([
-        ...(formData.locker && formData.locker !== 'None' ? [formData.locker] : []),
-        ...dbLockers,
-      ]),
-    );
-  }, [editOptions.availableLockers, formData.locker]);
+    const keep = [originalLocker, formData.locker].filter((l): l is string => Boolean(l && l !== 'None'));
+    return Array.from(new Set([...keep, ...dbLockers]));
+  }, [editOptions.availableLockers, originalLocker, formData.locker]);
 
   if (activeTab === 'personal') {
     return (
@@ -135,6 +145,7 @@ export function ManagerMembersDirectoryEditFormTabs({
         formData={formData}
         liveShifts={liveShifts}
         liveSeats={liveSeats}
+        seatMeta={editOptions.availableSeats}
         liveLockers={liveLockers}
         inputClassName={INPUT_CLS}
         onChange={onChange}
@@ -208,7 +219,7 @@ export function ManagerMembersDirectoryEditFormTabs({
         </div>
         <div>
           <label htmlFor="edit-member-expiry" className="block text-xs font-semibold text-text-secondary mb-1">Plan Expiry Date *</label>
-          <input id="edit-member-expiry" name="expiryDate" type="date" required aria-required="true" aria-describedby={errorId} className={INPUT_CLS} value={formData.expiryDate} onChange={(e) => onChange('expiryDate', e.target.value)} />
+          <input id="edit-member-expiry" name="expiryDate" type="date" min={formData.joinDate ? formData.joinDate.slice(0, 10) : undefined} required aria-required="true" aria-describedby={errorId} className={INPUT_CLS} value={formData.expiryDate} onChange={(e) => onChange('expiryDate', e.target.value)} />
         </div>
       </div>
     </div>

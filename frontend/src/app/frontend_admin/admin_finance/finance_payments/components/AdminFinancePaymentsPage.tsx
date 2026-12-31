@@ -16,10 +16,7 @@ import { resolvePaymentMajorAmount } from '@/app/frontend_admin/admin_finance/fi
 import { formatAdminFinanceApiAmount, formatDate, isHiddenNonValidPaymentStatus, matchesAdminFinancePaymentDateRange, resolvePaymentStatusBadgeClass, resolvePaymentStatusLabel } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { buildWhatsAppLink, downloadPaymentInvoicePdf } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsPdf';
 import { printFinancePaymentsLedger } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsPrintLedger';
-import {
-  exportFinancePaymentsExcel,
-  openFinanceMailtoClient,
-} from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsSpreadsheetAndReceipt';
+import { exportFinancePaymentsExcel, openFinanceMailtoClient } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsSpreadsheetAndReceipt';
 import { resolveAdminFinancePaymentsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/resolveAdminFinancePaymentsErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
@@ -42,27 +39,21 @@ const MODE_OPTIONS = ['all', 'cash', 'upi', 'card', 'bank', 'unknown'] as const;
 const parseModeFilter = (val: string): (typeof MODE_OPTIONS)[number] => MODE_OPTIONS.find((item) => item === val) ?? 'all';
 function mapAdminFinancePayment(record: AdminFinancePaymentApiRecord): AdminFinancePayment {
   const norm = record.status?.trim().toLowerCase() ?? '';
-  const status: AdminFinancePayment['status'] = ['completed', 'valid', 'paid'].includes(norm) ? 'valid'
-    : norm === 'reversed' ? 'reversed' : norm === 'refunded' ? 'refunded'
-      : norm === 'void' || norm === 'voided' ? 'voided' : norm === 'pending' ? 'pending'
-        : norm === 'deleted' ? 'deleted' : 'unknown';
+  const status: AdminFinancePayment['status'] = ['completed', 'valid', 'paid'].includes(norm) ? 'valid' : norm === 'reversed' ? 'reversed' : norm === 'refunded' ? 'refunded' : norm === 'void' || norm === 'voided' ? 'voided' : norm === 'pending' ? 'pending' : norm === 'deleted' ? 'deleted' : 'unknown';
   const rec = record as Record<string, unknown>;
   return {
     id: record.id, receiptNumber: record.receiptNumber ?? '—', date: record.date, studentName: record.studentName, smartId: record.smartId ?? '—',
     amount: record.amount, currencyCode: record.currencyCode ?? 'INR', amountUnit: record.amountUnit ?? 'major', mode: record.mode ?? 'unknown',
     txnId: record.txnId, lateFee: record.lateFee, receivedBy: record.receivedBy ?? '—', status, deletionReason: record.deletionReason,
-    branch: (rec.branch as string) || (rec.branchName as string) || undefined,
-    studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '', studentEmail: (rec.email as string) || (rec.studentEmail as string) || '', remark: record.remark,
+    branch: (rec.branch as string) || (rec.branchName as string) || undefined, studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '', studentEmail: (rec.email as string) || (rec.studentEmail as string) || '', remark: record.remark,
   };
 }
-
 export function AdminFinancePaymentsPage() {
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-finance-admin-finance-payments-page-1-page', 0);
   const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   const tl = useCallback((k: string, f: string, v?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(k) ? t(k, v) : f), [t]);
   const [modeFilter, setModeFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | AdminFinancePayment['mode']>('modeFilter', 'all', { validValues: ['all', 'cash', 'upi', 'card', 'bank', 'unknown'] });
-  const [showDeleted, setShowDeleted] = useState(false);
-  const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
+  const [showDeleted, setShowDeleted] = useState(false), [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [timeRange, setTimeRange] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'today' | 'this_week' | 'this_month' | 'custom'>('timeRange', 'all', { validValues: ['all', 'today', 'this_week', 'this_month', 'custom'] });
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -116,15 +107,32 @@ export function AdminFinancePaymentsPage() {
 
   const kpiStats = useMemo(() => {
     const validPayments = branchScopedPayments.filter((p) => p.status === 'valid');
-    const currency = validPayments[0]?.currencyCode ?? 'INR';
-    const totalCollectedMajor = validPayments.reduce((acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
-    const digitalMajor = validPayments.filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank').reduce((acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
-    const totalLateFeeMajor = validPayments.reduce((acc, p) => acc + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
+    const totalByCurr = new Map<string, number>();
+    const digitalByCurr = new Map<string, number>();
+    const lateFeeByCurr = new Map<string, number>();
+    for (const p of validPayments) {
+      const curr = (p.currencyCode ?? 'INR').toUpperCase();
+      const baseMajor = resolvePaymentMajorAmount(p.amount, curr, p.amountUnit ?? 'major');
+      const lateMajor = resolvePaymentMajorAmount(p.lateFee ?? 0, curr, p.amountUnit ?? 'major');
+      totalByCurr.set(curr, (totalByCurr.get(curr) ?? 0) + baseMajor + lateMajor);
+      lateFeeByCurr.set(curr, (lateFeeByCurr.get(curr) ?? 0) + lateMajor);
+      if (p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank') {
+        digitalByCurr.set(curr, (digitalByCurr.get(curr) ?? 0) + baseMajor + lateMajor);
+      }
+    }
+    const currencies = Array.from(totalByCurr.keys());
+    const primaryCurrency = currencies[0] ?? 'INR';
+    const primaryTotal = totalByCurr.get(primaryCurrency) ?? 0;
+    const primaryDigital = digitalByCurr.get(primaryCurrency) ?? 0;
+    const formatMap = (map: Map<string, number>): string =>
+      currencies.length === 0
+        ? formatAdminFinanceApiAmount(0, 'INR', 'major')
+        : currencies.map((curr) => formatAdminFinanceApiAmount(map.get(curr) ?? 0, curr, 'major')).join(' · ');
     return {
-      totalCollected: formatAdminFinanceApiAmount(totalCollectedMajor, currency, 'major'),
+      totalCollected: formatMap(totalByCurr),
       validCount: validPayments.length,
-      digitalShare: totalCollectedMajor > 0 ? Math.round((digitalMajor / totalCollectedMajor) * 100) : 0,
-      totalLateFee: formatAdminFinanceApiAmount(totalLateFeeMajor, currency, 'major'),
+      digitalShare: primaryTotal > 0 ? Math.round((primaryDigital / primaryTotal) * 100) : 0,
+      totalLateFee: formatMap(lateFeeByCurr),
     };
   }, [branchScopedPayments]);
 
@@ -137,26 +145,19 @@ export function AdminFinancePaymentsPage() {
     toast.success(t('CSV_DOWNLOADED'), { id: 'admin_finance-finance_payments-components-AdminFinancePaymentsPage-toast-98-1' });
   };
 
-  const handleDownloadPdf = useCallback((payment: AdminFinancePayment) => {
-    downloadPaymentInvoicePdf(payment);
-    toast.success(tl('PAY_PDF_DOWNLOADING', `Downloading Tax Invoice PDF (${payment.receiptNumber})`, { number: payment.receiptNumber }), { id: 'admin-finance-payments-row-pdf' });
-  }, [tl]);
-
-  const handleEmailReceipt = useCallback((payment: AdminFinancePayment) => {
-    if (!payment.studentEmail) { toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' }); return; }
-    openFinanceMailtoClient(
-      payment.studentEmail,
-      `Fee Payment Receipt - ${payment.receiptNumber}`,
-      `Dear ${payment.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), payment.currencyCode, payment.amountUnit)}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nAccounts Division`,
-    );
+  const handleDownloadPdf = useCallback((p: AdminFinancePayment) => { downloadPaymentInvoicePdf(p); toast.success(tl('PAY_PDF_DOWNLOADING', `Downloading Tax Invoice PDF (${p.receiptNumber})`, { number: p.receiptNumber }), { id: 'admin-finance-payments-row-pdf' }); }, [tl]);
+  const handleEmailReceipt = useCallback((p: AdminFinancePayment) => {
+    if (!p.studentEmail) { toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' }); return; }
+    openFinanceMailtoClient(p.studentEmail, `Fee Payment Receipt - ${p.receiptNumber}`, `Dear ${p.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${p.receiptNumber}\nDate: ${formatDate(p.date)}\nAmount: ${formatAdminFinanceApiAmount(p.amount + (p.lateFee ?? 0), p.currencyCode, p.amountUnit)}\nPayment Mode: ${p.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nAccounts Division`);
   }, [t]);
-  const handleShareWhatsApp = useCallback((payment: AdminFinancePayment) => {
-    const text = `Hello ${payment.studentName}, thank you for your payment!\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), payment.currencyCode, payment.amountUnit)}\nMode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.`;
-    const popup = window.open(buildWhatsAppLink(payment.studentPhone, text), '_blank', 'noopener,noreferrer');
+  const handleShareWhatsApp = useCallback((p: AdminFinancePayment) => {
+    const late = p.lateFee ?? 0;
+    const breakdown = late > 0 ? `\nBase Fee: ${formatAdminFinanceApiAmount(p.amount, p.currencyCode, p.amountUnit)}\nLate Fee: ${formatAdminFinanceApiAmount(late, p.currencyCode, p.amountUnit)}` : '';
+    const text = `Hello ${p.studentName}${p.smartId && p.smartId !== '—' ? ` (${p.smartId})` : ''}, thank you for your payment!\nReceipt No: ${p.receiptNumber}${p.branch ? `\nBranch: ${p.branch}` : ''}\nDate: ${formatDate(p.date)}${breakdown}\nTotal Paid: ${formatAdminFinanceApiAmount(p.amount + late, p.currencyCode, p.amountUnit)}\nMode: ${p.mode.toUpperCase()}${p.txnId ? `\nTxn ID: ${p.txnId}` : ''}\nStatus: Verified & Confirmed.`;
+    const popup = window.open(buildWhatsAppLink(p.studentPhone, text), '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    if (payment.studentPhone) recordAdminManualWhatsappDispatch({ recipientPhone: payment.studentPhone, messageContent: text, messageType: 'fee_receipt', branchId: !isAllBranches ? selectedBranchId : undefined });
+    if (p.studentPhone) recordAdminManualWhatsappDispatch({ recipientPhone: p.studentPhone, messageContent: text, messageType: 'fee_receipt', branchId: !isAllBranches ? selectedBranchId : undefined });
   }, [isAllBranches, selectedBranchId]);
-
   const renderModeLabel = useCallback((mode: AdminFinancePayment['mode']) => mode === 'cash' ? t('CASH') : mode === 'upi' ? t('UPI') : mode === 'card' ? t('CARD') : mode === 'bank' ? t('BANK_TRANSFER') : t('UNKNOWN'), [t]);
 
   const columns = useMemo<readonly DataGridColumn<AdminFinancePayment>[]>(() => [
@@ -169,9 +170,9 @@ export function AdminFinancePaymentsPage() {
     { field: 'lateFee', headerName: t('LATE_FEE'), width: 90, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => { const amount = typeof params.value === 'number' ? params.value : null; return <span className={amount !== null && amount > 0 ? 'text-warning-text font-bold' : 'text-text-secondary'}>{amount === null ? '—' : formatAdminFinanceApiAmount(amount, params.data.currencyCode, params.data.amountUnit)}</span>; } },
     { field: 'status', headerName: t('STATUS'), width: 104, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${resolvePaymentStatusBadgeClass(params.data.status)}`}>{resolvePaymentStatusLabel(params.data.status, { valid: t('VALID'), deleted: t('DELETED'), unknown: t('UNKNOWN') })}</span> },
     {
-      headerName: t('ACTIONS'), width: 168, sortable: false,
+      headerName: t('ACTIONS'), width: 292, sortable: false,
       cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => params.data.status === 'valid' ? (
-        <div className="flex flex-wrap items-center gap-1 py-1.5">
+        <div className="flex flex-nowrap items-center gap-1 py-1">
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={(e) => { e.stopPropagation(); setReceiptModalPayment(params.data); }} aria-label={t('VIEW_RECEIPT', { number: params.data.receiptNumber })} title="View receipt (80mm)"><Receipt size={15} strokeWidth={2.2} aria-hidden="true" /></button>
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={(e) => { e.stopPropagation(); setInvoiceModalPayment(params.data); }} aria-label={t('VIEW_INVOICE', { number: params.data.receiptNumber })} title="View Tax Invoice"><FileText size={15} strokeWidth={2.2} aria-hidden="true" /></button>
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title="Direct PDF Download" aria-label={`Download PDF invoice for ${params.data.receiptNumber}`} onClick={(e) => { e.stopPropagation(); handleDownloadPdf(params.data); }}><Download size={15} strokeWidth={2.2} aria-hidden="true" /></button>
@@ -277,10 +278,11 @@ export function AdminFinancePaymentsPage() {
             onDownloadPdf={handleDownloadPdf}
             onEmailReceipt={handleEmailReceipt}
             onShareWhatsApp={handleShareWhatsApp}
+            onReversed={() => void refetchPayments()}
           />
           <div className="hidden md:block min-w-0 rounded-xl border border-border bg-card shadow-card">
             <div className="min-w-0 rounded-lg bg-card" aria-busy={false}>
-              <DataGrid rowData={visible} columnDefs={columns} rowHeight={56} pagination pageSize={25} emptyMessage={visible.length === 0 && allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')} page={urlTablePage0} onPageChange={setUrlTablePage0} />
+              <DataGrid rowData={visible} columnDefs={columns} rowHeight={64} pagination pageSize={25} emptyMessage={visible.length === 0 && allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')} page={urlTablePage0} onPageChange={setUrlTablePage0} />
             </div>
             <p className="text-xs text-text-secondary mt-2 px-4 pb-3">{t('MOBILE_PAYMENT_NOTE')}</p>
           </div>

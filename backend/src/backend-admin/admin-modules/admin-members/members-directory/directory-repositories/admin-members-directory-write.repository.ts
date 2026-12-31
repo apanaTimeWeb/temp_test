@@ -183,18 +183,20 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
     }
   }
   if (patch.planId || (patch.shiftId && nextPlanId)) {
+    const planActiveGuard = patch.planId && patch.planId !== cur.plan_id ? ` AND UPPER(COALESCE(status::text, 'ACTIVE')) = 'ACTIVE'` : '';
     const pRows = (await manager.query(
       `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL${planActiveGuard} LIMIT 1`,
       [libraryId, nextPlanId],
     )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
-    if (patch.planId && !pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+    if (patch.planId && !pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced active plan not found');
     if (pRows[0]) assertDirectoryPlanShiftEligibility(pRows[0], nextShiftId);
   }
   if (patch.shiftId) {
-    const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, cur.branch_id, patch.shiftId])) as Array<{ id: string }>;
-    if (!sRows[0]) throw new AdminMembersDirectoryConflictException('Referenced shift not found in branch');
+    const shiftActiveGuard = patch.shiftId !== cur.shift_id ? ` AND COALESCE(active, true) = true` : '';
+    const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL${shiftActiveGuard} LIMIT 1`, [libraryId, cur.branch_id, patch.shiftId])) as Array<{ id: string }>;
+    if (!sRows[0]) throw new AdminMembersDirectoryConflictException('Referenced active shift not found in branch');
   }
   if (patch.seatId !== undefined && patch.seatId !== cur.seat_id) {
     if (cur.seat_id) {

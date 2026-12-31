@@ -7,12 +7,14 @@ import {
 export class MaintenanceDomainError extends Error {
   readonly errorCode: string;
   readonly statusCode: number;
+  readonly safeDetail?: string;
 
-  constructor(errorCode: string, statusCode = 0) {
+  constructor(errorCode: string, statusCode = 0, safeDetail?: string) {
     super(errorCode);
     this.name = 'MaintenanceDomainError';
     this.errorCode = errorCode;
     this.statusCode = statusCode;
+    this.safeDetail = safeDetail;
   }
 }
 
@@ -37,6 +39,7 @@ const BACKEND_ERROR_KEY_MAP: Readonly<Record<string, string>> = {
 
 export function resolveMaintenanceErrorMessage(error: unknown, tErrors: (key: string) => string): string {
   if (error instanceof MaintenanceDomainError) {
+    if (error.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && error.safeDetail) return error.safeDetail;
     const mapped = BACKEND_ERROR_KEY_MAP[error.errorCode];
     if (mapped) return tErrors(mapped);
     if (error.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.UNAUTHORIZED) return tErrors('UNAUTHORIZED');

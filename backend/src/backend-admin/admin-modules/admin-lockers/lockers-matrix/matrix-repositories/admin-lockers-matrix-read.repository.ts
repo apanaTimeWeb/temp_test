@@ -153,7 +153,13 @@ export async function queryLockerMemberPreview(
   const params: unknown[] = [libraryId, like];
   const branchSql = branchId ? ` AND m.branch_id = $${params.push(branchId)}::uuid` : '';
   const rows = (await manager.query(
-    `SELECT m.id::text AS id, m.name, m.member_code AS smart_id, m.phone, sh.name AS shift_name
+    `SELECT m.id::text AS id, m.name, m.member_code AS smart_id, m.phone,
+            COALESCE((
+              SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+                FROM public.admin_shifts sh2
+               WHERE sh2.library_id = m.library_id AND sh2.deleted_at IS NULL
+                 AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+            ), sh.name) AS shift_name
        FROM public.admin_members m
        LEFT JOIN public.admin_shifts sh
          ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL

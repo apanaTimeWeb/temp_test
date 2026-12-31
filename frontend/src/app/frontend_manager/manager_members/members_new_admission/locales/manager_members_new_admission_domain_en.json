@@ -290,7 +290,8 @@
         "SERVER_ERROR": "The server encountered an error while submitting the admission.",
         "QUOTA_LIMIT_EXCEEDED": "Your library plan member limit has been reached. Ask your Admin to upgrade the plan.",
         "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before admitting new members.",
-        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan.",
+        "VALIDATION_FAILED": "Please check the highlighted admission details and try again."
       }
     }
   }

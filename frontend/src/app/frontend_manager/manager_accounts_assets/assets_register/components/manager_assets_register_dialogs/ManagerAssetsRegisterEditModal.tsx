@@ -83,6 +83,10 @@ export function ManagerAssetsRegisterEditModal({
       setFormError(tUi('validation_book_exceeds_cost'));
       return;
     }
+    if (warrantyExpiryDate.trim() && asset.purchaseDate && warrantyExpiryDate.trim() < asset.purchaseDate.slice(0, 10)) {
+      setFormError('Warranty expiry date cannot be earlier than purchase date.');
+      return;
+    }
     const backendStatus = status === 'disposed' ? 'DISPOSED' : status === 'maintenance' ? 'UNDER_REPAIR' : 'OPERATIONAL';
     const ok = await onSave(asset, {
       name: name.trim(),
@@ -194,7 +198,7 @@ export function ManagerAssetsRegisterEditModal({
 
           <div>
             <label htmlFor="edit-asset-warranty" className="text-xs font-semibold text-text-secondary block mb-1">{tUi('field_warranty_expiry')}</label>
-            <input id="edit-asset-warranty" type="date" value={warrantyExpiryDate} onChange={(e) => setWarrantyExpiryDate(e.target.value)} className="mgr-input w-full min-h-11 text-xs" />
+            <input id="edit-asset-warranty" type="date" min={asset.purchaseDate ? asset.purchaseDate.slice(0, 10) : undefined} value={warrantyExpiryDate} onChange={(e) => setWarrantyExpiryDate(e.target.value)} className="mgr-input w-full min-h-11 text-xs" />
           </div>
 
           <div>

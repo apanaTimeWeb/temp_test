@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Thin query controller for members directory with verified actor scope, Swagger, and envelope RAG.
 // FLOW: HTTP GET -> ManagerMembersDirectoryQueryController -> ManagerMembersDirectoryService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, Res, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
@@ -77,7 +78,7 @@ export class ManagerMembersDirectoryQueryController {
     @Query() query: ManagerMembersDirectoryListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDirectoryEditOptions>> {
-    return this.service.getEditOptions(libraryId, query.branchId, extractVerifiedActor(req));
+    return this.service.getEditOptions(libraryId, query.branchId, extractVerifiedActor(req), query.includeMemberId);
   }
 
   @Get('export-csv')
@@ -93,6 +94,25 @@ export class ManagerMembersDirectoryQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number; truncated: boolean }>> {
     return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
+  }
+
+  @Get(':id/photo')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Download private member avatar photo' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  async downloadMemberPhoto(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadMemberPhoto(libraryId, id, extractVerifiedActor(req));
+    const safeName = file.fileName.replaceAll(/[\r\n"\\]/g, '_').trim().slice(0, 120) || 'photo';
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
+    res.send(file.buffer);
   }
 
   @Get(':id')

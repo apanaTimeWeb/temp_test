@@ -34,6 +34,8 @@ export interface ManagerMonthlyHistoryFilters {
   readonly memberId?: string;
   readonly smartId?: string;
   readonly month: string;
+  readonly startDate?: string;
+  readonly endDate?: string;
   readonly businessDate?: string;
   readonly page?: number;
   readonly limit?: number;

@@ -13,7 +13,7 @@ const PendingFineRowSchema = z.object({
   status: z.string(),
   date: z.string(),
   addToRenewal: z.boolean().optional(),
-}).strict();
+});
 
 const PaymentHistoryRowSchema = z.object({
   id: z.string(),
@@ -24,7 +24,7 @@ const PaymentHistoryRowSchema = z.object({
   mode: z.string(),
   date: z.string(),
   collectedBy: z.string(),
-}).strict();
+});
 
 const ReceiptRecordSchema = z.object({
   id: z.string(),
@@ -40,7 +40,7 @@ const ReceiptRecordSchema = z.object({
   date: z.string(),
   collectedBy: z.string(),
   status: z.string().optional().default('Valid'),
-}).strict();
+});
 
 export const ManagerFinanceFineDomainSchema = z.object({
   id: z.string(),
@@ -67,7 +67,7 @@ export const ManagerFinanceFineDomainSchema = z.object({
   status: z.string().optional().default('Pending'),
   paidAt: z.string().nullable().optional().default(null),
   addToRenewal: z.boolean().optional().default(false),
-}).strict();
+});
 
 function formatModeLabel(mode: string | null | undefined): string {
   const normalized = String(mode ?? 'CASH').trim().toUpperCase();
@@ -88,7 +88,7 @@ const ObjectEnvelopeSchema = z.object({
   pendingFines: z.array(PendingFineRowSchema).optional().default([]),
   paymentHistory: z.array(PaymentHistoryRowSchema).optional().default([]),
   receipts: z.array(ReceiptRecordSchema).optional().default([]),
-}).strict();
+});
 
 export const ManagerFinanceFinesPaymentsListSchema = z
   .union([
@@ -162,7 +162,7 @@ export const ManagerFinanceFinesExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).strict();
+});
 
 export const ManagerFinanceFinesPaymentModeTotalsSchema = z.object({
   upiMinor: z.coerce.number(),
@@ -170,7 +170,7 @@ export const ManagerFinanceFinesPaymentModeTotalsSchema = z.object({
   cardBankMinor: z.coerce.number(),
   totalMinor: z.coerce.number(),
   receiptCount: z.coerce.number(),
-}).strict();
+});
 
 export const ManagerFinanceFinesKpisSchema = z.object({
   todaysCollectionMinor: z.coerce.number(),
@@ -183,7 +183,7 @@ export const ManagerFinanceFinesKpisSchema = z.object({
   paidCount: z.coerce.number(),
   receiptsCount: z.coerce.number(),
   paymentModeTotals: ManagerFinanceFinesPaymentModeTotalsSchema.optional(),
-}).strict();
+});
 
 export type ManagerFinanceFineDomainRecord = z.infer<typeof ManagerFinanceFineDomainSchema>;
 export type ManagerFinanceFinesExportCsvResult = z.infer<typeof ManagerFinanceFinesExportCsvSchema>;

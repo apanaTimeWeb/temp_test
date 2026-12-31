@@ -1,5 +1,6 @@
 'use client';
 // DATA FLOW: Verified session scope -> TanStack Query v5 seat gap report & enquiries -> backend.
+import { MANAGER_SEAT_GAP_HTTP_STATUS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
 import {
   exportManagerSeatGapReport,
   fetchManagerSeatGapEnquiries,
@@ -50,7 +51,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
     staleTime: 30_000,
     queryFn: async (): Promise<GapRow[]> => {
       const res = await fetchManagerSeatGapReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
       return res.data;
     },
   });
@@ -61,7 +62,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
         statusKeyRef.current = { targetId: vars.targetId, status: vars.nextStatus, key: createIdempotencyKey() };
       }
       const res = await updateManagerSeatGapStatus(vars.targetId, vars.nextStatus, statusKeyRef.current.key);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
       return vars;
     },
     onSuccess: async ({ seatNo, nextStatus }) => {
@@ -75,7 +76,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
   const exportCsvMutation = useMutation({
     mutationFn: async () => {
       const res = await exportManagerSeatGapReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
       downloadServerSeatGapCsv(res.data.filename, res.data.csv);
       return res.data;
     },
@@ -131,7 +132,7 @@ export function useManagerSeatGapRetargetLeads(isOpen: boolean, libraryId?: stri
     staleTime: 60_000,
     queryFn: async (): Promise<MatchingLead[]> => {
       const res = await fetchManagerSeatGapEnquiries(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
       return res.data;
     },
   });

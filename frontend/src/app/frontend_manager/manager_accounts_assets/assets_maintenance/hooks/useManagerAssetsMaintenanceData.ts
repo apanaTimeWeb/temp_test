@@ -1,5 +1,6 @@
 'use client';
 // DATA FLOW: Verified session scope -> TanStack Query v5 maintenance logs & asset options -> backend.
+import { MANAGER_MAINTENANCE_HTTP_STATUS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/constants/ManagerAssetsMaintenanceConstants';
 import {
   fetchManagerAssetsMaintenance,
   fetchManagerAssetsMaintenanceKpis,
@@ -91,7 +92,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: Us
           page,
           limit: pageSize,
         });
-        if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+        if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
         all.push(...res.data);
         totalCount = Math.max(totalCount, res.meta?.total ?? all.length);
         if (res.data.length < pageSize || all.length >= totalCount) break;
@@ -106,7 +107,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: Us
     staleTime: 30_000,
     queryFn: async () => {
       const res = await fetchManagerAssetsMaintenanceKpis(sessionScope.branchId);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
       return res.data;
     },
   });
@@ -140,7 +141,7 @@ export function useManagerMaintenanceAssetOptions(isOpen: boolean, libraryId?: s
     staleTime: 60_000,
     queryFn: async (): Promise<MaintenanceAssetOption[]> => {
       const res = await fetchManagerMaintenanceAssets(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
       return res.data;
     },
   });

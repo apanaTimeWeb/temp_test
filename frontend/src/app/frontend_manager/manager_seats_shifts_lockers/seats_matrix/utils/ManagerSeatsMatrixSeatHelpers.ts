@@ -3,14 +3,9 @@ import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager
 import { z } from 'zod';
 
 const shiftAllocationEntrySchema = z.object({
-  student: z.string().trim().min(1).optional(),
-  studentName: z.string().trim().min(1).optional(),
-  smartId: z.string().trim().min(1).optional(),
-  studentGender: z.string().optional(),
-  gender: z.string().optional(),
-  expiry: z.string().trim().min(1).optional(),
-  expiryDate: z.string().trim().min(1).optional(),
-  status: z.string().optional(),
+  student: z.string().trim().min(1).optional(), studentName: z.string().trim().min(1).optional(),
+  smartId: z.string().trim().min(1).optional(), studentGender: z.string().optional(), gender: z.string().optional(),
+  expiry: z.string().trim().min(1).optional(), expiryDate: z.string().trim().min(1).optional(), status: z.string().optional(),
 });
 
 function normalizeShiftGender(raw: unknown): 'Male' | 'Female' | undefined {
@@ -50,15 +45,36 @@ export function matchesSeatShift(seat: SeatData, shiftTab: string): boolean {
   return true;
 }
 
+/** Returns true ONLY when the given seat is occupied in the exact requested shift (or Full Day). */
+export function isSeatBookedForShift(seat: SeatData, shiftName: string): boolean {
+  const target = shiftName.trim().toLowerCase();
+  if (!target) return false;
+  const isOccupied = seat.status === 'occupied' || seat.status === 'expiring';
+  if (!isOccupied) return false;
+  const allocEntries = Object.entries(seat.shiftAllocations ?? {});
+  if (allocEntries.length > 0) {
+    return allocEntries.some(([k]) => {
+      const lk = k.trim().toLowerCase();
+      return lk === target || /\bfull[\s_-]*day\b/i.test(lk);
+    });
+  }
+  const tokens = (seat.shift ?? '')
+    .split('+')
+    .map((p) => p.replace(/\(.*\)/, '').trim().toLowerCase())
+    .filter(Boolean);
+  return tokens.some((t) => t === target || /\bfull[\s_-]*day\b/i.test(t));
+}
+
 export function mapSeatForShiftTab(seat: SeatData, activeTab: string): SeatData {
   if (seat.status === 'maintenance' || seat.status === 'broken' || seat.status === 'reserved' || seat.status === 'unknown') {
     return seat;
   }
   const target = activeTab.trim().toLowerCase();
+  const isFullDayToken = (val: string) => /\bfull[\s_-]*day\b/i.test(val.trim());
   const entries = Object.entries(seat.shiftAllocations ?? {});
   const allocEntry = entries.find(([k]) => {
     const lk = k.trim().toLowerCase();
-    return lk === target || lk.includes('full day');
+    return lk === target || isFullDayToken(lk) || isFullDayToken(target);
   });
   const shiftAlloc = allocEntry?.[1];
   if (shiftAlloc && allocEntry) {
@@ -72,8 +88,8 @@ export function mapSeatForShiftTab(seat: SeatData, activeTab: string): SeatData 
       shift: allocEntry[0],
     };
   }
-  const seatShift = (seat.shift ?? '').trim().toLowerCase();
-  if (seat.status !== 'free' && seatShift && (seatShift === target || seatShift.includes('full day'))) {
+  const seatShiftTokens = (seat.shift ?? '').split('+').map((part) => part.replace(/\(.*\)/, '').trim().toLowerCase()).filter(Boolean);
+  if (seat.status !== 'free' && seatShiftTokens.length > 0 && seatShiftTokens.some((tok) => tok === target || isFullDayToken(tok) || isFullDayToken(target))) {
     return seat;
   }
   // Vacant for the selected shift even if occupied in a different shift!

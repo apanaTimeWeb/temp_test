@@ -68,6 +68,7 @@ export interface AdminMembersMember {
   dueFeeMinor?: number;
   currencyCode?: string;
   consecutiveAbsent?: number;
+  photoUrl?: string | null;
   documents?: AdminMembersDocumentItem[];
 }
 

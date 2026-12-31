@@ -171,22 +171,29 @@ export async function deleteAdminExpense(id: string, idempotencyKey?: string) {
   return res.data;
 }
 
-export async function fetchAdminExpenseCategories(): Promise<Array<{ id: string; libraryId: string; name: string; color: string }>> {
-  const res = await apiFetch<Array<{ id: string; libraryId: string; name: string; color: string }>>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES, { method: 'GET' });
+type AdminExpenseCategoryDto = { id: string; libraryId: string; name: string; color: string };
+export async function fetchAdminExpenseCategories(): Promise<AdminExpenseCategoryDto[]> {
+  const res = await apiFetch<AdminExpenseCategoryDto[]>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES, { method: 'GET' });
   if (!res.success) throwExpenseApiError(res, 'Failed to load expense categories');
-  if (!Array.isArray(res.data)) return [];
-  return res.data
-    .filter((c) => Boolean(c && typeof c.name === 'string' && c.name.trim()))
-    .map((c) => ({ id: String(c.id ?? '').trim(), libraryId: String(c.libraryId ?? '').trim(), name: c.name.trim(), color: typeof c.color === 'string' ? c.color.trim() : '' }));
+  return Array.isArray(res.data) ? res.data.filter((c) => Boolean(c?.name?.trim())).map((c) => ({ id: String(c.id ?? '').trim(), libraryId: String(c.libraryId ?? '').trim(), name: c.name.trim(), color: typeof c.color === 'string' ? c.color.trim() : '' })) : [];
 }
-
-export async function createAdminExpenseCategory(
-  body: { name: string; color?: string; budgetMinor?: number; currency?: string },
-  idempotencyKey?: string,
-): Promise<{ id: string; libraryId: string; name: string; color: string }> {
-  const res = await apiFetch<{ id: string; libraryId: string; name: string; color: string }>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES, {
-    method: 'POST', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(body),
-  });
+export async function createAdminExpenseCategory(body: { name: string; color?: string; budgetMinor?: number; currency?: string }, idempotencyKey?: string): Promise<AdminExpenseCategoryDto> {
+  const res = await apiFetch<AdminExpenseCategoryDto>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES, { method: 'POST', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(body) });
   if (!res.success || !res.data) throwExpenseApiError(res as ApiFailure, 'Failed to create expense category');
+  return res.data;
+}
+export async function updateAdminExpenseCategory(id: string, body: { name?: string; color?: string; budgetMinor?: number }, idempotencyKey?: string): Promise<AdminExpenseCategoryDto> {
+  const res = await apiFetch<AdminExpenseCategoryDto>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORY_ITEM(id), { method: 'PATCH', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(body) });
+  if (!res.success || !res.data) throwExpenseApiError(res as ApiFailure, 'Failed to update expense category');
+  return res.data;
+}
+export async function deleteAdminExpenseCategory(id: string): Promise<{ id: string }> {
+  const res = await apiFetch<{ id: string }>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORY_ITEM(id), { method: 'DELETE' });
+  if (!res.success || !res.data) throwExpenseApiError(res as ApiFailure, 'Failed to delete expense category');
+  return res.data;
+}
+export async function seedDefaultAdminExpenseCategories(currency?: string, idempotencyKey?: string): Promise<{ createdCount: number; categories: AdminExpenseCategoryDto[] }> {
+  const res = await apiFetch<{ createdCount: number; categories: AdminExpenseCategoryDto[] }>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES_SEED_DEFAULTS, { method: 'POST', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(currency ? { currency } : {}) });
+  if (!res.success || !res.data) throwExpenseApiError(res as ApiFailure, 'Failed to add starter categories');
   return res.data;
 }

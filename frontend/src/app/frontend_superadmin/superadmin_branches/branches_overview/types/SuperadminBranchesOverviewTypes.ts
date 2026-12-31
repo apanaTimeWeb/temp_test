@@ -27,6 +27,7 @@ export interface SuperadminBranchRecord {
   physicalBooks: number; // Branch-specific physical copies
   outstandingBooks: number; // For pre-flight close check
   memberDues: number; // For pre-flight close check (INR)
+  currency?: string;
   memberDuesMinor?: string; // Exact minor-unit paise from DB
   cashBalance: number; // Branch cash/financial register (INR)
   plan: string;
@@ -78,6 +79,7 @@ export interface SuperadminLibraryOption {
   plan?: string;
   planName?: string;
   planTier?: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
+  planActive?: boolean;
   subscriptionStatus?: string;
   maxBranchesAllowed: number;
   branchLimit?: number | null;

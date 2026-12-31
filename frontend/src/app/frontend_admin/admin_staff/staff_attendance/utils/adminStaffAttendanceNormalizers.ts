@@ -8,8 +8,17 @@ import { displayValue } from '@/lib/display_value';
 function formatClockDisplay(value: unknown): string | null {
   if (typeof value !== 'string' || !value.trim()) return null;
   const trimmed = value.trim();
-  const isoMatch = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(trimmed);
-  if (isoMatch?.[1]) return isoMatch[1];
+  // Convert full ISO timestamps (UTC `Z` or explicit offset) to local wall-clock HH:mm (no raw UTC slicing!).
+  if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      const hh = String(parsed.getHours()).padStart(2, '0');
+      const mm = String(parsed.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+    const isoMatch = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(trimmed);
+    if (isoMatch?.[1]) return isoMatch[1];
+  }
   return trimmed;
 }
 

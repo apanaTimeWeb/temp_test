@@ -40,6 +40,11 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
     return rows.length > 0;
   }
 
+  async listBranchShifts(manager: EntityManager, libraryId: string, branchId?: string): Promise<Array<{ id: string; name: string; startTime: string; endTime: string }>> {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    return (await manager.query(`SELECT id::text AS id, name, COALESCE(start_time::text, '') AS "startTime", COALESCE(end_time::text, '') AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchId ? ' AND branch_id = $2::uuid' : ''} ORDER BY start_time ASC, name ASC LIMIT 100`, params)) as Array<{ id: string; name: string; startTime: string; endTime: string }>;
+  }
+
   async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
     const rows = (await manager.query(
       `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
@@ -189,9 +194,6 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       [libraryId, row.branch_id, id],
     )) as ManagerEnquiryFollowUpSqlRow[];
 
-    return ManagerMembersEnquiriesMapper.toDomain(
-      row,
-      fuRows.map((fu) => ManagerMembersEnquiriesMapper.toFollowUpDomain(fu)),
-    );
+    return ManagerMembersEnquiriesMapper.toDomain(row, fuRows.map((fu) => ManagerMembersEnquiriesMapper.toFollowUpDomain(fu)));
   }
 }

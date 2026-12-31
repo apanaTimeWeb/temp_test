@@ -15,7 +15,7 @@ export function formatAdmissionLocalIsoDate(date: Date = new Date()): string {
 export type NewAdmissionErrorKey =
   | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT'
   | 'QUOTA_LIMIT_EXCEEDED' | 'SUBSCRIPTION_SUSPENDED' | 'SUBSCRIPTION_EXPIRED'
-  | 'RATE_LIMITED' | 'SERVER_ERROR' | 'LOAD_FAILED' | 'SUBMIT_FAILED';
+  | 'VALIDATION_FAILED' | 'RATE_LIMITED' | 'SERVER_ERROR' | 'LOAD_FAILED' | 'SUBMIT_FAILED';
 
 /** Maps backend HTTP status / dotted errorCode to a localized admission error key. */
 export function resolveAdmissionErrorKey(statusCode: number | undefined, errorCode: string | undefined, fallback: 'LOAD_FAILED' | 'SUBMIT_FAILED'): NewAdmissionErrorKey {
@@ -27,9 +27,27 @@ export function resolveAdmissionErrorKey(statusCode: number | undefined, errorCo
   if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
   if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
   if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.BAD_REQUEST || code.includes('VALIDATION')) return 'VALIDATION_FAILED';
   if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
   if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)) return 'SERVER_ERROR';
   return fallback;
+}
+
+/** Extracts safe user-facing validation details from ApiFailure without leaking SQL/stack traces. */
+export function extractSafeAdmissionServerError(res: { message?: unknown; validationErrors?: unknown }): string | undefined {
+  if (Array.isArray(res.validationErrors) && res.validationErrors.length > 0) {
+    const first = res.validationErrors[0] as { field?: unknown; message?: unknown } | undefined;
+    const msg = typeof first?.message === 'string' ? first.message.trim() : '';
+    if (msg && msg.length <= 240 && !/(sql|select\s|insert\s|stack|at\s+\w+\s*\()/i.test(msg)) {
+      const field = typeof first?.field === 'string' && first.field !== 'request' ? `${first.field}: ` : '';
+      return `${field}${msg}`;
+    }
+  }
+  const raw = typeof res.message === 'string' ? res.message.trim() : '';
+  if (raw && raw.length <= 240 && !/(sql|select\s|insert\s|pg_|relation\s|constraint\s|stack|at\s+\w+\s*\()/i.test(raw)) {
+    return raw;
+  }
+  return undefined;
 }
 
 /** Reuses an idempotency key for identical fingerprints and mints a fresh one on change. */

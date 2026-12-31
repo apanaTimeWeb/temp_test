@@ -14,6 +14,7 @@ export interface SuperadminInvoiceLineItem {
   quantity: number;
   rate: number;
   amount: number;
+  currency?: string;
   sacCode?: string;
 }
 
@@ -29,6 +30,7 @@ export interface SuperadminBillingInvoiceSample {
   date: string;
   dueDate?: string;
   amount: number;
+  currency?: string;
   subtotal?: number;
   discount?: number;
   promoCode?: string;
@@ -64,6 +66,7 @@ export interface SuperadminPaymentTransaction {
   tenant: string;
   date: string;
   amount: number;
+  currency?: string;
   fee: number;
   netAmount: number;
   method: 'UPI' | 'Card' | 'Netbanking' | 'Direct Transfer';
@@ -113,6 +116,7 @@ export interface SuperadminCreditNote {
   tenant: string;
   date: string;
   amount: number;
+  currency?: string;
   reason: 'Cancellation' | 'Billing Error' | 'Goodwill Refund' | 'Plan Downgrade';
   status: 'Refunded' | 'Adjusted' | 'Pending';
 }

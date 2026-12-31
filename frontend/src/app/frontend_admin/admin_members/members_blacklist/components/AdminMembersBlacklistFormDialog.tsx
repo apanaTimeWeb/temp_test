@@ -16,6 +16,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Save, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -30,42 +31,41 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
   const router = useRouter();
   const schema = useMemo(() => createAdminBlacklistFormSchema((key: AdminBlacklistValidationKey) => t(key)), [t]);
   const { selectedBranchId } = useAdminBranch();
-  const [seatCodes, setSeatCodes] = useState<string[]>([]);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
-  const { register, handleSubmit, reset, watch, formState: { errors, isDirty, isSubmitting } } = useForm<AdminBlacklistFormSchemaType>({
+  const [seatCodes, setSeatCodes] = useState<string[]>([]), [memberSearch, setMemberSearch] = useState(''), [debouncedMemberSearch, setDebouncedMemberSearch] = useState('');
+  const [memberOptions, setMemberOptions] = useState<Array<{ id: string; name: string; smartId: string | null }>>([]);
+  const [selectedMemberCache, setSelectedMemberCache] = useState<{ id: string; name: string; smartId: string | null } | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false), [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors, isDirty, isSubmitting } } = useForm<AdminBlacklistFormSchemaType>({
     resolver: zodResolver(schema),
     defaultValues: ADMIN_BLACKLIST_EMPTY_FORM,
   });
-  const selectedBanDuration = watch('banDuration');
-  const selectedBanScope = watch('banScope');
-
+  const selectedBanDuration = watch('banDuration'), selectedBanScope = watch('banScope'), selectedMemberId = watch('memberId') ?? '', selectedIncidentDate = watch('incidentDate') ?? '';
+  useEffect(() => {
+    if (!open) { setMemberSearch(''); setDebouncedMemberSearch(''); setSelectedMemberCache(null); return; }
+    const tmr = window.setTimeout(() => setDebouncedMemberSearch(memberSearch.trim()), 300);
+    return () => window.clearTimeout(tmr);
+  }, [open, memberSearch]);
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    const qs = new URLSearchParams();
+    if (selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL') qs.set('branchId', selectedBranchId);
+    if (debouncedMemberSearch) qs.set('search', debouncedMemberSearch);
+    void apiFetch<Array<{ id: string; name: string; smartId: string | null }>>(`/api/v1/admin/finance/payments/member-options${qs.toString() ? `?${qs.toString()}` : ''}`, { method: 'GET' })
+      .then((res) => { if (active && res.success && Array.isArray(res.data)) setMemberOptions(res.data); }).catch(() => { if (active) setMemberOptions([]); });
+    return () => { active = false; };
+  }, [open, selectedBranchId, debouncedMemberSearch]);
   useEffect(() => {
     if (!open) { reset(ADMIN_BLACKLIST_EMPTY_FORM); return; }
     let active = true;
     const qs = selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
     void apiFetch<{ success?: boolean; data?: Array<{ seatCode?: string }> }>(`${ADMIN_MEMBERS_BLACKLIST_API.SEAT_OPTIONS}${qs}`)
-      .then((res) => {
-        if (!active || !res?.success || !Array.isArray(res.data)) return;
-        setSeatCodes(Array.from(new Set(res.data.map((r) => String(r.seatCode ?? '').trim()).filter(Boolean))));
-      })
-      .catch(() => { if (active) setSeatCodes([]); });
+      .then((res) => { if (active && res?.success && Array.isArray(res.data)) setSeatCodes(Array.from(new Set(res.data.map((r) => String(r.seatCode ?? '').trim()).filter(Boolean)))); }).catch(() => { if (active) setSeatCodes([]); });
     return () => { active = false; };
   }, [open, reset, selectedBranchId]);
-
-  const handleBlockedNavigation = useCallback((href: string) => {
-    setPendingNavigation(href);
-    setConfirmDiscard(true);
-  }, []);
+  const handleBlockedNavigation = useCallback((href: string) => { setPendingNavigation(href); setConfirmDiscard(true); }, []);
   useAdminMembersBlacklistUnsavedChangesGuard(isDirty && open, isSubmitting, handleBlockedNavigation);
-
-  const requestClose = () => {
-    if (isDirty) {
-      setConfirmDiscard(true);
-      return;
-    }
-    onOpenChange(false);
-  };
+  const requestClose = () => { if (isDirty) { setConfirmDiscard(true); return; } onOpenChange(false); };
   const discardDraft = () => {
     setConfirmDiscard(false);
     reset(ADMIN_BLACKLIST_EMPTY_FORM);
@@ -180,8 +180,27 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="admin-blacklist-member-id" className="admin-label">{tl('MEMBER_ID_LABEL', 'Member ID')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL_UUID', 'Optional UUID')})</span></label>
-              <input maxLength={36} id="admin-blacklist-member-id" {...register('memberId')} placeholder={tl('MEMBER_ID_PLACEHOLDER', 'Link exact member UUID')} className="admin-input font-mono" aria-invalid={Boolean(errors.memberId)} aria-describedby={errors.memberId ? 'admin-blacklist-member-id-error' : undefined} />
+              <label htmlFor="admin-blacklist-member-id" className="admin-label">{tl('MEMBER_ID_LABEL', 'Link Member')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL', 'Optional')})</span></label>
+              <SearchableCombobox
+                id="admin-blacklist-member-id"
+                value={selectedMemberId}
+                search={memberSearch}
+                onSearchChange={setMemberSearch}
+                onChange={(val) => {
+                  setValue('memberId', val, { shouldDirty: true, shouldValidate: true });
+                  const found = memberOptions.find((m) => m.id === val) ?? null;
+                  setSelectedMemberCache(found);
+                  if (found && !watch('name')) setValue('name', found.name, { shouldDirty: true });
+                }}
+                options={(selectedMemberCache && !memberOptions.some((m) => m.id === selectedMemberCache.id) ? [selectedMemberCache, ...memberOptions] : memberOptions).map((m) => ({
+                  value: m.id,
+                  label: `${m.name}${m.smartId ? ` (${m.smartId})` : ''}`,
+                }))}
+                placeholder="Search & link member (optional)..."
+                searchPlaceholder="Search student name or Smart ID..."
+                clearable={true}
+                countLabel="students"
+              />
               {errors.memberId && <p id="admin-blacklist-member-id-error" className="admin-error" role="alert">{errors.memberId.message}</p>}
             </div>
             <div>
@@ -192,7 +211,7 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
             {selectedBanDuration && selectedBanDuration !== 'PERMANENT' && (
               <div>
                 <label htmlFor="admin-blacklist-valid-until" className="admin-label">{tl('BAN_VALID_UNTIL_LABEL', 'Ban Valid Until')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL', 'Optional')})</span></label>
-                <input type="date" id="admin-blacklist-valid-until" {...register('banValidUntil')} className="admin-input" aria-invalid={Boolean(errors.banValidUntil)} aria-describedby={errors.banValidUntil ? 'admin-blacklist-valid-until-error' : undefined} />
+                <input type="date" id="admin-blacklist-valid-until" min={selectedIncidentDate || undefined} {...register('banValidUntil')} className="admin-input" aria-invalid={Boolean(errors.banValidUntil)} aria-describedby={errors.banValidUntil ? 'admin-blacklist-valid-until-error' : undefined} />
                 {errors.banValidUntil && <p id="admin-blacklist-valid-until-error" className="admin-error" role="alert">{errors.banValidUntil.message}</p>}
               </div>
             )}

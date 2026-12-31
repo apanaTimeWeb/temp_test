@@ -24,16 +24,18 @@ export async function fetchAdminMemberMetadataOptions(
   kind?: AdminMemberMetadataOptionKind,
 ): Promise<AdminMemberMetadataOptionDto[]> {
   const qs = kind ? `?kind=${encodeURIComponent(kind)}` : '';
-  try {
-    const res = await apiFetch<AdminMemberMetadataOptionDto[]>(
-      `${ADMIN_MEMBERS_DIRECTORY_API.METADATA_OPTIONS}${qs}`,
-      { method: 'GET' },
-    );
-    if (!res || !res.success || !Array.isArray(res.data)) return [];
-    return res.data;
-  } catch {
-    return [];
+  const res = await apiFetch<AdminMemberMetadataOptionDto[]>(
+    `${ADMIN_MEMBERS_DIRECTORY_API.METADATA_OPTIONS}${qs}`,
+    { method: 'GET' },
+  );
+  if (!res || !res.success || !Array.isArray(res.data)) {
+    throw new ApiResponseError(res?.message || 'Failed to load metadata options.', {
+      errorCode: res && !res.success ? res.errorCode : undefined,
+      statusCode: res && !res.success ? res.statusCode : undefined,
+      requestId: res?.requestId,
+    });
   }
+  return res.data;
 }
 
 export async function createAdminMemberMetadataOption(
@@ -82,16 +84,18 @@ export async function deleteAdminMemberMetadataOption(
 }
 
 export async function fetchAdminMemberRenewalReminders(): Promise<AdminMemberRenewalReminderDto[]> {
-  try {
-    const res = await apiFetch<AdminMemberRenewalReminderDto[]>(
-      ADMIN_MEMBERS_DIRECTORY_API.RENEWAL_REMINDERS,
-      { method: 'GET' },
-    );
-    if (!res || !res.success || !Array.isArray(res.data)) return [];
-    return res.data;
-  } catch {
-    return [];
+  const res = await apiFetch<AdminMemberRenewalReminderDto[]>(
+    ADMIN_MEMBERS_DIRECTORY_API.RENEWAL_REMINDERS,
+    { method: 'GET' },
+  );
+  if (!res || !res.success || !Array.isArray(res.data)) {
+    throw new ApiResponseError(res?.message || 'Failed to load renewal reminders.', {
+      errorCode: res && !res.success ? res.errorCode : undefined,
+      statusCode: res && !res.success ? res.statusCode : undefined,
+      requestId: res?.requestId,
+    });
   }
+  return res.data;
 }
 
 export async function recordAdminMemberRenewalReminder(

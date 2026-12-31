@@ -23,6 +23,16 @@ export function localIsoToEpochDay(isoDate: string): number | null {
   if (!m) return null;
   return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000);
 }
+export function addIsoCalendarDays(isoDate: string, days: number): string | null {
+  const base = localIsoToEpochDay(isoDate);
+  if (base === null || !Number.isFinite(days)) return null;
+  const d = new Date((base + Math.round(days)) * 86_400_000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+export function diffIsoCalendarDays(startIso: string, endIso: string): number | null {
+  const a = localIsoToEpochDay(startIso); const b = localIsoToEpochDay(endIso);
+  return a === null || b === null ? null : b - a;
+}
 
 /** Checks whether expiryIso is within [0, maxDays] calendar days of local today. */
 export function isExpiryWithinDays(expiryIso: string, maxDays: number): boolean {

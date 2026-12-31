@@ -24,7 +24,9 @@ export interface SeatMatrixRow {
   readonly student_name: string | null;
   readonly student_gender: string | null;
   readonly smart_id: string | null;
+  readonly shift_id?: string | null;
   readonly shift_name: string | null;
+  readonly additional_shift_ids?: string[] | string | null;
   readonly expiry_date: string | null;
   readonly is_expiring: boolean;
 }

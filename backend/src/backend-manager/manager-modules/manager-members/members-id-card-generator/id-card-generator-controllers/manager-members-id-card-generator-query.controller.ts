@@ -67,6 +67,18 @@ export class ManagerMembersIdCardGeneratorQueryController {
     return result;
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch shifts for ID card filtering' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerIdCardListQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, query.branchId, extractVerifiedActor(req));
+  }
+
   @Get('candidates')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.READ)

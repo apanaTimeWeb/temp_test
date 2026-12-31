@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminMembersDirectoryMemberMobileCards component owned by admin_members.
 
+import { AdminMembersDirectoryAvatar } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryAvatar';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
@@ -59,6 +60,9 @@ export default function AdminMembersDirectoryMemberMobileCards({
                   aria-label={t('SELECT_MEMBER', { name: member.name })}
                 />
               )}
+              <div className="w-10 h-10 rounded-xl border border-border-focus bg-primary-subtle overflow-hidden flex items-center justify-center shrink-0 font-bold text-xs text-primary-text">
+                <AdminMembersDirectoryAvatar photoUrl={member.photoUrl} name={member.name} sizePx={40} className="w-10 h-10 flex items-center justify-center" />
+              </div>
               <div className="min-w-0">
                 <button type="button" className="text-start font-semibold text-text-primary underline-offset-2 hover:underline hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectMember(member)}>
                   {displayValue(member.name)}

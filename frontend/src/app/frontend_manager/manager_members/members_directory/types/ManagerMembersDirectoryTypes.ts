@@ -39,6 +39,7 @@ export interface ManagerMembersDirectoryRecord {
   emergencyContact?: string;
   referralPoints?: number;
   referredBy?: string;
+  photoUrl?: string | null;
   isFrozen?: boolean;
   leaveDetails?: ManagerMembersDirectoryLeaveDetails;
   documents?: {

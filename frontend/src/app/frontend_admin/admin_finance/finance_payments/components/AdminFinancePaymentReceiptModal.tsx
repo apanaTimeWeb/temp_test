@@ -48,6 +48,8 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
   };
 
   const handleShareWhatsApp = () => {
+    const lateFeeVal = payment.lateFee ?? 0;
+    const baseLine = lateFeeVal > 0 ? `Base Fee: ${formatAdminFinanceApiAmount(payment.amount, currencyCode, amountUnit)}\nLate Fee: ${formatAdminFinanceApiAmount(lateFeeVal, currencyCode, amountUnit)}\n` : '';
     const text =
       `*SMART LIBRARY - PAYMENT RECEIPT*\n` +
       `---------------------------------\n` +
@@ -57,6 +59,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
       `Smart ID: ${payment.smartId}\n` +
       `Branch: ${payment.branch || '—'}\n` +
       `---------------------------------\n` +
+      baseLine +
       `Total Paid: ${formattedAmount}\n` +
       `Mode: ${payment.mode.toUpperCase()}\n` +
       (payment.txnId ? `Txn ID: ${payment.txnId}\n` : '') +

@@ -12,6 +12,8 @@ import type { UpdateManagerMemberProfileDto } from '@/backend-manager/manager-mo
 export interface ResolvedMemberRefs {
   readonly planId: string | null;
   readonly shiftId: string | null;
+  readonly additionalShiftIds: string[];
+  readonly hasShiftUpdate: boolean;
   readonly seatId: string | null;
   readonly lockerId: string | null;
   readonly clearSeat: boolean;
@@ -44,7 +46,7 @@ export async function assertProfilePhoneAllowed(
 }
 
 export async function resolveBranchScopedMemberRefs(
-  manager: EntityManager, libraryId: string, branchId: string,
+  manager: EntityManager, libraryId: string, branchId: string, memberId: string,
   currentSeatId: string | null, currentLockerId: string | null, dto: UpdateManagerMemberProfileDto,
 ): Promise<ResolvedMemberRefs> {
   let planId: string | null = null;
@@ -63,15 +65,25 @@ export async function resolveBranchScopedMemberRefs(
   }
 
   let shiftId: string | null = null;
-  if (dto.shift?.trim()) {
-    const primaryShift = dto.shift.split('+')[0].split('(')[0].trim();
-    const escaped = primaryShift.replaceAll(/[\\%_]/g, '\\$&');
-    const rows = (await manager.query(
-      `SELECT id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
-        AND (LOWER(name) = LOWER($3) OR LOWER(name) LIKE LOWER($4) ESCAPE '\\') LIMIT 1`,
-      [libraryId, branchId, primaryShift, `%${escaped}%`],
-    )) as Array<{ id: string }>;
-    shiftId = rows[0]?.id ?? null;
+  const additionalShiftIds: string[] = [];
+  const hasShiftUpdate = Boolean(dto.shift?.trim());
+  if (hasShiftUpdate && dto.shift) {
+    const tokens = Array.from(new Set(
+      dto.shift.split('+').map((p) => p.split('(')[0].trim()).filter(Boolean),
+    ));
+    const resolvedIds: string[] = [];
+    for (const token of tokens) {
+      const escaped = token.replaceAll(/[\\%_]/g, '\\$&');
+      const rows = (await manager.query(
+        `SELECT id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+          AND (LOWER(name) = LOWER($3) OR LOWER(name) LIKE LOWER($4) ESCAPE '\\')
+          ORDER BY (LOWER(name) = LOWER($3)) DESC, created_at ASC LIMIT 1`,
+        [libraryId, branchId, token, `%${escaped}%`],
+      )) as Array<{ id: string }>;
+      if (rows[0]?.id && !resolvedIds.includes(rows[0].id)) resolvedIds.push(rows[0].id);
+    }
+    shiftId = resolvedIds[0] ?? null;
+    additionalShiftIds.push(...resolvedIds.slice(1));
   }
 
   const clearSeat = Boolean(dto.clearSeat) || dto.seat?.trim().toLowerCase() === 'none';
@@ -83,8 +95,27 @@ export async function resolveBranchScopedMemberRefs(
         LIMIT 1 FOR UPDATE`,
       [libraryId, branchId, dto.seat.trim()],
     )) as Array<{ id: string; status: string }>;
-    if (rows[0] && rows[0].id !== currentSeatId && rows[0].status !== 'FREE') {
-      throw new ManagerMembersDirectoryConflictException('Target seat is not available');
+    if (rows[0] && rows[0].status !== 'FREE') {
+      const requestedShiftIds = [shiftId, ...additionalShiftIds].filter((x): x is string => Boolean(x));
+      if (requestedShiftIds.length > 0 && (rows[0].status === 'OCCUPIED' || rows[0].status === 'EXPIRING')) {
+        const clashes = (await manager.query(
+          `SELECT m.name, sh.name AS shift_name FROM public.admin_members m
+             LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+            WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.seat_id = $3::uuid
+              AND m.id <> $5::uuid
+              AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL
+              AND (m.shift_id = ANY($4::uuid[]) OR COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]) && $4::uuid[])
+            LIMIT 1`,
+          [libraryId, branchId, rows[0].id, requestedShiftIds, memberId],
+        )) as Array<{ name: string; shift_name: string | null }>;
+        if (clashes[0]) {
+          throw new ManagerMembersDirectoryConflictException(
+            `Seat ${dto.seat.trim()} is already occupied in ${clashes[0].shift_name ?? 'selected shift'} by ${clashes[0].name}. Choose a vacant seat.`,
+          );
+        }
+      } else if (rows[0].id !== currentSeatId) {
+        throw new ManagerMembersDirectoryConflictException('Target seat is not available');
+      }
     }
     seatId = rows[0]?.id ?? null;
   }
@@ -104,7 +135,7 @@ export async function resolveBranchScopedMemberRefs(
     lockerId = rows[0]?.id ?? null;
   }
 
-  return { planId, shiftId, seatId, lockerId, clearSeat, clearLocker };
+  return { planId, shiftId, additionalShiftIds, hasShiftUpdate, seatId, lockerId, clearSeat, clearLocker };
 }
 
 export async function swapMemberSeats(

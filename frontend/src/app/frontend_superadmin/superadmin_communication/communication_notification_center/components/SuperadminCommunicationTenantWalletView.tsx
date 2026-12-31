@@ -44,7 +44,13 @@ export function SuperadminCommunicationTenantWalletView() {
     w.tenant.toLowerCase().includes(debouncedSearch.toLowerCase()) || w.plan.toLowerCase().includes(debouncedSearch.toLowerCase())
   );
 
-  const totalPool = wallets.reduce((sum, w) => sum + w.balance, 0);
+  const formatWalletMoney = (amt: number, currency = 'INR') => {
+    const code = (currency || 'INR').trim().toUpperCase();
+    try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: code, maximumFractionDigits: Number.isInteger(amt) ? 0 : 2 }).format(amt); } catch { return `${code} ${amt.toLocaleString('en-IN')}`; }
+  };
+  const poolByCurrency = new Map<string, number>();
+  for (const w of wallets) poolByCurrency.set((w.currency || 'INR').trim().toUpperCase(), (poolByCurrency.get((w.currency || 'INR').trim().toUpperCase()) ?? 0) + w.balance);
+  const totalPoolText = poolByCurrency.size === 0 ? formatWalletMoney(0, 'INR') : Array.from(poolByCurrency.entries()).map(([cur, amt]) => formatWalletMoney(amt, cur)).join(' + ');
   const totalWaCredits = wallets.reduce((sum, w) => sum + w.waCredits, 0);
   const lowBalanceCount = wallets.filter((w) => w.balance < 200).length;
 
@@ -93,7 +99,7 @@ export function SuperadminCommunicationTenantWalletView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
           <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">Total Prepaid Pool</div>
-          <div className="text-2xl font-extrabold text-primary-text font-mono">₹{totalPool.toLocaleString('en-IN')}</div>
+          <div className="text-2xl font-extrabold text-primary-text font-mono">{totalPoolText}</div>
           <div className="text-xs text-text-secondary mt-1">Tenant wallet balances held in escrow</div>
         </div>
 
@@ -169,7 +175,7 @@ export function SuperadminCommunicationTenantWalletView() {
                     </span>
                   </td>
                   <td className="p-3.5 text-right font-mono font-bold text-success-text text-sm">
-                    ₹{w.balance.toLocaleString('en-IN')}
+                    {formatWalletMoney(w.balance, w.currency)}
                   </td>
                   <td className="p-3.5 text-right font-mono text-text-primary">
                     {w.waCredits.toLocaleString('en-IN')} msgs

@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerMembersDirectoryAvatar } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryAvatar';
 import { ManagerMembersDirectoryDocLightbox } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDocLightbox';
 import { ManagerMembersDirectoryEditModal } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryEditModal';
 import { ManagerMembersDirectoryExtendedCards } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryExtendedCards';
@@ -17,7 +18,7 @@ import '@/app/frontend_manager/manager_members/members_directory/components/mana
 import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import type { ManagerMembersDirectoryProfileSectionProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { formatDirectoryLocalIsoDate, DirectoryRequestError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { addIsoCalendarDays, DirectoryRequestError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { normalizeDirectoryWhatsAppPhone, parseDirectoryRupeesToMinor } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
@@ -67,8 +68,7 @@ export function ManagerMembersDirectoryProfileSection({
     if (!member) return;
     let newExpiry = member.expiryDate;
     if (details.extendExpiry && member.expiryDate) {
-      const cur = new Date(member.expiryDate);
-      if (!isNaN(cur.getTime())) { cur.setDate(cur.getDate() + details.days); newExpiry = formatDirectoryLocalIsoDate(cur); }
+      newExpiry = addIsoCalendarDays(member.expiryDate, details.days) ?? member.expiryDate;
     }
     try {
       if (onUpdateStatus) {
@@ -201,9 +201,14 @@ export function ManagerMembersDirectoryProfileSection({
                   onClick={() => setIsZoomed(true)}
                   title="Click to view enlarged photo"
                   aria-label="View enlarged member photo"
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary-subtle border-2 border-primary flex items-center justify-center shrink-0 cursor-pointer hover:border-primary hover:scale-105 motion-safe:transition-all shadow-md group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary-subtle border-2 border-primary overflow-hidden flex items-center justify-center shrink-0 cursor-pointer hover:border-primary hover:scale-105 motion-safe:transition-all shadow-md group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
-                  <Users size={38} className="text-primary-text group-hover:scale-110 motion-safe:transition-transform" />
+                  <ManagerMembersDirectoryAvatar
+                    photoUrl={member.photoUrl}
+                    name={member.name}
+                    sizePx={96}
+                    fallback={<Users size={38} className="text-primary-text group-hover:scale-110 motion-safe:transition-transform" />}
+                  />
                 </button>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-xl sm:text-2xl font-black text-primary-text tracking-tight truncate" title={member.name}>{member.name}</h3>
@@ -265,7 +270,7 @@ export function ManagerMembersDirectoryProfileSection({
           <ManagerMembersDirectoryEditModal member={member} isOpen={isEditModalOpen} tenantScope={tenantScope} onClose={() => setIsEditModalOpen(false)} onSave={handleSaveMember} />
           <ManagerMembersDirectoryGraduateAlumniModal isOpen={isGraduateModalOpen} onClose={() => setIsGraduateModalOpen(false)} member={member} onGraduate={handleGraduateMember} />
           <ManagerMembersDirectoryFreezeModal isOpen={isFreezeModalOpen} onClose={() => setIsFreezeModalOpen(false)} member={member} onConfirmFreeze={handleConfirmFreeze} />
-          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate} />
+          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} photoUrl={member.photoUrl ?? undefined} memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate} />
         </>
       )}
     </section>

@@ -25,7 +25,7 @@ const RawExpenseSchema = z.object({
   receiptUrl: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
-}).strict();
+});
 
 function normalizeMode(raw: string): Expense['mode'] {
   const lower = raw.trim().toLowerCase();
@@ -70,7 +70,7 @@ export const ManagerExpenseItemSchema = RawExpenseSchema.transform((r) => normal
 export const ManagerExpensesListSchema = z
   .union([
     z.array(RawExpenseSchema),
-    z.object({ items: z.array(RawExpenseSchema) }).strict(),
+    z.object({ items: z.array(RawExpenseSchema) }),
   ])
   .transform((payload): Expense[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -79,7 +79,7 @@ export const ManagerExpensesListSchema = z
 
 export const ManagerExpensesBranchInfoSchema = z.object({
   branchId: z.string().nullable().optional(),
-}).strict();
+});
 
 export const ManagerExpensesExportCsvSchema = z.object({
   filename: z.string(),
@@ -87,7 +87,7 @@ export const ManagerExpensesExportCsvSchema = z.object({
   count: z.coerce.number(),
   totalMatching: z.coerce.number().optional(),
   truncated: z.boolean().optional(),
-}).strict();
+});
 
 export const ManagerExpenseCategoriesSchema = z.array(
   z.object({
@@ -101,7 +101,7 @@ export const ManagerExpenseCategoriesSchema = z.array(
 export const ManagerExpenseDeleteResultSchema = z.object({
   id: z.string().optional(),
   deleted: z.boolean().optional(),
-}).strict();
+});
 
 export type ManagerExpensesBranchInfo = z.infer<typeof ManagerExpensesBranchInfoSchema>;
 export type ManagerExpensesExportCsvResult = z.infer<typeof ManagerExpensesExportCsvSchema>;

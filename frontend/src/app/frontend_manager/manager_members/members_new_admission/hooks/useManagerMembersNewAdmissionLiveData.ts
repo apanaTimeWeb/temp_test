@@ -13,12 +13,14 @@ import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/fronte
 import type { ManagerMembersNewAdmissionTenantScope } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionTypes';
 import { buildLiveAdmissionPayload, type LiveAdmissionSubmitParams } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPayloadBuilder';
 import {
+  extractSafeAdmissionServerError,
   nextAdmissionIdempotencyKey,
   resolveAdmissionErrorKey,
 } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from '@/lib/toast';
@@ -98,7 +100,10 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
   const admitMutation = useMutation({
     mutationFn: async (payload: Record<string, unknown>) => {
       const res = await submitManagerNewAdmission(payload, nextAdmissionIdempotencyKey(submitKeyRef, JSON.stringify(payload), createIdempotencyKey));
-      if (!res.success) throw Object.assign(new Error('SUBMIT_FAILED'), { status: res.statusCode, code: res.errorCode });
+      if (!res.success) {
+        const detail = extractSafeAdmissionServerError(res);
+        throw Object.assign(new Error(detail ?? 'SUBMIT_FAILED'), { status: res.statusCode, code: res.errorCode, safeDetail: detail });
+      }
       return res.data;
     },
     onSuccess: async () => {
@@ -112,8 +117,13 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
     onError: (err) => {
       const status = typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' ? err.status : undefined;
       const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : undefined;
+      const safeDetail = typeof err === 'object' && err !== null && 'safeDetail' in err && typeof err.safeDetail === 'string' ? err.safeDetail : undefined;
       logger.warn('Failed to submit new admission', { status, code });
-      toast.error(tErrors(resolveAdmissionErrorKey(status, code, 'SUBMIT_FAILED')), { id: 'new-admission-submit-error' });
+      const errKey = resolveAdmissionErrorKey(status, code, 'SUBMIT_FAILED');
+      const displayMsg = safeDetail && (status === StatusCodes.BAD_REQUEST || status === StatusCodes.CONFLICT || errKey === 'VALIDATION_FAILED' || errKey === 'CONFLICT')
+        ? safeDetail
+        : tErrors(errKey);
+      toast.error(displayMsg, { id: 'new-admission-submit-error' });
     },
   });
 

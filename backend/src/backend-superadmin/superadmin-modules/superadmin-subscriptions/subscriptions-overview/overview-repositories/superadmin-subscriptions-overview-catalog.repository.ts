@@ -104,7 +104,7 @@ export async function queryPlansCatalogAsync(ds: DataSource): Promise<readonly R
     return rows.map((row) => ({
       id: String(row.id ?? ''), name: String(row.name ?? ''), planName: String(row.name ?? ''),
       tierType: String(row.tier_type ?? 'STARTER'), currency: String(row.currency ?? 'INR'),
-      monthlyPriceMinor: Number(row.monthly_minor ?? 0), monthlyPrice: Math.round(Number(row.monthly_minor ?? 0) / 100),
+      monthlyPriceMinor: Number(row.monthly_minor ?? 0), monthlyPrice: Number(row.monthly_minor ?? 0) / 100,
       yearlyPriceMinor: row.yearly_minor != null ? Number(row.yearly_minor) : null,
       halfYearlyPriceMinor: row.half_yearly_minor != null ? Number(row.half_yearly_minor) : null,
       branchLimit: Number(row.branch_limit ?? 1), maxBranches: Number(row.branch_limit ?? 1),

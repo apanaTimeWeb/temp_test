@@ -8,8 +8,8 @@ import type {
   IdCardSide,
   ManagerMembersIdCardGeneratorStudentIdCardProps,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
+import { ManagerMembersIdCardPhoto } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardPhoto';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 export type { IdCardData, IdCardSide, ManagerMembersIdCardGeneratorStudentIdCardProps };
@@ -82,7 +82,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
           ? 'Suspended'
           : data.status === 'Expired'
             ? 'Expired'
-            : 'Verified Active';
+            : 'Active Member';
     const vSub =
       data.status === 'Blocked'
         ? 'Access Denied'
@@ -132,19 +132,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
         {/* Card Profile */}
         <div className="card-profile">
           <div className="card-photo">
-            {data.avatar ? (
-              <Image
-                src={data.avatar}
-                alt={data.name}
-                width={96}
-                height={96}
-                unoptimized
-                className="w-full h-full object-cover rounded-[inherit]"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              initials
-            )}
+            <ManagerMembersIdCardPhoto src={data.avatar} alt={data.name} initials={initials} />
           </div>
           <div className="card-identity">
             <div className="card-name" title={data.name}>{data.name}</div>

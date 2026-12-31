@@ -102,7 +102,7 @@ export async function queryAdminDashboardReports(
             END AS capacity,
             (SELECT COUNT(*)::int FROM public.admin_members m
               WHERE m.library_id = $1::uuid AND m.branch_id = sh.branch_id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
-                AND m.shift_id = sh.id${branchFilterShift}) AS active_members
+                AND (m.shift_id = sh.id OR sh.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])))${branchFilterShift}) AS active_members
        FROM public.admin_shifts sh
        LEFT JOIN public.branches b ON b.id = sh.branch_id AND b.library_id = sh.library_id AND b.deleted_at IS NULL
        LEFT JOIN LATERAL (

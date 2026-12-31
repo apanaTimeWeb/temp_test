@@ -71,6 +71,19 @@ export class AdminFinancePaymentsQueryController {
     return query.format === 'rag' ? mapAdminFinancePaymentsListToRag(res) : res;
   }
 
+  @Get('member-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
+  @ApiOperation({ summary: 'List branch members for manual fee payment selector' })
+  listMemberOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query('branchId') branchId?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.service.listMemberOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), search);
+  }
+
   @Get('fines-waivers')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)

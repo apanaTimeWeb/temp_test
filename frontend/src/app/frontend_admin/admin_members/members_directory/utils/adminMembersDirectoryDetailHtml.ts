@@ -58,7 +58,7 @@ function buildReceiptHtml(member: AdminMembersMember, receipt: ReceiptPreview, a
       <tr><th>Transaction Ref</th><td>${esc(receipt.ref || '—')}</td></tr>
       <tr><th>Net Amount Settled</th><td class="val">${esc(receipt.amount)}</td></tr>
     </table>
-    <div class="verified">Confirmed &amp; Reconciled in Central Treasury Ledger</div>`;
+    <div class="verified">Recorded in Library Ledger (Ref: ${esc(receipt.ref || safeId)})</div>`;
   return wrapHtml(`Receipt - ${safeId}`, body, autoPrint);
 }
 

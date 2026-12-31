@@ -11,6 +11,9 @@ interface ManagerAttendanceMonthlyHistoryToolbarProps {
   currentMonthId: string;
   selectedMonth: string;
   onSelectMonth: (monthId: string) => void;
+  customStartDate?: string;
+  customEndDate?: string;
+  onCustomDateChange?: (startDate: string, endDate: string) => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   selectedShift: string;
@@ -35,6 +38,9 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
   currentMonthId,
   selectedMonth,
   onSelectMonth,
+  customStartDate = '',
+  customEndDate = '',
+  onCustomDateChange,
   searchQuery,
   onSearchChange,
   selectedShift,
@@ -75,6 +81,37 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
               </button>
             );
           })}
+          {onCustomDateChange && (
+            <div className="flex items-center gap-1.5 pl-2 border-l border-border shrink-0">
+              <label htmlFor="att-hist-from" className="text-xs text-text-secondary whitespace-nowrap">From</label>
+              <input
+                id="att-hist-from"
+                type="date"
+                value={customStartDate}
+                max={customEndDate || undefined}
+                onChange={(e) => onCustomDateChange(e.target.value, customEndDate)}
+                className="min-h-11 rounded-lg border border-border bg-input px-2 text-xs text-text-primary"
+              />
+              <label htmlFor="att-hist-to" className="text-xs text-text-secondary whitespace-nowrap">To</label>
+              <input
+                id="att-hist-to"
+                type="date"
+                value={customEndDate}
+                min={customStartDate || undefined}
+                onChange={(e) => onCustomDateChange(customStartDate, e.target.value)}
+                className="min-h-11 rounded-lg border border-border bg-input px-2 text-xs text-text-primary"
+              />
+              {(customStartDate || customEndDate) && (
+                <button
+                  type="button"
+                  onClick={() => onCustomDateChange('', '')}
+                  className="min-h-11 px-2 rounded-lg border border-border text-xs text-text-secondary hover:bg-surface-hover cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-auto">

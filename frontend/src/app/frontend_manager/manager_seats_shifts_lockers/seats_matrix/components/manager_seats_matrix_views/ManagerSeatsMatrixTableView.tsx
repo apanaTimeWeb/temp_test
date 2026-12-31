@@ -114,7 +114,7 @@ export function ManagerSeatsMatrixTableView({
                 </td>
               </tr>
             ) : (
-              paginatedTableSeats.map((seat, idx) => (
+              Array.from(new Map(paginatedTableSeats.map((s) => [s.uuid || s.id, s])).values()).map((seat, idx) => (
                 <tr key={`${seat.uuid || seat.id}-${seat.shiftId || seat.shift || ''}-${seat.smartId || idx}`} className="border-b border-border hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="py-3 px-4 font-mono font-bold text-text-primary">{seat.id}</td>
                   <td className="py-3 px-4 text-text-secondary text-xs">{seat.wing || '—'}</td>

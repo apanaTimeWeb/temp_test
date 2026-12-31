@@ -2,6 +2,7 @@
 
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
 import {
+  buildIdCardWhatsAppMessage,
   formatIdCardDisplayPhone,
   normalizeIdCardWhatsAppPhone,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
@@ -58,14 +59,13 @@ export function ManagerMembersIdCardBulkDispatchModal({
     const user = getCurrentUser('manager');
     const orgLabel = (student.brandName ?? '').trim() || user?.libraryName?.trim() || (student.branch ?? '').trim() || user?.branchName?.trim() || 'Library Administration';
 
-    const rawMessage =
-      `Hello ${student.name},\nYour ${orgLabel} Smart ID Card is ready! 🪪\n\n` +
-      `• Smart ID: ${student.smartId}\n` +
-      `• Shift: ${student.shift}\n` +
-      `• Assigned Seat: ${student.seat}\n` +
-      `• Plan: ${student.plan}\n\n` +
-      `${customNote}\n\n` +
-      `— ${orgLabel}`;
+    const rawMessage = buildIdCardWhatsAppMessage({
+      name: student.name, orgLabel, smartId: student.smartId,
+      branch: student.branch || user?.branchName, shift: student.shift, seat: student.seat,
+      locker: student.locker, plan: student.plan, status: student.status,
+      joined: student.joined, expiryDate: student.expiryDate,
+      helpdeskPhone: student.helpdeskPhone, footerNote: customNote,
+    });
     const message = encodeURIComponent(rawMessage);
 
     const url = `https://wa.me/${targetPhone}?text=${message}`;

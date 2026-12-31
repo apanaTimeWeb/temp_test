@@ -7,7 +7,7 @@ ManagerMembersIdCardGeneratorStudentIdCardProps
 import { ManagerMembersIdCardGeneratorBarcodeStripes, ManagerMembersIdCardGeneratorQrSvg } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorQrSvgs';
 import { ManagerMembersIdCardGeneratorSideToggle } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorSideToggle';
 import { ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack';
-import Image from 'next/image';
+import { ManagerMembersIdCardPhoto } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardPhoto';
 import { useEffect,useState } from 'react';
 
 function maskPhone(phone?: string | null): string {
@@ -63,7 +63,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
         ? '⚠ Suspended'
         : data.status === 'Expired'
           ? '✕ Expired'
-          : '🛡️ Verified';
+          : 'Active';
   const vSub =
     data.status === 'Blocked'
       ? 'Access Denied'
@@ -113,11 +113,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
         <div className="qtr-profile-row">
           <div className="qtr-photo-frame">
             <div className="qtr-photo">
-              {data.avatar ? (
-                <Image src={data.avatar} alt={data.name} width={96} height={96} unoptimized className="w-full h-full object-cover rounded-[inherit]" referrerPolicy="no-referrer" />
-              ) : (
-                initials
-              )}
+              <ManagerMembersIdCardPhoto src={data.avatar} alt={data.name} initials={initials} />
             </div>
             <div className="qtr-live-dot" aria-hidden="true" />
           </div>

@@ -8,6 +8,7 @@ export const ADMIN_FINANCE_PAYMENTS_ROUTES = {
 /** API paths are the exact endpoints already used by the module-owned API adapter. */
 export const ADMIN_FINANCE_PAYMENTS_API = {
   LIST: '/api/v1/admin/finance/payments',
+  MEMBER_OPTIONS: '/api/v1/admin/finance/payments/member-options',
   REVERSE: (paymentId: string) => `/api/v1/admin/finance/payments/${encodeURIComponent(paymentId)}/reverse`,
   FINES_WAIVERS: '/api/v1/admin/finance/payments/fines-waivers',
 } as const;

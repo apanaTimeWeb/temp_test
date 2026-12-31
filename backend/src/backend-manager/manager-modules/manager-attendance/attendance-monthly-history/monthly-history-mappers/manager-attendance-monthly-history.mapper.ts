@@ -74,10 +74,10 @@ export function buildMemberMonthlySummary(
       const mins = computeStudyMinutes(row.in_time, row.out_time);
       if (st === 'present') {
         presentDays += 1;
-        if (isEligibleDay) eligibleWorkingDays += 1;
+        eligibleWorkingDays += 1;
       } else if (st === 'late') {
         lateDays += 1;
-        if (isEligibleDay) eligibleWorkingDays += 1;
+        eligibleWorkingDays += 1;
       } else if (st === 'leave') {
         leaveDays += 1;
       } else if (st === 'holiday') {

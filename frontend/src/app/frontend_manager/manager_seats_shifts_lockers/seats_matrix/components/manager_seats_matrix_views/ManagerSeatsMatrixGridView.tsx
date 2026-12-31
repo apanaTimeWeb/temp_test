@@ -2,7 +2,7 @@
 
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
 import type { SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { matchesSeatShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
+import { isSeatBookedForShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { Armchair, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -109,7 +109,7 @@ export function ManagerSeatsMatrixGridView({
           </div>
         ) : (
           <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5 sm:gap-3">
-            {visibleGridSeats.map((seat, idx) => {
+            {Array.from(new Map(visibleGridSeats.map((s) => [s.uuid || s.id, s])).values()).map((seat, idx) => {
               const isMatch =
                 query &&
                 (seat.id.toLowerCase().includes(query) ||
@@ -187,28 +187,41 @@ export function ManagerSeatsMatrixGridView({
                         const letter = (branchShift.name.trim()[0] || '?').toUpperCase();
                         const isMaint = seat.status === 'maintenance' || seat.status === 'broken';
                         const isReserved = seat.status === 'reserved';
-                        const isOccupiedSeat = seat.status === 'occupied' || seat.status === 'expiring';
-                        const isBooked = isOccupiedSeat && matchesSeatShift(seat, branchShift.name);
-                        const isExclusiveBlocked = isOccupiedSeat && !isBooked;
                         const titleTime =
                           branchShift.startTime && branchShift.endTime
                             ? `${branchShift.name} (${formatTime12h(branchShift.startTime)}–${formatTime12h(branchShift.endTime)})`
                             : branchShift.name;
-
+                        const isOccupiedSeat = seat.status === 'occupied' || seat.status === 'expiring';
+                        const isBooked = isOccupiedSeat && isSeatBookedForShift(seat, branchShift.name);
+                        const isExclusiveBlocked = false;
+                        const occupantEntry = Object.entries(seat.shiftAllocations ?? {}).find(([k]) => k.trim().toLowerCase() === branchShift.name.trim().toLowerCase())?.[1];
+                        const chipTitle = isMaint
+                          ? tManagerUi('grid_shift_unavailable', { time: titleTime })
+                          : isReserved
+                            ? tManagerUi('grid_shift_reserved', { time: titleTime })
+                            : isBooked
+                              ? `${titleTime}${occupantEntry?.student ? ` — ${occupantEntry.student}` : ''}`
+                              : tManagerUi('grid_shift_vacant', { time: titleTime });
                         return (
                           <span
                             key={branchShift.id}
-                            title={
-                              isMaint
-                                ? tManagerUi('grid_shift_unavailable', { time: titleTime })
-                                : isReserved
-                                  ? tManagerUi('grid_shift_reserved', { time: titleTime })
-                                  : isBooked
-                                    ? tManagerUi('grid_shift_booked', { time: titleTime })
-                                    : isExclusiveBlocked
-                                      ? tManagerUi('grid_shift_exclusive', { time: titleTime })
-                                      : tManagerUi('grid_shift_vacant', { time: titleTime })
-                            }
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const focused: SeatData = occupantEntry
+                                ? { ...seat, student: occupantEntry.student, smartId: occupantEntry.smartId, studentGender: occupantEntry.studentGender, expiry: occupantEntry.expiry, shift: branchShift.name }
+                                : { ...seat, shift: branchShift.name };
+                              onSelectSeat(focused);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onSelectSeat(occupantEntry ? { ...seat, student: occupantEntry.student, smartId: occupantEntry.smartId, shift: branchShift.name } : { ...seat, shift: branchShift.name });
+                              }
+                            }}
+                            title={chipTitle}
                             className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
                               isMaint
                                 ? 'bg-surface text-text-secondary border border-border opacity-50'

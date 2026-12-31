@@ -104,11 +104,27 @@ export class ManagerAttendanceMonthlyHistoryService {
     try {
       const clock = await this.repository.resolveTenantBusinessClock(ds.manager, validLibraryId);
       const month = explicitMonth ?? clock.businessMonth;
+      const startDate = query.startDate?.trim() || undefined;
+      const endDate = query.endDate?.trim() || undefined;
+      if ((startDate && !endDate) || (!startDate && endDate)) {
+        throw new ManagerAttendanceMonthlyHistoryValidationException('Both startDate and endDate are required for custom range');
+      }
+      if (startDate && endDate) {
+        if (startDate > endDate) {
+          throw new ManagerAttendanceMonthlyHistoryValidationException('startDate cannot be after endDate');
+        }
+        const spanDays = Math.floor((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86_400_000) + 1;
+        if (!Number.isFinite(spanDays) || spanDays > 93) {
+          throw new ManagerAttendanceMonthlyHistoryValidationException('Custom date range cannot exceed 93 days');
+        }
+      }
       const result = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, {
         branchId: validBranchId,
         memberId: validMemberId,
         smartId: query.smartId,
         month,
+        startDate,
+        endDate,
         businessDate: clock.businessDate,
         page: query.page,
         limit: query.limit,
@@ -138,6 +154,20 @@ export class ManagerAttendanceMonthlyHistoryService {
     const validBranchId = this.resolveBranchId(query.branchId, actor);
     const validMemberId = query.memberId?.trim() ? this.assertUuid(query.memberId, 'memberId') : undefined;
     const explicitMonth = this.assertMonth(query.month);
+    const startDate = query.startDate?.trim() || undefined;
+    const endDate = query.endDate?.trim() || undefined;
+    if ((startDate && !endDate) || (!startDate && endDate)) {
+      throw new ManagerAttendanceMonthlyHistoryValidationException('Both startDate and endDate are required for custom range');
+    }
+    if (startDate && endDate) {
+      if (startDate > endDate) {
+        throw new ManagerAttendanceMonthlyHistoryValidationException('startDate cannot be after endDate');
+      }
+      const spanDays = Math.floor((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86_400_000) + 1;
+      if (!Number.isFinite(spanDays) || spanDays > 93) {
+        throw new ManagerAttendanceMonthlyHistoryValidationException('Custom date range cannot exceed 93 days');
+      }
+    }
     const ds = this.assertDb();
     try {
       const clock = await this.repository.resolveTenantBusinessClock(ds.manager, validLibraryId);
@@ -151,6 +181,8 @@ export class ManagerAttendanceMonthlyHistoryService {
           memberId: validMemberId,
           smartId: query.smartId,
           month,
+          startDate,
+          endDate,
           businessDate: clock.businessDate,
           page,
           limit: MANAGER_MONTHLY_HISTORY_EXPORT_PAGE_SIZE,
@@ -162,12 +194,13 @@ export class ManagerAttendanceMonthlyHistoryService {
       }
       const bounded = rows.slice(0, MANAGER_MONTHLY_HISTORY_MAX_EXPORT_ROWS);
       const truncated = totalMatching > bounded.length || rows.length > bounded.length;
-      const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Month', 'Present', 'Absent', 'Late', 'Leave', 'Rate %', 'Study Hours'].join(',');
+      const rangeLabel = startDate && endDate ? `${startDate}-to-${endDate}` : month;
+      const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Period', 'Present', 'Absent', 'Late', 'Leave', 'Rate %', 'Study Hours'].join(',');
       const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.studentName), escapeCsvCell(r.shift), escapeCsvCell(r.seat), escapeCsvCell(r.month), String(r.presentDays), String(r.absentDays), String(r.lateDays), String(r.leaveDays ?? 0), `${r.attendanceRate}%`, String(r.totalStudyHours)].join(','));
       return {
         success: true,
         message: MANAGER_MONTHLY_HISTORY_MESSAGES.EXPORTED,
-        data: { filename: `manager-monthly-attendance-${month}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length, totalMatching, truncated },
+        data: { filename: `manager-monthly-attendance-${rangeLabel}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length, totalMatching, truncated },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

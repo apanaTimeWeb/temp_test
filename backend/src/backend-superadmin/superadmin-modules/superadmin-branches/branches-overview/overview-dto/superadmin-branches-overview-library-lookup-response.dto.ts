@@ -14,6 +14,7 @@ export interface SuperadminBranchesOverviewLibraryLookupItemDto {
   readonly plan: string;
   readonly planName: string;
   readonly planTier: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
+  readonly planActive?: boolean;
   readonly subscriptionStatus: string;
   readonly maxBranchesAllowed: number;
   readonly branchLimit: number | null;

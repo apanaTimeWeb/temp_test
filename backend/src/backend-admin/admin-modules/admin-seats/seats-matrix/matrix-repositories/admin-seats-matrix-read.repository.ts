@@ -61,14 +61,20 @@ export async function querySeatMatrix(
                   )
                 ) AS shift_allocations
            FROM (
-             SELECT DISTINCT ON (mem_inner.shift_id) mem_inner.id, mem_inner.name, mem_inner.member_code,
-                    mem_inner.phone, mem_inner.shift_id, mem_inner.plan_id, mem_inner.locker_id,
+             SELECT DISTINCT ON (eff.shift_id) mem_inner.id, mem_inner.name, mem_inner.member_code,
+                    mem_inner.phone, eff.shift_id, mem_inner.plan_id, mem_inner.locker_id,
                     mem_inner.join_date, mem_inner.expiry_date, mem_inner.library_id
                FROM public.admin_members mem_inner
+               CROSS JOIN LATERAL UNNEST(
+                 CASE
+                   WHEN mem_inner.shift_id IS NOT NULL THEN ARRAY[mem_inner.shift_id] || COALESCE(mem_inner.additional_shift_ids, '{}'::uuid[])
+                   ELSE COALESCE(mem_inner.additional_shift_ids, '{}'::uuid[])
+                 END
+               ) AS eff(shift_id)
               WHERE mem_inner.seat_id = s.id AND mem_inner.library_id = s.library_id AND mem_inner.branch_id = s.branch_id
                 AND mem_inner.status = 'ACTIVE'::public.admin_members_status_enum AND mem_inner.deleted_at IS NULL
-                AND mem_inner.shift_id IS NOT NULL
-              ORDER BY mem_inner.shift_id, mem_inner.created_at DESC, mem_inner.id DESC
+                AND eff.shift_id IS NOT NULL
+              ORDER BY eff.shift_id, mem_inner.created_at DESC, mem_inner.id DESC
            ) mem_a
            JOIN public.admin_shifts sh_a
              ON sh_a.id = mem_a.shift_id AND sh_a.library_id = mem_a.library_id AND sh_a.deleted_at IS NULL

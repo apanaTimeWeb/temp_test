@@ -12,6 +12,7 @@ import { useMemo } from 'react';
 
 export function useManagerMembersDirectoryAllEditOptions(
   scope: ManagerMembersDirectoryTenantScope = {},
+  includeMemberId?: string,
 ): ManagerMembersDirectoryEditOptionsResult {
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
@@ -19,9 +20,9 @@ export function useManagerMembersDirectoryAllEditOptions(
   );
 
   const query = useQuery({
-    queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.editOptions(tenantScope),
+    queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.editOptions(tenantScope, includeMemberId),
     queryFn: async (): Promise<ManagerMembersDirectoryEditOptionsResult> => {
-      const res = await fetchManagerMembersDirectoryEditOptions();
+      const res = await fetchManagerMembersDirectoryEditOptions(includeMemberId);
       if (!res.success) {
         throw new Error(res.message || 'Unable to load edit options.');
       }

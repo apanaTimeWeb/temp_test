@@ -30,7 +30,7 @@ export const ManagerNavigationNotificationsPayloadSchema = z.union([
       page: z.number().int().min(1).optional(),
       limit: z.number().int().min(1).optional(),
     })
-    .strict(),
+    ,
 ]);
 
 export type ManagerNavigationNotificationRawItem = z.infer<

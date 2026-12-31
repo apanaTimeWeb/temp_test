@@ -61,26 +61,84 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     const countRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_seats s WHERE ${where}`, params)) as Array<{ total: number }>;
     const dateIdx = params.length + 1;
     const rows = (await manager.query(buildSqlQuery1(where, dateIdx, dateIdx + 1, dateIdx + 2), [...params, businessDate, limit, (page - 1) * limit])) as SeatMatrixRow[];
+    const shiftNameMap = await this.loadShiftNameMap(manager, libraryId, filters.branchId);
+    const grouped = this.groupSeatMatrixRows(rows, shiftNameMap);
     const requestedShiftId = filters.shiftId?.trim().toLowerCase();
-    const mapped = rows.map((row) => {
-      const item = ManagerSeatsMatrixMapper.toSeatMatrixItem(row);
-      // Shift-wise occupancy: when viewing a specific shift, seats occupied in a DIFFERENT non-Full-Day shift are FREE (Item 24).
+    const targetShiftName = requestedShiftId ? shiftNameMap.get(requestedShiftId)?.toLowerCase() : undefined;
+    const mapped = grouped.map((item) => {
+      // Shift-wise occupancy: when viewing a specific shift, seats occupied only in a DIFFERENT non-Full-Day shift are FREE.
       if (requestedShiftId && (item.status === 'occupied' || item.status === 'expiring')) {
-        const seatShiftId = String((row as { shift_id?: string | null }).shift_id ?? '').trim().toLowerCase();
-        const isFullDay = /\bfull[\s_-]*day\b/i.test(String(item.shift ?? ''));
-        if (seatShiftId && seatShiftId !== requestedShiftId && !isFullDay) {
-          return { ...item, status: 'free' as const, student: undefined, shift: undefined, expiry: undefined };
+        const entries = Object.entries(item.shiftAllocations ?? {});
+        const match = entries.find(([k]) => {
+          const lk = k.trim().toLowerCase();
+          return (targetShiftName && lk === targetShiftName) || /\bfull[\s_-]*day\b/i.test(lk);
+        });
+        if (match) {
+          const a = match[1];
+          return { ...item, status: a.status ?? item.status, student: a.student, studentName: a.student, smartId: a.smartId, studentGender: a.studentGender, expiry: a.expiry, shift: match[0] };
         }
+        return { ...item, status: 'free' as const, student: undefined, studentName: undefined, smartId: undefined, studentGender: undefined, shift: undefined, expiry: undefined };
       }
       return item;
     });
     return { items: mapped, total: countRows[0]?.total ?? 0, page, limit };
   }
 
+  protected async loadShiftNameMap(manager: EntityManager, libraryId: string, branchId?: string): Promise<Map<string, string>> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL${branchId ? ' AND branch_id = $2::uuid' : ''}`,
+      branchId ? [libraryId, branchId] : [libraryId],
+    )) as Array<{ id: string; name: string }>;
+    const map = new Map<string, string>();
+    for (const r of rows) if (r.id && r.name) map.set(r.id.toLowerCase(), r.name);
+    return map;
+  }
+
+  protected groupSeatMatrixRows(rows: SeatMatrixRow[], shiftNameMap: Map<string, string>): ManagerSeatMatrixItemDomain[] {
+    const bySeat = new Map<string, ManagerSeatMatrixItemDomain>();
+    for (const row of rows) {
+      const base = ManagerSeatsMatrixMapper.toSeatMatrixItem(row);
+      const existing = bySeat.get(row.uuid);
+      const allocs: Record<string, NonNullable<ManagerSeatMatrixItemDomain['shiftAllocations']>[string]> = existing?.shiftAllocations ? { ...existing.shiftAllocations } : {};
+      if (row.student_name) {
+        const entry = {
+          student: row.student_name, studentName: row.student_name,
+          ...(row.smart_id ? { smartId: row.smart_id } : {}),
+          ...(base.studentGender ? { studentGender: base.studentGender } : {}),
+          ...(row.expiry_date ? { expiry: row.expiry_date } : {}),
+          status: base.status,
+        };
+        const shiftKeys: string[] = [];
+        if (row.shift_name?.trim()) shiftKeys.push(row.shift_name.trim());
+        const extraRaw = row.additional_shift_ids;
+        const extraList = Array.isArray(extraRaw) ? extraRaw : typeof extraRaw === 'string' && extraRaw.startsWith('[') ? (() => { try { return JSON.parse(extraRaw) as string[]; } catch { return []; } })() : [];
+        for (const sid of extraList) {
+          const nm = shiftNameMap.get(String(sid ?? '').trim().toLowerCase());
+          if (nm && !shiftKeys.includes(nm)) shiftKeys.push(nm);
+        }
+        if (shiftKeys.length === 0) shiftKeys.push('Assigned');
+        for (const sk of shiftKeys) allocs[sk] = entry;
+      }
+      if (!existing) {
+        bySeat.set(row.uuid, { ...base, ...(Object.keys(allocs).length > 0 ? { shiftAllocations: allocs } : {}) });
+      } else {
+        const mergedStatus = existing.status === 'expiring' || base.status === 'expiring' ? 'expiring' : existing.status === 'occupied' || base.status === 'occupied' ? 'occupied' : existing.status;
+        bySeat.set(row.uuid, {
+          ...existing,
+          status: mergedStatus,
+          shift: Object.keys(allocs).length > 1 ? Object.keys(allocs).join(' + ') : existing.shift ?? base.shift,
+          ...(Object.keys(allocs).length > 0 ? { shiftAllocations: allocs } : {}),
+        });
+      }
+    }
+    return Array.from(bySeat.values());
+  }
+
   protected async getSeatMatrixItemById(manager: EntityManager, libraryId: string, seatId: string, businessDate: string): Promise<ManagerSeatMatrixItemDomain> {
     const rows = (await manager.query(buildSqlQuery1(`s.library_id = $1::uuid AND s.id = $2::uuid AND s.deleted_at IS NULL`, 3), [libraryId, seatId, businessDate])) as SeatMatrixRow[];
     if (!rows[0]) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
-    return ManagerSeatsMatrixMapper.toSeatMatrixItem(rows[0]);
+    const shiftNameMap = await this.loadShiftNameMap(manager, libraryId);
+    return this.groupSeatMatrixRows(rows, shiftNameMap)[0];
   }
 
   async listAllocations(

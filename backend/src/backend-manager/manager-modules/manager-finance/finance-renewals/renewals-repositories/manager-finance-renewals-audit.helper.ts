@@ -15,7 +15,7 @@ export function buildRenewalSelectSql(dateParam: string): string {
     COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
     COALESCE(m.due_fee_minor, p.price_minor, 0)::bigint::text AS "dueFeeMinorText",
     m.shift_id::text AS "shiftId",
-    COALESCE(sh.name, 'Full Day') AS "shiftName",
+    COALESCE((SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC) FROM public.admin_shifts sh2 WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))), sh.name, 'Full Day') AS "shiftName",
     COALESCE(sh.monthly_price_minor, 0)::bigint::text AS "shiftMonthlyPriceMinorText",
     COALESCE(s.seat_code, 'Unassigned') AS "seatCode",
     m.expiry_date::text AS "expiryDate",

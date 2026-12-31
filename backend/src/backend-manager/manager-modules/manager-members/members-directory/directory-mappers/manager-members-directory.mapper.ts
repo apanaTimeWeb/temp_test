@@ -39,8 +39,24 @@ export function mapDirectoryUiStatus(raw: string): ManagerMembersDirectoryUiStat
   }
 }
 
+function fmt12h(raw: string | null | undefined): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(raw ?? '').trim());
+  if (!m) return '';
+  const h = Number(m[1]);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${m[2]} ${suffix}`;
+}
+
 export class ManagerMembersDirectoryMapper {
   static toDomain(row: ManagerDirectorySqlRow): ManagerMembersDirectoryDomain {
+    const primaryShift = row.shift_name
+      ? (row.shift_start_time && row.shift_end_time
+          ? `${row.shift_name} (${fmt12h(row.shift_start_time)} – ${fmt12h(row.shift_end_time)})`
+          : row.shift_name)
+      : '';
+    const extraShifts = (row.additional_shift_labels ?? '').trim();
+    const combinedShift = [primaryShift, extraShifts].filter(Boolean).join(' + ') || undefined;
     return {
       id: row.id,
       smartId: row.member_code ?? '',
@@ -52,11 +68,7 @@ export class ManagerMembersDirectoryMapper {
       joinDate: row.join_date ?? '',
       expiryDate: row.expiry_date ?? '',
       seat: row.seat_code ?? undefined,
-      shift: row.shift_name
-        ? (row.shift_start_time && row.shift_end_time
-            ? `${row.shift_name} (${String(row.shift_start_time).slice(0, 5)} – ${String(row.shift_end_time).slice(0, 5)})`
-            : row.shift_name)
-        : undefined,
+      shift: combinedShift,
       locker: row.locker_code ?? undefined,
       address: row.address ?? undefined,
       dob: row.dob ?? undefined,
@@ -76,6 +88,7 @@ export class ManagerMembersDirectoryMapper {
       dueFeeMinor: parseSafeDirectoryMinor(row.due_fee_minor ?? 0, 'dueFeeMinor'),
       referralPoints: Math.max(0, Math.trunc(Number(row.referral_points ?? 0))),
       referredBy: row.referred_by_name ?? undefined,
+      ...(row.photo_storage_key ? { photoUrl: `/api/v1/manager/members/directory/${row.id}/photo` } : {}),
       documents: Array.isArray(row.documents) ? row.documents : [],
     };
   }

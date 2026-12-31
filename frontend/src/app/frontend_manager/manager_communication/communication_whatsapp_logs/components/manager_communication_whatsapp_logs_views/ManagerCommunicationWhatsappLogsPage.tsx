@@ -90,7 +90,10 @@ export default function ManagerCommunicationWhatsappLogsPage(
         if (channelFilter === 'WhatsApp Web (Free)' && kind !== 'web') return false;
         if (channelFilter === 'Unknown' && kind !== 'unknown') return false;
       }
-      const logDate = l.dateTime.slice(0, 10);
+      const parsedLogDt = l.dateTime ? new Date(l.dateTime) : null;
+      const logDate = parsedLogDt && !Number.isNaN(parsedLogDt.getTime())
+        ? `${parsedLogDt.getFullYear()}-${String(parsedLogDt.getMonth() + 1).padStart(2, '0')}-${String(parsedLogDt.getDate()).padStart(2, '0')}`
+        : l.dateTime.slice(0, 10);
       if (dateFrom && logDate < dateFrom) return false;
       if (dateTo && logDate > dateTo) return false;
       if (normalizedSearch && !l.student.toLowerCase().includes(normalizedSearch) && !l.phone.includes(debouncedSearch.trim())) return false;

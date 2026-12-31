@@ -25,7 +25,7 @@ const RawLockerSchema = z.object({
   lostKeyFine: z.number().nullable().optional(),
   lostKeyFineMinor: z.number().nullable().optional(),
   heldDepositMinor: z.number().nullable().optional(),
-}).strict();
+});
 
 export const ManagerLockersManagementItemSchema = RawLockerSchema.transform((row): Locker =>
   mapManagerLockerRow(row),
@@ -39,7 +39,7 @@ export const ManagerLockersManagementListSchema = z
       total: z.number().optional(),
       page: z.number().optional(),
       limit: z.number().optional(),
-    }).strict(),
+    }),
   ])
   .transform((payload): Locker[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -54,7 +54,7 @@ const RawLockerMemberOptionSchema = z.object({
   exam: z.string().nullable().optional(),
   plan: z.string().nullable().optional(),
   lockerId: z.string().nullable().optional(),
-}).strict();
+});
 
 export const ManagerLockersManagementMemberOptionsSchema = z
   .union([
@@ -64,7 +64,7 @@ export const ManagerLockersManagementMemberOptionsSchema = z
       total: z.number().optional(),
       page: z.number().optional(),
       limit: z.number().optional(),
-    }).strict(),
+    }),
   ])
   .transform((payload) => {
     const rows = Array.isArray(payload) ? payload : payload.items;

@@ -2,7 +2,7 @@
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { diffIsoCalendarDays, formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { Check, Clock, PauseCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -55,7 +55,7 @@ export function ManagerMembersDirectoryFreezeModal({
 
   if (!isOpen || !member) return null;
 
-  const calculatedDays = Math.max(1, Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24)));
+  const calculatedDays = Math.max(1, diffIsoCalendarDays(startDate, endDate) ?? 1);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

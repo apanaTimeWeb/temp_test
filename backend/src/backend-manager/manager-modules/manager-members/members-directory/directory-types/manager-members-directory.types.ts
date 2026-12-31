@@ -41,6 +41,8 @@ export interface ManagerDirectorySqlRow {
   readonly shift_name: string | null;
   readonly shift_start_time?: string | null;
   readonly shift_end_time?: string | null;
+  readonly additional_shift_ids?: string[] | null;
+  readonly additional_shift_labels?: string | null;
   readonly locker_code: string | null;
   readonly address: string | null;
   readonly dob: string | null;
@@ -57,13 +59,15 @@ export interface ManagerDirectorySqlRow {
   readonly fee_status?: string | null;
   readonly due_fee_minor?: string | number | null;
   readonly held_deposit_minor?: string | number | null;
+  readonly photo_storage_key?: string | null;
+  readonly photo_mime?: string | null;
   readonly documents: ManagerMembersDirectoryDocumentDomain[] | null;
 }
 
 export interface ManagerDirectoryEditOptions {
   readonly plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
   readonly shifts: Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
-  readonly availableSeats: Array<{ id: string; seatCode: string }>;
+  readonly availableSeats: Array<{ id: string; seatCode: string; occupiedShiftIds?: string[]; occupants?: Array<{ shiftId: string | null; shiftName: string; memberName: string }> }>;
   readonly availableLockers: Array<{ id: string; lockerCode: string }>;
 }
 

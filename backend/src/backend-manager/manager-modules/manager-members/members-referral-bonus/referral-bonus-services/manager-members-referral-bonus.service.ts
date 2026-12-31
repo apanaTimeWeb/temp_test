@@ -194,6 +194,7 @@ export class ManagerMembersReferralBonusService {
     libraryId?: string,
     branchId?: string,
     actor: ManagerReferralActorContext = {},
+    search?: string,
   ): Promise<ApiSuccess<ManagerReferralMemberOption[]>> {
     const validLibraryId = assertRefUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedRefBranch(branchId, actor);
@@ -204,7 +205,7 @@ export class ManagerMembersReferralBonusService {
       }
       return {
         success: true, message: MANAGER_MEMBERS_REFERRAL_BONUS_MESSAGES.MEMBER_OPTIONS,
-        data: await this.repository.listMemberOptions(ds.manager, validLibraryId, scopedBranchId),
+        data: await this.repository.listMemberOptions(ds.manager, validLibraryId, scopedBranchId, search),
         requestId: resolveRefRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

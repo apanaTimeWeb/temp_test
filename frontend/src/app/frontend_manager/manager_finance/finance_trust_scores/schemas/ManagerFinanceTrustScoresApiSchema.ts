@@ -15,7 +15,7 @@ const RawTrustScoreRowSchema = z.object({
   timesChanged: z.coerce.number().nullable().optional(),
   fulfilledCount: z.coerce.number().nullable().optional(),
   badge: z.string().nullable().optional(),
-}).strict();
+});
 
 function normalizeBadge(rawBadge: string | null | undefined): string {
   const lowered = (rawBadge ?? '').trim().toLowerCase();
@@ -47,7 +47,7 @@ export const ManagerFinanceTrustScoreItemSchema = RawTrustScoreRowSchema.transfo
 export const ManagerFinanceTrustScoresListSchema = z
   .union([
     z.array(RawTrustScoreRowSchema),
-    z.object({ items: z.array(RawTrustScoreRowSchema) }).strict(),
+    z.object({ items: z.array(RawTrustScoreRowSchema) }),
   ])
   .transform((payload): TrustScoreStudentRecord[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -58,6 +58,6 @@ export const ManagerFinanceTrustScoresExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).strict();
+});
 
 export type ManagerFinanceTrustScoresExportCsvResult = z.infer<typeof ManagerFinanceTrustScoresExportCsvSchema>;

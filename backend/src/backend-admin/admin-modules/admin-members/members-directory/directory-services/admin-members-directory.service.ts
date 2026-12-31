@@ -15,14 +15,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import { ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY, ADMIN_MEMBERS_DIRECTORY_EVENTS, ADMIN_MEMBERS_DIRECTORY_MESSAGES, MEMBER_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
 import { AdminMembersDirectoryCreateDto, AdminMembersDirectoryGrantWaiverDto, AdminMembersDirectoryUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
-import {
-  AdminMembersDirectoryConflictException,
-  AdminMembersDirectoryDatabaseUnavailableException,
-  AdminMembersDirectoryNotFoundException,
-  AdminMembersDirectoryTransactionFailedException,
-  AdminMembersDirectoryUnauthorizedException,
-  AdminMembersDirectoryValidationException,
-} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
+import { AdminMembersDirectoryConflictException, AdminMembersDirectoryDatabaseUnavailableException, AdminMembersDirectoryNotFoundException, AdminMembersDirectoryTransactionFailedException, AdminMembersDirectoryUnauthorizedException, AdminMembersDirectoryValidationException } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 import { formatMemberDateOnly, isValidMemberCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
 import { AdminMembersDirectoryRepository } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory.repository.js';
 
@@ -265,6 +258,21 @@ export class AdminMembersDirectoryService {
         });
         return { success: true, message: ADMIN_MEMBERS_DIRECTORY_MESSAGES.WAIVER_GRANTED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Downloads private member avatar photo scoped to tenant and optional branch. */
+  async downloadMemberPhoto(libraryId: string | undefined, memberId: string, branchId?: string): Promise<{ buffer: Buffer; mimeType: string; fileName: string }> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const file = await this.repository.readMemberPhoto(ds.manager, validLibraryId, validMemberId, validBranchId);
+      if (!file) throw new AdminMembersDirectoryNotFoundException('Member photo not found');
+      return file;
     } catch (err) {
       this.mapPgError(err);
     }

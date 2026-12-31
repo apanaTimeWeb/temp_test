@@ -137,6 +137,9 @@ export class AdminMembersBlacklistService {
     const branchId = dto.branchId?.toLowerCase() ?? null;
     const banValidUntil = this.assertCalendarDate(dto.banValidUntil, 'banValidUntil');
     const incidentDate = this.assertCalendarDate(dto.incidentDate, 'incidentDate');
+    if (banValidUntil && incidentDate && banValidUntil < incidentDate) {
+      throw new AdminMembersBlacklistValidationException('banValidUntil cannot be earlier than incidentDate');
+    }
     const category = dto.category === 'DISCIPLINE' ? 'INDISCIPLINE_MISCONDUCT' : (dto.category ?? 'OTHER');
     const banDuration = dto.banDuration === 'TEMPORARY' ? 'TEMPORARY_30_DAYS' : (dto.banDuration ?? 'PERMANENT');
     const banScope = dto.banScope ?? 'BRANCH_SPECIFIC';

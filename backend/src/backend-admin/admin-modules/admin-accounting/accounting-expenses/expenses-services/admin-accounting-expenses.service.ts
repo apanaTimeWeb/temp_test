@@ -39,7 +39,12 @@ import {
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-audit.helper.js';
 import { AdminExpenseApprovalStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
-import { executeCreateExpenseCategory } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses-category.helper.js';
+import {
+  executeCreateExpenseCategory,
+  executeDeleteExpenseCategory,
+  executeSeedDefaultExpenseCategories,
+  executeUpdateExpenseCategory,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses-category.helper.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess, ValidationErrorItem } from '@/core/types/api-response.types.js';
@@ -105,6 +110,21 @@ export class AdminAccountingExpensesService {
   /** Creates a tenant-scoped custom expense category. */
   async createCategory(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string, actorRole?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain>> {
     try { return await executeCreateExpenseCategory({ ds: this.assertDb(), repository: this.repository, libraryId: this.assertUuid(libraryId, 'libraryId'), actorId: trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null, actorRole, rawInput }); } catch (err) { this.mapUnexpectedError(err); }
+  }
+
+  /** Updates a tenant-scoped custom expense category. */
+  async updateCategory(libraryId: string | undefined, categoryId: string, rawInput: unknown, trustedActorId?: string, actorRole?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain>> {
+    try { return await executeUpdateExpenseCategory({ ds: this.assertDb(), repository: this.repository, libraryId: this.assertUuid(libraryId, 'libraryId'), categoryId: this.assertUuid(categoryId, 'categoryId'), actorId: trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null, actorRole, rawInput }); } catch (err) { this.mapUnexpectedError(err); }
+  }
+
+  /** Soft-deletes a tenant-scoped expense category guarded against active expense references. */
+  async deleteCategory(libraryId: string | undefined, categoryId: string, trustedActorId?: string, actorRole?: string): Promise<ApiSuccess<{ id: string }>> {
+    try { return await executeDeleteExpenseCategory({ ds: this.assertDb(), repository: this.repository, libraryId: this.assertUuid(libraryId, 'libraryId'), categoryId: this.assertUuid(categoryId, 'categoryId'), actorId: trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null, actorRole }); } catch (err) { this.mapUnexpectedError(err); }
+  }
+
+  /** Idempotently seeds starter expense categories for the tenant library. */
+  async seedDefaultCategories(libraryId: string | undefined, currency?: string, trustedActorId?: string, actorRole?: string): Promise<ApiSuccess<{ createdCount: number; categories: AdminAccountingExpenseCategoryDomain[] }>> {
+    try { return await executeSeedDefaultExpenseCategories({ ds: this.assertDb(), repository: this.repository, libraryId: this.assertUuid(libraryId, 'libraryId'), actorId: trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null, actorRole, currency }); } catch (err) { this.mapUnexpectedError(err); }
   }
 
   /** Lists operating expenses for a tenant/branch with validated pagination, date range, and filters. */

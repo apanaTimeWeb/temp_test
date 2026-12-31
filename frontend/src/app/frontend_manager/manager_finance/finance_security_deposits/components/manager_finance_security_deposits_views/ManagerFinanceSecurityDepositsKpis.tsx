@@ -17,12 +17,26 @@ export function ManagerFinanceSecurityDepositsKpis({
   hasError = false,
 }: ManagerFinanceSecurityDepositsKpisProps) {
   const tUi = useTranslations('manager.manager_security_deposits.ui');
-  // Net held escrow liability: subtract prior deductions on held deposits (MG-P4-U18-B06).
-  const totalEscrow = deposits
-    .filter((d) => d.status === 'held')
-    .reduce((acc, d) => acc + Math.max(0, d.depositAmount - (d.deductionAmount || 0)), 0);
+  const fmtByCurrency = (map: Map<string, number>): string =>
+    map.size === 0
+      ? formatDepositInr(0)
+      : Array.from(map.entries()).map(([ccy, val]) =>
+          ccy === 'INR'
+            ? formatDepositInr(val)
+            : new Intl.NumberFormat('en-US', { style: 'currency', currency: ccy, maximumFractionDigits: 2 }).format(val / 100),
+        ).join(' · ');
+  const escrowByCurr = new Map<string, number>();
+  const deductionsByCurr = new Map<string, number>();
+  for (const d of deposits) {
+    const ccy = String((d as ManagerFinanceSecurityDepositsSampleDeposit & { currency?: string }).currency ?? 'INR').toUpperCase();
+    if (d.status === 'held') {
+      escrowByCurr.set(ccy, (escrowByCurr.get(ccy) ?? 0) + Math.max(0, d.depositAmount - (d.deductionAmount || 0)));
+    }
+    if ((d.deductionAmount || 0) > 0) {
+      deductionsByCurr.set(ccy, (deductionsByCurr.get(ccy) ?? 0) + (d.deductionAmount || 0));
+    }
+  }
   const forfeitedCount = deposits.filter((d) => d.status === 'forfeited').length;
-  const totalDeductions = deposits.reduce((acc, d) => acc + (d.deductionAmount || 0), 0);
   const refundedCount = deposits.filter((d) => d.status === 'refunded').length;
   const isScopedHorizon = Boolean(timeHorizonLabel && timeHorizonLabel !== 'All Time' && timeHorizonLabel !== 'All Deposits');
 
@@ -32,7 +46,7 @@ export function ManagerFinanceSecurityDepositsKpis({
       variant: 'cyan',
       label: tUi('deposits_held'),
       labelCls: 'text-info-text',
-      val: hasError ? '—' : formatDepositInr(totalEscrow),
+      val: hasError ? '—' : fmtByCurrency(escrowByCurr),
       valCls: 'text-info-text',
       chip: isScopedHorizon ? timeHorizonLabel : tUi('held'),
       sub: tUi('review_student_security_deposit_records'),
@@ -56,7 +70,7 @@ export function ManagerFinanceSecurityDepositsKpis({
       variant: 'rose',
       label: tUi('deduction_inr'),
       labelCls: 'text-text-secondary',
-      val: hasError ? '—' : formatDepositInr(totalDeductions),
+      val: hasError ? '—' : fmtByCurrency(deductionsByCurr),
       valCls: 'text-danger-text',
       chip: tUi('deduction'),
       sub: tUi('deduction_reason'),

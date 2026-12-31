@@ -65,6 +65,18 @@ export class ManagerMembersEnquiriesQueryController {
     return result;
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch shifts for enquiry preferred-shift dropdown' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('branchId') branchId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, branchId, extractVerifiedActor(req));
+  }
+
   @Get('branch-context')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)

@@ -6,7 +6,8 @@ import { resolveAdminFinanceReferralsErrorMessage } from '@/app/frontend_admin/a
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { createIdempotencyKey } from '@/lib/api';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { Users2, X } from 'lucide-react';
@@ -34,6 +35,11 @@ export function AdminFinanceReferralsCreateModal({ isOpen, defaultBranchId, bran
   const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
   const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.id ?? '');
   const [referrerMemberId, setReferrerMemberId] = useState('');
+  const [selectedReferrer, setSelectedReferrer] = useState<{ id: string; name: string; smartId: string | null } | null>(null);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [memberOptions, setMemberOptions] = useState<Array<{ id: string; name: string; smartId: string | null }>>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [referredNames, setReferredNames] = useState('');
   const [bonusAmount, setBonusAmount] = useState('');
   const [currency, setCurrency] = useState('INR');
@@ -44,9 +50,27 @@ export function AdminFinanceReferralsCreateModal({ isOpen, defaultBranchId, bran
   useEffect(() => {
     if (isOpen) {
       setBranchId(defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? ''));
-      setReferrerMemberId(''); setReferredNames(''); setBonusAmount(''); setCurrency('INR'); setError(null); intentKeyRef.current = null;
+      setReferrerMemberId(''); setSelectedReferrer(null); setMemberSearch(''); setDebouncedSearch(''); setReferredNames(''); setBonusAmount(''); setCurrency('INR'); setError(null); intentKeyRef.current = null;
     }
   }, [isOpen, defaultBranchId, branches]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const tmr = window.setTimeout(() => setDebouncedSearch(memberSearch.trim()), 300);
+    return () => window.clearTimeout(tmr);
+  }, [isOpen, memberSearch]);
+
+  useEffect(() => {
+    if (!isOpen || !UUID_RE.test(branchId.trim())) { setMemberOptions([]); return; }
+    let cancelled = false;
+    setLoadingMembers(true);
+    const qs = new URLSearchParams({ branchId: branchId.trim() });
+    if (debouncedSearch) qs.set('search', debouncedSearch);
+    void apiFetch<Array<{ id: string; name: string; smartId: string | null }>>(`/api/v1/admin/finance/payments/member-options?${qs.toString()}`, { method: 'GET' })
+      .then((res) => { if (!cancelled && res.success && Array.isArray(res.data)) setMemberOptions(res.data); })
+      .finally(() => { if (!cancelled) setLoadingMembers(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, branchId, debouncedSearch]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -84,7 +108,26 @@ export function AdminFinanceReferralsCreateModal({ isOpen, defaultBranchId, bran
           {error && <p role="alert" className="rounded-lg border border-danger bg-danger-bg p-2.5 text-danger-text font-semibold">{error}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="refc-branch" className="admin-label">{tl('BRANCH_LABEL', 'Branch')} *</label><select id="refc-branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className="admin-input min-h-11" required>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-            <div><label htmlFor="refc-member" className="admin-label">{tl('REFERRER_UUID_LABEL', 'Referrer Member UUID')} *</label><input id="refc-member" value={referrerMemberId} onChange={(e) => setReferrerMemberId(e.target.value)} maxLength={36} placeholder="xxxxxxxx-xxxx-..." className="admin-input font-mono min-h-11" required /></div>
+            <div>
+              <label htmlFor="refc-member" className="admin-label">{tl('REFERRER_MEMBER_LABEL', 'Referrer Student')} *</label>
+              <SearchableCombobox
+                id="refc-member"
+                value={referrerMemberId}
+                search={memberSearch}
+                onSearchChange={setMemberSearch}
+                onChange={(val) => {
+                  setReferrerMemberId(val);
+                  setSelectedReferrer(memberOptions.find((m) => m.id === val) ?? null);
+                }}
+                options={(selectedReferrer && !memberOptions.some((m) => m.id === selectedReferrer.id) ? [selectedReferrer, ...memberOptions] : memberOptions).map((m) => ({
+                  value: m.id,
+                  label: `${m.name}${m.smartId ? ` (${m.smartId})` : ''}`,
+                }))}
+                placeholder={loadingMembers ? 'Loading students...' : 'Select referrer student...'}
+                searchPlaceholder="Search student name or Smart ID..."
+                countLabel="students"
+              />
+            </div>
           </div>
           <div><label htmlFor="refc-names" className="admin-label">{tl('REFERRED_NAMES_LABEL', 'Referred Student Names (comma-separated)')}</label><input id="refc-names" value={referredNames} onChange={(e) => setReferredNames(e.target.value)} placeholder="e.g. Rohan Verma, Sneha Singh" className="admin-input min-h-11" /></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

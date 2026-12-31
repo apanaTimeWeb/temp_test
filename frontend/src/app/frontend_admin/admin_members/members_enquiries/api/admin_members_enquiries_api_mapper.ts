@@ -84,13 +84,24 @@ export function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
     ...(typeof row.lostReason === 'string' && row.lostReason.trim() ? { lostReason: row.lostReason.trim() } : {}),
     ...(typeof row.convertedMemberId === 'string' && row.convertedMemberId.trim() ? { convertedMemberId: row.convertedMemberId.trim() } : {}),
     ...slaFlags,
-    followUps: followUpsRaw.map((f, idx) => ({
-      id: String(f.id ?? idx + 1),
-      date: String(f.followUpDate ?? f.createdAt ?? '').slice(0, 10),
-      time: String(f.createdAt ?? '').slice(11, 16),
-      remark: displayValue(f.remark),
-      by: displayValue(f.byStaff),
-    })),
+    followUps: followUpsRaw.map((f, idx) => {
+      const createdRaw = String(f.createdAt ?? '').trim();
+      const createdDt = createdRaw ? new Date(createdRaw) : null;
+      const validDt = createdDt && !Number.isNaN(createdDt.getTime()) ? createdDt : null;
+      const localDate = validDt
+        ? `${validDt.getFullYear()}-${String(validDt.getMonth() + 1).padStart(2, '0')}-${String(validDt.getDate()).padStart(2, '0')}`
+        : createdRaw.slice(0, 10);
+      const localTime = validDt
+        ? `${String(validDt.getHours()).padStart(2, '0')}:${String(validDt.getMinutes()).padStart(2, '0')}`
+        : createdRaw.slice(11, 16);
+      return {
+        id: String(f.id ?? idx + 1),
+        date: f.followUpDate ? String(f.followUpDate).slice(0, 10) : localDate,
+        time: localTime,
+        remark: displayValue(f.remark),
+        by: displayValue(f.byStaff),
+      };
+    }),
   };
 }
 

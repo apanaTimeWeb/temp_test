@@ -55,9 +55,9 @@ function parseLocalCalendarDate(value: string): Date | null {
 
 export function matchesShiftBucket(shift: string, filter: string): boolean {
   if (filter === 'all') return true;
-  const s = shift.trim().toLowerCase();
-  const f = filter.trim().toLowerCase();
-  return s === f || s.includes(f);
+  const f = filter.trim().toLowerCase().replace(/\s+shift$/i, '');
+  const tokens = shift.split('+').map((part) => part.replace(/\(.*\)/, '').trim().toLowerCase().replace(/\s+shift$/i, '')).filter(Boolean);
+  return tokens.some((tok) => tok === f || tok.startsWith(`${f} `));
 }
 
 export function filterGapRowsByTimeHorizon(

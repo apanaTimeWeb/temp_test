@@ -82,16 +82,16 @@ function mapEventTemplate(
       targetRoles: ['ADMIN', 'MANAGER'],
     };
   }
-  if (eventType === 'ACCOUNTING.EXPENSE.APPROVED' || eventType === 'ACCOUNTING.EXPENSE.REJECTED') {
-    const verb = eventType.endsWith('.APPROVED') ? 'approved' : 'rejected';
+  if (eventType === 'ACCOUNTING.EXPENSE.APPROVED' || eventType === 'ACCOUNTING.EXPENSE.REJECTED' || eventType === 'ACCOUNTING.EXPENSE.DELETED') {
+    const verb = eventType.endsWith('.APPROVED') ? 'approved' : eventType.endsWith('.DELETED') ? 'deleted' : 'rejected';
     return {
-      title: `Expense ${verb === 'approved' ? 'Approved' : 'Rejected'}`,
+      title: `Expense ${verb === 'approved' ? 'Approved' : verb === 'deleted' ? 'Deleted' : 'Rejected'}`,
       message: `An expense record has been ${verb}${suffix}.`,
       category: 'FINANCE',
-      priority: verb === 'rejected' ? 'HIGH' : 'LOW',
-      icon: verb === 'approved' ? '✅' : '⚠️',
+      priority: verb === 'approved' ? 'LOW' : 'HIGH',
+      icon: verb === 'approved' ? '✅' : verb === 'deleted' ? '🗑️' : '⚠️',
       actionLink: '/admin/admin_accounting/accounts_expenses',
-      targetRoles: ['ADMIN', 'MANAGER'],
+      targetRoles: verb === 'deleted' ? ['ADMIN'] : ['ADMIN', 'MANAGER'],
     };
   }
   if (eventType.startsWith('ACCOUNTING.DAILY_SETTLEMENT.')) {

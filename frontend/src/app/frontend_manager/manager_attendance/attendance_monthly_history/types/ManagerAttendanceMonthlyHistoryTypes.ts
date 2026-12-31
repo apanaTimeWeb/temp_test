@@ -58,6 +58,8 @@ export interface StudentMonthlyAttendanceSummary {
 
 export interface ManagerAttendanceMonthlyHistoryQueryParams {
   month?: string;
+  startDate?: string;
+  endDate?: string;
   branchId?: string;
   memberId?: string;
   smartId?: string;

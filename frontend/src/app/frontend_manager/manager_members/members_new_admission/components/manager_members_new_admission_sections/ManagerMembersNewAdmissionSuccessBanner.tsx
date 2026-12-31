@@ -54,20 +54,24 @@ export function ManagerMembersNewAdmissionSuccessBanner({
   const buildWhatsAppMessage = () => {
     const isPartial = student.isPartialPayment && Number(student.balanceDue) > 0;
     const dueNum = Number(student.balanceDue ?? 0);
-    const depositText = student.securityDeposit && Number(student.securityDeposit) > 0
-      ? `• Refundable Security Deposit: ${formatAdmissionInr(Number(student.securityDeposit))} (Held securely in student account)\n`
+    const feePaidNum = Number(student.amountPaid) || 0;
+    const depositNum = Number(student.securityDeposit ?? 0) || 0;
+    const totalCollectedToday = feePaidNum + depositNum;
+    const depositText = depositNum > 0
+      ? `• Refundable Security Deposit: ${formatAdmissionInr(depositNum)} (Held securely in student account)\n` +
+        `• Total Collected Today (Fee + Deposit): ${formatAdmissionInr(totalCollectedToday)} (${student.paymentMode})\n`
       : '';
     const lockerText = student.locker
       ? `• Locker: ${student.locker}${student.lockerRent && Number(student.lockerRent) > 0 ? ` (${formatAdmissionInr(Number(student.lockerRent))}/mo)` : ''}\n`
       : '';
     const shiftLine = student.shiftTiming ? `${student.shift} (${student.shiftTiming})` : student.shift;
-    const totalNum = Number(student.totalPayable) || (Number(student.amountPaid) + Math.max(0, dueNum));
+    const totalNum = Number(student.totalPayable) || (feePaidNum + Math.max(0, dueNum));
     const paymentBreakdown = isPartial
       ? `• Total Fees: ${formatAdmissionInr(totalNum)}\n` +
-        `• Amount Paid Today (Token): ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n` +
+        `• Fee Paid Today (Token): ${formatAdmissionInr(feePaidNum)} (${student.paymentMode})\n` +
         `• Balance Due: ${formatAdmissionInr(dueNum)}${student.promiseDueDate ? ` (Promised Due Date: ${student.promiseDueDate})` : ''}\n`
       : `• Total Fees: ${formatAdmissionInr(totalNum)}\n` +
-        `• Amount Paid: ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n` +
+        `• ${depositNum > 0 ? 'Fee Paid' : 'Amount Paid'}: ${formatAdmissionInr(feePaidNum)} (${student.paymentMode})\n` +
         `• Balance Due: ₹0 (Paid in Full)\n`;
     const sessionUser = getCurrentUser('manager');
     const orgLabel = student.libraryName?.trim() || sessionUser?.libraryName?.trim() || student.branchName?.trim() || sessionUser?.branchName?.trim() || 'Our Library';

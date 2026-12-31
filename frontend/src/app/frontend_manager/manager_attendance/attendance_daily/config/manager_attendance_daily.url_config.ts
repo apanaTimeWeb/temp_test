@@ -14,6 +14,7 @@ export const MANAGER_ATTENDANCE_DAILY_ROUTES = {
 
 export const MANAGER_ATTENDANCE_DAILY_API = {
   LIST: '/api/v1/manager/attendance/daily' as const,
+  SHIFTS: '/api/v1/manager/attendance/daily/shifts' as const,
   MARK: '/api/v1/manager/attendance/daily/mark' as const,
   BULK_MARK: '/api/v1/manager/attendance/daily/bulk-mark' as const,
   EXPORT_CSV: '/api/v1/manager/attendance/daily/export-csv' as const,

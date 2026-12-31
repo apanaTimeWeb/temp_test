@@ -6,7 +6,12 @@ import { useTranslations } from 'next-intl';
 import { useRef,useState,useMemo } from 'react';
 import { getCurrentUser } from '@/lib/auth';
 
-import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
+import {
+  MANAGER_MEMBERS_ENQUIRIES_API,
+  MANAGER_MEMBERS_ENQUIRIES_ROUTES,
+} from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
+import { apiFetch } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 
 import { useManagerMembersEnquiriesAdd } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
@@ -40,6 +45,14 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
     return { tenantId: user?.tenantId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
   }, []);
   const { submitEnquiry, isSubmitting } = useManagerMembersEnquiriesAdd(tenantScope);
+  const shiftsQuery = useQuery({
+    queryKey: ['manager', 'members_enquiries', 'shifts', tenantScope.tenantId ?? 'default', tenantScope.branchId ?? 'all'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await apiFetch<Array<{ id: string; name: string; startTime?: string; endTime?: string }>>(MANAGER_MEMBERS_ENQUIRIES_API.SHIFTS, { method: 'GET' });
+      return res.success && Array.isArray(res.data) ? res.data : [];
+    },
+  });
   const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
@@ -131,14 +144,16 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div className="crm-field">
               <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
-              <input
-                id="enq-shift"
-                type="text"
-                maxLength={80}
-                className="mgr-input w-full"
-                placeholder="e.g. Morning, Full Day"
-                {...register('preferredShift')}
-              />
+              <select id="enq-shift" className="mgr-select w-full" {...register('preferredShift')}>
+                <option value="">-- Select Preferred Shift --</option>
+                {(shiftsQuery.data ?? []).map((sh) => (
+                  <option key={sh.id} value={sh.name}>
+                    {sh.name}{sh.startTime && sh.endTime ? ` (${sh.startTime.slice(0, 5)}–${sh.endTime.slice(0, 5)})` : ''}
+                  </option>
+                ))}
+                <option value="Full Day">Full Day</option>
+                <option value="Flexible / Any">Flexible / Any</option>
+              </select>
             </div>
             <div className="crm-field">
               <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>

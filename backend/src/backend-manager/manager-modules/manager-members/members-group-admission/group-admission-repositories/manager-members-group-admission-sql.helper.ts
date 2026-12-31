@@ -69,11 +69,15 @@ export const buildSqlQuery1 = (whereExtra: string, limitParamIdx: number, offset
           ), '0') AS due_minor,
           g.currency, g.status::text AS status,
           g.created_at::text,
-          (SELECT sh.name
+          (SELECT (
+             SELECT STRING_AGG(sh.name, ' + ' ORDER BY sh.start_time ASC, sh.name ASC)
+               FROM public.admin_shifts sh
+              WHERE sh.library_id = g.library_id
+                AND sh.branch_id = g.branch_id
+                AND sh.deleted_at IS NULL
+                AND (sh.id = am.shift_id OR sh.id = ANY(COALESCE(am.additional_shift_ids, '{}'::uuid[])))
+           )
              FROM public.admin_members am
-             JOIN public.admin_shifts sh
-               ON sh.id = am.shift_id AND sh.library_id = g.library_id
-              AND sh.branch_id = g.branch_id AND sh.deleted_at IS NULL
             WHERE am.library_id = g.library_id AND am.branch_id = g.branch_id
               AND am.admission_group_id = g.id AND am.deleted_at IS NULL
             ORDER BY am.created_at ASC, am.id ASC

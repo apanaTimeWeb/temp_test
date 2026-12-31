@@ -5,7 +5,14 @@ import { Injectable } from '@nestjs/common';
 
 import { AdminAccountingExpensesReadRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-read.repository.js';
 import { AdminAccountingExpensesWriteRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-write.repository.js';
-import { insertExpenseCategoryRow, type CreateExpenseCategoryInput } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-category-write.helper.js';
+import {
+  insertExpenseCategoryRow,
+  seedDefaultExpenseCategoryRows,
+  softDeleteExpenseCategoryRow,
+  updateExpenseCategoryRow,
+  type CreateExpenseCategoryInput,
+  type UpdateExpenseCategoryInput,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-category-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -100,6 +107,26 @@ export class AdminAccountingExpensesRepository {
   /** Creates a custom tenant-scoped expense category. */
   createCategory(manager: EntityManager, input: CreateExpenseCategoryInput): Promise<AdminAccountingExpenseCategoryDomain> {
     return insertExpenseCategoryRow(manager, input);
+  }
+
+  /** Updates a custom tenant-scoped expense category. */
+  updateCategory(manager: EntityManager, input: UpdateExpenseCategoryInput): Promise<{ previous: AdminAccountingExpenseCategoryDomain; updated: AdminAccountingExpenseCategoryDomain }> {
+    return updateExpenseCategoryRow(manager, input);
+  }
+
+  /** Soft-deletes a tenant-scoped expense category if no active expenses reference it. */
+  softDeleteCategory(manager: EntityManager, libraryId: string, categoryId: string): Promise<AdminAccountingExpenseCategoryDomain> {
+    return softDeleteExpenseCategoryRow(manager, libraryId, categoryId);
+  }
+
+  /** Idempotently seeds default starter expense categories for the tenant library. */
+  seedDefaultCategories(
+    manager: EntityManager,
+    libraryId: string,
+    currency: string,
+    presets: ReadonlyArray<{ readonly name: string; readonly color: string }>,
+  ): Promise<AdminAccountingExpenseCategoryDomain[]> {
+    return seedDefaultExpenseCategoryRows(manager, libraryId, currency, presets);
   }
 
   /** Creates a new expense record. */

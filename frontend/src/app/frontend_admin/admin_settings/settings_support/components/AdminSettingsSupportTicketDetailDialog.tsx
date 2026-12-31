@@ -243,7 +243,7 @@ export function AdminSettingsSupportTicketDetailDialog({
                               : `${msg.sender} (${roleLabel})`;
                           })()}
                         </span>
-                        <span className="font-mono text-text-secondary">{msg.timestamp.slice(0, 16).replace('T', ' ')}</span>
+                        <span className="font-mono text-text-secondary">{(() => { const d = new Date(msg.timestamp); return Number.isNaN(d.getTime()) ? msg.timestamp.slice(0, 16).replace('T', ' ') : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })()}</span>
                       </div>
                       <p className="whitespace-pre-wrap leading-relaxed text-text-primary">{msg.text}</p>
                     </div>

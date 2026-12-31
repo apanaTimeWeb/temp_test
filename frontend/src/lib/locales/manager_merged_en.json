@@ -12527,7 +12527,8 @@
         "NOT_FOUND": "Selected branch, plan, shift, seat, locker, coupon, or enquiry was not found.",
         "CONFLICT": "Selected seat or locker is already occupied or conflicts with existing data.",
         "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
-        "SERVER_ERROR": "The server encountered an error while submitting the admission."
+        "SERVER_ERROR": "The server encountered an error while submitting the admission.",
+        "VALIDATION_FAILED": "Please check the highlighted admission details and try again."
       }
     },
     "manager_referral_bonus": {

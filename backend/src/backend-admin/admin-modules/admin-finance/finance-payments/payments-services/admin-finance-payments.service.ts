@@ -111,6 +111,18 @@ export class AdminFinancePaymentsService {
     });
   }
 
+  async listMemberOptions(libraryId?: string, branchId?: string, search?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId, search?.trim() || undefined);
+      return { success: true, message: ADMIN_FINANCE_PAYMENTS_MESSAGES.LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.rethrowMappedError(err);
+    }
+  }
+
   async listPayments(
     libraryId?: string,
     branchId?: string,

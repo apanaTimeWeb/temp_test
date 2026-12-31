@@ -21,7 +21,7 @@ const RawPaymentPromiseSchema = z.object({
   fulfilledDate: z.string().nullable().optional(),
   remarks: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
-}).strict();
+});
 
 function normalizeStatus(raw: string): 'pending' | 'fulfilled' | 'overdue' | 'broken' {
   const lower = raw.trim().toLowerCase();
@@ -60,7 +60,7 @@ export const ManagerFinancePaymentPromiseCandidatesSchema = z
       seat: z.string().nullable().optional(),
       status: z.string().nullable().optional(),
       dueFeeMinor: z.coerce.number().optional(),
-    }).strict(),
+    }),
   )
   .transform((rows): ManagerFinancePaymentPromiseCandidate[] =>
     rows.map((row) => ({
@@ -81,7 +81,7 @@ export const ManagerFinancePaymentPromiseItemSchema = RawPaymentPromiseSchema.tr
 export const ManagerFinancePaymentPromisesListSchema = z
   .union([
     z.array(RawPaymentPromiseSchema),
-    z.object({ items: z.array(RawPaymentPromiseSchema) }).strict(),
+    z.object({ items: z.array(RawPaymentPromiseSchema) }),
   ])
   .transform((payload): ManagerFinancePaymentPromisesPaymentPromiseSample[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -92,6 +92,6 @@ export const ManagerFinancePaymentPromisesExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).strict();
+});
 
 export type ManagerFinancePaymentPromisesExportCsvResult = z.infer<typeof ManagerFinancePaymentPromisesExportCsvSchema>;

@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MANAGER_MONTHLY_HISTORY_DEFAULT_TIMEZONE } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-constants/manager-attendance-monthly-history.constants.js';
 import { buildMemberMonthlySummary } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history.mapper.js';
+import { buildMemberDateRangeSummary } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history-range.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -60,8 +61,8 @@ export class ManagerAttendanceMonthlyHistoryRepository {
       timeZone: 'UTC',
     });
 
-    const monthStart = `${query.month}-01`;
-    const monthEnd = `${query.month}-${String(daysInMonth).padStart(2, '0')}`;
+    const monthStart = query.startDate && query.endDate ? query.startDate : `${query.month}-01`;
+    const monthEnd = query.startDate && query.endDate ? query.endDate : `${query.month}-${String(daysInMonth).padStart(2, '0')}`;
 
     const params: unknown[] = [libraryId, monthStart, monthEnd];
     let memberWhere = `m.library_id = $1::uuid AND (m.deleted_at IS NULL OR EXISTS (
@@ -89,7 +90,14 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     const [countRows, members] = await Promise.all([
       manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${memberWhere}`, params) as Promise<Array<{ total: number }>>,
       manager.query(
-        `SELECT m.id::text AS id, m.name, m.member_code, sh.name AS shift_name, s.seat_code,
+        `SELECT m.id::text AS id, m.name, m.member_code,
+                COALESCE((
+                  SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+                    FROM public.admin_shifts sh2
+                   WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+                     AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+                ), sh.name) AS shift_name,
+                s.seat_code,
                 m.join_date::text AS join_date, m.status::text AS member_status
            FROM public.admin_members m
            LEFT JOIN public.admin_shifts sh
@@ -143,8 +151,11 @@ export class ManagerAttendanceMonthlyHistoryRepository {
       logMap.set(log.member_id, mMap);
     }
 
+    const useCustomRange = Boolean(query.startDate && query.endDate);
     const items = members.map((member) =>
-      buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel, query.businessDate, holidayDates),
+      useCustomRange
+        ? buildMemberDateRangeSummary(member, logMap.get(member.id) ?? new Map(), query.startDate!, query.endDate!, query.businessDate, holidayDates)
+        : buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel, query.businessDate, holidayDates),
     );
     return { items, total, page, limit };
   }

@@ -165,6 +165,7 @@ export interface DispatchNotificationDto {
 export interface TenantMessagingWallet {
   id: string; tenant: string; code: string; plan: string;
   balance: number; waCredits: number; smsCredits: number; monthlySpend: number;
+  currency?: string;
   status: 'Healthy' | 'Low' | 'Critical'; updatedAt?: string | null;
 }
 

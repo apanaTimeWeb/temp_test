@@ -161,6 +161,7 @@ export function ManagerAttendanceStaffLeavesPanel({
               id="mgr-staff-leave-to"
               name="toDate"
               type="date"
+              min={fromDate || undefined}
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
               aria-invalid={Boolean(fieldErrors.toDate)}

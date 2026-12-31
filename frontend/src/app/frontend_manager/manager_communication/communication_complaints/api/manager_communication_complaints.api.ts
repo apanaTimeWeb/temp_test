@@ -26,7 +26,7 @@ function normalizeError(err: unknown, fallbackCode: string): ComplaintsRequestEr
 export async function createManagerComplaint(body: CreateManagerComplaintPayload, idempotencyKey: string) {
   try {
     const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.CREATE, { method: 'POST', idempotencyKey, body: JSON.stringify(body) });
-    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'CREATE_FAILED');
+    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'CREATE_FAILED', res.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
     return res;
   } catch (err) { throw normalizeError(err, 'CREATE_FAILED'); }
 }
@@ -34,7 +34,7 @@ export async function createManagerComplaint(body: CreateManagerComplaintPayload
 export async function updateManagerComplaintStatus(complaintId: string, body: ResolveManagerComplaintPayload, idempotencyKey: string) {
   try {
     const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.UPDATE_STATUS(complaintId), { method: 'PATCH', idempotencyKey, body: JSON.stringify(body) });
-    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'UPDATE_FAILED');
+    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'UPDATE_FAILED', res.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
     return res;
   } catch (err) { throw normalizeError(err, 'UPDATE_FAILED'); }
 }
@@ -57,7 +57,7 @@ export async function fetchManagerCommunicationComplaintsKpis(branchId?: string)
   try {
     const qs = branchId?.trim() ? `?branchId=${encodeURIComponent(branchId.trim())}` : '';
     const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_API.KPIS}${qs}`, { method: 'GET' });
-    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'LOAD_FAILED');
+    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'LOAD_FAILED', res.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
     const parsed = managerComplaintsKpisResponseSchema.safeParse(res.data);
     if (!parsed.success) throw new ComplaintsRequestError(MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
     return parsed.data;
@@ -90,7 +90,7 @@ export async function fetchManagerCommunicationComplaintsWithMeta(
       if (params?.category?.trim() && params.category !== 'all') qs.set('category', params.category.trim());
       if (params?.search?.trim()) qs.set('search', params.search.trim());
       const response = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?${qs.toString()}`);
-      if (!response.success) throw new ComplaintsRequestError(response.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, response.errorCode || 'LOAD_FAILED');
+      if (!response.success) throw new ComplaintsRequestError(response.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, response.errorCode || 'LOAD_FAILED', response.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof response.message === 'string' ? response.message.trim() || undefined : undefined);
       const normalized = normalizeArrayEnvelope(response) as { data: unknown; meta?: { total?: number } };
       const batch = Array.isArray(normalized.data) ? normalized.data : [];
       rawItems.push(...batch);

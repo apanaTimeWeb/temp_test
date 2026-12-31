@@ -79,7 +79,7 @@ export class ManagerMembersReferralBonusQueryController {
     @Query() query: ManagerReferralBonusListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerReferralMemberOption[]> | unknown> {
-    const result = await this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
+    const result = await this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req), query.search);
     return query.format === 'rag' ? mapManagerMembersReferralBonusListToRag(result) : result;
   }
 

@@ -3,6 +3,7 @@
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
 import { fetchAdminMemberLedger, grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
+import { AdminMembersDirectoryAvatar } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryAvatar';
 import { AdminMembersDirectoryDetailModals } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailModals';
 import { AdminMembersDirectoryDetailOperationsTabs } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailOperationsTabs';
 import { AdminMembersDirectoryDetailPaymentTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailPaymentTab';
@@ -201,8 +202,8 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
     <section className="admin-card mt-4 p-5 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-4">
-          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary-text shadow-card">
-            <span>{initials}</span>
+          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle overflow-hidden font-mono text-lg font-bold text-primary-text shadow-card">
+            <AdminMembersDirectoryAvatar photoUrl={member.photoUrl} name={member.name} sizePx={64} className="h-16 w-16 flex items-center justify-center" />
             <div aria-hidden="true" className="absolute -bottom-1 -end-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
               <Camera size={12} aria-hidden="true" />
             </div>

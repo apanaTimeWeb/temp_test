@@ -18,6 +18,6 @@ export const MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS = {
     [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'detail'] as const,
   detail: (scope: ManagerMembersDirectoryTenantScope, id: string) =>
     [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.details(scope), id] as const,
-  editOptions: (scope: ManagerMembersDirectoryTenantScope) =>
-    [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'edit_options'] as const,
+  editOptions: (scope: ManagerMembersDirectoryTenantScope, includeMemberId?: string) =>
+    [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'edit_options', includeMemberId ?? 'all'] as const,
 } as const;

@@ -175,3 +175,17 @@ export async function queryManagerFinesAndWaivers(
     params,
   )) as AdminFineWaiverOverviewRow[];
 }
+
+export interface AdminPaymentMemberOptionRow { readonly id: string; readonly name: string; readonly smartId: string | null; readonly phone: string | null; readonly branchId: string; }
+
+export async function queryPaymentMemberOptions(manager: EntityManager, libraryId: string, branchId?: string, search?: string): Promise<AdminPaymentMemberOptionRow[]> {
+  const params: unknown[] = [libraryId];
+  let where = `WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED', 'EXPIRED')`;
+  if (branchId) { params.push(branchId); where += ` AND branch_id = $${params.length}::uuid`; }
+  if (search?.trim()) {
+    params.push(`%${escapePaymentsLikePattern(search.trim())}%`);
+    const i = params.length;
+    where += ` AND (name ILIKE $${i} ESCAPE '\\' OR COALESCE(member_code, '') ILIKE $${i} ESCAPE '\\' OR COALESCE(phone, '') ILIKE $${i} ESCAPE '\\')`;
+  }
+  return (await manager.query(`SELECT id::text AS id, name, member_code AS "smartId", phone, branch_id::text AS "branchId" FROM public.admin_members ${where} ORDER BY name ASC, id ASC LIMIT 200`, params)) as AdminPaymentMemberOptionRow[];
+}

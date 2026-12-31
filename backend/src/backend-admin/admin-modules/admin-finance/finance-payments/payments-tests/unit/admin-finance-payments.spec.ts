@@ -129,7 +129,7 @@ describe('AdminFinancePayments unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         executed.push({ sql, params });
         if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
-        if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return reversible ? [{ id: PAYMENT_ID }] : [];
+        if (sql.includes('FROM public.admin_payments') && sql.includes('FOR UPDATE')) return reversible ? [{ id: PAYMENT_ID, branch_id: BRANCH_ID, payment_date: '2026-04-10' }] : [];
         if (sql.includes('FROM public.admin_refunds')) return [];
         if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
         if (sql.includes('UPDATE public.admin_payments')) return reversible ? [[{ ...BASE_ROW, status: 'REVERSED' }], 1] : [[], 0];
@@ -158,7 +158,7 @@ describe('AdminFinancePayments unit suite', () => {
 
     const reversed = await service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR);
     assert.equal(reversed.data.status, 'REVERSED');
-    const lockIdx = executed.findIndex((q) => q.sql.includes('SELECT id::text AS id FROM public.admin_payments') && q.sql.includes('FOR UPDATE'));
+    const lockIdx = executed.findIndex((q) => q.sql.includes('FROM public.admin_payments') && q.sql.includes('FOR UPDATE'));
     const refundCheckIdx = executed.findIndex((q) => q.sql.includes('FROM public.admin_refunds'));
     assert.ok(lockIdx >= 0 && refundCheckIdx > lockIdx, 'Payment row MUST be locked FOR UPDATE before checking active refunds');
 
@@ -176,7 +176,7 @@ describe('AdminFinancePayments unit suite', () => {
       query: async (sql: string) => {
         if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
         if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
-        if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID }];
+        if (sql.includes('FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID, branch_id: BRANCH_ID, payment_date: '2026-04-10' }];
         if (sql.includes('FROM public.admin_refunds')) return [];
         if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
         if (sql.includes('UPDATE public.admin_coupons')) return [[], 0];
@@ -207,7 +207,7 @@ describe('AdminFinancePayments unit suite', () => {
         if (sql.includes('UPDATE public.admin_payments')) return [[{ ...BASE_ROW, coupon_id: COUPON_ID, amount_minor: '90000', late_fee_minor: '0', status: 'REVERSED' }], 1];
         if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID, currency: 'INR', due_fee_minor: '100000' }];
         if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
-        if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID }];
+        if (sql.includes('FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID, branch_id: BRANCH_ID, payment_date: '2026-04-10' }];
         if (sql.includes('FROM public.admin_refunds')) return [];
         if (sql.includes('FROM public.admin_coupons') && sql.includes('FOR UPDATE')) return [{ id: COUPON_ID, discount_type: 'PERCENT', discount_value: 10, currency: 'INR', used_count: 0, max_uses: 10 }];
         if (sql.includes('UPDATE public.admin_coupons') && sql.includes('RETURNING')) return [[{ id: COUPON_ID, discount_type: 'PERCENT', discount_value: 10, currency: 'INR' }], 1];

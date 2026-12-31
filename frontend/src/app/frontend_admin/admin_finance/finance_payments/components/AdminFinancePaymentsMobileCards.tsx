@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Mobile card-stack view with full action and data parity for finance_payments.
 
+import { AdminFinancePaymentReverseButton } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentReverseButton';
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
 import {
   formatAdminFinanceApiAmount,
@@ -26,6 +27,7 @@ interface AdminFinancePaymentsMobileCardsProps {
   onDownloadPdf: (payment: AdminFinancePayment) => void;
   onEmailReceipt: (payment: AdminFinancePayment) => void;
   onShareWhatsApp: (payment: AdminFinancePayment) => void;
+  onReversed?: () => void;
 }
 
 export function AdminFinancePaymentsMobileCards({
@@ -43,6 +45,7 @@ export function AdminFinancePaymentsMobileCards({
   onDownloadPdf,
   onEmailReceipt,
   onShareWhatsApp,
+  onReversed,
 }: AdminFinancePaymentsMobileCardsProps) {
   const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   const pageItems = payments.slice(page * pageSize, (page + 1) * pageSize);
@@ -106,7 +109,7 @@ export function AdminFinancePaymentsMobileCards({
                 ) : null}
               </dl>
               {payment.status === 'valid' ? (
-                <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-border">
+                <div className="grid grid-cols-6 gap-1.5 pt-2 border-t border-border">
                   <button
                     type="button"
                     className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -152,6 +155,11 @@ export function AdminFinancePaymentsMobileCards({
                   >
                     <MessageSquare size={15} aria-hidden="true" />
                   </button>
+                  <AdminFinancePaymentReverseButton
+                    paymentId={String(payment.id)}
+                    receiptNumber={payment.receiptNumber}
+                    onSuccess={() => onReversed?.()}
+                  />
                 </div>
               ) : null}
             </article>

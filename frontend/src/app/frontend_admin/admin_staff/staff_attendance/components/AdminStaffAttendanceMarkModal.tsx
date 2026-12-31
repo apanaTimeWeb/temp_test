@@ -41,8 +41,21 @@ export function AdminStaffAttendanceMarkModal({
   useEffect(() => {
     if (record) {
       setNewStatus(record.status);
-      setClockIn(record.clockIn ?? '07:00 AM');
-      setClockOut(record.clockOut ?? '03:00 PM');
+      const toTimeInput = (raw: string | null | undefined, fallback: string) => {
+        if (!raw) return fallback;
+        const m24 = /^(\d{2}):(\d{2})$/.exec(raw.trim());
+        if (m24) return `${m24[1]}:${m24[2]}`;
+        const m12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(raw.trim());
+        if (m12) {
+          let h = Number(m12[1]);
+          if (m12[3].toUpperCase() === 'PM' && h < 12) h += 12;
+          if (m12[3].toUpperCase() === 'AM' && h === 12) h = 0;
+          return `${String(h).padStart(2, '0')}:${m12[2]}`;
+        }
+        return fallback;
+      };
+      setClockIn(toTimeInput(record.clockIn, '07:00'));
+      setClockOut(toTimeInput(record.clockOut, '15:00'));
       setReason('');
       setReasonError('');
     }
@@ -103,12 +116,11 @@ export function AdminStaffAttendanceMarkModal({
               <label htmlFor="att-reg-in" className="block text-xs font-semibold text-text-secondary">
                 {t('FIELD_CLOCK_IN')}
               </label>
-              <input maxLength={100}
+              <input
                 id="att-reg-in"
-                type="text"
+                type="time"
                 value={clockIn}
                 onChange={(e) => setClockIn(e.target.value)}
-                placeholder="07:00 AM"
                 className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
@@ -116,12 +128,11 @@ export function AdminStaffAttendanceMarkModal({
               <label htmlFor="att-reg-out" className="block text-xs font-semibold text-text-secondary">
                 {t('FIELD_CLOCK_OUT')}
               </label>
-              <input maxLength={100}
+              <input
                 id="att-reg-out"
-                type="text"
+                type="time"
                 value={clockOut}
                 onChange={(e) => setClockOut(e.target.value)}
-                placeholder="03:00 PM"
                 className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>

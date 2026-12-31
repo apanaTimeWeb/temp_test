@@ -35,6 +35,8 @@ export interface MemberSqlRow {
   readonly due_fee_minor: string;
   readonly currency: string;
   readonly consecutive_absent_days: number;
+  readonly photo_storage_key?: string | null;
+  readonly photo_mime?: string | null;
   readonly documents?: Array<Record<string, string>> | null;
   readonly created_at: Date | string;
 }

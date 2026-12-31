@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerMembersDirectoryAvatar } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryAvatar';
 import { MANAGER_MEMBERS_STATUS_BADGES } from '@/app/frontend_manager/manager_members/members_directory/constants/ManagerMembersDirectoryConstants';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { formatManagerMemberDirectoryCalendarDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
@@ -77,7 +78,12 @@ export function ManagerMembersDirectoryTableRow({
             title={`Preview Photo & KYC of ${member.name}`}
             aria-label={`Preview photo of ${member.name}`}
           >
-            {member.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+            <ManagerMembersDirectoryAvatar
+              photoUrl={member.photoUrl}
+              name={member.name}
+              sizePx={44}
+              fallback={member.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+            />
           </button>
           <div>
             <span className="block leading-tight">{member.name}</span>

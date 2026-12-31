@@ -20,7 +20,12 @@ const ABSENTEE_FROM_AND_SELECT = `
     m.branch_id::text AS branch_id,
     m.name,
     m.member_code,
-    sh.name AS shift_name,
+    COALESCE((
+      SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+        FROM public.admin_shifts sh2
+       WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+         AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+    ), sh.name) AS shift_name,
     COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
     (SELECT MAX(ap.attendance_date)::text
        FROM public.manager_member_attendances ap

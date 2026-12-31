@@ -28,6 +28,9 @@ interface ManagerAttendanceMonthlyHistoryRegisterProps {
   initialMonth?: string;
   selectedMonth?: string;
   onSelectMonth?: (monthId: string) => void;
+  customStartDate?: string;
+  customEndDate?: string;
+  onCustomDateChange?: (startDate: string, endDate: string) => void;
   onExportServerCsv?: () => void;
   isExportingServerCsv?: boolean;
   isError?: boolean;
@@ -40,6 +43,9 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   initialMonth,
   selectedMonth: controlledMonth,
   onSelectMonth,
+  customStartDate,
+  customEndDate,
+  onCustomDateChange,
   onExportServerCsv,
   isExportingServerCsv = false,
   isError = false,
@@ -71,9 +77,11 @@ export function ManagerAttendanceMonthlyHistoryRegister({
     return base.includes(selectedMonth) ? base : [selectedMonth, ...base];
   }, [providedMonthOptions, selectedMonth]);
 
+  const hasCustomRange = Boolean(customStartDate && customEndDate);
+  const rangeKey = hasCustomRange ? `${customStartDate}..${customEndDate}` : selectedMonth;
   const monthlySummaries: StudentMonthlyAttendanceSummary[] = useMemo(
-    () => students.map((s) => getStudentMonthlyAttendance(s, selectedMonth, locale)),
-    [students, selectedMonth, locale],
+    () => students.map((s) => getStudentMonthlyAttendance(s, rangeKey, locale)),
+    [students, rangeKey, locale],
   );
 
   const filtered = useMemo(() => {
@@ -125,6 +133,9 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         currentMonthId={currentMonthId}
         selectedMonth={selectedMonth}
         onSelectMonth={setSelectedMonth}
+        customStartDate={customStartDate}
+        customEndDate={customEndDate}
+        onCustomDateChange={onCustomDateChange}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         selectedShift={selectedShift}
@@ -148,7 +159,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         filtered={filtered}
         students={students}
         onOpenStudentHistory={onOpenStudentHistory}
-        selectedMonthLabel={formatMonthLabel(selectedMonth, locale)}
+        selectedMonthLabel={hasCustomRange ? `${customStartDate} – ${customEndDate}` : formatMonthLabel(selectedMonth, locale)}
         selectedShift={selectedShift}
       />
     </div>

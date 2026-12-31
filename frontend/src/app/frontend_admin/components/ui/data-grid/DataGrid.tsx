@@ -3,7 +3,7 @@ import type { AdminUiDataGridLocale,AdminUiDataGridSortDirection,ColDef,DataGrid
 import { DataGridMobileCards } from '@/components/ui/data-grid/DataGridMobileCards';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Inbox } from 'lucide-react';
-import { useEffect,useMemo,useRef,useState,type KeyboardEvent,type MouseEvent,type ReactNode } from 'react';
+import { useEffect,useId,useMemo,useRef,useState,type KeyboardEvent,type MouseEvent,type ReactNode } from 'react';
 import { GRID_LABELS,readColumnValue,uniqueRowIdentities } from '@/app/frontend_admin/components/ui/data-grid/utils/DataGridHelpers';
 
 export function DataGrid<TRow extends object>({
@@ -23,6 +23,7 @@ export function DataGrid<TRow extends object>({
   paginationLabels,
   locale: localeOverride,
 }: DataGridProps<TRow>) {
+  const pageSizeSelectId = useId();
   const [documentLocale, setDocumentLocale] = useState<AdminUiDataGridLocale>('en');
   useEffect(() => {
     const language = typeof document !== 'undefined' ? document.documentElement.lang.toLowerCase() : 'en';
@@ -247,11 +248,11 @@ export function DataGrid<TRow extends object>({
           <span>{effectivePaginationLabels.showing} {currentPage * effectivePageSize + 1}–{Math.min((currentPage + 1) * effectivePageSize, sortedRows.length)} {effectivePaginationLabels.of} {sortedRows.length}</span>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="admin-data-grid-page-size" className="text-xs text-text-secondary whitespace-nowrap">
+              <label htmlFor={pageSizeSelectId} className="text-xs text-text-secondary whitespace-nowrap">
                 {effectivePaginationLabels.rowsPerPage}
               </label>
               <select
-                id="admin-data-grid-page-size"
+                id={pageSizeSelectId}
                 value={effectivePageSize}
                 onChange={(e) => {
                   setInternalPageSize(Number(e.target.value) as 10 | 25 | 50);

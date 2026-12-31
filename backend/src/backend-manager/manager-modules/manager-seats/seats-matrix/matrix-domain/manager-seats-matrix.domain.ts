@@ -4,6 +4,15 @@
 export type ManagerSeatMatrixStatus = 'free' | 'occupied' | 'expiring' | 'reserved' | 'maintenance' | 'broken';
 export type ManagerAllocationStatus = 'Active' | 'Expired' | 'Suspended';
 
+export interface ManagerSeatShiftAllocationDomain {
+  student: string;
+  studentName?: string;
+  smartId?: string;
+  studentGender?: 'Male' | 'Female';
+  expiry?: string;
+  status?: ManagerSeatMatrixStatus;
+}
+
 export interface ManagerSeatMatrixItemDomain {
   uuid: string;
   id: string;
@@ -17,6 +26,7 @@ export interface ManagerSeatMatrixItemDomain {
   wing?: string;
   socketAvailable?: boolean;
   maintenanceNote?: string;
+  shiftAllocations?: Record<string, ManagerSeatShiftAllocationDomain>;
 }
 
 export interface ManagerSeatsAllocationRowDomain {

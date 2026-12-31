@@ -6,12 +6,14 @@ import type { ManagerCommunicationComplaintsErrorKey } from '@/app/frontend_mana
 export class ComplaintsRequestError extends Error {
   public readonly statusCode: number;
   public readonly errorCode: string;
+  public readonly safeDetail?: string;
 
-  constructor(statusCode: number, errorCode: string) {
+  constructor(statusCode: number, errorCode: string, safeDetail?: string) {
     super(errorCode);
     this.name = 'ComplaintsRequestError';
     this.statusCode = statusCode;
     this.errorCode = errorCode;
+    this.safeDetail = safeDetail;
   }
 }
 
