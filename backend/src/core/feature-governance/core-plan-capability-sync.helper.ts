@@ -5,15 +5,16 @@ export interface FeatureSyncExecutor {
   query(sql: string, parameters?: unknown[]): Promise<unknown>;
 }
 
-const COLUMN_BY_TIER: Readonly<Record<string, 'starter_plan_allowed' | 'professional_plan_allowed' | 'enterprise_plan_allowed'>> = {
+const COLUMN_BY_TIER: Readonly<Record<string, 'starter_plan_allowed' | 'professional_plan_allowed' | 'enterprise_plan_allowed' | 'custom_plan_allowed'>> = {
   STARTER: 'starter_plan_allowed',
   PROFESSIONAL: 'professional_plan_allowed',
   ENTERPRISE: 'enterprise_plan_allowed',
+  CUSTOM: 'custom_plan_allowed',
 };
 
 /**
  * Keeps Screen 7 (Plans) and Screen 14 (Features) synchronized as one switchboard.
- * Only updates known tier columns (`STARTER`, `PROFESSIONAL`, `ENTERPRISE`) for explicitly boolean flags.
+ * Only updates known tier columns (`STARTER`, `PROFESSIONAL`, `ENTERPRISE`, `CUSTOM`) for explicitly boolean flags.
  */
 export async function syncPlanCapabilitiesToFeatureRecords(
   executor: FeatureSyncExecutor,

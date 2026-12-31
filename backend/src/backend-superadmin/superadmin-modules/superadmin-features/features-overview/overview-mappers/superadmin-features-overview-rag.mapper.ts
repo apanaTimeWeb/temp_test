@@ -24,13 +24,13 @@ export class SuperadminFeaturesOverviewRagMapper {
     const lines: string[] = [
       '# Superadmin Features & Module Governance',
       `- Total Modules: ${state.summary.totalModules} | Platform Enabled: ${state.summary.platformEnabledCount}`,
-      `- Plan Matrix: Starter=${state.summary.starterEnabledCount}, Pro=${state.summary.professionalEnabledCount}, Enterprise=${state.summary.enterpriseEnabledCount}`,
+      `- Plan Matrix: Starter=${state.summary.starterEnabledCount}, Pro=${state.summary.professionalEnabledCount}, Enterprise=${state.summary.enterpriseEnabledCount}, Custom=${state.summary.customEnabledCount}`,
       '',
       '## Modules',
     ];
     for (const mod of state.items) {
       lines.push(
-        `- [${mod.key}] ${mod.name} (${mod.category}) | Default=${mod.platformDefault} | Starter=${mod.starterPlanAllowed} | Pro=${mod.professionalPlanAllowed} | Ent=${mod.enterprisePlanAllowed}`,
+        `- [${mod.key}] ${mod.name} (${mod.category}) | Default=${mod.platformDefault} | Starter=${mod.starterPlanAllowed} | Pro=${mod.professionalPlanAllowed} | Ent=${mod.enterprisePlanAllowed} | Custom=${Boolean(mod.customPlanAllowed)}`,
       );
     }
     return {

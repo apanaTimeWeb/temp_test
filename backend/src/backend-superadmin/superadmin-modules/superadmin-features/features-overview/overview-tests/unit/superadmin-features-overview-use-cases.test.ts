@@ -138,3 +138,32 @@ test('Unit 16 regressions: saveAsync unwraps TypeORM RETURNING tuples and format
   );
   assert.equal(formatFeaturesZodIssues({ issues: [{ path: ['moduleId'], message: 'Required' }] }), 'moduleId: Required');
 });
+
+test('S4 & S7 regressions: simulate-guard inherits parent bundle plan state and summary/RAG include Custom count', async () => {
+  const { listQuery, toggleService, simulationService, superadminActor } = createFeaturesOverviewHarness();
+
+  await toggleService.execute(superadminActor, {
+    moduleId: 'mod_staff',
+    level: 'custom',
+    enabled: true,
+  });
+
+  const childSim = await simulationService.simulate(superadminActor, {
+    moduleId: 'admin:staff-directory',
+    endpoint: '/api/v1/admin/staff',
+    method: 'GET',
+    planTier: 'Custom',
+    tenantOverride: 'None',
+  });
+  assert.equal(childSim.allowed, true);
+  assert.equal(childSim.httpStatus, 200);
+
+  const state = await listQuery.execute(superadminActor, {});
+  assert.ok('summary' in state);
+  assert.equal(typeof state.summary.customEnabledCount, 'number');
+  assert.ok(state.summary.customEnabledCount >= 1);
+
+  const rag = await listQuery.execute(superadminActor, { format: 'rag' });
+  assert.ok('format' in rag && rag.format === 'rag');
+  assert.match(rag.document, /Custom=/);
+});

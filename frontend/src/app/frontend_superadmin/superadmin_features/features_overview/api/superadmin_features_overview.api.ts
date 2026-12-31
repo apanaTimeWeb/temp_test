@@ -98,7 +98,12 @@ export async function updatePlatformToggle(
 
 export async function updatePlanEntitlements(
   moduleId: string,
-  entitlements: { starterPlanAllowed: boolean; professionalPlanAllowed: boolean; enterprisePlanAllowed: boolean },
+  entitlements: {
+    starterPlanAllowed: boolean;
+    professionalPlanAllowed: boolean;
+    enterprisePlanAllowed: boolean;
+    customPlanAllowed?: boolean;
+  },
   idempotencyKey = createIdempotencyKey(),
 ): Promise<FeaturesApiResponse<PlatformModuleState>> {
   const res = await apiFetch<unknown>(SUPERADMIN_FEATURES_OVERVIEW_API.PLAN_ENTITLEMENTS, {

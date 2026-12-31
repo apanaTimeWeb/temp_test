@@ -31,6 +31,19 @@ export function isPlanEntitled(state: PlatformModuleState, tier: PlanTier): bool
   return false;
 }
 
+const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Mirrors BE resolver: date-only YYYY-MM-DD expires at end of day UTC; unparseable dates fail-closed as expired. */
+export function isOverrideExpired(expiresAt: string | null | undefined, nowMs: number = Date.now()): boolean {
+  if (!expiresAt || expiresAt.trim().length === 0) return false;
+  const trimmed = expiresAt.trim();
+  const parsedMs = DATE_ONLY_RE.test(trimmed)
+    ? Date.parse(`${trimmed}T23:59:59.999Z`)
+    : Date.parse(trimmed);
+  if (!Number.isFinite(parsedMs)) return true;
+  return parsedMs <= nowMs;
+}
+
 export interface ResolveEffectiveAccessParams {
   moduleId: string;
   platformStates: PlatformModuleState[];
@@ -38,10 +51,11 @@ export interface ResolveEffectiveAccessParams {
   tenantId?: string;
   branchId?: string;
   overrides: TenantModuleOverride[];
+  nowMs?: number;
 }
 
 export function computeEffectiveAccess(params: ResolveEffectiveAccessParams): EffectiveAccessResult {
-  const { moduleId, platformStates, tenantPlanTier, tenantId, branchId, overrides } = params;
+  const { moduleId, platformStates, tenantPlanTier, tenantId, branchId, overrides, nowMs } = params;
   const moduleDef = findModuleDef(moduleId);
   const moduleName = moduleDef?.name ?? moduleId;
   const targetPortal = moduleDef?.portalScope ?? 'BOTH';
@@ -51,9 +65,11 @@ export function computeEffectiveAccess(params: ResolveEffectiveAccessParams): Ef
   }
 
   const state = platformStates.find((s) => s.moduleId === moduleId) ?? (moduleDef ? defaultStateForModule(moduleDef) : {
-    moduleId, platformDefault: true, starterPlanAllowed: true, professionalPlanAllowed: true, enterprisePlanAllowed: true,
+    moduleId, platformDefault: true, starterPlanAllowed: true, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: false,
   });
   const parentState = moduleDef?.parentModuleId ? platformStates.find((s) => s.moduleId === moduleDef.parentModuleId) : undefined;
+  const inheritsParentPlan = state.isPersisted === false && parentState?.isPersisted === true;
+  const planState = inheritsParentPlan && parentState ? parentState : state;
   if (!(state.platformDefault && (parentState ? parentState.platformDefault : true))) {
     return {
       moduleId, moduleName, isPlatformAllowed: false, isPlanAllowed: false, override: null, effectiveAllowed: false,
@@ -66,8 +82,14 @@ export function computeEffectiveAccess(params: ResolveEffectiveAccessParams): Ef
     return { moduleId, moduleName, isPlatformAllowed: true, isPlanAllowed: true, override: null, effectiveAllowed: true, reason: 'Active system-wide under Platform Default configuration.' };
   }
 
-  const isPlanAllowed = isPlanEntitled(state, tenantPlanTier);
-  const scoped = overrides.filter((o) => o.tenantId === tenantId && matchesPortalScope(o.portalScope, targetPortal));
+  const isPlanAllowed = isPlanEntitled(planState, tenantPlanTier);
+  const effectiveNowMs = nowMs ?? Date.now();
+  const scoped = overrides.filter(
+    (o) =>
+      o.tenantId === tenantId &&
+      matchesPortalScope(o.portalScope, targetPortal) &&
+      !isOverrideExpired(o.expiresAt, effectiveNowMs),
+  );
   const pick = (branch: string | undefined, mid: string | null | undefined) =>
     mid ? scoped.find((o) => (branch ? o.branchId === branch : !o.branchId) && o.moduleId === mid) : undefined;
   const active =
@@ -81,8 +103,11 @@ export function computeEffectiveAccess(params: ResolveEffectiveAccessParams): Ef
       reason: enabled ? `Custom Override: Force-Enabled (${active.reason})` : `Custom Override: Force-Disabled (${active.reason})`,
     };
   }
+  const inheritedSuffix = inheritsParentPlan && moduleDef?.parentModuleId ? ` (inherited from ${moduleDef.parentModuleId})` : '';
   return {
     moduleId, moduleName, isPlatformAllowed: true, isPlanAllowed, override: null, effectiveAllowed: isPlanAllowed,
-    reason: isPlanAllowed ? `Included in ${tenantPlanTier} subscription tier.` : `Not entitled under ${tenantPlanTier} tier. Upgrade or add custom override.`,
+    reason: isPlanAllowed
+      ? `Included in ${tenantPlanTier} subscription tier${inheritedSuffix}.`
+      : `Not entitled under ${tenantPlanTier} tier${inheritedSuffix}. Upgrade or add custom override.`,
   };
 }

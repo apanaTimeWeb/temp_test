@@ -46,9 +46,8 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
       throw new SuperadminFeaturesOverviewValidationException(formatFeaturesZodIssues(parsed.error));
     }
 
-    const mod =
-      (await this.repository.findByIdAsync(parsed.data.moduleId)) ??
-      buildCanonicalModuleDefault(parsed.data.moduleId);
+    const persistedMod = await this.repository.findByIdAsync(parsed.data.moduleId);
+    const mod = persistedMod ?? buildCanonicalModuleDefault(parsed.data.moduleId);
     if (!mod) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }
@@ -59,6 +58,7 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
       : null;
     const effectivePlatformDefault =
       mod.platformDefault && (parentState ? parentState.platformDefault : true);
+    const planSource = persistedMod ?? parentState ?? mod;
 
     const standing = evaluateSubscriptionStanding(
       parsed.data.subscriptionStatus,
@@ -130,12 +130,12 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
     const effectiveTier = standing === 'RESTRICTED_STARTER' ? 'Starter' : parsed.data.planTier;
     const planEntitled =
       effectiveTier === 'Starter'
-        ? mod.starterPlanAllowed
+        ? planSource.starterPlanAllowed
         : effectiveTier === 'Professional'
-          ? mod.professionalPlanAllowed
+          ? planSource.professionalPlanAllowed
           : effectiveTier === 'Custom'
-            ? Boolean(mod.customPlanAllowed)
-            : mod.enterprisePlanAllowed;
+            ? Boolean(planSource.customPlanAllowed)
+            : planSource.enterprisePlanAllowed;
 
     let allowed = effectivePlatformDefault && planEntitled;
     let reason = !effectivePlatformDefault

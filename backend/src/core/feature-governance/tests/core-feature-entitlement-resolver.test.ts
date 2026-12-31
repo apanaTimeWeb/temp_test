@@ -335,3 +335,42 @@ test('PAST_DUE/GRACE_PERIOD keep paid plan access with warning flag; DRAFT/NONE 
   assert.equal(noneSnap.planTier, 'Starter');
   assert.equal(noneSnap.decisions['admin:assets-register']?.visibility, 'LOCKED');
 });
+
+test('Custom tier fails closed when unconfigured, honors customPlanAllowed on child & parent bundles, and sync helper includes CUSTOM', async () => {
+  const { planDefaultsForTier } = await import('@/core/feature-governance/core-feature-entitlement.catalog.js');
+  const { syncPlanCapabilitiesToFeatureRecords } = await import('@/core/feature-governance/core-plan-capability-sync.helper.js');
+
+  assert.equal(planDefaultsForTier('Starter').customPlanAllowed, false);
+  assert.equal(planDefaultsForTier('Professional').customPlanAllowed, false);
+  assert.equal(planDefaultsForTier('Enterprise').customPlanAllowed, false);
+
+  const states = new Map<string, FeatureModuleStateEntry>([
+    ['mod_staff', { moduleId: 'mod_staff', portalScope: 'BOTH', parentModuleId: null, isCore: false, platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: true }],
+    ['admin:dashboard-reports', { moduleId: 'admin:dashboard-reports', portalScope: 'ADMIN', parentModuleId: 'mod_reports', isCore: false, platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: true }],
+  ]);
+
+  const snap = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Custom',
+    subscriptionStatus: 'ACTIVE',
+    moduleStates: states,
+    overrides: [],
+    nowMs: NOW_MS,
+  });
+  assert.equal(snap.decisions['admin:dashboard-reports']?.allowed, true);
+  assert.equal(snap.decisions['admin:staff-directory']?.allowed, true);
+  assert.equal(snap.decisions['admin:staff-payroll']?.allowed, true);
+  assert.equal(snap.decisions['admin:lockers-matrix']?.allowed, false);
+
+  const queries: Array<{ sql: string; params?: unknown[] }> = [];
+  await syncPlanCapabilitiesToFeatureRecords(
+    { async query(sql, params) { queries.push({ sql, params }); return []; } },
+    'CUSTOM',
+    { apiAccess: true, exportAccess: false },
+  );
+  assert.equal(queries.length, 2);
+  assert.match(queries[0]!.sql, /custom_plan_allowed/);
+  assert.deepEqual(queries[0]!.params, [true, ['mod_api_access']]);
+  assert.deepEqual(queries[1]!.params, [false, ['mod_export_import']]);
+});

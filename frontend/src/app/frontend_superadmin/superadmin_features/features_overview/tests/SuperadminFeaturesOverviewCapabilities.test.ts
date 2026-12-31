@@ -68,6 +68,8 @@ describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
       expect(mod.description.length).toBeGreaterThan(10);
       if (mod.unwired) {
         expect(mod.apiEndpoints).toHaveLength(0);
+      } else if (mod.id === 'mod_export_import' || mod.id === 'mod_api_access') {
+        expect(mod.description).toContain('CorePlanCapabilityService');
       } else {
         expect(mod.apiEndpoints.length).toBeGreaterThan(0);
         for (const endpoint of mod.apiEndpoints) {

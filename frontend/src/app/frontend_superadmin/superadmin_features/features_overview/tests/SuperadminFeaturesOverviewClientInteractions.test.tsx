@@ -78,11 +78,12 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
     fireEvent.click(tableBtn);
 
     // Should show table headers
-    expect(screen.getByText('Category')).toBeDefined();
-    expect(screen.getByText('SuperAdmin Control')).toBeDefined();
-    expect(screen.getByText('Starter')).toBeDefined();
-    expect(screen.getByText('Pro')).toBeDefined();
-    expect(screen.getByText('Enterprise')).toBeDefined();
+    expect(screen.getByRole('columnheader', { name: 'Category' })).toBeDefined();
+    expect(screen.getByRole('columnheader', { name: 'SuperAdmin Control' })).toBeDefined();
+    expect(screen.getByRole('columnheader', { name: 'Starter' })).toBeDefined();
+    expect(screen.getByRole('columnheader', { name: 'Pro' })).toBeDefined();
+    expect(screen.getByRole('columnheader', { name: 'Enterprise' })).toBeDefined();
+    expect(screen.getByRole('columnheader', { name: 'Custom' })).toBeDefined();
   });
 
   it('filters modules using search bar and category tabs', () => {

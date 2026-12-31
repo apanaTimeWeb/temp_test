@@ -74,6 +74,7 @@ export function buildCanonicalModuleDefault(moduleId: string) {
       professionalPlanAllowed: defaults.professionalPlanAllowed,
       enterprisePlanAllowed: defaults.enterprisePlanAllowed,
       customPlanAllowed: Boolean(entry.isCore),
+      isPersisted: false,
       updatedAt: new Date().toISOString(),
     } as const;
   }
@@ -96,6 +97,7 @@ export function buildCanonicalModuleDefault(moduleId: string) {
     professionalPlanAllowed: defaults.professionalPlanAllowed,
     enterprisePlanAllowed: defaults.enterprisePlanAllowed,
     customPlanAllowed: Boolean(portalEntry.isCore),
+    isPersisted: false,
     updatedAt: new Date().toISOString(),
   } as const;
 }

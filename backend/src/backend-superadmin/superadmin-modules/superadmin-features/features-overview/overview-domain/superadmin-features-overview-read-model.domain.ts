@@ -13,12 +13,14 @@ export function computeFeaturesOverviewKpiSummary(
   let starterEnabledCount = 0;
   let professionalEnabledCount = 0;
   let enterpriseEnabledCount = 0;
+  let customEnabledCount = 0;
 
   for (const mod of modules) {
     if (mod.platformDefault) platformEnabledCount += 1;
     if (mod.starterPlanAllowed) starterEnabledCount += 1;
     if (mod.professionalPlanAllowed) professionalEnabledCount += 1;
     if (mod.enterprisePlanAllowed) enterpriseEnabledCount += 1;
+    if (mod.customPlanAllowed) customEnabledCount += 1;
   }
 
   return Object.freeze({
@@ -27,5 +29,6 @@ export function computeFeaturesOverviewKpiSummary(
     starterEnabledCount,
     professionalEnabledCount,
     enterpriseEnabledCount,
+    customEnabledCount,
   });
 }

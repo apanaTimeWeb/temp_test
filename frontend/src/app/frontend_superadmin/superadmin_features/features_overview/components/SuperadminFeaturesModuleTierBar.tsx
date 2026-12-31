@@ -1,6 +1,6 @@
 'use client';
 
-// RESPONSIBILITY: Clickable Starter / Pro / Enterprise entitlement toggle pills for Grid View cards (Rule 75 extract from ModuleCard).
+// RESPONSIBILITY: Clickable Starter / Pro / Enterprise / Custom entitlement toggle pills for Grid View cards (Rule 75 extract from ModuleCard).
 import React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type {
@@ -30,7 +30,7 @@ export default function SuperadminFeaturesModuleTierBar({
   onTogglePlanEntitlement,
 }: SuperadminFeaturesModuleTierBarProps) {
   return (
-    <div className="mt-3.5 pt-3 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+    <div className="mt-3.5 pt-3 border-t border-border grid grid-cols-2 gap-1.5 text-xs">
       {TIERS.map(({ tier, label, key }) => {
         const enabled = key === 'customPlanAllowed' ? Boolean(state.customPlanAllowed ?? isCore) : state[key];
         if (!onTogglePlanEntitlement) {

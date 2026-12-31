@@ -31,6 +31,7 @@ export interface PlatformModuleState {
   professionalPlanAllowed: boolean;
   enterprisePlanAllowed: boolean;
   customPlanAllowed?: boolean;
+  isPersisted?: boolean;
 }
 
 export interface TenantModuleOverride {

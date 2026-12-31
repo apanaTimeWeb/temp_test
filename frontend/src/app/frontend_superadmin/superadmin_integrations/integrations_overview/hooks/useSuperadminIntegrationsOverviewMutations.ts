@@ -38,11 +38,10 @@ import type {
   WebhookCreatePayload,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
 
-async function assertMutationSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
+async function assertMutationSuccess<T>(promise: Promise<ApiResponse<T>>, fallbackMessage: string): Promise<ApiResponse<T>> {
   const res = await promise;
   if (!res.success) {
-    const serverMsg = (typeof res.message === 'string' && res.message.trim()) || (typeof res.error === 'string' && res.error.trim()) || 'Operation failed';
-    throw new IntegrationsOverviewRequestError(serverMsg, res.statusCode, res.errorCode);
+    throw new IntegrationsOverviewRequestError(fallbackMessage, res.statusCode, res.errorCode);
   }
   return res;
 }
@@ -63,7 +62,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
         const intent = `${toastId}:${JSON.stringify(args)}`;
         const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
         intentKeysRef.current.set(intent, key);
-        return assertMutationSuccess(fn(args, key)).then((res) => {
+        return assertMutationSuccess(fn(args, key), t('COPY.MUTATION_ERROR')).then((res) => {
           intentKeysRef.current.delete(intent);
           return res;
         });
@@ -73,7 +72,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
         toast.success(t('COPY.MUTATION_SUCCESS'), { id: `${toastId}-success` });
       },
       onError: (err) => {
-        const msg = err instanceof Error && err.message && err.message !== 'Operation failed'
+        const msg = err instanceof IntegrationsOverviewRequestError && err.message
           ? err.message
           : t('COPY.MUTATION_ERROR');
         toast.error(`${msg}${formatIntegrationsOverviewErrorTag(err)}`, { id: `${toastId}-error` });

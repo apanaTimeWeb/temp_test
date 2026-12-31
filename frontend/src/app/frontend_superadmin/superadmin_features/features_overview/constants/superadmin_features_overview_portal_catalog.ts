@@ -126,5 +126,6 @@ export function defaultStateForModule(mod: ModuleDefinition): PlatformModuleStat
     starterPlanAllowed: mod.isCore ? true : mod.minPlanTier === 'Starter',
     professionalPlanAllowed: mod.isCore ? true : mod.minPlanTier !== 'Enterprise',
     enterprisePlanAllowed: true,
+    customPlanAllowed: Boolean(mod.isCore),
   };
 }

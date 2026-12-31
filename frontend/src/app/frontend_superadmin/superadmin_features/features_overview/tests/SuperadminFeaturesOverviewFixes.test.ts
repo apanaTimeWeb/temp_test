@@ -27,10 +27,12 @@ describe('features_overview audit fixes', () => {
     expect(apiAccessState.professionalPlanAllowed).toBe(false);
     expect(apiAccessState.enterprisePlanAllowed).toBe(true);
 
-    for (const id of ['mod_export_import', 'mod_sms', 'mod_api_access']) {
-      expect(byId.get(id)?.unwired).toBe(true);
-      expect(byId.get(id)?.apiEndpoints).toHaveLength(0);
+    for (const id of ['mod_export_import', 'mod_api_access']) {
+      expect(byId.get(id)?.unwired).toBeFalsy();
+      expect(byId.get(id)?.description).toContain('CorePlanCapabilityService');
     }
+    expect(byId.get('mod_sms')?.unwired).toBe(true);
+    expect(byId.get('mod_sms')?.apiEndpoints).toHaveLength(0);
     for (const id of ['mod_members', 'mod_seats', 'mod_finance', 'mod_attendance']) {
       expect(byId.get(id)?.hasCoreChildren).toBe(true);
       expect(byId.get(id)?.isCore).toBeFalsy();
