@@ -30,6 +30,7 @@ export const PlatformModuleStateResponseSchema = z.object({
   professionalPlanAllowed: z.boolean(),
   enterprisePlanAllowed: z.boolean(),
   customPlanAllowed: z.boolean().optional(),
+  isPersisted: z.boolean().optional(),
 });
 
 export const TenantModuleOverrideResponseSchema = z.object({
@@ -52,7 +53,9 @@ function normalizeTenantPlanTier(val: unknown): 'Starter' | 'Professional' | 'En
   const upper = String(val ?? '').trim().toUpperCase();
   if (upper === 'CUSTOM' || upper.includes('CUSTOM')) return 'Custom';
   if (upper === 'ENTERPRISE' || upper.includes('ENTERPRISE')) return 'Enterprise';
-  if (upper === 'PROFESSIONAL' || upper === 'PRO' || upper.includes('PRO')) return 'Professional';
+  if (upper === 'PROFESSIONAL' || upper === 'PRO' || upper.includes('PROFESSIONAL') || /\bPRO\b/.test(upper)) {
+    return 'Professional';
+  }
   return 'Starter';
 }
 

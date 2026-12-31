@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Modal dialog for managing Level 3 Account & Branch custom overrides (stays open on failure with inline error).
 import React, { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { X, KeyRound, AlertTriangle, Info } from 'lucide-react';
 import SuperadminFeaturesOverviewExistingOverrides from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewExistingOverrides';
 import type {
@@ -26,6 +27,7 @@ interface OverrideModalProps {
 export default function SuperadminFeaturesOverviewOverrideModal({
   module, tenants, overrides, currentTenantId, onClose, onSave, onDelete,
 }: OverrideModalProps) {
+  const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
   useModalScrollLock(true);
   const isCore = Boolean(module.isCore);
   const initialTenantId = currentTenantId !== 'global' ? currentTenantId : (tenants[0]?.id ?? '');
@@ -124,7 +126,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
         <form onSubmit={(e) => void handleSave(e)} className="p-6 overflow-y-auto space-y-4">
           <div className="p-3 rounded-xl border border-border bg-info-bg text-info-text text-xs flex items-start gap-2">
             <Info size={18} strokeWidth={2} className="shrink-0 mt-0.5" />
-            <span>Ye exception sirf 1 library ya 1 branch ke liye hai — isse plan ya billing change nahi hota.</span>
+            <span>{t('override_scope_notice')}</span>
           </div>
 
           {errorMessage && (

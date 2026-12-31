@@ -13,6 +13,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { mapBranchRow } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime-helpers.js';
 import { SuperadminBranchesOverviewRuntimeRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime.repository.js';
+import { SuperadminBranchesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-search.repository.js';
 
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
@@ -205,4 +206,67 @@ test('branch close service accepts explicit forceOverride with unpaid dues and r
   });
   assert.equal(res.success, true);
   assert.equal(capturedOverride, true);
+});
+
+test('branch library lookup selects custom_plan_allowed, honors tenant overrides, and gates suspended subscriptions', async () => {
+  const customLibId = '00000000-0000-4000-8000-000000000101';
+  const suspendedLibId = '00000000-0000-4000-8000-000000000102';
+  const executedSql: string[] = [];
+  const mockDs = {
+    isInitialized: true,
+    async query(sql: string) {
+      executedSql.push(sql);
+      if (sql.includes('FROM public.libraries l')) {
+        return [
+          {
+            id: customLibId, name: 'Custom Active Lib', library_status: 'ACTIVE',
+            plan: 'CUSTOM', plan_name: 'Custom Hub', subscription_status: 'ACTIVE', is_expired: false,
+            branch_limit: 5, seat_limit: 100, locker_limit: 20, current_branch_count: 1, used_seats: 10, used_lockers: 2,
+          },
+          {
+            id: suspendedLibId, name: 'Suspended Custom Lib', library_status: 'ACTIVE',
+            plan: 'CUSTOM', plan_name: 'Custom Hub', subscription_status: 'SUSPENDED', is_expired: false,
+            branch_limit: 5, seat_limit: 100, locker_limit: 20, current_branch_count: 1, used_seats: 10, used_lockers: 2,
+          },
+        ];
+      }
+      if (sql.includes('FROM public.superadmin_features_overview_records')) {
+        return [
+          {
+            module_id: 'mod_staff', portal_scope: 'BOTH', parent_module_id: null, is_core: false,
+            platform_default: true, starter_plan_allowed: false, professional_plan_allowed: true,
+            enterprise_plan_allowed: true, custom_plan_allowed: true,
+          },
+          {
+            module_id: 'admin:dashboard-reports', portal_scope: 'ADMIN', parent_module_id: 'mod_reports', is_core: false,
+            platform_default: true, starter_plan_allowed: false, professional_plan_allowed: true,
+            enterprise_plan_allowed: true, custom_plan_allowed: true,
+          },
+        ];
+      }
+      if (sql.includes('FROM public.superadmin_features_tenant_overrides_records')) {
+        return [
+          {
+            id: 'ov-custom-1', tenant_id: customLibId, branch_id: null, portal_scope: 'ADMIN',
+            module_id: 'admin:lockers-matrix', override_status: 'Force_Enabled',
+            expires_at: null, updated_at: '2026-12-30T00:00:00.000Z',
+          },
+        ];
+      }
+      return [];
+    },
+  } as unknown as DataSource;
+
+  const repo = new SuperadminBranchesOverviewSearchRepository(mockDs);
+  const result = await repo.listLibraryLookup();
+  assert.ok(executedSql.some((s) => s.includes('custom_plan_allowed')));
+
+  const customLib = result.find((r) => r.id === customLibId)!;
+  assert.ok(customLib.adminModules.enabled.some((m) => m.moduleId === 'admin:dashboard-reports'));
+  assert.ok(customLib.adminModules.enabled.some((m) => m.moduleId === 'admin:staff-directory'));
+  assert.ok(customLib.adminModules.enabled.some((m) => m.moduleId === 'admin:lockers-matrix'));
+
+  const suspendedLib = result.find((r) => r.id === suspendedLibId)!;
+  assert.equal(suspendedLib.adminModules.enabled.length, 3);
+  assert.equal(suspendedLib.managerModules.enabled.length, 2);
 });

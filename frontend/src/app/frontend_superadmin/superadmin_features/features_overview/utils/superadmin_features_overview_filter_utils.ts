@@ -8,11 +8,12 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 import { defaultStateForModule } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview_portal_catalog';
-import { computeEffectiveAccess } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
+import { computeEffectiveAccess, isPlanEntitled } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
 
 export interface ComputedFeatureModule {
   module: ModuleDefinition;
   state: PlatformModuleState;
+  effectivePlanState?: PlatformModuleState;
   effective: EffectiveAccessResult;
 }
 
@@ -33,10 +34,14 @@ export function buildComputedFeatureModules(
       branchId,
       overrides,
     });
-    const state = platformStates.find((s) => s.moduleId === mod.id);
+    const resolvedState = platformStates.find((s) => s.moduleId === mod.id) ?? defaultStateForModule(mod);
+    const parentState = mod.parentModuleId ? platformStates.find((s) => s.moduleId === mod.parentModuleId) : undefined;
+    const effectivePlanState =
+      resolvedState.isPersisted === false && parentState?.isPersisted === true ? parentState : resolvedState;
     return {
       module: mod,
-      state: state ?? defaultStateForModule(mod),
+      state: resolvedState,
+      effectivePlanState,
       effective,
     };
   });
@@ -48,17 +53,21 @@ export function filterFeatureModules(
   searchQuery: string,
   planFilter: 'all' | PlanTier = 'all',
   planStateFilter: 'all' | 'on' | 'off' = 'all',
+  platformStates: readonly PlatformModuleState[] = [],
 ): ComputedFeatureModule[] {
   const q = searchQuery.toLowerCase().trim();
-  return computedModules.filter(({ module: mod, state }) => {
+  return computedModules.filter(({ module: mod, state, effectivePlanState }) => {
     const matchesCategory = categoryFilter === 'all' || mod.category === categoryFilter;
     if (!matchesCategory) return false;
     if (planFilter !== 'all' && planStateFilter !== 'all') {
-      const entitled =
-        planFilter === 'Starter' ? state.starterPlanAllowed :
-        planFilter === 'Professional' ? state.professionalPlanAllowed :
-        planFilter === 'Custom' ? Boolean(state.customPlanAllowed ?? mod.isCore) :
-        state.enterprisePlanAllowed;
+      const parentState =
+        state.isPersisted === false && mod.parentModuleId
+          ? platformStates.find((s) => s.moduleId === mod.parentModuleId)
+          : undefined;
+      const planState =
+        effectivePlanState ??
+        (state.isPersisted === false && parentState?.isPersisted === true ? parentState : state);
+      const entitled = mod.isCore ? true : isPlanEntitled(planState, planFilter);
       if (planStateFilter === 'on' && !entitled) return false;
       if (planStateFilter === 'off' && entitled) return false;
     }

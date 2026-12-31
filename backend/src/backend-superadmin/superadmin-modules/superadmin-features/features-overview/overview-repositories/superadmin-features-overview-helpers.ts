@@ -48,9 +48,12 @@ export function mapPlatformModuleRow(row: PlatformModuleStateRow): PlatformModul
   if (typeof row.api_endpoints === 'string') {
     try {
       const parsed = JSON.parse(row.api_endpoints) as unknown;
-      if (!Array.isArray(parsed)) throw new Error('api_endpoints must be an array');
+      if (!Array.isArray(parsed)) {
+        throw new SuperadminFeaturesOverviewInternalException('FEATURES.OVERVIEW.CORRUPT_ENDPOINTS', `Corrupt api_endpoints JSON for module ${row.module_id}.`);
+      }
       endpoints = parsed as readonly string[];
-    } catch {
+    } catch (err) {
+      if (err instanceof SuperadminFeaturesOverviewInternalException) throw err;
       throw new SuperadminFeaturesOverviewInternalException('FEATURES.OVERVIEW.CORRUPT_ENDPOINTS', `Corrupt api_endpoints JSON for module ${row.module_id}.`);
     }
   } else if (Array.isArray(row.api_endpoints)) {
@@ -72,6 +75,7 @@ export function mapPlatformModuleRow(row: PlatformModuleStateRow): PlatformModul
     professionalPlanAllowed: Boolean(row.professional_plan_allowed),
     enterprisePlanAllowed: Boolean(row.enterprise_plan_allowed),
     customPlanAllowed: Boolean(row.custom_plan_allowed ?? row.is_core ?? false),
+    isPersisted: true,
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
   };
 }

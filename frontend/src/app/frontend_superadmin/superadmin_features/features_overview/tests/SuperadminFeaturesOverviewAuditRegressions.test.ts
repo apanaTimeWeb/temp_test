@@ -47,7 +47,7 @@ describe('features_overview audit regressions', () => {
     expect(overridesSource).not.toContain('res.message');
     expect(overridesSource.split(/\r?\n/).length).toBeLessThanOrEqual(150);
     expect(bulkSource).not.toContain('failed.message');
-    expect((matrixSource.match(/<th scope="col"/g) ?? []).length).toBe(9);
+    expect((matrixSource.match(/<th scope="col"/g) ?? []).length).toBe(10);
     expect(notFoundSource).toContain("useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY')");
     expect(notFoundSource).toContain('min-h-11');
     expect(confirmModalSource).not.toContain('z-50');
@@ -83,5 +83,92 @@ describe('features_overview audit regressions', () => {
     const ovrModal = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewOverrideModal.tsx'), 'utf8');
     expect(ovrModal).toContain('name="portalScope"');
     expect(ovrModal).toContain('name="reason"');
+  });
+
+  it('S5/S6/S8 regressions: inherits persisted parent bundle for Custom tier, tightens PRO regex, and marks enforced capability bundles', async () => {
+    const { computeEffectiveAccess } = await import('@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils');
+    const { FeatureTenantOptionSchema } = await import('@/app/frontend_superadmin/superadmin_features/features_overview/schemas/superadmin_features_overview.schema');
+    const { ALL_16_LIBRARY_MODULES } = await import('@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants');
+
+    const inherited = computeEffectiveAccess({
+      moduleId: 'admin:staff-directory',
+      platformStates: [
+        { moduleId: 'mod_staff', platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: true, isPersisted: true },
+        { moduleId: 'admin:staff-directory', platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: false, isPersisted: false },
+      ],
+      tenantPlanTier: 'Custom',
+      tenantId: 'lib-custom-1',
+      overrides: [],
+    });
+    expect(inherited.effectiveAllowed).toBe(true);
+    expect(inherited.reason).toContain('mod_staff');
+
+    expect(FeatureTenantOptionSchema.parse({ id: 't1', name: 'Approval', planTier: 'Approval Plan' }).planTier).toBe('Starter');
+    expect(FeatureTenantOptionSchema.parse({ id: 't2', name: 'Pro', planTier: 'Pro Plan' }).planTier).toBe('Professional');
+    expect(FeatureTenantOptionSchema.parse({ id: 't3', name: 'Custom', planTier: 'CUSTOM' }).planTier).toBe('Custom');
+
+    const exportMod = ALL_16_LIBRARY_MODULES.find((m) => m.id === 'mod_export_import');
+    const apiMod = ALL_16_LIBRARY_MODULES.find((m) => m.id === 'mod_api_access');
+    const smsMod = ALL_16_LIBRARY_MODULES.find((m) => m.id === 'mod_sms');
+    expect(exportMod?.unwired).toBeFalsy();
+    expect(apiMod?.unwired).toBeFalsy();
+    expect(smsMod?.unwired).toBe(true);
+  });
+
+  it('R1/R2/R4/R5 regressions: plan filter inherits parent bundle, expired overrides ignored, no Hinglish in modal, and 44px delete button', async () => {
+    const { buildComputedFeatureModules, filterFeatureModules } = await import('@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_filter_utils');
+    const { computeEffectiveAccess, isOverrideExpired } = await import('@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils');
+    const { ADMIN_PORTAL_MODULES } = await import('@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview_portal_catalog');
+
+    const states = [
+      { moduleId: 'mod_staff', platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: true, isPersisted: true },
+      { moduleId: 'admin:staff-directory', platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: false, isPersisted: false },
+      { moduleId: 'mod_lockers', platformDefault: true, starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: false, isPersisted: true },
+    ];
+    const staffMod = ADMIN_PORTAL_MODULES.find((m) => m.id === 'admin:staff-directory');
+    const lockerMod = ADMIN_PORTAL_MODULES.find((m) => m.id === 'admin:lockers-matrix');
+    expect(staffMod).toBeTruthy();
+    expect(lockerMod).toBeTruthy();
+
+    const computedGlobal = buildComputedFeatureModules(states, [], undefined, 'global', undefined, [staffMod!, lockerMod!]);
+    expect(filterFeatureModules(computedGlobal, 'all', '', 'Custom', 'on').map((c) => c.module.id)).toEqual(['admin:staff-directory']);
+    expect(filterFeatureModules(computedGlobal, 'all', '', 'Custom', 'off').map((c) => c.module.id)).toEqual(['admin:lockers-matrix']);
+
+    const fixedNow = Date.parse('2026-06-15T12:00:00.000Z');
+    expect(isOverrideExpired('2026-06-14', fixedNow)).toBe(true);
+    expect(isOverrideExpired('2026-06-15', fixedNow)).toBe(false);
+    expect(isOverrideExpired('not-a-date', fixedNow)).toBe(true);
+    expect(isOverrideExpired(undefined, fixedNow)).toBe(false);
+
+    const expiredAccess = computeEffectiveAccess({
+      moduleId: 'mod_lockers',
+      platformStates: states,
+      tenantPlanTier: 'Custom',
+      tenantId: 'lib-custom-1',
+      nowMs: fixedNow,
+      overrides: [{
+        id: 'ovr-exp',
+        tenantId: 'lib-custom-1',
+        tenantName: 'Test',
+        moduleId: 'mod_lockers',
+        moduleName: 'Locker Management',
+        overrideStatus: 'Force_Enabled',
+        reason: 'Old trial',
+        expiresAt: '2026-06-14',
+        updatedAt: '2026-05-01T00:00:00.000Z',
+        updatedBy: 'superadmin',
+      }],
+    });
+    expect(expiredAccess.override).toBeNull();
+    expect(expiredAccess.effectiveAllowed).toBe(false);
+
+    const ovrModal = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewOverrideModal.tsx'), 'utf8');
+    expect(ovrModal).not.toContain('plan ya billing change nahi hota');
+    expect(ovrModal).toContain("t('override_scope_notice')");
+
+    const existingOvr = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewExistingOverrides.tsx'), 'utf8');
+    expect(existingOvr).toContain('min-h-11 min-w-11');
+    expect(existingOvr).toContain('focus-visible:ring-2');
+    expect(existingOvr).toContain('isOverrideExpired');
   });
 });

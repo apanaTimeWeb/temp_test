@@ -5,6 +5,8 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
+import { normalizePlanTier } from '@/core/feature-governance/core-feature-entitlement-resolver.js';
+
 import { SuperadminFeaturesOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import { mapOverviewPgError } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-helpers.js';
 
@@ -67,7 +69,7 @@ export class SuperadminFeaturesOverviewTenantsReadRepository {
           id,
           name: String(lib.name ?? ''),
           code: String(lib.code ?? ''),
-          planTier: String(lib.plan_tier ?? 'Starter'),
+          planTier: normalizePlanTier(String(lib.plan_tier ?? 'Starter')),
           branches: branchMap.get(id) ?? [],
         };
       });

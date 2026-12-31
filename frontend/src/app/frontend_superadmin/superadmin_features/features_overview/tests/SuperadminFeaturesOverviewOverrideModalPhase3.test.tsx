@@ -3,6 +3,8 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_features/features_overview/locales/superadmin_features_overview_en.json';
 import SuperadminFeaturesOverviewOverrideModal from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewOverrideModal';
 import SuperadminFeaturesOverviewModuleCard from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewModuleCard';
 import { readFeaturesFailureMessage } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_envelope';
@@ -86,19 +88,21 @@ describe('Phase 3: features_overview Custom Override Fixes', () => {
     }));
 
     render(
-      <SuperadminFeaturesOverviewOverrideModal
-        module={ADDON_MOD}
-        tenants={TENANTS}
-        overrides={[]}
-        currentTenantId={TENANTS[0].id}
-        onClose={onClose}
-        onSave={onSave}
-        onDelete={vi.fn()}
-      />,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminFeaturesOverviewOverrideModal
+          module={ADDON_MOD}
+          tenants={TENANTS}
+          overrides={[]}
+          currentTenantId={TENANTS[0].id}
+          onClose={onClose}
+          onSave={onSave}
+          onDelete={vi.fn()}
+        />
+      </NextIntlClientProvider>,
     );
 
     expect(screen.getByText('Branch Scope (Feature Override Target)')).toBeTruthy();
-    expect(screen.getByText(/plan ya billing change nahi hota/i)).toBeTruthy();
+    expect(screen.getByText(/does not change the subscription plan or billing/i)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText(/Audit Justification/i), {
       target: { value: 'VIP customer 30-day complimentary locker access' },

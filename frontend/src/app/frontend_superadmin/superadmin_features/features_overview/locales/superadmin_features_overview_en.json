@@ -47,9 +47,10 @@
     "view_table": "Matrix Table View",
     "core_always_on": "Core — Always On",
     "branch_scope_target_label": "Branch Scope (Feature Override Target)",
-    "governance_honesty_notice": "Runtime entitlement source of truth: Starter / Pro / Enterprise toggles here enforce Admin & Manager access (libraries with no active subscription fall back to Starter). Pricing Plans Catalog flags (apiAccess / exportAccess / advancedReports) are display metadata only. Child submodule overrides take precedence over parent bundle rules until cleared.",
+    "governance_honesty_notice": "Runtime entitlement source of truth: Starter / Pro / Enterprise / Custom toggles here enforce Admin & Manager access (libraries with no active subscription fall back to Starter; Custom plans default to Core-only until enabled here). Pricing Plans Catalog apiAccess / exportAccess flags also enforce capability gates synced with mod_api_access / mod_export_import. Child submodule overrides take precedence over parent bundle rules until cleared.",
     "confirm_child_override_title": "Clear Conflicting Child Overrides?",
     "confirm_child_override_message": "{count} child submodule override(s) exist under {name} for this scope. Clear them so this bundle toggle takes effect immediately?",
-    "confirm_child_override_label": "Clear & Apply Toggle"
+    "confirm_child_override_label": "Clear & Apply Toggle",
+    "override_scope_notice": "This exception applies only to 1 library or 1 branch — it does not change the subscription plan or billing."
   }
 }

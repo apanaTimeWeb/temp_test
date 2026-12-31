@@ -89,7 +89,7 @@ export function useSuperadminFeaturesOverviewState() {
     const intent = `${field}:${moduleId}:${next}`;
     const key = keysRef.current.get(intent) ?? createIdempotencyKey();
     keysRef.current.set(intent, key);
-    setPlatformStates(prev.map((s) => (s.moduleId === moduleId ? { ...s, [field]: next } : s)));
+    setPlatformStates(prev.map((s) => (s.moduleId === moduleId ? { ...s, [field]: next, isPersisted: true } : s)));
     void updatePlatformToggle(moduleId, field, next, key)
       .then(({ success, message: safeFailure }) => { if (!success) throw new Error(safeFailure ?? t('toast_op_failed')); keysRef.current.delete(intent); showNotification(msg, 'info'); })
       .catch((err) => { setPlatformStates(prev); toast.error(err instanceof Error && err.message ? err.message : t('toast_op_failed'), { id: toastId }); });

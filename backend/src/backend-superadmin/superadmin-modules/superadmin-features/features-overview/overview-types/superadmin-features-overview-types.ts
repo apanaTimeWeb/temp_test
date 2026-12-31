@@ -22,6 +22,7 @@ export interface PlatformModuleStateRecord {
   readonly professionalPlanAllowed: boolean;
   readonly enterprisePlanAllowed: boolean;
   readonly customPlanAllowed?: boolean;
+  readonly isPersisted?: boolean;
   readonly updatedAt: string;
 }
 
@@ -31,6 +32,7 @@ export interface FeaturesOverviewKpiSummary {
   readonly starterEnabledCount: number;
   readonly professionalEnabledCount: number;
   readonly enterpriseEnabledCount: number;
+  readonly customEnabledCount: number;
 }
 
 export interface ApiDenialSimulationResult {

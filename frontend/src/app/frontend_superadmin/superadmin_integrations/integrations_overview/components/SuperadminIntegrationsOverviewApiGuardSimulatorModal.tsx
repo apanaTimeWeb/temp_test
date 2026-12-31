@@ -69,7 +69,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
 
   return (
     <ModalPortal><div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="w-full max-w-2xl rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog flex flex-col max-h-[90vh] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200">
+      <div className="w-full max-w-2xl rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog flex flex-col max-h-[90vh] overflow-hidden motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
             <span className="p-2.5 rounded-xl bg-info-bg border border-border text-info-text"><Terminal size={20} /></span>
@@ -131,7 +131,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
                   <option value="PUT">PUT</option>
                   <option value="DELETE">DELETE</option>
                 </select>
-                <select value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); resetProbeResult(); }} className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+                <select value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); resetProbeResult(); }} className="w-full min-w-0 flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   {API_GUARD_PROBE_TARGETS.map((ep) => (<option key={ep.path} value={ep.path}>{ep.name} ({ep.path})</option>))}
                 </select>
                 <button

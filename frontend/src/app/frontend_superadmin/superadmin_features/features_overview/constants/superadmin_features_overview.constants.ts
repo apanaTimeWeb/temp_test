@@ -64,8 +64,8 @@ export const ALL_16_LIBRARY_MODULES: ModuleDefinition[] = [
   },
   {
     id: 'mod_export_import', key: 'export_import', name: 'Export & Import',
-    description: 'Plan flag only — no Admin/Manager submodules or API routes are wired to this switch yet.',
-    category: 'operations', iconName: 'FileSpreadsheet', minPlanTier: 'Starter', unwired: true,
+    description: 'Enforced by CorePlanCapabilityService (paired with plan exportAccess flag & tenant overrides) for bulk export gates.',
+    category: 'operations', iconName: 'FileSpreadsheet', minPlanTier: 'Starter',
     apiEndpoints: [],
   },
   {
@@ -94,8 +94,8 @@ export const ALL_16_LIBRARY_MODULES: ModuleDefinition[] = [
   },
   {
     id: 'mod_api_access', key: 'api_access', name: 'API Access',
-    description: 'Plan flag only — no third-party developer API routes are wired to this switch yet.',
-    category: 'developer', iconName: 'KeyRound', minPlanTier: 'Enterprise', unwired: true,
+    description: 'Enforced by CorePlanCapabilityService (paired with plan apiAccess flag & tenant overrides) for API capability gates.',
+    category: 'developer', iconName: 'KeyRound', minPlanTier: 'Enterprise',
     apiEndpoints: [],
   },
 ];
@@ -104,7 +104,7 @@ export const SUPERADMIN_FEATURES_OVERVIEW_CONSTANTS = Object.freeze({
   DEFAULT_PAGE_SIZE: 10,
   LEVELS: {
     PLATFORM_DEFAULT: 'Platform Default (System-Wide)',
-    PLAN_ENTITLEMENT: 'Plan Entitlement (Starter / Pro / Enterprise)',
+    PLAN_ENTITLEMENT: 'Plan Entitlement (Starter / Pro / Enterprise / Custom)',
     ACCOUNT_OVERRIDE: 'Account / Branch Override (Custom Exception)',
   },
   CATEGORIES: [

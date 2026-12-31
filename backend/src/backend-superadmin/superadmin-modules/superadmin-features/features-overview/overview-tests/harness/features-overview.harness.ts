@@ -32,6 +32,7 @@ function mapRecordToDbRow(record: PlatformModuleStateRecord): Record<string, unk
     starter_plan_allowed: record.starterPlanAllowed,
     professional_plan_allowed: record.professionalPlanAllowed,
     enterprise_plan_allowed: record.enterprisePlanAllowed,
+    custom_plan_allowed: Boolean(record.customPlanAllowed ?? record.isCore ?? false),
     updated_at: record.updatedAt,
   };
 }
@@ -56,6 +57,10 @@ function createFakeOverviewDataSource(initial: readonly PlatformModuleStateRecor
         starterPlanAllowed: Boolean(params[8]),
         professionalPlanAllowed: Boolean(params[9]),
         enterprisePlanAllowed: Boolean(params[10]),
+        customPlanAllowed: Boolean(params[11]),
+        portalScope: (params[12] as PlatformModuleStateRecord['portalScope']) ?? 'BOTH',
+        parentModuleId: (params[13] as string | null) ?? null,
+        isCore: Boolean(params[14]),
         updatedAt: new Date().toISOString(),
       };
       rows.set(moduleId, record);

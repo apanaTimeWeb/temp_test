@@ -56,14 +56,16 @@ export class SuperadminIntegrationsOverviewProbeRepository {
       }
 
       let planTier = 'NONE';
-      let apiAccessEntitled = true;
+      let apiAccessEntitled = false;
       if (libRow) {
         const planRows = (await ds.query(
-          `SELECT COALESCE(p.tier_type, p.name, 'STARTER') AS tier_type, COALESCE(p.api_access, true) AS api_access
+          `SELECT COALESCE(p.tier_type, p.name, 'STARTER') AS tier_type, COALESCE(p.api_access, false) AS api_access
            FROM public.superadmin_saas_subscriptions s
            JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
            WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
-             AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
+             AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD')
+             AND (s.starts_at IS NULL OR s.starts_at <= NOW())
+             AND (s.expires_at IS NULL OR s.expires_at > NOW())
            ORDER BY s.updated_at DESC, s.id DESC LIMIT 1`,
           [libRow.id],
         )) as Array<{ tier_type: string; api_access: boolean }>;

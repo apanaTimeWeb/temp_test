@@ -147,12 +147,13 @@ export function planDefaultsForTier(minTier: FeaturePlanTier): {
   readonly starterPlanAllowed: boolean;
   readonly professionalPlanAllowed: boolean;
   readonly enterprisePlanAllowed: boolean;
+  readonly customPlanAllowed: boolean;
 } {
   if (minTier === 'Starter') {
-    return Object.freeze({ starterPlanAllowed: true, professionalPlanAllowed: true, enterprisePlanAllowed: true });
+    return Object.freeze({ starterPlanAllowed: true, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: false });
   }
   if (minTier === 'Professional') {
-    return Object.freeze({ starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true });
+    return Object.freeze({ starterPlanAllowed: false, professionalPlanAllowed: true, enterprisePlanAllowed: true, customPlanAllowed: false });
   }
-  return Object.freeze({ starterPlanAllowed: false, professionalPlanAllowed: false, enterprisePlanAllowed: true });
+  return Object.freeze({ starterPlanAllowed: false, professionalPlanAllowed: false, enterprisePlanAllowed: true, customPlanAllowed: false });
 }
