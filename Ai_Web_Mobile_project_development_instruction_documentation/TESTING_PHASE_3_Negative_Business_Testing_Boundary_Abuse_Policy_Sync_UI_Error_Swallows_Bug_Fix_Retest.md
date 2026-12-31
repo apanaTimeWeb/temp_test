@@ -270,17 +270,22 @@ Scan the codebase and mark **every** applicable scenario in the project's **Numb
     - Restore without exact confirmation token (`CONFIRM-RESTORE`).
     - Unarchiving a legal-hold record; committing import batch with validation errors; downloading export before `READY`.
     - Rotating a revoked API key; SSRF webhook URLs (localhost, `127.0.0.1`, private CIDRs, non-HTTPS `http://`).
+    - **Inbound webhook / payment callback abuse** *(if present)*: invalid/missing signature rejected (`401`/`403`), duplicate delivery ID deduplicated (zero double-credit/double-fulfill), and out-of-order events (e.g., `refunded` before `captured`) handled safely without corrupting ledger/state.
 
 14. **Concurrency, Idempotency & Race Conditions**
     - Same `Idempotency-Key` replay returns consistent result; **same key + mutated payload → `409`**.
     - Simultaneous requests on last seat/slot/locker/coupon/refund → strictly 1 winner + `409` losers, zero negative balances/double occupancy.
     - Stale `revision` / `If-Match` edit across two tabs → `409` conflict (never silent overwrite).
+    - **Rapid double/triple submit & dropped-request retry:** Clicking Pay/Save/Approve/Delete repeatedly or retrying after simulated timeout MUST NOT create duplicate charges or records.
 
-15. **Frontend Validation, Silent Swallows & UX Traps** (Gate N5)
+15. **Frontend Validation, Silent Swallows, Browser Chaos & UX Traps** (Gate N5)
+    - **Two-tab & navigation chaos:** Log out or switch role in Tab 2, then submit an open stale modal in Tab 1 (no leak, clean `401`/`403` redirect); browser Back button after logout/delete; direct URL address-bar ID tampering to another tenant/branch/record.
+    - **Pagination, search & sort abuse:** `page=0`, `page=-1`, `page=999999`, `limit=0`, `limit=100000`, SQL/regex wildcards (`%`, `_`, `\`, `'`), and invalid `sortBy` names (strict allowlist, zero `HTTP 500`!).
 16. **Date, Timezone, Calendar, Minor-Unit, Normalizer & Case-Sensitivity Boundaries**
     - Invalid leap dates, UTC vs tenant-TZ off-by-one, overnight wraps, `0` vs `NULL` vs `false`, `INT4`/`BIGINT` bounds, minor-unit vs major-unit mismatch, case-insensitive duplicates (`utrReference`, email, promo/coupon code).
     - Loose substring normalizer traps (`"Approval Plan"` vs `"PRO"`, `"Unpaid"` vs `"Paid"`, `"Inactive"` vs `"Active"`, `"Non-Custom"` vs `"Custom"`).
     - Fail-open default audit (`COALESCE(..., true)`, `?? true`, optimistic `let entitled = true`) across all entitlement, quota, and probe queries.
+    - **Hostile / weird input fuzzing & mass-assignment:** whitespace-only `"   "`, zero-width chars, oversized text (`50,000+` chars), emoji/Unicode/RTL, decimals on integer/minor-unit fields (`100.999`), `NaN`/`Infinity`/`1e9`/`"100abc"`, XSS (`<script>`/`<img onerror=...>`), CSV/Excel formula prefixes (`=CMD|...`, `+`, `-`, `@`), and extra server-owned fields smuggled into `POST`/`PATCH` (`role`, `tenantId`, `branchId`, `price`, `isPaid`, `status`).
 17. **Direct DB Schema & Constraint Checks** (`information_schema`, `pg_constraint`, `CHECK`, partial unique indexes, missing columns).
 18. **Clean Repo & Deployment Readiness Notes** (`.env.example` docs, exact forward-only migration list, zero leftover scratch rows/files/QA users, and explicit check for stray staged QA/report files before commit/push).
 
