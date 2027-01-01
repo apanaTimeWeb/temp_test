@@ -20,7 +20,6 @@
     "jsx": "preserve",
     "incremental": true,
     "types": [
-      "vitest/globals",
       "node"
     ],
     "plugins": [
@@ -53,6 +52,13 @@
   ],
   "exclude": [
     "node_modules",
-    "**/contracts/host-stubs.d.ts"
+    "**/contracts/host-stubs.d.ts",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/tests/**",
+    "**/__tests__/**",
+    "src/app/frontend_admin/test/**"
   ]
 }

@@ -7,17 +7,27 @@ const __dirname = path.dirname(__filename);
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+const skipInlineBuildChecks = process.env.NEXT_SKIP_INLINE_CHECKS === '1';
+const isLowMemBuild = process.env.NEXT_LOW_MEM === '1';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  typescript: {
+    ignoreBuildErrors: skipInlineBuildChecks,
+  },
+  eslint: {
+    ignoreDuringBuilds: skipInlineBuildChecks,
+  },
   devIndicators: {
     buildActivity: true,
     buildActivityPosition: 'bottom-left',
   },
   experimental: {
     optimizePackageImports: ['lucide-react', '@tanstack/react-query'],
+    ...(isLowMemBuild ? { cpus: 1 } : {}),
   },
   webpack: (config) => {
     config.resolve.alias = {
