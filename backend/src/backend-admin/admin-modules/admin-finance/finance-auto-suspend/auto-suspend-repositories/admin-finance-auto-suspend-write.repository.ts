@@ -199,8 +199,21 @@ export async function restoreSuspendedMemberRow(
   const restored = rows[0] ?? null;
   if (restored) {
     await manager.query(
-      `UPDATE public.manager_member_subscriptions SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status::text = 'SUSPENDED' AND deleted_at IS NULL`,
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, updated_at = CURRENT_TIMESTAMP
+        WHERE id = (
+          SELECT s.id FROM public.manager_member_subscriptions s
+           WHERE s.library_id = $1::uuid AND s.member_id = $2::uuid
+             AND ($3::uuid IS NULL OR s.branch_id = $3::uuid)
+             AND s.status::text = 'SUSPENDED' AND s.deleted_at IS NULL
+             AND s.end_date >= COALESCE(
+               (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date
+                  FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+               CURRENT_DATE
+             )
+           ORDER BY s.end_date DESC, s.created_at DESC
+           LIMIT 1
+        )`,
       [libraryId, memberId, branchId ?? null],
     );
   }

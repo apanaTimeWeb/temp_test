@@ -49,6 +49,9 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
       queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_matrix'] }),
       queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_history'] }),
       queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'fines_payments'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'members'] }),
+      queryClient.invalidateQueries({ queryKey: ['manager', 'accounting', 'daily_settlement'] }),
+      queryClient.invalidateQueries({ queryKey: ['admin', 'finance'] }),
     ]);
     if (refreshRenewals) await refreshRenewals();
   };
@@ -124,7 +127,7 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
     } catch (err) { reportError(err, 'RELEASE_SEAT_FAILED', 'renewals-release-seat-error'); }
   };
   const submitRenewalCheckout = async (payload: RenewalCheckoutSubmission): Promise<boolean> => {
-    const fp = `${payload.id}|${payload.manualMode ? 'MANUAL' : (payload.planId ?? '')}|${payload.durationDays ?? ''}|${payload.amountPaidMinor}|${payload.discountMinor}|${payload.couponCode ?? ''}|${payload.paymentMode}|${payload.fineIds?.join(',') ?? ''}`;
+    const fp = `${payload.id}|${payload.manualMode ? 'MANUAL' : (payload.planId ?? '')}|${payload.durationDays ?? ''}|${payload.amountPaidMinor}|${payload.discountMinor}|${payload.couponCode ?? ''}|${payload.paymentMode}|${payload.fineIds?.join(',') ?? ''}|${payload.remark ?? ''}`;
     if (renewKeyRef.current?.fp !== fp) renewKeyRef.current = { fp, key: createIdempotencyKey() };
     try {
       const result = await renewMutation.mutateAsync({ ...payload, idempotencyKey: renewKeyRef.current.key });

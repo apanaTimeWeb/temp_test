@@ -131,6 +131,9 @@ describe('ManagerFinanceCollectFee unit suite', () => {
         if (sql.includes('FROM public.admin_coupons')) {
           return [{ id: COUPON_ID, code: 'DIS-100', discount_type: 'FLAT', discount_value: 100, currency: 'INR', used_count: 1, max_uses: 10, valid_until: '2026-12-24', branch_applicability: 'MAIN BRANCH', status: 'ACTIVE', is_expired: false }];
         }
+        if (sql.includes('UPDATE public.admin_coupons')) {
+          return [[{ id: COUPON_ID }], 1];
+        }
         return [];
       },
     } as unknown as EntityManager;

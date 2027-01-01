@@ -76,7 +76,7 @@ export class SuperadminDashboardOverviewReadRepository {
       [ticketStats], [sessionStats], [failedJobStats], [pgActivity], [latestBackup],
     ] = await Promise.all([
       this.runQuery<DashboardCountRow>(`SELECT count(*)::int AS total, count(*) FILTER (WHERE UPPER(l.status) = 'ACTIVE')::int AS active, count(*) FILTER (WHERE UPPER(l.status) = 'SUSPENDED')::int AS suspended FROM public.libraries l WHERE l.deleted_at IS NULL ${libW.andSql}`, libW.params),
-      this.runQuery<DashboardCountRow>(`SELECT count(*)::int AS total, count(*) FILTER (WHERE LOWER(b.status) = 'active')::int AS active FROM public.branches b WHERE b.deleted_at IS NULL ${brW.andSql}`, brW.params),
+      this.runQuery<DashboardCountRow>(`SELECT count(*)::int AS total, count(*) FILTER (WHERE LOWER(b.status) = 'active')::int AS active FROM public.branches b INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL WHERE b.deleted_at IS NULL ${brW.andSql}`, brW.params),
       this.runQuery<DashboardCountRow>(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'admin' ${roleW.andSql}`, roleW.params),
       this.runQuery<DashboardCountRow>(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'manager' ${roleW.andSql}`, roleW.params),
       this.runQuery<DashboardCountRow>(
@@ -91,7 +91,7 @@ export class SuperadminDashboardOverviewReadRepository {
                     WHEN 'QUARTERLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 3)
                     ELSE COALESCE(s.recurring_amount_minor, 0)::numeric END
                 ELSE 0 END), 0), 0)::bigint / 100.0)::numeric AS mrr_inr
-         FROM public.superadmin_saas_subscriptions s WHERE s.deleted_at IS NULL ${subW.andSql}`,
+         FROM public.superadmin_saas_subscriptions s INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL WHERE s.deleted_at IS NULL ${subW.andSql}`,
         subW.params,
       ),
       this.runQuery<DashboardCountRow>(`SELECT count(*) FILTER (WHERE LOWER(COALESCE(t.status, 'Open')) IN ${OPEN_TICKET_STATUSES_SQL})::int AS active FROM public.superadmin_support_tickets_records t WHERE t.deleted_at IS NULL ${tktW.andSql}`, tktW.params),
@@ -112,7 +112,7 @@ export class SuperadminDashboardOverviewReadRepository {
       alertLoginW ? this.runQuery<DashboardLoginRow>(RECENT_LOGINS_SQL(alertLoginW.andSql), alertLoginW.params) : Promise.resolve(null),
       this.runQuery<DashboardRecentBranchRow>(
         `SELECT b.id::text AS id, b.library_id::text AS library_id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
-         FROM public.branches b LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+         FROM public.branches b INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
          WHERE b.deleted_at IS NULL AND LOWER(b.status) IN ('pending', 'setup', 'draft') ${pendBrW.andSql}
          ORDER BY b.created_at DESC, b.id DESC LIMIT 10`,
         pendBrW.params,
@@ -140,7 +140,7 @@ export class SuperadminDashboardOverviewReadRepository {
       ),
       this.runQuery<DashboardExpiringSubRow>(
         `SELECT s.id::text AS id, l.name AS library_name, p.name AS plan_name, s.expires_at
-         FROM public.superadmin_saas_subscriptions s LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
+         FROM public.superadmin_saas_subscriptions s INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
          LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
          WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.starts_at IS NULL OR s.starts_at <= NOW()) AND s.expires_at IS NOT NULL AND s.expires_at <= NOW() + INTERVAL '7 days' ${expSubAnd}
          ORDER BY s.expires_at ASC, s.id ASC LIMIT 5`,
@@ -148,7 +148,7 @@ export class SuperadminDashboardOverviewReadRepository {
       ),
       this.runQuery<DashboardFailedJobRow>(`SELECT id::text AS id, event_type, status, attempt_count, updated_at, created_at FROM public.outbox_events WHERE status = 'DEAD_LETTER' ORDER BY updated_at DESC, id DESC LIMIT 5`),
       this.runQuery<DashboardFilterOptionRow>(`SELECT id::text AS value, name AS label FROM public.libraries WHERE deleted_at IS NULL ORDER BY name ASC, id ASC LIMIT 500`),
-      this.runQuery<DashboardFilterOptionRow>(`SELECT id::text AS value, name AS label, library_id::text AS library_id FROM public.branches WHERE deleted_at IS NULL ORDER BY name ASC, id ASC LIMIT 500`),
+      this.runQuery<DashboardFilterOptionRow>(`SELECT b.id::text AS value, b.name AS label, b.library_id::text AS library_id FROM public.branches b INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL WHERE b.deleted_at IS NULL ORDER BY b.name ASC, b.id ASC LIMIT 500`),
       this.runQuery<DashboardFilterOptionRow>(`SELECT id::text AS value, name AS label FROM public.superadmin_saas_plans WHERE deleted_at IS NULL ORDER BY name ASC, id ASC LIMIT 200`),
     ]);
 

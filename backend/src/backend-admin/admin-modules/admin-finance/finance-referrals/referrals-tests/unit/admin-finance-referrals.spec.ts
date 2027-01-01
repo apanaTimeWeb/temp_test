@@ -103,8 +103,8 @@ describe('AdminFinanceReferrals unit suite', () => {
         if (sql.includes('INSERT INTO public.admin_referrals')) {
           return [{ id: REF_ID, library_id: LIB_ID, branch_id: BRANCH_ID, branch_name: 'Central Hub', referrer_member_id: MEMBER_ID, referrer_name: 'Aditya Verma', referrer_code: 'SL-081', referrer_phone: '9876543210', referred_member_names: ['Pooja'], bonus_earned_minor: '10000', redeemed_minor: '0', balance_minor: '10000', currency: 'INR', created_at: '2026-04-01T00:00:00.000Z' }];
         }
-        if (sql.includes('FROM public.admin_members')) return memberExists ? [{ id: MEMBER_ID }] : [];
-        if (sql.includes('UPDATE public.admin_referrals')) return debitOk ? [[{ currency: 'INR', branch_id: BRANCH_ID }], 1] : [[], 0];
+        if (sql.includes('FROM public.admin_members')) return memberExists ? [{ id: MEMBER_ID, due_fee_minor: '10000', currency: 'INR' }] : [];
+        if (sql.includes('UPDATE public.admin_referrals')) return debitOk ? [[{ currency: 'INR', branch_id: BRANCH_ID, referrer_member_id: MEMBER_ID }], 1] : [[], 0];
         if (sql.includes('SELECT id::text AS id, balance_minor::text')) return refExists ? [{ id: REF_ID, balance_minor: '100' }] : [];
         if (sql.includes('INSERT INTO public.admin_referral_payout_vouchers')) {
           return [{ id: VOUCHER_ID, branch_id: BRANCH_ID, referral_id: REF_ID, amount_minor: '10000', currency: 'INR', mode: 'FEE_ADJUSTMENT', utr_reference: null, authorized_by: ACTOR_ID, notes: 'Credit note', created_at: '2026-04-10T00:00:00.000Z' }];

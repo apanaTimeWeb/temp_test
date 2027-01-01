@@ -63,7 +63,8 @@ export class AdminShiftsGapReadRepository {
            AND st.status NOT IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum)
        ) seat_cap ON true
        LEFT JOIN public.admin_members m
-         ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
+         ON (m.shift_id = s.id OR s.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])))
+         AND m.library_id = s.library_id AND m.branch_id = s.branch_id
          AND m.status = 'ACTIVE'::public.admin_members_status_enum
          AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE tenant_tz.tz)::date)
          AND m.deleted_at IS NULL

@@ -131,9 +131,9 @@ export class CoreMustChangePasswordGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest<GuardRequest>();
     const path = normalizeRequestPath(req);
-    if (isAllowlistedRoute(req?.method, path)) return true;
     const claims = this.readVerifiedClaims(req);
-    if (this.isReadOnlyImpersonationMutation(req, claims)) {
+    const isSafeLogoutOrHealth = (req?.method ?? '').toUpperCase() === 'OPTIONS' || /^\/health(?:\/|$)/i.test(path) || /^\/(?:api\/v1\/|api\/)?auth\/logout(?:\/|$)/i.test(path);
+    if (!isSafeLogoutOrHealth && this.isReadOnlyImpersonationMutation(req, claims)) {
       const requestId = req?.requestId?.trim() || randomUUID();
       throw new ForbiddenException({
         success: false,
@@ -145,6 +145,7 @@ export class CoreMustChangePasswordGuard implements CanActivate {
         requestId,
       });
     }
+    if (isAllowlistedRoute(req?.method, path)) return true;
     if (req?.user?.mfaEnrollmentRequired === true || claims?.mfaEnrollmentRequired === true) {
       if (!isMfaEnrollmentAllowed(req?.method, path)) {
         const requestId = req?.requestId?.trim() || randomUUID();

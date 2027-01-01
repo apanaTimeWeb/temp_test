@@ -213,13 +213,30 @@ export class ManagerFinanceRenewalsRepository {
       }
     }
     if (couponResult.couponId && discountBig > 0n) {
+      const arPartCash = priorDueReductionBig > 0n ? (priorDueReductionBig > feePaymentBig ? feePaymentBig : priorDueReductionBig) : 0n;
+      const arLeftAfterCash = priorDueReductionBig > arPartCash ? priorDueReductionBig - arPartCash : 0n;
+      const arDiscPart = discountBig <= arLeftAfterCash ? discountBig : arLeftAfterCash;
+      const revDiscPart = discountBig - arDiscPart;
       const discJournalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $7::bigint, $8),
-                ($9::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $7::bigint, $8)`,
-        [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, discJournalId, discountBig.toString(), currency, randomUUID()],
+         VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $7::bigint, $8)`,
+        [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, discJournalId, discountBig.toString(), currency],
       );
+      if (arDiscPart > 0n) {
+        await manager.query(
+          `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $7::bigint, $8)`,
+          [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, discJournalId, arDiscPart.toString(), currency],
+        );
+      }
+      if (revDiscPart > 0n) {
+        await manager.query(
+          `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $7::bigint, $8)`,
+          [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, discJournalId, revDiscPart.toString(), currency],
+        );
+      }
     }
 
     const dueFeeMinor = renewalMinorToSafeNumber(newTotalDueBig, 'dueFeeMinor');

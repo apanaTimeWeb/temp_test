@@ -53,17 +53,32 @@ export async function recalculateAbsenteeStreakTx(
     return true;
   };
 
-  let streak = 0;
-  let prevDayMs: number | null = null;
+  const byDate = new Map<string, { anyPresent: boolean; anyUnexcusedAbsent: boolean; allHoliday: boolean }>();
   for (const row of rows) {
     const status = String(row.status ?? '').toUpperCase();
     const dateOnly = String(row.attendance_date ?? '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOnly)) continue;
+    const entry = byDate.get(dateOnly) ?? { anyPresent: false, anyUnexcusedAbsent: false, allHoliday: true };
+    const isHoliday = status === 'HOLIDAY' || holidayDates.has(dateOnly);
+    if (!isHoliday) entry.allHoliday = false;
+    if (status === 'ABSENT' && !row.excused) {
+      entry.anyUnexcusedAbsent = true;
+    } else if (!isHoliday) {
+      entry.anyPresent = true;
+    }
+    byDate.set(dateOnly, entry);
+  }
+  const orderedDates = Array.from(byDate.keys()).sort((a, b) => (a > b ? -1 : a < b ? 1 : 0));
+
+  let streak = 0;
+  let prevDayMs: number | null = null;
+  for (const dateOnly of orderedDates) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOnly);
     if (!match) break;
     const dayMs = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    if (status === 'HOLIDAY' || holidayDates.has(dateOnly)) continue;
-    const isUnexcusedAbsent = status === 'ABSENT' && !row.excused;
-    if (!isUnexcusedAbsent) break;
+    const entry = byDate.get(dateOnly)!;
+    if (entry.allHoliday) continue;
+    if (entry.anyPresent || !entry.anyUnexcusedAbsent) break;
     if (prevDayMs !== null && !isGapOnlyOffDays(prevDayMs, dayMs)) break;
     streak += 1;
     prevDayMs = dayMs;

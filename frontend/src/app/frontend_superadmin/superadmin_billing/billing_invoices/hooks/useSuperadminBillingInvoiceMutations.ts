@@ -8,15 +8,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import {
-  createBillingInvoice,
-  issueCreditNote,
-  runAutoInvoiceGeneration,
-  updateBillingInvoice,
+  createBillingInvoice, issueCreditNote, runAutoInvoiceGeneration, updateBillingInvoice,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
-import {
-  SUPERADMIN_BILLING_INVOICES_QUERY_KEYS,
-  type BillingInvoicesQueryScope,
-} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
+import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS, type BillingInvoicesQueryScope } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import type { AutoGenerateResult } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesAutoGenerateModal';
 import { unwrapBillingInvoicesObject } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesEnvelope';
@@ -114,9 +108,13 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
   const creditNoteMutation = useMutation({
     mutationFn: async (input: { invoiceId: string; cnId: string; amount: number; reason: string; expectedRevision?: number }) => {
       const reason = input.reason.trim().slice(0, 500);
+      const numericAmt = Number(input.amount);
+      if (!Number.isFinite(numericAmt) || numericAmt <= 0) {
+        throw new BillingInvoicesRequestError('Credit note amount must be greater than zero', 400, 'INVALID_CREDIT_AMOUNT');
+      }
       const body = {
         invoiceId: input.invoiceId,
-        creditAmount: Math.max(1, Number(input.amount) || 1),
+        creditAmount: numericAmt,
         reason: reason.length >= 3 ? reason : 'Billing adjustment credit note',
         ...(typeof input.expectedRevision === 'number' ? { expectedRevision: input.expectedRevision } : {}),
       };

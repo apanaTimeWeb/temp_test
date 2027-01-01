@@ -1,6 +1,11 @@
 # MASTER PROMPT — PHASE 2: WHOLE-APP BUSINESS SIMULATION, SECURITY, FINANCE, TIME-TRAVEL, CONCURRENCY, BUG REPAIR & INDEPENDENT VERIFICATION
 
 > **Project-agnostic, reusable master prompt.** Drop this into ANY web/mobile/API/SaaS/ERP codebase (e.g., Library, Gym, Hostel, School, Clinic, HRMS, E-Commerce, FinTech). No feature or module may ever be silently skipped, downgraded to "unit-only", or falsely marked "100% done".
+>
+> **How Phase 2 differs from Phase 1 & Phase 3:**
+> - **Phase 1:** *One screen at a time* — DB seeding, screenshots, UI/API/DB wiring, layout & text hygiene.
+> - **Phase 2 (THIS PROMPT):** *One real cross-module business flow at a time* — full end-to-end lifecycle, multi-role handoffs, finance/ledger, time-travel, concurrency, and parent-delete cascades.
+> - **Phase 3:** *Adversarial flow-breaking (negative-only)* — deliberately try to break every rule, policy toggle, error UI, and sibling writer.
 
 ---
 
@@ -15,6 +20,58 @@ You are an authorized full-stack QA lead, domain analyst, security reviewer, and
 5. **Isolated Safe Environment Only:** Before ANY write, resolve effective targets from runtime config (DB host/name, tenant scope, Redis/queue, SMTP/SMS/WhatsApp/payment sandboxes) using non-secret metadata. A local frontend URL alone proves nothing. Never mutate production, real customer data, live external gateways, or unapproved DBs/migrations. If uncertain, set `BLOCKED_ENVIRONMENT` and stay read-only.
 6. **Protect Credentials & PII:** Never save or print passwords, cookies, session tokens, API keys, or unredacted personal data in reports, filenames, screenshots, HARs, traces, logs, SQL dumps, or checkpoints. Use synthetic test data and sanitized locators (replace secret/identifying path/query/fragment values with placeholders). Keep evidence outside public assets and deployment bundles.
 7. **Baseline & Build Hygiene:** Record git branch, commit, dirty files, runtime/build versions, run ID, sanitized target, and fixture IDs. After every code fix, rebuild and restart each affected service/worker and verify the browser/client hits the new build (never confuse stale cache with a failed fix).
+
+---
+
+## 0.5. ANTI-HALLUCINATION, ZERO-CONFUSION & `DO vs FORBIDDEN` CONTRACT (READ BEFORE RUNNING ANYTHING)
+
+> **Purpose:** Prevents ANY AI model (Gemini, Claude, GPT, or human-assisted session) from hallucinating evidence, misreading conflicting sections, silently skipping checks, or falsely declaring `"100% done"`.
+
+### A. 4-State Evidence Confidence Ladder (NO Guessing Allowed!)
+Every single claim, table cell, and verdict MUST carry one exact state:
+| State | Meaning | Allowed to mark `PASS` / `CLEAN`? |
+|---|---|---|
+| `PROVEN_RUNTIME` | Backed by **fresh, pasted** command output, HTTP status+JSON, SQL row count, or live browser DOM/network/console check run **against the current build digest** | **YES** |
+| `PROVEN_STATIC` | Backed by a **verbatim `file:line` quote read in the current session** (never memory!) | **NO** (`STATIC_ONLY` — never runtime `PASS`!) |
+| `UNVERIFIED` | Not yet read or executed in this session (incl. anything from before the latest code edit!) | **NO** (must remain `[ ]` open) |
+| `BLOCKED_EXTERNAL` | Named missing dependency, credential, env var, or owner decision | **NO** (list blocker loudly) |
+
+**Hard Banned Language Inside `PASS` / `CLEAN` / `FIXED` Claims:**
+`probably`, `likely`, `should work`, `looks clean`, `seems fine`, `assumed`, `sampled`, `already passed earlier` *(before latest edit)*, `etc.`, `baaki sab sahi`, `minor stuff skipped`. Any item relying on these words is **`UNVERIFIED`**.
+
+### B. Zero-Confusion Precedence & Decision Flowchart
+When two rules seem to pull in different directions, obey this strict priority order:
+`1. Safety & No-Prod-Mutation` → `2. Zero Fabrication & Evidence Grounding` → `3. Authorized Scope (e.g., 1 named journey or explicit batch)` → `4. Approval Boundaries` → `5. Signed-Off Contract / Spec` → `6. Implementation / Existing Tests`
+
+| Situation | Exact Action (Zero Ambiguity) |
+|---|---|
+| Clear bug found inside authorized scope, reversible fix (no schema drop, no policy change, no new dep) | **Fix immediately** → run sibling-bug scan → rebuild/restart → retest live → log proof. Do NOT ask `"Baaki fix karun?"` |
+| Missing/conflicting business policy, pricing/tax formula, permission change, new DB column/table on shared DB, destructive delete, or unapproved package | **STOP & ASK owner** with 2 concrete options + impact. Keep independent safe tests moving. |
+| Running service started *before* latest code edit (`dist/` stale or old PID) | **Rebuild & restart first** — never run verification against a stale server! |
+| New safety guard breaks an old unit-test mock (mock omitted new query row) | **NEVER weaken production guard.** Update ONLY the stale mock row realistically and note the exact mock diff. |
+| Bug found in a module explicitly excluded by owner (e.g., deprecated feature slated for removal) | **Skip editing & deleting**; log verbatim as `OUT_OF_AUTHORIZED_SCOPE (owner-excluded)`. |
+| Real/baseline tenant exists in local dev DB (e.g., production mirror / seed demo tenant) | Capture **`PRE-SAFETY`** counts before seeding and **`POST-SAFETY`** counts in `finally` — must match identically! |
+| Browser/DevTools tool disconnects or times out on cold `next dev` compile | Retry with `waitForSelector` / `waitForResponse` (`60s` cold-compile headroom), **never** fixed `450ms` sleeps; if still blocked, mark `BLOCKED`. |
+| Context getting long during a deep audit | **Persist findings immediately** to disk tracker/checkpoint with exact `file:line`; never hold 50+ findings only in chat memory. |
+
+### C. `DO` vs `FORBIDDEN` Tester Cheat-Sheet
+| `DO` (Mandatory) | `FORBIDDEN` (Instant Audit Failure) |
+|---|---|
+| Discover exact test runner from `package.json` `scripts` (`node --test`, `tsx --test`, `vitest`, `jest`, `pytest`) & exact UI/API routes from `page.tsx`/`url_config`/`@Controller` | Guessing shorthand routes (e.g. `/admin/libraries`) or blindly running `npx jest` on an ESM `node --test` repo |
+| On delete/suspend, **warm auth cache first** (`GET /protected → 200`), delete/suspend, then immediately (`0s` delay) re-hit protected route expecting `401`/`403` | Testing only fresh tokens (misses post-cascade `role_user_assignments` cache-invalidation order bugs!) |
+| In cross-screen disappearance checks, assert **`hasContent && !is404Page && baselineVisible`** + `!leaked` | Reporting `"0 ghost rows!"` after accidentally checking a `404` page! |
+| Scan visible text **AND** `input[placeholder]`, `textarea[placeholder]`, `[title]`, `[aria-label]`, locales, and DB text columns for mojibake/`U+FFFD` | Checking only `document.body.innerText` (misses placeholder mojibake like `Search or jump toâ€¦`!) |
+| Read exact files/schemas (`information_schema.columns`, `pg_constraint`) before writing SQL or citing `file:line` | Quoting file paths, line numbers, column names, or error codes from memory |
+| Log **every** HTTP `>= 400` network call (`url + status`) and justify each expected negative status | Blindly filtering out errors (`.filter(e => !e.includes('401') && !e.includes('404'))`) |
+| Use `waitForSelector` / `waitForResponse` + test populated DB rows (`>= 1` row, `>= 2` shared occupants) | Fixed `waitForTimeout(300)` DOM assertions or signing off grids from `0`-row empty state |
+| Inspect **both** dark & light themes via computed styles (`color` vs `backgroundColor`) + mobile `375px` header/overflow | Checking only desktop light mode or trusting CSS class names without computed contrast |
+| Keep financial/audit history immutable & cascade operational child soft-deletes (Gate K) | Hard-deleting `payments`/`ledger`/`invoices`/`audit_logs` OR leaving deleted tenant's branches/subs active |
+| Verify `FINAL_BOM_FILES=[]` + zero stray test rows + zero orphaned `role_user_assignments` in `finally` | Leaving `test.local` libraries/users behind or shipping UTF-8 BOM files |
+| Run full rebuild/test/live-UI **after the final code edit** | Reusing pre-edit test results to claim post-edit pass |
+| Separate `UNIT_MOCKED`, `LIVE_DB_TX`, `LIVE_HTTP`, `LIVE_BROWSER_UI`, `LIVE_SWEEP_FN`, `STATIC_ONLY` | Calling mocked unit tests or direct service calls `"end-to-end UI verified"` |
+
+### D. Canonical Status Glossary (One Meaning Across All AI Models)
+- `PASS` = all required assertions matched on current build with pasted proof · `FAIL` = observed mismatch vs `CLEAR` contract · `PARTIAL` = some required layers passed, others still pending/runnable · `BLOCKED` = named missing prerequisite/infra/contract · `NOT_RUN` = planned, unattempted · `N/A` = evidenced absent in codebase/scope · `FALSE_POSITIVE` = static hit proven safe with 1-line code/SQL proof · `UNIT_ONLY` = only mocked tests passed, no live proof · `STATIC_ONLY` = code read only, no execution proof · `INFRA_MODE: DEGRADED (<deps>)` = named async/external services intentionally OFF or unavailable.
 
 ---
 
@@ -39,6 +96,8 @@ You are an authorized full-stack QA lead, domain analyst, security reviewer, and
 ---
 
 ## 2. ANTI-MISS GATES (CRITICAL — WHY MODULES USED TO SLIP THROUGH)
+
+> **Gate Quick-Index:** `A` Module Inventory · `B` Progress Counters · `C` High-Risk Domains · `D` Proof-Layer Discipline · `E` Anti-False-Positive · `F` Degraded Infra · `G` Live Browser UI · `H` Per-Action Write Matrix · `I` Shared-Table Writer Matrix · `J` Executable Scans · `K` Parent-Delete Cascade & Money Buckets.
 
 Every single gate below is **MANDATORY** in every Phase 2 run:
 
@@ -81,7 +140,7 @@ For **every** project, explicitly scan the codebase and mark each capability bel
 - [ ] **Files, Uploads, Exports, Imports, Backups & Archival:** **Both VALID happy-path** (upload → store → **actual browser `<img>`/download rendering with `naturalWidth > 0` across EVERY consuming screen & role** — Directory, Detail/KYC, ID Card, Admin view — with real cookie/Bearer auth + replace → delete; never accept hardcoded `"Verified"` badges without a real image!) **AND malicious/invalid** (magic bytes, spoofed extension, empty, oversize), async/CSV/PDF exports (PII check + formula safety), **backup/restore integrity** (NO `.catch(() => [])` silently dropping failing tables into a `COMPLETED` backup with valid SHA-256 — verify row counts per table after restore!) & archival evaluation
 - [ ] **Background Jobs, Outbox/DI Wiring, Sweeps & Time-Travel:** Every single registered cron/sweep job tested individually against controlled test fixtures/timestamps (never assumed working from code review); verify every emitted `event_type` exists inside **its own dispatcher's allowlist** (not just anywhere in the registry) and every manual DI `useFactory` wires `idempotency`, `entitlements`, and `authContext` (never silently passing `undefined`!)
 - [ ] **Feature Flags, Tiers & Sparse-DB Inheritance** *(if present)*: Every tier/status enum value (incl. `CUSTOM`/custom tiers) propagates across catalog, sync helper, preview SQL, guard simulator, UI filter, KPI summary, and RAG mapper; fail-closed defaults when plan/subscription is missing or unset (no `COALESCE(..., true)` / `?? true`); parent persisted **ON** + child absent in DB inherits consistently without virtual-default `false` masking it; killswitch beats `Force_Enabled`; expired overrides fail closed
-- [ ] **Multi-Tenancy, Security, Races & Idempotency:** Cross-tenant/cross-branch/same-role isolation, server-owned fields, cache invalidation on suspend/delete/revocation, simultaneous last-slot/last-coupon races, idempotency replay vs payload conflict (`409`), alternate output formats (e.g., `?format=rag` PII redaction)
+- [ ] **Multi-Tenancy, Security, Real-Time, Races & Idempotency:** Cross-tenant/cross-branch/same-role isolation, server-owned fields, **warm-cache `0s` invalidation on suspend/delete/revocation** (`GET /protected → 200`, delete/suspend, immediately `GET /protected → 401`/`403` — collect user IDs *before* cascading soft-delete onto `role_user_assignments`!), **WebSocket/SSE/real-time handshake auth + tenant-room isolation + disconnect on revoke** *(if present)*, simultaneous last-slot/last-coupon races, idempotency replay vs payload conflict (`409`), webhook raw-body signature & dedupe, alternate output formats (e.g., `?format=rag` PII redaction), and HTTP `500` non-leakage (zero SQL/stack/secret text)
 
 ### Gate D — No "Unit-Only", "Negative-Only", or "Read-Only" Substitution
 1. **Unit tests ≠ live flow verification.** A passing Jest/Vitest/pytest suite proves mocked logic only — keep that module marked `UNIT_ONLY` until exercised against real API + DB (+ UI where a screen exists).
@@ -114,18 +173,52 @@ In multi-portal apps (`SuperAdmin` / `Admin` / `Manager` / `Staff` / `Customer` 
 - **Mandatory:** Flag ANY cell where Writer A enforces a check/GL code/lock/scope/display-name/soft-delete that Writer B omits. Verify **every** `From × To` state-machine transition on stateful entities (never spot-check only 1–2 transitions).
 
 ### Gate J — Executable Scan Evidence & Anti-Sampling Law (ZERO "Looks Clean"!)
-Prose instructions alone get skimmed. **Sampling is FORBIDDEN** (never write `"sampled 3 of 15"`, `"looks clean"`, or `"assumed consistent"`). Every deep scan MUST record a **Scan Evidence Table** in the run report:
+Prose instructions alone get skimmed. **Sampling is FORBIDDEN** (never write `"sampled 3 of 15"`, `"looks clean"`, or `"assumed consistent"`). **An item without pasted command output / SQL row count / test log line counts as `UNVERIFIED`, NOT `CLEAN`.** Every deep scan MUST record a **Scan Evidence Table** in the run report:
 
 | Bug-Class Scan | Exact Command Run | Total Hits | Hits Triaged | Confirmed Bugs | False Positives (1-line proof each) |
 |---|---|---|---|---|---|
 
 Mandatory repo-wide scan classes (100% hit triage required before closeout):
 1. Financial hard deletes (`DELETE FROM` on payment/allocation/refund/deposit/ledger/audit join tables) & `0-row` `UPDATE`/`DELETE` unchecked returns
-2. Backend silent catches (`.catch(() =>`, bare `catch {`) inside backups/exports, active PG transactions (`25P02`), sign-in queries, health probes; Frontend `api/*.ts` & modal dropdown `.catch` swallows
+2. Backend silent catches (`.catch(() =>`, bare `catch {`) inside backups/exports (never silently writing `[]` to a `COMPLETED` backup!), active PG transactions (`25P02`), sign-in queries, health probes; Frontend `api/*.ts` & modal dropdown `.catch` swallows
 3. Unvalidated `audit_logs` / child FK writes (`23503`), `branch_id` dropped/NULL in reversals or member updates, hardcoded `/ 100` & `Number(bigint)` math, UTC `.toISOString().slice(0,10)` / `Date.now() + 86_400_000` in tenant-TZ paths, raw SQL `DATE` without `::text`
-4. Raw `actorId` UUID written to human display cols (`received_by`/`collected_by`/`processed_by`/`authorized_by`/`paid_by`), internal route leaks (`redirect('/frontend_`), PII in `console.*` / backend structured logs, `NEXT_PUBLIC_*` secrets, `localStorage`/`sessionStorage` business/auth/PIN data
-5. Cross-role shell guards (`*ShellRoute*`, `middleware.ts`), ALL theme CSS files (both dark & light contrast, surface-token-as-text, `@media` header-padding overrides, `z-index` stacking), ALL modals (`useEffect` unstable `?? []` refetch-wipe & close→reopen stale state), `key={index}` / constant fallback keys (`?? 'none'`)
+4. Raw `actorId` UUID written to human display cols (`received_by`/`collected_by`/`processed_by`/`authorized_by`/`paid_by`), **maker-checker comparing display name instead of `audit_logs.actor_id`**, internal route leaks (`redirect('/frontend_`), PII in `console.*` / backend structured logs, `NEXT_PUBLIC_*` secrets, `localStorage`/`sessionStorage` business/auth/PIN data
+5. Cross-role shell guards (`*ShellRoute*`, Edge `middleware.ts` JWT role claim + no `x-forwarded-host` open redirect + `PLATFORM_SUPERADMIN` alias parity), nested `QueryClientProvider` calling `queryClient.clear()` on logout, single-flight `refresh(force)` race, protocol-relative `//evil.com` URL bypass, ALL theme CSS files (both dark & light contrast, surface-token-as-text, `@media` header-padding overrides, `z-index` stacking), ALL modals (`useEffect` unstable `?? []` refetch-wipe & close→reopen stale state), `key={index}` / constant fallback keys (`?? 'none'`)
 6. Cache/query key scoping (`tenantId`, `branchId`, `userId`, `role`, `locale`, `format`), external HTTP/mail calls inside open PG transactions, unbounded `LIMIT` / `SELECT *` / missing `QueryRunner.release()`, `useFactory` passing `undefined` DI args, `event_type` membership in its **own** dispatcher allowlist, JSON key-casing aliases (`isInternalNote` / `is_internal_note` / `internal`)
+7. **Parent-delete cascade & `LEFT JOIN` ghost-row leaks (Gate K):** grep ALL `softDelete` / `DELETE` handlers for missing child cascade AND grep ALL `LEFT JOIN public.<parent>` queries containing `deleted_at IS NULL` inside the `ON` clause without `INNER JOIN` or `WHERE <parent>.id IS NOT NULL`
+8. **Crypto/encoding & auth-sibling parity:** pair every `encrypt*` with every `decrypt*` (verify identical hex vs base64 envelope format + shared recovery-code table!), reject `refresh` and `mfa_challenge` JWTs on all non-MFA endpoints, verify `login`/`verifyMfa`/`refresh`/`reset` enforce identical IP/lockout/policy/password-expiry rules, and confirm `countRecentFailedAttempts` excludes non-credential lock reasons (`ACCOUNT_LOCKED`/`IP_NOT_ALLOWED`)
+9. **Multi-shift, locker-release, leave & payroll parity:** `additional_shift_ids` checked in admission/overlap/gap/QR-overnight; shared-seat `updateShift` never overwrites multiple occupants; same-day multi-shift rows grouped by date in ALL streak helpers; `lost_key_reported`/`lost_key_fine_minor` reset on ALL locker release paths (release, swap, blacklist, soft-delete, graduate, alumni); unpaid `manager_fines` checked on member soft-delete & deposit refund; `admin_staff_leave_requests` locks `admin_staff FOR UPDATE`, checks overlaps across ALL branches, and never overwrites `PRESENT`/`LATE`; payroll auto-generate wires real attendance/unpaid-leave LOP deductions; multi-role staff deactivation/deletion revokes library role & active sessions even when global user holds other roles; **`UTF-8 no-BOM` + zero mojibake/U+FFFD across source, module+merged locales, UI placeholders/titles/aria-labels, AND DB text columns** (`FINAL_BOM_FILES=[]`)
+
+### Gate K — Parent-Delete Cascade, Orphan-Visibility & Cross-Screen Disappearance Matrix (CRITICAL!)
+Deleting a parent entity (`Library` / `Tenant`, `Branch`, `User`, `Staff`, `Member`, `Plan`) is **NEVER** proven by checking `GET /<parent>` alone! Soft-deleting ONLY the parent row while leaving child operational rows active **causes ghost rows across sibling portals, dashboards, KPIs, dropdowns, and analytics**.
+
+1. **Operational Cascade vs Financial History Retention Law:**
+   - **Operational active children MUST cascade soft-delete (or cancel + deactivate) in the SAME DB transaction** (e.g., Library delete → `branches`, `superadmin_saas_subscriptions` [`CANCELLED` + `deleted_at`], `role_user_assignments`, `user_sessions` [revoked], `superadmin_features_tenant_overrides_records`, `admin_members`, `admin_seats`, `admin_shifts`, `admin_lockers`, `admin_staff`, `admin_membership_plans`, `admin_coupons`).
+   - **Immutable financial & compliance history MUST be retained** (never hard-delete `superadmin_billing_invoices_records`, `admin_payments`, `admin_refunds`, `admin_security_deposits`, `ledger_entries`, `audit_logs`), **marked under archived/deleted parent** and excluded from active operational lists/counts unless an explicit `"Include Deleted / Historical"` filter is enabled.
+2. **Mandatory SQL `LEFT JOIN` Ghost-Row Rule:** Putting `AND parent.deleted_at IS NULL` inside a `LEFT JOIN` `ON` clause **does NOT hide child rows** — it still returns every orphan row with `parent.name = NULL`! Use `INNER JOIN public.<parent> p ON ... AND p.deleted_at IS NULL` (or `AND EXISTS (...)` / `WHERE p.id IS NOT NULL`) on every active list, KPI, dropdown, analytics, and count query.
+3. **Mandatory Direct-PG Orphan Table (run after EVERY parent delete test AND once against the full test DB!):**
+
+| Parent Entity | Child Table | Active Orphan SQL (`parent.deleted_at IS NOT NULL AND child.deleted_at IS NULL`) | Expected | Actual Count | Cascade or Retention? |
+|---|---|---|---|---|---|
+| `libraries` | `branches`, `superadmin_saas_subscriptions`, `role_user_assignments`, `superadmin_features_tenant_overrides_records`, `admin_members`, `admin_seats`, `admin_shifts`, `admin_lockers`, `admin_staff`, `admin_membership_plans`, `admin_coupons` | `SELECT COUNT(*) FROM child c JOIN libraries l ON ... WHERE l.deleted_at IS NOT NULL AND c.deleted_at IS NULL` | `0` | `<count>` | `CASCADE_SOFT_DELETE` |
+| `libraries` | `superadmin_billing_invoices_records`, `admin_payments`, `ledger_entries`, `audit_logs` | Verify retained immutable, NOT shown in active operational KPIs without historical flag | Retained | `<count>` | `RETAIN_HISTORICAL` |
+
+4. **Cross-Screen Disappearance Proof (`LIVE_BROWSER_UI`):** After deleting a synthetic parent entity on **Screen A** (e.g., SuperAdmin → Libraries), **reload and navigate to EVERY referencing screen** (Branches, Subscriptions, Users, Feature Overrides, Support Tickets, Dashboard KPIs, Platform/Billing Analytics, Dropdowns/Lookups, Exports) using **exact discovered routes** (never guessed shorthands!) and assert **`hasContent && !is404Page && baselineTenantVisible`**, **`0` ghost rows**, **`0` `null`-parent cards**, **accurate decremented KPI totals**, AND **warm-cache `0s` `401`/`403` revocation** for the deleted tenant's previously active JWT!
+5. **4-Bucket Money Semantics on Parent Delete (Report All 4 Separately!):**
+   - **Bucket 1 — Active MRR / Live Subscription Revenue KPIs** (`dashboard`, `libraries`, `subscriptions`, `analytics MRR`) → MUST drop immediately (`INNER JOIN public.<parent> ... deleted_at IS NULL` + child sub `status = 'CANCELLED'` & soft-deleted).
+   - **Bucket 2 — Future Auto-Renewal / Auto-Invoice Cron** → MUST skip deleted tenant (`INNER JOIN public.<parent> ... deleted_at IS NULL`).
+   - **Bucket 3 — Historical Paid Invoices / Collected Revenue / GST / Tax / Ledger / Deposits / Refunds** → MUST stay retained for legal/audit compliance (never hard-delete!).
+   - **Bucket 4 — Pre-Delete Pending / Unpaid Invoices** → verify documented policy (*retain for debt recovery with Archived/Deleted badge* vs *`VOID`/`WRITTEN_OFF`*); if unspecified, log `CONTRACT_MISSING` and ask owner (never silently delete unpaid debt!).
+6. **All-Parent Cascade Matrix (Not Just `Library`!):** Apply this same check to **every** deletable/deactivatable parent entity (discover ALL operational child tables dynamically via `information_schema.columns`, NOT from a hardcoded shortlist!):
+   - **`Library / Tenant` delete** → revoke tenant sessions & collect user IDs **BEFORE** cascading soft-delete onto `role_user_assignments`; cascade soft-delete ALL active operational children (`branches`, `saas_subscriptions` → `CANCELLED` + `deleted_at`, `roles`, `overrides`, `branch_manager_assignments`, `branch_settings`, `pricing_rules`, `security_policies`, `blacklist_entries`, `members`, `seats`, `shifts`, `lockers`, `staff`, `leave_requests`, `plans`, `coupons`, `assets`, `notices`, `member_subscriptions`, `payment_promises`, `member_id_cards`, etc. — discovered via `information_schema`!); **retain** immutable financial/compliance/audit tables (`invoices`/`payments`/`refunds`/`deposits`/`daily_settlements`/`payrolls`/`fines`/`referrals`/`vouchers`/`whatsapp_logs`/`alumni`/`attendances`/`trust_scores`/`seat_history`/`ledger`/`audit_logs`/`events_log`).
+   - *(Cleanup note: respect append-only triggers like `events_log` and `RESTRICT` FKs like `user_login_attempts` — soft-delete synthetic test users/libraries!)*
+   - **`Branch` deactivate/delete** → verify blocked while active members/open settlements/pending dues exist (or reassigned cleanly); hidden from active create/admission dropdowns.
+   - **`User / Staff` deactivate/delete** → **always** revoke THIS library's `role_user_assignments` AND active `user_sessions` (even if the global `users` row holds another role in another library!), remove from active assignee dropdowns, **retain** historical display name on past payroll/payments/audit logs.
+   - **`Plan / Shift / Coupon / Category` soft-delete** → hidden from **new** create/assign dropdowns; **NEVER** silently treat a soft-deleted old plan/shift price as `0` when computing upgrade `feeDeltaMinor` on an existing subscriber! Historical views still render the old label via `LEFT JOIN`.
+   - **`Member` delete/graduate/alumni** → block on pending dues, held deposit, **AND unpaid `manager_fines`**; release seat (only if `NOT EXISTS` other active shift occupants!), release locker (**resetting `lost_key_reported = false, lost_key_fine_minor = 0`**!), expire active sub/promises/ID cards cleanly.
+7. **Explicit `INNER JOIN` vs Historical `LEFT JOIN` Rule:**
+   - Use **`INNER JOIN public.<parent> p ON ... AND p.deleted_at IS NULL`** (or `WHERE p.id IS NOT NULL` / `EXISTS`) on **every active list, count, KPI, dropdown, analytics, and dashboard query**.
+   - Use **`LEFT JOIN`** **ONLY** for immutable historical display metadata (e.g., deleted staff name on an old salary slip, or archived invoice under an explicit `"Include Deleted / Historical"` filter).
 
 ### Gate E — Anti-False-Positive Test Assertion Rule
 1. **Never treat `404` (wrong route) or generic DTO `400` (`VALIDATION.DTO.FAILED` / unknown field) as proof of a privacy, auth, or magic-bytes check.** Always assert:
@@ -257,7 +350,7 @@ Seed only the synthetic fixtures needed for the selected journey. Trace its real
   - **(a) `NULL` / optional-field records** — e.g., free/trial subscriptions with unset price or currency, optional dates, nullable metadata/contact fields — and verify `CHECK` constraints, calculations, and serializers handle `NULL` cleanly (distinguishing `NULL` from valid `0`/`false`).
   - **(b) Historical / deleted-parent / archived records** — e.g., child invoices, tickets, logs, or assignments whose parent org/tenant/user/resource is archived, soft-deleted, or missing — and verify foreign-key guards in audit/event writes return safe behavior instead of unhandled `500` DB constraint errors.
 For each flow run all applicable families:
-1. **Realistic lifecycle simulation** (full happy-path create → approve → activate → edit → renew → transfer → suspend → reactivate → refund → expire → restore → close).
+1. **Realistic lifecycle simulation** (full happy-path create → approve → activate → edit → renew → transfer → suspend → reactivate → refund → expire → restore → close → **delete parent + cross-screen disappearance & PG orphan check [Gate K]**).
 2. **Business rule breaker** (invalid amounts/states, skipped/reordered steps, tampered read-only fields, boundaries, partial payments, duplicates). Assert clear structured field errors + readable UI feedback (preserving generic messages for auth/enumeration protection).
 3. **Cross-module & edit-and-use consistency** (write via owner → verify every reader, preview SQL, simulator, filter, KPI summary, aggregate, dashboard, export, RAG projection, invoice, ledger, **audit-log `old_value`/`new_value` diff + superior-role notification visibility** when a subordinate edits financial/validity/status fields, cache, event; confirm new enum/tier/status values propagate everywhere without loose substring matching such as `"Approval Plan"` matching `"PRO"`, and parent-inherited views clearly flag inactive/retired plans; distinguish documented eventual consistency from permanent break).
 4. **Authorization & OWASP security** (RBAC matrix, same-role cross-user, cross-tenant/branch, direct API vs hidden UI, **mass-assignment tampering** — injecting extra server-owned keys like `role`, `tenantId`, `isPaid`, `price`, `status` into `POST`/`PATCH`, revoked/deleted/logged-out/role-changed/email-changed sessions, **JWT `iss`/`aud`/`typ`/`alg:none` & refresh-family reuse revocation**, **OTP brute-force/reuse/cross-purpose**, **open redirects (`?next=//evil.com`)**, CSRF `text/plain` & cookie flags `HttpOnly`/`SameSite`/`Secure`, MFA/recovery, **backend & client cache-key tenant/branch/role/locale isolation**, **file path traversal / `nosniff` / SVG XSS / cross-tenant download auth / orphan cleanup on rollback**, XSS/SQLi/`ORDER BY` allowlist/ReDoS/CSV formula injection, sensitive & partial-branch exports, **backend structured logs PII redaction + `requestId` correlation**, alternate formats like `?format=rag`). Map to applicable OWASP ASVS/WSTG IDs without claiming full compliance.
@@ -279,7 +372,7 @@ For each flow run all applicable families:
   - Sibling auth helper calls (compare argument order across `login`, `verifyMfa`, `refresh`, `reset`), ALL `isInternalNote`/`is_internal_note`/`internal` filters, ALL manual `useFactory` DI args (`idempotency`, `entitlements`, `authContext`), and emitted `event_type` membership in its **own** dispatcher allowlist
   Verify every match — fixing confirmed twins or logging them explicitly with owner/status before closing the run.
 - **Final combined build check & Anti-Weakening Guard:** Run typecheck, lint, **ALL** co-located unit **and** existing audit/regression/parity tests (`*AuditRegressions*`, `*Parity*`, `*Fixes*`), SQL/route/locale parity gates (both module and merged runtime locale bundles), diff hygiene/line-ceiling checks (`git diff --cached`), and release build. **Test-Integrity Guard (FORBIDDEN to cheat):** Never add `.skip`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `as any`, widened `>= 400` assertions, or mock out the guard under test to turn red suites green — fix the root cause or legitimate stale fixtures only (with proof!). Rerun affected integration cases and original reproductions for repaired `CRITICAL`/`HIGH` defects.
-- **Reconcile before reporting:** Re-read saved artifacts; include the completed **Gate I Shared-Table Matrix** & **Gate J Scan Evidence Table** (`100%` hit triage); match bug IDs, links, case counts (`PASS + FAIL + BLOCKED + NOT_RUN + N/A`), Gate B journey and module counts across the roadmap, ledger, checkpoint and owner reply, working-tree diff (zero leftover debug flags/bypass/secrets), encoding hygiene, and disposable cleanup.
+- **Reconcile before reporting:** Re-read saved artifacts; include the completed **Gate I Shared-Table Matrix**, **Gate J Scan Evidence Table** (`100%` hit triage), **Gate K Parent-Delete Orphan SQL & Cross-Screen Disappearance Table**; match bug IDs, links, case counts (`PASS + FAIL + BLOCKED + NOT_RUN + N/A`), Gate B journey and module counts across the roadmap, ledger, checkpoint and owner reply, working-tree diff (zero leftover debug flags/bypass/secrets), encoding hygiene (`FINAL_BOM_FILES=[]`), and disposable cleanup.
 
 ---
 
@@ -297,9 +390,97 @@ Every owner-facing reply (interim update, blocker, handoff, final) must stand al
 6. **Mandatory Final Progress Line (always the exact last line):**
 
 ```
-scope=<scope> | INFRA_MODE=<FULL or DEGRADED(...)> | journeys tested <X>/<Y> | journeys remaining <Y-X> (planned <n>, partial <n>, blocked <n>) | full-lifecycle modules <F>/<A> | read-only/partial <P>/<A> | untested/unit-only/blocked <U>/<A> (<names>) | untested write actions: <list or none> | ui checks pending <u_ui> | open confirmed bugs <N> | blocked: <names or none> | next: <one Flow ID, actor and action, or blocking decision>
+scope=<scope> | INFRA_MODE=<FULL or DEGRADED(...)> | journeys tested <X>/<Y> | journeys remaining <Y-X> (planned <n>, partial <n>, blocked <n>) | full-lifecycle modules <F>/<A> | read-only/partial <P>/<A> | untested/unit-only/blocked <U>/<A> (<names>) | untested write actions: <list or none> | ui checks pending <u_ui> | parent-delete orphan rows <orphan_cnt> | open confirmed bugs <N> | blocked: <names or none> | next: <one Flow ID, actor and action, or blocking decision>
 ```
 
 ---
 
 **Start now:** Phase A Step 1 — verify git baseline, environment safety, `INFRA_MODE`, and produce the complete **Module Coverage Matrix** + **Mandatory High-Risk Domain Checklist** before seeding or writing any test data.
+
+---
+
+## APPENDIX A — COPY-PASTEABLE STANDARD TESTER SCAN & FORENSIC PACK (SAMPLE LIBRARY-OS SCHEMA — ADAPT DYNAMICALLY PER PROJECT)
+
+> **Important:** SQL table names below (`public.libraries`, `public.admin_members`, etc.) are **reference examples** from Library OS. On ANY other project (Gym, Hostel, Clinic, School, E-Commerce), **ALWAYS discover actual table/column names first** from `information_schema.tables` & `information_schema.columns` — never guess or hardcode table names!
+
+### A1. Dynamic `information_schema` Parent-Delete Discovery + Live PostgreSQL Forensic SQL Pack (Read-Only!)
+```sql
+-- 0) Dynamically discover ALL tables with (library_id|tenant_id) + deleted_at (NEVER rely on a hardcoded 8-table shortlist!)
+SELECT t.table_name,
+       bool_or(c.column_name = 'library_id') AS has_library_id,
+       bool_or(c.column_name = 'tenant_id') AS has_tenant_id,
+       bool_or(c.column_name = 'revision') AS has_revision
+FROM information_schema.tables t
+JOIN information_schema.columns c ON c.table_schema = t.table_schema AND c.table_name = t.table_name
+WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
+  AND c.column_name IN ('library_id', 'tenant_id', 'deleted_at', 'revision')
+GROUP BY t.table_name
+HAVING bool_or(c.column_name IN ('library_id', 'tenant_id')) AND bool_or(c.column_name = 'deleted_at')
+ORDER BY t.table_name;
+-- Then loop over EVERY discovered operational table with:
+--   SELECT COUNT(*)::int FROM public."<table>" x JOIN public.libraries l ON l.id::text = x."<col>"::text WHERE l.deleted_at IS NOT NULL AND x.deleted_at IS NULL
+-- Operational tables TARGET: 0. Immutable financial/audit/history tables: RETAIN (separate Paid vs Pending Unpaid invoices!).
+
+-- 1) Sample core parent-delete orphans (reference check; ALWAYS supplement with query 0 loop!)
+SELECT 'branches' AS tbl, COUNT(*)::int FROM public.branches c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'subs', COUNT(*)::int FROM public.superadmin_saas_subscriptions c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'role_assignments', COUNT(*)::int FROM public.role_user_assignments c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'members', COUNT(*)::int FROM public.admin_members c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'seats', COUNT(*)::int FROM public.admin_seats c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'shifts', COUNT(*)::int FROM public.admin_shifts c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'lockers', COUNT(*)::int FROM public.admin_lockers c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL
+UNION ALL SELECT 'staff', COUNT(*)::int FROM public.admin_staff c JOIN public.libraries p ON p.id = c.library_id WHERE p.deleted_at IS NOT NULL AND c.deleted_at IS NULL;
+
+-- 2) Unbalanced double-entry journals (TARGET: 0 rows!)
+SELECT journal_id, currency,
+       SUM(CASE WHEN direction='DEBIT' THEN amount_minor_units ELSE 0 END) AS dr,
+       SUM(CASE WHEN direction='CREDIT' THEN amount_minor_units ELSE 0 END) AS cr
+FROM public.ledger_entries GROUP BY 1, 2
+HAVING SUM(CASE WHEN direction='DEBIT' THEN amount_minor_units ELSE 0 END)
+    <> SUM(CASE WHEN direction='CREDIT' THEN amount_minor_units ELSE 0 END);
+
+-- 3) Orphaned role assignments for soft-deleted users (TARGET: 0!)
+SELECT COUNT(*)::int AS orphan_roles FROM public.role_user_assignments r
+JOIN public.users u ON u.id = r.user_id WHERE u.deleted_at IS NOT NULL AND r.deleted_at IS NULL;
+
+-- 4) Outbox PENDING / DEAD_LETTER backlog check (flag growing dead-letter types!)
+SELECT status, event_type, COUNT(*)::int FROM public.outbox_events
+WHERE status IN ('PENDING','DEAD_LETTER') GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 20;
+
+-- 5) Raw actorId UUID stored in human display columns (TARGET: 0 in active rows!)
+SELECT 'admin_payments.received_by' AS col, COUNT(*)::int FROM public.admin_payments WHERE deleted_at IS NULL AND received_by ~* '^[0-9a-f]{8}-[0-9a-f]{4}-'
+UNION ALL SELECT 'admin_refunds.processed_by', COUNT(*)::int FROM public.admin_refunds WHERE deleted_at IS NULL AND processed_by ~* '^[0-9a-f]{8}-[0-9a-f]{4}-'
+UNION ALL SELECT 'admin_security_deposits.collected_by', COUNT(*)::int FROM public.admin_security_deposits WHERE deleted_at IS NULL AND collected_by ~* '^[0-9a-f]{8}-[0-9a-f]{4}-';
+
+-- 6) Negative balances / overpaid fines / double active subscriptions (TARGET: 0!)
+SELECT 'neg_due' AS chk, COUNT(*)::int FROM public.admin_members WHERE deleted_at IS NULL AND due_fee_minor < 0
+UNION ALL SELECT 'overpaid_fine', COUNT(*)::int FROM public.manager_fines WHERE deleted_at IS NULL AND COALESCE(paid_minor,0)+COALESCE(waived_minor,0) > amount_minor
+UNION ALL SELECT 'double_active_sub', COUNT(*)::int FROM (SELECT library_id FROM public.superadmin_saas_subscriptions WHERE deleted_at IS NULL AND status IN ('ACTIVE','TRIAL') GROUP BY 1 HAVING COUNT(*) > 1) d;
+```
+
+### A2. Mandatory Repo-Wide Pattern Scans (Windows PowerShell 5.1-Safe & Cross-Platform Node!)
+- **Note on PS 5.1:** Never use `Select-String -Path 'src\**\*.ts'` (shallow glob miss!) — always use `Get-ChildItem -Recurse -Filter '*.ts' | Select-String -Pattern ...`!
+- **`LEFT JOIN` deleted-parent leak:** `Get-ChildItem -Recurse -Filter '*.ts' | Select-String -Pattern 'LEFT JOIN public\.(libraries|branches|users|admin_members|admin_staff)'`
+- **Hard `DELETE FROM` on financial/audit tables:** `Select-String -Pattern 'DELETE FROM public\.(admin_payments|admin_refunds|admin_security_deposits|ledger_entries|audit_logs|manager_fine_payments)'`
+- **Silent swallows / tx `25P02`:** `Select-String -Pattern '\.catch\(\s*\(\s*\)\s*=>|catch\s*\{\s*\}'`
+- **Currency-blind / falsy-zero / UTC-date traps:** `Select-String -Pattern '/\s*100\b|\*\s*100n?\b|toISOString\(\)\.slice\(0,\s*(7|10)\)|\|\|\s*1\b|Date\.now\(\)\s*\+\s*86_?400_?000'`
+- **Route leaks / dark-contrast surface tokens / test weakening:** `Select-String -Pattern "redirect\('/frontend_|surface-zebra|@ts-ignore|@ts-expect-error|eslint-disable|\.skip\(|as any\b"`
+- **Raw `keyRef.current` object vs `.key` string & `useFactory` `undefined` DI:** inspect every `createIdempotencyKey` ref and every `useFactory` provider!
+- **UTF-8 mojibake / `U+FFFD` / Devanagari corruption (source + locales + DB):** `Get-ChildItem -Path frontend/src,backend/src -Recurse -Include '*.ts','*.tsx','*.json','*.css' | Select-String -Pattern '(?:â€|â‚¹|ðŸ|Ã—|Â·|âœ|âš|âž|â†|à¤|à¥|\uFFFD)'` *(NEVER put multi-char pairs inside `[...]` — matches bare `—`/`·`! In browser checks also inspect `input[placeholder]`, `textarea[placeholder]`, `[title]`, and `[aria-label]`, not only `innerText`!)*
+- **UTF-8 no-BOM final gate (ESM-safe):** run via `node --input-type=module` (or `.mjs` script, NOT `require()` in `"type": "module"` repos!) checking `[0xEF, 0xBB, 0xBF]` across every file in `git diff --name-only HEAD` (`FINAL_BOM_FILES=[]`).
+- **Windows PS 5.1 hygiene:** always use full absolute paths in `[System.IO.File]::ReadAllBytes($full)` (`Set-Location` does NOT affect .NET CWD!), and write `.mjs` scripts in scratch dir instead of nested-quote `node -e`.
+
+### A3. Quick Copy-Paste Owner Instructions (Phase 2)
+- **Phase A (discovery & Matrix):** `"Phase 2 Phase A start karo: git baseline, safe env, INFRA_MODE, Module Coverage Matrix aur Mandatory High-Risk Checklist save karo. Abhi seed/write mat karo; pehla Flow ID batao aur ruk jao."`
+- **Phase B (single journey):** `"Phase 2: checkpoint ka agla named Flow ID complete live (API + DB + real Chrome UI) test karo, exact proof-layer tags aur cleanup record karo, phir ruk jao."`
+- **Resume / AI Switch:** `"Phase 2 Resume: pehle Testing_Kahan_Ruki_Pending_Cleanup_Aur_Agla_Step.json, roadmap checklist, shared bug registry aur git status/diff padho. Reconcile karke X/Y, F/A, open bugs aur next Flow ID batao."`
+- **Final Honest Re-Audit:** `"Phase 2 Phase C: saare Gate I/J/K tables, dynamic orphan counts, mojibake scan, warm-cache revocation, aur untested modules honest list ke saath final verify karo."`
+
+### A4. Extra Production-Grade Checks (Often Forgotten!)
+- **Backup/Export → Restore Roundtrip:** Actually restore a generated archive (`.dump`, `.dump.enc`, `.jsonl`, `.jsonl.enc`) into a **fresh disposable DB** and compare exact per-table row counts!
+- **Build OOM & Source Maps Hygiene:** Confirm `tsconfig.json` excludes test files from prod build (separate `typecheck:tests` + low-mem build scripts), `productionBrowserSourceMaps: false`, and zero unbounded `SELECT *` export queries.
+- **Locale Parity (Module + Merged Runtime Bundles):** Confirm `enOnly=0`, `hiOnly=0`, `empty=0`, `moduleVsMergedMissing=0`, and zero truncated single-char EN labels (`"N"`, `"S"`, `"P"`, `"F"`, `"L"`).
+- **Live A11y / DOM / PDF / Multi-Role:** Zero duplicate DOM `id`s, zero inputs/selects/textareas missing `id`/`name`, `htmlFor` targets exist, modals trap focus + close on `Escape` + restore focus, `aria-live` polite alerts, `target="_blank"` paired with `rel="noopener noreferrer"`, multi-page PDFs (`>60` rows) have valid xref/pagination, pagination tie-breaker (`ORDER BY ..., id DESC`) prevents skipped/duplicate rows on concurrent edits, no N+1 API bursts on page load, zero mojibake in `innerText`/`placeholder`/`title`/`aria-label`/DB text, and `auth` recovery emails use fire-and-forget async dispatch (zero timing enumeration!).
+- **Real-Time / WebSocket / SSE Check *(if present)*:** verify auth token check on handshake, cross-tenant room isolation, immediate socket disconnect/rejection on session revoke or tenant delete, and PII redaction in emitted payloads.
+- **Cleanup Discipline With Append-Only Triggers:** respect `events_log`/`audit_logs` immutable triggers and `RESTRICT` FKs (`user_login_attempts`) — soft-delete synthetic test users/libraries and delete only mutable test rows; never leave stray QA/scratch/dump files staged in `git status`.
+- **Subscription/Billing Edge Cases:** Preserve `recurring_amount_minor` on `PAST_DUE`/`GRACE_PERIOD`/`SUSPENDED` edits when price omitted; clamp month-end renewal dates (`Jan 31 + 1m → Feb 28`); dunning keeps `'Partially Paid'` intact; reject `REJECTED → APPROVED` daily settlement resurrection; auto-suspend reinstate restores only non-expired latest `SUSPENDED` sub; reject `<= 0` credit notes!

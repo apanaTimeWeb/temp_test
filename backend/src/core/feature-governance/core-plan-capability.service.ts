@@ -94,10 +94,11 @@ export class CorePlanCapabilityService {
       ),
     );
     const row = rows[0];
+    const libStatus = String(row?.library_status ?? '').trim().toUpperCase();
     const standing = evaluateSubscriptionStanding(
       normalizeSubscriptionStatus(row?.subscription_status),
       Boolean(row?.is_expired),
-      String(row?.library_status ?? '').trim().toUpperCase() === 'SUSPENDED',
+      libStatus !== '' && libStatus !== 'ACTIVE' && libStatus !== 'TRIAL',
     );
 
     const [bundleRows, overrideRows] = await Promise.all([
@@ -117,14 +118,14 @@ export class CorePlanCapabilityService {
     ]);
     const nowMs = Date.now();
     const bundleAllowed = (moduleId: string): boolean => {
-      const b = bundleRows.find((r) => r.module_id === moduleId);
-      if (!b) return true;
-      if (!b.platform_default) return false;
       const activeOverride = overrideRows.find(
         (o) => o.module_id === moduleId && !isOverrideExpired(o.expires_at, nowMs),
       );
       if (activeOverride?.override_status === 'Force_Disabled') return false;
-      return true;
+      if (activeOverride?.override_status === 'Force_Enabled') return true;
+      const b = bundleRows.find((r) => r.module_id === moduleId);
+      if (!b) return true;
+      return Boolean(b.platform_default);
     };
 
     const storageRaw = row?.storage_limit_bytes;
@@ -170,7 +171,23 @@ export class CorePlanCapabilityService {
     requestedDeltaBytes: bigint,
   ): Promise<void> {
     const snap = await this.loadCapabilities(executor, libraryId);
-    if (snap.storageLimitBytes === null) return;
+    if (snap.subscriptionStanding === 'SUSPENDED' || snap.subscriptionStanding === 'EXPIRED') {
+      throw new ForbiddenException({
+        errorCode: `CAPABILITY.SUBSCRIPTION.${snap.subscriptionStanding}`,
+        messageKey: `capability.subscription.${snap.subscriptionStanding.toLowerCase()}`,
+        message: `Cannot upload files while subscription is ${snap.subscriptionStanding.toLowerCase()}.`,
+      });
+    }
+    if (snap.storageLimitBytes === null) {
+      if (snap.planName === null) {
+        throw new ForbiddenException({
+          errorCode: 'QUOTA.SUBSCRIPTION.REQUIRED',
+          messageKey: 'quota.subscription.required',
+          message: 'An active subscription plan is required for storage uploads.',
+        });
+      }
+      return;
+    }
     if (currentBytes + requestedDeltaBytes > snap.storageLimitBytes) {
       throw new ForbiddenException({
         errorCode: 'QUOTA.STORAGE.EXCEEDED',

@@ -43,7 +43,7 @@ test('listBranches joins libraries, escapes LIKE wildcards, honors allowlisted s
   assert.equal(page.items[0].pinCode, '302001');
   assert.equal(page.items[0].managerEmail, '');
   assert.equal(page.items[0].managerPhone, '');
-  assert.ok(captured[0].sql.includes('LEFT JOIN public.libraries'));
+  assert.ok(captured[0].sql.includes('INNER JOIN public.libraries'));
   assert.match(captured[0].sql, /ESCAPE '\\'/);
   assert.match(captured[0].sql, /ORDER BY b\.name ASC, b\.id ASC/);
   assert.equal(captured[0].params?.[0], '%50\\%\\_\\\\x%');

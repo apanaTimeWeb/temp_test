@@ -40,7 +40,7 @@ export async function queryServerCashbookSummary(
        FROM public.admin_payments p
        WHERE p.library_id = $1::uuid AND p.branch_id = $2::uuid
          AND p.payment_date = $3::date AND UPPER(p.currency) = $4::text
-         AND p.status::text IN ('PAID', 'COMPLETED') AND p.deleted_at IS NULL`,
+         AND p.status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND p.deleted_at IS NULL`,
       [libraryId, branchId, settlementDate, resolvedCurrency],
     ) as Promise<Array<{ payment_count?: number; cash_collected_minor?: string; upi_collected_minor?: string; card_collected_minor?: string; bank_collected_minor?: string; digital_collected_minor?: string }>>,
     manager.query(
@@ -72,7 +72,7 @@ export async function queryServerCashbookSummary(
          FROM public.admin_refunds r
         WHERE r.library_id = $1::uuid AND r.branch_id = $2::uuid
           AND r.processed_date = $3::date AND UPPER(r.currency) = $4::text
-          AND UPPER(COALESCE(r.payment_method, 'CASH')::text) = 'CASH'
+          AND UPPER(COALESCE(NULLIF(TRIM(r.payment_method), ''), 'CASH')::text) = 'CASH'
           AND r.status::text IN ('PROCESSED', 'DISBURSED') AND r.deleted_at IS NULL`,
       [libraryId, branchId, settlementDate, resolvedCurrency],
     ) as Promise<Array<{ refund_count?: number; cash_refunds_minor?: string }>>,

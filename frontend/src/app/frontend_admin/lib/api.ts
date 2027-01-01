@@ -61,15 +61,19 @@ function resolveRequestLocale(explicitLocale?: string): string {
   return 'en';
 }
 
+const BRANCH_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function resolveRequestBranchScope(): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    const urlParam = new URLSearchParams(window.location.search).get('branch');
-    if (urlParam) return urlParam;
+    const urlParam = new URLSearchParams(window.location.search).get('branch')?.trim();
+    if (urlParam && BRANCH_UUID_RE.test(urlParam)) return urlParam;
     const storedResult = readBrowserStorageItem('admin_selected_branch');
-    if (storedResult.available && storedResult.value) return storedResult.value;
+    const storedVal = storedResult.available ? storedResult.value?.trim() : '';
+    if (storedVal && BRANCH_UUID_RE.test(storedVal)) return storedVal;
     const cookieMatch = document.cookie.match(/(^| )admin_selected_branch=([^;]+)/);
-    if (cookieMatch && cookieMatch[2]) return decodeURIComponent(cookieMatch[2]);
+    const cookieVal = cookieMatch?.[2] ? decodeURIComponent(cookieMatch[2]).trim() : '';
+    if (cookieVal && BRANCH_UUID_RE.test(cookieVal)) return cookieVal;
   } catch {
     // Resilience in restricted environments
   }
@@ -132,6 +136,10 @@ export async function apiFetch<TResponse = unknown>(path: string, options: ApiFe
     if (nextToken) {
       const retryHeaders = new Headers(headers);
       retryHeaders.set('Authorization', `Bearer ${nextToken.trim()}`);
+      if (MUTATING_METHODS.has(method)) {
+        const freshCsrf = readCsrfCookieToken();
+        if (freshCsrf) retryHeaders.set('X-CSRF-Token', freshCsrf);
+      }
       response = await fetch(url, {
         ...requestInit,
         method,

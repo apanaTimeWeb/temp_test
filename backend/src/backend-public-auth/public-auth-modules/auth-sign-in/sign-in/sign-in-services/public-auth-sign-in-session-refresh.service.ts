@@ -30,6 +30,7 @@ import {
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInIpNotAllowedException,
   PublicAuthSignInLibraryInactiveException,
+  PublicAuthSignInPasswordExpiredException,
   PublicAuthSignInRefreshTokenExpiredException,
   PublicAuthSignInRefreshTokenInvalidException,
   PublicAuthSignInRefreshTokenReusedException,
@@ -140,6 +141,9 @@ export class PublicAuthSignInSessionRefreshService {
         const session = await this.sessionReadRepository.findSessionForRefresh(manager, verified.sid, verified.sub);
         if (!session) throw new PublicAuthSignInRefreshTokenInvalidException();
         if (session.userStatus.toUpperCase() !== 'ACTIVE') throw new PublicAuthSignInAccountInactiveException(session.userStatus);
+        if (typeof this.readRepository.isUserPasswordExpired === 'function' && (await this.readRepository.isUserPasswordExpired(manager, session.userId))) {
+          throw new PublicAuthSignInPasswordExpiredException();
+        }
         if (session.sessionStatus.toUpperCase() !== 'ACTIVE' || (session.revokedAt !== null && session.revokedAt !== undefined)) {
           throw new PublicAuthSignInRefreshTokenRevokedException();
         }
@@ -206,7 +210,17 @@ export class PublicAuthSignInSessionRefreshService {
           typeof this.readRepository.findUserByIdForMfa === 'function'
             ? await this.readRepository.findUserByIdForMfa(manager, session.userId)
             : null;
-        const mfaEnrollmentRequired = Boolean(policy?.mfaRequired && !userMfaCheck?.mfaEnabled);
+        const platformMfaPolicy =
+          typeof this.readRepository.findPlatformMfaPolicy === 'function'
+            ? await this.readRepository.findPlatformMfaPolicy(manager)
+            : null;
+        const platformMfaForced = Boolean(
+          platformMfaPolicy?.enabled &&
+          (role === PublicAuthSignInRole.SUPERADMIN
+            ? (platformMfaPolicy.requireForSuperadmins ?? true)
+            : Boolean(platformMfaPolicy.requireForAdmins)),
+        );
+        const mfaEnrollmentRequired = Boolean((policy?.mfaRequired || platformMfaForced) && !userMfaCheck?.mfaEnabled);
 
         const issued = issueSessionTokenPair(
           {

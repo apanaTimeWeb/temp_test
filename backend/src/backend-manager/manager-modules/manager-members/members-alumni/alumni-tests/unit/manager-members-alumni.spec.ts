@@ -109,6 +109,8 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       if (sql.includes('FROM public.admin_members') && sql.includes('seat_id =')) return [];
       if (sql.includes('FROM public.manager_fines')) return [];
       if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
+      if (sql.includes('FROM public.ledger_entries') && sql.includes('posted_forfeit')) return [{ pf: '0', pl: '0' }];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
       return [sampleRow()];

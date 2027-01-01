@@ -32,20 +32,33 @@ import { useForm } from 'react-hook-form';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function toMinorStr(val: string): string {
-  const trimmed = val.trim();
-  if (!trimmed) return '0';
-  const [w = '0', f = ''] = trimmed.split('.');
-  return (BigInt(w) * 100n + BigInt(f.padEnd(2, '0'))).toString();
+function getMinorDecimals(currency?: string | null): number {
+  const c = (currency ?? 'INR').trim().toUpperCase();
+  if (['JPY', 'KRW', 'VND', 'CLP', 'IDR', 'ISK', 'PYG', 'UGX'].includes(c)) return 0;
+  if (['BHD', 'JOD', 'KWD', 'OMR', 'TND'].includes(c)) return 3;
+  return 2;
 }
 
-function minorToDecimalInput(minorStr: string | null | undefined): string {
+function toMinorStr(val: string, currency = 'INR'): string {
+  const trimmed = val.trim();
+  if (!trimmed) return '0';
+  const decimals = getMinorDecimals(currency);
+  const scale = 10n ** BigInt(decimals);
+  const [w = '0', f = ''] = trimmed.split('.');
+  const fracPart = decimals === 0 ? 0n : BigInt(f.slice(0, decimals).padEnd(decimals, '0'));
+  return (BigInt(w) * scale + fracPart).toString();
+}
+
+function minorToDecimalInput(minorStr: string | null | undefined, currency = 'INR'): string {
   if (!minorStr || !/^\d+$/.test(minorStr.trim())) return '';
   const minor = BigInt(minorStr.trim());
   if (minor <= 0n) return '';
-  const whole = minor / 100n;
-  const frac = minor % 100n;
-  return frac === 0n ? whole.toString() : `${whole.toString()}.${frac.toString().padStart(2, '0')}`;
+  const decimals = getMinorDecimals(currency);
+  if (decimals === 0) return minor.toString();
+  const scale = 10n ** BigInt(decimals);
+  const whole = minor / scale;
+  const frac = minor % scale;
+  return frac === 0n ? whole.toString() : `${whole.toString()}.${frac.toString().padStart(decimals, '0')}`;
 }
 
 function toLocalCalendarMonth(date = new Date()): string {
@@ -60,7 +73,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
   const defaultBranch = selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? selectedBranchId : (branches[0]?.id ?? '');
   const [staffSearch, setStaffSearch] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const keyRef = useRef<string | null>(null);
+  const keyRef = useRef<{ sig: string; key: string } | null>(null);
 
   const {
     register,
@@ -90,6 +103,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
     if (!isOpen) {
       setSubmitError(null);
       setStaffSearch('');
+      keyRef.current = null;
       return;
     }
     if (defaultBranch) setValue('branchId', defaultBranch, { shouldValidate: false });
@@ -100,7 +114,10 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
     enabled: isOpen && UUID_RE.test(activeBranch),
     queryFn: async () => {
       const res = await fetchAdminStaffPayrollStaffOptions(activeBranch);
-      return res.success && Array.isArray(res.data) ? res.data : [];
+      if (!res.success || !Array.isArray(res.data)) {
+        throw new Error(res.success ? 'Failed to load staff options' : (res.error || 'Failed to load staff options'));
+      }
+      return res.data;
     },
   });
 
@@ -122,7 +139,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
     setValue('staffId', nextStaffId, { shouldValidate: true });
     const picked = staffOptions.find((s) => s.id === nextStaffId);
     if (picked) {
-      const prefill = minorToDecimalInput(picked.baseSalaryMinor);
+      const prefill = minorToDecimalInput(picked.baseSalaryMinor, picked.currency);
       if (prefill) setValue('baseSalary', prefill, { shouldValidate: true });
       if (picked.currency && /^[A-Za-z]{3}$/.test(picked.currency)) {
         setValue('currency', picked.currency.toUpperCase(), { shouldValidate: true });
@@ -133,12 +150,14 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
   const onSubmit = async (values: CreatePayrollInput) => {
     setSubmitError(null);
     try {
-      keyRef.current ??= createIdempotencyKey();
-      const baseMinor = toMinorStr(values.baseSalary);
-      const allowMinor = toMinorStr(values.allowances);
-      const dedMinor = toMinorStr(values.deductions);
-      const advMinor = toMinorStr(values.advance);
+      const currency = values.currency.trim().toUpperCase();
+      const baseMinor = toMinorStr(values.baseSalary, currency);
+      const allowMinor = toMinorStr(values.allowances, currency);
+      const dedMinor = toMinorStr(values.deductions, currency);
+      const advMinor = toMinorStr(values.advance, currency);
       const grossMinor = (BigInt(baseMinor) + BigInt(allowMinor)).toString();
+      const sig = JSON.stringify({ b: values.branchId.trim(), s: values.staffId.trim(), m: values.payrollMonth.trim(), baseMinor, allowMinor, dedMinor, advMinor, currency });
+      if (keyRef.current?.sig !== sig) keyRef.current = { sig, key: createIdempotencyKey() };
       const res = await createAdminStaffPayroll({
         branchId: values.branchId.trim(),
         staffId: values.staffId.trim(),
@@ -149,7 +168,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
         deductionsMinor: dedMinor,
         advanceSalaryDeductionMinor: advMinor,
         currency: values.currency.trim().toUpperCase(),
-      }, keyRef.current);
+      }, keyRef.current.key);
       if (!res.success) {
         setSubmitError(resolveAdminStaffPayrollErrorMessage(toPayrollApiError(res, 'Failed to create payroll.')));
         return;

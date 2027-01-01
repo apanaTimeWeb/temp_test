@@ -395,6 +395,10 @@ export function clearAuthState(role?: AuthRole): void {
       safeRemoveStorage('auth_token');
       safeRemoveStorage('token');
     }
+    if (resolvedRole === 'admin') {
+      safeRemoveStorage('admin_selected_branch');
+      document.cookie = 'admin_selected_branch=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+    }
     notifyAuthCleared();
     return;
   }
@@ -412,8 +416,10 @@ export function clearAuthState(role?: AuthRole): void {
     localStorage.removeItem('token');
     localStorage.removeItem('admin_user');
     localStorage.removeItem('must_change_password');
+    localStorage.removeItem('admin_selected_branch');
     sessionStorage.clear();
     document.cookie = 'auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+    document.cookie = 'admin_selected_branch=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
     document.cookie = 'session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
     document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
   } catch {
@@ -462,7 +468,12 @@ export async function refreshAuthSession(role?: AuthRole, force = false): Promis
   const lockKey = resolvedRole ?? 'default';
 
   const existingPromise = inFlightRefreshByRole.get(lockKey);
-  if (existingPromise) return existingPromise;
+  if (existingPromise) {
+    if (!force) return existingPromise;
+    await existingPromise.catch(() => null);
+    const afterWait = inFlightRefreshByRole.get(lockKey);
+    if (afterWait) return afterWait;
+  }
 
   const task = runWithCrossTabLock(`libraryos_auth_refresh_${lockKey}`, async () => {
     if (!force) {
@@ -473,8 +484,6 @@ export async function refreshAuthSession(role?: AuthRole, force = false): Promis
     }
 
     const refreshToken = getRefreshToken(resolvedRole ?? undefined);
-    if (!refreshToken) return null;
-
     const refreshPath = getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_REFRESH_PATH;
     const endpoint = buildRefreshEndpointUrl(refreshPath);
     const fetchController = new AbortController();
@@ -490,7 +499,7 @@ export async function refreshAuthSession(role?: AuthRole, force = false): Promis
           'Content-Type': 'application/json',
           'Idempotency-Key': generateRefreshIdempotencyKey(),
         },
-        body: JSON.stringify({ refreshToken }),
+        body: JSON.stringify(refreshToken ? { refreshToken } : {}),
       });
 
       // Only clear session on 401 (expired/invalid refresh token); never nuke all tabs on transient 403/5xx.
@@ -532,19 +541,22 @@ export async function revokeSessionBestEffort(role?: AuthRole): Promise<void> {
   if (typeof window === 'undefined') return;
   const resolvedRole = inferAuthRoleFromContext(undefined, role);
   const refreshToken = getRefreshToken(resolvedRole ?? undefined);
-  if (!refreshToken) return;
   try {
     const logoutPath = getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_LOGOUT_PATH;
     const endpoint = buildRefreshEndpointUrl(logoutPath);
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'Idempotency-Key': generateRefreshIdempotencyKey(),
+    };
+    const csrfMatch = document.cookie.match(/(?:^|;\s*)(?:csrf_token|XSRF-TOKEN|csrfToken)=([^;]+)/);
+    if (csrfMatch?.[1]) headers['X-CSRF-Token'] = decodeURIComponent(csrfMatch[1]);
     await fetch(endpoint, {
       method: 'POST',
       credentials: 'include',
       keepalive: true,
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ refreshToken }),
+      headers,
+      body: JSON.stringify(refreshToken ? { refreshToken } : {}),
     });
   } catch {
     // Best-effort revocation; local auth clear always proceeds.

@@ -3,6 +3,8 @@
 
 import { randomUUID } from 'node:crypto';
 
+import { ConflictException } from '@nestjs/common';
+
 import { MANAGER_MEMBERS_DIRECTORY_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 
 import type { EntityManager } from 'typeorm';
@@ -38,6 +40,26 @@ export async function settleHeldDepositsOnGraduation(
       [p.libraryId, p.branchId, p.memberId],
     )) as Array<{ total_minor?: string }>;
     return { totalDepositMinor: BigInt(heldRows[0]?.total_minor ?? '0'), outboxEvents };
+  }
+
+  const openRef = (await manager.query(
+    `SELECT id FROM public.admin_refunds
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND security_deposit_id IS NOT NULL
+        AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED') AND deleted_at IS NULL LIMIT 1`,
+    [p.libraryId, p.branchId, p.memberId],
+  )) as Array<{ id: string }>;
+  if (openRef.length > 0) {
+    throw new ConflictException('Cannot settle deposits while an open refund request exists for this member.');
+  }
+  const lockedDay = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [p.libraryId, p.branchId, p.leftDate.slice(0, 10)],
+  )) as Array<{ id: string }>;
+  if (lockedDay.length > 0) {
+    throw new ConflictException('Daily settlement for this date is APPROVED and locked; deposits cannot be settled.');
   }
 
   const rawDeps: unknown = await manager.query(
@@ -94,25 +116,36 @@ export async function settleHeldDepositsOnGraduation(
       );
     }
     if (depBig > 0n) {
-      const jId = randomUUID();
-      await manager.query(
-        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`,
-        [randomUUID(), p.libraryId, jId, depBig.toString(), cur, p.branchId, dep.id, p.leftDate],
-      );
-      if (netRef > 0n) {
+      const postedRows = (await manager.query(
+        `SELECT COALESCE(SUM(CASE WHEN account_id IN ('DEPOSIT_FORFEIT_INCOME','LOST_KEY_INCOME') AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS pf,
+                COALESCE(SUM(CASE WHEN account_id = 'SECURITY_DEPOSIT_LIABILITY' AND direction = 'DEBIT' THEN amount_minor_units ELSE 0 END), 0)::text AS pl
+           FROM public.ledger_entries WHERE library_id = $1::uuid AND source_type = 'SECURITY_DEPOSIT' AND source_id = $2::uuid`,
+        [p.libraryId, dep.id],
+      )) as Array<{ pf: string; pl: string }>;
+      const forfeitDelta = dedBig > BigInt(postedRows[0]?.pf ?? '0') ? dedBig - BigInt(postedRows[0]?.pf ?? '0') : 0n;
+      const liabRem = depBig > BigInt(postedRows[0]?.pl ?? '0') ? depBig - BigInt(postedRows[0]?.pl ?? '0') : 0n;
+      const liabDebit = netRef + forfeitDelta <= liabRem ? netRef + forfeitDelta : liabRem;
+      if (liabDebit > 0n && liabDebit === netRef + forfeitDelta) {
+        const jId = randomUUID();
         await manager.query(
           `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-           VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, $9, 'CREDIT', $4::bigint, $5)`,
-          [randomUUID(), p.libraryId, jId, netRef.toString(), cur, p.branchId, dep.id, p.leftDate, creditAccount],
+           VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`,
+          [randomUUID(), p.libraryId, jId, liabDebit.toString(), cur, p.branchId, dep.id, p.leftDate],
         );
-      }
-      if (dedBig > 0n) {
-        await manager.query(
-          `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-           VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`,
-          [randomUUID(), p.libraryId, jId, dedBig.toString(), cur, p.branchId, dep.id, p.leftDate],
-        );
+        if (netRef > 0n) {
+          await manager.query(
+            `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+             VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, $9, 'CREDIT', $4::bigint, $5)`,
+            [randomUUID(), p.libraryId, jId, netRef.toString(), cur, p.branchId, dep.id, p.leftDate, creditAccount],
+          );
+        }
+        if (forfeitDelta > 0n) {
+          await manager.query(
+            `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+             VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`,
+            [randomUUID(), p.libraryId, jId, forfeitDelta.toString(), cur, p.branchId, dep.id, p.leftDate],
+          );
+        }
       }
     }
     outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: p.memberId, branchId: p.branchId, paymentMethod, outcome: p.depositStatus } });

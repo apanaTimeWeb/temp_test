@@ -89,6 +89,8 @@ export class SuperadminUsersDirectorySecurityRepository implements UsersDirector
         if (params.locked) {
           const rev = unwrapSecurityRows<{ id: string }>(await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL RETURNING id::text AS id`, [params.userId]));
           revoked = rev.length;
+        } else {
+          await tx.query(`UPDATE public.user_login_attempts SET status = 'RESET' WHERE user_id = $1::uuid AND status = 'FAILED'`, [params.userId]);
         }
         await tx.query(`INSERT INTO public.user_login_attempts (id, user_id, occurred_at, ip_address, device, browser, status, failure_reason) VALUES ($1::uuid, $2::uuid, CURRENT_TIMESTAMP, NULL, 'SuperAdmin Console', 'Security Gateway', $3, $4)`, [randomUUID(), params.userId, params.locked ? 'FAILED' : 'SUCCESS', params.locked ? `Account locked by SuperAdmin: ${params.reason}` : 'Account unlocked by SuperAdmin']);
         await appendSecurityAuditAndOutboxTx(tx, {
@@ -107,10 +109,11 @@ export class SuperadminUsersDirectorySecurityRepository implements UsersDirector
   async markPasswordResetAsync(userId: string, actor: UsersDirectoryActorContext) {
     const ds = this.assertReady();
     try {
-      return await ds.transaction(async (tx) => {
+      const res = await ds.transaction(async (tx) => {
         const rows = unwrapSecurityRows<{ email: string }>(await tx.query(`UPDATE public.users SET is_temporary_password = true, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL RETURNING email`, [userId]));
         if (rows.length === 0) throw new SuperadminUsersDirectoryNotFoundException(userId);
         await tx.query(`UPDATE public.superadmin_users_directory_records SET is_temporary_password = true, updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL`, [userId]);
+        await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL`, [userId]);
         const email = String(rows[0].email ?? '');
         const message = 'Account marked for mandatory password reset on next login. Email delivery is not configured — share temporary credentials securely.';
         await appendSecurityAuditAndOutboxTx(tx, {
@@ -120,6 +123,8 @@ export class SuperadminUsersDirectorySecurityRepository implements UsersDirector
         });
         return { userId, email, temporaryPasswordRequired: true as const, emailDispatched: false as const, message };
       });
+      await this.authContext?.invalidateUser(userId);
+      return res;
     } catch (error) { mapDirectoryPgError(error, 'USERS.DIRECTORY.PASSWORD_RESET_FAILED'); }
   }
 
@@ -130,7 +135,9 @@ export class SuperadminUsersDirectorySecurityRepository implements UsersDirector
         const exists = unwrapSecurityRows<{ id: string }>(await tx.query(`SELECT id::text AS id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE`, [userId]));
         if (exists.length === 0) throw new SuperadminUsersDirectoryNotFoundException(userId);
         await tx.query(`UPDATE public.user_mfa_enrollments SET status = 'RESET', secret_ref = NULL, last_verified_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL`, [userId]);
-        await tx.query(`UPDATE public.users SET mfa_enabled = false, mfa_secret_encrypted = NULL, mfa_enrolled_at = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL`, [userId]);
+        await tx.query(`DELETE FROM public.user_mfa_backup_codes WHERE user_id = $1::uuid`, [userId]);
+        await tx.query(`UPDATE public.users SET mfa_enabled = false, mfa_secret_encrypted = NULL, mfa_recovery_codes_hashes = NULL, mfa_enrolled_at = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL`, [userId]);
+        await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL`, [userId]);
         await tx.query(`UPDATE public.superadmin_users_directory_records SET two_factor = false, updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL`, [userId]);
         await appendSecurityAuditAndOutboxTx(tx, {
           actor, operation: 'SECURITY_MFA_RESET', eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.MFA_RESET,

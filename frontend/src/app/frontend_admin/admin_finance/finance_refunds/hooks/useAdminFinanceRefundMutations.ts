@@ -40,7 +40,14 @@ export function useAdminFinanceRefundMutations() {
       updateAdminFinanceRefundStatus(idStr, payload, idempotencyKey),
     onSuccess: () => {
       intentKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_REFUNDS_QUERY_KEYS.all });
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_REFUNDS_QUERY_KEYS.all }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'finance', 'payments'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'finance', 'security_deposits'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'accounting'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'members'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'accounting', 'daily_settlement'] }),
+      ]);
     },
   });
 
@@ -87,7 +94,7 @@ export function useAdminFinanceRefundMutations() {
   ) => {
     if (statusMutation.isPending) return;
     const idStr = String(refundId);
-    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'DISBURSE', idStr, paymentMethod: payload.paymentMethod, transactionUtr: payload.transactionUtr ?? '' }));
+    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'DISBURSE', idStr, paymentMethod: payload.paymentMethod, transactionUtr: payload.transactionUtr ?? '', beneficiaryAccount: payload.beneficiaryAccount ?? '', receiptNumber: payload.receiptNumber ?? '', notes: payload.notes ?? '' }));
     const applyDisbursed = () => {
       setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
       setRefundDetailsOverrides((prev) => ({

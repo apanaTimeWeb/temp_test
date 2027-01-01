@@ -217,7 +217,8 @@ export class CoreFeatureEntitlementService {
         librarySuspended: false,
       };
     }
-    const librarySuspended = String(row.library_status ?? '').trim().toUpperCase() === 'SUSPENDED';
+    const libStatus = String(row.library_status ?? '').trim().toUpperCase();
+    const librarySuspended = libStatus !== '' && libStatus !== 'ACTIVE' && libStatus !== 'TRIAL';
     const subscriptionStatus = normalizeSubscriptionStatus(row.subscription_status);
     const subscriptionExpired = Boolean(row.is_expired);
     const isFuture = Boolean(row.is_future);

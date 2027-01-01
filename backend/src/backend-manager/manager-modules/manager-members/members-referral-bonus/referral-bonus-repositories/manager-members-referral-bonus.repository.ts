@@ -107,12 +107,21 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
     );
     const voucherId = randomUUID();
     const currency = ref.currency || 'INR';
+    const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
+    const lockedApproveDay = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, ref.branch_id, entryDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedApproveDay.length > 0) {
+      throw new ManagerMembersReferralBonusConflictException('Daily settlement for this date is APPROVED and locked; vouchers cannot be issued.');
+    }
     await manager.query(
       `INSERT INTO public.admin_referral_payout_vouchers (id, library_id, branch_id, referral_id, amount_minor, currency, mode, authorized_by, notes)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::public.admin_referral_payout_vouchers_mode_enum, $8, $9)`,
       [voucherId, libraryId, ref.branch_id, referralId, redeemBig.toString(), currency, dbMode, actor.actorId ?? 'SYSTEM', input.notes ?? 'Approved by Branch Manager'],
     );
-    const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
     await postReferralVoucherJournal(manager, { libraryId, branchId: ref.branch_id, voucherId, amountMinor: redeemBig, currency, entryDate, mode: dbMode });
     if (ref.referrer_member_id) {
       const redeemedPts = minorToRoundedMajorBigInt(redeemBig);
@@ -170,6 +179,15 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
     if (redeemedBig > 0n || Boolean(ref.has_vouchers)) throw new ManagerMembersReferralBonusValidationException('Cannot delete a referral bonus with redeemed payout vouchers');
     if (bonusBig > 0n) {
       const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
+      const lockedDelDay = (await manager.query(
+        `SELECT id FROM public.admin_daily_settlements
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+            AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, ref.branch_id, entryDate.slice(0, 10)],
+      )) as Array<{ id: string }>;
+      if (lockedDelDay.length > 0) {
+        throw new ManagerMembersReferralBonusConflictException('Daily settlement for this date is APPROVED and locked; referral bonuses cannot be deleted.');
+      }
       await manager.query(
         `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS_REVERSAL', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),

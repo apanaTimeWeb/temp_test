@@ -51,7 +51,7 @@ interface UsePromotionsFormArgs {
 }
 
 function getTodayUtcDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 }
 
 export function useSuperadminPlansPromotionsForm({ tCopy, locale, onCreate, onUpdate }: UsePromotionsFormArgs) {

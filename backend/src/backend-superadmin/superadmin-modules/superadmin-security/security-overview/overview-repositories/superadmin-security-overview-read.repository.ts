@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL read & governance repository for security-overview posture aggregation.
 // FLOW: SuperadminSecurityOverviewService -> SuperadminSecurityOverviewReadRepository -> PostgreSQL
 
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 
 import { resolveRuntimeJwtSecret } from '@/core/security/core-jwt-secret.helper.js';
 import { HttpStatus, Injectable, Optional } from '@nestjs/common';
@@ -156,15 +156,19 @@ export class SuperadminSecurityOverviewReadRepository {
           throw new SuperadminSecurityOverviewValidationException('SECURITY.OVERVIEW.TARGET_ADMIN_NOT_FOUND', 'Selected target admin account was not found in active directory records.', 'errors.target_admin_not_found');
         }
         const target = userRows[0];
+        const roleUpper = (target.role ?? 'ADMIN').toUpperCase();
+        if (roleUpper === 'SUPERADMIN' || roleUpper === 'PLATFORM_ADMIN' || roleUpper === 'PLATFORM_SUPERADMIN') {
+          throw new SuperadminSecurityOverviewValidationException('SECURITY.OVERVIEW.IMPERSONATION_TARGET_FORBIDDEN', 'Impersonating SuperAdmin accounts is prohibited.', 'errors.impersonation_target_forbidden');
+        }
         const targetLibId = target.library_id && /^[0-9a-f-]{36}$/i.test(target.library_id) ? target.library_id : null;
         const grantTblCheck = (await tx.query(
           `SELECT to_regclass('public.support_access_grants') IS NOT NULL AS exists`,
         )) as Array<{ exists?: boolean }>;
-        const grantRows = grantTblCheck[0]?.exists
+        const grantRows = grantTblCheck[0]?.exists && targetLibId
           ? ((await tx.query(
               `SELECT id::text AS id FROM public.support_access_grants
                 WHERE grantee_user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()
-                  AND ($2::uuid IS NULL OR library_id = $2::uuid)
+                  AND library_id = $2::uuid
                 ORDER BY expires_at DESC LIMIT 1`,
               [auditMeta.actorId, targetLibId],
             )) as Array<{ id: string }>)
@@ -207,6 +211,14 @@ export class SuperadminSecurityOverviewReadRepository {
           })).toString('base64url');
           const sigB64 = createHmac('sha256', jwtSecret).update(`${headerB64}.${payloadB64}`).digest('base64url');
           accessToken = `${headerB64}.${payloadB64}.${sigB64}`;
+        }
+        if (accessToken) {
+          const tokenHash = createHash('sha256').update(accessToken).digest('hex');
+          await tx.query(
+            `INSERT INTO public.user_sessions (id, user_id, expires_at, session_token_hash, status, device, browser, location, created_at, updated_at)
+             VALUES ($1::uuid, $2::uuid, $3::timestamptz, $4::varchar, 'ACTIVE', 'SuperAdmin Impersonation', 'Security Console', 'Internal', NOW(), NOW())`,
+            [sessionId, target.id, new Date(expSec * 1000).toISOString(), tokenHash],
+          );
         }
         const resourceId = `${targetEmail} (${cappedMinutes}m, ${input.readOnly ? 'RO' : 'RW'}): ${reason.slice(0, LIMITS.MAX_AUDIT_REASON_PREVIEW)}`;
         // NOTE (P0-OWN debt preserved for compatibility): mirror write to superadmin_security_audit_logs_records.

@@ -162,7 +162,7 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     const rows = (await manager.query(
       `WITH currency_ref AS (
         SELECT COALESCE(
-          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
+          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
           (SELECT d.currency FROM public.admin_security_deposits d WHERE d.library_id = $1::uuid${dateCond('d.collected_date')} AND d.deleted_at IS NULL${depBranchFilter} GROUP BY d.currency ORDER BY COUNT(*) DESC, SUM(d.deposit_amount_minor) DESC, d.currency ASC LIMIT 1),
           (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid${dateCond('expense_date')} AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
           ${curIdx}
@@ -170,24 +170,24 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
       )
       SELECT
         currency_ref.code AS currency,
-        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'CASH' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), 0)
+        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'CASH' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND deleted_at IS NULL${branchFilter}), 0)
          + COALESCE((SELECT SUM(d.deposit_amount_minor)::bigint FROM public.admin_security_deposits d
             WHERE d.library_id = $1::uuid${dateCond('d.collected_date')} AND d.currency = currency_ref.code AND d.deleted_at IS NULL${depBranchFilter}
               AND UPPER(COALESCE(d.mode, 'CASH')) = 'CASH'), 0))::text AS "totalCashCollectedMinor",
-        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'UPI' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), 0)
+        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'UPI' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND deleted_at IS NULL${branchFilter}), 0)
          + COALESCE((SELECT SUM(d.deposit_amount_minor)::bigint FROM public.admin_security_deposits d
             WHERE d.library_id = $1::uuid${dateCond('d.collected_date')} AND d.currency = currency_ref.code AND d.deleted_at IS NULL${depBranchFilter}
               AND UPPER(COALESCE(d.mode, 'CASH')) = 'UPI'), 0))::text AS "totalUpiCollectedMinor",
-        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'CARD' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), 0)
+        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'CARD' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND deleted_at IS NULL${branchFilter}), 0)
          + COALESCE((SELECT SUM(d.deposit_amount_minor)::bigint FROM public.admin_security_deposits d
             WHERE d.library_id = $1::uuid${dateCond('d.collected_date')} AND d.currency = currency_ref.code AND d.deleted_at IS NULL${depBranchFilter}
               AND UPPER(COALESCE(d.mode, 'CASH')) = 'CARD'), 0))::text AS "totalCardCollectedMinor",
-        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND mode = 'BANK' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), 0)
+        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid${dateCond('payment_date')} AND UPPER(mode::text) IN ('BANK', 'BANK_TRANSFER') AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND deleted_at IS NULL${branchFilter}), 0)
          + COALESCE((SELECT SUM(d.deposit_amount_minor)::bigint FROM public.admin_security_deposits d
             WHERE d.library_id = $1::uuid${dateCond('d.collected_date')} AND d.currency = currency_ref.code AND d.deleted_at IS NULL${depBranchFilter}
               AND UPPER(COALESCE(d.mode, 'CASH')) IN ('BANK', 'BANK_TRANSFER')), 0))::text AS "totalBankCollectedMinor",
         (COALESCE((SELECT SUM(amount_minor)::bigint FROM public.admin_expenses WHERE library_id = $1::uuid${dateCond('expense_date')} AND mode = 'CASH' AND currency = currency_ref.code AND status::text = 'APPROVED' AND deleted_at IS NULL${branchFilter}), 0)
-         + COALESCE((SELECT SUM(refund_amount_minor)::bigint FROM public.admin_refunds WHERE library_id = $1::uuid${dateCond('processed_date')} AND UPPER(TRIM(payment_method)) = 'CASH' AND currency = currency_ref.code AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalExpensesMinor",
+         + COALESCE((SELECT SUM(refund_amount_minor)::bigint FROM public.admin_refunds WHERE library_id = $1::uuid${dateCond('processed_date')} AND UPPER(COALESCE(NULLIF(TRIM(payment_method), ''), 'CASH')) = 'CASH' AND currency = currency_ref.code AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalExpensesMinor",
         COALESCE((SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'))::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid${dateCond('settlement_date')} AND deleted_at IS NULL${branchFilter}), 0) AS "pendingCount",
         COALESCE((SELECT COUNT(*) FILTER (WHERE status::text = 'PENDING_APPROVAL')::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid${dateCond('settlement_date')} AND deleted_at IS NULL${branchFilter}), 0) AS "pendingApprovalCount",
         COALESCE((SELECT COUNT(*) FILTER (WHERE status::text = 'DISCREPANCY_FLAGGED')::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid${dateCond('settlement_date')} AND deleted_at IS NULL${branchFilter}), 0) AS "discrepancyCount",

@@ -10,32 +10,16 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
 import {
-  SuperadminBackupOperationsConflictException,
-  SuperadminBackupOperationsInternalException,
-  SuperadminBackupOperationsNotFoundException,
-  SuperadminBackupOperationsValidationException,
+  SuperadminBackupOperationsConflictException, SuperadminBackupOperationsInternalException,
+  SuperadminBackupOperationsNotFoundException, SuperadminBackupOperationsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-exceptions/superadmin-backup-operations-exceptions.js';
+import { executeLocalPgDumpAsync, resolveSafeBackupPath } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-engine.helper.js';
 import {
-  executeLocalPgDumpAsync,
-  resolveSafeBackupPath,
-} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-engine.helper.js';
-import {
-  BACKUP_OP_SELECT_COLUMNS,
-  type BackupOperationAuditContext,
-  type BackupOperationListFilter,
-  type BackupOperationRecord,
-  type BackupOperationRow,
-  type QueryRunnerExecutor,
-  getPgErrorCode,
-  mapBackupOpRow,
-  normalizeUuidOrNull,
-  unwrapReturningRows,
+  BACKUP_OP_SELECT_COLUMNS, type BackupOperationAuditContext, type BackupOperationListFilter,
+  type BackupOperationRecord, type BackupOperationRow, type QueryRunnerExecutor,
+  getPgErrorCode, mapBackupOpRow, normalizeUuidOrNull, unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store-helpers.js';
-import {
-  type BackupLibraryOption,
-  listBackupLibrariesAsync,
-  softDeleteScheduleAsync,
-} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-schedule-queries.helper.js';
+import { type BackupLibraryOption, listBackupLibrariesAsync, softDeleteScheduleAsync } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-schedule-queries.helper.js';
 
 export type { BackupLibraryOption, BackupOperationAuditContext, BackupOperationListFilter, BackupOperationRecord };
 
@@ -139,7 +123,9 @@ export class SuperadminBackupOperationsStoreRepository {
     try {
       const fullPath = resolveSafeBackupPath(row.storageLocation);
       const buffer = await readFile(fullPath);
-      return { buffer, fileName: `${row.snapshotNumber ?? `SNP-${backupId.slice(0, 8).toUpperCase()}`}.dump`, sha256Checksum: row.sha256Checksum ?? null };
+      const extMatch = /\.(dump\.enc|jsonl\.enc|dump|jsonl)$/i.exec(row.storageLocation);
+      const ext = extMatch?.[1]?.toLowerCase() ?? 'dump';
+      return { buffer, fileName: `${row.snapshotNumber ?? `SNP-${backupId.slice(0, 8).toUpperCase()}`}.${ext}`, sha256Checksum: row.sha256Checksum ?? null };
     } catch {
       throw new SuperadminBackupOperationsNotFoundException(backupId);
     }
@@ -174,7 +160,19 @@ export class SuperadminBackupOperationsStoreRepository {
           await executor.query(
             `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
              VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-            [randomUUID(), randomUUID(), entry.kind === 'SCHEDULE' ? audit.operation : 'BACKUP.OPERATION.QUEUED', resourceUuid ?? randomUUID(), JSON.stringify(entry)],
+            [
+              randomUUID(),
+              randomUUID(),
+              entry.kind === 'SCHEDULE'
+                ? audit.operation
+                : entry.status === 'COMPLETED'
+                  ? 'BACKUP.OPERATION.COMPLETED'
+                  : entry.status === 'FAILED'
+                    ? 'BACKUP.OPERATION.FAILED'
+                    : 'BACKUP.OPERATION.QUEUED',
+              resourceUuid ?? randomUUID(),
+              JSON.stringify(entry),
+            ],
           );
         }
         return mapBackupOpRow(rows[0]);

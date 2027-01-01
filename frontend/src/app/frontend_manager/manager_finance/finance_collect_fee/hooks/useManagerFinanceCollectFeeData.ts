@@ -60,10 +60,7 @@ export function useManagerFinanceCollectFeeData(
       tErrors(resolveCollectFeeErrorKey(err, fallback)),
     [tErrors],
   );
-  const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
-  );
+  const tenantScope = useMemo(() => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }), [scope.tenantId, scope.branchId, scope.userId]);
   const lookupQuery = useQuery({
     queryKey: MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS.lookup(debouncedSearch, tenantScope),
     staleTime: 20_000,
@@ -104,7 +101,7 @@ export function useManagerFinanceCollectFeeData(
         paymentDate: payload.paymentDate ?? '', billingMonth: payload.billingMonth ?? '', monthsToRenew: payload.monthsToRenew ?? 1,
         collectionType: payload.collectionType ?? '', targetAmountMinor: payload.targetAmountMinor ?? 0, promisedDate: payload.promisedDate ?? '',
         couponId: payload.couponId ?? '', couponCode: payload.couponCode ?? '', promiseId: payload.promiseId ?? '',
-        mode: payload.mode, txnId: payload.txnId ?? '',
+        mode: payload.mode, txnId: payload.txnId ?? '', remark: payload.remark ?? '', compositeItems: payload.compositeItems ?? [],
       });
       if (submitKeyRef.current?.signature !== signature) submitKeyRef.current = { signature, key: createIdempotencyKey() };
       const res = await submitManagerCollectFee(payload, submitKeyRef.current.key);
@@ -124,6 +121,10 @@ export function useManagerFinanceCollectFeeData(
         queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'payment_promises'] }),
         queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'fines_payments'] }),
         queryClient.invalidateQueries({ queryKey: ['manager', 'finance', 'trust_scores'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'members'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'accounting', 'daily_settlement'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'finance'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'accounting'] }),
       ]);
     },
     onError: (err) => toast.error(resolveError(err, 'SUBMIT_FAILED'), { id: 'collect-fee-submit-error' }),

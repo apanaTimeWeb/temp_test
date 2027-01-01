@@ -167,7 +167,26 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
       [durableActorId, scopeKey, endpointKey, keyUuid],
     )) as StoredIdempotencyRow[];
     const existing = rows[0];
-    if (!existing) throw new ConflictException('IDEMPOTENCY.IN_PROGRESS');
+    if (!existing) {
+      const purged = extractReturningRows(await ds.query(
+        `DELETE FROM public.idempotency_keys
+          WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid
+            AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP
+          RETURNING id::text AS id`,
+        [durableActorId, scopeKey, endpointKey, keyUuid],
+      ));
+      if (purged.length === 1) {
+        const retryInserted = extractReturningRows(await ds.query(
+          `INSERT INTO public.idempotency_keys (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, expires_at)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5::uuid, $6, 'PENDING', CURRENT_TIMESTAMP + INTERVAL '24 hours')
+           ON CONFLICT (actor_id, tenant_scope_key, endpoint_key, idempotency_key) DO NOTHING
+           RETURNING id::text AS id`,
+          [reservationId, durableActorId, scopeKey, endpointKey, keyUuid, payloadHash],
+        ));
+        if (retryInserted.length === 1) return { replayed: false, reservationId };
+      }
+      throw new ConflictException('IDEMPOTENCY.IN_PROGRESS');
+    }
     if (existing.request_fingerprint.trim() !== payloadHash) throw new ConflictException('IDEMPOTENCY.PAYLOAD_CONFLICT');
     if (existing.status === 'COMPLETED') {
       return { replayed: true, statusCode: existing.response_status ?? HttpStatus.OK, body: existing.response_payload };

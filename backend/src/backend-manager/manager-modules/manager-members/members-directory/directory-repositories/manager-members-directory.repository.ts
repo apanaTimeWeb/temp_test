@@ -97,7 +97,7 @@ export class ManagerMembersDirectoryRepository {
       const planPrices = (await manager.query(
         `SELECT id::text AS id, COALESCE(price_minor, 0)::bigint::text AS price_minor
            FROM public.admin_membership_plans
-          WHERE library_id = $1::uuid AND deleted_at IS NULL
+          WHERE library_id = $1::uuid
             AND id IN ($2::uuid, COALESCE($3::uuid, $2::uuid))`,
         [libraryId, refs.planId, member.plan_id],
       )) as Array<{ id: string; price_minor: string }>;
@@ -115,7 +115,7 @@ export class ManagerMembersDirectoryRepository {
     if (refs.shiftId && refs.shiftId !== member.shift_id) {
       const shiftPrices = (await manager.query(
         `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
-           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid
              AND id = ANY($3::uuid[])`,
         [libraryId, member.branch_id, member.shift_id ? [refs.shiftId, member.shift_id] : [refs.shiftId]],
       )) as Array<{ id: string; price_minor: string }>;
@@ -190,6 +190,28 @@ export class ManagerMembersDirectoryRepository {
       ],
     );
     const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
+    if (feeDeltaMinor > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, 'FEE_ADJUSTMENT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'DEBIT', $7::bigint, $8),
+                ($9::uuid, $2::uuid, $3::uuid, 'FEE_ADJUSTMENT', $4::uuid, $5::date, $6::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $7::bigint, $8)`,
+        [randomUUID(), libraryId, member.branch_id, memberId, businessDate, journalId, feeDeltaMinor.toString(), member.currency || 'INR', randomUUID()],
+      );
+      await manager.query(
+        `UPDATE public.manager_member_subscriptions
+            SET total_amount_minor = total_amount_minor + $3::bigint,
+                due_amount_minor = due_amount_minor + $3::bigint,
+                updated_at = NOW()
+          WHERE id = (
+            SELECT id FROM public.manager_member_subscriptions
+             WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+               AND status::text = 'ACTIVE' AND deleted_at IS NULL
+             ORDER BY end_date DESC, created_at DESC LIMIT 1
+          )`,
+        [libraryId, memberId, feeDeltaMinor.toString(), member.branch_id],
+      );
+    }
     const seatEvents = await swapMemberSeats(manager, libraryId, member.branch_id, member.seat_id, refs.seatId, {
       memberId, shiftId: refs.shiftId ?? member.shift_id, lockerId: refs.clearLocker ? null : (refs.lockerId ?? member.locker_id),
       businessDate, clearSeat: refs.clearSeat,

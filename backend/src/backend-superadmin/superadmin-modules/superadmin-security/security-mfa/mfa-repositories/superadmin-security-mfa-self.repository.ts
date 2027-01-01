@@ -71,14 +71,19 @@ export class SuperadminSecurityMfaSelfRepository {
     const secretKey = generateTotpSecret(20);
     const storedSecret = protectSecret(secretKey);
     await ds.transaction(async (tx) => {
+      const existingRows = (await tx.query(
+        `SELECT status FROM public.user_mfa_enrollments WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
+        [actorId],
+      )) as Array<{ status?: string | null }>;
+      if (['ACTIVE', 'VERIFIED', 'ENROLLED'].includes((existingRows[0]?.status ?? '').toUpperCase())) {
+        throw new SuperadminSecurityMfaValidationException('SECURITY.MFA.ALREADY_ENABLED', 'Two-factor authentication is already active. Disable it before setting up a new secret.', 'errors.already_enabled');
+      }
       await tx.query(
         `INSERT INTO public.user_mfa_enrollments
            (id, user_id, method, status, enrolled_at, last_verified_at, secret_ref, created_at, updated_at, deleted_at)
          VALUES ($1::uuid, $2::uuid, 'TOTP', 'PENDING', NULL, NULL, $3::text, NOW(), NOW(), NULL)
          ON CONFLICT (user_id, method) DO UPDATE SET
-           status = CASE WHEN UPPER(COALESCE(user_mfa_enrollments.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED') THEN user_mfa_enrollments.status ELSE 'PENDING' END,
-           secret_ref = CASE WHEN UPPER(COALESCE(user_mfa_enrollments.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED') THEN user_mfa_enrollments.secret_ref ELSE EXCLUDED.secret_ref END,
-           deleted_at = NULL, updated_at = NOW()`,
+           status = 'PENDING', secret_ref = EXCLUDED.secret_ref, deleted_at = NULL, updated_at = NOW()`,
         [randomUUID(), actorId, storedSecret],
       );
     });
@@ -106,23 +111,24 @@ export class SuperadminSecurityMfaSelfRepository {
         throw new SuperadminSecurityMfaValidationException('SECURITY.MFA.CODE_INVALID', 'Invalid 6-digit authenticator verification code.', 'errors.code_invalid');
       }
       const storedEncrypted = rawSecret.startsWith('v1:') ? rawSecret : protectSecret(secret);
+      const backupCodes = generateBackupCodes();
+      const backupHashes = backupCodes.map(hashBackupCode);
       await tx.query(
-        `UPDATE public.users SET mfa_enabled = true, mfa_secret_encrypted = $2::text, mfa_enrolled_at = COALESCE(mfa_enrolled_at, clock_timestamp()), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        `UPDATE public.users SET mfa_enabled = true, mfa_secret_encrypted = $2::text, mfa_recovery_codes_hashes = $3::jsonb, mfa_enrolled_at = COALESCE(mfa_enrolled_at, clock_timestamp()), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
           WHERE id = $1::uuid AND deleted_at IS NULL`,
-        [actorId, storedEncrypted],
+        [actorId, storedEncrypted, JSON.stringify(backupHashes)],
       );
       await tx.query(
         `UPDATE public.user_mfa_enrollments SET status = 'ACTIVE', enrolled_at = COALESCE(enrolled_at, NOW()), last_verified_at = NOW(), updated_at = NOW()
           WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL`,
         [actorId],
       );
-      const backupCodes = generateBackupCodes();
       await tx.query(`DELETE FROM public.user_mfa_backup_codes WHERE user_id = $1::uuid AND used_at IS NULL`, [actorId]);
-      for (const code of backupCodes) {
+      for (const codeHash of backupHashes) {
         await tx.query(
           `INSERT INTO public.user_mfa_backup_codes (id, user_id, library_id, code_hash, used_at, created_at)
            VALUES ($1::uuid, $2::uuid, NULL, $3::varchar, NULL, NOW())`,
-          [randomUUID(), actorId, hashBackupCode(code)],
+          [randomUUID(), actorId, codeHash],
         );
       }
       return { mfaEnabled: true, backupCodes };
@@ -138,11 +144,16 @@ export class SuperadminSecurityMfaSelfRepository {
       )) as Array<{ status?: string | null; secret_ref?: string | null }>;
       const rawSecret = typeof rows[0]?.secret_ref === 'string' ? rows[0].secret_ref.trim() : '';
       const isActive = ['ACTIVE', 'VERIFIED', 'ENROLLED'].includes((rows[0]?.status ?? '').toUpperCase());
-      if (isActive && rawSecret && (!totpCode || !verifyTotpCode(unprotectSecret(rawSecret), totpCode, { window: 1 }))) {
+      let effectiveSecret = rawSecret;
+      if (isActive && !effectiveSecret) {
+        const uSec = (await tx.query(`SELECT mfa_secret_encrypted FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [actorId])) as Array<{ mfa_secret_encrypted?: string | null }>;
+        effectiveSecret = typeof uSec[0]?.mfa_secret_encrypted === 'string' ? uSec[0].mfa_secret_encrypted.trim() : '';
+      }
+      if (isActive && (!effectiveSecret || !totpCode || !verifyTotpCode(unprotectSecret(effectiveSecret), totpCode, { window: 1 }))) {
         throw new SuperadminSecurityMfaValidationException('SECURITY.MFA.CODE_INVALID', 'Valid 6-digit authenticator code is required to disable 2FA.', 'errors.code_invalid');
       }
       await tx.query(
-        `UPDATE public.users SET mfa_enabled = false, mfa_secret_encrypted = NULL, mfa_enrolled_at = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        `UPDATE public.users SET mfa_enabled = false, mfa_secret_encrypted = NULL, mfa_recovery_codes_hashes = NULL, mfa_enrolled_at = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
           WHERE id = $1::uuid AND deleted_at IS NULL`,
         [actorId],
       );
@@ -152,6 +163,7 @@ export class SuperadminSecurityMfaSelfRepository {
         [actorId],
       );
       await tx.query(`DELETE FROM public.user_mfa_backup_codes WHERE user_id = $1::uuid AND used_at IS NULL`, [actorId]);
+      await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL`, [actorId]);
       return { mfaEnabled: false };
     });
   }

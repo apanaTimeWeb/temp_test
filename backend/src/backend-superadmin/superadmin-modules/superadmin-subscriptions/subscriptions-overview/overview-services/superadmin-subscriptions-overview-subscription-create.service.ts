@@ -103,7 +103,11 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         if (input.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(input.expiresAt)) return input.expiresAt.slice(0, 10);
         const start = new Date(startsAtIso);
         if (Number.isNaN(start.getTime())) return null;
-        const target = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + cycleMonths, start.getUTCDate()));
+        const targetMonth = start.getUTCMonth() + cycleMonths;
+        const targetYear = start.getUTCFullYear() + Math.floor(targetMonth / 12);
+        const normMonth = ((targetMonth % 12) + 12) % 12;
+        const lastDay = new Date(Date.UTC(targetYear, normMonth + 1, 0)).getUTCDate();
+        const target = new Date(Date.UTC(targetYear, normMonth, Math.min(start.getUTCDate(), lastDay)));
         return target.toISOString().slice(0, 10);
       })();
 

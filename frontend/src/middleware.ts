@@ -35,8 +35,8 @@ function resolveCrossPortalRedirect(pathname: string, role: string | null): stri
   const isSuperadminPath = pathname === '/superadmin' || pathname.startsWith('/superadmin/') || pathname === '/frontend_superadmin' || pathname.startsWith('/frontend_superadmin/');
   const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/frontend_admin' || pathname.startsWith('/frontend_admin/');
   const isManagerPath = pathname === '/manager' || pathname.startsWith('/manager/') || pathname === '/frontend_manager' || pathname.startsWith('/frontend_manager/');
-  const isSuperadminRole = role === 'SUPERADMIN' || role === 'PLATFORM_ADMIN';
-  const isAdminRole = role === 'ADMIN' || role === 'LIBRARY_ADMIN' || role === 'LIBRARY_OWNER' || role === 'OWNER';
+  const isSuperadminRole = role === 'SUPERADMIN' || role === 'PLATFORM_ADMIN' || role === 'PLATFORM_SUPERADMIN';
+  const isAdminRole = role === 'ADMIN' || role === 'LIBRARY_ADMIN';
   const isManagerRole = role === 'MANAGER' || role === 'BRANCH_MANAGER' || role === 'STAFF';
   if (isSuperadminPath && !isSuperadminRole) {
     return isManagerRole ? '/manager' : '/admin';
@@ -63,27 +63,13 @@ export function middleware(request: NextRequest) {
   const refreshCookie = request.cookies.get(REFRESH_COOKIE_NAME)?.value?.trim() ?? '';
   const { expiredOrMalformed, role } = refreshCookie ? parseTokenClaims(refreshCookie) : { expiredOrMalformed: true, role: null };
   if (!refreshCookie || expiredOrMalformed) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = '/auth/login';
-    loginUrl.search = '';
-    const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
-    const hostHeader = forwardedHost || request.headers.get('host')?.trim();
-    if (hostHeader) {
-      loginUrl.host = hostHeader;
-    }
+    const loginUrl = new URL('/auth/login', request.nextUrl.origin);
     return NextResponse.redirect(loginUrl);
   }
 
   const roleRedirect = resolveCrossPortalRedirect(pathname, role);
   if (roleRedirect) {
-    const portalUrl = request.nextUrl.clone();
-    portalUrl.pathname = roleRedirect;
-    portalUrl.search = '';
-    const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
-    const hostHeader = forwardedHost || request.headers.get('host')?.trim();
-    if (hostHeader) {
-      portalUrl.host = hostHeader;
-    }
+    const portalUrl = new URL(roleRedirect, request.nextUrl.origin);
     return NextResponse.redirect(portalUrl);
   }
 

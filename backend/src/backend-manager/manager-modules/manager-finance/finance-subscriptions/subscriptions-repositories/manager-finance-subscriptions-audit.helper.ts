@@ -144,13 +144,31 @@ export async function insertSubscriptionPayment(
   }
   const discBig = input.discountMinor ?? 0n;
   if (input.couponId && discBig > 0n) {
+    const rawAr = input.receivableSettledMinor ?? 0n;
+    const amtBig2 = BigInt(input.amountMinorText);
+    const arLeftAfterCash = rawAr > amtBig2 ? rawAr - amtBig2 : 0n;
+    const arDiscPart = discBig <= arLeftAfterCash ? discBig : arLeftAfterCash;
+    const revDiscPart = discBig - arDiscPart;
     const discJournalId = randomUUID();
     await manager.query(
       `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $7::bigint, $8),
-              ($9::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $7::bigint, $8)`,
-      [randomUUID(), input.libraryId, input.branchId, paymentId, input.businessDate, discJournalId, discBig.toString(), input.currency, randomUUID()],
+       VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $7::bigint, $8)`,
+      [randomUUID(), input.libraryId, input.branchId, paymentId, input.businessDate, discJournalId, discBig.toString(), input.currency],
     );
+    if (arDiscPart > 0n) {
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $7::bigint, $8)`,
+        [randomUUID(), input.libraryId, input.branchId, paymentId, input.businessDate, discJournalId, arDiscPart.toString(), input.currency],
+      );
+    }
+    if (revDiscPart > 0n) {
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $7::bigint, $8)`,
+        [randomUUID(), input.libraryId, input.branchId, paymentId, input.businessDate, discJournalId, revDiscPart.toString(), input.currency],
+      );
+    }
   }
   return { paymentId, receiptNumber };
 }

@@ -35,7 +35,8 @@ export default function SuperadminBillingInvoicesAutoGenerateModal({
   const confirm = useSuperadminBillingInvoicesConfirm();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [billingMonth, setBillingMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const istMonthNow = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()).slice(0, 7);
+  const [billingMonth, setBillingMonth] = useState(istMonthNow);
   const [result, setResult] = useState<AutoGenerateResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -44,7 +45,7 @@ export default function SuperadminBillingInvoicesAutoGenerateModal({
     if (!isOpen) return;
     setResult(null);
     setErrorMsg(null);
-    setBillingMonth(new Date().toISOString().slice(0, 7));
+    setBillingMonth(istMonthNow());
   }, [isOpen]);
 
   useModalScrollLock(Boolean(isOpen && mounted));

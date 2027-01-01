@@ -67,7 +67,19 @@ export async function updateMatrixSeatShiftRecord(
 ): Promise<{ id: string; shiftId: string | null; shiftName: string }> {
   let resolvedShiftId: string | null = shiftId ?? null;
   let resolvedShiftName = shiftName.trim();
-  if (!resolvedShiftId) {
+  if (resolvedShiftId) {
+    const shRows = (await manager.query(
+      `SELECT id::text AS id, name FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND active = true AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, seatBranchId, resolvedShiftId],
+    )) as Array<{ id: string; name: string }>;
+    if (!shRows[0]) {
+      throw new AdminSeatsMatrixValidationException('Selected shift not found or inactive in this branch');
+    }
+    resolvedShiftId = shRows[0].id;
+    resolvedShiftName = shRows[0].name;
+  } else {
     const shRows = (await manager.query(
       `SELECT id::text AS id, name FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND active = true AND deleted_at IS NULL
@@ -80,17 +92,25 @@ export async function updateMatrixSeatShiftRecord(
     resolvedShiftId = shRows[0].id;
     resolvedShiftName = shRows[0].name;
   }
+  const activeOccupants = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_members
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid
+        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+    [libraryId, seatBranchId, seatId],
+  )) as Array<{ id: string }>;
   await manager.query(
     `UPDATE public.admin_seats SET shift_id = $3::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
     [libraryId, seatId, resolvedShiftId],
   );
-  await manager.query(
-    `UPDATE public.admin_members SET shift_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
-      WHERE library_id = $1::uuid AND branch_id = $4::uuid AND seat_id = $2::uuid
-        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
-    [libraryId, seatId, resolvedShiftId, seatBranchId],
-  );
+  if (activeOccupants.length === 1) {
+    await manager.query(
+      `UPDATE public.admin_members SET shift_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid
+          AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+      [libraryId, activeOccupants[0]!.id, resolvedShiftId, seatBranchId],
+    );
+  }
   return { id: seatId, shiftId: resolvedShiftId, shiftName: resolvedShiftName };
 }
 

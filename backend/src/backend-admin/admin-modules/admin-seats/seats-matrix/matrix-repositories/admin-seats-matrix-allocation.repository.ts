@@ -34,7 +34,15 @@ export async function allocateMatrixSeatRecord(
   }
 
   let resolvedShiftId: string | null = input.shiftId ?? null;
-  if (!resolvedShiftId && input.shiftName?.trim()) {
+  if (resolvedShiftId) {
+    const validShRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND active = true AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, seat.branch_id, resolvedShiftId],
+    )) as Array<{ id: string }>;
+    if (!validShRows[0]) throw new AdminSeatsMatrixValidationException('Selected shift not found or inactive in this branch');
+    resolvedShiftId = validShRows[0].id;
+  } else if (input.shiftName?.trim()) {
     const shRows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND active = true AND deleted_at IS NULL LIMIT 1`,
@@ -118,7 +126,7 @@ export async function allocateMatrixSeatRecord(
   let memberId = existingMember?.id ?? null;
   if (existingMember && memberId) {
     const upperStatus = (existingMember.status ?? '').toUpperCase();
-    if (upperStatus === 'BLOCKED' || upperStatus === 'SUSPENDED' || upperStatus === 'BANNED' || upperStatus === 'EXPIRED') {
+    if (['BLOCKED', 'SUSPENDED', 'BANNED', 'EXPIRED', 'ALUMNI', 'INACTIVE'].includes(upperStatus)) {
       throw new AdminSeatsMatrixConflictException(`Member account is ${upperStatus} and cannot be allocated a seat without renewal or reactivation`);
     }
     await closeActiveMatrixHistoryByMemberTx(manager, libraryId, seat.branch_id, memberId);

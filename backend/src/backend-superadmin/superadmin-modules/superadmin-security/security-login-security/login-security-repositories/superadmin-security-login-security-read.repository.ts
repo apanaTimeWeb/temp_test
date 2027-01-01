@@ -151,10 +151,32 @@ export class SuperadminSecurityLoginSecurityReadRepository {
         );
         const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ policy_key: string; email?: string | null }>;
         if (rows.length === 0) {
-          throw new SuperadminSecurityLoginSecurityNotFoundException(
-            ERROR_CODES.LOCKED_ACCOUNT_NOT_FOUND,
-            `Locked account ${id} was not found.`,
+          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id.trim());
+          if (!isUuid) {
+            throw new SuperadminSecurityLoginSecurityNotFoundException(
+              ERROR_CODES.LOCKED_ACCOUNT_NOT_FOUND,
+              `Locked account ${id} was not found.`,
+            );
+          }
+          const userRaw = await tx.query(
+            `UPDATE public.users SET status = 'ACTIVE', revision = revision + 1, updated_at = NOW()
+              WHERE id = $1::uuid AND deleted_at IS NULL
+              RETURNING id::text AS id, email`,
+            [id.trim()],
           );
+          const userRows = (Array.isArray(userRaw) && Array.isArray(userRaw[0]) ? userRaw[0] : userRaw) as Array<{ id: string; email?: string | null }>;
+          if (userRows.length === 0) {
+            throw new SuperadminSecurityLoginSecurityNotFoundException(
+              ERROR_CODES.LOCKED_ACCOUNT_NOT_FOUND,
+              `Locked account ${id} was not found.`,
+            );
+          }
+          await tx.query(
+            `UPDATE public.user_login_attempts SET status = 'RESET' WHERE status = 'FAILED' AND user_id = $1::uuid`,
+            [id.trim()],
+          );
+          await appendLoginSecurityAuditAndOutbox(tx, SUPERADMIN_SECURITY_LOGIN_SECURITY_EVENTS.ACCOUNT_UNLOCKED, 'LOCKED_ACCOUNT', id, auditMeta, { unlocked: true, email: userRows[0].email ?? '' });
+          return { unlocked: true as const, id };
         }
         const unlockEmail = String(rows[0].email ?? '').trim().toLowerCase();
         // SEC-05: Also unlock real public.users row & clear active lockout attempts so Unlock actually restores sign-in.

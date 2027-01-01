@@ -55,7 +55,7 @@ const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
   STAFF: 'SELECT COUNT(*)::int AS total FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL',
   SEATS: 'SELECT COUNT(*)::int AS total FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL',
   LOCKERS: 'SELECT COUNT(*)::int AS total FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL',
-  ADMINS: `SELECT COUNT(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.library_id = $1::uuid AND rua.deleted_at IS NULL AND LOWER(r.name) = 'admin'`,
+  ADMINS: `SELECT COUNT(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL INNER JOIN public.users u ON u.id = rua.user_id AND u.deleted_at IS NULL WHERE rua.library_id = $1::uuid AND rua.deleted_at IS NULL AND (rua.expires_at IS NULL OR rua.expires_at > clock_timestamp()) AND LOWER(r.name) = 'admin'`,
 };
 
 function parseNullableLimit(raw: string | number | null | undefined): number | null {
@@ -166,10 +166,11 @@ export class CoreQuotaPolicyService {
     const used = await this.countLiveResources(input.executor, libraryId, input.resource);
 
     const subscriptionStatus = normalizeSubscriptionStatus(planRow?.subscription_status);
+    const libStatus = String(planRow?.library_status ?? '').trim().toUpperCase();
     const rawStanding = evaluateSubscriptionStanding(
       subscriptionStatus,
       Boolean(planRow?.is_expired),
-      String(planRow?.library_status ?? '').trim().toUpperCase() === 'SUSPENDED',
+      libStatus !== '' && libStatus !== 'ACTIVE' && libStatus !== 'TRIAL',
     );
     const isFutureSubscription = Boolean(planRow?.is_future) && rawStanding !== 'SUSPENDED' && rawStanding !== 'EXPIRED';
     const standing = isFutureSubscription ? 'RESTRICTED_STARTER' : rawStanding;

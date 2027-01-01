@@ -68,7 +68,7 @@ export function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Rec
     invoiceId: inv.id.trim(), ...(isUuid ? { libraryId: inv.libraryId!.trim() } : {}), tenant: inv.tenant,
     ...(inv.legalName ? { legalName: inv.legalName } : {}), ...(inv.billingAddress ? { billingAddress: inv.billingAddress } : {}),
     ...(inv.cityStatePin ? { cityStatePin: inv.cityStatePin } : {}), ...(inv.gst && inv.gst.trim().length === 15 ? { gst: inv.gst.trim() } : {}),
-    subtotal: Number(inv.subtotal || inv.amount || 1), discount: Number(inv.discount || 0),
+    subtotal: Number(inv.subtotal ?? inv.amount ?? 0), discount: Number(inv.discount || 0),
     ...(inv.promoCode?.trim() ? { promoCode: inv.promoCode.trim().toUpperCase() } : {}),
     taxType: (inv.igst ?? 0) > 0 ? 'inter' : 'intra', method: inv.method || 'UPI', status: inv.status || 'Pending', billingCycle: normalizedCycle,
     ...(inv.email ? { email: inv.email } : {}), ...(inv.phone ? { phone: inv.phone } : {}), ...(inv.gateway ? { gateway: inv.gateway } : {}),

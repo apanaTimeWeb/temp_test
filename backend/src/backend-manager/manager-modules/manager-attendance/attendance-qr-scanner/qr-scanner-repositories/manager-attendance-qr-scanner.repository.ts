@@ -70,9 +70,10 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
            FROM public.manager_member_attendances
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
             AND attendance_date = ($4::date - INTERVAL '1 day')::date
+            AND COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid) = COALESCE($5::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
             AND in_time IS NOT NULL AND out_time IS NULL AND deleted_at IS NULL
           FOR UPDATE`,
-        [libraryId, member.branch_id, member.id, clock.businessDate],
+        [libraryId, member.branch_id, member.id, clock.businessDate, member.shift_id],
       )) as Array<{ id: string; status: string; in_time: string | null; out_time: string | null; attendance_date: string }>;
       if (prevRows[0]) {
         existing = prevRows[0];

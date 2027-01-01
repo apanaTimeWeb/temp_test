@@ -133,6 +133,8 @@ describe('ManagerLockersManagement behavioral suite', () => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: false }];
       if (sql.includes('FROM public.admin_security_deposits') && sql.includes('FOR UPDATE')) return [{ id: DEP_ID, currency: 'INR', dep_text: '100000', ded_text: '0' }];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
+      if (sql.includes('SELECT currency FROM public.admin_members')) return [{ currency: 'INR' }];
       return [sampleRow({ lost_key_reported: true, lost_key_fine_minor_text: '20000' })];
     });
     await repo.reportLostKey(dsPartial.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: false, businessDate: '2026-12-26' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
@@ -155,6 +157,8 @@ describe('ManagerLockersManagement behavioral suite', () => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: false }];
       if (sql.includes('FROM public.admin_security_deposits') && sql.includes('FOR UPDATE')) return [{ id: DEP_ID, currency: 'INR', dep_text: '50000', ded_text: '30000' }];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
+      if (sql.includes('SELECT currency FROM public.admin_members')) return [{ currency: 'INR' }];
       return [sampleRow({ status: 'MAINTENANCE', lost_key_reported: false })];
     });
     await repo.reportLostKey(dsForfeit.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: true, businessDate: '2026-12-26' }, { actorId: ACTOR_ID, actorBranchId: BR_A });

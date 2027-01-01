@@ -213,7 +213,7 @@ export class AdminAccountingDailySettlementWriteRepository {
          WHERE library_id = $1::uuid
            AND id = $2::uuid
            AND ($7::uuid IS NULL OR branch_id = $7::uuid)
-           AND status <> 'APPROVED'
+           AND status NOT IN ('APPROVED', 'REJECTED')
            AND deleted_at IS NULL
          RETURNING ${RETURNING_COLUMNS}`,
         [

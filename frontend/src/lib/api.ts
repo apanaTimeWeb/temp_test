@@ -104,11 +104,23 @@ export interface ApiFailure {
 }
 
 function isSameOrApiOriginUrl(urlString: string, baseUrl: string): boolean {
+  if (urlString.startsWith('//')) return false;
   if (!urlString.startsWith('http')) return true;
   try {
     const targetOrigin = new URL(urlString).origin;
     if (baseUrl && targetOrigin === new URL(baseUrl).origin) return true;
     return typeof window !== 'undefined' && targetOrigin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+function isAuthEndpointUrl(urlString: string): boolean {
+  try {
+    const parsed = urlString.startsWith('http')
+      ? new URL(urlString)
+      : new URL(urlString, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    return parsed.pathname.startsWith('/api/auth/');
   } catch {
     return false;
   }
@@ -121,7 +133,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
 
   // Public auth transport returns the raw Response (with parsed JSON props attached safely)
   // so PublicAuth*Api clients can inspect status codes & validationErrors directly.
-  if (urlString.includes('/api/auth/')) {
+  if (isAuthEndpointUrl(urlString)) {
     const authMethod = (init?.method ?? 'GET').toUpperCase();
     const authHeaders = new Headers(init?.headers);
     if (!authHeaders.has('Accept-Language')) {

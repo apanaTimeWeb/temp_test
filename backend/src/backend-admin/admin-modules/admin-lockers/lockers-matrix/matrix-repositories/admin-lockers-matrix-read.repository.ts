@@ -78,7 +78,8 @@ export async function checkBranchExists(manager: EntityManager, libraryId: strin
 export async function checkMemberInBranch(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
   const rows = (await manager.query(
     `SELECT id::text AS id FROM public.admin_members
-      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
+        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL LIMIT 1`,
     [libraryId, branchId, memberId],
   )) as Array<{ id: string }>;
   return Boolean(rows[0]);

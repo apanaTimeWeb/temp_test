@@ -328,16 +328,25 @@ export class PublicAuthAccountRegistrationService {
     if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
       throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Invalid access token signature' });
     }
+    let header: Record<string, unknown>;
     let claims: Record<string, unknown>;
     try {
+      header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8')) as Record<string, unknown>;
       claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as Record<string, unknown>;
     } catch {
       throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Invalid access token payload' });
     }
-    if (claims.tokenType === 'refresh' || (typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now())) {
+    if (
+      header?.alg !== 'HS256' ||
+      claims.tokenType !== 'access' ||
+      typeof claims.exp !== 'number' ||
+      !Number.isFinite(claims.exp) ||
+      claims.exp * 1000 <= Date.now()
+    ) {
       throw new UnauthorizedException({ errorCode: 'AUTH.TOKEN.INVALID', message: 'Access token expired or invalid' });
     }
     const userId = typeof claims.sub === 'string' ? claims.sub.trim() : '';
+    const sessionId = typeof claims.sid === 'string' ? claims.sid.trim() : typeof claims.sessionId === 'string' ? claims.sessionId.trim() : '';
     const name = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.name ?? ''));
     const city = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.city ?? ''));
     const state = PublicAuthAccountRegistrationService.sanitizeText(String(rawInput?.state ?? '')) || null;
@@ -348,6 +357,15 @@ export class PublicAuthAccountRegistrationService {
     const requestId = requestIdHeader && UUID_V4_RE.test(requestIdHeader) ? requestIdHeader : randomUUID();
 
     return this.dataSource.transaction(async (manager) => {
+      if (sessionId && UUID_V4_RE.test(sessionId)) {
+        const sessRows = (await manager.query(
+          `SELECT id::text AS id FROM public.user_sessions WHERE id = $1::uuid AND user_id = $2::uuid AND deleted_at IS NULL AND revoked_at IS NULL AND UPPER(COALESCE(status, 'ACTIVE')) = 'ACTIVE' AND expires_at > NOW() LIMIT 1`,
+          [sessionId, userId],
+        )) as Array<{ id: string }>;
+        if (sessRows.length === 0) {
+          throw new UnauthorizedException({ errorCode: 'AUTH.SESSION.REVOKED', message: 'Session is expired or revoked' });
+        }
+      }
       const assignment = await this.readRepository.findAdminAssignmentForUpdate(manager, userId);
       if (!assignment) {
         throw new PublicAuthRegistrationRoleProvisioningException();

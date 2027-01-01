@@ -61,11 +61,13 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
     const ccy = String((r as AdminFineWaiverItem & { currency?: string }).currency ?? 'INR').toUpperCase();
     totalWaivedByCurr.set(ccy, (totalWaivedByCurr.get(ccy) ?? 0) + Number(r.waivedMinor || '0'));
   }
+  const ccyDecimals = (ccy: string) => (['JPY', 'KRW', 'VND', 'CLP', 'IDR', 'ISK', 'PYG', 'UGX'].includes(ccy) ? 0 : ['BHD', 'JOD', 'KWD', 'OMR', 'TND'].includes(ccy) ? 3 : 2);
   const formattedTotalWaived = totalWaivedByCurr.size === 0
     ? formatMinorInr('0')
-    : Array.from(totalWaivedByCurr.entries()).map(([ccy, minor]) =>
-        new Intl.NumberFormat(ccy === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: ccy, maximumFractionDigits: 2 }).format(Number.isFinite(minor) ? minor / 100 : 0),
-      ).join(' · ');
+    : Array.from(totalWaivedByCurr.entries()).map(([ccy, minor]) => {
+        const dec = ccyDecimals(ccy);
+        return new Intl.NumberFormat(ccy === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: ccy, maximumFractionDigits: dec }).format(Number.isFinite(minor) ? minor / 10 ** dec : 0);
+      }).join(' · ');
   const openCount = rows.filter((r) => ['PENDING', 'PARTIAL', 'OVERDUE'].includes(r.status.toUpperCase())).length;
 
   const handleExportCsv = () => {
@@ -83,17 +85,22 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
     ];
     const csvRows = [
       header,
-      ...rows.map((r) => [
-        r.memberName,
-        r.smartId ?? '',
-        r.branchName ?? '',
-        r.fineType,
-        (Number(r.amountMinor || '0') / 100).toFixed(2),
-        (Number(r.waivedMinor || '0') / 100).toFixed(2),
-        r.waiveReason ?? '',
-        r.status,
-        r.dueDate,
-      ]),
+      ...rows.map((r) => {
+        const ccy = String((r as AdminFineWaiverItem & { currency?: string }).currency ?? 'INR').toUpperCase();
+        const dec = ccyDecimals(ccy);
+        const scale = 10 ** dec;
+        return [
+          r.memberName,
+          r.smartId ?? '',
+          r.branchName ?? '',
+          r.fineType,
+          (Number(r.amountMinor || '0') / scale).toFixed(dec),
+          (Number(r.waivedMinor || '0') / scale).toFixed(dec),
+          r.waiveReason ?? '',
+          r.status,
+          r.dueDate,
+        ];
+      }),
     ];
     const csv = `\uFEFF${csvRows.map((row) => row.map(escapeAdminFinanceCsvCell).join(',')).join('\r\n')}`;
     const href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
