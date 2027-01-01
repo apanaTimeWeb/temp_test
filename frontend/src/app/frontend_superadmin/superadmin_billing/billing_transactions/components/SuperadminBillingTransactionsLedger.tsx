@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import {
   AlertTriangle, ArrowUpRight, BarChart3, CheckCircle2, CreditCard,
   Download, Receipt, RefreshCw, RotateCcw, Search,
@@ -139,7 +140,7 @@ export default function SuperadminBillingTransactionsLedger() {
           <p className="text-xs text-text-secondary">{tCopy('SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-          <button type="button" onClick={() => void refetch().catch(() => {})} disabled={isLoading || isFetching} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all">
+          <button type="button" onClick={() => void refetch().catch((err) => { logger.warn('Failed to refresh billing transactions', { error: err instanceof Error ? err.message : String(err) }); toast.error(tCopy('LOAD_ERROR'), { id: 'superadmin:billing_transactions:refresh-error' }); })} disabled={isLoading || isFetching} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all">
             <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} aria-hidden="true" />
             <span>{tCopy('BTN_REFRESH')}</span>
           </button>
@@ -152,7 +153,7 @@ export default function SuperadminBillingTransactionsLedger() {
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
           <span>{resolveLoadErrorText(error)}</span>
-          <button type="button" onClick={() => void refetch().catch(() => {})} className="inline-flex min-h-11 items-center font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+          <button type="button" onClick={() => void refetch().catch((err) => { logger.warn('Failed to retry billing transactions', { error: err instanceof Error ? err.message : String(err) }); toast.error(tCopy('LOAD_ERROR'), { id: 'superadmin:billing_transactions:retry-error' }); })} className="inline-flex min-h-11 items-center font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
             {tCopy('BTN_RETRY_QUERY')}
           </button>
         </div>

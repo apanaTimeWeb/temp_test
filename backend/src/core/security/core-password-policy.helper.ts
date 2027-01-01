@@ -15,7 +15,7 @@ export interface CorePlatformPasswordPolicy {
 }
 
 const DEFAULT_POLICY: CorePlatformPasswordPolicy = {
-  minLength: 8, requireUpper: true, requireLower: true, requireNumbers: true, requireSymbol: true, preventHistoryCount: 5,
+  minLength: 12, requireUpper: true, requireLower: true, requireNumbers: true, requireSymbol: true, preventHistoryCount: 5,
 };
 
 const readPgCode = (err: unknown): string | undefined => {
@@ -54,7 +54,7 @@ export async function loadCorePlatformPasswordPolicy(
     const row = rows[0];
     if (!row) return DEFAULT_POLICY;
     return {
-      minLength: Math.min(128, Math.max(8, Number(row.length ?? 8))),
+      minLength: Math.min(128, Math.max(8, Number(row.length ?? 12))),
       requireUpper: row.upper !== false,
       requireLower: row.require_lowercase !== false,
       requireNumbers: row.require_numbers !== false,

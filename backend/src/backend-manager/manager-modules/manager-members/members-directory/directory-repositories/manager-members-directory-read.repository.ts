@@ -88,7 +88,13 @@ export class ManagerMembersDirectoryReadRepository {
     }
     if (filters.shift) {
       baseParams.push(filters.shift);
-      baseWhere += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${baseParams.length})`;
+      const shiftIdx = baseParams.length;
+      baseWhere += ` AND (LOWER(COALESCE(sh.name, '')) = LOWER($${shiftIdx}) OR EXISTS (
+        SELECT 1 FROM public.admin_shifts ashf
+         WHERE ashf.library_id = m.library_id AND ashf.branch_id = m.branch_id AND ashf.deleted_at IS NULL
+           AND ashf.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]))
+           AND LOWER(ashf.name) = LOWER($${shiftIdx})
+      ))`;
     }
     if (filters.gender) {
       baseParams.push(filters.gender);

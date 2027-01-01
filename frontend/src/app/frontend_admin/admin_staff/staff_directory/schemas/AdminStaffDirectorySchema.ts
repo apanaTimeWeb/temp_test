@@ -66,11 +66,11 @@ export function createAdminStaffDirectoryCreateManagerSchema(messages: AdminStaf
     ifsc: z.string().trim().max(11).refine((v) => !v || /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v), messages.ifscInvalid ?? 'Enter a valid 11-character IFSC code (e.g. HDFC0001234).').optional(),
     upiId: z.string().trim().max(100).refine((v) => !v || /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32}$/.test(v), 'Enter a valid UPI ID (e.g. name@bank).').optional(),
   }).superRefine((val, ctx) => {
-    if (val.passwordSetup === 'manual' && (!val.manualPassword || val.manualPassword.trim().length < 8)) {
+    if (val.passwordSetup === 'manual' && (!val.manualPassword || val.manualPassword.trim().length < 12)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['manualPassword'],
-        message: messages.passwordInvalid ?? 'Enter an initial password with at least 8 characters.',
+        message: messages.passwordInvalid ?? 'Enter an initial password with at least 12 characters.',
       });
     }
     const hasUpi = Boolean(val.upiId && val.upiId.trim().length > 0);
@@ -106,7 +106,7 @@ export function createAdminStaffDirectoryResetPasswordSchema(passwordInvalid: st
       requirePasswordChange: z.boolean(),
     })
     .superRefine((val, ctx) => {
-      if (val.mode === 'manual' && (!val.password || val.password.trim().length < 8)) {
+      if (val.mode === 'manual' && (!val.password || val.password.trim().length < 12)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['password'],

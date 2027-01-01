@@ -67,6 +67,7 @@ export class ManagerAccountingExpensesRepository {
     )) as Array<{ currency?: string | null }>;
     const resolvedCurrency = (currencyRows?.[0]?.currency ?? MANAGER_EXPENSES_DEFAULT_CURRENCY).trim().toUpperCase() || MANAGER_EXPENSES_DEFAULT_CURRENCY;
 
+    const resolvedPaidBy = dto.paidBy?.trim() || (await resolveExpenseActorDisplayName(manager, libraryId, requestedBy));
     const rows = extractReturning<ManagerExpenseRow>(
       await manager.query(
         `INSERT INTO public.admin_expenses (
@@ -88,7 +89,7 @@ export class ManagerAccountingExpensesRepository {
           dto.description.trim(),
           String(dto.amountMinor),
           resolvedCurrency,
-          dto.paidBy?.trim() || requestedBy,
+          resolvedPaidBy,
           dto.mode,
           dto.vendorName?.trim() || null,
           voucherNo,
@@ -165,4 +166,20 @@ export class ManagerAccountingExpensesRepository {
       amountMinor: parseSafeMinorInt(rows[0].amountMinor, 'amountMinor'),
     };
   }
+}
+
+async function resolveExpenseActorDisplayName(manager: EntityManager, libraryId: string, rawActor: string | null | undefined): Promise<string> {
+  const raw = rawActor?.trim() ?? '';
+  if (!raw) return 'Manager';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) return raw.slice(0, 120);
+  const staff = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS name FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL AND (id = $2::uuid OR master_user_id = $2::uuid) LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ name?: string | null }>;
+  if (staff[0]?.name) return staff[0].name.slice(0, 120);
+  const users = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [raw],
+  )) as Array<{ name?: string | null }>;
+  return users[0]?.name?.slice(0, 120) || 'Manager';
 }

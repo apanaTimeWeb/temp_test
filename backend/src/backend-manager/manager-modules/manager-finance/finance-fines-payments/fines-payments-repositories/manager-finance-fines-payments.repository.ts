@@ -178,10 +178,11 @@ export class ManagerFinanceFinesPaymentsRepository {
     const receiptNumber = `RCP-FINE-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const currency = fine.currency || 'INR';
 
+    const receivedBy = await resolveFineActorDisplayName(manager, libraryId, input.receivedBy);
     await manager.query(
       `INSERT INTO public.admin_payments (id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, 0, $7::bigint, $8, $9::public.admin_payments_mode_enum, $10, $11, 'PAID'::public.admin_payments_status_enum, $12)`,
-      [paymentId, libraryId, fine.branch_id, receiptNumber, fine.member_id, input.businessDate, requestedPaidBig.toString(), currency, input.mode, input.txnId ?? null, input.receivedBy, input.remark],
+      [paymentId, libraryId, fine.branch_id, receiptNumber, fine.member_id, input.businessDate, requestedPaidBig.toString(), currency, input.mode, input.txnId ?? null, receivedBy, input.remark],
     );
     await manager.query(
       `INSERT INTO public.manager_fine_payments (id, library_id, branch_id, fine_id, payment_id, amount_minor, currency)
@@ -273,4 +274,20 @@ export class ManagerFinanceFinesPaymentsRepository {
     }
     return fine;
   }
+}
+
+async function resolveFineActorDisplayName(manager: EntityManager, libraryId: string, rawActor: string | null | undefined): Promise<string> {
+  const raw = rawActor?.trim() ?? '';
+  if (!raw) return 'Front Desk';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) return raw.slice(0, 120);
+  const staff = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS name FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL AND (id = $2::uuid OR master_user_id = $2::uuid) LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ name?: string | null }>;
+  if (staff[0]?.name) return staff[0].name.slice(0, 120);
+  const users = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [raw],
+  )) as Array<{ name?: string | null }>;
+  return users[0]?.name?.slice(0, 120) || 'Front Desk';
 }

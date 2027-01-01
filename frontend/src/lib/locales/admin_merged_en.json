@@ -2477,7 +2477,9 @@
     "TOTAL_REFUNDED": "Total Refunded",
     "PENDING": "Pending",
     "APPROVED": "Approved",
+    "APPROVE": "Approve",
     "REJECTED": "Rejected",
+    "REJECT": "Reject",
     "FILTER_REFUND_STATUS": "Filter by refund status",
     "ALL_STATUS": "All Status",
     "PROCESSED": "Processed",
@@ -3111,7 +3113,9 @@
     "TOTAL_REFUNDED": "Total Refunded",
     "PENDING": "Pending",
     "APPROVED": "Approved",
+    "APPROVE": "Approve",
     "REJECTED": "Rejected",
+    "REJECT": "Reject",
     "FILTER_REFUND_STATUS": "Filter by refund status",
     "ALL_STATUS": "All Status",
     "PROCESSED": "Processed",
@@ -9626,5 +9630,6 @@
   "BTN_AUTO_GENERATE": "Auto-Generate Month",
   "AUTOGEN_DIALOG_TITLE": "Auto-Generate Monthly Payroll Drafts",
   "BTN_CONFIRM_AUTO_GENERATE": "Generate Drafts",
-  "TOAST_AUTOGEN_ERROR": "Failed to auto-generate payroll drafts."
+  "TOAST_AUTOGEN_ERROR": "Failed to auto-generate payroll drafts.",
+  "COL_DATE": "Date"
 }

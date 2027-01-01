@@ -9,7 +9,7 @@ export const MANAGER_MEMBERS_ID_CARD_GENERATOR_ROUTES = {
   REFERRALS: '/frontend_manager/manager_members/members_referral_bonus',
   ID_CARD: '/frontend_manager/manager_members/members_id_card_generator',
   /** Compatibility target for legacy admission links. Admission is owned by the new-admission leaf. */
-  ADMISSION_PREVIEW: '/frontend_manager/manager_members/members_new_admission',
+  ADMISSION_PREVIEW: '/manager/manager_members/members_new_admission',
   DETAIL: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'profile', id }).toString()}`,
   EDIT: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'edit', id }).toString()}`,
   COLLECT_FEE_FOR_STUDENT: (smartId: string) => `/frontend_manager/manager_finance/finance_collect_fee?${new URLSearchParams({ id: smartId }).toString()}`,

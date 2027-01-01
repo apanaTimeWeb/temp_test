@@ -65,7 +65,7 @@ describe('AdminShiftsManagement unit suite', () => {
     let branchOk = false;
     let audits = 0;
     const events: string[] = [];
-    const readRepo = { branchExists: async () => branchOk } as unknown as AdminShiftsManagementReadRepository;
+    const readRepo = { branchExists: async () => branchOk, findOverlappingShift: async () => null } as unknown as AdminShiftsManagementReadRepository;
     const writeRepo = {
       createShift: async (_m: EntityManager, input: Record<string, unknown>) => ({ ...EXISTING_SHIFT, ...input, monthlyFeeMinor: String(input.monthlyFeeMinor) }),
       writeAuditLog: async () => { audits += 1; },

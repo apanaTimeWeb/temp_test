@@ -75,7 +75,7 @@ export function AdminMembersEnquiriesStageControl({
             aria-label={t('VIEW_CURRENT_STATUS')}
           >
             {ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES.map((st) => (
-              <option key={st} value={st} className="bg-card text-text-primary">{statusLabel(st)}</option>
+              <option key={st} value={st} disabled={st === 'Converted' && currentStatus !== 'Converted'} className="bg-card text-text-primary">{statusLabel(st)}{st === 'Converted' && currentStatus !== 'Converted' ? ' (via Admission)' : ''}</option>
             ))}
           </select>
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeCls}`}>

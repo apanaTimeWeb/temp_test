@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import {
   ADMIN_ASSET_AMC_STATUS_VALUES,
@@ -62,7 +62,7 @@ export class AdminAssetsRegisterCreateDto {
   @ApiPropertyOptional({ example: 'INR' })
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode()
   currency?: string;
 
   @ApiPropertyOptional({ maxLength: 120 })

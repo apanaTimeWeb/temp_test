@@ -109,7 +109,11 @@ export class AdminSettingsBranchesWriteRepository {
       }
       const seatQuotaRows = (await manager.query(
         `SELECT p.seat_limit,
-                COALESCE((SELECT SUM(COALESCE(bs.total_capacity, 0))::int FROM public.admin_branch_settings bs WHERE bs.library_id = $1::uuid AND bs.branch_id <> $2::uuid AND bs.deleted_at IS NULL), 0) AS other_cap
+                COALESCE((SELECT SUM(COALESCE(bs.total_capacity, b.capacity, 0))::int
+                            FROM public.branches b
+                            LEFT JOIN public.admin_branch_settings bs
+                              ON bs.branch_id = b.id AND bs.library_id = b.library_id AND bs.deleted_at IS NULL
+                           WHERE b.library_id = $1::uuid AND b.id <> $2::uuid AND b.deleted_at IS NULL), 0) AS other_cap
            FROM public.superadmin_saas_subscriptions s
            JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
@@ -137,7 +141,11 @@ export class AdminSettingsBranchesWriteRepository {
       }
       const lockerQuotaRows = (await manager.query(
         `SELECT p.locker_limit,
-                COALESCE((SELECT SUM(COALESCE(bs.locker_capacity, 0))::int FROM public.admin_branch_settings bs WHERE bs.library_id = $1::uuid AND bs.branch_id <> $2::uuid AND bs.deleted_at IS NULL), 0) AS other_cap
+                COALESCE((SELECT SUM(COALESCE(bs.locker_capacity, 0))::int
+                            FROM public.branches b
+                            LEFT JOIN public.admin_branch_settings bs
+                              ON bs.branch_id = b.id AND bs.library_id = b.library_id AND bs.deleted_at IS NULL
+                           WHERE b.library_id = $1::uuid AND b.id <> $2::uuid AND b.deleted_at IS NULL), 0) AS other_cap
            FROM public.superadmin_saas_subscriptions s
            JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL

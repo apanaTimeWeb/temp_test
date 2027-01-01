@@ -6,6 +6,7 @@ import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/me
 import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
+import { logger } from '@/lib/logger';
 
 function toApiError(res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, fallback: string): ApiResponseError {
   return new ApiResponseError(res.message || fallback, { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
@@ -131,7 +132,8 @@ export async function fetchAdminPlansKpis(branchId?: string): Promise<AdminPlans
       totalSubscribers: d.totalSubscribers,
       ...(typeof d.avgDurationDays === 'number' && Number.isFinite(d.avgDurationDays) ? { avgDurationDays: d.avgDurationDays } : {}),
     };
-  } catch {
+  } catch (err) {
+    logger.warn('Failed to fetch admin plans KPIs', { branchId: branchId ?? 'all', error: err instanceof Error ? err.message : String(err) });
     return null;
   }
 }

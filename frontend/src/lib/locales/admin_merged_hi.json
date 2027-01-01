@@ -2477,7 +2477,9 @@
     "TOTAL_REFUNDED": "कुल रिफंड",
     "PENDING": "लंबित",
     "APPROVED": "स्वीकृत",
+    "APPROVE": "स्वीकृत करें",
     "REJECTED": "अस्वीकृत",
+    "REJECT": "अस्वीकार करें",
     "FILTER_REFUND_STATUS": "रिफंड स्थिति से फ़िल्टर करें",
     "ALL_STATUS": "सभी स्थितियाँ",
     "PROCESSED": "प्रक्रिया पूरी",
@@ -3111,7 +3113,9 @@
     "TOTAL_REFUNDED": "कुल रिफंड",
     "PENDING": "लंबित",
     "APPROVED": "स्वीकृत",
+    "APPROVE": "स्वीकृत करें",
     "REJECTED": "अस्वीकृत",
+    "REJECT": "अस्वीकार करें",
     "FILTER_REFUND_STATUS": "रिफंड स्थिति से फ़िल्टर करें",
     "ALL_STATUS": "सभी स्थितियाँ",
     "PROCESSED": "प्रक्रिया पूरी",
@@ -9626,5 +9630,6 @@
   "BTN_AUTO_GENERATE": "मासिक ड्राफ़्ट स्वतः बनाएँ",
   "AUTOGEN_DIALOG_TITLE": "मासिक पेरोल ड्राफ़्ट स्वतः बनाएँ",
   "BTN_CONFIRM_AUTO_GENERATE": "ड्राफ़्ट बनाएँ",
-  "TOAST_AUTOGEN_ERROR": "मासिक पेरोल ड्राफ़्ट बनाने में विफल।"
+  "TOAST_AUTOGEN_ERROR": "मासिक पेरोल ड्राफ़्ट बनाने में विफल।",
+  "COL_DATE": "तारीख"
 }

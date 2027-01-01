@@ -166,7 +166,7 @@ export function AdminShiftsManagementPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="relative flex-1 min-w-0 max-w-md">
           <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
+          <input id="adm-shifts-management-page-search-input" name="adm-shifts-management-page-search-input"
             maxLength={100} type="text" value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('searchShiftsPlaceholder')}

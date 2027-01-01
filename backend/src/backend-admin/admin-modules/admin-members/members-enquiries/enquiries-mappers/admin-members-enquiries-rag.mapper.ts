@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-members-enquiries (Rule 117).
 // FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController -> admin-members-enquiries-rag.mapper.ts -> mapped output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminMembersEnquiriesRagDocument {
   readonly id: string;
   readonly source: 'admin-members-enquiries';
@@ -19,12 +21,16 @@ const PII_KEYS_LOWER = new Set([
   'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
-function scrubRagValue(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map((item) => scrubRagValue(item));
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactRagInlinePii(value);
+  if (Array.isArray(value)) return value.map((item) => scrubRagValue(item, depth + 1));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v);
+      if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+        out[k] = scrubRagValue(scrubRagPayload(v, 5, PII_KEYS_LOWER), depth + 1);
+      }
     }
     return out;
   }
@@ -34,11 +40,11 @@ function scrubRagValue(value: unknown): unknown {
 export function mapAdminMembersEnquiriesToRag(item: unknown, index = 0): AdminMembersEnquiriesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-members-enquiries-' + String(index);
+  const id = sanitizeRagId(rec.id, 'admin-members-enquiries-' + String(index));
   const title =
-    (typeof rec.title === 'string' && rec.title) ||
+    redactRagInlinePii((typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-members-enquiries',

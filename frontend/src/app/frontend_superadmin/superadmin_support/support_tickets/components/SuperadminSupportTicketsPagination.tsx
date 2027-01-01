@@ -23,7 +23,7 @@ export function SuperadminSupportTicketsPagination({
         <span>Showing <strong className="text-text-primary">{start}–{end}</strong> of <strong className="text-text-primary">{totalItems}</strong> {itemLabel}</span>
         <label className="inline-flex items-center gap-1.5">
           <span>Rows:</span>
-          <select aria-label="Rows per page" value={pageSize} onChange={(e) => { onPageSizeChange(Number(e.target.value)); onPageChange(0); }} className="rounded-lg border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <select id="sup-support-tickets-pagination-page-size" name="sup-support-tickets-pagination-page-size" aria-label="Rows per page" value={pageSize} onChange={(e) => { onPageSizeChange(Number(e.target.value)); onPageChange(0); }} className="rounded-lg border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             {PAGE_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>

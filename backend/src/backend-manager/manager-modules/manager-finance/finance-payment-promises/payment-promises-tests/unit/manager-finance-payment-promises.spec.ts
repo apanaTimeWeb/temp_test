@@ -179,8 +179,8 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
     assert.ok(listCalls.some((c) => c.sql.includes("p.status::text = 'PENDING' AND p.expected_date >=")));
 
     const csv = await service.exportCsv(LIB_ID, { page: 1, limit: 25, branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
-    assert.equal(csv.data.csv.includes('Promised Amount (INR)'), true);
-    assert.equal(csv.data.csv.includes('9.50'), true);
+    assert.equal(csv.data.csv.includes('Promised Amount,Currency'), true);
+    assert.equal(csv.data.csv.includes('9.50,"INR"'), true);
 
     await assert.rejects(() => new ManagerFinancePaymentPromisesService(undefined, readRepo, repo).listPromises(LIB_ID, { page: 1, limit: 25 }), ManagerFinancePaymentPromisesDatabaseUnavailableException);
     const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;

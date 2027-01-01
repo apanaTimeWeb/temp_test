@@ -411,7 +411,7 @@ export class PublicAuthSignInService {
       throw new PublicAuthSignInTransactionFailedException();
     }
     const clientMeta = parseUserAgentMetadata(options?.userAgent);
-    const clientLocation = resolveSafeClientLocation(options?.location, options?.headers);
+    const clientLocation = options?.location?.trim() || resolveSafeClientLocation(options?.ipAddress, options?.headers);
     let warmPayload: WarmCachePayload | null = null;
 
     const result = await this.dataSource.transaction(async (manager) => {

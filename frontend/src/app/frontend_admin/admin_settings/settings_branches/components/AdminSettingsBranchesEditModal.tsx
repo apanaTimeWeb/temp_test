@@ -123,7 +123,7 @@ export function AdminSettingsBranchesEditModal({
       timingLabel: 'timing', workingHours: 'timing', timing: 'timing',
       phone: 'phone', supportPhone: 'phone',
       email: 'email', supportEmail: 'email',
-      address: 'address', totalCapacity: 'totalCapacity', status: 'status',
+      address: 'address', totalCapacity: 'totalCapacity', lockerCapacity: 'lockerCapacity', status: 'status',
     };
     for (const item of serverValidationErrors) {
       const target = fieldMap[item.field];
@@ -214,7 +214,13 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-manager" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('MANAGER_LABEL')}
               </label>
-              <select id="admin-branch-edit-manager" {...register('manager')} aria-invalid={Boolean(errors.manager)} className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring">
+              <select
+                id="admin-branch-edit-manager"
+                value={currentManager}
+                onChange={(e) => setValue('manager', e.target.value, { shouldDirty: true, shouldValidate: true })}
+                aria-invalid={Boolean(errors.manager)}
+                className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              >
                 <option value="">{tOr('MANAGER_UNASSIGNED_OPTION', '— Unassigned —')}</option>
                 {!hasCurrentManagerInOptions && (
                   <option value={currentManager}>{`${currentManager} (${tOr('MANAGER_CUSTOM_SUFFIX', 'Current / Unlinked')})`}</option>

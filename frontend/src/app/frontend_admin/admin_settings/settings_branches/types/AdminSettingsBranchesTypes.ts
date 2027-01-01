@@ -37,6 +37,8 @@ export interface AdminSettingsBranchQuota {
   isUnlimited: boolean;
   isExceeded: boolean;
   subscriptionStatus: string;
+  hasActiveSubscription?: boolean;
+  subscriptionBlocked?: boolean;
   planName: string | null;
 }
 

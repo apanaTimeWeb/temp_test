@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Envelope-preserving AI/RAG mapper stripping member and referrer PII (Rule 117).
 // FLOW: QueryController -> manager-members-new-admission-rag.mapper.ts -> RAG response envelope
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerMembersNewAdmissionRagDocument {
   readonly id: string;
@@ -23,15 +23,12 @@ export function mapManagerMembersNewAdmissionToRag(
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v, 5, new Set(Array.from(PII_KEYS, (x) => x.toLowerCase())));
   }
-  const id = typeof rec.id === 'string' && rec.id.trim()
-    ? rec.id
-    : `manager-members-new-admission-${String(index)}`;
-  const title =
-    (typeof rec.code === 'string' && rec.code.trim()) ||
+  const id = sanitizeRagId(rec.id, `manager-members-new-admission-${String(index)}`);
+  const title = redactRagInlinePii((typeof rec.code === 'string' && rec.code.trim()) ||
     (typeof rec.status === 'string' && rec.status.trim()) ||
-    id;
+    id);
   return {
     id,
     source: 'manager-members-new-admission',

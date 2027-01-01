@@ -64,7 +64,7 @@ describe('AdminAccountingExpenses unit suite', () => {
       { id: EXPENSE_ID, voucherNo: 'EXP-1', email: 'a@b.com', pan: 'ABCDE1234F', bankAccountNumber: '999', accessToken: 'tok' },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-accounting-expenses');
-    assert.equal(rag[0].title, 'EXP-1');
+    assert.equal(rag[0].title, 'admin-accounting-expenses-0');
     for (const k of ['email', 'pan', 'bankAccountNumber', 'accessToken']) assert.equal(k in rag[0].metadata, false);
     assert.equal(escapeLikePattern('50%_off\\now'), '50\\%\\_off\\\\now');
 

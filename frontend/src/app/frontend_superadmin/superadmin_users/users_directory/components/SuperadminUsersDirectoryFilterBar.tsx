@@ -51,7 +51,7 @@ export default function SuperadminUsersDirectoryFilterBar({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
-          <input
+          <input id="sup-users-directory-filter-bar-search-query" name="sup-users-directory-filter-bar-search-query"
             maxLength={100}
             type="search"
             value={searchQuery}
@@ -74,7 +74,7 @@ export default function SuperadminUsersDirectoryFilterBar({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex items-center">
             <Filter size={13} className="absolute left-2.5 text-primary-text pointer-events-none" />
-            <select
+            <select id="sup-users-directory-filter-bar-role-filter" name="sup-users-directory-filter-bar-role-filter"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as SuperadminUsersDirectoryFilterBarProps['roleFilter'])}
               aria-label="Filter by role"
@@ -89,7 +89,7 @@ export default function SuperadminUsersDirectoryFilterBar({
 
           <div className="relative flex items-center">
             <CheckCircle size={13} className="absolute left-2.5 text-success-text pointer-events-none" />
-            <select
+            <select id="sup-users-directory-filter-bar-status-filter" name="sup-users-directory-filter-bar-status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as SuperadminUsersDirectoryFilterBarProps['statusFilter'])}
               aria-label="Filter by status"
@@ -104,7 +104,7 @@ export default function SuperadminUsersDirectoryFilterBar({
 
           <div className="relative flex items-center">
             <ShieldCheck size={13} className="absolute left-2.5 text-info-text pointer-events-none" />
-            <select
+            <select id="sup-users-directory-filter-bar-two-factor-filter" name="sup-users-directory-filter-bar-two-factor-filter"
               value={twoFactorFilter}
               onChange={(e) => setTwoFactorFilter(e.target.value as SuperadminUsersDirectoryFilterBarProps['twoFactorFilter'])}
               aria-label="Filter by 2FA"

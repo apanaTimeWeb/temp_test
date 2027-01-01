@@ -87,10 +87,10 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
         bankName: displayValue(bank.bankName, '—'),
       },
       attendanceStats: {
-        totalWorkingDays: toInt(stats.totalWorkingDays ?? 0),
-        presentDays: toInt(stats.presentDays ?? 0),
-        absentDays: toInt(stats.absentDays ?? 0),
-        leavesTaken: toInt(stats.leavesTaken ?? 0),
+        totalWorkingDays: toInt(stats.totalWorkingDays ?? summary.calendarDaysInMonth ?? 0),
+        presentDays: toInt(stats.presentDays ?? (toInt(summary.presentDays) + toInt(summary.lateDays))),
+        absentDays: toInt(stats.absentDays ?? (toInt(summary.absentDays) + toInt(summary.unpaidLeaveDays))),
+        leavesTaken: toInt(stats.leavesTaken ?? (toInt(summary.approvedPaidLeaveDays) + toInt(summary.unpaidLeaveDays))),
       },
     };
   });

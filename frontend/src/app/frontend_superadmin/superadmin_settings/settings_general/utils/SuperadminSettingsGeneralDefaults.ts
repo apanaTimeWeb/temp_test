@@ -21,7 +21,7 @@ export const INITIAL_SETTINGS_GENERAL_VALUES: SuperadminSettingsFormValues = {
     weekendSchedule: 'REGULAR',
   },
   securityPolicy: {
-    minPasswordLength: 10,
+    minPasswordLength: 12,
     requireUppercase: true,
     requireNumbers: true,
     requireSpecialChars: true,

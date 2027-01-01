@@ -252,8 +252,6 @@ export class AdminStaffPayrollService {
       if (dto.paymentMethod === 'BANK_TRANSFER' && !(bank?.bankName?.trim() && bank?.accountNoMasked?.trim() && bank?.ifsc?.trim())) {
         throw new AdminStaffPayrollValidationException('Staff member is missing required bank details for BANK_TRANSFER disbursement');
       }
-      const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
-      if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
       let entryDate: string | null = null;
       if (typeof manager.query === 'function') {
         const tzRows = (await manager.query(
@@ -262,7 +260,20 @@ export class AdminStaffPayrollService {
           [validLibraryId],
         )) as Array<{ tenant_today?: string | null }>;
         entryDate = tzRows?.[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : null;
+        if (entryDate && existing.branch_id) {
+          const lockedDayRows = (await manager.query(
+            `SELECT id FROM public.admin_daily_settlements
+              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+                AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+            [validLibraryId, existing.branch_id, entryDate],
+          )) as Array<{ id: string }>;
+          if (lockedDayRows.length > 0) {
+            throw new AdminStaffPayrollConflictException('Daily settlement for this date is APPROVED and locked; payroll cannot be disbursed.');
+          }
+        }
       }
+      const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
+      if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
       const journalId = await this.writeRepository.writeDoubleEntryLedger(
         manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'),
         existing.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, dto.paymentMethod,

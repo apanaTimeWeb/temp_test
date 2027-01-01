@@ -7541,7 +7541,8 @@
         "promises_loaded_status": "{count} भुगतान वादे लोड किए गए।",
         "clear_search_label": "खोज साफ़ करें",
         "reset_filters_label": "रीसेट",
-        "no_phone_recorded": "{name} के लिए कोई फ़ोन नंबर दर्ज नहीं है।"
+        "no_phone_recorded": "{name} के लिए कोई फ़ोन नंबर दर्ज नहीं है।",
+        "broken": "टूटा हुआ"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -158,7 +158,7 @@ export class ManagerFinanceCollectFeeRepository {
       const lockerFallbackEnd = computedPeriodEnd ?? (input.periodEnd ?? resolveCycleBounds({ ...input, collectionType: 'locker' }, member.expiry_date, monthsCount).computedPeriodEnd ?? input.businessDate);
       await extendMemberLockerExpiryTx(manager, { libraryId, branchId: member.branch_id, lockerId: member.locker_id, memberId: member.id, businessDate: input.businessDate, fallbackPeriodEnd: lockerFallbackEnd, monthsCount, addMonthsIfActive: !isLockerCycle && !input.periodEnd && paidCompositeLocker });
     }
-    await settleOpenFinesFifoTx(manager, libraryId, member.branch_id, member.id, paymentId, lateFeeBig);
+    await settleOpenFinesFifoTx(manager, libraryId, member.branch_id, member.id, paymentId, lateFeeBig, currency);
     const createdPromiseId = await syncCollectFeePromisesTx(manager, {
       libraryId, branchId: member.branch_id, memberId: member.id, businessDate: input.businessDate, receiptNumber, currency,
       promiseId: input.promiseId, promisedDate: input.promisedDate, amountBig, couponCreditBig, collectedTotalBig, nextDueBig,
@@ -169,7 +169,7 @@ export class ManagerFinanceCollectFeeRepository {
               discount_minor = discount_minor + $5::bigint,
               base_amount_minor = CASE WHEN $8::boolean THEN base_amount_minor + $9::bigint ELSE base_amount_minor END,
               total_amount_minor = CASE WHEN $8::boolean THEN total_amount_minor + $9::bigint ELSE total_amount_minor END,
-              due_amount_minor = GREATEST(0, due_amount_minor - ($4::bigint + $5::bigint)),
+              due_amount_minor = GREATEST(0, due_amount_minor + CASE WHEN $8::boolean THEN $9::bigint ELSE 0::bigint END - ($4::bigint + $5::bigint)),
               end_date = CASE WHEN $6::date IS NOT NULL AND (end_date IS NULL OR $6::date > end_date) THEN $6::date ELSE end_date END,
               status = CASE WHEN $7::boolean AND status::text = 'EXPIRED' THEN 'ACTIVE'::public.manager_member_subscriptions_status_enum ELSE status END,
               updated_at = NOW()

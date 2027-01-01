@@ -110,7 +110,7 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoup
           <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-64">
             <div className="relative flex-1 min-w-48 max-w-sm">
               <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
-              <input
+              <input id="adm-members-coupons-overview-section-search" name="adm-members-coupons-overview-section-search"
                 maxLength={100}
                 type="text"
                 value={search}
@@ -123,7 +123,7 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoup
                 className="min-h-11 w-full ps-9 pe-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
-            <select
+            <select id="adm-members-coupons-overview-section-status-filter" name="adm-members-coupons-overview-section-status-filter"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(parseStatusFilter(e.target.value));

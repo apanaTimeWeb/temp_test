@@ -145,7 +145,7 @@ describe('ManagerFinanceFinesPayments unit suite', () => {
     const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
     assert.equal(payInsert?.params?.[6], '20000');
     assert.equal(payInsert?.params?.[8], 'BANK');
-    assert.equal(payInsert?.params?.[10], ACTOR_ID);
+    assert.equal(payInsert?.params?.[10], 'Front Desk');
 
     const joinInsert = calls.find((c) => c.sql.includes('INSERT INTO public.manager_fine_payments'));
     assert.ok(joinInsert);

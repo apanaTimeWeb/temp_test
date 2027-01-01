@@ -28,7 +28,7 @@ export function SuperadminSystemHealthOverviewServicesPagination({
         </span>
         <div className="flex items-center gap-1.5 ml-2">
           <span className="text-xs text-text-secondary">Rows:</span>
-          <select
+          <select id="sup-system-health-overview-services-pagina-page-size" name="sup-system-health-overview-services-pagina-page-size"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             className="rounded-lg border border-border bg-input px-2 py-0.5 text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"

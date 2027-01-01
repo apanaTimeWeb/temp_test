@@ -12,7 +12,7 @@ export class SuperadminBackupOperationsRagMapper {
    */
   static toRagDocument(result: SuperadminBackupOperationsBackupSchedulesResponseDto): string {
     const lines = result.items.map(
-      (item) => `- \`${item.id}\` | Scope: \`${item.scope}\` | Status: \`${item.status}\` | Created: ${item.createdAt}`,
+      (item, i) => `- \`backup-${i + 1}\` | Scope: \`${item.scope}\` | Status: \`${item.status}\` | Created: ${item.createdAt}`,
     );
     return ['# Superadmin Backup Operations', `- **Total Records**: ${result.total}`, ...lines].join('\n');
   }

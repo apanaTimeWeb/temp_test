@@ -3,6 +3,7 @@
 // DATA FLOW: manager_finance_subscriptions.api -> useManagerFinanceSubscriptionFilterOptions -> ManagerFinanceSubscriptionsPage.
 
 import { fetchManagerSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
+import { logger } from '@/lib/logger';
 import { useEffect, useState } from 'react';
 
 export function useManagerFinanceSubscriptionFilterOptions(): { apiPlans: string[]; apiShifts: string[] } {
@@ -17,7 +18,10 @@ export function useManagerFinanceSubscriptionFilterOptions(): { apiPlans: string
         setApiPlans(res.data.plans.map((p) => p.name.trim()).filter(Boolean));
         setApiShifts(res.data.shifts.map((s) => s.name.trim()).filter(Boolean));
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!active) return;
+        logger.warn('Failed to load subscription filter options', { error: err instanceof Error ? err.message : String(err) });
+      });
     return () => {
       active = false;
     };

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-staff-directory (Rule 117).
 // FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryQueryController -> admin-staff-directory-rag.mapper.ts -> mapped output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminStaffDirectoryRagDocument {
   readonly id: string;
   readonly source: 'admin-staff-directory';
@@ -23,11 +25,15 @@ const PII_KEYS_LOWER = new Set([
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {
-  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactRagInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v, 5, PII_KEYS_LOWER), depth + 1);
+    }
   }
   return out;
 }
@@ -35,12 +41,12 @@ function scrubRagValue(value: unknown, depth = 0): unknown {
 export function mapAdminStaffDirectoryToRag(item: unknown, index = 0): AdminStaffDirectoryRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' && rec.id ? rec.id : 'admin-staff-directory-' + String(index);
+  const id = sanitizeRagId(rec.id, 'admin-staff-directory-' + String(index));
   const title =
-    (typeof rec.role === 'string' && rec.role) ||
+    redactRagInlinePii((typeof rec.role === 'string' && rec.role) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-staff-directory',

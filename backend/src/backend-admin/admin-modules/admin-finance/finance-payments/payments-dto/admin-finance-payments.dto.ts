@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -49,7 +49,7 @@ export class AdminFinancePaymentCreateDto {
   @ApiPropertyOptional({ default: ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode()
   declare currency?: string;
 
   @ApiProperty({ enum: ADMIN_FINANCE_PAYMENT_MODE_VALUES })

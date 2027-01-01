@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsISO4217CurrencyCode, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -66,7 +66,7 @@ export class CreateManagerAssetDto {
   purchaseCostMinor!: number;
 
   @ApiPropertyOptional({ description: 'ISO-4217 currency code' })
-  @IsOptional() @Transform(({ value }) => normalizeUpper(value)) @IsString() @Matches(/^[A-Z]{3}$/)
+  @IsOptional() @Transform(({ value }) => normalizeUpper(value)) @IsString() @IsISO4217CurrencyCode()
   currency?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.VENDOR_NAME_MAX })
@@ -111,7 +111,7 @@ export class UpdateManagerAssetDto {
   currentBookValueMinor?: number;
 
   @ApiPropertyOptional({ description: 'ISO-4217 currency code' })
-  @IsOptional() @Transform(({ value }) => normalizeUpper(value)) @IsString() @Matches(/^[A-Z]{3}$/)
+  @IsOptional() @Transform(({ value }) => normalizeUpper(value)) @IsString() @IsISO4217CurrencyCode()
   currency?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.VENDOR_NAME_MAX })

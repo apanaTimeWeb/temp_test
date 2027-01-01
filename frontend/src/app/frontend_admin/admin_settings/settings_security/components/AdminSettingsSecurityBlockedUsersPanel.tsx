@@ -85,7 +85,7 @@ export function AdminSecurityBlockedUsersPanel() {
         </h2>
         <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
+          <input id="adm-settings-security-blocked-users-panel-search-query" name="adm-settings-security-blocked-users-panel-search-query"
             type="text"
             maxLength={100}
             value={searchQuery}

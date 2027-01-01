@@ -22,7 +22,7 @@ const LibraryProfilePasswordChangeSchema = z
     currentPassword: z.string().min(1).max(128),
     newPassword: z
       .string()
-      .min(8)
+      .min(12)
       .max(128)
       .regex(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_NUMBER_REGEX, 'Password must include a number.')
       .regex(
@@ -119,7 +119,7 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
         SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
         hasUnrecognizedKey
           ? formatProfileZodIssues(parsed.error, 'Password update payload failed DTO validation.')
-          : 'New password must be at least 8 characters and include a number and a special symbol.',
+          : 'New password must be at least 12 characters and include a number and a special symbol.',
         HttpStatus.BAD_REQUEST,
       );
     }

@@ -114,7 +114,7 @@ export function AdminSeatsMatrixOccupiedPanel({
             {occupants.length > 1 ? (
               <p className="mt-1 font-semibold text-primary-text">{activeShiftLabel || '—'}</p>
             ) : (
-              <select
+              <select id="adm-seats-matrix-occupied-panel-select-value" name="adm-seats-matrix-occupied-panel-select-value"
                 aria-label="Shift Timing"
                 disabled={isMutating}
                 value={selectValue}

@@ -17,10 +17,11 @@ import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox'
 import { apiFetch } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
+import { logger } from '@/lib/logger';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -75,14 +76,17 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
   const [staffOptions, setStaffOptions] = useState<Array<{ id: string; name: string; roleLabel?: string | null }>>([]);
   const watchedBranchId = watch('branchId');
   const watchedManagerId = watch('managerId');
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const user = getCurrentUser('admin');
-    const resolvedBranch = defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? '');
-    const userId = typeof user?.userId === 'string' && UUID_RE.test(user.userId) ? user.userId : '';
-    const userName = typeof (user as { displayName?: string; name?: string } | null)?.displayName === 'string' ? (user as { displayName?: string }).displayName ?? '' : '';
-    reset({ branchId: resolvedBranch, settlementDate: defaultDate, shiftName: 'Morning Shift', managerId: userId, managerName: userName, currency: 'INR', openingCash: '0', cashCollected: '0', upiCollected: '0', expensesPaid: '0', actualHandoverCash: '0', bankReferenceNumber: '', bankDepositSlipUrl: '', managerNotes: '' });
+    if (isOpen && !wasOpenRef.current) {
+      const user = getCurrentUser('admin');
+      const resolvedBranch = defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? '');
+      const userId = typeof user?.userId === 'string' && UUID_RE.test(user.userId) ? user.userId : '';
+      const userName = typeof (user as { displayName?: string; name?: string } | null)?.displayName === 'string' ? (user as { displayName?: string }).displayName ?? '' : '';
+      reset({ branchId: resolvedBranch, settlementDate: defaultDate, shiftName: 'Morning Shift', managerId: userId, managerName: userName, currency: 'INR', openingCash: '0', cashCollected: '0', upiCollected: '0', expensesPaid: '0', actualHandoverCash: '0', bankReferenceNumber: '', bankDepositSlipUrl: '', managerNotes: '' });
+    }
+    wasOpenRef.current = isOpen;
   }, [isOpen, defaultBranchId, defaultDate, branches, reset]);
 
   useEffect(() => {
@@ -91,10 +95,16 @@ export function AdminAccountsDailySettlementRecordModal({ isOpen, isSubmitting, 
     const qs = `?branchId=${encodeURIComponent(watchedBranchId.trim())}`;
     void apiFetch<Array<{ id: string; name: string }>>(`/api/v1/admin/staff/attendance/shift-options${qs}`, { method: 'GET' })
       .then((res) => { if (!cancelled && res.success && Array.isArray(res.data)) setShiftOptions(res.data); })
-      .catch(() => { if (!cancelled) setShiftOptions([]); });
+      .catch((err) => {
+        logger.warn('Failed to load shift options for daily settlement', { error: err instanceof Error ? err.message : String(err) });
+        if (!cancelled) setShiftOptions([]);
+      });
     void apiFetch<Array<{ id: string; name: string; roleLabel?: string | null }>>(`/api/v1/admin/staff/attendance/staff-options${qs}`, { method: 'GET' })
       .then((res) => { if (!cancelled && res.success && Array.isArray(res.data)) setStaffOptions(res.data); })
-      .catch(() => { if (!cancelled) setStaffOptions([]); });
+      .catch((err) => {
+        logger.warn('Failed to load staff options for daily settlement', { error: err instanceof Error ? err.message : String(err) });
+        if (!cancelled) setStaffOptions([]);
+      });
     return () => { cancelled = true; };
   }, [isOpen, watchedBranchId]);
 

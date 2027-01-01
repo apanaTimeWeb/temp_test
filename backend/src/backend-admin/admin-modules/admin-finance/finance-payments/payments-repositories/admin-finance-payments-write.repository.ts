@@ -96,7 +96,20 @@ export async function insertPaymentAndSyncLedger(
   const dueReductionMinor = BigInt(input.amountMinor) + couponCreditMinor;
   const newDueMinor = currentDueMinor !== null ? (currentDueMinor > dueReductionMinor ? currentDueMinor - dueReductionMinor : 0n) : null;
   await manager.query(`UPDATE public.admin_members SET total_paid_minor = total_paid_minor + $3::bigint, due_fee_minor = GREATEST(0, due_fee_minor - $4::bigint), fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $4::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [input.libraryId, input.memberId, totalMinor.toString(), dueReductionMinor.toString(), input.branchId]);
-  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $3::bigint, discount_minor = discount_minor + $5::bigint, due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()]);
+  await manager.query(
+    `UPDATE public.manager_member_subscriptions
+        SET paid_amount_minor = paid_amount_minor + $3::bigint,
+            discount_minor = discount_minor + $5::bigint,
+            due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)),
+            updated_at = CURRENT_TIMESTAMP
+      WHERE id = (
+        SELECT id FROM public.manager_member_subscriptions
+         WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+           AND status::text = 'ACTIVE' AND deleted_at IS NULL
+         ORDER BY end_date DESC, created_at DESC LIMIT 1
+      )`,
+    [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()],
+  );
 
   await syncPromisesAndTrustScoreTx(
     manager, input.libraryId, input.branchId, input.memberId, input.paymentDate, dueReductionMinor, newDueMinor,
@@ -191,14 +204,17 @@ export async function reversePaymentAndPostJournal(
     [libraryId, rev.member_id, String(rev.amount_minor), rev.branch_id, reversedDiscountMinor.toString()],
   );
 
-  // Reverse join-table partial fine allocations accurately before handling legacy direct payment_id rows.
+  // Soft-reverse join-table partial fine allocations (never hard-DELETE ledger rows).
   const fineAllocRows = (await manager.query(
-    `SELECT id::text AS id, fine_id::text AS fine_id, amount_minor::text AS amount_minor
+    `SELECT id::text AS id, fine_id::text AS fine_id, amount_minor::text AS amount_minor, currency
        FROM public.manager_fine_payments
-      WHERE library_id = $1::uuid AND payment_id = $2::uuid`,
+      WHERE library_id = $1::uuid AND payment_id = $2::uuid AND deleted_at IS NULL`,
     [libraryId, rev.id],
-  )) as Array<{ id: string; fine_id: string; amount_minor: string }>;
+  )) as Array<{ id: string; fine_id: string; amount_minor: string; currency?: string | null }>;
   for (const alloc of fineAllocRows) {
+    if (alloc.currency && rev.currency && alloc.currency.toUpperCase() !== rev.currency.toUpperCase()) {
+      throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.CURRENCY_MISMATCH');
+    }
     await manager.query(
       `UPDATE public.manager_fines
           SET paid_minor = GREATEST(0, COALESCE(paid_minor, 0) - $3::bigint),
@@ -214,8 +230,10 @@ export async function reversePaymentAndPostJournal(
       [libraryId, alloc.fine_id, alloc.amount_minor, rev.id],
     );
     await manager.query(
-      `DELETE FROM public.manager_fine_payments WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid`,
-      [libraryId, alloc.id, rev.branch_id],
+      `UPDATE public.manager_fine_payments
+          SET deleted_at = NOW(), reversed_by = $4
+        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
+      [libraryId, alloc.id, rev.branch_id, 'PAYMENT_REVERSAL'],
     );
   }
   await manager.query(

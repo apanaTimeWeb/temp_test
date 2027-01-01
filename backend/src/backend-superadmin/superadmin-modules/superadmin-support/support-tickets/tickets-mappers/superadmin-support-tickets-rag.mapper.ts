@@ -8,7 +8,7 @@ export function buildSupportTicketsRagContext(
   total: number,
 ): { text: string; tokens: number } {
   const lines = items.map(
-    (t) => `[${t.id}] (${t.status}/${t.priority}) ${t.tenantName}: ${t.subject} -> ${t.assignedTo}`,
+    (t, i) => `[ticket-${i + 1}] (${t.status}/${t.priority}): ${t.subject}`,
   );
   const text = `Support Tickets (${items.length}/${total}):\n` + lines.join('\n');
   return { text, tokens: Math.ceil(text.length / 4) };

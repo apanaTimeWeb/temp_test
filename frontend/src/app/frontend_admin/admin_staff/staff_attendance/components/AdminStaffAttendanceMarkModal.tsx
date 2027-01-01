@@ -13,7 +13,7 @@ import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface RegularizeModalProps {
   record: StaffAttendanceRecord | null;
@@ -37,29 +37,34 @@ export function AdminStaffAttendanceMarkModal({
   const [clockOut, setClockOut] = useState('');
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
+  const initKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (record) {
-      setNewStatus(record.status);
-      const toTimeInput = (raw: string | null | undefined, fallback: string) => {
-        if (!raw) return fallback;
-        const m24 = /^(\d{2}):(\d{2})$/.exec(raw.trim());
-        if (m24) return `${m24[1]}:${m24[2]}`;
-        const m12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(raw.trim());
-        if (m12) {
-          let h = Number(m12[1]);
-          if (m12[3].toUpperCase() === 'PM' && h < 12) h += 12;
-          if (m12[3].toUpperCase() === 'AM' && h === 12) h = 0;
-          return `${String(h).padStart(2, '0')}:${m12[2]}`;
-        }
-        return fallback;
-      };
-      setClockIn(toTimeInput(record.clockIn, '07:00'));
-      setClockOut(toTimeInput(record.clockOut, '15:00'));
-      setReason('');
-      setReasonError('');
+    if (!isOpen || !record) {
+      initKeyRef.current = null;
+      return;
     }
-  }, [record]);
+    if (initKeyRef.current === record.id) return;
+    initKeyRef.current = record.id;
+    setNewStatus(record.status);
+    const toTimeInput = (raw: string | null | undefined, fallback: string) => {
+      if (!raw) return fallback;
+      const m24 = /^(\d{2}):(\d{2})$/.exec(raw.trim());
+      if (m24) return `${m24[1]}:${m24[2]}`;
+      const m12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(raw.trim());
+      if (m12) {
+        let h = Number(m12[1]);
+        if (m12[3].toUpperCase() === 'PM' && h < 12) h += 12;
+        if (m12[3].toUpperCase() === 'AM' && h === 12) h = 0;
+        return `${String(h).padStart(2, '0')}:${m12[2]}`;
+      }
+      return fallback;
+    };
+    setClockIn(toTimeInput(record.clockIn, '07:00'));
+    setClockOut(toTimeInput(record.clockOut, '15:00'));
+    setReason('');
+    setReasonError('');
+  }, [isOpen, record]);
 
   if (!record) return null;
 
@@ -222,8 +227,17 @@ export function AdminStaffAttendanceInspectModal({
             <span className="font-medium text-text-primary">{record.branchName}</span>
           </div>
           <div className="flex justify-between border-b border-border pb-2">
+            <span className="text-text-secondary">{tOr('COL_DATE', 'Date')}</span>
+            <span className="font-mono font-medium text-text-primary">{record.date || '—'}</span>
+          </div>
+          <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_SHIFT')}</span>
-            <span className="font-medium text-text-primary">{tOr(`SHIFT_${record.shiftType}`, record.shiftType)} ({record.shiftTiming})</span>
+            <span className="font-medium text-text-primary">
+              {record.shiftType === 'UNASSIGNED' && record.shiftName?.trim()
+                ? record.shiftName.trim()
+                : tOr(`SHIFT_${record.shiftType}`, record.shiftType)}
+              {record.shiftTiming ? ` (${record.shiftTiming})` : ''}
+            </span>
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_CLOCK_IN')}</span>

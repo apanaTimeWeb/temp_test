@@ -102,7 +102,7 @@ export default function AdminSecurityFailedLoginsPanel() {
         </div>
         <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
+          <input id="adm-settings-security-failed-logins-panel-search-query" name="adm-settings-security-failed-logins-panel-search-query"
             maxLength={100}
             type="text"
             value={searchQuery}

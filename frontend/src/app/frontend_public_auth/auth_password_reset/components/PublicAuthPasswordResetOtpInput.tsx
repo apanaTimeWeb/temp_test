@@ -77,6 +77,7 @@ export default function PublicAuthPasswordResetOtpInput({
               refs.current[index] = element;
             }}
             id={`auth-reset-otp-${index + 1}`}
+            name={`otpDigit${index + 1}`}
             data-testid={`auth-reset-otp-digit-${index + 1}-input`}
             required
             type="text"

@@ -163,7 +163,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-border">
             <div className="relative flex-1 sm:max-w-xs">
               <Search size={14} className="text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input maxLength={100}
+              <input id="sup-system-health-overview-services-table-search" name="sup-system-health-overview-services-table-search" maxLength={100}
                 type="search"
                 value={search}
                 onChange={(e) => {
@@ -180,7 +180,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                 <Filter size={13} />
                 <span>Status:</span>
               </div>
-              <select
+              <select id="sup-system-health-overview-services-table-status-filter" name="sup-system-health-overview-services-table-status-filter"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);

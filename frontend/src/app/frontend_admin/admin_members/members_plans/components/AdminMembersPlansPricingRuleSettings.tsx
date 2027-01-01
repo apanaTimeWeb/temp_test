@@ -129,7 +129,7 @@ export function AdminMembersPlansPricingRuleSettings() {
               </span>
               {isEditing ? (
                 <div className="flex items-center gap-1">
-                  <input
+                  <input id="adm-members-plans-pricing-rule-settings-0-4" name="adm-members-plans-pricing-rule-settings-0-4"
                     type="number"
                     min="0"
                     max="90"
@@ -182,7 +182,7 @@ export function AdminMembersPlansPricingRuleSettings() {
           {isEditing ? (
             <div className="flex items-center gap-1">
               <span className="text-xs text-text-secondary">{currencySymbol}</span>
-              <input
+              <input id="adm-members-plans-pricing-rule-settings-0-3" name="adm-members-plans-pricing-rule-settings-0-3"
                 type="number"
                 min="0"
                 step="50"
@@ -213,7 +213,7 @@ export function AdminMembersPlansPricingRuleSettings() {
           {isEditing ? (
             <div className="flex items-center gap-1">
               <span className="text-xs text-text-secondary">{currencySymbol}</span>
-              <input
+              <input id="adm-members-plans-pricing-rule-settings-0-2" name="adm-members-plans-pricing-rule-settings-0-2"
                 type="number"
                 min="0"
                 step="50"
@@ -243,7 +243,7 @@ export function AdminMembersPlansPricingRuleSettings() {
           </div>
           {isEditing ? (
             <div className="flex items-center gap-1">
-              <input
+              <input id="adm-members-plans-pricing-rule-settings-0" name="adm-members-plans-pricing-rule-settings-0"
                 type="number"
                 min="0"
                 max="50"
@@ -274,7 +274,7 @@ export function AdminMembersPlansPricingRuleSettings() {
           {isEditing ? (
             <div className="flex items-center gap-1">
               <span className="text-xs text-text-secondary">{currencySymbol}</span>
-              <input
+              <input id="adm-members-plans-pricing-rule-settings-number-2" name="adm-members-plans-pricing-rule-settings-number-2"
                 type="number"
                 min="0"
                 step="50"
@@ -297,7 +297,7 @@ export function AdminMembersPlansPricingRuleSettings() {
           {isEditing ? (
             <div className="flex items-center gap-1">
               <span className="text-xs text-text-secondary">{currencySymbol}</span>
-              <input
+              <input id="adm-members-plans-pricing-rule-settings-number" name="adm-members-plans-pricing-rule-settings-number"
                 type="number"
                 min="0"
                 step="50"

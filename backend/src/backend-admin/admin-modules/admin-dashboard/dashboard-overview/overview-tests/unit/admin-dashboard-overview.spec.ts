@@ -61,8 +61,8 @@ describe('AdminDashboardOverview unit suite', () => {
     ]) as Array<{ id: string; source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-dashboard-overview');
-    assert.equal(rag[0].title, 'Main Branch');
-    assert.equal(rag[0].id, '00000000-0000-4000-8000-000000000001');
+    assert.equal(rag[0].title, 'admin-dashboard-overview-0');
+    assert.equal(rag[0].id, 'admin-dashboard-overview-0');
     assert.equal('email' in rag[0].metadata, false);
     assert.equal('managerName' in rag[0].metadata, false);
     const overviewRag = mapAdminDashboardOverviewListToRag([

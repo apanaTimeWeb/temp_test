@@ -45,12 +45,14 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const intentKeyRef = useRef<{ sig: string; key: string } | null>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !wasOpenRef.current) {
       setBranchId(defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? ''));
       setMemberId(''); setSelectedMemberLabel(''); setAmount(''); setCurrency('INR'); setCollectedDate(toToday()); setSeatCode(''); setError(null); intentKeyRef.current = null;
     }
+    wasOpenRef.current = isOpen;
   }, [isOpen, defaultBranchId, branches]);
 
   const handleMemberSelect = (opt: AdminFinanceSecurityDepositMemberOption | null) => {
@@ -65,6 +67,7 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
     if (!UUID_RE.test(memberId.trim())) { setError(tl('COLLECT_ERR_MEMBER', 'Please select a member.')); return; }
     const depositAmountMinor = toMinor(amount, currency);
     if (!Number.isSafeInteger(depositAmountMinor) || depositAmountMinor <= 0) { setError(tl('COLLECT_ERR_AMOUNT', 'Deposit amount must be greater than zero.')); return; }
+    if (!collectedDate || collectedDate > toToday()) { setError(tl('COLLECT_ERR_FUTURE_DATE', 'Collected date cannot be in the future.')); return; }
     setError(null);
     const body = { branchId: branchId.trim(), memberId: memberId.trim(), depositAmountMinor, currency, collectedDate, ...(seatCode.trim() ? { seatCode: seatCode.trim() } : {}) };
     const sig = JSON.stringify(body);
@@ -117,7 +120,7 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label htmlFor="dep-amount" className="admin-label">{tl('AMOUNT_LABEL', 'Amount')} ({currency}) *</label><input id="dep-amount" type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="admin-input font-mono min-h-11 tabular-nums" required /></div>
             <div><label htmlFor="dep-currency" className="admin-label">{tl('CURRENCY_LABEL', 'Currency')}</label><select id="dep-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className="admin-input font-mono min-h-11 cursor-pointer">{CORE_CURRENCY_OPTIONS.map((opt) => (<option key={opt.code} value={opt.code}>{opt.label}</option>))}{currency && !hasCoreCurrencyOption(currency) && (<option value={currency}>{currency}</option>)}</select></div>
-            <div><label htmlFor="dep-date" className="admin-label">{tl('DATE_LABEL', 'Date')} *</label><input id="dep-date" type="date" value={collectedDate} onChange={(e) => setCollectedDate(e.target.value)} className="admin-input min-h-11" required /></div>
+            <div><label htmlFor="dep-date" className="admin-label">{tl('DATE_LABEL', 'Date')} *</label><input id="dep-date" type="date" max={toToday()} value={collectedDate} onChange={(e) => setCollectedDate(e.target.value)} className="admin-input min-h-11" required /></div>
           </div>
           <div><label htmlFor="dep-seat" className="admin-label">{tl('SEAT_CODE_LABEL', 'Seat Code (Optional)')}</label><input id="dep-seat" value={seatCode} onChange={(e) => setSeatCode(e.target.value)} maxLength={32} placeholder="e.g. A-12" className="admin-input min-h-11" /></div>
           <div className="flex justify-end gap-2 border-t border-border pt-3">

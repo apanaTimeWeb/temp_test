@@ -73,7 +73,7 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
       data: { ...SAMPLE_ROW, libraryId: LIB_ID },
     }) as { format: string; data: { title: string; metadata: Record<string, unknown> } };
     assert.equal(rag.format, 'rag');
-    assert.equal(rag.data.title, 'Main Branch');
+    assert.equal(rag.data.title, 'MAIN');
     for (const key of ['wifiPassword', 'wifiSsid', 'wifiInstructions', 'supportEmail', 'supportPhone', 'email', 'phone', 'address', 'managerName', 'libraryId']) {
       assert.equal(key in rag.data.metadata, false);
     }

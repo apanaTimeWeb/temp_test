@@ -27,7 +27,7 @@ const BranchDefaultsSchema = z.object({
 });
 
 const SecurityPolicySchema = z.object({
-  minPasswordLength: z.coerce.number().int().min(8).max(32).default(10),
+  minPasswordLength: z.coerce.number().int().min(12).max(32).default(12),
   requireUppercase: z.boolean().default(true),
   requireNumbers: z.boolean().default(true),
   requireSpecialChars: z.boolean().default(true),

@@ -205,6 +205,10 @@ export class ManagerAttendanceStaffService {
     return this.runStaffOp(async () => {
       const ds = this.assertDb();
       const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
+      const maxAllowedDate = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      if (dto.attendanceDate > maxAllowedDate) {
+        throw new BadRequestException('attendanceDate cannot be in the future');
+      }
       const requestId = randomUUID();
       const run = async (manager: EntityManager): Promise<ManagerStaffAttendanceRecord> => {
         const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());

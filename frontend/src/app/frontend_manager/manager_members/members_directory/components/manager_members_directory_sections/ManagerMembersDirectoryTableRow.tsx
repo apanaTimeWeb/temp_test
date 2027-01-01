@@ -53,6 +53,8 @@ export function ManagerMembersDirectoryTableRow({
       {onToggleSelectOne && (
         <td className="px-3 py-3 align-middle w-10" onClick={(e) => e.stopPropagation()}>
           <input
+            id={`mgr-dir-select-${member.id}`}
+            name={`selectMember_${member.id}`}
             type="checkbox"
             checked={isSelected}
             onChange={() => onToggleSelectOne(member.id)}

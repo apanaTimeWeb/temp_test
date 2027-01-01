@@ -206,7 +206,7 @@ export function ManagerMembersEnquiriesTable({
             <tr className="menq-table-head-row border-b text-primary-text text-xs uppercase font-bold tracking-wider">
               {onToggleSelectOne && (
                 <th scope="col" className="p-3.5 w-10">
-                  <input
+                  <input id="man-members-enquiries-table-select-all-visible-enquiries" name="man-members-enquiries-table-select-all-visible-enquiries"
                     type="checkbox"
                     checked={allVisibleSelected}
                     onChange={() => onToggleSelectAll?.()}

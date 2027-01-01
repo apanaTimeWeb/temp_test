@@ -128,7 +128,7 @@ export function AdminFinanceSecurityDepositsMemberCombobox({
         <div className="absolute start-0 end-0 top-full z-40 mt-1 rounded-xl border border-border bg-overlay shadow-dialog overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border bg-card px-2.5 py-2">
             <Search size={13} className="shrink-0 text-text-secondary" aria-hidden="true" />
-            <input
+            <input id="adm-finance-security-deposits-member-combo-query" name="adm-finance-security-deposits-member-combo-query"
               type="text"
               autoFocus
               maxLength={100}

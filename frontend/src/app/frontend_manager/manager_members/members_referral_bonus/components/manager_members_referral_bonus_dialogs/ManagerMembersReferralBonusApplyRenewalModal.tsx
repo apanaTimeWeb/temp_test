@@ -13,27 +13,17 @@ import {
 import { Calendar, Check, ExternalLink, Gift, IndianRupee, Loader2, Receipt, ShieldCheck, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
-
 export interface ManagerMembersReferralBonusApplyRenewalModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  referral: ReferralRow | null;
+  isOpen: boolean; onClose: () => void; referral: ReferralRow | null;
   candidates?: ReadonlyArray<ReferrerCandidateLookup>;
   onApplied: (updatedReferral: ReferralRow) => Promise<boolean> | boolean;
 }
-
 const DISCOUNT_PRESETS = [200, 300, 500];
-
-export function ManagerMembersReferralBonusApplyRenewalModal({
-  isOpen,
-  onClose,
-  referral,
-  candidates = [],
-  onApplied,
-}: ManagerMembersReferralBonusApplyRenewalModalProps) {
+export function ManagerMembersReferralBonusApplyRenewalModal({ isOpen, onClose, referral, candidates = [], onApplied }: ManagerMembersReferralBonusApplyRenewalModalProps) {
   const [discountAmount, setDiscountAmount] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
+  const initKeyRef = useRef<string | null>(null);
 
   const availableBalance = referral
     ? typeof referral.balanceMinor === 'number'
@@ -44,15 +34,20 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
     : 0;
 
   useEffect(() => {
-    if (referral) {
-      const initial = typeof referral.balanceMinor === 'number'
-        ? referral.balanceMinor / 100
-        : typeof referral.bonusMinor === 'number'
-          ? referral.bonusMinor / 100
-          : parseBonusNumber(referral.bonus);
-      setDiscountAmount(initial > 0 ? initial : 0);
+    if (!isOpen || !referral) {
+      initKeyRef.current = null;
+      return;
     }
-  }, [referral]);
+    const key = `${referral.id}:${referral.balanceMinor ?? referral.bonusMinor ?? referral.bonus}`;
+    if (initKeyRef.current === key) return;
+    initKeyRef.current = key;
+    const initial = typeof referral.balanceMinor === 'number'
+      ? referral.balanceMinor / 100
+      : typeof referral.bonusMinor === 'number'
+        ? referral.bonusMinor / 100
+        : parseBonusNumber(referral.bonus);
+    setDiscountAmount(initial > 0 ? initial : 0);
+  }, [isOpen, referral]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -79,7 +74,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
       : availableBalance > 0
         ? availableBalance
         : standardFee;
-  const minAllowed = maxAllowed >= 1 && maxAllowed < 50 ? 1 : 1;
+  const minAllowed = 1;
   const netPayable = standardFee > 0 ? Math.max(0, standardFee - discountAmount) : 0;
 
   const handleApply = async (e: React.FormEvent) => {

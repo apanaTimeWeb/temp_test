@@ -93,7 +93,7 @@ export default function AdminMembersCouponsFlyerModal({
               Displaying: <strong className="text-text-primary">{displayCoupons.length} vouchers</strong>
             </span>
             <label className="inline-flex items-center gap-2 text-xs text-text-primary cursor-pointer">
-              <input
+              <input id="adm-members-coupons-flyer-modal-checkbox" name="adm-members-coupons-flyer-modal-checkbox"
                 type="checkbox"
                 checked={filterActiveOnly}
                 onChange={(e) => setFilterActiveOnly(e.target.checked)}

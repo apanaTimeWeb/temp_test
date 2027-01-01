@@ -112,13 +112,24 @@ export class ManagerFinanceSubscriptionsService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_SUBSCRIPTIONS_LIMITS.EXPORT_MAX_ROWS);
-      const toMajor = (minor: number) => (minor / 100).toFixed(2);
-      const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total (INR)', 'Paid (INR)', 'Due (INR)', 'Status'].join(',');
-      const lines = rows.map((r) => [
-        escapeSubCsvCell(r.smartId), escapeSubCsvCell(r.studentName), escapeSubCsvCell(r.planName), escapeSubCsvCell(r.shiftName),
-        escapeSubCsvCell(r.startDate), escapeSubCsvCell(r.endDate),
-        toMajor(r.totalAmountMinor), toMajor(r.paidAmountMinor), toMajor(r.dueAmountMinor), escapeSubCsvCell(r.status),
-      ].join(','));
+      const toMajor = (minor: number | bigint, currency = 'INR') => {
+        const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+        let digits = 2;
+        try { digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2; } catch { digits = 2; }
+        const val = typeof minor === 'bigint' ? minor : BigInt(Math.trunc(Number(minor) || 0));
+        const factor = 10n ** BigInt(digits);
+        const abs = val < 0n ? -val : val;
+        return digits === 0 ? `${val < 0n ? '-' : ''}${abs}` : `${val < 0n ? '-' : ''}${abs / factor}.${String(abs % factor).padStart(digits, '0')}`;
+      };
+      const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total', 'Paid', 'Due', 'Currency', 'Status'].join(',');
+      const lines = rows.map((r) => {
+        const cur = r.currency ?? 'INR';
+        return [
+          escapeSubCsvCell(r.smartId), escapeSubCsvCell(r.studentName), escapeSubCsvCell(r.planName), escapeSubCsvCell(r.shiftName),
+          escapeSubCsvCell(r.startDate), escapeSubCsvCell(r.endDate),
+          toMajor(r.totalAmountMinor, cur), toMajor(r.paidAmountMinor, cur), toMajor(r.dueAmountMinor, cur), escapeSubCsvCell(cur), escapeSubCsvCell(r.status),
+        ].join(',');
+      });
       return {
         success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTIONS_EXPORTED,
         data: { filename: `manager-subscriptions-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },

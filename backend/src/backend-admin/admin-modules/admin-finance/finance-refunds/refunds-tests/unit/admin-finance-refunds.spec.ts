@@ -107,7 +107,7 @@ describe('AdminFinanceRefunds unit suite', () => {
       },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-finance-refunds');
-    assert.equal(rag[0].title, REFUND_ID);
+    assert.equal(rag[0].title, 'admin-finance-refunds-0');
     for (const k of [
       'email',
       'studentName',
@@ -213,7 +213,7 @@ describe('AdminFinanceRefunds unit suite', () => {
     );
     assert.equal(updated.data.processedBy, ACTOR_ID);
     const updateCall = calls.find((c) => c.sql.includes('UPDATE public.admin_refunds'));
-    assert.equal(updateCall?.params[3], ACTOR_ID);
+    assert.equal(updateCall?.params[3], 'Admin');
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.ledger_entries')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.STATUS_UPDATED')), true);

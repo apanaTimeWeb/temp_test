@@ -100,7 +100,7 @@ describe('AdminMembersDirectory unit suite', () => {
       },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-directory');
-    assert.equal(rag[0].title, 'mem-rag-1');
+    assert.equal(rag[0].title, 'admin-members-directory-0');
     for (const k of ['name', 'email', 'phone', 'parentPhone', 'parent_phone', 'parent_email', 'address', 'dob', 'libraryId', 'branch_id', 'branchName', 'photo_url', 'masterUserId', 'documents']) {
       assert.equal(k in rag[0].metadata, false, `Expected ${k} to be stripped`);
     }

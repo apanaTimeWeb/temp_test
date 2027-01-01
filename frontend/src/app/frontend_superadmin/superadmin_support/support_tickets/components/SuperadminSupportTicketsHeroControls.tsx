@@ -119,7 +119,7 @@ export default function SuperadminSupportTicketsHeroControls({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl border border-border bg-card">
         <div className="relative flex-1 min-w-0">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
+          <input id="sup-support-tickets-hero-controls-search-query" name="sup-support-tickets-hero-controls-search-query"
             type="text"
             aria-label={t('COPY.SEARCH_PLACEHOLDER')}
             placeholder={t('COPY.SEARCH_PLACEHOLDER')}
@@ -140,7 +140,7 @@ export default function SuperadminSupportTicketsHeroControls({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <select
+          <select id="sup-support-tickets-hero-controls-priority-filter" name="sup-support-tickets-hero-controls-priority-filter"
             aria-label="Filter tickets by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
@@ -153,7 +153,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <option value="low">{t('COPY.PRIORITY_LOW')}</option>
           </select>
 
-          <select
+          <select id="sup-support-tickets-hero-controls-category-filter" name="sup-support-tickets-hero-controls-category-filter"
             aria-label="Filter tickets by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -165,7 +165,7 @@ export default function SuperadminSupportTicketsHeroControls({
             ))}
           </select>
 
-          <select
+          <select id="sup-support-tickets-hero-controls-filter" name="sup-support-tickets-hero-controls-filter"
             aria-label="Filter tickets by status"
             value={filter}
             onChange={(e) => setFilter(e.target.value as SuperadminSupportTicketsFilter)}

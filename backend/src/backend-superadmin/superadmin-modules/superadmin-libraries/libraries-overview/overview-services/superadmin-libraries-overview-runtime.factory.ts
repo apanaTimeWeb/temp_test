@@ -212,7 +212,7 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     const lib=await reads.detail(tx,target);
     invariant(lib!==null,'LIBRARY.NOT_FOUND');
     await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.IMPERSONATION.STARTED',resourceType:'LIBRARY',resourceId:target,requestId,libraryId:target,ipAddress,oldValue:null,newValue:{revision:lib.revision,reason:parsed.data.reason,expiresAt,breakGlass:true}});
-    await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:target,revision:lib.revision,requestId,libraryId:target});
+    await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:target,revision:Math.max(1,lib.revision),requestId,libraryId:target});
     return Object.freeze({libraryId:target,auditLogged:true,requestId,expiresAt});
    });
   }

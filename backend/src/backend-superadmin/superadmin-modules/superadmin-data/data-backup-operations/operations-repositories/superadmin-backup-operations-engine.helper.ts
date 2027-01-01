@@ -127,7 +127,7 @@ export async function executeLocalPgDumpAsync(
         const rows = (await ds.query(
           `SELECT COALESCE(json_agg(to_jsonb(t))::text, '[]') AS rows_json FROM public."${tbl}" AS t WHERE t.library_id = $1::uuid`,
           [libraryId],
-        ).catch(() => [{ rows_json: '[]' }])) as Array<{ rows_json?: string }>;
+        )) as Array<{ rows_json?: string }>;
         const payload = rows[0]?.rows_json ?? '[]';
         lines.push(JSON.stringify({ type: 'TABLE', table: tbl, rowsJson: payload }));
         tableCount += 1;

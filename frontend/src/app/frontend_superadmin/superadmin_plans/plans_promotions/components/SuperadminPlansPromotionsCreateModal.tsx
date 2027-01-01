@@ -236,6 +236,8 @@ export default function SuperadminPlansPromotionsCreateModal({
                     return (
                       <label key={plan.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 text-xs text-text-primary cursor-pointer min-h-11">
                         <input
+                          id={`sa-promo-plan-${plan.id}`}
+                          name={`promoPlan_${plan.id}`}
                           type="checkbox"
                           checked={checked}
                           onChange={() => togglePlan(plan.id)}

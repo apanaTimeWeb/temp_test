@@ -5,7 +5,7 @@ import type { PublicAuthPasswordResetSchemaMessages } from '@/app/frontend_publi
 export const PUBLIC_AUTH_PASSWORD_RESET_FIELD_LIMITS = {
   IDENTITY_MAX: 254,
   OTP_LENGTH: 6,
-  PASSWORD_MIN: 8,
+  PASSWORD_MIN: 12,
   PASSWORD_MAX: 128,
 } as const;
 

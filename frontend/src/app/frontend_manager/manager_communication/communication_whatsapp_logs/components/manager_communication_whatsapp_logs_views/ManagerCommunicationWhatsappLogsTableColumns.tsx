@@ -62,12 +62,16 @@ export function buildLogColumns({
     {
       field: 'dateTime',
       headerName: tManagerUi('date_time'),
-      cellRenderer: (p: NativeCellParams) => (
-        <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono">
-          <Clock size={12} className="opacity-70 shrink-0" aria-hidden="true" />
-          <span>{displayValue(p.value)}</span>
-        </div>
-      ),
+      cellRenderer: (p: NativeCellParams) => {
+        const raw = typeof p.value === 'string' ? p.value.trim() : '';
+        const formatted = raw.replace(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}).*$/, '$1 $2');
+        return (
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono whitespace-nowrap">
+            <Clock size={12} className="opacity-70 shrink-0" aria-hidden="true" />
+            <span>{displayValue(formatted)}</span>
+          </div>
+        );
+      },
     },
     {
       field: 'student',

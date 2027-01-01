@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { getCurrentUser } from '@/lib/auth';
+import { logger } from '@/lib/logger';
 import {
   fetchSuperadminBranchAuditLogsApi,
   fetchSuperadminBranchesApi,
@@ -110,8 +111,9 @@ export function useSuperadminBranchesOverview() {
         const seenIds = new Set(persisted.map((l) => l.id));
         return [...persisted, ...sessionLogs.filter((l) => !seenIds.has(l.id))];
       });
-    } catch {
+    } catch (err) {
       // Keep existing session audit logs visible when audit endpoint is unavailable in test mocks.
+      logger.warn('Failed to load branch audit logs', { branchId, error: err instanceof Error ? err.message : String(err) });
     }
   }, []);
 

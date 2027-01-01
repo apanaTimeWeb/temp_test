@@ -2,15 +2,11 @@
 // FLOW: controllers -> AdminMembersDirectoryService -> AdminMembersDirectoryRepository
 
 import { randomUUID } from 'node:crypto';
-
 import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
-
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import { ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY, ADMIN_MEMBERS_DIRECTORY_EVENTS, ADMIN_MEMBERS_DIRECTORY_MESSAGES, MEMBER_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
@@ -200,7 +196,24 @@ export class AdminMembersDirectoryService {
         if (!updated) throw new AdminMembersDirectoryNotFoundException('Member not found');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_DIRECTORY_EVENTS.UPDATED, resourceType: 'admin_member', resourceId: updated.id, requestId,
-          oldValue: { status: existing.status, feeStatus: existing.fee_status }, newValue: { status: updated.status, feeStatus: updated.feeStatus },
+          oldValue: {
+            status: existing.status,
+            feeStatus: existing.fee_status,
+            expiryDate: existing.expiry_date ? formatMemberDateOnly(existing.expiry_date) : null,
+            planId: existing.plan_id,
+            shiftId: existing.shift_id,
+            seatId: existing.seat_id,
+            lockerId: existing.locker_id,
+          },
+          newValue: {
+            status: updated.status,
+            feeStatus: updated.feeStatus,
+            expiryDate: updated.expiryDate,
+            planId: updated.planId,
+            shiftId: updated.shiftId,
+            seatId: updated.seatId,
+            lockerId: updated.lockerId,
+          },
           payload: { libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.id, status: updated.status },
         });
         return { success: true, message: ADMIN_MEMBERS_DIRECTORY_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
@@ -251,16 +264,10 @@ export class AdminMembersDirectoryService {
         if (!locked) throw new AdminMembersDirectoryNotFoundException('Member not found');
         const created = await this.repository.grantMemberWaiver(manager, { libraryId: validLibraryId, memberId: validMemberId, branchId: validBranchId, category: dto.category, amountMinor: dto.amountMinor, reason: dto.reason.trim() }, { id: locked.id, branchId: locked.branch_id, currency: locked.currency });
         if (!created) throw new AdminMembersDirectoryNotFoundException('Member not found');
-        await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_DIRECTORY_EVENTS.WAIVER_GRANTED, resourceType: 'admin_member_waiver', resourceId: created.id, requestId,
-          oldValue: { dueFeeMinor: String(locked.due_fee_minor) }, newValue: { waiverId: created.id, amountMinor: created.amountMinor, category: created.category },
-          payload: { libraryId: validLibraryId, branchId: locked.branch_id, memberId: locked.id, waiverId: created.id, amountMinor: created.amountMinor },
-        });
+        await this.emitAuditAndOutbox(manager, { libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_DIRECTORY_EVENTS.WAIVER_GRANTED, resourceType: 'admin_member_waiver', resourceId: created.id, requestId, oldValue: { dueFeeMinor: String(locked.due_fee_minor) }, newValue: { waiverId: created.id, amountMinor: created.amountMinor, category: created.category }, payload: { libraryId: validLibraryId, branchId: locked.branch_id, memberId: locked.id, waiverId: created.id, amountMinor: created.amountMinor } });
         return { success: true, message: ADMIN_MEMBERS_DIRECTORY_MESSAGES.WAIVER_GRANTED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 
   /** Downloads private member avatar photo scoped to tenant and optional branch. */
@@ -273,11 +280,8 @@ export class AdminMembersDirectoryService {
       const file = await this.repository.readMemberPhoto(ds.manager, validLibraryId, validMemberId, validBranchId);
       if (!file) throw new AdminMembersDirectoryNotFoundException('Member photo not found');
       return file;
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
-
   /** Lists active plans, shifts, free seats, and free lockers (plus an edited member's assigned seat/locker) for member enrollment forms. */
   async listOptions(libraryId?: string, branchId?: string, includeMemberId?: string): Promise<ApiSuccess<MemberOptionsResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
@@ -287,8 +291,6 @@ export class AdminMembersDirectoryService {
     try {
       const data = await this.repository.listOptions(ds.manager, validLibraryId, validBranchId, validIncludeMemberId);
       return { success: true, message: ADMIN_MEMBERS_DIRECTORY_MESSAGES.OPTIONS_LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 }

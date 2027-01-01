@@ -201,7 +201,7 @@ export default function AdminPlansPage() {
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="relative min-w-0 w-full sm:min-w-60 sm:max-w-sm sm:flex-1">
           <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
-          <input
+          <input id="adm-members-plans-page-search-query" name="adm-members-plans-page-search-query"
             maxLength={100}
             type="text"
             value={searchQuery}

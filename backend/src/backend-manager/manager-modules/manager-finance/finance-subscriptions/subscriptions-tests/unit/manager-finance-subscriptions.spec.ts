@@ -113,8 +113,8 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     const csv = await new ManagerFinanceSubscriptionsService(dsCsv, readRepo, repo).exportCsv(LIB_ID, {}, {});
     assert.equal(csv.data.filename, 'manager-subscriptions-2026-12-21.csv');
     assert.match(csv.data.csv, /"'\+CMD\(\)"/);
-    assert.match(csv.data.csv, /Total \(INR\),Paid \(INR\),Due \(INR\)/);
-    assert.match(csv.data.csv, /,1000\.00,1000\.00,0\.00,/);
+    assert.match(csv.data.csv, /Total,Paid,Due,Currency/);
+    assert.match(csv.data.csv, /,1000\.00,1000\.00,0\.00,"INR"/);
 
     await assert.rejects(() => new ManagerFinanceSubscriptionsService(undefined, readRepo, repo).listSubscriptions(LIB_ID, {}), ManagerFinanceSubscriptionsDatabaseUnavailableException);
     await assert.rejects(() => new ManagerFinanceSubscriptionsService(makeDs(() => { throw new Error('db fail'); }), readRepo, repo).listSubscriptions(LIB_ID, {}), ManagerFinanceSubscriptionsTransactionFailedException);

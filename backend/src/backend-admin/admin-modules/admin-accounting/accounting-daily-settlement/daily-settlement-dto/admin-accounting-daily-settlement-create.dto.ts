@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -74,7 +74,7 @@ export class AdminAccountingDailySettlementCreateDto {
   @ApiPropertyOptional({ default: 'INR' })
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode()
   declare currency?: string;
 
   @ApiPropertyOptional({ maxLength: 1000, description: 'Safe http/https bank deposit slip URL or single-slash relative upload path.' })

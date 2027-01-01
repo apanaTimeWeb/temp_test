@@ -28,9 +28,9 @@ export class SuperadminNotificationsOverviewDispatchRagMapper {
       module: 'notifications-overview-dispatch',
       generatedAt: new Date().toISOString(),
       totalRecords: records.length,
-      documents: records.map((record) => ({
-        id: record.id,
-        text: `Dispatch ${record.id} (${record.category}, ${record.priority}) "${record.title}" targeting ${record.targetScope} via [${record.channels.join(', ')}] is ${record.status}.`,
+      documents: records.map((record, index) => ({
+        id: `dispatch-${index}`,
+        text: `Dispatch #${index + 1} (${record.category}, ${record.priority}) "${record.title}" targeting ${record.targetScope} via [${record.channels.join(', ')}] is ${record.status}.`,
         metadata: {
           category: record.category,
           targetScope: record.targetScope,

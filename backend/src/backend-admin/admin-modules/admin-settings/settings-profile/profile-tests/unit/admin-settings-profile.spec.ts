@@ -51,7 +51,7 @@ describe('AdminSettingsProfile unit suite', () => {
       },
     ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
 
-    assert.equal(ragList[0].title, 'Takshila Central Library');
+    assert.equal(ragList[0].title, 'admin-settings-profile-0');
     assert.equal('libraryId' in ragList[0].metadata, false);
     assert.equal('contactEmail' in ragList[0].metadata, false);
     assert.equal('contactPhone' in ragList[0].metadata, false);
@@ -193,7 +193,7 @@ describe('AdminSettingsProfile unit suite', () => {
       AdminSettingsProfileValidationException,
     );
 
-    const ok = await service.changePassword(ACTOR, { currentPassword: 'OldPass123', newPassword: 'NewPass123!', confirmPassword: 'NewPass123!' }, LIB_ID);
+    const ok = await service.changePassword(ACTOR, { currentPassword: 'OldPass123', newPassword: 'NewPass123!Aa', confirmPassword: 'NewPass123!Aa' }, LIB_ID);
     assert.equal(ok.data.updated, true);
     assert.ok(updatedHash.includes(':'));
     assert.equal(auditCount, 1);

@@ -66,7 +66,7 @@ describe('AdminMembersBlacklist unit suite', () => {
       },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-blacklist');
-    assert.equal(rag[0].title, ENTRY_ID);
+    assert.equal(rag[0].title, 'admin-members-blacklist-0');
     for (const k of [
       'email', 'studentName', 'student_name', 'phone', 'blacklistedBy', 'blacklisted_by',
       'pardonedBy', 'pardoned_by', 'firRefNo', 'fir_ref_no', 'incidentNotes', 'incident_notes',

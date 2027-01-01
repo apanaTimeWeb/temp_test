@@ -186,6 +186,8 @@ export function SuperadminDataExportManagementExportModal({
                     return (
                       <label key={entity.id} className="flex items-center gap-2 min-h-11 px-2.5 py-2 rounded-lg border border-border bg-surface text-text-primary cursor-pointer hover:bg-surface-hover">
                         <input
+                          id={`sa-export-entity-${entity.id}`}
+                          name={`exportEntity_${entity.id}`}
                           type="checkbox"
                           checked={isChecked}
                           onChange={(e) => field.onChange(e.target.checked ? [...field.value, entity.id] : field.value.filter((id) => id !== entity.id))}

@@ -10,7 +10,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Banknote, Building2, CheckCircle2, Clock, Info, Moon, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface AdminShiftsManagementAddModalProps {
   isOpen: boolean;
@@ -63,16 +63,19 @@ export function AdminShiftsManagementAddModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
+  const wasOpenRef = useRef(false);
+
   useEffect(() => {
-    if (isOpen) {
-      const next = selectedBranch ?? branches[0];
-      setTargetBranchId(next?.id ?? '');
-      setTargetBranch(selectedBranchName || next?.name || 'All Branches');
-      setConfirmDiscard(false);
-      setFormError(null);
-      onClearSubmitError?.();
-    }
-  }, [isOpen, selectedBranch, selectedBranchName, branches]);
+    const justOpened = isOpen && !wasOpenRef.current;
+    wasOpenRef.current = isOpen;
+    if (!justOpened) return;
+    const next = selectedBranch ?? branches[0];
+    setTargetBranchId(next?.id ?? '');
+    setTargetBranch(selectedBranchName || next?.name || 'All Branches');
+    setConfirmDiscard(false);
+    setFormError(null);
+    onClearSubmitError?.();
+  }, [isOpen, selectedBranch, selectedBranchName, branches, onClearSubmitError]);
 
   const isSameStartEnd = useMemo(
     () => Boolean(startTime && endTime && parseMinutes(startTime) === parseMinutes(endTime)),

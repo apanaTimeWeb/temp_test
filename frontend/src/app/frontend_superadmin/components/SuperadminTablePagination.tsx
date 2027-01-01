@@ -37,7 +37,7 @@ export function SuperadminTablePagination({
         {onPageSizeChange && (
           <div className="flex items-center gap-1.5 ml-2">
             <span className="text-xs text-text-secondary">Rows:</span>
-            <select
+            <select id="sup-table-pagination-page-size" name="sup-table-pagination-page-size"
               value={pageSize}
               onChange={(e) => {
                 onPageSizeChange(Number(e.target.value));

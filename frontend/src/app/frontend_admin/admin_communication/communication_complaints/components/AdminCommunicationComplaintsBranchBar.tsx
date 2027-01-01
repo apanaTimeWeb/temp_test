@@ -112,7 +112,7 @@ export function AdminCommunicationComplaintsBranchBar({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-60 max-w-sm flex-1">
             <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input
+            <input id="adm-communication-complaints-branch-bar-search" name="adm-communication-complaints-branch-bar-search"
               maxLength={100}
               type="text"
               value={search}
@@ -134,7 +134,7 @@ export function AdminCommunicationComplaintsBranchBar({
           </div>
 
           {onPriorityFilterChange && (
-            <select aria-label={t('COMPLAINT_PRIORITY_FILTER_ARIA')} value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value as 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT')} className="min-h-11 rounded-xl border border-border bg-input px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <select id="adm-communication-complaints-branch-bar-priority-filter" name="adm-communication-complaints-branch-bar-priority-filter" aria-label={t('COMPLAINT_PRIORITY_FILTER_ARIA')} value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value as 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT')} className="min-h-11 rounded-xl border border-border bg-input px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               <option value="all">{t('COMPLAINT_PRIORITY_ALL')}</option>
               <option value="URGENT">{t('COMPLAINT_PRIORITY_URGENT')}</option>
               <option value="HIGH">{t('PRIORITY_HIGH')}</option>

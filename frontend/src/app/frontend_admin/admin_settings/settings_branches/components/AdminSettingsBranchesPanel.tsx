@@ -31,7 +31,12 @@ export default function AdminSettingsBranchesPanel() {
   const [confirmDeactivateBranch, setConfirmDeactivateBranch] = useState<AdminSettingsBranchRecord | null>(null);
 
   const isSubscriptionBlocked = Boolean(
-    quota && (quota.subscriptionStatus === 'SUSPENDED' || quota.subscriptionStatus === 'EXPIRED'),
+    quota && (
+      quota.subscriptionBlocked ||
+      quota.subscriptionStatus === 'RESTRICTED_STARTER' ||
+      quota.subscriptionStatus === 'SUSPENDED' ||
+      quota.subscriptionStatus === 'EXPIRED'
+    ),
   );
   const isQuotaReached = Boolean(quota && !quota.isUnlimited && quota.limit !== null && quota.remaining !== null && quota.remaining <= 0);
   const isAddBranchBlocked = isSubscriptionBlocked || isQuotaReached;
@@ -159,7 +164,7 @@ export default function AdminSettingsBranchesPanel() {
         <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-surface-highlight">
           <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
             <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-            <input
+            <input id="adm-settings-branches-panel-search" name="adm-settings-branches-panel-search"
               maxLength={100}
               type="text"
               value={search}

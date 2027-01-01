@@ -24,8 +24,8 @@ export function mapSecurityAuditLogsResponse(
       ...(logs.length === 0
         ? ['No security audit logs matched the current filter.']
         : logs.map(
-            (l) =>
-              `- [${sanitizeLine(l.occurredAt)}] ${sanitizeLine(l.actorId)} -> ${sanitizeLine(l.operation)} (${sanitizeLine(l.resourceType)}:${sanitizeLine(l.resourceId)})`,
+            (l, i) =>
+              `- [${sanitizeLine(l.occurredAt)}] entry-${i + 1} -> ${sanitizeLine(l.operation)} (${sanitizeLine(l.resourceType)})`,
           )),
     ];
     return {

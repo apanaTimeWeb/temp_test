@@ -200,6 +200,8 @@ export default function AdminMembersMemberTable({
                   {onToggleSelectAll && (
                     <th scope="col" className="w-10 px-4 py-3">
                       <input
+                        id="admin-dir-select-all"
+                        name="selectAllMembers"
                         type="checkbox"
                         className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
                         checked={searchedMembers.length > 0 && searchedMembers.every((m) => selectedIds.includes(m.id))}
@@ -223,6 +225,8 @@ export default function AdminMembersMemberTable({
                     {onToggleSelectAll && (
                       <td className="w-10 px-4 py-3">
                         <input
+                          id={`admin-dir-select-${member.id}`}
+                          name={`selectMember_${member.id}`}
                           type="checkbox"
                           className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
                           checked={selectedIds.includes(member.id)}

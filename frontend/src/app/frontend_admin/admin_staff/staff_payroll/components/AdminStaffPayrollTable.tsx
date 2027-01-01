@@ -139,11 +139,11 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
           <span className="text-xs font-semibold text-text-secondary">Disbursed Date:</span>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>From</span>
-            <input type="date" data-testid="admin_staff_payroll-date-from" aria-label="Filter disbursed date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+            <input id="adm-staff-payroll-table-date-from" name="adm-staff-payroll-table-date-from" type="date" data-testid="admin_staff_payroll-date-from" aria-label="Filter disbursed date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>To</span>
-            <input type="date" data-testid="admin_staff_payroll-date-to" aria-label="Filter disbursed date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+            <input id="adm-staff-payroll-table-date-to" name="adm-staff-payroll-table-date-to" type="date" data-testid="admin_staff_payroll-date-to" aria-label="Filter disbursed date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
           </label>
           {(dateFrom || dateTo) && (
             <button type="button" data-testid="admin_staff_payroll-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
@@ -252,7 +252,7 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
                   <td className="px-3.5 py-2.5 text-end font-mono text-xs text-success-text font-bold whitespace-nowrap">+{formatAdminStaffPayrollCurrency(r.allowances, 0, undefined, r.currency)}</td>
                   <td className="px-3.5 py-2.5 text-end font-mono text-xs whitespace-nowrap">
                     {r.deductions > 0 ? <span className="font-bold text-danger-text">-{formatAdminStaffPayrollCurrency(r.deductions, 0, undefined, r.currency)}</span> : <span className="text-text-secondary font-normal">{formatAdminStaffPayrollCurrency(0, 0, undefined, r.currency)}</span>}
-                    {r.advanceSalaryDeduction > 0 && <div className="text-xs text-text-secondary font-sans font-normal mt-0.5">({t('ADV_PREFIX')}: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction, 0, undefined, r.currency)})</div>}
+                    {r.advanceSalaryDeduction > 0 && <div className="text-xs text-text-secondary font-sans font-normal mt-0.5">({t('ADV_PREFIX').replace(/:+\s*$/, '')}: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction, 0, undefined, r.currency)})</div>}
                   </td>
                   <td className="px-3.5 py-2.5 text-end whitespace-nowrap">
                     <span className="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-success-bg border border-success font-mono text-xs font-bold text-success-text shadow-card">{formatAdminStaffPayrollCurrency(r.netPayable, 0, undefined, r.currency)}</span>

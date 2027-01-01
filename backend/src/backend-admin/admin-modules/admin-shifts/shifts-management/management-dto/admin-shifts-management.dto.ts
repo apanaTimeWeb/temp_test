@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsIn, IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
@@ -32,12 +32,14 @@ export class AdminShiftsCreateRequestDto {
   @ApiProperty({ example: 150000, description: 'Monthly fee in minor units (paise)' })
   @IsInt()
   @Min(0)
+  @Max(1_000_000_000)
   declare monthlyFeeMinor: number;
 
   @ApiPropertyOptional({ default: ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   declare currency?: string;
 
   @ApiPropertyOptional({ default: 0, minimum: 0, maximum: 5000, description: '0 = auto (use branch physical seats); >0 = optional custom slot cap' })
@@ -72,6 +74,7 @@ export class AdminShiftsUpdateRequestDto {
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(1_000_000_000)
   declare monthlyFeeMinor?: number;
 
   @ApiPropertyOptional({ minimum: 0, maximum: 5000, description: '0 = auto (use branch physical seats); >0 = optional custom slot cap' })

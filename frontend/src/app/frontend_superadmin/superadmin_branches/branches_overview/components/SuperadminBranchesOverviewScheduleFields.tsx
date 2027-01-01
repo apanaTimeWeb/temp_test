@@ -67,7 +67,7 @@ export default function SuperadminBranchesOverviewScheduleFields({
             <span>Working Hours *</span>
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-primary cursor-pointer select-none">
-            <input
+            <input id="sup-branches-overview-schedule-fields-checkbox" name="sup-branches-overview-schedule-fields-checkbox"
               type="checkbox"
               checked={parsedHours.is24x7}
               onChange={(e) => handleToggle24x7(e.target.checked)}

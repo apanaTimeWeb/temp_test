@@ -76,6 +76,16 @@ export class ManagerAccountingExpensesReadRepository {
     return rows.length > 0;
   }
 
+  async hasApprovedSettlementForDate(manager: EntityManager, libraryId: string, branchId: string, expenseDate: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId, expenseDate],
+    )) as Array<{ id: string }>;
+    return rows.length > 0;
+  }
+
   async categoryBelongsToLibrary(manager: EntityManager, libraryId: string, categoryId: string): Promise<boolean> {
     return (await this.findActiveCategoryById(manager, libraryId, categoryId)) !== null;
   }

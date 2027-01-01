@@ -179,11 +179,12 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
                             passwordSetup: 'auto',
                             branchId: 'b1',
                             initialStatus: 'Active',
+                            upiId: 'aarav@okaxis',
                         });
                         suite0_suite0_expect(result.success).toBe(true);
                     });
                     suite0_suite0_it('rejects alphabetic-only phones and empty branch identities', () => {
-                        const base = { fullName: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav@example.invalid', phone: 'abcdefgh', passwordSetup: 'auto' as const, branchId: 'b1', initialStatus: 'Active' as const };
+                        const base = { fullName: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav@example.invalid', phone: 'abcdefgh', passwordSetup: 'auto' as const, branchId: 'b1', initialStatus: 'Active' as const, upiId: 'aarav@okaxis' };
                         suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse(base).success).toBe(false);
                         suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210', branchId: '' }).success).toBe(false);
                         suite0_suite0_expect(Suite0_Suite0_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210' }).success).toBe(true);
@@ -406,11 +407,12 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
                             passwordSetup: 'auto',
                             branchId: 'b1',
                             initialStatus: 'Active',
+                            upiId: 'aarav@okaxis',
                         });
                         suite0_suite1_expect(result.success).toBe(true);
                     });
                     suite0_suite1_it('rejects alphabetic-only phones and empty branch identities', () => {
-                        const base = { fullName: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav@example.invalid', phone: 'abcdefgh', passwordSetup: 'auto' as const, branchId: 'b1', initialStatus: 'Active' as const };
+                        const base = { fullName: 'Aarav Sharma', username: 'aarav.sharma', email: 'aarav@example.invalid', phone: 'abcdefgh', passwordSetup: 'auto' as const, branchId: 'b1', initialStatus: 'Active' as const, upiId: 'aarav@okaxis' };
                         suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse(base).success).toBe(false);
                         suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210', branchId: '' }).success).toBe(false);
                         suite0_suite1_expect(Suite0_Suite1_AdminStaffDirectoryCreateManagerSchema.safeParse({ ...base, phone: '+91 9876543210' }).success).toBe(true);
@@ -635,6 +637,7 @@ describe("Consolidated from AdminStaffDirectoryCreateManagerForm.test.tsx", () =
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.USERNAME), { target: { value: 'rakeshv' } });
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.EMAIL), { target: { value: 'rakesh.verma@example.com' } });
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.PHONE), { target: { value: '9876543210' } });
+            suite0_suite0_fireEvent.change(suite1_screen.getByTestId('admin_staff_directory-upi-id-input'), { target: { value: 'rakeshv@okaxis' } });
             const branchTrigger = suite1_screen.getByRole('button', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT });
             suite0_suite0_fireEvent.click(branchTrigger);
             suite0_suite0_fireEvent.keyDown(branchTrigger, { key: 'Enter' });
@@ -661,6 +664,7 @@ describe("Consolidated from AdminStaffDirectoryCreateManagerForm.test.tsx", () =
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.USERNAME), { target: { value: 'blockeduser' } });
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.EMAIL), { target: { value: 'blocked@example.com' } });
             suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.PHONE), { target: { value: '9876543210' } });
+            suite0_suite0_fireEvent.change(suite1_screen.getByTestId('admin_staff_directory-upi-id-input'), { target: { value: 'blocked@okaxis' } });
             const branchTrigger = suite1_screen.getByRole('button', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT });
             suite0_suite0_fireEvent.click(branchTrigger);
             suite0_suite0_fireEvent.keyDown(branchTrigger, { key: 'Enter' });

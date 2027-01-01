@@ -128,6 +128,7 @@ export class ManagerMembersNewAdmissionQueryController {
     const file = await this.service.downloadMemberPhoto(libraryId, memberId, extractVerifiedActor(req));
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Content-Disposition', `inline; filename="${sanitizeHeaderFileName(file.fileName)}"`);
     res.send(file.buffer);
   }
@@ -146,6 +147,7 @@ export class ManagerMembersNewAdmissionQueryController {
     const file = await this.service.downloadMemberDocument(libraryId, memberId, docId, extractVerifiedActor(req));
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Content-Disposition', `attachment; filename="${sanitizeHeaderFileName(file.fileName)}"`);
     res.send(file.buffer);
   }

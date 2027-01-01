@@ -13,24 +13,37 @@ export function parseSafeRefMinor(raw: string | number | bigint | null | undefin
   return Number(big);
 }
 
-export function minorToRoundedMajorBigInt(rawMinor: string | bigint): bigint {
+function getCurrencyDecimals(currency: string): number {
+  const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+  try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2; } catch { return 2; }
+}
+
+export function minorToRoundedMajorBigInt(rawMinor: string | bigint, currency = 'INR'): bigint {
   const big = typeof rawMinor === 'bigint' ? rawMinor : BigInt(String(rawMinor).trim() || '0');
-  return big >= 0n ? (big + 50n) / 100n : -(((-big) + 50n) / 100n);
+  const decimals = getCurrencyDecimals(currency);
+  if (decimals === 0) return big;
+  const factor = 10n ** BigInt(decimals);
+  const half = factor / 2n;
+  return big >= 0n ? (big + half) / factor : -(((-big) + half) / factor);
 }
 
 export function formatExactMinorCurrency(rawMinor: bigint, currency: string): string {
   const safeCurrency = /^[A-Z]{3}$/.test(currency) ? currency : 'INR';
-  const hasPaise = rawMinor % 100n !== 0n;
-  const major = Number(rawMinor) / 100;
+  const decimals = getCurrencyDecimals(safeCurrency);
+  const factor = 10n ** BigInt(decimals);
+  const hasFraction = decimals > 0 && rawMinor % factor !== 0n;
+  const abs = rawMinor < 0n ? -rawMinor : rawMinor;
+  const sign = rawMinor < 0n ? '-' : '';
+  const majorStr = decimals === 0 ? `${sign}${abs.toString()}` : `${sign}${(abs / factor).toString()}.${String(abs % factor).padStart(decimals, '0')}`;
   try {
     return new Intl.NumberFormat(safeCurrency === 'INR' ? 'en-IN' : 'en-US', {
       style: 'currency',
       currency: safeCurrency,
-      minimumFractionDigits: hasPaise ? 2 : 0,
-      maximumFractionDigits: hasPaise ? 2 : 0,
-    }).format(major);
+      minimumFractionDigits: hasFraction ? decimals : 0,
+      maximumFractionDigits: hasFraction ? decimals : 0,
+    }).format(Number(majorStr));
   } catch {
-    return `${safeCurrency} ${major.toFixed(hasPaise ? 2 : 0)}`;
+    return `${safeCurrency} ${hasFraction ? majorStr : `${sign}${(abs / factor).toString()}`}`;
   }
 }
 

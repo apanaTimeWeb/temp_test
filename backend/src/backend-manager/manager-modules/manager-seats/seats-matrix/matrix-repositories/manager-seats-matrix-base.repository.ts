@@ -233,10 +233,30 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
             AND m.id <> $4::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum`,
         [libraryId, effectiveBranchId, dto.seatId, member.id],
       )) as Array<{ id: string; shift_id: string | null; extra_ids: string[] | null; shift_name: string | null; start_time?: string | null; end_time?: string | null }>;
+      const allOccShiftIds = Array.from(
+        new Set(occRows.flatMap((occ) => [occ.shift_id, ...(occ.extra_ids ?? [])]).filter(Boolean) as string[]),
+      );
+      const occShiftMetaRows = allOccShiftIds.length > 0
+        ? ((await manager.query(
+            `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts
+              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+            [libraryId, effectiveBranchId, allOccShiftIds],
+          )) as Array<{ id: string; name?: string | null; start_time?: string | null; end_time?: string | null }>)
+        : [];
+      const occShiftMap = new Map(occShiftMetaRows.map((s) => [s.id.toLowerCase(), s]));
       for (const occ of occRows) {
-        const occIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]);
-        if (reqIsFullDay || isFullDayName(occ.shift_name) || occIds.has(effectiveShiftId) || rangesOverlap(reqShift?.start_time, reqShift?.end_time, occ.start_time, occ.end_time)) {
+        const occIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean).map((x) => String(x).toLowerCase()));
+        if (reqIsFullDay || occIds.has(effectiveShiftId.toLowerCase())) {
           throw new ManagerSeatsMatrixConflictException('Target seat is already occupied for the chosen shift');
+        }
+        for (const occShiftId of occIds) {
+          const meta = occShiftMap.get(occShiftId);
+          const occName = meta?.name ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.shift_name : null);
+          const occStart = meta?.start_time ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.start_time : null);
+          const occEnd = meta?.end_time ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.end_time : null);
+          if (isFullDayName(occName) || rangesOverlap(reqShift?.start_time, reqShift?.end_time, occStart, occEnd)) {
+            throw new ManagerSeatsMatrixConflictException('Target seat is already occupied for the chosen shift');
+          }
         }
       }
     }

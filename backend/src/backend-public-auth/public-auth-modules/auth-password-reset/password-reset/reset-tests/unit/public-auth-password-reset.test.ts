@@ -54,6 +54,9 @@ function createResetDataSource(opts?: { attemptCount?: number }) {
       auditLogs.push({ action: String(params[3]), entityType: String(params[4]), requestId: params[6] ? String(params[6]) : null });
       return [];
     }
+    if (sql.includes('SELECT password_hash FROM public.users')) {
+      return [{ password_hash: 'old_salt:old_hash' }];
+    }
     if (sql.includes('FROM public.users')) {
       userLookupSql = sql;
       return [{ id: '11111111-1111-1111-1111-111111111111' }];

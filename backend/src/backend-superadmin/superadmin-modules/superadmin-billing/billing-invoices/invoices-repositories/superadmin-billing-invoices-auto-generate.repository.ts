@@ -104,7 +104,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
     const [yrStr, moStr] = params.billingMonth.split('-');
     const targetYear = Number(yrStr);
     const targetMonthIdx = Number(moStr) - 1;
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
     const refDateIso = todayIso.slice(0, 7) === params.billingMonth ? todayIso : `${params.billingMonth}-01`;
     const monthEndIso = new Date(Date.UTC(targetYear, targetMonthIdx + 1, 0, 23, 59, 59, 999)).toISOString();
 

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-finance-auto-suspend (Rule 117).
 // FLOW: AdminFinanceAutoSuspendQueryController -> admin-finance-auto-suspend-rag.mapper.ts -> RAG output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminFinanceAutoSuspendRagDocument {
   readonly id: string;
   readonly source: 'admin-finance-auto-suspend';
@@ -18,14 +20,19 @@ const PII_KEYS_LOWER = new Set([
   'secret', 'apikey', 'api_key', 'otp', 'aadhaar', 'pan', 'address',
   'bankaccount', 'bankaccountnumber', 'upiid', 'cardnumber', 'notes', 'reason', 'remarks',
   'phone_number', 'mobile_number', 'full_name', 'actor_name',
+  'branchname', 'branch_name', 'suspensionreason', 'suspension_reason', 'seatcode', 'seat_code',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {
-  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactRagInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v, 5, PII_KEYS_LOWER), depth + 1);
+    }
   }
   return out;
 }
@@ -33,13 +40,11 @@ function scrubRagValue(value: unknown, depth = 0): unknown {
 export function mapAdminFinanceAutoSuspendToRag(item: unknown, index = 0): AdminFinanceAutoSuspendRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-finance-auto-suspend-${String(index)}`;
+  const id = sanitizeRagId(rec.id, `admin-finance-auto-suspend-${String(index)}`);
   const title =
-    (typeof rec.branchName === 'string' && rec.branchName) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.status === 'string' && `Auto-suspend ${rec.status}`) ||
+    redactRagInlinePii((typeof rec.status === 'string' && `Auto-suspend ${rec.status}`) ||
     (typeof rec.code === 'string' && rec.code) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-finance-auto-suspend',

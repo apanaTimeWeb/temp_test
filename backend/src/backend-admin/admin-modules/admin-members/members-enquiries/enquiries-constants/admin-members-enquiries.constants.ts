@@ -10,7 +10,7 @@ export const ENQUIRY_FORMATS = ['json', 'rag'] as const;
 
 export const ENQUIRY_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const ENQUIRY_ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-export const ENQUIRY_PHONE_RE = /^\d{10}$/;
+export const ENQUIRY_PHONE_RE = /^[6-9]\d{9}$/;
 
 export const ADMIN_MEMBERS_ENQUIRIES_EVENTS = {
   CREATED: 'MEMBER.ENQUIRY.CREATED',

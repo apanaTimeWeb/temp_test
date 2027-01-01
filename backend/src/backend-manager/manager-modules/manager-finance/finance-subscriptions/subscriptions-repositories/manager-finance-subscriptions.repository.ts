@@ -170,6 +170,7 @@ export class ManagerFinanceSubscriptionsRepository {
         ? `Subscription renewed (${input.months} month(s)) | Coupon:${appliedCouponCode}`
         : `Subscription renewed (${input.months} month(s))`,
       planName: plan.name, periodStart: newStart, periodEnd: newEnd,
+      receivableSettledMinor: priorDueReductionBig, discountMinor: discountBig,
     });
     await recordSubscriptionAuditAndOutbox(manager, {
       actor, libraryId, resourceId: id, operation: 'FINANCE_SUBSCRIPTION_RENEWED',
@@ -238,6 +239,15 @@ export class ManagerFinanceSubscriptionsRepository {
       { eventType: MANAGER_SUBSCRIPTIONS_EVENTS.UPDATED, aggregateId: id, payload: { memberId: sub.member_id, branchId: sub.branch_id, newPlanId: plan.id, newPlanName: plan.name, newShiftId: shift.id, newShiftName: shift.name, netPayableMinor: Number(payableBig) } },
     ];
     if (payableBig > 0n) {
+      const lockedUpgradeDay = (await manager.query(
+        `SELECT id FROM public.admin_daily_settlements
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+            AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, sub.branch_id, input.businessDate.slice(0, 10)],
+      )) as Array<{ id: string }>;
+      if (lockedUpgradeDay.length > 0) {
+        throw new ManagerFinanceSubscriptionsConflictException('Daily settlement for this date is APPROVED and locked; upgrade payments cannot be recorded.');
+      }
       const receivedBy = await resolveSubscriptionActorDisplayName(manager, libraryId, actor.actorId);
       const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
         libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-UPG',

@@ -47,7 +47,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-48">
           <Search size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
-          <input
+          <input id="adm-members-directory-member-table-toolbar-search-query" name="adm-members-directory-member-table-toolbar-search-query"
             maxLength={100}
             type="search"
             value={searchQuery}
@@ -118,7 +118,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
 
           <div className="relative flex items-center">
             <IndianRupee size={13} className="absolute start-2.5 text-success-text pointer-events-none" aria-hidden="true" />
-            <select value={feeFilter} onChange={(e) => onFeeFilterChange(e.target.value as 'all' | 'Paid' | 'Due')} aria-label="Filter by fee status" className="min-h-11 rounded-xl border border-border bg-input ps-7 pe-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
+            <select id="adm-members-directory-member-table-toolbar-fee-filter" name="adm-members-directory-member-table-toolbar-fee-filter" value={feeFilter} onChange={(e) => onFeeFilterChange(e.target.value as 'all' | 'Paid' | 'Due')} aria-label="Filter by fee status" className="min-h-11 rounded-xl border border-border bg-input ps-7 pe-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
               <option value="all">All Fees</option>
               <option value="Paid">Paid</option>
               <option value="Due">Due Fee</option>

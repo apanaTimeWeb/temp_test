@@ -284,7 +284,7 @@
     border-radius: 3px;
     white-space: nowrap;
     background: linear-gradient(135deg, var(--color-page), var(--color-card));
-    color: var(--color-surface-zebra);
+    color: var(--color-text-primary);
     text-transform: uppercase;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(245, 232, 200, 0.3);
@@ -404,7 +404,7 @@
     border-radius: 3px;
     background: linear-gradient(135deg, rgba(226, 232, 240, 0.25), rgba(226, 232, 240, 0.06));
     border: 1px solid rgba(245, 232, 200, 0.45);
-    color: var(--color-surface-zebra);
+    color: var(--color-text-primary);
     margin-bottom: 2px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
     white-space: nowrap;
@@ -592,7 +592,7 @@
   }
   .mgr-students-theme .fy-validity-expiry,
   .fy-validity-expiry {
-    color: var(--color-surface-zebra) !important;
+    color: var(--color-text-primary) !important;
     text-shadow: 0 0 8px rgba(245, 232, 200, 0.5);
   }
   .mgr-students-theme .fy-validity-arrow,
@@ -1013,7 +1013,7 @@
     font-weight: 900;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-surface-zebra);
+    color: var(--color-text-primary);
     margin-bottom: 3px;
   }
   .mgr-students-theme .fy-back-card-title-cyan,
@@ -1121,7 +1121,7 @@
   .fy-lost-title {
     font-size: 6.5px;
     font-weight: 900;
-    color: var(--color-surface-zebra);
+    color: var(--color-text-primary);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }

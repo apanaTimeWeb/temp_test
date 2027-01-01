@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-financial-reports (Rule 117).
 // FLOW: AdminAccountingFinancialReportsQueryController -> admin-accounting-financial-reports-rag.mapper.ts -> sanitized output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminAccountingFinancialReportsRagDocument {
   readonly id: string;
   readonly source: 'admin-accounting-financial-reports';
@@ -12,17 +14,23 @@ export interface AdminAccountingFinancialReportsRagDocument {
 const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordhash', 'token', 'accesstoken',
   'refreshtoken', 'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode',
-  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
   'userid', 'user_id', 'actorid', 'actor_id', 'memberid', 'member_id', 'staffid', 'staff_id',
   'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name',
 ]);
 
+function redactInlinePii(text: string): string { return redactRagInlinePii(text); }
+
 function scrubRagValue(value: unknown, depth = 0): unknown {
-  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (depth > 4) return undefined;
+  if (typeof value === 'string') return redactInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v), depth + 1);
+    }
   }
   return out;
 }
@@ -33,7 +41,7 @@ export function mapAdminAccountingFinancialReportsToRag(item: unknown, index = 0
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const start = typeof rec.startDate === 'string' && rec.startDate ? rec.startDate : 'ALL';
   const end = typeof rec.endDate === 'string' && rec.endDate ? rec.endDate : 'ALL';
-  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-accounting-financial-reports-${start}-${end}-${String(index)}`;
+  const id = sanitizeRagId(rec.id, `admin-accounting-financial-reports-${start}-${end}-${String(index)}`);
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||

@@ -11,7 +11,7 @@ export class SuperadminNotificationsTemplatesRagMapper {
     document: string;
   } {
     const lines = records.map(
-      (r, i) => `${i + 1}. [${r.id}] ${r.name} (priority=${r.defaultPriority}) - ${r.description}`,
+      (r, i) => `${i + 1}. [template-${i + 1}] ${r.name} (priority=${r.defaultPriority}) - ${r.description}`,
     );
     return {
       format: 'rag',

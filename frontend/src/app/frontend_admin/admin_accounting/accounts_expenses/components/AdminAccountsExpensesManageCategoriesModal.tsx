@@ -162,6 +162,8 @@ export function AdminAccountsExpensesManageCategoriesModal({
                     {isEditing ? (
                       <div className="flex flex-1 items-center gap-2">
                         <input
+                          id={`admin-expense-cat-edit-${cat.id}`}
+                          name={`expenseCategoryEdit_${cat.id}`}
                           type="text"
                           maxLength={80}
                           value={editingName}

@@ -153,7 +153,7 @@ export function AdminSeatFormModal({
           {!editingSeat && (
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-text-secondary">{t('branch')}</span>
-              <select
+              <select id="adm-seat-form-modal-branch-id" name="adm-seat-form-modal-branch-id"
                 value={branchId}
                 onChange={(e) => { setBranchId(e.target.value); setShiftId(''); }}
                 aria-label={t('branch')}
@@ -171,7 +171,7 @@ export function AdminSeatFormModal({
 
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold text-text-secondary">{t('seatNumber')}</span>
-            <input
+            <input id="adm-seat-form-modal-seat-code" name="adm-seat-form-modal-seat-code"
               type="text"
               maxLength={32}
               value={seatCode}
@@ -184,7 +184,7 @@ export function AdminSeatFormModal({
 
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold text-text-secondary">{t('zoneFloorLabel')}</span>
-            <input
+            <input id="adm-seat-form-modal-zone-label" name="adm-seat-form-modal-zone-label"
               type="text"
               maxLength={64}
               value={zoneLabel}
@@ -196,7 +196,7 @@ export function AdminSeatFormModal({
 
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold text-text-secondary">{t('shiftOptionalLabel')}</span>
-            <select
+            <select id="adm-seat-form-modal-shift-id" name="adm-seat-form-modal-shift-id"
               value={shiftId}
               disabled={isOccupied}
               onChange={(e) => setShiftId(e.target.value)}
@@ -215,7 +215,7 @@ export function AdminSeatFormModal({
 
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold text-text-secondary">{t('status')}</span>
-            <select
+            <select id="adm-seat-form-modal-field" name="adm-seat-form-modal-field"
               value={isOccupied ? 'Occupied' : status}
               disabled={isOccupied}
               onChange={(e) => setStatus(e.target.value as SeatStatus)}
@@ -236,7 +236,7 @@ export function AdminSeatFormModal({
 
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold text-text-secondary">{t('maintenanceNoteLabel')}</span>
-            <input
+            <input id="adm-seat-form-modal-maintenance-note" name="adm-seat-form-modal-maintenance-note"
               type="text"
               maxLength={255}
               value={maintenanceNote}

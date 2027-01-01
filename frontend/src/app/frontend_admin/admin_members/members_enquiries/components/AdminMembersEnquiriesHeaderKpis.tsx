@@ -87,9 +87,9 @@ export function AdminMembersEnquiriesHeaderKpis({
             </div>
             {timeRange === 'custom' && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <input maxLength={100} type="date" value={customStartDate} onChange={(e) => onChangeStartDate(e.target.value)} aria-label={tOr('DATE_START_ARIA', 'Start date')} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input id="adm-members-enquiries-header-kpis-custom-start-date" name="adm-members-enquiries-header-kpis-custom-start-date" maxLength={100} type="date" value={customStartDate} onChange={(e) => onChangeStartDate(e.target.value)} aria-label={tOr('DATE_START_ARIA', 'Start date')} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
                 <span className="text-text-secondary">{tOr('DATE_TO', 'to')}</span>
-                <input maxLength={100} type="date" value={customEndDate} onChange={(e) => onChangeEndDate(e.target.value)} aria-label={tOr('DATE_END_ARIA', 'End date')} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input id="adm-members-enquiries-header-kpis-custom-end-date" name="adm-members-enquiries-header-kpis-custom-end-date" maxLength={100} type="date" value={customEndDate} onChange={(e) => onChangeEndDate(e.target.value)} aria-label={tOr('DATE_END_ARIA', 'End date')} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
               </div>
             )}
           </div>

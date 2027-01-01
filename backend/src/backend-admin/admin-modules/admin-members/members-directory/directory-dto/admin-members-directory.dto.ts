@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsIn, IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
   ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY,
@@ -76,6 +76,7 @@ export class AdminMembersDirectoryCreateDto {
 
   @ApiPropertyOptional({ default: ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY })
   @IsOptional() @IsString() @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   declare currency?: string;
 }
 

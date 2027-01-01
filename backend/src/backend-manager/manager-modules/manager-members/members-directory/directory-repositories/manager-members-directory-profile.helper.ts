@@ -62,6 +62,7 @@ export async function resolveBranchScopedMemberRefs(
       [libraryId, dto.type.trim(), branchId],
     )) as Array<{ id: string }>;
     planId = rows[0]?.id ?? null;
+    if (!planId) throw new ManagerMembersDirectoryConflictException(`Membership plan "${dto.type.trim()}" was not found for this branch`);
   }
 
   let shiftId: string | null = null;
@@ -81,6 +82,7 @@ export async function resolveBranchScopedMemberRefs(
         [libraryId, branchId, token, `%${escaped}%`],
       )) as Array<{ id: string }>;
       if (rows[0]?.id && !resolvedIds.includes(rows[0].id)) resolvedIds.push(rows[0].id);
+      if (!rows[0]?.id) throw new ManagerMembersDirectoryConflictException(`Shift "${token}" was not found for this branch`);
     }
     shiftId = resolvedIds[0] ?? null;
     additionalShiftIds.push(...resolvedIds.slice(1));
@@ -95,29 +97,21 @@ export async function resolveBranchScopedMemberRefs(
         LIMIT 1 FOR UPDATE`,
       [libraryId, branchId, dto.seat.trim()],
     )) as Array<{ id: string; status: string }>;
-    if (rows[0] && rows[0].status !== 'FREE') {
+    if (!rows[0]) throw new ManagerMembersDirectoryConflictException(`Seat "${dto.seat.trim()}" was not found in this branch`);
+    if (rows[0].status !== 'FREE') {
       const requestedShiftIds = [shiftId, ...additionalShiftIds].filter((x): x is string => Boolean(x));
       if (requestedShiftIds.length > 0 && (rows[0].status === 'OCCUPIED' || rows[0].status === 'EXPIRING')) {
-        const clashes = (await manager.query(
-          `SELECT m.name, sh.name AS shift_name FROM public.admin_members m
-             LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-            WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.seat_id = $3::uuid
-              AND m.id <> $5::uuid
-              AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL
-              AND (m.shift_id = ANY($4::uuid[]) OR COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]) && $4::uuid[])
-            LIMIT 1`,
-          [libraryId, branchId, rows[0].id, requestedShiftIds, memberId],
-        )) as Array<{ name: string; shift_name: string | null }>;
-        if (clashes[0]) {
-          throw new ManagerMembersDirectoryConflictException(
-            `Seat ${dto.seat.trim()} is already occupied in ${clashes[0].shift_name ?? 'selected shift'} by ${clashes[0].name}. Choose a vacant seat.`,
-          );
-        }
+        await assertProfileSeatShiftsCompatible(manager, libraryId, branchId, rows[0].id, memberId, requestedShiftIds, dto.seat.trim());
       } else if (rows[0].id !== currentSeatId) {
         throw new ManagerMembersDirectoryConflictException('Target seat is not available');
       }
     }
-    seatId = rows[0]?.id ?? null;
+    seatId = rows[0].id;
+  } else if (!clearSeat && hasShiftUpdate && currentSeatId) {
+    const requestedShiftIds = [shiftId, ...additionalShiftIds].filter((x): x is string => Boolean(x));
+    if (requestedShiftIds.length > 0) {
+      await assertProfileSeatShiftsCompatible(manager, libraryId, branchId, currentSeatId, memberId, requestedShiftIds, 'current seat');
+    }
   }
 
   const clearLocker = Boolean(dto.clearLocker) || dto.locker?.trim().toLowerCase() === 'none';
@@ -129,13 +123,71 @@ export async function resolveBranchScopedMemberRefs(
         LIMIT 1 FOR UPDATE`,
       [libraryId, branchId, dto.locker.trim()],
     )) as Array<{ id: string; status: string }>;
-    if (rows[0] && rows[0].id !== currentLockerId && rows[0].status !== 'FREE') {
+    if (!rows[0]) throw new ManagerMembersDirectoryConflictException(`Locker "${dto.locker.trim()}" was not found in this branch`);
+    if (rows[0].id !== currentLockerId && rows[0].status !== 'FREE') {
       throw new ManagerMembersDirectoryConflictException('Target locker is not available');
     }
-    lockerId = rows[0]?.id ?? null;
+    lockerId = rows[0].id;
   }
 
   return { planId, shiftId, additionalShiftIds, hasShiftUpdate, seatId, lockerId, clearSeat, clearLocker };
+}
+
+function isProfileFullDay(name?: string | null): boolean {
+  return Boolean(name && /\bfull[\s_-]*day\b|\b24\s*(?:h|hr|hour)/i.test(name));
+}
+
+function parseProfileMinutes(t?: string | null): number | null {
+  const m = String(t ?? '').trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+function profileShiftIntervals(start?: string | null, end?: string | null): Array<[number, number]> {
+  const s = parseProfileMinutes(start), e = parseProfileMinutes(end);
+  if (s === null || e === null) return [];
+  if (s === e) return [[0, 1440]];
+  return e > s ? [[s, e]] : [[s, 1440], [0, e]];
+}
+
+function profileShiftsOverlap(aStart?: string | null, aEnd?: string | null, bStart?: string | null, bEnd?: string | null): boolean {
+  const a = profileShiftIntervals(aStart, aEnd), b = profileShiftIntervals(bStart, bEnd);
+  return a.some(([s1, e1]) => b.some(([s2, e2]) => s1 < e2 && s2 < e1));
+}
+
+async function assertProfileSeatShiftsCompatible(
+  manager: EntityManager, libraryId: string, branchId: string, seatId: string, memberId: string, requestedShiftIds: string[], seatLabel: string,
+): Promise<void> {
+  const occRows = (await manager.query(
+    `SELECT m.name, m.shift_id::text AS shift_id, m.additional_shift_ids AS extra_ids, sh.name AS shift_name, sh.start_time, sh.end_time
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.seat_id = $3::uuid
+        AND m.id <> $4::uuid AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL`,
+    [libraryId, branchId, seatId, memberId],
+  )) as Array<{ name: string; shift_id: string | null; extra_ids: string[] | null; shift_name: string | null; start_time?: string | null; end_time?: string | null }>;
+  if (occRows.length === 0) return;
+  const allIds = Array.from(new Set([...requestedShiftIds, ...occRows.flatMap((o) => [o.shift_id, ...(o.extra_ids ?? [])]).filter(Boolean) as string[]]));
+  const metaRows = (await manager.query(
+    `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+    [libraryId, branchId, allIds],
+  )) as Array<{ id: string; name?: string | null; start_time?: string | null; end_time?: string | null }>;
+  const metaMap = new Map(metaRows.map((s) => [s.id.toLowerCase(), s]));
+  for (const reqId of requestedShiftIds) {
+    const reqMeta = metaMap.get(reqId.toLowerCase());
+    for (const occ of occRows) {
+      const occIds = Array.from(new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]));
+      if (isProfileFullDay(reqMeta?.name) || occIds.some((id) => id.toLowerCase() === reqId.toLowerCase())) {
+        throw new ManagerMembersDirectoryConflictException(`Seat ${seatLabel} is already occupied in ${occ.shift_name ?? 'selected shift'} by ${occ.name}. Choose a vacant seat.`);
+      }
+      for (const occId of occIds) {
+        const om = metaMap.get(occId.toLowerCase());
+        if (isProfileFullDay(om?.name ?? occ.shift_name) || profileShiftsOverlap(reqMeta?.start_time, reqMeta?.end_time, om?.start_time ?? occ.start_time, om?.end_time ?? occ.end_time)) {
+          throw new ManagerMembersDirectoryConflictException(`Seat ${seatLabel} is already occupied in an overlapping shift (${om?.name ?? occ.shift_name ?? 'active'}) by ${occ.name}. Choose a vacant seat.`);
+        }
+      }
+    }
+  }
 }
 
 export async function swapMemberSeats(
@@ -147,11 +199,22 @@ export async function swapMemberSeats(
   if (!ctx?.clearSeat && (!effectiveNew || effectiveNew === oldSeatId)) return [];
   const events: OutboxEvent[] = [];
   if (oldSeatId && oldSeatId !== effectiveNew) {
-    await manager.query(
-      `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
-      [libraryId, branchId, oldSeatId],
-    );
+    const remainingRows = (await manager.query(
+      `SELECT 1 AS ok FROM public.admin_members
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid
+          AND ($4::uuid IS NULL OR id <> $4::uuid)
+          AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, branchId, oldSeatId, ctx?.memberId ?? null],
+    )) as Array<{ ok: number }>;
+    if (remainingRows.length === 0) {
+      await manager.query(
+        `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, branchId, oldSeatId],
+      );
+      events.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.SEAT_STATUS_UPDATED, aggregateId: oldSeatId, payload: { branchId, status: 'FREE' } });
+    }
     if (ctx) {
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
@@ -163,7 +226,6 @@ export async function swapMemberSeats(
         [libraryId, branchId, ctx.businessDate, ctx.memberId],
       );
     }
-    events.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.SEAT_STATUS_UPDATED, aggregateId: oldSeatId, payload: { branchId, status: 'FREE' } });
   }
   if (effectiveNew && effectiveNew !== oldSeatId) {
     await manager.query(

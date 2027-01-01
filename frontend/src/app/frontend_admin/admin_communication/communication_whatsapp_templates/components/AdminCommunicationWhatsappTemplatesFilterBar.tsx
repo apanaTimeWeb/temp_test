@@ -51,6 +51,8 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
         <div className="flex flex-wrap items-center gap-2">
           {onDispatchModeChange && (
             <select
+              id="admin-wa-templates-dispatch-mode"
+              name="dispatchMode"
               data-testid="admin_communication-templates-dispatch-mode"
               aria-label={t('WHATSAPP_FILTER_DISPATCH_MODE')}
               value={dispatchMode}
@@ -65,6 +67,8 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
           <div className="relative min-w-60">
             <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
+              id="admin-wa-templates-search"
+              name="search"
               maxLength={100}
               type="text"
               placeholder={t('WHATSAPP_SEARCH_TEMPLATES_PLACEHOLDER')}

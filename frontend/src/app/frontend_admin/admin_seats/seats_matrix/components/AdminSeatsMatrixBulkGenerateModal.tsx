@@ -6,7 +6,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Armchair, Building2, Layers, Plus, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -34,17 +34,23 @@ export default function AdminSeatsMatrixBulkGenerateModal({
     : defaultBranchName
       ? [{ id: defaultBranchName, name: defaultBranchName }]
       : [];
+  const wasOpenRef = useRef(false);
   const firstBranchName = availableBranches[0]?.name ?? defaultBranchName;
   const [selectedBranch, setSelectedBranch] = useState(defaultBranchName || firstBranchName);
-  useEffect(() => {
-    if (isOpen) {
-      setSelectedBranch(defaultBranchName || firstBranchName);
-    }
-  }, [isOpen, defaultBranchName, firstBranchName]);
   const [prefix, setPrefix] = useState('');
   const [startNumStr, setStartNumStr] = useState('1');
   const [endNumStr, setEndNumStr] = useState('50');
   const [defaultStatus, setDefaultStatus] = useState<DefaultSeatStatus>('free');
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      setSelectedBranch(defaultBranchName || firstBranchName);
+      setPrefix('');
+      setStartNumStr('1');
+      setEndNumStr('50');
+      setDefaultStatus('free');
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, defaultBranchName, firstBranchName]);
 
   const startNum = startNumStr.trim() === '' ? NaN : Number(startNumStr);
   const endNum = endNumStr.trim() === '' ? NaN : Number(endNumStr);

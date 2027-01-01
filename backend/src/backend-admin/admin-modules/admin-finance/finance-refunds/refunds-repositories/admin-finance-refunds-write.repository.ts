@@ -34,13 +34,29 @@ const RETURNING_REFUND_COLS = `
   payment_id::text AS payment_id, security_deposit_id::text AS security_deposit_id,
   exit_date, deposit_held_minor::text AS deposit_held_minor,
   deduction_amount_minor::text AS deduction_amount_minor, refund_amount_minor::text AS refund_amount_minor,
-  currency, reason, payment_method, rejection_reason, transaction_utr, beneficiary_account, receipt_number, notes, processed_date,
+  currency, reason, payment_method, rejection_reason, transaction_utr, beneficiary_account, receipt_number, notes, processed_date::text AS processed_date,
   status::text AS status, processed_by, created_at`;
 
 export async function insertRefundRecord(
   manager: EntityManager,
   input: RefundCreateInput,
 ): Promise<AdminFinanceRefundDomain> {
+  const tzRows = (await manager.query(
+    `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+       FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+    [input.libraryId],
+  )) as Array<{ tenant_today?: string | null }>;
+  const lockDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const lockedDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [input.libraryId, input.branchId, lockDate],
+  )) as Array<{ id: string }>;
+  if (lockedDayRows.length > 0) {
+    throw new AdminFinanceRefundsConflictException('Daily settlement for this date is APPROVED and locked; refunds cannot be created.');
+  }
+  const resolvedActor = await resolveRefundActorDisplayName(manager, input.libraryId, input.processedBy);
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_refunds
@@ -65,12 +81,28 @@ export async function insertRefundRecord(
         input.currency,
         input.reason,
         input.paymentMethod,
-        input.processedBy,
+        resolvedActor,
       ],
     ),
   ) as RefundSqlRow[];
   if (!rows[0]) throw new AdminFinanceRefundsTransactionFailedException();
   return mapRefundRow(rows[0]);
+}
+
+async function resolveRefundActorDisplayName(manager: EntityManager, libraryId: string, rawActor: string | null | undefined): Promise<string> {
+  const raw = rawActor?.trim() ?? '';
+  if (!raw) return 'Admin';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) return raw.slice(0, 120);
+  const staff = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS name FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL AND (id = $2::uuid OR master_user_id = $2::uuid) LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ name?: string | null }>;
+  if (staff[0]?.name) return staff[0].name.slice(0, 120);
+  const users = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [raw],
+  )) as Array<{ name?: string | null }>;
+  return users[0]?.name?.slice(0, 120) || 'Admin';
 }
 
 export async function updateRefundRecordAndLedger(
@@ -80,6 +112,7 @@ export async function updateRefundRecordAndLedger(
   input: RefundStatusUpdateInput,
   branchId?: string,
 ): Promise<AdminFinanceRefundDomain | null> {
+  const resolvedActor = await resolveRefundActorDisplayName(manager, libraryId, input.processedBy);
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_refunds
@@ -109,7 +142,7 @@ export async function updateRefundRecordAndLedger(
           AND status::text NOT IN ('PROCESSED', 'DISBURSED', 'REJECTED')
           AND deleted_at IS NULL
         RETURNING ${RETURNING_REFUND_COLS}`,
-      [libraryId, refundId, input.status, input.processedBy, input.rejectionReason, branchId ?? null, input.paymentMethod, input.transactionUtr ?? null, input.beneficiaryAccount ?? null, input.receiptNumber ?? null, input.notes ?? null],
+      [libraryId, refundId, input.status, resolvedActor, input.rejectionReason, branchId ?? null, input.paymentMethod, input.transactionUtr ?? null, input.beneficiaryAccount ?? null, input.receiptNumber ?? null, input.notes ?? null],
     ),
   ) as RefundSqlRow[];
   if (!rows[0]) return null;
@@ -120,8 +153,24 @@ export async function updateRefundRecordAndLedger(
          FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
       [libraryId],
     )) as Array<{ tenant_today?: string | null }>;
-    const entryDate = (settled.processed_date ? String(settled.processed_date).slice(0, 10) : null)
+    const rawProcessedDate = settled.processed_date as unknown;
+    const processedIso =
+      typeof rawProcessedDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawProcessedDate)
+        ? rawProcessedDate.slice(0, 10)
+        : rawProcessedDate instanceof Date && !Number.isNaN(rawProcessedDate.getTime())
+          ? `${rawProcessedDate.getFullYear()}-${String(rawProcessedDate.getMonth() + 1).padStart(2, '0')}-${String(rawProcessedDate.getDate()).padStart(2, '0')}`
+          : null;
+    const entryDate = processedIso
       || (tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10));
+    const lockedDayRows = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, settled.branch_id, entryDate],
+    )) as Array<{ id: string }>;
+    if (lockedDayRows.length > 0) {
+      throw new AdminFinanceRefundsConflictException('Daily settlement for this date is APPROVED and locked; refund cannot be disbursed.');
+    }
     const pmUpper = (input.paymentMethod ?? settled.payment_method ?? '').toUpperCase();
     const creditAccount = pmUpper.includes('UPI')
       ? 'UPI_CLEARING'
@@ -211,9 +260,9 @@ export async function updateRefundRecordAndLedger(
       const sumRefRows = (await manager.query(
         `SELECT COALESCE(SUM(refund_amount_minor), 0)::text AS refunded_minor
            FROM public.admin_refunds
-          WHERE library_id = $1::uuid AND payment_id = $2::uuid
+          WHERE library_id = $1::uuid AND branch_id = $3::uuid AND payment_id = $2::uuid
             AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL`,
-        [libraryId, settled.payment_id],
+        [libraryId, settled.payment_id, settled.branch_id],
       )) as Array<{ refunded_minor: string }>;
       const totalRefMinor = BigInt(sumRefRows[0]?.refunded_minor ?? settled.refund_amount_minor);
       const updatedPay = extractReturningRows(await manager.query(
@@ -225,11 +274,11 @@ export async function updateRefundRecordAndLedger(
                 END,
                 revision = revision + 1,
                 updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND id = $2::uuid
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid
             AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')
             AND deleted_at IS NULL
           RETURNING id::text AS id, status::text AS status, coupon_id::text AS coupon_id, period_start::text AS period_start, period_end::text AS period_end`,
-        [libraryId, settled.payment_id, totalRefMinor.toString()],
+        [libraryId, settled.payment_id, totalRefMinor.toString(), settled.branch_id],
       )) as Array<{ id: string; status?: string; coupon_id?: string | null; period_start?: string | null; period_end?: string | null }>;
       const isFullRefund = updatedPay[0]?.status === 'REFUNDED';
       if (isFullRefund && updatedPay[0]?.coupon_id) {

@@ -127,8 +127,14 @@ export async function allocateMatrixSeatRecord(
         `UPDATE public.admin_seats
             SET status = CASE WHEN status IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum) THEN status ELSE 'FREE'::public.admin_seats_status_enum END,
                 revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
-        [libraryId, seat.branch_id, existingMember.seat_id],
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM public.admin_members o
+               WHERE o.library_id = $1::uuid AND o.branch_id = $2::uuid AND o.seat_id = $3::uuid
+                 AND o.id <> $4::uuid
+                 AND o.status::text IN ('ACTIVE', 'PENDING', 'SUSPENDED') AND o.deleted_at IS NULL
+            )`,
+        [libraryId, seat.branch_id, existingMember.seat_id, memberId],
       );
     }
     if (resolvedLockerId && existingMember.locker_id && existingMember.locker_id !== resolvedLockerId) {
@@ -144,7 +150,7 @@ export async function allocateMatrixSeatRecord(
           SET name = $3, member_code = COALESCE($4, member_code), phone = COALESCE($5, phone),
               seat_id = $6::uuid, shift_id = COALESCE($7::uuid, shift_id), plan_id = COALESCE($8::uuid, plan_id),
               locker_id = COALESCE($9::uuid, locker_id),
-              expiry_date = COALESCE($10::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $11::text))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
+              expiry_date = COALESCE($10::date, expiry_date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $11::text))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
               status = 'ACTIVE'::public.admin_members_status_enum, updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, memberId, input.studentName.trim(), cleanCode, cleanPhone, seat.id, resolvedShiftId, resolvedPlanId, resolvedLockerId, input.expiryDate?.trim() || null, ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE],

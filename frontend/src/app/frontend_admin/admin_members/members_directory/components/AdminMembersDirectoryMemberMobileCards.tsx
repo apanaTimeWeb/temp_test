@@ -53,6 +53,8 @@ export default function AdminMembersDirectoryMemberMobileCards({
             <div className="flex items-start gap-2.5 min-w-0">
               {onToggleSelectOne && (
                 <input
+                  id={`admin-dir-mobile-select-${member.id}`}
+                  name={`selectMemberMobile_${member.id}`}
                   type="checkbox"
                   className="mt-1 h-4 w-4 rounded border-border bg-input text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring"
                   checked={selectedIds.includes(member.id)}

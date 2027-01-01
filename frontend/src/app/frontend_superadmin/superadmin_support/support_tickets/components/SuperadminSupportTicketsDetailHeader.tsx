@@ -94,7 +94,7 @@ export default function SuperadminSupportTicketsDetailHeader({
               {status}
             </span>
 
-            <select
+            <select id="sup-support-tickets-detail-header-priority" name="sup-support-tickets-detail-header-priority"
               aria-label={t('COPY.PRIORITY')}
               value={priority}
               onChange={(e) => setPriority(e.target.value as SuperadminSupportTicketPriority)}
@@ -196,7 +196,7 @@ export default function SuperadminSupportTicketsDetailHeader({
               <Clock size={12} className="text-success-text" />
               <span>{t('COPY.UPDATE_STATUS')}:</span>
             </span>
-            <select
+            <select id="sup-support-tickets-detail-header-status" name="sup-support-tickets-detail-header-status"
               aria-label="Ticket Status"
               className="flex-1 rounded-xl border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary outline-none hover:border-border-focus focus:border-border-focus motion-safe:transition-colors cursor-pointer shadow-xs"
               value={status}

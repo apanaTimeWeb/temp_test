@@ -154,6 +154,7 @@
         "paid": "Paid",
         "pending_96f608": "Pending",
         "overdue": "Overdue",
+        "broken": "Broken",
         "invoice_no": "Invoice No.",
         "no_invoices_found": "No invoices found.",
         "view": "View",

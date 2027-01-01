@@ -1,5 +1,7 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-finance-referrals (Rule 117).
+// RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII redaction for admin-finance-referrals (Rule 117).
 // FLOW: AdminFinanceReferralsQueryController -> admin-finance-referrals-rag.mapper.ts -> RAG output
+
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface AdminFinanceReferralsRagDocument {
   readonly id: string;
@@ -9,30 +11,40 @@ export interface AdminFinanceReferralsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'referrerPhone', 'referrerEmail', 'referrerCode', 'referrerName', 'referrer_name',
-  'referredMemberNames', 'mobile', 'contact', 'notes',
-  'studentUpi', 'student_upi', 'utrReference', 'utr_reference',
-  'authorizedBy', 'authorized_by', 'invoiceCreditNote', 'invoice_credit_note',
-  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
-  'referralId', 'referral_id', 'referrerMemberId', 'referrer_member_id', 'referredMemberId', 'referred_member_id',
-  'latestVoucher', 'latest_voucher',
-  'password', 'passwordHash', 'token', 'secret', 'apiKey', 'otp', 'aadhaar', 'pan',
-  'address', 'bankAccount', 'upiId', 'cardNumber',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'referrerphone', 'referreremail', 'referrercode', 'referrername', 'referrer_name',
+  'referredmembernames', 'referred_member_names', 'mobile', 'contact', 'notes',
+  'studentupi', 'student_upi', 'utrreference', 'utr_reference',
+  'authorizedby', 'authorized_by', 'invoicecreditnote', 'invoice_credit_note',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'referralid', 'referral_id', 'referrermemberid', 'referrer_member_id', 'referredmemberid', 'referred_member_id',
+  'latestvoucher', 'latest_voucher', 'seatcode', 'seat_code',
+  'password', 'passwordhash', 'token', 'secret', 'apikey', 'otp', 'aadhaar', 'pan',
+  'address', 'bankaccount', 'upiid', 'cardnumber',
 ]);
 
-export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFinanceReferralsRagDocument {
-  const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+function deepScrubReferralsRag(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(deepScrubReferralsRag);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (PII_KEYS_LOWER.has(k.toLowerCase()) || isCanonicalRagPiiKey(k)) continue;
+      out[k] = deepScrubReferralsRag(scrubRagPayload(v));
+    }
+    return out;
   }
-  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-finance-referrals-${String(index)}`;
+  return value;
+}
+
+export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFinanceReferralsRagDocument {
+  const metadata = deepScrubReferralsRag(item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+  const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `admin-finance-referrals-${String(index)}`);
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
+    redactRagInlinePii((typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-finance-referrals',

@@ -8,13 +8,10 @@ export interface SystemAuditLogRagChunk {
   readonly source: 'superadmin-system-audit-logs';
   readonly text: string;
   readonly metadata: {
-    readonly actorId: string;
     readonly action: string;
     readonly occurredAt: string;
     readonly outcome?: string;
     readonly resourceType?: string | null;
-    readonly resourceId?: string | null;
-    readonly libraryId?: string | null;
   };
 }
 
@@ -38,18 +35,15 @@ export class SuperadminSystemAuditLogsRagMapper {
       total: payload.total,
       page: payload.page,
       limit: payload.limit,
-      chunks: payload.items.map((item) => ({
-        id: `system-audit-log:${item.id}`,
+      chunks: payload.items.map((item, index) => ({
+        id: `system-audit-log-${index}`,
         source: 'superadmin-system-audit-logs',
-        text: `Audit event ${item.action} by actor ${item.actorId} at ${item.occurredAt}${item.outcome ? ` (${item.outcome})` : ''}.`,
+        text: `Audit event ${item.action} at ${item.occurredAt}${item.outcome ? ` (${item.outcome})` : ''}.`,
         metadata: {
-          actorId: item.actorId,
           action: item.action,
           occurredAt: item.occurredAt,
           ...(item.outcome !== undefined ? { outcome: item.outcome } : {}),
           ...(item.resourceType !== undefined ? { resourceType: item.resourceType } : {}),
-          ...(item.resourceId !== undefined ? { resourceId: item.resourceId } : {}),
-          ...(item.libraryId !== undefined ? { libraryId: item.libraryId } : {}),
         },
       })),
     };

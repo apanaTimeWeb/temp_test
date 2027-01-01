@@ -110,6 +110,7 @@ export class ManagerMembersDirectoryQueryController {
     const file = await this.service.downloadMemberPhoto(libraryId, id, extractVerifiedActor(req));
     const safeName = file.fileName.replaceAll(/[\r\n"\\]/g, '_').trim().slice(0, 120) || 'photo';
     res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
     res.send(file.buffer);

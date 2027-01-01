@@ -1,5 +1,5 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let mockPathname = '/admin/admin_dashboard';
 
@@ -20,7 +20,25 @@ vi.mock('@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/componen
 import { AdminShellRoute } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellRoute';
 
 describe('AdminShellRoute mobile navigation contract', () => {
-  beforeEach(() => { mockPathname = '/admin/admin_dashboard'; });
+  const originalLocation = window.location;
+  const mockReplace = vi.fn();
+
+  beforeEach(() => {
+    mockPathname = '/admin/admin_dashboard';
+    window.localStorage.clear();
+    mockReplace.mockReset();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, pathname: mockPathname, replace: mockReplace },
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: originalLocation,
+    });
+  });
 
   it('connects the header trigger, sidebar open state, and close action', () => {
     render(<AdminShellRoute><p>Dashboard content</p></AdminShellRoute>);
@@ -39,5 +57,32 @@ describe('AdminShellRoute mobile navigation contract', () => {
     render(<AdminShellRoute><p>Login content</p></AdminShellRoute>);
     expect(screen.getByText('Login content')).toBeTruthy();
     expect(screen.queryByTestId('admin-sidebar')).toBeNull();
+  });
+
+  it('redirects manager-only sessions away from /admin and unmounts the admin shell', async () => {
+    window.localStorage.setItem('auth_token_manager', 'mgr-token');
+    render(<AdminShellRoute><p>Dashboard content</p></AdminShellRoute>);
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/manager');
+    });
+    expect(screen.getByTestId('admin-shell-role-redirect')).toBeTruthy();
+    expect(screen.queryByTestId('admin-sidebar')).toBeNull();
+  });
+
+  it('redirects superadmin-only sessions away from /admin', async () => {
+    window.localStorage.setItem('auth_token_superadmin', 'sa-token');
+    render(<AdminShellRoute><p>Dashboard content</p></AdminShellRoute>);
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/superadmin');
+    });
+    expect(screen.queryByTestId('admin-sidebar')).toBeNull();
+  });
+
+  it('keeps the admin shell mounted when an admin session coexists with a manager session', () => {
+    window.localStorage.setItem('auth_token_admin', 'adm-token');
+    window.localStorage.setItem('auth_token_manager', 'mgr-token');
+    render(<AdminShellRoute><p>Dashboard content</p></AdminShellRoute>);
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('admin-sidebar')).toBeTruthy();
   });
 });

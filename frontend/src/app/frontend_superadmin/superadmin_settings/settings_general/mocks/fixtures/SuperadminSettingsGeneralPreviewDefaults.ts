@@ -24,7 +24,7 @@ export const SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS: SuperadminSettingsFormValues 
     weekendSchedule: 'REGULAR',
   },
   securityPolicy: {
-    minPasswordLength: 10,
+    minPasswordLength: 12,
     requireUppercase: true,
     requireNumbers: true,
     requireSpecialChars: true,

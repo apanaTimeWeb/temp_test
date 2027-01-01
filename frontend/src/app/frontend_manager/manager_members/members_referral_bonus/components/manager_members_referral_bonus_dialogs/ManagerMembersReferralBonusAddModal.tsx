@@ -21,6 +21,17 @@ interface ManagerMembersReferralBonusAddModalProps {
   nextId: string;
 }
 
+function toReferralCandidateOptions(
+  rows: readonly { id: string; name: string; phone?: string; seat?: string; status: string }[],
+): ComboboxOption[] {
+  return rows.map((s) => ({
+    value: `${s.name} (${s.id})`,
+    label: `${s.name} (${s.id})`,
+    subLabel: `Phone: ${s.phone || '—'} · Seat: ${s.seat || 'General'}`,
+    badge: s.status,
+  }));
+}
+
 export function ManagerMembersReferralBonusAddModal({
   isOpen,
   tenantScope,
@@ -63,15 +74,8 @@ export function ManagerMembersReferralBonusAddModal({
     for (const c of [...referrerCandidates, ...referredCandidates]) seen.set(c.memberUuid || c.id, c);
     return Array.from(seen.values());
   }, [referrerCandidates, referredCandidates]);
-  const toOpts = (rows: typeof referrerCandidates): ComboboxOption[] =>
-    rows.map((s) => ({
-      value: `${s.name} (${s.id})`,
-      label: `${s.name} (${s.id})`,
-      subLabel: `Phone: ${s.phone || '—'} · Seat: ${s.seat || 'General'}`,
-      badge: s.status,
-    }));
-  const referrerOptions = useMemo(() => toOpts(referrerCandidates), [referrerCandidates]);
-  const referredOptions = useMemo(() => toOpts(referredCandidates), [referredCandidates]);
+  const referrerOptions = useMemo(() => toReferralCandidateOptions(referrerCandidates), [referrerCandidates]);
+  const referredOptions = useMemo(() => toReferralCandidateOptions(referredCandidates), [referredCandidates]);
 
   if (!isOpen) return null;
 

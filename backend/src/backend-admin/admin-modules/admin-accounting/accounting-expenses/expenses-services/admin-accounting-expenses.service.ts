@@ -280,6 +280,17 @@ export class AdminAccountingExpensesService {
         ) {
           throw new AdminAccountingExpensesConflictException();
         }
+        if (dto.status === AdminExpenseApprovalStatus.APPROVED) {
+          const lockedDayRows = (await manager.query(
+            `SELECT id FROM public.admin_daily_settlements
+              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+                AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+            [validLibraryId, existing.branchId, String(existing.expenseDate).slice(0, 10)],
+          )) as Array<{ id: string }>;
+          if (lockedDayRows.length > 0) {
+            throw new AdminAccountingExpensesConflictException('Daily settlement for this date is APPROVED and locked; expenses cannot be approved.');
+          }
+        }
         const updated = await this.repository.approveOrReject(manager, validLibraryId, validId, dto.status, approverDisplay, dto.rejectionReason?.trim() ?? null, validBranchId);
         if (!updated) throw new AdminAccountingExpensesConflictException();
         const eventType = dto.status === AdminExpenseApprovalStatus.APPROVED ? ADMIN_ACCOUNTING_EXPENSES_EVENTS.APPROVED : ADMIN_ACCOUNTING_EXPENSES_EVENTS.REJECTED;

@@ -164,7 +164,7 @@ export default function AdminSupportTicketsPanel() {
 
           <div className="relative min-w-0 w-full sm:min-w-56 sm:w-auto">
             <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-            <input
+            <input id="adm-settings-support-tickets-panel-search-input" name="adm-settings-support-tickets-panel-search-input"
               maxLength={100}
               type="text"
               data-testid="admin_support-ticket-search-input"

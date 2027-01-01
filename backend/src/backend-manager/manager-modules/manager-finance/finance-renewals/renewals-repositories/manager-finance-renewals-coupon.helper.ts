@@ -115,12 +115,18 @@ export async function validateAndConsumeRenewalCouponTx(
     throw new ManagerFinanceRenewalsValidationException(`Coupon currency (${coupon.currency}) does not match renewal currency (${params.currency})`);
   }
 
+  if (coupon.discount_type === 'PERCENT' && Number(coupon.discount_value) >= 100) {
+    throw new ManagerFinanceRenewalsValidationException(`Coupon "${coupon.code}" has an invalid discount percentage (>= 100%)`);
+  }
   const authoritativeBig = computeRenewalCouponAmountBig(
     coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT',
     Number(coupon.discount_value),
     params.grossBig,
     coupon.currency || params.currency,
   );
+  if (authoritativeBig <= 0n) {
+    throw new ManagerFinanceRenewalsValidationException(`Coupon "${coupon.code}" provides zero discount for this renewal`);
+  }
   if (params.requestedDiscountBig > authoritativeBig) {
     throw new ManagerFinanceRenewalsValidationException('Requested discount exceeds validated coupon value');
   }

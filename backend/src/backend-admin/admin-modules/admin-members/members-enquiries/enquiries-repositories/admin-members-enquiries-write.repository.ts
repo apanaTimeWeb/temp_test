@@ -2,18 +2,10 @@
 // FLOW: AdminMembersEnquiriesRepository -> write.repository.ts -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
-
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-
-import {
-  ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE,
-  ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION,
-} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
+import { ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE, ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
 import { AdminMembersEnquiriesTransactionFailedException } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-exceptions/admin-members-enquiries.exceptions.js';
-import {
-  mapEnquiryRow,
-  mapFollowUpRow,
-} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
+import { mapEnquiryRow, mapFollowUpRow } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -114,7 +106,15 @@ export async function softDeleteEnquiryRecord(
       [libraryId, enquiryId, branchId ?? null],
     ),
   ) as Array<{ id: string }>;
-  return Boolean(rows[0]);
+  if (!rows[0]) return false;
+  await manager.query(
+    `UPDATE public.admin_enquiry_follow_ups
+        SET deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND enquiry_id = $2::uuid
+        AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
+    [libraryId, enquiryId, branchId ?? null],
+  );
+  return true;
 }
 
 export async function updateEnquiryStatusRecord(

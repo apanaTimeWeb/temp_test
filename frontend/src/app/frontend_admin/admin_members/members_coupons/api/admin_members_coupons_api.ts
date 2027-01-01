@@ -4,6 +4,7 @@ import type { AdminCouponsCoupon,AdminCouponsStatus } from '@/app/frontend_admin
 import { AdminCouponsApiRecordSchema,AdminCouponsApiResponseSchema } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { apiFetch } from '@/lib/api';
 import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+import { logger } from '@/lib/logger';
 import type { z } from 'zod';
 
 function toApiError(res: { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string }, fallback: string): ApiResponseError {
@@ -123,7 +124,8 @@ export async function fetchAdminCouponsKpis(branchId?: string): Promise<AdminCou
       exhausted: typeof d.exhausted === 'number' ? d.exhausted : 0,
       totalUsed: d.totalUsed,
     };
-  } catch {
+  } catch (err) {
+    logger.warn('Failed to fetch admin coupons KPIs', { branchId: branchId ?? 'all', error: err instanceof Error ? err.message : String(err) });
     return null;
   }
 }

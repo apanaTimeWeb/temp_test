@@ -203,7 +203,10 @@ export function buildAdminCommunicationWhatsappLogColumns(
       width: 150,
       sortable: false,
       cellRenderer: (p: DataGridCellParams<AdminCommunicationWhatsappLog>) => {
-        const err = typeof p.value === 'string' ? p.value.trim() : '';
+        const rawErr = typeof p.value === 'string' ? p.value.trim() : '';
+        const err = rawErr
+          .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')
+          .replace(/(?:\+?\d[\d\s\-()]{7,}\d)/g, '[REDACTED_PHONE]');
         if (err) {
           return (
             <div className="flex h-full items-center">

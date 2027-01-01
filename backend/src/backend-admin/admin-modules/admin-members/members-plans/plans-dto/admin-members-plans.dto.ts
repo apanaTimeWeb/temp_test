@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsISO4217CurrencyCode, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -33,6 +33,7 @@ export class AdminMembersPlanCreateDto {
   @IsOptional()
   @IsString()
   @Matches(PLAN_CURRENCY_RE)
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   declare currency?: string;
 
   @ApiProperty({ example: '1 Month', maxLength: 40 })

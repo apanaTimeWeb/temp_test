@@ -66,7 +66,11 @@ export default function AdminCouponsPage() {
     const sId = selectedBranch.id.trim().toLowerCase();
     return coupons.filter((c) => {
       const b = (c.branchApplicability ?? '').trim().toLowerCase();
-      return !b || b === 'all' || b === 'all branches' || b === sName || b === sId;
+      if (!b || b === 'all' || b === 'all branches') return true;
+      return b.split(',').some((tok) => {
+        const t = tok.trim();
+        return t === sName || t === sId;
+      });
     });
   }, [coupons, isAllBranches, selectedBranch]);
 

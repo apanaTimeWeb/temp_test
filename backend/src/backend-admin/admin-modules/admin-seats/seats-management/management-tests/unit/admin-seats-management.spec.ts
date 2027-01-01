@@ -121,7 +121,7 @@ describe('AdminSeatsManagement unit suite', () => {
     assert.equal(queries[0].sql.includes('admin_members_status_enum'), true);
     assert.equal(queries[0].sql.includes("ESCAPE '\\'"), true);
     assert.equal(queries[0].params.includes('%A\\%\\_1%'), true);
-    assert.equal(queries[1].sql.includes('ORDER BY s.seat_code ASC, s.id ASC'), true);
+    assert.equal(queries[1].sql.includes('s.seat_code ASC, s.id ASC'), true);
     assert.equal(queries[1].sql.includes('ORDER BY m.created_at DESC, m.id DESC'), true);
   });
 

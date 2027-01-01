@@ -281,7 +281,7 @@ export class AdminFinanceReferralsService {
         }
         const deleted = await this.repository.softDeleteReferral(manager, {
           libraryId: validLibraryId, referralId: validReferralId, referrerMemberId: existing.referrerMemberId,
-          bonusEarnedMinor: existing.bonusEarnedMinor, currency: existing.currency, branchId: validBranchId,
+          bonusEarnedMinor: existing.bonusEarnedMinor, currency: existing.currency, branchId: existing.branchId,
         });
         if (!deleted) throw new AdminFinanceReferralsConflictException('Referral could not be deleted due to concurrent redemption');
         await this.writeAuditAndOutbox(manager, {

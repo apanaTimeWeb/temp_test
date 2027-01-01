@@ -127,7 +127,7 @@ export function AdminStaffAttendancePage() {
             </div>
 
             {effectiveDateMode === 'custom' && (
-              <input
+              <input id="adm-staff-attendance-page-date" name="adm-staff-attendance-page-date"
                 type="date"
                 value={model.filters.selectedDate}
                 onChange={(e) => handleDateModeChange('custom', e.target.value)}

@@ -8,7 +8,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertTriangle, Building2, Trash2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export interface AdminLockersMatrixBulkDeleteModalProps {
   isOpen: boolean;
@@ -39,13 +39,15 @@ export function AdminLockersMatrixBulkDeleteModal({
   const [endNumStr, setEndNumStr] = useState('20');
   const [confirmText, setConfirmText] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !wasOpenRef.current) {
       setBranchId(defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? ''));
       setConfirmText('');
       setValidationError(null);
     }
+    wasOpenRef.current = isOpen;
   }, [isOpen, defaultBranchId, branches]);
 
   const startNum = startNumStr.trim() === '' ? NaN : Number(startNumStr);

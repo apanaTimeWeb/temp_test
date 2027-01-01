@@ -153,7 +153,7 @@ export async function queryMemberFormOptions(
             SELECT 1 FROM unnest(string_to_array(branch_applicability, ',')) AS tok
              WHERE NULLIF(LOWER(BTRIM(tok)), '') IS NOT NULL
                AND (
-                 LOWER(BTRIM(tok)) = LOWER(BTRIM($2))
+                 LOWER(BTRIM(tok)) = LOWER(BTRIM($2::text))
                  OR EXISTS (
                    SELECT 1 FROM public.branches b
                     WHERE b.library_id = $1::uuid

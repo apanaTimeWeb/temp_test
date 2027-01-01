@@ -72,10 +72,16 @@ export class SuperadminRestoreOperationsStoreRepository {
     },
   ): Promise<void> {
     const outboxId = randomUUID();
+    const rawLibUuid = toNullableUuid(input.libraryId);
+    let safeLibUuid: string | null = null;
+    if (rawLibUuid) {
+      const libRows = (await query(`SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1`, [rawLibUuid])) as Array<{ id: string }>;
+      safeLibUuid = libRows[0]?.id ?? null;
+    }
     await query(
       `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, device, detail, library_id, old_value, new_value, ip_address, created_at)
        VALUES ($1, $2, $3, $4, NOW(), 'SUCCESS', $5, $6::text, $7, NULL, NULL, $8, $9, NULL, $10::jsonb, NULL, NOW())`,
-      [randomUUID(), toNullableUuid(input.actorId), input.actorRole, input.operation, input.resourceType, input.resourceId, randomUUID(), input.detail, toNullableUuid(input.libraryId), JSON.stringify(input.newValue)],
+      [randomUUID(), toNullableUuid(input.actorId), input.actorRole, input.operation, input.resourceType, input.resourceId, randomUUID(), input.detail, safeLibUuid, JSON.stringify(input.newValue)],
     );
     await query(
       `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, published_at, attempt_count, status)

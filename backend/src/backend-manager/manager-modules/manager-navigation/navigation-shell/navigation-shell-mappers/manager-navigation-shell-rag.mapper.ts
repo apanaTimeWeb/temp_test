@@ -8,11 +8,15 @@ import type {
 import type { PortalEntitlementSnapshot } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
 function sanitizeText(value: string): string {
-  return value.replace(/\r?\n/g, ' ').trim();
+  return value
+    .replace(/\r?\n/g, ' ')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')
+    .replace(/(?:\+?\d[\d\s\-()]{7,}\d)/g, '[REDACTED_PHONE]')
+    .trim();
 }
 
 /**
- * Formats header notifications as concise markdown bullets without internal UUIDs.
+ * Formats header notifications as concise markdown bullets without internal UUIDs, branch names, or inline PII.
  * @param items - Scoped header notification items.
  * @returns Token-optimized markdown string.
  */
@@ -24,7 +28,7 @@ export function mapManagerNavigationNotificationsToRag(
   }
   const lines = items.map(
     (item) =>
-      `- [${item.isRead ? 'READ' : 'UNREAD'}] (${sanitizeText(item.priority).toUpperCase()} | ${sanitizeText(item.category)} | ${sanitizeText(item.branchName)}) ${sanitizeText(item.title)}: ${sanitizeText(item.message)}`,
+      `- [${item.isRead ? 'READ' : 'UNREAD'}] (${sanitizeText(item.priority).toUpperCase()} | ${sanitizeText(item.category)}) ${sanitizeText(item.title)}: ${sanitizeText(item.message)}`,
   );
   return ['# Manager Header Notifications', '', ...lines].join('\n');
 }

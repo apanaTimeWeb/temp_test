@@ -72,7 +72,7 @@ export const SuperadminIntegrationsOverviewGatewayGrid: React.FC<
             size={15}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
           />
-          <input maxLength={100}
+          <input id="sup-integrations-overview-gateway-grid-search-query" name="sup-integrations-overview-gateway-grid-search-query" maxLength={100}
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}

@@ -154,7 +154,7 @@ export function AdminStaffAttendanceCreateModal({ isOpen, onClose, onSuccess }: 
           </div>
           <div className="space-y-2">
             <label htmlFor="att-c-staff" className="block text-xs font-semibold text-text-secondary">Staff *</label>
-            <input type="text" value={staffSearch} onChange={(e) => setStaffSearch(e.target.value)} placeholder={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} aria-label={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-xs text-text-primary placeholder:text-text-secondary" />
+            <input id="att-c-staff-search" name="staffSearch" type="text" value={staffSearch} onChange={(e) => setStaffSearch(e.target.value)} placeholder={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} aria-label={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-xs text-text-primary placeholder:text-text-secondary" />
             <select id="att-c-staff" required value={staffId} onChange={(e) => setStaffId(e.target.value)} disabled={staffQuery.isLoading} className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary">
               <option value="">{staffQuery.isLoading ? tOr('CREATE_LOADING_STAFF', 'Loading staff...') : tOr('CREATE_SELECT_STAFF', 'Select staff member')}</option>
               {filteredStaff.map((s) => <option key={s.id} value={s.id}>{`${s.name}${s.staffCode ? ` (${s.staffCode})` : ''}${s.roleLabel ? ` · ${s.roleLabel}` : ''}`}</option>)}

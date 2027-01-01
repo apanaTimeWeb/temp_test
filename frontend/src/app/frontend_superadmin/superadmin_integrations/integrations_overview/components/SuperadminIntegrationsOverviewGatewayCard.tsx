@@ -115,6 +115,8 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
         {/* Active Toggle Switch */}
         <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-text-primary">
           <input
+            id={`sa-gateway-toggle-${gateway.id}`}
+            name={`gatewayEnabled_${gateway.id}`}
             type="checkbox"
             checked={gateway.isEnabled}
             disabled={isToggling}

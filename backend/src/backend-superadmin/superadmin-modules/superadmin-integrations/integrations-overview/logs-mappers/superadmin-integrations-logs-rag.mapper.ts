@@ -27,9 +27,9 @@ export class SuperadminIntegrationsLogsRagMapper {
       module: 'integrations-logs',
       generatedAt: new Date().toISOString(),
       totalRecords: records.length,
-      documents: records.map((record) => ({
-        id: record.id,
-        text: `Integration log ${record.id} for ${record.providerKey} returned HTTP ${record.statusCode} in ${record.latencyMs}ms at ${record.occurredAt}.`,
+      documents: records.map((record, index) => ({
+        id: `integration-log-${index}`,
+        text: `Integration log #${index + 1} for ${record.providerKey} returned HTTP ${record.statusCode} in ${record.latencyMs}ms at ${record.occurredAt}.`,
         metadata: {
           providerKey: record.providerKey,
           statusCode: record.statusCode,

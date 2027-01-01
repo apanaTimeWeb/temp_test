@@ -55,12 +55,8 @@ export function AdminFinancePaymentsPage() {
   const [modeFilter, setModeFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | AdminFinancePayment['mode']>('modeFilter', 'all', { validValues: ['all', 'cash', 'upi', 'card', 'bank', 'unknown'] });
   const [showDeleted, setShowDeleted] = useState(false), [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [timeRange, setTimeRange] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'today' | 'this_week' | 'this_month' | 'custom'>('timeRange', 'all', { validValues: ['all', 'today', 'this_week', 'this_month', 'custom'] });
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
-  const [receiptModalPayment, setReceiptModalPayment] = useState<AdminFinancePayment | null>(null);
-  const [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null);
-  const [ledgerTab, setLedgerTab] = useState<'payments' | 'fines'>('payments');
-
+  const [customStartDate, setCustomStartDate] = useState(''), [customEndDate, setCustomEndDate] = useState('');
+  const [receiptModalPayment, setReceiptModalPayment] = useState<AdminFinancePayment | null>(null), [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null), [ledgerTab, setLedgerTab] = useState<'payments' | 'fines'>('payments');
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const prevBranchRef = useRef<string | undefined>(selectedBranchId);
   useEffect(() => {
@@ -110,6 +106,7 @@ export function AdminFinancePaymentsPage() {
     const totalByCurr = new Map<string, number>();
     const digitalByCurr = new Map<string, number>();
     const lateFeeByCurr = new Map<string, number>();
+    let digitalCount = 0;
     for (const p of validPayments) {
       const curr = (p.currencyCode ?? 'INR').toUpperCase();
       const baseMajor = resolvePaymentMajorAmount(p.amount, curr, p.amountUnit ?? 'major');
@@ -118,12 +115,16 @@ export function AdminFinancePaymentsPage() {
       lateFeeByCurr.set(curr, (lateFeeByCurr.get(curr) ?? 0) + lateMajor);
       if (p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank') {
         digitalByCurr.set(curr, (digitalByCurr.get(curr) ?? 0) + baseMajor + lateMajor);
+        digitalCount += 1;
       }
     }
     const currencies = Array.from(totalByCurr.keys());
     const primaryCurrency = currencies[0] ?? 'INR';
     const primaryTotal = totalByCurr.get(primaryCurrency) ?? 0;
     const primaryDigital = digitalByCurr.get(primaryCurrency) ?? 0;
+    const digitalShare = currencies.length > 1
+      ? (validPayments.length > 0 ? Math.round((digitalCount / validPayments.length) * 100) : 0)
+      : (primaryTotal > 0 ? Math.round((primaryDigital / primaryTotal) * 100) : 0);
     const formatMap = (map: Map<string, number>): string =>
       currencies.length === 0
         ? formatAdminFinanceApiAmount(0, 'INR', 'major')
@@ -131,7 +132,7 @@ export function AdminFinancePaymentsPage() {
     return {
       totalCollected: formatMap(totalByCurr),
       validCount: validPayments.length,
-      digitalShare: primaryTotal > 0 ? Math.round((primaryDigital / primaryTotal) * 100) : 0,
+      digitalShare,
       totalLateFee: formatMap(lateFeeByCurr),
     };
   }, [branchScopedPayments]);
@@ -206,9 +207,9 @@ export function AdminFinancePaymentsPage() {
             </div>
             {timeRange === 'custom' && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <input type="date" value={customStartDate} onChange={(e) => { setCustomStartDate(e.target.value); setUrlTablePage0(0); }} aria-label={t('START_DATE')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input id="adm-finance-payments-page-custom-start-date" name="adm-finance-payments-page-custom-start-date" type="date" value={customStartDate} onChange={(e) => { setCustomStartDate(e.target.value); setUrlTablePage0(0); }} aria-label={t('START_DATE')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
                 <span className="text-text-secondary">{t('DATE_TO')}</span>
-                <input type="date" value={customEndDate} onChange={(e) => { setCustomEndDate(e.target.value); setUrlTablePage0(0); }} aria-label={t('END_DATE')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input id="adm-finance-payments-page-custom-end-date" name="adm-finance-payments-page-custom-end-date" type="date" value={customEndDate} onChange={(e) => { setCustomEndDate(e.target.value); setUrlTablePage0(0); }} aria-label={t('END_DATE')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </div>
             )}
           </div>
@@ -241,7 +242,7 @@ export function AdminFinancePaymentsPage() {
           <option value="unknown">{t('UNKNOWN_UNAVAILABLE')}</option>
         </select>
         <label className="flex min-h-11 items-center gap-2 text-xs text-text-secondary cursor-pointer select-none px-1">
-          <input type="checkbox" checked={showDeleted} onChange={(event) => { setShowDeleted(event.target.checked); setUrlTablePage0(0); }} className="rounded" />{t('SHOW_DELETED')}
+          <input id="adm-finance-payments-page-checkbox" name="adm-finance-payments-page-checkbox" type="checkbox" checked={showDeleted} onChange={(event) => { setShowDeleted(event.target.checked); setUrlTablePage0(0); }} className="rounded" />{t('SHOW_DELETED')}
         </label>
         {hasActiveFilters && <button type="button" onClick={() => { setSearch(''); setModeFilter('all'); setShowDeleted(false); setTimeRange('all'); setCustomStartDate(''); setCustomEndDate(''); setUrlTablePage0(0); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title={t('RESET_FILTERS')}>{t('RESET_FILTERS')}</button>}
         <div className="ms-auto flex flex-wrap items-center gap-2">

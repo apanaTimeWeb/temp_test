@@ -230,7 +230,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
           <div className="flex flex-col gap-2.5 flex-1 min-w-0 w-full sm:flex-row sm:flex-wrap sm:items-center">
             <div className="relative">
               <Filter size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-              <select
+              <select id="adm-seats-matrix-page-status-filter" name="adm-seats-matrix-page-status-filter"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(parseStatusFilter(e.target.value))}
                 aria-label="Filter seats by status"
@@ -247,7 +247,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
             <div className="relative flex-1 min-w-0 w-full sm:min-w-52 sm:max-w-sm">
               <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
-              <input
+              <input id="adm-seats-matrix-page-search-query" name="adm-seats-matrix-page-search-query"
                 maxLength={100}
                 type="text"
                 data-testid="admin_seat_matrix-search-input"

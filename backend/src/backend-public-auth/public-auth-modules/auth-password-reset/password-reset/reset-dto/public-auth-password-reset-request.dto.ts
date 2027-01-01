@@ -28,10 +28,10 @@ export class PublicAuthPasswordResetRequestDto {
   @Matches(/^\d{6}$/)
   declare otp: string;
 
-  /** New account password (8–128 chars, ≥1 uppercase, ≥1 digit); never logged or echoed. */
-  @ApiProperty({ example: 'NewSecret123', minLength: 8, maxLength: 128 })
+  /** New account password (12–128 chars, ≥1 uppercase, ≥1 digit); never logged or echoed. */
+  @ApiProperty({ example: 'NewSecret123!', minLength: 12, maxLength: 128 })
   @IsString()
-  @MinLength(8)
+  @MinLength(12)
   @MaxLength(128)
   @Matches(/[A-Z]/)
   @Matches(/[0-9]/)

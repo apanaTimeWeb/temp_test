@@ -107,6 +107,8 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
           <select
+            id="payroll-status-filter"
+            name="status"
             aria-label={t('FILTER_STATUS')}
             value={filters.statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -121,6 +123,8 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
           <div className="relative w-full sm:w-64">
             <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
+              id="payroll-search-input"
+              name="search"
               maxLength={100}
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}

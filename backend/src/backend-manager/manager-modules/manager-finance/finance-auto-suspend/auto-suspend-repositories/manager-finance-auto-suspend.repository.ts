@@ -83,11 +83,12 @@ export class ManagerFinanceAutoSuspendRepository {
           SET status = 'SUSPENDED'::public.admin_members_status_enum,
               status_changed_at = clock_timestamp(),
               suspended_since = NOW(),
+              suspension_reason = COALESCE(NULLIF(BTRIM($5::text), ''), suspension_reason, 'MANUAL_SUSPEND'),
               seat_id = CASE WHEN $3 THEN NULL ELSE seat_id END,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid
           AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
-      [libraryId, memberId, shouldReleaseSeat, member.branch_id],
+      [libraryId, memberId, shouldReleaseSeat, member.branch_id, reason ?? null],
     );
     await manager.query(
       `UPDATE public.manager_member_subscriptions
@@ -132,6 +133,7 @@ export class ManagerFinanceAutoSuspendRepository {
           SET status = 'ACTIVE'::public.admin_members_status_enum,
               status_changed_at = clock_timestamp(),
               suspended_since = NULL,
+              suspension_reason = NULL,
               consecutive_absent_days = 0, revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $3::uuid AND id = $2::uuid
           AND status = 'SUSPENDED'::public.admin_members_status_enum AND deleted_at IS NULL`,

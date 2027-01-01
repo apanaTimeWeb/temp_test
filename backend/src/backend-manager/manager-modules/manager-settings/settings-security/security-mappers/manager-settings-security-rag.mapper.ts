@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Deeply redacted PII- and secret-free AI/RAG mapper for manager-settings-security (Rule 117).
 // FLOW: ManagerSettingsSecurityQueryController -> manager-settings-security-rag.mapper.ts -> envelope output
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerSettingsSecurityRagDocument {
   readonly id: string;
@@ -32,12 +32,11 @@ function scrubValue(value: unknown): unknown {
 export function mapManagerSettingsSecurityToRag(item: unknown, index = 0): ManagerSettingsSecurityRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubValue(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' ? rec.id : `manager-settings-security-${String(index)}`;
-  const title =
-    (typeof rec.actionTitle === 'string' && rec.actionTitle) ||
+  const id = sanitizeRagId(rec.id, `manager-settings-security-${String(index)}`);
+  const title = redactRagInlinePii((typeof rec.actionTitle === 'string' && rec.actionTitle) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    'security-overview';
+    'security-overview');
   return {
     id,
     source: 'manager-settings-security',

@@ -111,9 +111,9 @@ export class AdminSettingsProfileChangePasswordDto {
   @MinLength(1)
   declare currentPassword: string;
 
-  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @ApiProperty({ minLength: 12, maxLength: 128 })
   @IsString()
-  @MinLength(8)
+  @MinLength(12)
   @MaxLength(128)
   @Matches(/[A-Z]/, { message: 'New password must contain at least one uppercase letter' })
   @Matches(/[0-9]/, { message: 'New password must contain at least one number' })

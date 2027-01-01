@@ -21,9 +21,7 @@ function fmtH(h: number) {
   return `${display}:${String(mins).padStart(2, '0')} ${suffix}`;
 }
 
-function formatShiftHeading(name: string, t: (k: string, v?: Record<string, string>) => string): string {
-  return /\bshift\b/i.test(name) ? name : t('shiftNameWithShift', { name });
-}
+function formatShiftHeading(name: string, t: (k: string, v?: Record<string, string>) => string): string { return /\bshift\b/i.test(name) ? name : t('shiftNameWithShift', { name }); }
 
 export function AdminShiftsShiftGapPage() {
   const t = useTranslations('ADMIN_SHIFTS_GAP');
@@ -97,6 +95,8 @@ export function AdminShiftsShiftGapPage() {
           <div className="flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-input px-3 py-2">
             <Filter size={13} className="text-info-text shrink-0" aria-hidden="true" />
             <select
+              id="admin-shifts-gap-shift-filter"
+              name="shiftFilter"
               aria-label={t('shift')}
               data-testid="admin_shifts-page-control-001"
               className="min-h-8 bg-transparent text-xs text-text-primary focus:outline-none cursor-pointer font-medium"

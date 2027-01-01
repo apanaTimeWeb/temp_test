@@ -35,7 +35,7 @@ export function SuperadminUsageOverviewPagination({
         </span>
         <label className="inline-flex items-center gap-1.5">
           <span>Rows:</span>
-          <select
+          <select id="sup-usage-overview-pagination-page-size" name="sup-usage-overview-pagination-page-size"
             aria-label="Rows per page"
             value={pageSize}
             onChange={(e) => {

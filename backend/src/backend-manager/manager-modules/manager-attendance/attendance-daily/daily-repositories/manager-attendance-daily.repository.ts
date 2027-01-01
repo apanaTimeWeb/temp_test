@@ -69,9 +69,11 @@ export class ManagerAttendanceDailyRepository {
       `SELECT id::text AS id, status::text AS status, excused, in_time, out_time
          FROM public.manager_member_attendances
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-          AND attendance_date = $4::date AND deleted_at IS NULL
+          AND attendance_date = $4::date
+          AND COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid) = COALESCE($5::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
+          AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, member.branch_id, member.id, targetDate],
+      [libraryId, member.branch_id, member.id, targetDate, member.shift_id ?? null],
     )) as Array<{ id: string; status: string; excused: boolean; in_time?: string | null; out_time?: string | null }>;
 
     const existing = existingRows[0];

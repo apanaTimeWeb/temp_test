@@ -5,7 +5,8 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { useCallback, useContext, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { getAuthToken } from '@/lib/auth';
 
 import { ManagerNavigationFeatureFallback } from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationFeatureFallback';
 import ManagerNavigationHeader from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationHeader';
@@ -149,11 +150,19 @@ function ManagerShellLiveBridge({
   );
 }
 
+function resolveNonManagerRedirectTarget(): '/admin' | '/superadmin' | null {
+  if (getAuthToken('manager')) return null;
+  if (getAuthToken('admin')) return '/admin';
+  if (getAuthToken('superadmin')) return '/superadmin';
+  return null;
+}
+
 export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps) {
   const pathname = usePathname();
   const queryClient = useContext(QueryClientContext);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [redirectTarget, setRedirectTarget] = useState<'/admin' | '/superadmin' | null>(null);
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const toggleCollapsed = useCallback(() => setCollapsed((current) => !current), []);
   const openMobile = useCallback(() => setMobileOpen(true), []);
@@ -163,7 +172,33 @@ export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps
     pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT}/`) ||
     pathname === MANAGER_NAVIGATION_NAVIGATION_ROUTES.PUBLIC_ROOT ||
     pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.PUBLIC_ROOT}/`);
+
+  useEffect(() => {
+    if (!isManagerNavigationRoute) {
+      setRedirectTarget(null);
+      return;
+    }
+    const target = resolveNonManagerRedirectTarget();
+    setRedirectTarget(target);
+    if (target) {
+      window.location.replace(target);
+    }
+  }, [isManagerNavigationRoute, pathname]);
+
   if (!isManagerNavigationRoute) return <>{children}</>;
+
+  if (redirectTarget) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="manager-shell-role-redirect"
+        className="flex min-h-screen items-center justify-center bg-page text-sm text-text-secondary"
+      >
+        Redirecting to your portal...
+      </div>
+    );
+  }
 
   if (!queryClient) {
     return (

@@ -143,7 +143,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
               </span>
             </div>
             {!isLocked && (
-              <input
+              <input id="sup-users-directory-security-modal-lock-reason" name="sup-users-directory-security-modal-lock-reason"
                 type="text"
                 maxLength={300}
                 value={lockReason}

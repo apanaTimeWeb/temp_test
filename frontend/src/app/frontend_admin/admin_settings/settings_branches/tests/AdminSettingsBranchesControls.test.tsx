@@ -204,46 +204,33 @@ describe('Admin Settings Branches Controls', () => {
     });
   });
 
-  it('creates a new branch within plan quota, validates required fields, and blocks when quota reached or suspended', async () => {
-    const apiMod = await import('@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api');
+  it('displays plan quota badge and blocks branch creation banner when quota reached or suspended (branch creation is SuperAdmin-only)', async () => {
     const first = renderWithQueryClient(<AdminSettingsBranchesPanel />);
 
     const badge = await screen.findByTestId('admin-branch-quota-badge');
     expect(badge.textContent).toContain('2 / 3');
-
-    const addBtn = screen.getByTestId('admin-add-branch-button');
-    expect(addBtn).not.toBeDisabled();
-    fireEvent.click(addBtn);
-
-    expect(screen.getByText('Add New Branch')).toBeDefined();
-    // Submitting empty form surfaces required field errors without calling API.
-    fireEvent.click(screen.getByTestId('admin-create-branch-submit-button'));
-    expect(await screen.findByText('Branch name is required')).toBeDefined();
-    expect(screen.getByText('City is required')).toBeDefined();
-    expect(apiMod.createAdminSettingsBranchEnvelope).not.toHaveBeenCalled();
-
-    fireEvent.change(screen.getByLabelText(/Branch Name/i), { target: { value: 'South City Branch' } });
-    fireEvent.change(screen.getByLabelText(/^City/i), { target: { value: 'Varanasi' } });
-    fireEvent.change(screen.getByLabelText(/Branch Code/i), { target: { value: 'sth-02' } });
-    fireEvent.click(screen.getByTestId('admin-create-branch-submit-button'));
-
-    await waitFor(() => {
-      expect(apiMod.createAdminSettingsBranchEnvelope).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'South City Branch', city: 'Varanasi', code: 'STH-02' }),
-        expect.any(String),
-      );
-    });
-    expect((await screen.findAllByText('South City Branch')).length).toBeGreaterThan(0);
-
-    // After hitting 3/3 quota, button must disable and warning banner must show.
-    await waitFor(() => {
-      expect(screen.getByTestId('admin-branch-quota-badge').textContent).toContain('3 / 3');
-      expect(screen.getByTestId('admin-add-branch-button')).toBeDisabled();
-      expect(screen.getByTestId('admin-branch-quota-blocked-banner').textContent).toContain('Branch limit reached');
-    });
+    expect(screen.queryByTestId('admin-add-branch-button')).toBeNull();
     first.unmount();
 
-    // Suspended subscription must also block creation even with remaining quota.
+    // When quota is reached, warning banner must show.
+    mockQuota = {
+      used: 3,
+      limit: 3,
+      remaining: 0,
+      isUnlimited: false,
+      isExceeded: true,
+      subscriptionStatus: 'ACTIVE',
+      planName: 'Professional Tier',
+    };
+    const second = renderWithQueryClient(<AdminSettingsBranchesPanel />);
+    await waitFor(() => {
+      expect(screen.getByTestId('admin-branch-quota-badge').textContent).toContain('3 / 3');
+      expect(screen.queryByTestId('admin-add-branch-button')).toBeNull();
+      expect(screen.getByTestId('admin-branch-quota-blocked-banner').textContent).toContain('Branch limit reached');
+    });
+    second.unmount();
+
+    // Suspended subscription must also show warning banner even with remaining quota.
     mockQuota = {
       used: 1,
       limit: 3,
@@ -255,7 +242,7 @@ describe('Admin Settings Branches Controls', () => {
     };
     renderWithQueryClient(<AdminSettingsBranchesPanel />);
     await waitFor(() => {
-      expect(screen.getByTestId('admin-add-branch-button')).toBeDisabled();
+      expect(screen.queryByTestId('admin-add-branch-button')).toBeNull();
       expect(screen.getByTestId('admin-branch-quota-blocked-banner').textContent).toContain('subscription is inactive or expired');
     });
   });

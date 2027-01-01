@@ -119,11 +119,23 @@ export class ManagerFinancePaymentPromisesService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_PAYMENT_PROMISES_LIMITS.EXPORT_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount (INR)', 'Expected Date', 'Times Changed', 'Status'].join(',');
-      const lines = rows.map((r) => [
-        escapePtpCsvCell(r.smartId), escapePtpCsvCell(r.studentName), escapePtpCsvCell(r.phone),
-        (r.promisedAmountMinor / 100).toFixed(2), escapePtpCsvCell(r.expectedDate), String(r.timesChanged), escapePtpCsvCell(r.status),
-      ].join(','));
+      const toMajor = (minor: number | bigint, currency = 'INR') => {
+        const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+        let digits = 2;
+        try { digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2; } catch { digits = 2; }
+        const val = typeof minor === 'bigint' ? minor : BigInt(Math.trunc(Number(minor) || 0));
+        const factor = 10n ** BigInt(digits);
+        const abs = val < 0n ? -val : val;
+        return digits === 0 ? `${val < 0n ? '-' : ''}${abs}` : `${val < 0n ? '-' : ''}${abs / factor}.${String(abs % factor).padStart(digits, '0')}`;
+      };
+      const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount', 'Currency', 'Expected Date', 'Times Changed', 'Status'].join(',');
+      const lines = rows.map((r) => {
+        const cur = r.currency ?? 'INR';
+        return [
+          escapePtpCsvCell(r.smartId), escapePtpCsvCell(r.studentName), escapePtpCsvCell(r.phone),
+          toMajor(r.promisedAmountMinor, cur), escapePtpCsvCell(cur), escapePtpCsvCell(r.expectedDate), String(r.timesChanged), escapePtpCsvCell(r.status),
+        ].join(',');
+      });
       return {
         success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISES_EXPORTED,
         data: { filename: `manager-payment-promises-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },

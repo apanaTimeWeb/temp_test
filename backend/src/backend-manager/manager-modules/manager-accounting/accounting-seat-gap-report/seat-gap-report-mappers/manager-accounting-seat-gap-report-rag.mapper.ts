@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-accounting-seat-gap-report (Rule 117).
 // FLOW: ManagerAccountingSeatGapReportQueryController -> manager-accounting-seat-gap-report-rag.mapper.ts -> sanitized RAG output
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerAccountingSeatGapReportRagDocument {
   readonly id: string;
@@ -11,29 +11,42 @@ export interface ManagerAccountingSeatGapReportRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'name', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryId', 'library_id', 'branchId', 'branch_id',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'name', 'leadname', 'lead_name', 'studentname', 'student_name',
+  'enquiryname', 'enquiry_name', 'password', 'passwordhash', 'password_hash', 'token', 'secret',
+  'otp', 'aadhaar', 'pan', 'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name',
+  'tenantid', 'tenant_id', 'memberid', 'member_id', 'enquiryid', 'enquiry_id',
 ]);
+
+function redactInlinePii(text: string): string { return redactRagInlinePii(text); }
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return undefined;
+  if (typeof value === 'string') return redactInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v), depth + 1);
+    }
+  }
+  return out;
+}
 
 /**
  * Projects a single shift gap row or matching lead into a token-lean, PII-stripped RAG document.
  */
 export function mapManagerAccountingSeatGapReportToRag(item: unknown, index = 0): ManagerAccountingSeatGapReportRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id =
-    (typeof rec.shiftId === 'string' && rec.shiftId) ||
-    (typeof rec.id === 'string' && rec.id) ||
-    `manager-accounting-seat-gap-report-${String(index)}`;
-  const title =
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `manager-accounting-seat-gap-report-${String(index)}`);
+  const rawTitle =
     (typeof rec.shiftName === 'string' && rec.shiftName) ||
-    (typeof rec.name === 'string' && rec.name) ||
+    (typeof rec.preferredShift === 'string' && rec.preferredShift) ||
     (typeof rec.title === 'string' && rec.title) ||
     id;
+  const title = redactInlinePii(rawTitle);
   const timingPart = typeof rec.timing === 'string' ? ` (${rec.timing})` : '';
   return {
     id,

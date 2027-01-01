@@ -112,20 +112,45 @@ export class ManagerMembersDirectoryRepository {
         }
       }
     }
-    if (refs.shiftId && refs.shiftId !== member.shift_id && member.shift_id) {
+    if (refs.shiftId && refs.shiftId !== member.shift_id) {
       const shiftPrices = (await manager.query(
         `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
-           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND id IN ($3::uuid, $4::uuid)`,
-        [libraryId, member.branch_id, refs.shiftId, member.shift_id],
+           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+             AND id = ANY($3::uuid[])`,
+        [libraryId, member.branch_id, member.shift_id ? [refs.shiftId, member.shift_id] : [refs.shiftId]],
       )) as Array<{ id: string; price_minor: string }>;
       const newShiftPrice = BigInt(shiftPrices.find((s) => s.id === refs.shiftId)?.price_minor ?? '0');
-      const oldShiftPrice = BigInt(shiftPrices.find((s) => s.id === member.shift_id)?.price_minor ?? '0');
+      const oldShiftPrice = member.shift_id ? BigInt(shiftPrices.find((s) => s.id === member.shift_id)?.price_minor ?? '0') : 0n;
       if (newShiftPrice > oldShiftPrice) {
         feeDeltaMinor += newShiftPrice - oldShiftPrice;
         if (!dto.acknowledgeFeeDelta) {
           throw new ManagerMembersDirectoryConflictException(
             'Upgrading to a higher-priced shift requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
           );
+        }
+      }
+    }
+    if (refs.hasShiftUpdate && refs.additionalShiftIds.length > 0) {
+      const existingExtraRows = (await manager.query(
+        `SELECT additional_shift_ids FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, memberId],
+      )) as Array<{ additional_shift_ids?: string[] | null }>;
+      const alreadyHeld = new Set([member.shift_id, ...(existingExtraRows[0]?.additional_shift_ids ?? [])].filter(Boolean).map((x) => String(x).toLowerCase()));
+      const addedExtras = refs.additionalShiftIds.filter((id) => !alreadyHeld.has(id.toLowerCase()));
+      if (addedExtras.length > 0) {
+        const extraPrices = (await manager.query(
+          `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
+             FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND id = ANY($3::uuid[])`,
+          [libraryId, member.branch_id, addedExtras],
+        )) as Array<{ id: string; price_minor: string }>;
+        const addedSum = extraPrices.reduce((sum, r) => sum + BigInt(r.price_minor || '0'), 0n);
+        if (addedSum > 0n) {
+          feeDeltaMinor += addedSum;
+          if (!dto.acknowledgeFeeDelta) {
+            throw new ManagerMembersDirectoryConflictException(
+              'Adding extra paid shifts requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
+            );
+          }
         }
       }
     }

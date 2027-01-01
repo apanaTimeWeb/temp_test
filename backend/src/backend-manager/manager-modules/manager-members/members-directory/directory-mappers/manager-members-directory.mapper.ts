@@ -83,7 +83,15 @@ export class ManagerMembersDirectoryMapper {
       guardian: row.parent_email ?? undefined,
       parentEmail: row.parent_email ?? undefined,
       securityDepositMinor: parseSafeDirectoryMinor(row.held_deposit_minor ?? 0, 'heldDepositMinor'),
-      securityDeposit: Number((parseSafeDirectoryMinor(row.held_deposit_minor ?? 0, 'heldDepositMinor') / 100).toFixed(2)),
+      securityDeposit: (() => {
+        const cur = typeof (row as { currency?: string | null }).currency === 'string' && /^[A-Z]{3}$/.test(String((row as { currency?: string | null }).currency).toUpperCase())
+          ? String((row as { currency?: string | null }).currency).toUpperCase()
+          : 'INR';
+        let digits = 2;
+        try { digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits ?? 2; } catch { digits = 2; }
+        const factor = 10 ** digits;
+        return Number((parseSafeDirectoryMinor(row.held_deposit_minor ?? 0, 'heldDepositMinor') / factor).toFixed(digits));
+      })(),
       feeStatus: row.fee_status ? String(row.fee_status).toUpperCase() : undefined,
       dueFeeMinor: parseSafeDirectoryMinor(row.due_fee_minor ?? 0, 'dueFeeMinor'),
       referralPoints: Math.max(0, Math.trunc(Number(row.referral_points ?? 0))),

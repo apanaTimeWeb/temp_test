@@ -130,7 +130,7 @@ export default function SuperadminBranchesOverviewCreateModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl border border-border bg-card">
               <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Name *</label>
-              <input
+              <input id="sup-branches-overview-create-modal-name" name="sup-branches-overview-create-modal-name"
                 maxLength={100}
                 type="text"
                 required

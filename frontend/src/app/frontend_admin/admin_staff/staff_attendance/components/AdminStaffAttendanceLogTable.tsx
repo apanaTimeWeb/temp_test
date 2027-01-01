@@ -27,9 +27,10 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
   const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
     typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
-  const shiftLabel = (shiftType: string) => tOr(`SHIFT_${shiftType}`, shiftType);
+  const shiftLabel = (shiftType: string, shiftName?: string) =>
+    shiftType === 'UNASSIGNED' && shiftName?.trim() ? shiftName.trim() : tOr(`SHIFT_${shiftType}`, shiftType);
   const displayStaffCode = (staffId: string) => (!staffId || UUID_RE.test(staffId) ? null : `#${staffId}`);
-  type AttendanceSortField = 'staffName' | 'role' | 'branchName' | 'shiftType' | 'clockIn' | 'clockOut' | 'totalHours' | 'status';
+  type AttendanceSortField = 'staffName' | 'date' | 'role' | 'branchName' | 'shiftType' | 'clockIn' | 'clockOut' | 'totalHours' | 'status';
   const [sortField, setSortField] = useState<AttendanceSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
@@ -123,7 +124,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
-                <div>{shiftLabel(r.shiftType)} ({r.shiftTiming})</div>
+                <div>{r.date || '—'} · {shiftLabel(r.shiftType, r.shiftName)}{r.shiftTiming ? ` (${r.shiftTiming})` : ''}</div>
                 <div className="text-end font-mono text-text-primary">
                   {r.clockIn || '—'} → {r.clockOut || '—'}
                 </div>
@@ -160,6 +161,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
           <thead className="border-b border-border bg-surface text-xs font-semibold uppercase tracking-wider text-text-secondary">
             <tr>
               {renderSortableHeader('staffName', t('COL_STAFF'))}
+              {renderSortableHeader('date', tOr('COL_DATE', 'Date'))}
               {renderSortableHeader('role', t('COL_ROLE'))}
               {renderSortableHeader('branchName', t('COL_BRANCH'))}
               {renderSortableHeader('shiftType', t('COL_SHIFT'))}
@@ -183,6 +185,9 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                       )}
                     </div>
                   </td>
+                  <td className="px-4 py-3 font-mono text-xs text-text-secondary whitespace-nowrap">
+                    {r.date || '—'}
+                  </td>
                   <td className="px-4 py-3 text-text-secondary">
                     <span className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-text-primary border border-border">
                       {r.role}
@@ -196,8 +201,8 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                   </td>
                   <td className="px-4 py-3 text-text-secondary">
                     <div className="text-xs">
-                      <span className="font-medium text-text-primary">{shiftLabel(r.shiftType)}</span>
-                      <span className="block text-text-disabled">{r.shiftTiming}</span>
+                      <span className="font-medium text-text-primary">{shiftLabel(r.shiftType, r.shiftName)}</span>
+                      {r.shiftTiming && <span className="block text-text-disabled">{r.shiftTiming}</span>}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-text-primary">

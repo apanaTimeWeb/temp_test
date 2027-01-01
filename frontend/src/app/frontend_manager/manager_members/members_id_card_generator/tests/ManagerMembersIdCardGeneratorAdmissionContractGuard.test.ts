@@ -23,7 +23,7 @@ describe('ID-card route ownership contract', () => {
     const urls = readSource('config/manager_members_id_card_generator.url_config.ts');
     expect(page).toContain("requestedView === 'admission'");
     expect(page).toContain('redirect(MANAGER_MEMBERS_ID_CARD_GENERATOR_ROUTES.ADMISSION_PREVIEW)');
-    expect(urls).toContain("ADMISSION_PREVIEW: '/frontend_manager/manager_members/members_new_admission'");
+    expect(urls).toContain("ADMISSION_PREVIEW: '/manager/manager_members/members_new_admission'");
   });
 
   it('does not retain a second admission form, schema or admission-state hook', () => {

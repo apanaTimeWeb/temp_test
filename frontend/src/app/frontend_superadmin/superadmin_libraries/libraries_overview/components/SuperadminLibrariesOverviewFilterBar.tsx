@@ -45,7 +45,7 @@ export default function SuperadminLibrariesOverviewFilterBar({
       {/* Search Input */}
       <div className="relative flex-1 min-w-[200px] w-full sm:w-auto">
         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
-        <input maxLength={120}
+        <input id="sa-libraries-filter-search" name="librariesFilterSearch" aria-label="Search by library name, owner, city, code" maxLength={120}
           type="search"
           placeholder="Search by library name, owner, city, code..."
           value={searchQuery}

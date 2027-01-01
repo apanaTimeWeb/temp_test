@@ -54,7 +54,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-60 max-w-md">
           <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
-          <input
+          <input id="adm-members-blacklist-records-table-search" name="adm-members-blacklist-records-table-search"
             maxLength={100}
             type="text"
             value={search}
@@ -68,7 +68,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <select id="adm-members-blacklist-records-table-status-filter" name="adm-members-blacklist-records-table-status-filter"
             aria-label={tl('FILTER_STATUS_ARIA', 'Filter blacklist status')}
             value={statusFilter}
             onChange={(e) => {

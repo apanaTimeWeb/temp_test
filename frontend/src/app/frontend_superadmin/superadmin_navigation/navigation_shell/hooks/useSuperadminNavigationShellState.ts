@@ -15,7 +15,7 @@ export function useSuperadminNavigationShellState() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [verifiedPath, setVerifiedPath] = useState<string | null>(pathname);
+  const [verifiedPath, setVerifiedPath] = useState<string | null>(null);
   const isSuperadminRoute = isSuperadminProtectedPath(pathname);
 
   const {

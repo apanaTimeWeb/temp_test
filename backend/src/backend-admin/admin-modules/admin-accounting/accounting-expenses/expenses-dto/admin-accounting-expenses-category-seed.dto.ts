@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Matches } from 'class-validator';
+import { IsISO4217CurrencyCode, IsOptional, IsString } from 'class-validator';
 
 export class AdminAccountingExpenseCategorySeedDto {
   @ApiPropertyOptional({ example: 'INR', default: 'INR' })
@@ -12,6 +12,6 @@ export class AdminAccountingExpenseCategorySeedDto {
     typeof value === 'string' ? value.trim().toUpperCase() : value,
   )
   @IsString()
-  @Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter ISO-4217 code' })
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   declare currency?: string;
 }

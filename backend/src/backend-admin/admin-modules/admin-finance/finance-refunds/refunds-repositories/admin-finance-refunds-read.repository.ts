@@ -23,9 +23,9 @@ const REFUND_SELECT_COLS = `
   m.name AS student_name, m.member_code AS smart_id,
   m.phone AS student_phone, m.email AS student_email,
   r.payment_id::text AS payment_id, r.security_deposit_id::text AS security_deposit_id,
-  r.exit_date, r.deposit_held_minor::text AS deposit_held_minor,
+  r.exit_date::text AS exit_date, r.deposit_held_minor::text AS deposit_held_minor,
   r.deduction_amount_minor::text AS deduction_amount_minor, r.refund_amount_minor::text AS refund_amount_minor,
-  r.currency, r.reason, r.payment_method, r.rejection_reason, r.transaction_utr, r.beneficiary_account, r.receipt_number, r.notes, r.processed_date,
+  r.currency, r.reason, r.payment_method, r.rejection_reason, r.transaction_utr, r.beneficiary_account, r.receipt_number, r.notes, r.processed_date::text AS processed_date,
   r.status::text AS status, r.processed_by, r.created_at`;
 
 const REFUND_FROM_JOINS = `
@@ -112,7 +112,7 @@ export async function verifyMemberAndOptionalLinks(
     const payRows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_payments
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-          AND id = $4::uuid AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+          AND id = $4::uuid AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, branchId, memberId, paymentId],
     )) as Array<{ id: string }>;
@@ -171,7 +171,7 @@ export async function queryStandaloneRefundMemberBounds(
                         FROM public.admin_payments ap
                        WHERE ap.library_id = $1::uuid AND ap.branch_id = $2::uuid AND ap.member_id = $3::uuid
                          AND ap.currency = m.currency
-                         AND ap.status::text IN ('PAID', 'COMPLETED') AND ap.deleted_at IS NULL), 0)::text AS total_paid_minor,
+                         AND ap.status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND ap.deleted_at IS NULL), 0)::text AS total_paid_minor,
             COALESCE((SELECT SUM(ar.refund_amount_minor)
                         FROM public.admin_refunds ar
                        WHERE ar.library_id = $1::uuid AND ar.branch_id = $2::uuid AND ar.member_id = $3::uuid
@@ -182,7 +182,7 @@ export async function queryStandaloneRefundMemberBounds(
                          AND (ar.payment_id IS NULL OR EXISTS (
                            SELECT 1 FROM public.admin_payments ap2
                             WHERE ap2.id = ar.payment_id AND ap2.library_id = $1::uuid
-                              AND ap2.status::text IN ('PAID', 'COMPLETED') AND ap2.deleted_at IS NULL
+                              AND ap2.status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND ap2.deleted_at IS NULL
                          ))), 0)::text AS total_refunded_minor
        FROM public.admin_members m
       WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL

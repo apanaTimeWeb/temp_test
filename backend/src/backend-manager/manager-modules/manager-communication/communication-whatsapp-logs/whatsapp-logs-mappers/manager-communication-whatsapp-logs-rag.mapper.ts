@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper stripping PII for manager-communication-whatsapp-logs (Rule 117).
 // FLOW: QueryController -> manager-communication-whatsapp-logs-rag.mapper.ts -> envelope-preserving RAG response
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerCommunicationWhatsappLogsRagDocument {
   readonly id: string;
@@ -11,58 +11,45 @@ export interface ManagerCommunicationWhatsappLogsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'recipientPhone',
-  'recipient_phone',
-  'studentName',
-  'student_name',
-  'student',
-  'name',
-  'title',
-  'messageContent',
-  'message_content',
-  'message',
-  'libraryId',
-  'library_id',
-  'branchId',
-  'branch_id',
-  'memberId',
-  'member_id',
-  'templateId',
-  'template_id',
-  'parentPhone',
-  'parent_phone',
-  'parentEmail',
-  'parent_email',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'recipientphone', 'recipient_phone',
+  'studentname', 'student_name', 'student', 'name', 'title',
+  'messagecontent', 'message_content', 'message',
+  'errormessage', 'error_message', 'providermessageid', 'provider_message_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name',
+  'memberid', 'member_id', 'templateid', 'template_id',
+  'parentphone', 'parent_phone', 'parentemail', 'parent_email',
+  'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
+
+const redactInlinePii = (text: string): string => redactRagInlinePii(text);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return undefined;
+  if (typeof value === 'string') return redactInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v), depth + 1);
+    }
+  }
+  return out;
+}
 
 export function mapManagerCommunicationWhatsappLogsToRag(
   item: unknown,
   index = 0,
 ): ManagerCommunicationWhatsappLogsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id = typeof rec.id === 'string' && rec.id.trim()
-    ? rec.id
-    : `manager-communication-whatsapp-logs-${String(index)}`;
-  const rawTitle =
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `manager-communication-whatsapp-logs-${String(index)}`);
+  const rawTitle = redactInlinePii(
     (typeof rec.messageType === 'string' && rec.messageType.trim()) ||
     (typeof rec.status === 'string' && rec.status.trim()) ||
-    id;
+    id,
+  );
   return {
     id,
     source: 'manager-communication-whatsapp-logs',

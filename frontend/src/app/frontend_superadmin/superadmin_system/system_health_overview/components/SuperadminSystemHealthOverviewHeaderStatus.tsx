@@ -113,7 +113,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
               <div className="flex items-center min-h-11 rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-secondary">
                 <Radio size={13} className="text-success-text mr-1.5" aria-hidden="true" />
                 <span className="text-text-secondary mr-1 text-xs">Stream:</span>
-                <select
+                <select id="sup-system-health-overview-header-status-auto-refresh-interval" name="sup-system-health-overview-header-status-auto-refresh-interval"
                   value={autoRefreshInterval}
                   aria-label="Auto refresh interval"
                   onChange={(e) => {

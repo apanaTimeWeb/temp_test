@@ -189,11 +189,15 @@ export class AdminSettingsProfileService {
     const ds = this.assertDb();
     const requestId = randomUUID();
     try {
+      const needsFallback = !dto.libraryName || !(dto.contactEmail ?? dto.email) || !(dto.contactPhone ?? dto.phone);
+      const libFallback = needsFallback && typeof this.readRepository.findLibraryFallback === 'function'
+        ? await this.readRepository.findLibraryFallback(ds.manager, validLibraryId)
+        : null;
       return await ds.transaction(async (manager) => {
         const existing = await this.readRepository.findForUpdate(manager, validLibraryId);
-        const libraryName = (dto.libraryName ?? existing?.libraryName ?? '').trim();
-        const contactEmail = (dto.contactEmail ?? dto.email ?? existing?.contactEmail ?? '').trim().toLowerCase();
-        const contactPhone = (dto.contactPhone ?? dto.phone ?? existing?.contactPhone ?? '').replace(/\s+/g, '');
+        const libraryName = (dto.libraryName ?? existing?.libraryName ?? libFallback?.name ?? '').trim();
+        const contactEmail = (dto.contactEmail ?? dto.email ?? existing?.contactEmail ?? libFallback?.contact_email ?? '').trim().toLowerCase();
+        const contactPhone = (dto.contactPhone ?? dto.phone ?? existing?.contactPhone ?? libFallback?.contact_phone ?? '').replace(/\s+/g, '');
         if (!libraryName || !contactEmail || !contactPhone) {
           throw new AdminSettingsProfileValidationException('libraryName, contactEmail, and contactPhone are required');
         }

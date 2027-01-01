@@ -168,10 +168,18 @@ export class AdminAssetsRegisterCommandService {
       const updated = await this.runInTx(ds, async (manager) => {
         const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!before) throw new AdminAssetsRegisterNotFoundException();
-        if (dto.warrantyExpiryDate !== undefined || dto.purchaseCostMinor !== undefined || dto.currentBookValueMinor !== undefined) {
+        if (
+          dto.warrantyExpiryDate !== undefined ||
+          dto.purchaseCostMinor !== undefined ||
+          dto.currentBookValueMinor !== undefined ||
+          dto.lastServiceDate !== undefined ||
+          dto.nextScheduledServiceDate !== undefined
+        ) {
           validateAssetDatesAndMoney({
             purchaseDate: dto.warrantyExpiryDate !== undefined ? (before.purchaseDate ?? undefined) : undefined,
             warrantyExpiryDate: dto.warrantyExpiryDate,
+            lastServiceDate: dto.lastServiceDate ?? (before.lastServiceDate ?? undefined),
+            nextScheduledServiceDate: dto.nextScheduledServiceDate ?? (before.nextScheduledServiceDate ?? undefined),
             purchaseCostMinor: dto.purchaseCostMinor ?? before.purchaseCostMinor,
             currentBookValueMinor: dto.currentBookValueMinor ?? before.currentBookValueMinor,
           });
@@ -212,6 +220,10 @@ export class AdminAssetsRegisterCommandService {
       const updated = await this.runInTx(ds, async (manager) => {
         const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!before) throw new AdminAssetsRegisterNotFoundException();
+        validateAssetDatesAndMoney({
+          lastServiceDate: dto.lastServiceDate ?? (before.lastServiceDate ?? undefined),
+          nextScheduledServiceDate: dto.nextScheduledServiceDate ?? (before.nextScheduledServiceDate ?? undefined),
+        });
         const row = await this.repository.updateAmc(manager, validLibraryId, validId, {
           amcStatus: dto.amcStatus,
           amcVendorName: dto.amcVendorName === undefined ? undefined : (dto.amcVendorName.trim() || null),

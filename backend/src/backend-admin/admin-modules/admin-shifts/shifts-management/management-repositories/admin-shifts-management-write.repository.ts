@@ -28,7 +28,8 @@ const SHIFT_RETURNING = `id::text AS id, library_id::text AS library_id, branch_
   name, start_time, end_time,
   monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
   (SELECT COUNT(*)::int FROM public.admin_members m
-    WHERE m.shift_id = admin_shifts.id AND m.library_id = admin_shifts.library_id AND m.branch_id = admin_shifts.branch_id
+    WHERE (m.shift_id = admin_shifts.id OR admin_shifts.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+      AND m.library_id = admin_shifts.library_id AND m.branch_id = admin_shifts.branch_id
       AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL) AS occupancy,
   CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`;
 

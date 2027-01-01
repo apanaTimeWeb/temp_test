@@ -182,7 +182,12 @@ export function AdminCommunicationWhatsappLogsViewModal({
             <div className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text flex items-start gap-2.5">
               <AlertCircle size={16} className="text-danger-text shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-danger-text block">{t('WHATSAPP_ERROR_PREFIX')} {viewLog.error}</span>
+                <span className="font-bold text-danger-text block">
+                  {t('WHATSAPP_ERROR_PREFIX')}{' '}
+                  {viewLog.error
+                    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')
+                    .replace(/(?:\+?\d[\d\s\-()]{7,}\d)/g, '[REDACTED_PHONE]')}
+                </span>
               </div>
             </div>
           )}

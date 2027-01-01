@@ -54,7 +54,7 @@ describe('AdminDashboardReports unit suite', () => {
     const branchMeta = (ragDomain[0].metadata.branchSummary as Array<Record<string, unknown>>)[0];
     assert.equal('branchId' in branchMeta, false);
     assert.equal('managerName' in branchMeta, false);
-    assert.equal(branchMeta.branchName, 'Karol Bagh');
+    assert.equal('branchName' in branchMeta, false);
     assert.equal(ragDomain[0].title, 'Dashboard Reports (last3Months)');
   });
 

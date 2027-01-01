@@ -189,7 +189,7 @@ export function AdminLockersLockerMatrixPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input
+            <input id="adm-lockers-matrix-locker-matrix-page-search-query" name="adm-lockers-matrix-locker-matrix-page-search-query"
               maxLength={100}
               type="text"
               placeholder={tOr('lockerSearchPlaceholder', 'Search by locker number (#05), student name, phone...')}

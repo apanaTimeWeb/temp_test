@@ -132,7 +132,7 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
             <label className="block font-medium text-text-primary mb-1">
               Description / Consumer Name
             </label>
-            <input maxLength={100}
+            <input id="sa-webhook-description" name="webhookDescription" maxLength={100}
               type="text"
               required
               value={newDesc}
@@ -153,6 +153,8 @@ export const SuperadminIntegrationsOverviewWebhookCreateModal: React.FC<
                   className="inline-flex items-center gap-2 cursor-pointer text-xs text-text-primary hover:text-primary-text motion-safe:transition-colors"
                 >
                   <input
+                    id={`sa-webhook-event-${ev}`}
+                    name={`webhookEvent_${ev}`}
                     type="checkbox"
                     checked={selectedEvents.includes(ev)}
                     onChange={() => handleToggleEvent(ev)}

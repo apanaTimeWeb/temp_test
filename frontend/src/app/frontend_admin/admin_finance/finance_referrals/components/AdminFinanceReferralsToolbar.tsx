@@ -30,7 +30,7 @@ export function AdminFinanceReferralsToolbar({
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input
+          <input id="adm-finance-referrals-toolbar-search" name="adm-finance-referrals-toolbar-search"
             maxLength={100}
             type="text"
             placeholder={t('SEARCH_PLACEHOLDER')}
