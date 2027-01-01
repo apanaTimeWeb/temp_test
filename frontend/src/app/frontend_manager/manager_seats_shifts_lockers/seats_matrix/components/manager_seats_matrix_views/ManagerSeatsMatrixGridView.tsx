@@ -2,6 +2,11 @@
 
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
 import type { SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import {
+  findShiftAllocationForShift,
+  getDistinctSeatOccupants,
+  seatMatchesSearchQuery,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixOccupants';
 import { isSeatBookedForShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { Armchair, Loader2 } from 'lucide-react';
@@ -42,12 +47,7 @@ export function ManagerSeatsMatrixGridView({
           : tManagerUi('grid_heading_default');
 
   const matchingSeats = query
-    ? visibleGridSeats.filter(
-        (s) =>
-          s.id.toLowerCase().includes(query) ||
-          (s.student && s.student.toLowerCase().includes(query)) ||
-          (s.smartId && s.smartId.toLowerCase().includes(query)),
-      )
+    ? visibleGridSeats.filter((s) => seatMatchesSearchQuery(s, query))
     : [];
 
   return (
@@ -110,12 +110,23 @@ export function ManagerSeatsMatrixGridView({
         ) : (
           <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5 sm:gap-3">
             {Array.from(new Map(visibleGridSeats.map((s) => [s.uuid || s.id, s])).values()).map((seat, idx) => {
-              const isMatch =
-                query &&
-                (seat.id.toLowerCase().includes(query) ||
-                  (seat.student && seat.student.toLowerCase().includes(query)) ||
-                  (seat.smartId && seat.smartId.toLowerCase().includes(query)));
+              const isMatch = query ? seatMatchesSearchQuery(seat, query) : false;
               const isDimmed = Boolean(query && !isMatch);
+              const occupants = getDistinctSeatOccupants(seat);
+              const extraOccupantCount = Math.max(0, occupants.length - 1);
+              const tooltipText = occupants.length > 1
+                ? occupants
+                    .map((occ) => `${occ.student}${occ.smartId ? ` (${occ.smartId})` : ''} · ${occ.shifts.map((sh) => shiftLabel(sh)).join(' + ') || '—'}`)
+                    .join(' | ')
+                : seat.student
+                  ? `${seat.student} (${seat.smartId || '—'}) · ${shiftLabel(seat.shift)} · Expires: ${seat.expiry || '—'}`
+                  : seat.status === 'reserved'
+                    ? tManagerUi('grid_title_reserved')
+                    : seat.status === 'broken'
+                      ? tManagerUi('grid_title_broken')
+                      : seat.status === 'maintenance'
+                        ? tManagerUi('grid_title_maintenance')
+                        : tManagerUi('grid_title_available');
 
               return (
                 <button
@@ -143,19 +154,20 @@ export function ManagerSeatsMatrixGridView({
                                 ? 'bg-danger-bg border border-dashed border-danger text-danger-text hover:opacity-90'
                                 : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
                   }`}
-                  title={
-                    seat.student
-                      ? `${seat.student} (${seat.smartId || '—'}) · ${shiftLabel(seat.shift)} · Expires: ${seat.expiry || '—'}`
-                      : seat.status === 'reserved'
-                        ? tManagerUi('grid_title_reserved')
-                        : seat.status === 'broken'
-                          ? tManagerUi('grid_title_broken')
-                          : seat.status === 'maintenance'
-                            ? tManagerUi('grid_title_maintenance')
-                            : tManagerUi('grid_title_available')
-                  }
+                  title={tooltipText}
                 >
-                  <span className="font-mono text-xs font-bold tracking-wider text-text-primary">{seat.id}</span>
+                  <div className="flex items-center justify-center gap-1 w-full min-w-0">
+                    <span className="font-mono text-xs font-bold tracking-wider text-text-primary">{seat.id}</span>
+                    {extraOccupantCount > 0 && (
+                      <span
+                        data-testid={`manager_seats_matrix-shared-badge-${seat.id}`}
+                        className="rounded-full bg-primary-subtle border border-border-focus px-1 text-xs font-bold leading-tight text-primary-text shrink-0"
+                        title={`${occupants.length} students share this seat across shifts`}
+                      >
+                        +{extraOccupantCount}
+                      </span>
+                    )}
+                  </div>
 
                   {seat.student ? (
                     <span
@@ -168,6 +180,7 @@ export function ManagerSeatsMatrixGridView({
                       }`}
                     >
                       {seat.student.split(' ')[0]}
+                      {extraOccupantCount > 0 ? ` +${extraOccupantCount}` : ''}
                     </span>
                   ) : seat.status === 'reserved' ? (
                     <span className="text-xs text-info-text font-semibold">{tManagerUi('grid_badge_reserved')}</span>
@@ -194,7 +207,7 @@ export function ManagerSeatsMatrixGridView({
                         const isOccupiedSeat = seat.status === 'occupied' || seat.status === 'expiring';
                         const isBooked = isOccupiedSeat && isSeatBookedForShift(seat, branchShift.name);
                         const isExclusiveBlocked = false;
-                        const occupantEntry = Object.entries(seat.shiftAllocations ?? {}).find(([k]) => k.trim().toLowerCase() === branchShift.name.trim().toLowerCase())?.[1];
+                        const occupantEntry = findShiftAllocationForShift(seat, branchShift.name)?.[1];
                         const chipTitle = isMaint
                           ? tManagerUi('grid_shift_unavailable', { time: titleTime })
                           : isReserved

@@ -5,6 +5,10 @@ import type {
   SeatData,
   SeatMatrixBranchShift,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import {
+  findShiftAllocationForShift,
+  getDistinctSeatOccupants,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixOccupants';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { Layers } from 'lucide-react';
 
@@ -27,13 +31,14 @@ export function ManagerSeatsMatrixShiftRoster({
   const getShiftStatus = (shiftName: string) => {
     const normalized = shiftName.trim().toLowerCase();
     const allocEntries = Object.entries(selectedSeat.shiftAllocations ?? {});
-    const allocEntry = allocEntries.find(
-      ([k]) => k.trim().toLowerCase() === normalized || /\bfull[\s_-]*day\b/i.test(k),
-    );
+    const allocEntry = findShiftAllocationForShift(selectedSeat, shiftName);
     if (allocEntry?.[1]) {
+      const isInheritedFullDay = allocEntry[0].trim().toLowerCase() !== normalized;
       return {
         tone: 'booked' as const,
-        label: allocEntry[1].student || 'Occupied',
+        label: isInheritedFullDay
+          ? `${allocEntry[1].student || 'Occupied'} (Full Day)`
+          : allocEntry[1].student || 'Occupied',
       };
     }
     const isUnavailable =
@@ -65,6 +70,8 @@ export function ManagerSeatsMatrixShiftRoster({
     };
   };
 
+  const distinctOccupants = getDistinctSeatOccupants(selectedSeat);
+
   return (
     <div className="p-3.5 rounded-xl bg-card border border-border space-y-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -73,7 +80,11 @@ export function ManagerSeatsMatrixShiftRoster({
           <span>Shift Sharing Roster (Seat {selectedSeat.id})</span>
         </span>
         <span className="text-xs font-semibold text-success">
-          {shiftItems.length > 0 ? `${shiftItems.length} Configured` : 'No Shifts'}
+          {distinctOccupants.length > 1
+            ? `${distinctOccupants.length} Students · ${shiftItems.length} Shifts`
+            : shiftItems.length > 0
+              ? `${shiftItems.length} Configured`
+              : 'No Shifts'}
         </span>
       </div>
       {shiftItems.length === 0 ? (

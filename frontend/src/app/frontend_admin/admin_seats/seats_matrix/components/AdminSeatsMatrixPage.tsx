@@ -17,6 +17,10 @@ import {
 import { useAdminSeatsMatrixMutations } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixMutations';
 import { useAdminSeatMatrixOptions, useAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
+import {
+  adminSeatMatchesSearchQuery,
+  findAdminShiftAllocation,
+} from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixOccupants';
 import { printSeatMatrixRosterHtml } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixPrintHtml';
 import {
   exportSeatMatrixCsvFile,
@@ -98,12 +102,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
           if (seat.status === 'maintenance' || seat.hardwareStatus === 'MAINTENANCE' || seat.hardwareStatus === 'BROKEN') {
             return seat;
           }
-          const tabLower = activeTab.trim().toLowerCase();
-          const entries = Object.entries(seat.shiftAllocations ?? {});
-          const hit = entries.find(([k]) => {
-            const lk = k.trim().toLowerCase();
-            return lk === tabLower || lk.includes('full day');
-          });
+          const hit = findAdminShiftAllocation(seat, activeTab);
           if (hit) {
             const a = hit[1];
             return {
@@ -120,6 +119,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
             };
           }
           const seatShiftLower = (seat.shift ?? '').trim().toLowerCase();
+          const tabLower = activeTab.trim().toLowerCase();
           if (seat.status !== 'free' && seatShiftLower && (seatShiftLower === tabLower || seatShiftLower.includes('full day'))) {
             return seat;
           }
@@ -138,19 +138,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
         });
     return mapped.filter((seat) => {
       if (statusFilter !== 'all' && seat.status !== statusFilter) return false;
-      const q = searchQuery.trim().toLowerCase();
-      if (q) {
-        const hit =
-          seat.id.toLowerCase().includes(q) ||
-          `s-${seat.id}`.toLowerCase().includes(q) ||
-          Boolean(seat.student?.toLowerCase().includes(q)) ||
-          Boolean(seat.smartId?.toLowerCase().includes(q)) ||
-          Boolean(seat.phone?.toLowerCase().includes(q)) ||
-          Boolean(seat.plan?.toLowerCase().includes(q)) ||
-          Boolean(seat.shift?.toLowerCase().includes(q));
-        if (!hit) return false;
-      }
-      return true;
+      return adminSeatMatchesSearchQuery(seat, searchQuery);
     });
   }, [branchFilteredSeats, activeTab, statusFilter, searchQuery]);
 
