@@ -67,6 +67,21 @@ export class AdminFinanceReferralsRepository {
       if (candidate && (candidate === refName || candidate === refCode || phoneMatch)) {
         throw new AdminFinanceReferralsConflictException('Member cannot refer themselves');
       }
+      if (candidate) {
+        const dupRows = (await manager.query(
+          `SELECT 1 AS ok FROM public.admin_referrals r
+            WHERE r.library_id = $1::uuid AND r.deleted_at IS NULL
+              AND EXISTS (
+                SELECT 1 FROM jsonb_array_elements_text(COALESCE(r.referred_member_names, '[]'::jsonb)) AS nm
+                 WHERE REGEXP_REPLACE(LOWER(BTRIM(nm)), '\\s+', ' ', 'g') = REGEXP_REPLACE(LOWER(BTRIM($2)), '\\s+', ' ', 'g')
+              )
+            LIMIT 1`,
+          [input.libraryId, raw.trim()],
+        )) as Array<{ ok: number }>;
+        if (dupRows.length > 0) {
+          throw new AdminFinanceReferralsConflictException('This referred member has already been claimed under a referral bonus');
+        }
+      }
     }
     return insertReferralAndLedger(manager, input);
   }

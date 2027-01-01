@@ -125,9 +125,18 @@ export abstract class ManagerMembersReferralBonusReadRepository {
     return ManagerMembersReferralBonusMapper.toDomain(rows[0]);
   }
 
-  async listMemberOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<ManagerReferralMemberOption[]> {
+  async listMemberOptions(manager: EntityManager, libraryId: string, branchId?: string, search?: string): Promise<ManagerReferralMemberOption[]> {
     const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
     const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    const trimmed = search?.trim();
+    const searchClause = trimmed
+      ? (() => {
+          const escaped = trimmed.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+          params.push(`%${escaped}%`);
+          const idx = params.length;
+          return ` AND (m.name ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.phone, '') ILIKE $${idx} ESCAPE '\\')`;
+        })()
+      : '';
     return (await manager.query(
       `SELECT m.id, m.member_code AS "memberCode", m.name, m.phone, s.seat_code AS "seatCode", m.status::text AS status,
               COALESCE(NULLIF(sh.monthly_price_minor, 0), pl.price_minor, 0)::bigint::text AS "monthlyFeeMinor",
@@ -141,7 +150,7 @@ export abstract class ManagerMembersReferralBonusReadRepository {
          LEFT JOIN public.admin_shifts sh
            ON sh.id = m.shift_id AND sh.library_id = m.library_id
           AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
-        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'${branchClause}
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'${branchClause}${searchClause}
         ORDER BY m.name ASC, m.id ASC LIMIT ${String(MANAGER_REFERRAL_BONUS_LIMITS.MEMBER_OPTIONS_MAX)}`,
       params,
     )) as ManagerReferralMemberOption[];

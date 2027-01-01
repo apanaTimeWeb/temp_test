@@ -12,7 +12,6 @@ export interface RestoreOperationsRagDocument {
     readonly id: string;
     readonly text: string;
     readonly metadata: {
-      readonly snapshotId: string;
       readonly operationType: string;
       readonly status: string;
       readonly checksumVerified: boolean;
@@ -27,11 +26,10 @@ export class SuperadminRestoreOperationsRagMapper {
       module: 'data-restore-operations',
       generatedAt: new Date().toISOString(),
       totalRecords: records.length,
-      documents: records.map((record) => ({
-        id: record.id,
-        text: `Restore job ${record.id} (${record.operationType}) for snapshot ${record.snapshotId} is ${record.status}.`,
+      documents: records.map((record, index) => ({
+        id: `restore-job-${index}`,
+        text: `Restore job #${index + 1} (${record.operationType}) is ${record.status}.`,
         metadata: {
-          snapshotId: record.snapshotId,
           operationType: record.operationType,
           status: record.status,
           checksumVerified: record.checksumVerified,

@@ -29,9 +29,10 @@ export class SuperadminUsageOverviewRagMapper {
       '',
       '## Libraries',
     ];
-    for (const lib of list.items) {
+    for (let i = 0; i < list.items.length; i += 1) {
+      const lib = list.items[i]!;
       lines.push(
-        `- [${lib.id}] ${lib.name} (${lib.planName}) | Policy: ${lib.overagePolicy} | Members: ${lib.memberUsage.current}/${lib.memberUsage.limit} (${lib.memberUsage.status}) | Storage: ${lib.storageUsage.current}/${lib.storageUsage.limit} GB`,
+        `- [tenant-${i + 1}] (${lib.planName}) | Policy: ${lib.overagePolicy} | Members: ${lib.memberUsage.current}/${lib.memberUsage.limit} (${lib.memberUsage.status}) | Storage: ${lib.storageUsage.current}/${lib.storageUsage.limit} GB`,
       );
     }
     return {

@@ -85,7 +85,7 @@ export default function SuperadminSupportTicketsDetailTabs({
           </div>
 
           <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row items-center gap-3">
-            <input maxLength={100}
+            <input id="sup-support-tickets-detail-tabs-new-attachment-name" name="sup-support-tickets-detail-tabs-new-attachment-name" maxLength={100}
               type="text"
               placeholder="Enter file name (e.g. gateway_trace.log, screenshot.png)"
               value={newAttachmentName}

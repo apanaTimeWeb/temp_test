@@ -93,7 +93,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
             <label className="block font-semibold text-text-primary">Requests Per Minute (RPM)</label>
-            <input
+            <input id="sup-integrations-overview-rate-limit-form-rpm" name="sup-integrations-overview-rate-limit-form-rpm"
               type="text"
               inputMode="numeric"
               required
@@ -108,7 +108,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
 
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
             <label className="block font-semibold text-text-primary">Daily Request Quota</label>
-            <input
+            <input id="sup-integrations-overview-rate-limit-form-daily-quota" name="sup-integrations-overview-rate-limit-form-daily-quota"
               type="text"
               inputMode="numeric"
               required
@@ -123,7 +123,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
 
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
             <label className="block font-semibold text-text-primary">Burst Capacity</label>
-            <input
+            <input id="sup-integrations-overview-rate-limit-form-burst-limit" name="sup-integrations-overview-rate-limit-form-burst-limit"
               type="text"
               inputMode="numeric"
               required
@@ -145,7 +145,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
               Global Platform IP Firewall Allowlist
             </span>
             <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
-              <input
+              <input id="sup-integrations-overview-rate-limit-form-checkbox" name="sup-integrations-overview-rate-limit-form-checkbox"
                 type="checkbox"
                 checked={enforceIp}
                 onChange={(e) => setEnforceIp(e.target.checked)}
@@ -156,7 +156,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2">
-            <input maxLength={100}
+            <input id="sup-integrations-overview-rate-limit-form-new-global-ip" name="sup-integrations-overview-rate-limit-form-new-global-ip" maxLength={100}
               type="text"
               value={newGlobalIp}
               onChange={(e) => setNewGlobalIp(e.target.value)}

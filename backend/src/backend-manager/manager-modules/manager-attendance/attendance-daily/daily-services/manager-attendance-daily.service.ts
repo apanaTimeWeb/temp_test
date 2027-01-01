@@ -102,6 +102,22 @@ export class ManagerAttendanceDailyService {
     throw new ManagerAttendanceDailyTransactionFailedException();
   }
 
+  async listBranchShifts(
+    libraryId: string | undefined,
+    branchId?: string,
+    actor?: ManagerAttendanceDailyActorContext,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const scopedBranchId = this.resolveBranchId(branchId, actor);
+    const ds = this.assertDb();
+    try {
+      const data = await this.readRepository.listBranchShifts(ds.manager, validLibraryId, scopedBranchId);
+      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
   /**
    * Lists paginated daily attendance records scoped to verified JWT libraryId and branch scope.
    */

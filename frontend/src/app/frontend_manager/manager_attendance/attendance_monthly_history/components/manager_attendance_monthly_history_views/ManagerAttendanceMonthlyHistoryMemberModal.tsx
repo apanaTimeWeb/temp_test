@@ -28,6 +28,8 @@ export interface ManagerAttendanceMonthlyHistoryMemberModalProps {
   onClose: () => void;
   initialMonth?: string;
   selectedMonth?: string;
+  customStartDate?: string;
+  customEndDate?: string;
   onSelectMonth?: (monthId: string) => void;
   monthOptions?: string[];
   onAuthorizeExport?: (memberId: string) => Promise<boolean>;
@@ -47,6 +49,8 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
   onClose,
   initialMonth,
   selectedMonth: controlledMonth,
+  customStartDate,
+  customEndDate,
   onSelectMonth,
   monthOptions: providedMonthOptions,
   onAuthorizeExport,
@@ -80,8 +84,9 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
 
   const summary = useMemo(() => {
     if (!student) return null;
-    return getStudentMonthlyAttendance(student, selectedMonth, locale);
-  }, [student, selectedMonth, locale]);
+    const rangeKey = customStartDate && customEndDate ? `${customStartDate}..${customEndDate}` : selectedMonth;
+    return getStudentMonthlyAttendance(student, rangeKey, locale);
+  }, [student, customStartDate, customEndDate, selectedMonth, locale]);
 
   if (!isOpen || !student || !summary) return null;
 

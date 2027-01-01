@@ -37,7 +37,7 @@ export async function queryCouponsList(
   if (filter.branchApplicability && !filter.branchApplicability.toLowerCase().startsWith('all')) {
     params.push(filter.branchApplicability.trim().toLowerCase());
     const idx = params.length;
-    whereSql += ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(branch_applicability)) = $${idx})`;
+    whereSql += ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR EXISTS (SELECT 1 FROM unnest(string_to_array(LOWER(COALESCE(branch_applicability, '')), ',')) AS tok WHERE BTRIM(tok) = $${idx}))`;
   }
   if (filter.search) {
     params.push(`%${escapeCouponLikePattern(filter.search)}%`);
@@ -71,11 +71,11 @@ export async function queryCouponsKpis(
   if (branchId) {
     params.push(branchId);
     const idx = params.length;
-    whereSql += ` AND (c.branch_applicability IS NULL OR LOWER(BTRIM(c.branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(c.branch_applicability)) = $${idx} OR EXISTS (SELECT 1 FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $${idx}::uuid AND b.deleted_at IS NULL AND LOWER(BTRIM(b.name)) = LOWER(BTRIM(c.branch_applicability))))`;
+    whereSql += ` AND (c.branch_applicability IS NULL OR LOWER(BTRIM(c.branch_applicability)) IN ('all', 'all branches') OR EXISTS (SELECT 1 FROM unnest(string_to_array(LOWER(COALESCE(c.branch_applicability, '')), ',')) AS tok WHERE BTRIM(tok) = LOWER($${idx}) OR EXISTS (SELECT 1 FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $${idx}::uuid AND b.deleted_at IS NULL AND LOWER(BTRIM(b.name)) = BTRIM(tok))))`;
   } else if (branchApplicability && !branchApplicability.toLowerCase().startsWith('all')) {
     params.push(branchApplicability.trim().toLowerCase());
     const idx = params.length;
-    whereSql += ` AND (c.branch_applicability IS NULL OR LOWER(BTRIM(c.branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(c.branch_applicability)) = $${idx})`;
+    whereSql += ` AND (c.branch_applicability IS NULL OR LOWER(BTRIM(c.branch_applicability)) IN ('all', 'all branches') OR EXISTS (SELECT 1 FROM unnest(string_to_array(LOWER(COALESCE(c.branch_applicability, '')), ',')) AS tok WHERE BTRIM(tok) = $${idx}))`;
   }
 
   const rows = (await manager.query(

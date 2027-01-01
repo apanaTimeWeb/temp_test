@@ -50,19 +50,21 @@ export function SuperadminDataExportManagementExportModal({
     resolver: zodResolver(CreateExportSchema),
     defaultValues: {
       scope: initialScope, tenantId: initialTenantId ?? tenants[0]?.id ?? '', branchId: initialBranchId ?? '',
-      format: 'CSV', entities: [...DEFAULT_EXPORT_ENTITIES], reason: '',
+      format: 'XLSX', includeMedia: false, entities: [...DEFAULT_EXPORT_ENTITIES], reason: '',
     },
   });
 
   const currentScope = watch('scope');
   const currentTenantId = watch('tenantId');
+  const currentFormat = watch('format');
+  const currentIncludeMedia = Boolean(watch('includeMedia'));
   const filteredBranches = React.useMemo(() => branches.filter((b) => b.tenantId === currentTenantId), [branches, currentTenantId]);
 
   React.useEffect(() => {
     if (isOpen) {
       reset({
         scope: initialScope, tenantId: initialTenantId ?? tenants[0]?.id ?? '', branchId: initialBranchId ?? '',
-        format: 'CSV', entities: [...DEFAULT_EXPORT_ENTITIES], reason: '',
+        format: 'XLSX', includeMedia: false, entities: [...DEFAULT_EXPORT_ENTITIES], reason: '',
       });
     }
   }, [isOpen, initialScope, initialTenantId, initialBranchId, tenants, reset]);
@@ -146,11 +148,31 @@ export function SuperadminDataExportManagementExportModal({
 
           <div>
             <label htmlFor="export-format-select" className="block text-xs font-medium text-text-primary mb-1">{t('modal_format_label')}</label>
-            <select id="export-format-select" {...register('format')} className="w-full min-h-11 px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+            <select id="export-format-select" {...register('format')} data-testid="superadmin_data_export_management-format-select" className="w-full min-h-11 px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+              <option value="XLSX">{t('format_xlsx')}</option>
+              <option value="ZIP">{t('format_zip')}</option>
               <option value="CSV">{t('format_csv')}</option>
               <option value="JSON">{t('format_json')}</option>
             </select>
           </div>
+
+          {(currentFormat === 'XLSX' || currentFormat === 'ZIP') && (
+            <label className="flex items-start gap-2.5 min-h-11 px-3 py-2.5 rounded-lg border border-border bg-surface text-xs text-text-primary cursor-pointer hover:bg-surface-hover">
+              <input
+                id="export-include-media"
+                type="checkbox"
+                {...register('includeMedia')}
+                data-testid="superadmin_data_export_management-include-media"
+                className="mt-0.5 rounded text-primary-text focus:ring-focus-ring"
+              />
+              <span>
+                <span className="font-medium block">{t('modal_include_media_label')}</span>
+                <span className="text-text-secondary block mt-0.5">
+                  {currentScope === 'TENANT' || currentIncludeMedia || currentFormat === 'ZIP' ? t('modal_bundle_zip_hint') : t('modal_single_xlsx_hint')}
+                </span>
+              </span>
+            </label>
+          )}
 
           <div>
             <label className="block text-xs font-medium text-text-primary mb-1">{t('modal_entities_label')}</label>
@@ -164,6 +186,8 @@ export function SuperadminDataExportManagementExportModal({
                     return (
                       <label key={entity.id} className="flex items-center gap-2 min-h-11 px-2.5 py-2 rounded-lg border border-border bg-surface text-text-primary cursor-pointer hover:bg-surface-hover">
                         <input
+                          id={`sa-export-entity-${entity.id}`}
+                          name={`exportEntity_${entity.id}`}
                           type="checkbox"
                           checked={isChecked}
                           onChange={(e) => field.onChange(e.target.checked ? [...field.value, entity.id] : field.value.filter((id) => id !== entity.id))}

@@ -79,7 +79,7 @@ export function AdminAccountsDailySettlementHeader({
             </button>
           </div>
           {dateMode === 'custom' && (
-            <input
+            <input id="adm-accounts-daily-settlement-header-selected-date" name="adm-accounts-daily-settlement-header-selected-date"
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}

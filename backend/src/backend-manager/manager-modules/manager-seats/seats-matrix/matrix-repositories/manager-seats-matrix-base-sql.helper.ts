@@ -51,19 +51,27 @@ export function computeRemainingPlanDays(expiryDate: string | null | undefined, 
   return Math.max(0, Math.round((expMs - curMs) / 86_400_000));
 }
 
-export const buildSqlQuery1 = (where: string, dateIdx: number, limitIdx?: number, offsetIdx?: number): string =>
-  `SELECT s.id AS uuid, s.seat_code, s.status, s.zone_label, COALESCE(s.socket_available, false) AS socket_available, s.maintenance_note,
-          COALESCE(m.shift_id, s.shift_id)::text AS shift_id,
+export const buildSqlQuery1 = (where: string, dateIdx: number, limitIdx?: number, offsetIdx?: number): string => {
+  const seatFilter = limitIdx && offsetIdx
+    ? `s.id IN (SELECT s2.id FROM public.admin_seats s2 WHERE ${where.replaceAll(/\bs\./g, 's2.')}
+        ORDER BY
+          CASE WHEN s2.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s2.seat_code, '[0-9]+$', '') ELSE s2.seat_code END ASC,
+          CASE WHEN s2.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s2.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          s2.seat_code ASC, s2.id ASC LIMIT $${limitIdx} OFFSET $${offsetIdx})`
+    : where;
+  return `SELECT s.id AS uuid, s.seat_code, s.status, s.zone_label, COALESCE(s.socket_available, false) AS socket_available, s.maintenance_note,
+          COALESCE(m.shift_id, s.shift_id)::text AS shift_id, m.additional_shift_ids AS additional_shift_ids,
           m.name AS student_name, m.gender AS student_gender, m.member_code AS smart_id, sh.name AS shift_name, m.expiry_date::text AS expiry_date,
           (m.expiry_date IS NOT NULL AND m.expiry_date BETWEEN $${dateIdx}::date AND ($${dateIdx}::date + INTERVAL '3 days')::date) AS is_expiring
      FROM public.admin_seats s
      LEFT JOIN public.admin_members m ON m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.seat_id = s.id AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum
      LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
-    WHERE ${where}
+    WHERE ${seatFilter}
     ORDER BY
       CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
       CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
-      s.seat_code ASC, s.id ASC${limitIdx && offsetIdx ? ` LIMIT $${limitIdx} OFFSET $${offsetIdx}` : ' LIMIT 1'}`;
+      s.seat_code ASC, s.id ASC, sh.start_time ASC NULLS LAST, m.name ASC NULLS LAST`;
+};
 
 export const buildSqlQuery2 = (where: string, dateIdx: number, limitIdx: number, offsetIdx: number): string =>
   `SELECT m.id, m.name AS student_name, m.member_code AS smart_id, s.seat_code AS seat_no, COALESCE(sh.name, 'Full Day') AS shift_name, lk.locker_code AS locker_no,

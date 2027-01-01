@@ -247,7 +247,7 @@ export function AdminShiftsManagementImportModal({
                 isDragging ? 'border-border-focus bg-primary-subtle' : 'border-border bg-surface-highlight hover:border-border-focus'
               }`}
             >
-              <input ref={fileInputRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleFileChange} />
+              <input id="adm-shifts-management-import-modal-file" name="adm-shifts-management-import-modal-file" ref={fileInputRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleFileChange} />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}

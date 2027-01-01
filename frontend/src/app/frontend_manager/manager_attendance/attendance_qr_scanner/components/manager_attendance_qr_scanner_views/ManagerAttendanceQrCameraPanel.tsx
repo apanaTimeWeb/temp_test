@@ -212,7 +212,7 @@ export function ManagerAttendanceQrCameraPanel({
             </button>
           )}
 
-          <input
+          <input id="man-attendance-qr-camera-panel-file" name="man-attendance-qr-camera-panel-file"
             ref={fileInputRef}
             type="file"
             accept="image/*"

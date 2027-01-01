@@ -102,10 +102,11 @@ export async function submitManagerStaffPunch(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new ApiResponseError('Failed to update staff attendance', {
+    throw new ApiResponseError(res.message || 'Failed to update staff attendance', {
       errorCode: res.errorCode,
       statusCode: res.statusCode,
       requestId: res.requestId,
+      validationErrors: res.validationErrors,
     });
   }
   const parsed = ManagerStaffAttendanceRecordSchema.safeParse(res.data);
@@ -132,10 +133,11 @@ export async function createManagerStaffLeave(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new ApiResponseError('Failed to submit leave request', {
+    throw new ApiResponseError(res.message || 'Failed to submit leave request', {
       errorCode: res.errorCode,
       statusCode: res.statusCode,
       requestId: res.requestId,
+      validationErrors: res.validationErrors,
     });
   }
   const parsed = ManagerStaffLeaveRecordSchema.safeParse(res.data);

@@ -56,6 +56,7 @@ export interface SuperadminLibrariesLibrary {
   timezone?: string | null;
   websiteUrl?: string | null;
   revenue: number;
+  currency?: string;
   joinedAt: string;
   nextRenewal: string;
   branchList?: SuperadminBranchRecord[];

@@ -188,7 +188,7 @@ export function AdminAccountsExpensesFilterSection({
                   </select>
                   {timeRange === 'custom' && (
                     <div className="flex items-center gap-1">
-                      <input
+                      <input id="adm-accounts-expenses-filter-section-custom-start-date" name="adm-accounts-expenses-filter-section-custom-start-date"
                         type="date"
                         aria-label={t('START_DATE_FILTER_ARIA')}
                         value={customStartDate}
@@ -196,7 +196,7 @@ export function AdminAccountsExpensesFilterSection({
                         className="min-h-11 rounded-md border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       />
                       <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
-                      <input
+                      <input id="adm-accounts-expenses-filter-section-custom-end-date" name="adm-accounts-expenses-filter-section-custom-end-date"
                         type="date"
                         aria-label={t('END_DATE_FILTER_ARIA')}
                         value={customEndDate}

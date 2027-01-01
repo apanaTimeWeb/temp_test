@@ -676,7 +676,7 @@
 .admin-sidebar-sublink-active{background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.18))!important;color:var(--text-primary)!important;border-left:3px solid var(--primary);padding-left:7px;box-shadow:0 4px 16px rgba(99,102,241,0.15);font-weight:600}
 .admin-sidebar-sublink-icon{flex-shrink:0}
 .admin-sidebar-sublink-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:767px){.admin-sidebar{transform:translateX(-100%);width:min(86vw,var(--layout-sidebar-width))}.admin-sidebar-mobile-open{transform:translateX(0)}.admin-main-offset{margin-left:0}.admin-shell-content{padding:16px}}
+@media (max-width:767px){.admin-sidebar{transform:translateX(-100%);width:min(86vw,var(--layout-sidebar-width))}.admin-sidebar-mobile-open{transform:translateX(0)}.admin-main-offset{margin-left:0}.admin-shell-content{padding:var(--layout-header-height) 12px 16px}}
 .admin-data-grid [data-column-width]{width:auto}.admin-data-grid [data-column-min-width]{min-width:7rem}.admin-data-grid [data-row-height]{min-height:var(--table-row-height)}
 
 /* Dynamic dimensions use generated class rules so layout does not depend on newer CSS attr() support. */

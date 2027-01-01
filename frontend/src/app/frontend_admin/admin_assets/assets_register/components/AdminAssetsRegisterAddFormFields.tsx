@@ -199,6 +199,7 @@ export function AdminAssetsRegisterAddFormFields({
           <input
             id="modal-asset-wdate"
             type="date"
+            min={purchaseDate || undefined}
             required
             value={warrantyExpiryDate}
             onChange={(e) => setWarrantyExpiryDate(e.target.value)}

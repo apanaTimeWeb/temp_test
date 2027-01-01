@@ -59,10 +59,11 @@ export async function fetchManagerPaymentPromises(
   return { ...res, data: parsed.data };
 }
 
-export async function fetchManagerPaymentPromiseMembers(): Promise<
-  ApiResponse<ManagerFinancePaymentPromiseCandidate[]>
-> {
-  const res = await apiFetch<unknown>(MANAGER_FINANCE_PAYMENT_PROMISES_API.MEMBERS, {
+export async function fetchManagerPaymentPromiseMembers(
+  search?: string,
+): Promise<ApiResponse<ManagerFinancePaymentPromiseCandidate[]>> {
+  const qs = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_PAYMENT_PROMISES_API.MEMBERS}${qs}`, {
     method: 'GET',
   });
   if (!res.success) return res;

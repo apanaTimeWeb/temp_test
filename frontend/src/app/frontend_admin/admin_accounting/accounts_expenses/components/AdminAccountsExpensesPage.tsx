@@ -7,6 +7,7 @@ import AdminAccountsExpensesFilterSection, {
   type AdminAccountsExpensesCategoryFilter,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesFilterSection';
 import AdminAccountsExpensesHeaderSection from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesHeaderSection';
+import { AdminAccountsExpensesManageCategoriesModal } from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesManageCategoriesModal';
 import AdminAccountsExpensesKpiSection from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesKpiSection';
 import AdminAccountsExpensesRejectionModal from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesRejectionModal';
 import AdminAccountsExpensesTableSection from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesTableSection';
@@ -117,7 +118,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
 
   const {
     expenses, summaryExpenses, isFiltered, droppedRowCount,
-    addCategoryOptions, filterCategoryOptions, categoryColorsByName,
+    categories, addCategoryOptions, filterCategoryOptions, categoryColorsByName,
     isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches,
     isApprovingOrRejecting, handleAddExpense, handleDelete, handleApproveExpense, handleRejectExpense,
   } = useAdminAccountsExpensesData({
@@ -177,6 +178,12 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       <AdminAccountsExpensesHeaderSection
         onAddExpense={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.create)}
         canMutate={true}
+        manageCategoriesSlot={
+          <AdminAccountsExpensesManageCategoriesModal
+            categories={categories}
+            defaultCurrency={summaryExpenses[0]?.currency ?? 'INR'}
+          />
+        }
       />
 
       {droppedRowCount > 0 && (

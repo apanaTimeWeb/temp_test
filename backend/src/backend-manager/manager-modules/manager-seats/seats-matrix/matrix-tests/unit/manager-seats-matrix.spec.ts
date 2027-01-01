@@ -65,7 +65,7 @@ describe('ManagerSeatsMatrix behavioral unit suite', () => {
     }) as { format: string; meta: { total: number }; data: Array<{ id: string; metadata: Record<string, unknown> }> };
     assert.equal(rag.format, 'rag');
     assert.equal(rag.meta.total, 1);
-    assert.equal(rag.data[0].id, SEAT_1);
+    assert.equal(rag.data[0].id, 'manager-seats-matrix-0');
     for (const key of ['student', 'studentName', 'smartId', 'memberId', 'branchId', 'phone', 'libraryId']) {
       assert.equal(key in rag.data[0].metadata, false);
     }

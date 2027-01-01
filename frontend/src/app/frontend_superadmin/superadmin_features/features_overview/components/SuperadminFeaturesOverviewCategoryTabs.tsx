@@ -58,7 +58,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
         <div className="flex flex-wrap items-center gap-2.5 self-end md:self-auto">
           {onPlanFilterChange && onPlanStateFilterChange && (
             <div className="flex items-center gap-1.5">
-              <select
+              <select id="sup-features-overview-category-tabs-plan-filter" name="sup-features-overview-category-tabs-plan-filter"
                 aria-label="Filter by Plan"
                 data-testid="superadmin_features-plan-filter"
                 value={planFilter}
@@ -76,7 +76,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
                 <option value="Custom">Custom</option>
               </select>
               {planFilter !== 'all' && (
-                <select
+                <select id="sup-features-overview-category-tabs-plan-state-filter" name="sup-features-overview-category-tabs-plan-state-filter"
                   aria-label="Filter by module status on plan"
                   data-testid="superadmin_features-plan-status-filter"
                   value={planStateFilter}

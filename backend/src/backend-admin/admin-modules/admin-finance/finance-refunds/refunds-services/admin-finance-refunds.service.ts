@@ -257,7 +257,7 @@ export class AdminFinanceRefundsService {
             `SELECT (amount_minor + COALESCE(late_fee_minor, 0))::text AS total_paid_minor, currency
                FROM public.admin_payments
               WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-                AND id = $4::uuid AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+                AND id = $4::uuid AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED') AND deleted_at IS NULL
               FOR UPDATE`,
             [validLibraryId, branchId, memberId, paymentId],
           )) as Array<{ total_paid_minor: string; currency: string }>;

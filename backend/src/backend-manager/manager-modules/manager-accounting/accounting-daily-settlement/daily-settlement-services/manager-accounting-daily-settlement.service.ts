@@ -249,6 +249,12 @@ export class ManagerAccountingDailySettlementService {
     try {
       const data = await ds.transaction(async (em) => {
         const branchId = await this.verifyWriteBranchId(em, validLibraryId, candidateBranchId);
+        const tenantToday = typeof this.repository.resolveTenantBusinessDate === 'function'
+          ? await this.repository.resolveTenantBusinessDate(em, validLibraryId)
+          : null;
+        if (tenantToday && validSettlementDate && validSettlementDate > tenantToday) {
+          throw new ManagerAccountingDailySettlementValidationException('settlementDate cannot be in the future');
+        }
         if (!isAllowlisted) {
           const activeShifts = await this.repository.listActiveShifts(em, validLibraryId, branchId);
           const matchesDbShift = activeShifts.some(

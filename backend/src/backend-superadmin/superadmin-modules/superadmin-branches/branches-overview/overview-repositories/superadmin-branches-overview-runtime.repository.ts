@@ -104,7 +104,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
                 b.status, b.allowed_modules, b.revision,
                 (SELECT COUNT(*)::int FROM public.admin_seats st WHERE st.branch_id = b.id AND st.library_id = b.library_id AND st.deleted_at IS NULL) AS configured_seats,
                 (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL AND UPPER(COALESCE(m.status::text, 'ACTIVE')) IN ('ACTIVE', 'TRIAL')) AS active_members,
-                COALESCE((SELECT SUM(GREATEST(COALESCE(m.due_fee_minor, 0), 0))::bigint FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL), 0)::text AS member_dues_minor
+                COALESCE((SELECT SUM(GREATEST(COALESCE(m.due_fee_minor, 0), 0))::bigint FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL AND UPPER(COALESCE(m.currency, 'INR')) = 'INR'), 0)::text AS member_dues_minor
          FROM public.branches b
          LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
          LEFT JOIN LATERAL (

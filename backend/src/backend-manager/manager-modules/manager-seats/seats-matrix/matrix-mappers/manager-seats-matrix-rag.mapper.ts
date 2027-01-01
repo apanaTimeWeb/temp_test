@@ -1,7 +1,7 @@
 // RESPONSIBILITY: PII-free AI/RAG structured projection mapper for manager-seats-matrix (Rule 117).
 // FLOW: ManagerSeatsMatrixQueryController -> manager-seats-matrix-rag.mapper.ts -> envelope-preserving output
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerSeatsMatrixRagDocument {
   readonly id: string;
@@ -11,29 +11,32 @@ export interface ManagerSeatsMatrixRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const REDACTED_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'student', 'studentName', 'student_name', 'smartId', 'smart_id', 'memberCode', 'member_code',
-  'memberId', 'member_id', 'branchId', 'branch_id',
-  'libraryId', 'library_id', 'parentPhone', 'parentEmail',
+const REDACTED_KEYS_LOWER = new Set([
+  'id', 'uuid', 'email', 'phone', 'mobile', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'student', 'studentname', 'student_name', 'studentgender', 'student_gender', 'smartid', 'smart_id',
+  'membercode', 'member_code', 'memberid', 'member_id', 'branchid', 'branch_id',
+  'libraryid', 'library_id', 'parentphone', 'parentemail',
 ]);
+
+function deepScrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 6 || value === null || value === undefined || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((item) => deepScrubRagValue(item, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!REDACTED_KEYS_LOWER.has(k.trim().toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagPayload(deepScrubRagValue(v, depth + 1));
+    }
+  }
+  return out;
+}
 
 export function mapManagerSeatsMatrixToRag(item: unknown, index = 0): ManagerSeatsMatrixRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!REDACTED_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id = typeof rec.uuid === 'string'
-    ? rec.uuid
-    : typeof rec.id === 'string'
-      ? rec.id
-      : `manager-seats-matrix-${String(index)}`;
-  const title =
-    (typeof rec.seatNo === 'string' && rec.seatNo) ||
-    (typeof rec.id === 'string' && rec.id) ||
+  const metadata = deepScrubRagValue(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.uuid ?? rec.id, `manager-seats-matrix-${String(index)}`);
+  const title = redactRagInlinePii((typeof rec.seatNo === 'string' && rec.seatNo) ||
     (typeof rec.code === 'string' && rec.code) ||
-    id;
+    id);
   return {
     id,
     source: 'manager-seats-matrix',

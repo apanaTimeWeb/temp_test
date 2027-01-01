@@ -36,7 +36,7 @@ export const SuperadminIntegrationsOverviewPagination: React.FC<Props> = ({
         </span>
         <label className="inline-flex items-center gap-1.5">
           <span>Rows:</span>
-          <select
+          <select id="sup-integrations-overview-pagination-page-size" name="sup-integrations-overview-pagination-page-size"
             aria-label="Rows per page"
             value={pageSize}
             onChange={(e) => {

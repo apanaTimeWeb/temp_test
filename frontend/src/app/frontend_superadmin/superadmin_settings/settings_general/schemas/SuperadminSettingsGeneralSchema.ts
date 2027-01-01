@@ -35,7 +35,7 @@ export const SUPERADMIN_SETTINGS_SCHEMA = z.object({
   }),
 
   securityPolicy: z.object({
-    minPasswordLength: z.number().int().min(8).max(32).default(10),
+    minPasswordLength: z.number().int().min(12).max(32).default(12),
     requireUppercase: z.boolean().default(true),
     requireNumbers: z.boolean().default(true),
     requireSpecialChars: z.boolean().default(true),
@@ -44,7 +44,7 @@ export const SUPERADMIN_SETTINGS_SCHEMA = z.object({
     sessionTimeoutMinutes: z.number().int().min(5).max(480).default(30),
     maxFailedLogins: z.number().int().min(3).max(20).default(5),
   }).default({
-    minPasswordLength: 10,
+    minPasswordLength: 12,
     requireUppercase: true,
     requireNumbers: true,
     requireSpecialChars: true,

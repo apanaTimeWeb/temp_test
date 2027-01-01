@@ -21,6 +21,17 @@ interface ManagerMembersReferralBonusAddModalProps {
   nextId: string;
 }
 
+function toReferralCandidateOptions(
+  rows: readonly { id: string; name: string; phone?: string; seat?: string; status: string }[],
+): ComboboxOption[] {
+  return rows.map((s) => ({
+    value: `${s.name} (${s.id})`,
+    label: `${s.name} (${s.id})`,
+    subLabel: `Phone: ${s.phone || '—'} · Seat: ${s.seat || 'General'}`,
+    badge: s.status,
+  }));
+}
+
 export function ManagerMembersReferralBonusAddModal({
   isOpen,
   tenantScope,
@@ -34,7 +45,14 @@ export function ManagerMembersReferralBonusAddModal({
   const [method, setMethod] = useState<'Fee Discount' | 'UPI Cash'>('Fee Discount');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<{ field: 'referrer' | 'referred' | 'same'; message: string } | null>(null);
+  const [referrerSearch, setReferrerSearch] = useState('');
+  const [referredSearch, setReferredSearch] = useState('');
+  const [debouncedReferrerSearch, setDebouncedReferrerSearch] = useState('');
+  const [debouncedReferredSearch, setDebouncedReferredSearch] = useState('');
   const openerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => { const t = window.setTimeout(() => setDebouncedReferrerSearch(referrerSearch), 300); return () => window.clearTimeout(t); }, [referrerSearch]);
+  useEffect(() => { const t = window.setTimeout(() => setDebouncedReferredSearch(referredSearch), 300); return () => window.clearTimeout(t); }, [referredSearch]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -49,16 +67,15 @@ export function ManagerMembersReferralBonusAddModal({
     };
   }, [isOpen, isSubmitting, onClose]);
 
-  const candidateStudents = useManagerMembersReferralBonusCandidates(isOpen, tenantScope);
-
-  const studentOptions: ComboboxOption[] = useMemo(() => {
-    return candidateStudents.map((s) => ({
-      value: `${s.name} (${s.id})`,
-      label: `${s.name} (${s.id})`,
-      subLabel: `Phone: ${s.phone || '—'} · Seat: ${s.seat || 'General'}`,
-      badge: s.status,
-    }));
-  }, [candidateStudents]);
+  const referrerCandidates = useManagerMembersReferralBonusCandidates(isOpen, tenantScope, debouncedReferrerSearch);
+  const referredCandidates = useManagerMembersReferralBonusCandidates(isOpen, tenantScope, debouncedReferredSearch);
+  const candidateStudents = useMemo(() => {
+    const seen = new Map<string, (typeof referrerCandidates)[number]>();
+    for (const c of [...referrerCandidates, ...referredCandidates]) seen.set(c.memberUuid || c.id, c);
+    return Array.from(seen.values());
+  }, [referrerCandidates, referredCandidates]);
+  const referrerOptions = useMemo(() => toReferralCandidateOptions(referrerCandidates), [referrerCandidates]);
+  const referredOptions = useMemo(() => toReferralCandidateOptions(referredCandidates), [referredCandidates]);
 
   if (!isOpen) return null;
 
@@ -158,8 +175,10 @@ export function ManagerMembersReferralBonusAddModal({
             </label>
             <SearchableCombobox
               id="referral-referrer-select"
-              options={studentOptions}
+              options={referrerOptions}
               value={referrer}
+              search={referrerSearch}
+              onSearchChange={setReferrerSearch}
               onChange={(val) => {
                 setReferrer(val);
                 if (validationError?.field === 'referrer' || validationError?.field === 'same') setValidationError(null);
@@ -183,8 +202,10 @@ export function ManagerMembersReferralBonusAddModal({
             </label>
             <SearchableCombobox
               id="referral-referred-select"
-              options={studentOptions}
+              options={referredOptions}
               value={referred}
+              search={referredSearch}
+              onSearchChange={setReferredSearch}
               onChange={(val) => {
                 setReferred(val);
                 if (validationError?.field === 'referred' || validationError?.field === 'same') setValidationError(null);

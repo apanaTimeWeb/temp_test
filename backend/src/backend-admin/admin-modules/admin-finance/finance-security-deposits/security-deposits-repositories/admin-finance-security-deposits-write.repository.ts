@@ -43,6 +43,15 @@ export async function insertDepositAndLedger(
   manager: EntityManager,
   input: DepositCreateInput,
 ): Promise<AdminFinanceSecurityDepositDomain> {
+  const lockedDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [input.libraryId, input.branchId, String(input.collectedDate).slice(0, 10)],
+  )) as Array<{ id: string }>;
+  if (lockedDayRows.length > 0) {
+    throw new AdminFinanceDepositsConflictException('Daily settlement for this date is APPROVED and locked; deposits cannot be recorded.');
+  }
   const normalizedMode = ADMIN_FINANCE_DEPOSIT_COLLECT_MODE_ALIASES[(input.mode ?? 'CASH').trim().toUpperCase()] ?? 'CASH';
   const debitAccount = ADMIN_FINANCE_DEPOSIT_COLLECT_LEDGER_ACCOUNT[normalizedMode] ?? 'CASH_RECEIPTS';
   const rows = extractReturningRows(await manager.query(
@@ -104,6 +113,25 @@ export async function settleDepositAndLedger(
   if (!existing) return null;
 
   const isFinal = input.status === 'REFUNDED' || input.status === 'FORFEITED';
+  if (input.status === 'REFUNDED') {
+    const dueRows = (await manager.query(
+      `SELECT COALESCE(m.due_fee_minor, 0)::bigint::text AS due_fee_minor,
+              COALESCE((SELECT SUM(GREATEST(f.amount_minor - f.waived_minor - COALESCE(f.paid_minor, 0), 0))
+                          FROM public.manager_fines f
+                         WHERE f.library_id = m.library_id AND f.branch_id = m.branch_id AND f.member_id = m.id
+                           AND UPPER(COALESCE(f.currency, 'INR')) = UPPER(COALESCE(m.currency, 'INR'))
+                           AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL), 0)::bigint::text AS unpaid_fine_minor
+         FROM public.admin_security_deposits d
+         INNER JOIN public.admin_members m
+           ON m.library_id = d.library_id AND m.branch_id = d.branch_id AND m.id = d.member_id AND m.deleted_at IS NULL
+        WHERE d.library_id = $1::uuid AND d.id = $2::uuid AND d.deleted_at IS NULL
+        FOR UPDATE OF m`,
+      [libraryId, depositId],
+    )) as Array<{ due_fee_minor?: string; unpaid_fine_minor?: string }>;
+    if (BigInt(dueRows[0]?.due_fee_minor ?? '0') > 0n || BigInt(dueRows[0]?.unpaid_fine_minor ?? '0') > 0n) {
+      throw new AdminFinanceDepositsConflictException('Cannot refund security deposit while member has unpaid fees or fines. Collect or deduct dues first.');
+    }
+  }
   // FIN-13: Block both incremental HELD deductions and final settlements while an open refund request exists on this deposit.
   const openRefunds = (await manager.query(
     `SELECT id::text AS id FROM public.admin_refunds
@@ -192,7 +220,16 @@ export async function settleDepositAndLedger(
   const settled = rows[0];
   const totalMinor = BigInt(settled.deposit_amount_minor);
   const deductionMinor = BigInt(settled.deduction_amount_minor);
-  const entryDate = input.refundedDate ?? (typeof settled.refunded_date === 'string' ? settled.refunded_date.slice(0, 10) : settled.refunded_date instanceof Date ? settled.refunded_date.toISOString().slice(0, 10) : tenantToday);
+  const entryDate = input.refundedDate ?? (typeof settled.refunded_date === 'string' ? settled.refunded_date.slice(0, 10) : settled.refunded_date instanceof Date ? `${settled.refunded_date.getFullYear()}-${String(settled.refunded_date.getMonth() + 1).padStart(2, '0')}-${String(settled.refunded_date.getDate()).padStart(2, '0')}` : tenantToday);
+  const lockedSettleDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, settled.branch_id, entryDate],
+  )) as Array<{ id: string }>;
+  if (lockedSettleDayRows.length > 0) {
+    throw new AdminFinanceDepositsConflictException('Daily settlement for this date is APPROVED and locked; deposit cannot be settled.');
+  }
 
   if (!isFinal && deductionMinor > alreadyForfeitedMinor) {
     const incrementalDeduction = deductionMinor - alreadyForfeitedMinor;

@@ -1,10 +1,13 @@
 // RESPONSIBILITY: Parameterized read, ownership check, row-lock, and form-options SQL queries for admin_members.
 // FLOW: AdminMembersDirectoryRepository -> read.repository.ts -> PostgreSQL
 
+import path from 'node:path';
+
 import {
   escapeMemberLikePattern,
   mapMemberRow,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
+import { readScopedFile, resolveLibraryStorageDir, resolveUploadRoot } from '@/core/storage/core-local-file-storage.service.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
@@ -18,14 +21,20 @@ const MEMBER_SELECT_COLS = `
   m.id::text AS id, m.library_id::text AS library_id, m.branch_id::text AS branch_id,
   b.name AS branch_name, m.master_user_id::text AS master_user_id, m.member_code,
   m.name, m.email, m.phone, m.plan_id::text AS plan_id, p.name AS plan_name,
-  m.shift_id::text AS shift_id, sh.name AS shift_name,
+  m.shift_id::text AS shift_id,
+  COALESCE((
+    SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+      FROM public.admin_shifts sh2
+     WHERE sh2.library_id = m.library_id AND sh2.deleted_at IS NULL
+       AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+  ), sh.name) AS shift_name,
   m.seat_id::text AS seat_id, st.seat_code AS seat_number,
   m.locker_id::text AS locker_id, lk.locker_code AS locker_number,
   m.enquiry_id::text AS enquiry_id, m.category, m.department,
   m.status::text AS status, m.fee_status::text AS fee_status,
   m.join_date::text AS join_date, m.expiry_date::text AS expiry_date, m.total_paid_minor::text AS total_paid_minor,
   m.due_fee_minor::text AS due_fee_minor, m.currency, m.consecutive_absent_days,
-  m.documents, m.created_at`;
+  m.photo_storage_key, m.documents, m.created_at`;
 
 const MEMBER_FROM_JOINS = `
   FROM public.admin_members m
@@ -99,7 +108,7 @@ export async function lockMemberForUpdate(
             m.locker_id::text AS locker_id, m.enquiry_id::text AS enquiry_id, m.category, m.department,
             m.status::text AS status, m.fee_status::text AS fee_status, m.join_date::text AS join_date, m.expiry_date::text AS expiry_date,
             m.total_paid_minor::text AS total_paid_minor, m.due_fee_minor::text AS due_fee_minor,
-            m.currency, m.consecutive_absent_days, m.documents, m.created_at
+            m.currency, m.consecutive_absent_days, m.photo_storage_key, m.documents, m.created_at
        FROM public.admin_members m
       WHERE m.library_id = $1::uuid AND m.id = $2::uuid
         AND ($3::uuid IS NULL OR m.branch_id = $3::uuid) AND m.deleted_at IS NULL
@@ -144,7 +153,7 @@ export async function queryMemberFormOptions(
             SELECT 1 FROM unnest(string_to_array(branch_applicability, ',')) AS tok
              WHERE NULLIF(LOWER(BTRIM(tok)), '') IS NOT NULL
                AND (
-                 LOWER(BTRIM(tok)) = LOWER(BTRIM($2))
+                 LOWER(BTRIM(tok)) = LOWER(BTRIM($2::text))
                  OR EXISTS (
                    SELECT 1 FROM public.branches b
                     WHERE b.library_id = $1::uuid
@@ -157,6 +166,14 @@ export async function queryMemberFormOptions(
           )
         )`
     : '';
+  const planStatusClause = includeMemberId
+    ? ` AND (status = 'ACTIVE'::public.admin_membership_plans_status_enum OR id = (SELECT m.plan_id FROM public.admin_members m WHERE m.library_id = $1::uuid${memberBranchClause} AND m.id = $${memberParamIdx}::uuid AND m.deleted_at IS NULL))`
+    : ` AND status = 'ACTIVE'::public.admin_membership_plans_status_enum`;
+  const shiftActiveClause = includeMemberId
+    ? ` AND (active = true OR EXISTS (SELECT 1 FROM public.admin_members m WHERE m.library_id = $1::uuid${memberBranchClause} AND m.id = $${memberParamIdx}::uuid AND m.deleted_at IS NULL AND (m.shift_id = public.admin_shifts.id OR public.admin_shifts.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))))`
+    : ` AND active = true`;
+  const planParams = includeMemberId ? [...branchParams, includeMemberId] : branchParams;
+  const shiftParams = includeMemberId ? [...branchParams, includeMemberId] : branchParams;
   const [rawPlans, shifts, seats, lockers] = await Promise.all([
     manager.query(
       `SELECT id::text AS id, name, price_minor::text AS "priceMinor", duration_days AS "durationDays",
@@ -164,9 +181,9 @@ export async function queryMemberFormOptions(
               applicable_shift_ids AS "applicableShiftIds",
               COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS "shiftSelectionMode"
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL${planBranchClause}
+        WHERE library_id = $1::uuid${planStatusClause} AND deleted_at IS NULL${planBranchClause}
         ORDER BY duration_days ASC, name ASC, id ASC LIMIT 100`,
-      branchParams,
+      planParams,
     ) as Promise<Array<{
       id: string;
       name: string;
@@ -179,9 +196,9 @@ export async function queryMemberFormOptions(
     manager.query(
       `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime"
          FROM public.admin_shifts
-        WHERE library_id = $1::uuid${branchClause} AND active = true AND deleted_at IS NULL
+        WHERE library_id = $1::uuid${branchClause}${shiftActiveClause} AND deleted_at IS NULL
         ORDER BY start_time ASC, name ASC, id ASC LIMIT 100`,
-      branchParams,
+      shiftParams,
     ) as Promise<MemberOptionsResult['shifts']>,
     manager.query(
       `SELECT id::text AS id, seat_code AS "seatCode"
@@ -210,4 +227,25 @@ export async function queryMemberFormOptions(
     shiftSelectionMode: p.shiftSelectionMode || 'ALL_SHIFTS',
   }));
   return { plans, shifts, seats, lockers };
+}
+
+export async function readAdminMemberPhotoFile(
+  manager: EntityManager,
+  libraryId: string,
+  memberId: string,
+  branchId?: string,
+): Promise<{ buffer: Buffer; mimeType: string; fileName: string } | null> {
+  const rows = (await manager.query(
+    `SELECT photo_storage_key, photo_mime FROM public.admin_members
+      WHERE library_id = $1::uuid AND id = $2::uuid
+        AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, memberId, branchId ?? null],
+  )) as Array<{ photo_storage_key: string | null; photo_mime: string | null }>;
+  const row = rows[0];
+  if (!row || !row.photo_storage_key) return null;
+  const legacyDir = path.resolve(resolveUploadRoot(), 'member-photos');
+  const buffer = await readScopedFile(resolveLibraryStorageDir(libraryId, 'members/photos'), row.photo_storage_key, {
+    legacyFallbackDir: legacyDir,
+  });
+  return { buffer, mimeType: row.photo_mime || 'application/octet-stream', fileName: row.photo_storage_key };
 }

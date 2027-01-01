@@ -152,7 +152,7 @@ export default function AdminEnquiriesPageView() {
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="relative min-w-0 flex-1 sm:max-w-sm">
             <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
-            <input
+            <input id="adm-members-enquiries-page-view-search" name="adm-members-enquiries-page-view-search"
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_ARIA')}
@@ -163,7 +163,7 @@ export default function AdminEnquiriesPageView() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <select
+          <select id="adm-members-enquiries-page-view-status-filter" name="adm-members-enquiries-page-view-status-filter"
             data-testid="admin_enquiries-AdminEnquiriesPageView-control-009"
             aria-label={t('FILTER_ARIA')}
             className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

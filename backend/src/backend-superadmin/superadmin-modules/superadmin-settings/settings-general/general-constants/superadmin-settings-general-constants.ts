@@ -36,7 +36,7 @@ export const DEFAULT_GENERAL_SETTINGS_STATE: Omit<SuperadminSettingsGeneralState
     weekendSchedule: 'REGULAR',
   },
   securityPolicy: {
-    minPasswordLength: 10,
+    minPasswordLength: 12,
     requireUppercase: true,
     requireNumbers: true,
     requireSpecialChars: true,

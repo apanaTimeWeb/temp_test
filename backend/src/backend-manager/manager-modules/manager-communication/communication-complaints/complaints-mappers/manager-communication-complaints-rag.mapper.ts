@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-communication-complaints (Rule 117).
 // FLOW: ManagerCommunicationComplaintsQueryController -> manager-communication-complaints-rag.mapper.ts -> PII-stripped RAG output
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerCommunicationComplaintsRagDocument {
   readonly id: string;
@@ -11,27 +11,42 @@ export interface ManagerCommunicationComplaintsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentPhone', 'student_phone', 'studentName', 'student_name', 'student', 'name',
-  'smartId', 'smart_id', 'memberCode', 'member_code', 'memberId', 'member_id',
-  'seatNumber', 'seat_number', 'branchId', 'branch_id',
-  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'libraryId', 'library_id',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'studentphone', 'student_phone', 'studentname', 'student_name', 'student', 'name',
+  'smartid', 'smart_id', 'membercode', 'member_code', 'memberid', 'member_id',
+  'seatnumber', 'seat_number', 'branchid', 'branch_id', 'branchname', 'branch_name',
+  'description', 'resolvednote', 'resolved_note', 'resolvedby', 'resolved_by', 'notes',
+  'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'libraryid', 'library_id',
 ]);
+
+const redactInlinePii = (text: string): string => redactRagInlinePii(text);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return undefined;
+  if (typeof value === 'string') return redactInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v), depth + 1);
+    }
+  }
+  return out;
+}
 
 /**
  * Projects a single complaint or member option into a token-lean, PII-stripped RAG document.
  */
 export function mapManagerCommunicationComplaintsToRag(item: unknown, index = 0): ManagerCommunicationComplaintsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id = typeof rec.id === 'string' ? rec.id : `manager-communication-complaints-${String(index)}`;
-  const title =
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `manager-communication-complaints-${String(index)}`);
+  const title = redactInlinePii(
     (typeof rec.subject === 'string' && rec.subject) ||
     (typeof rec.status === 'string' && rec.status) ||
-    id;
+    id,
+  );
   const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,

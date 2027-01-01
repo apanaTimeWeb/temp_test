@@ -29,7 +29,7 @@ const RawMaintenanceLogSchema = z.object({
   maintenanceType: z.enum(['preventive', 'breakdown', 'inspection']).optional(),
   autoPostToExpenses: z.boolean().optional(),
   expensePaymentSource: z.enum(['petty_cash', 'bank_direct']).optional(),
-}).strict();
+});
 
 const RawAssetOptionSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
@@ -38,7 +38,7 @@ const RawAssetOptionSchema = z.object({
   location: z.string().nullable().optional(),
   locationWithinBranch: z.string().nullable().optional(),
   status: z.string().optional().default(''),
-}).strict();
+});
 
 function normalizeStatus(raw: string): MaintenanceLogItem['status'] {
   const lower = raw.trim().toLowerCase().replace(/_/g, '-');
@@ -78,7 +78,7 @@ export const ManagerAssetsMaintenanceItemSchema = RawMaintenanceLogSchema.transf
 export const ManagerAssetsMaintenanceListSchema = z
   .union([
     z.array(RawMaintenanceLogSchema),
-    z.object({ items: z.array(RawMaintenanceLogSchema) }).strict(),
+    z.object({ items: z.array(RawMaintenanceLogSchema) }),
   ])
   .transform((payload): MaintenanceLogItem[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -88,7 +88,7 @@ export const ManagerAssetsMaintenanceListSchema = z
 export const ManagerMaintenanceAssetsOptionsSchema = z
   .union([
     z.array(RawAssetOptionSchema),
-    z.object({ items: z.array(RawAssetOptionSchema) }).strict(),
+    z.object({ items: z.array(RawAssetOptionSchema) }),
   ])
   .transform((payload): MaintenanceAssetOption[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -107,7 +107,7 @@ export const ManagerAssetsMaintenanceExportCsvSchema = z.object({
   count: z.coerce.number(),
   totalMatching: z.coerce.number().optional(),
   truncated: z.boolean().optional(),
-}).strict();
+});
 
 export const ManagerAssetsMaintenanceKpisSchema = z.object({
   totalLogs: z.coerce.number().int().min(0),
@@ -116,12 +116,12 @@ export const ManagerAssetsMaintenanceKpisSchema = z.object({
   completedCount: z.coerce.number().int().min(0),
   completedCostMinor: z.string(),
   currency: z.string().min(1),
-}).strict();
+});
 
 export const ManagerAssetsMaintenanceDeleteSchema = z.object({
   id: z.string().optional(),
   deleted: z.boolean().optional(),
-}).strict();
+});
 
 export type ManagerAssetsMaintenanceKpisResult = z.infer<typeof ManagerAssetsMaintenanceKpisSchema>;
 export type ManagerAssetsMaintenanceExportCsvResult = z.infer<typeof ManagerAssetsMaintenanceExportCsvSchema>;

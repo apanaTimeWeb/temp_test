@@ -63,7 +63,7 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
             <span className="text-text-secondary text-xs">{tl('RANGE_FROM', 'From:')}</span>
-            <input
+            <input id="adm-finance-security-deposits-time-horizon-custom-start-date" name="adm-finance-security-deposits-time-horizon-custom-start-date"
               type="date"
               aria-label={tl('START_DATE_ARIA', 'Start date')}
               value={customStartDate}
@@ -73,7 +73,7 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-text-secondary text-xs">{tl('RANGE_TO', 'To:')}</span>
-            <input
+            <input id="adm-finance-security-deposits-time-horizon-custom-end-date" name="adm-finance-security-deposits-time-horizon-custom-end-date"
               type="date"
               aria-label={tl('END_DATE_ARIA', 'End date')}
               value={customEndDate}

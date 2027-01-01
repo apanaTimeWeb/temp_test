@@ -165,7 +165,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           </div>
 
           <label className="flex items-center gap-2 p-2.5 rounded-xl bg-surface border border-border cursor-pointer min-h-11">
-            <input type="checkbox" checked={autoRenewal} onChange={(e) => setValue('autoRenewal', e.target.checked, { shouldDirty: true })} className="rounded accent-primary h-4 w-4" />
+            <input id="sup-subscriptions-overview-action-modal-checkbox" name="sup-subscriptions-overview-action-modal-checkbox" type="checkbox" checked={autoRenewal} onChange={(e) => setValue('autoRenewal', e.target.checked, { shouldDirty: true })} className="rounded accent-primary h-4 w-4" />
             <div>
               <span className="font-semibold text-text-primary">{t('COPY.ACTION_AUTO_RENEWAL_LABEL')}</span>
               <p className="text-xs text-text-secondary">{t('COPY.ACTION_AUTO_RENEWAL_HINT')}</p>

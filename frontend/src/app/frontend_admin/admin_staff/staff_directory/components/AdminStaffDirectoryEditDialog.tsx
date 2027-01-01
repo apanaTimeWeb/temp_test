@@ -18,7 +18,7 @@ export interface AdminStaffDirectoryEditPayload {
   roleLabel?: string;
   baseSalaryMinor?: string;
   currency?: string;
-  bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
+  bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string; upiId?: string };
 }
 
 interface AdminStaffDirectoryEditDialogProps {
@@ -32,6 +32,7 @@ interface AdminStaffDirectoryEditDialogProps {
 const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 const SALARY_RE = /^\d{1,18}$/;
 const ACCOUNT_MASKED_RE = /^(?:[X*]{2,28}[A-Za-z0-9]{2,6}|[A-Za-z0-9]{1,4})$/;
+const UPI_RE = /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32}$/;
 const PRIVILEGED_ROLE_RE = /^(super\s*admin|admin|library\s*owner|owner|platform\s*admin)$/i;
 
 export function AdminStaffDirectoryEditDialog({
@@ -52,6 +53,7 @@ export function AdminStaffDirectoryEditDialog({
   const [bankName, setBankName] = useState('');
   const [accountNoMasked, setAccountNoMasked] = useState('');
   const [ifsc, setIfsc] = useState('');
+  const [upiId, setUpiId] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -67,6 +69,7 @@ export function AdminStaffDirectoryEditDialog({
     setBankName(manager.bankDetails?.bankName ?? '');
     setAccountNoMasked(manager.bankDetails?.accountNoMasked ?? '');
     setIfsc(manager.bankDetails?.ifsc ?? '');
+    setUpiId(manager.bankDetails?.upiId ?? '');
     setError(null);
   }, [manager]);
 
@@ -86,6 +89,7 @@ export function AdminStaffDirectoryEditDialog({
     const cleanBankName = bankName.trim();
     const cleanAccount = accountNoMasked.trim();
     const cleanIfsc = ifsc.trim().toUpperCase();
+    const cleanUpi = upiId.trim();
 
     if (!cleanName || cleanName.length > 120) {
       setError('Enter a valid name (1 to 120 characters).');
@@ -112,12 +116,18 @@ export function AdminStaffDirectoryEditDialog({
       setError('Enter a valid 11-character IFSC code (e.g. HDFC0001234).');
       return;
     }
+    if (cleanUpi && !UPI_RE.test(cleanUpi)) {
+      setError('Enter a valid UPI ID (e.g. name@bank).');
+      return;
+    }
 
     setError(null);
+    const hadUpi = Boolean(manager.bankDetails?.upiId?.trim());
     const bankDetails = {
       ...(cleanBankName ? { bankName: cleanBankName } : {}),
       ...(cleanAccount ? { accountNoMasked: cleanAccount } : {}),
       ...(cleanIfsc ? { ifsc: cleanIfsc } : {}),
+      ...(cleanUpi ? { upiId: cleanUpi } : hadUpi ? { upiId: '' } : {}),
     };
     const ok = await onSave(manager.id, {
       name: cleanName,
@@ -225,7 +235,7 @@ export function AdminStaffDirectoryEditDialog({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 border-t border-border pt-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-border pt-3">
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-bank-name" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Bank Name</label>
               <input id="admin-staff-edit-bank-name" maxLength={80} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="HDFC Bank" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
@@ -237,6 +247,10 @@ export function AdminStaffDirectoryEditDialog({
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-ifsc" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">IFSC Code</label>
               <input id="admin-staff-edit-ifsc" maxLength={11} value={ifsc} onChange={(e) => setIfsc(e.target.value.toUpperCase())} placeholder="HDFC0001234" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm uppercase text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="admin-staff-edit-upi" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">UPI ID</label>
+              <input id="admin-staff-edit-upi" maxLength={100} value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="name@bank" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
           </div>
 

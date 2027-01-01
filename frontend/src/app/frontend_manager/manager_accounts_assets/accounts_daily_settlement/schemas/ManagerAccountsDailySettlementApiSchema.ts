@@ -43,7 +43,7 @@ const RawSettlementEntrySchema = z
     status: z.string().optional().default('PENDING'),
     rawStatus: z.string().optional(),
   })
-  .strict();
+  ;
 
 function normalizeStatus(raw: string): ManagerDailySettlementStatusBucket {
   const normalized = raw.trim().toLowerCase();
@@ -89,7 +89,7 @@ export const ManagerDailySettlementItemSchema = RawSettlementEntrySchema.transfo
 export const ManagerDailySettlementsListSchema = z
   .union([
     z.array(RawSettlementEntrySchema),
-    z.object({ items: z.array(RawSettlementEntrySchema) }).strict(),
+    z.object({ items: z.array(RawSettlementEntrySchema) }),
   ])
   .transform((payload): Entry[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -114,7 +114,7 @@ export const ManagerDailySettlementKpisSchema = z
     settledCount: z.coerce.number().optional(),
     currency: z.string().optional(),
   })
-  .strict()
+  
   .transform((raw) => ({
     totalCashCollected: raw.totalCashCollectedMinor ?? raw.totalCashCollected ?? 0,
     totalUpiCollected: raw.totalUpiCollectedMinor ?? raw.totalUpiCollected ?? 0,
@@ -146,7 +146,7 @@ export const ManagerDailySettlementExportCsvSchema = z
     totalMatching: z.coerce.number().optional(),
     truncated: z.boolean().optional(),
   })
-  .strict();
+  ;
 
 const nonNegativeIntSchema = z.coerce
   .number()

@@ -24,7 +24,18 @@ export default function SuperadminSubscriptionsOverviewKpis({
 }: SuperadminSubscriptionsOverviewKpisProps) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const totalCount = summary?.totalSubscriptions ?? subscribers.length;
-  const totalMrr = summary?.totalMrr ?? subscribers.reduce((acc, row) => acc + (typeof row.mrr === 'number' ? row.mrr : 0), 0);
+  const mrrByCurrency = new Map<string, number>();
+  for (const row of subscribers) {
+    const cur = (row.currency || 'INR').toUpperCase();
+    mrrByCurrency.set(cur, (mrrByCurrency.get(cur) ?? 0) + (typeof row.mrr === 'number' ? row.mrr : 0));
+  }
+  const totalMrrDisplay = summary?.totalMrr !== undefined
+    ? formatSuperadminSubscriptionsMajorPreviewCurrency(summary.totalMrr, 'INR', locale)
+    : mrrByCurrency.size === 0
+      ? formatSuperadminSubscriptionsMajorPreviewCurrency(0, 'INR', locale)
+      : Array.from(mrrByCurrency.entries())
+          .map(([cur, amt]) => formatSuperadminSubscriptionsMajorPreviewCurrency(amt, cur, locale))
+          .join(' + ');
   const activeCount = summary?.activeCount ?? subscribers.filter((r) => r.status === 'Active' || r.status === 'Paid').length;
   const graceCount =
     summary !== undefined
@@ -60,7 +71,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
-          {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
+          {totalMrrDisplay}
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-border">

@@ -56,7 +56,8 @@ const mapDisplayCycle = (raw: string): 'Monthly' | 'Quarterly' | 'Half-Yearly' |
 
 /** Generates idempotent Pending GST invoices matching manual auto-generate intra/inter, cycle, and GST settings rules. */
 export async function runScheduledAutoInvoiceSweep(dataSource: DataSource, now: Date): Promise<number> {
-  const month = now.toISOString().slice(0, 7);
+  const istFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' });
+  const month = istFmt.format(now).slice(0, 7);
   const compact = month.replace('-', '');
   const policyRows = (await dataSource.query(
     `SELECT grace_days_before_suspension FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
@@ -109,8 +110,8 @@ export async function runScheduledAutoInvoiceSweep(dataSource: DataSource, now: 
 
   const gstCfg = settingsRows[0];
   const platformState = normalizeState(gstCfg?.platform_state);
-  const invoiceDate = now.toISOString().slice(0, 10);
-  const dueDate = new Date(now.getTime() + graceDays * 86_400_000).toISOString().slice(0, 10);
+  const invoiceDate = istFmt.format(now);
+  const dueDate = istFmt.format(new Date(now.getTime() + graceDays * 86_400_000));
 
   let created = 0;
   for (const sub of subs) {

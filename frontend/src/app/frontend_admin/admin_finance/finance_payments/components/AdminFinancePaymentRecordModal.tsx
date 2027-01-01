@@ -2,11 +2,13 @@
 // RESPONSIBILITY: Accessible modal to record a manual fee payment (POST /api/v1/admin/finance/payments).
 
 import { createAdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments_api';
+import { ADMIN_FINANCE_PAYMENTS_API } from '@/app/frontend_admin/admin_finance/finance_payments/config/admin_finance_payments.url_config';
 import { resolveAdminFinancePaymentsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/resolveAdminFinancePaymentsErrorMessage';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { createIdempotencyKey } from '@/lib/api';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { CreditCard, X } from 'lucide-react';
@@ -35,6 +37,11 @@ export function AdminFinancePaymentRecordModal({ isOpen, defaultBranchId, branch
   const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.id ?? '');
   const [memberId, setMemberId] = useState('');
+  const [selectedMemberCache, setSelectedMemberCache] = useState<{ id: string; name: string; smartId: string | null } | null>(null);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [debouncedMemberSearch, setDebouncedMemberSearch] = useState('');
+  const [memberOptions, setMemberOptions] = useState<Array<{ id: string; name: string; smartId: string | null }>>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [paymentDate, setPaymentDate] = useState(toToday);
   const [amount, setAmount] = useState('');
   const [lateFee, setLateFee] = useState('0');
@@ -49,9 +56,30 @@ export function AdminFinancePaymentRecordModal({ isOpen, defaultBranchId, branch
   useEffect(() => {
     if (isOpen) {
       setBranchId(defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? ''));
-      setMemberId(''); setPaymentDate(toToday()); setAmount(''); setLateFee('0'); setCurrency('INR'); setMode('UPI'); setTxnId(''); setRemark(''); setError(null); intentKeyRef.current = null;
+      setMemberId(''); setSelectedMemberCache(null); setMemberSearch(''); setDebouncedMemberSearch(''); setPaymentDate(toToday()); setAmount(''); setLateFee('0'); setCurrency('INR'); setMode('UPI'); setTxnId(''); setRemark(''); setError(null); intentKeyRef.current = null;
     }
   }, [isOpen, defaultBranchId, branches]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => setDebouncedMemberSearch(memberSearch.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, memberSearch]);
+
+  useEffect(() => {
+    if (!isOpen || !UUID_RE.test(branchId.trim())) { setMemberOptions([]); return; }
+    let cancelled = false;
+    setLoadingMembers(true);
+    const qs = new URLSearchParams({ branchId: branchId.trim() });
+    if (debouncedMemberSearch) qs.set('search', debouncedMemberSearch);
+    void apiFetch<Array<{ id: string; name: string; smartId: string | null }>>(
+      `${ADMIN_FINANCE_PAYMENTS_API.MEMBER_OPTIONS}?${qs.toString()}`,
+      { method: 'GET' },
+    ).then((res) => {
+      if (!cancelled && res.success && Array.isArray(res.data)) setMemberOptions(res.data);
+    }).finally(() => { if (!cancelled) setLoadingMembers(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, branchId, debouncedMemberSearch]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -103,7 +131,27 @@ export function AdminFinancePaymentRecordModal({ isOpen, defaultBranchId, branch
           {error && <p role="alert" className="rounded-lg border border-danger bg-danger-bg p-2.5 text-danger-text font-semibold">{error}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="pay-branch" className="admin-label">{t('COL_BRANCH')} *</label><select id="pay-branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className="admin-input min-h-11" required>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-            <div><label htmlFor="pay-member" className="admin-label">{tl('PAY_MEMBER_UUID_LABEL', 'Member UUID')} *</label><input id="pay-member" value={memberId} onChange={(e) => setMemberId(e.target.value)} maxLength={36} placeholder="xxxxxxxx-xxxx-..." className="admin-input font-mono min-h-11" required /></div>
+            <div>
+              <label htmlFor="pay-member" className="admin-label">{tl('PAY_MEMBER_LABEL', 'Student / Member')} *</label>
+              <SearchableCombobox
+                id="pay-member"
+                value={memberId}
+                disabled={isSaving}
+                search={memberSearch}
+                onSearchChange={setMemberSearch}
+                onChange={(val) => {
+                  setMemberId(val);
+                  setSelectedMemberCache(memberOptions.find((m) => m.id === val) ?? null);
+                }}
+                placeholder={loadingMembers ? 'Loading students...' : 'Select student...'}
+                searchPlaceholder="Search name or Smart ID..."
+                options={(selectedMemberCache && !memberOptions.some((m) => m.id === selectedMemberCache.id) ? [selectedMemberCache, ...memberOptions] : memberOptions).map((m) => ({
+                  value: m.id,
+                  label: `${m.name}${m.smartId ? ` (${m.smartId})` : ''}`,
+                }))}
+                countLabel="students"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label htmlFor="pay-amount" className="admin-label">{t('AMOUNT')} ({currency}) *</label><input id="pay-amount" type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="admin-input font-mono min-h-11" required /></div>

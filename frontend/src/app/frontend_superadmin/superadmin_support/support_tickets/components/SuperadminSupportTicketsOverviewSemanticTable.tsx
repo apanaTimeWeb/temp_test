@@ -64,7 +64,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
             <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
             <div className="relative">
               <Search size={14} className="text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input maxLength={100}
+              <input id="sup-support-tickets-overview-semantic-tabl-filter-text" name="sup-support-tickets-overview-semantic-tabl-filter-text" maxLength={100}
                 type="search"
                 value={filterText}
                 onChange={(event) => {

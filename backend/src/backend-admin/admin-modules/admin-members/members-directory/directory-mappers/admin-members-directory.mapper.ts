@@ -67,6 +67,7 @@ export function mapMemberRow(row: MemberSqlRow): AdminMembersDirectoryDomain {
     dueFeeMinor: String(row.due_fee_minor),
     currency: row.currency,
     consecutiveAbsentDays: Number(row.consecutive_absent_days ?? 0),
+    ...(row.photo_storage_key ? { photoUrl: `/api/v1/admin/members/${row.id}/photo` } : {}),
     ...(Array.isArray(row.documents) ? { documents: row.documents } : {}),
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
   };

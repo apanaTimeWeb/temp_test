@@ -60,7 +60,7 @@ export const ManagerSecurityAlertApiSchema = z.object({
   managerName: z.string().nullable().optional(),
   ipAddress: z.string().nullable().optional(),
   createdAt: z.string().optional(),
-}).strict();
+});
 
 export const ManagerPasswordPolicyRuleApiSchema = z.object({
   minLength: z.number().int().min(8).max(128),

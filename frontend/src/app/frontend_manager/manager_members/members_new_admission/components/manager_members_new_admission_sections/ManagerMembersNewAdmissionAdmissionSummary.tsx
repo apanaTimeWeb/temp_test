@@ -77,7 +77,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                   </div>
                   <div className="mgr-summary-row" data-testid="manager-new-admission-summary-total-collect">
                     <span className="mgr-summary-label font-semibold">{tManagerUi('total_to_collect_today')}</span>
-                    <span className="mgr-summary-value font-bold">{formatCurrency(amountPaidMinor + depositMinor, currency)}</span>
+                    <span className="mgr-summary-value font-bold">{formatCurrency(totalPayableMinor + depositMinor, currency)}</span>
                   </div>
                 </>
               )}

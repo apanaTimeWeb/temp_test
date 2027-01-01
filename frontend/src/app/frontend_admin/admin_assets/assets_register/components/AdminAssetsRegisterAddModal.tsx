@@ -13,7 +13,7 @@ import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { PlusCircle,ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AdminAssetsRegisterAddFormFields } from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterAddFormFields';
 
 interface Props {
@@ -38,14 +38,27 @@ export function AdminAssetsRegisterAddModal({
   const [category, setCategory] = useState<AdminAssetCategory>('AC_HVAC');
   const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
 
+  const wasOpenRef = useRef(false);
+  const getToday = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
   useEffect(() => {
     if (branches.length > 0 && (!branchId || !branches.some((b) => b.id === branchId))) {
       setBranchId(branches[0]!.id);
     }
   }, [branchId, branches]);
   useEffect(() => {
-    if (!isOpen) setValidationError(null);
-  }, [isOpen]);
+    if (isOpen && !wasOpenRef.current) {
+      setAssetCode(''); setName(''); setCategory('AC_HVAC'); setBranchId(branches[0]?.id ?? '');
+      setLocationWithinBranch(''); setPurchaseDate(getToday()); setPurchaseCostRupees('');
+      setVendorName(''); setVendorContact(''); setWarrantyExpiryDate('');
+      setAmcStatus('UNDER_WARRANTY'); setSerialNumber(''); setNotes(''); setValidationError(null);
+    } else if (!isOpen) {
+      setValidationError(null);
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, branches]);
   const [locationWithinBranch, setLocationWithinBranch] = useState('');
   const [purchaseDate, setPurchaseDate] = useState(() => {
     const d = new Date();

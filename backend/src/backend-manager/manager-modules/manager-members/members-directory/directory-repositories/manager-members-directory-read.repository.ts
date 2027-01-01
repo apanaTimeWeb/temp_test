@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Read-only parameterized SQL queries for directory list, detail, edit options, and tenant date.
 // FLOW: service | write repo -> ManagerMembersDirectoryReadRepository -> PostgreSQL
 
+import path from 'node:path';
+
 import { Injectable } from '@nestjs/common';
+
+import { readScopedFile, resolveLibraryStorageDir, resolveUploadRoot } from '@/core/storage/core-local-file-storage.service.js';
 
 import { MANAGER_MEMBERS_DIRECTORY_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 import {
@@ -84,7 +88,13 @@ export class ManagerMembersDirectoryReadRepository {
     }
     if (filters.shift) {
       baseParams.push(filters.shift);
-      baseWhere += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${baseParams.length})`;
+      const shiftIdx = baseParams.length;
+      baseWhere += ` AND (LOWER(COALESCE(sh.name, '')) = LOWER($${shiftIdx}) OR EXISTS (
+        SELECT 1 FROM public.admin_shifts ashf
+         WHERE ashf.library_id = m.library_id AND ashf.branch_id = m.branch_id AND ashf.deleted_at IS NULL
+           AND ashf.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]))
+           AND LOWER(ashf.name) = LOWER($${shiftIdx})
+      ))`;
     }
     if (filters.gender) {
       baseParams.push(filters.gender);
@@ -164,34 +174,110 @@ export class ManagerMembersDirectoryReadRepository {
     return ManagerMembersDirectoryMapper.toDomain(row);
   }
 
-  async getEditOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<ManagerDirectoryEditOptions> {
+  async readMemberPhoto(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    actor: ManagerDirectoryActorContext,
+  ): Promise<{ buffer: Buffer; mimeType: string; fileName: string }> {
+    const rows = (await manager.query(
+      `SELECT branch_id, photo_storage_key, photo_mime FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, id],
+    )) as Array<{ branch_id: string; photo_storage_key: string | null; photo_mime: string | null }>;
+    const row = rows[0];
+    if (!row) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+    if (actor.actorBranchId && row.branch_id !== actor.actorBranchId) {
+      throw new ManagerMembersDirectoryForbiddenException('Cross-branch access denied');
+    }
+    if (!row.photo_storage_key) throw new ManagerMembersDirectoryNotFoundException('Member photo not found');
+    const legacyDir = path.resolve(resolveUploadRoot(), 'member-photos');
+    const buffer = await readScopedFile(resolveLibraryStorageDir(libraryId, 'members/photos'), row.photo_storage_key, {
+      legacyFallbackDir: legacyDir,
+    });
+    return { buffer, mimeType: row.photo_mime || 'application/octet-stream', fileName: row.photo_storage_key };
+  }
+
+  async getEditOptions(manager: EntityManager, libraryId: string, branchId?: string, includeMemberId?: string): Promise<ManagerDirectoryEditOptions> {
     const branchParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
     const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+    const incId = includeMemberId?.trim() || null;
     const planRows = (await manager.query(
       `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", duration_days AS "durationDays"
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND (
-            $2::uuid IS NULL
-            OR NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
-            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
-            OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
-            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), '')
+            (
+              status = 'ACTIVE'::public.admin_membership_plans_status_enum
+              AND (
+                $2::uuid IS NULL
+                OR NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+                OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+                OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
+                OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), '')
+              )
+            )
+            OR ($3::uuid IS NOT NULL AND id = (SELECT m.plan_id FROM public.admin_members m WHERE m.id = $3::uuid AND m.library_id = $1::uuid AND m.deleted_at IS NULL LIMIT 1))
           )
         ORDER BY price_minor ASC, id ASC LIMIT 200`,
-      [libraryId, branchId ?? null],
+      [libraryId, branchId ?? null, incId],
     )) as Array<{ id: string; name: string; priceMinorText: string; durationDays: number }>;
+    const shiftParams: unknown[] = branchId ? [libraryId, branchId, incId] : [libraryId, incId];
+    const shiftBranchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+    const shiftIncIdx = branchId ? 3 : 2;
     const shifts = (await manager.query(
-      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 200`,
-      branchParams,
+      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime"
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND deleted_at IS NULL${shiftBranchClause}
+          AND (
+            active = true
+            OR ($${shiftIncIdx}::uuid IS NOT NULL AND EXISTS (
+              SELECT 1 FROM public.admin_members m
+               WHERE m.id = $${shiftIncIdx}::uuid AND m.library_id = $1::uuid AND m.deleted_at IS NULL
+                 AND (m.shift_id = public.admin_shifts.id OR public.admin_shifts.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+            ))
+          )
+        ORDER BY start_time ASC, id ASC LIMIT 200`,
+      shiftParams,
     )) as Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
-    const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum${branchClause} ORDER BY CASE WHEN seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(seat_code, '[0-9]+$', '') ELSE seat_code END ASC, CASE WHEN seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC, seat_code ASC, id ASC LIMIT 1000`,
+    const shiftNameById = new Map(shifts.map((s) => [s.id.toLowerCase(), s.name]));
+    const seatRows = (await manager.query(
+      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('MAINTENANCE', 'BROKEN')${branchClause}
+        ORDER BY CASE WHEN seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(seat_code, '[0-9]+$', '') ELSE seat_code END ASC, CASE WHEN seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC, seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; seatCode: string }>;
-    const availableLockers = (await manager.query(
-      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum${branchClause} ORDER BY CASE WHEN locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(locker_code, '[0-9]+$', '') ELSE locker_code END ASC, CASE WHEN locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC, locker_code ASC, id ASC LIMIT 1000`,
+    const occRows = (await manager.query(
+      `SELECT m.seat_id::text AS "seatId", m.id::text AS "memberId", m.name AS "memberName", m.shift_id::text AS "shiftId", m.additional_shift_ids AS "extraIds"
+         FROM public.admin_members m
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.seat_id IS NOT NULL${branchId ? ' AND m.branch_id = $2::uuid' : ''}`,
       branchParams,
+    )) as Array<{ seatId: string; memberId: string; memberName: string; shiftId: string | null; extraIds: string[] | null }>;
+    const occBySeat = new Map<string, { ids: Set<string>; occupants: Array<{ shiftId: string | null; shiftName: string; memberName: string }> }>();
+    for (const o of occRows) {
+      if (incId && o.memberId.toLowerCase() === incId.toLowerCase()) continue;
+      const bucket = occBySeat.get(o.seatId) ?? { ids: new Set<string>(), occupants: [] };
+      const allSids = [o.shiftId, ...(Array.isArray(o.extraIds) ? o.extraIds : [])].filter((x): x is string => Boolean(x));
+      if (allSids.length === 0) bucket.occupants.push({ shiftId: null, shiftName: 'Assigned', memberName: o.memberName });
+      for (const sid of allSids) {
+        bucket.ids.add(sid.toLowerCase());
+        bucket.occupants.push({ shiftId: sid, shiftName: shiftNameById.get(sid.toLowerCase()) ?? 'Shift', memberName: o.memberName });
+      }
+      occBySeat.set(o.seatId, bucket);
+    }
+    const availableSeats = seatRows.map((s) => {
+      const b = occBySeat.get(s.id);
+      return { id: s.id, seatCode: s.seatCode, occupiedShiftIds: b ? Array.from(b.ids) : [], occupants: b ? b.occupants : [] };
+    });
+    const lockerParams: unknown[] = branchId ? [libraryId, branchId, incId] : [libraryId, null, incId];
+    const availableLockers = (await manager.query(
+      `SELECT l.id, l.locker_code AS "lockerCode" FROM public.admin_lockers l
+        WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
+          AND ($2::uuid IS NULL OR l.branch_id = $2::uuid)
+          AND (l.status = 'FREE'::public.admin_lockers_status_enum
+               OR ($3::uuid IS NOT NULL AND l.id = (SELECT m.locker_id FROM public.admin_members m WHERE m.id = $3::uuid AND m.library_id = $1::uuid AND m.deleted_at IS NULL LIMIT 1)))
+        ORDER BY CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC, CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC, l.locker_code ASC, l.id ASC LIMIT 1000`,
+      lockerParams,
     )) as Array<{ id: string; lockerCode: string }>;
 
     return {

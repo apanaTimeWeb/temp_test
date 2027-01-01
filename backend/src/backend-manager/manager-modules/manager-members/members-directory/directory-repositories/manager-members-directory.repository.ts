@@ -13,6 +13,7 @@ import {
   ManagerMembersDirectoryConflictException,
   ManagerMembersDirectoryForbiddenException,
   ManagerMembersDirectoryNotFoundException,
+  ManagerMembersDirectoryValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
 import {
   recordDirectoryAuditAndOutbox,
@@ -47,6 +48,9 @@ export class ManagerMembersDirectoryRepository {
     actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
+    if (input.expiryDate && member.join_date && input.expiryDate.slice(0, 10) < member.join_date.slice(0, 10)) {
+      throw new ManagerMembersDirectoryValidationException('Expiry date cannot be earlier than join date.');
+    }
     const businessDate = await this.readRepo.resolveTenantBusinessDate(manager, libraryId);
     await manager.query(
       `UPDATE public.admin_members
@@ -68,8 +72,9 @@ export class ManagerMembersDirectoryRepository {
     }
     await recordDirectoryAuditAndOutbox(manager, {
       actor, libraryId, resourceId: memberId, operation: 'MEMBER_STATUS_UPDATED',
-      detail: `Member status updated to ${input.status}`, oldValue: { status: member.status },
-      newValue: { status: input.status, releaseSeat: input.releaseSeat }, outboxEvents,
+      detail: `Member status updated from ${member.status} to ${input.status}${input.expiryDate ? ` (expiry: ${input.expiryDate})` : ''}`,
+      oldValue: { status: member.status, expiryDate: member.expiry_date, dueFeeMinor: member.due_fee_minor },
+      newValue: { branchId: member.branch_id, status: input.status, expiryDate: input.expiryDate ?? member.expiry_date, releaseSeat: input.releaseSeat }, outboxEvents,
     });
     return this.readRepo.getMemberById(manager, libraryId, memberId, actor);
   }
@@ -79,9 +84,13 @@ export class ManagerMembersDirectoryRepository {
     dto: UpdateManagerMemberProfileDto, actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
+    const nextExp = dto.expiryDate?.slice(0, 10);
+    if (nextExp && member.join_date && nextExp < member.join_date.slice(0, 10)) {
+      throw new ManagerMembersDirectoryValidationException('Expiry date cannot be earlier than join date.');
+    }
     if (dto.phone) await assertProfilePhoneAllowed(manager, libraryId, member.branch_id, memberId, dto.phone);
     const businessDate = await this.readRepo.resolveTenantBusinessDate(manager, libraryId);
-    const refs = await resolveBranchScopedMemberRefs(manager, libraryId, member.branch_id, member.seat_id, member.locker_id, dto);
+    const refs = await resolveBranchScopedMemberRefs(manager, libraryId, member.branch_id, memberId, member.seat_id, member.locker_id, dto);
     // OPS-07: Prevent silent free plan upgrades on profile edit; require acknowledgeFeeDelta and record positive due delta atomically.
     let feeDeltaMinor = 0n;
     if (refs.planId && refs.planId !== member.plan_id) {
@@ -103,20 +112,45 @@ export class ManagerMembersDirectoryRepository {
         }
       }
     }
-    if (refs.shiftId && refs.shiftId !== member.shift_id && member.shift_id) {
+    if (refs.shiftId && refs.shiftId !== member.shift_id) {
       const shiftPrices = (await manager.query(
         `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
-           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND id IN ($3::uuid, $4::uuid)`,
-        [libraryId, member.branch_id, refs.shiftId, member.shift_id],
+           FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+             AND id = ANY($3::uuid[])`,
+        [libraryId, member.branch_id, member.shift_id ? [refs.shiftId, member.shift_id] : [refs.shiftId]],
       )) as Array<{ id: string; price_minor: string }>;
       const newShiftPrice = BigInt(shiftPrices.find((s) => s.id === refs.shiftId)?.price_minor ?? '0');
-      const oldShiftPrice = BigInt(shiftPrices.find((s) => s.id === member.shift_id)?.price_minor ?? '0');
+      const oldShiftPrice = member.shift_id ? BigInt(shiftPrices.find((s) => s.id === member.shift_id)?.price_minor ?? '0') : 0n;
       if (newShiftPrice > oldShiftPrice) {
         feeDeltaMinor += newShiftPrice - oldShiftPrice;
         if (!dto.acknowledgeFeeDelta) {
           throw new ManagerMembersDirectoryConflictException(
             'Upgrading to a higher-priced shift requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
           );
+        }
+      }
+    }
+    if (refs.hasShiftUpdate && refs.additionalShiftIds.length > 0) {
+      const existingExtraRows = (await manager.query(
+        `SELECT additional_shift_ids FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, memberId],
+      )) as Array<{ additional_shift_ids?: string[] | null }>;
+      const alreadyHeld = new Set([member.shift_id, ...(existingExtraRows[0]?.additional_shift_ids ?? [])].filter(Boolean).map((x) => String(x).toLowerCase()));
+      const addedExtras = refs.additionalShiftIds.filter((id) => !alreadyHeld.has(id.toLowerCase()));
+      if (addedExtras.length > 0) {
+        const extraPrices = (await manager.query(
+          `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
+             FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND id = ANY($3::uuid[])`,
+          [libraryId, member.branch_id, addedExtras],
+        )) as Array<{ id: string; price_minor: string }>;
+        const addedSum = extraPrices.reduce((sum, r) => sum + BigInt(r.price_minor || '0'), 0n);
+        if (addedSum > 0n) {
+          feeDeltaMinor += addedSum;
+          if (!dto.acknowledgeFeeDelta) {
+            throw new ManagerMembersDirectoryConflictException(
+              'Adding extra paid shifts requires fee delta acknowledgement (acknowledgeFeeDelta: true) or using Renewals.',
+            );
+          }
         }
       }
     }
@@ -137,6 +171,7 @@ export class ManagerMembersDirectoryRepository {
               expiry_date = COALESCE($12::date, expiry_date), category = COALESCE($13, category),
               status = COALESCE($19::public.admin_members_status_enum, status),
               plan_id = COALESCE($14::uuid, plan_id), shift_id = COALESCE($15::uuid, shift_id),
+              additional_shift_ids = CASE WHEN $28::boolean THEN $29::uuid[] ELSE additional_shift_ids END,
               seat_id = CASE WHEN $20::boolean THEN NULL ELSE COALESCE($16::uuid, seat_id) END,
               locker_id = CASE WHEN $21::boolean THEN NULL ELSE COALESCE($17::uuid, locker_id) END,
               due_fee_minor = COALESCE(due_fee_minor, 0) + $27::bigint,
@@ -150,6 +185,8 @@ export class ManagerMembersDirectoryRepository {
         refs.planId, refs.shiftId, refs.seatId, refs.lockerId, memberId, nextStatus, refs.clearSeat, refs.clearLocker,
         resolvedGuardianName, dto.college ?? null, dto.preparationFor ?? null, dto.remarks ?? null, dto.floor ?? null,
         feeDeltaMinor.toString(),
+        refs.hasShiftUpdate,
+        refs.additionalShiftIds,
       ],
     );
     const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
@@ -158,10 +195,29 @@ export class ManagerMembersDirectoryRepository {
       businessDate, clearSeat: refs.clearSeat,
     });
     const lockerEvents = await swapMemberLockers(manager, libraryId, member.branch_id, memberId, member.locker_id, refs.lockerId, refs.clearLocker, businessDate, actorUuid);
+    const diffNotes: string[] = [];
+    if (nextExp && nextExp !== member.expiry_date?.slice(0, 10)) diffNotes.push(`expiry ${member.expiry_date?.slice(0, 10) ?? '—'} → ${nextExp}`);
+    if (feeDeltaMinor > 0n) diffNotes.push(`fee delta +${feeDeltaMinor.toString()} minor`);
+    if (refs.planId && refs.planId !== member.plan_id) diffNotes.push('plan changed');
+    if (nextStatus && nextStatus !== member.status) diffNotes.push(`status ${member.status} → ${nextStatus}`);
     await recordDirectoryAuditAndOutbox(manager, {
       actor, libraryId, resourceId: memberId, operation: 'MEMBER_PROFILE_UPDATED',
-      detail: 'Member profile updated', oldValue: { seatId: member.seat_id, lockerId: member.locker_id },
-      newValue: { planId: refs.planId, shiftId: refs.shiftId, seatId: refs.clearSeat ? null : refs.seatId, lockerId: refs.clearLocker ? null : refs.lockerId, remarks: dto.remarks ?? null },
+      detail: diffNotes.length > 0 ? `Member updated: ${diffNotes.join(', ')}` : 'Member profile updated',
+      oldValue: {
+        status: member.status, planId: member.plan_id, shiftId: member.shift_id,
+        seatId: member.seat_id, lockerId: member.locker_id,
+        expiryDate: member.expiry_date?.slice(0, 10) ?? null, dueFeeMinor: member.due_fee_minor,
+      },
+      newValue: {
+        branchId: member.branch_id, status: nextStatus ?? member.status,
+        planId: refs.planId ?? member.plan_id, shiftId: refs.shiftId ?? member.shift_id,
+        additionalShiftIds: refs.hasShiftUpdate ? refs.additionalShiftIds : undefined,
+        seatId: refs.clearSeat ? null : (refs.seatId ?? member.seat_id),
+        lockerId: refs.clearLocker ? null : (refs.lockerId ?? member.locker_id),
+        expiryDate: nextExp ?? member.expiry_date?.slice(0, 10) ?? null,
+        feeDeltaMinor: feeDeltaMinor.toString(),
+        remarks: dto.remarks ?? null,
+      },
       outboxEvents: [{ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.MEMBER_UPDATED, aggregateId: memberId, payload: { branchId: member.branch_id } }, ...seatEvents, ...lockerEvents],
     });
     return this.readRepo.getMemberById(manager, libraryId, memberId, actor);
@@ -275,10 +331,10 @@ export class ManagerMembersDirectoryRepository {
 
   private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerDirectoryActorContext) {
     const rows = (await manager.query(
-      `SELECT id, branch_id, plan_id, seat_id, shift_id, locker_id, currency, status::text AS status, COALESCE(due_fee_minor, 0)::text AS due_fee_minor
+      `SELECT id, branch_id, plan_id, seat_id, shift_id, locker_id, currency, status::text AS status, COALESCE(due_fee_minor, 0)::text AS due_fee_minor, join_date::text AS join_date, expiry_date::text AS expiry_date
          FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; plan_id: string | null; seat_id: string | null; shift_id: string | null; locker_id: string | null; currency: string; status: string; due_fee_minor: string }>;
+    )) as Array<{ id: string; branch_id: string; plan_id: string | null; seat_id: string | null; shift_id: string | null; locker_id: string | null; currency: string; status: string; due_fee_minor: string; join_date: string | null; expiry_date: string | null }>;
     const member = rows[0];
     if (!member) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerMembersDirectoryForbiddenException('Cross-branch access denied');

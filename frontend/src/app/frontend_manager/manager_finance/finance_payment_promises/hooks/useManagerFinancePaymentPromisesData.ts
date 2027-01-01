@@ -73,8 +73,9 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
       const res = await fetchManagerPaymentPromiseMembers();
       if (!res.success) {
         logger.warn('manager_payment_promises.members_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        toast.error(errorText(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')), { id: 'payment-promises-members-error' });
-        return [];
+        const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
+        toast.error(errorText(key), { id: 'payment-promises-members-error' });
+        throw new RequestError(key);
       }
       return res.data;
     },

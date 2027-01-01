@@ -12,12 +12,24 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
   const isUnrealized = (status?: string) =>
     status !== undefined && ['PENDING_APPROVAL', 'REJECTED'].includes(status.trim().toUpperCase());
 
-  // MGR-26.2 & MGR-26.4: Realized KPIs respect active time horizon & exclude PENDING_APPROVAL / REJECTED rows.
+  // MGR-26.2 & MGR-26.4: Realized KPIs respect active time horizon & exclude PENDING_APPROVAL / REJECTED rows, grouped by currency.
+  const fmtGrouped = (rows: typeof visibleExpenses): string => {
+    const map = new Map<string, number>();
+    for (const e of rows) {
+      const ccy = String((e as { currency?: string }).currency ?? 'INR').toUpperCase();
+      map.set(ccy, (map.get(ccy) ?? 0) + e.amount);
+    }
+    if (map.size === 0) return formatCurrency(0);
+    return Array.from(map.entries()).map(([ccy, amt]) =>
+      ccy === 'INR'
+        ? formatCurrency(amt)
+        : new Intl.NumberFormat('en-US', { style: 'currency', currency: ccy, maximumFractionDigits: 2 }).format(amt / 100),
+    ).join(' · ');
+  };
   const realizedRows = visibleExpenses.filter((e) => !isUnrealized(e.status));
   const pendingRows = visibleExpenses.filter((e) => (e.status ?? '').trim().toUpperCase() === 'PENDING_APPROVAL');
-  const pendingOutflow = pendingRows.reduce((sum, expense) => sum + expense.amount, 0);
-
-  const totalOutflow = realizedRows.reduce((sum, expense) => sum + expense.amount, 0);
+  const pendingOutflowFormatted = fmtGrouped(pendingRows);
+  const totalOutflowFormatted = fmtGrouped(realizedRows);
   const totalEntries = realizedRows.length;
   const distinctCategories = new Set(realizedRows.map((expense) => expense.category)).size;
 
@@ -27,8 +39,8 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
   const pettyCashRows = realizedRows.filter(isPettyCash);
   const bankRows = realizedRows.filter((e) => !isPettyCash(e));
 
-  const pettyCashOutflow = pettyCashRows.reduce((sum, expense) => sum + expense.amount, 0);
-  const bankOutflow = bankRows.reduce((sum, expense) => sum + expense.amount, 0);
+  const pettyCashOutflowFormatted = fmtGrouped(pettyCashRows);
+  const bankOutflowFormatted = fmtGrouped(bankRows);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -43,11 +55,11 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3 min-w-0">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-danger-text font-mono break-words">
-            {isError ? '—' : formatCurrency(totalOutflow)}
+            {isError ? '—' : totalOutflowFormatted}
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             {!isError && pendingRows.length > 0 && labels.pendingApprovalSummary
-              ? labels.pendingApprovalSummary(formatCurrency(pendingOutflow), pendingRows.length)
+              ? labels.pendingApprovalSummary(pendingOutflowFormatted, pendingRows.length)
               : labels.cumulativeRecordedOutflow}
           </p>
         </div>
@@ -64,7 +76,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3 min-w-0">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-success-text font-mono break-words">
-            {isError ? '—' : formatCurrency(pettyCashOutflow)}
+            {isError ? '—' : pettyCashOutflowFormatted}
           </div>
           <p className="mt-1 text-xs text-success-text">
             {labels.counterDrawerCash(pettyCashRows.length)}
@@ -83,7 +95,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3 min-w-0">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-info-text font-mono break-words">
-            {isError ? '—' : formatCurrency(bankOutflow)}
+            {isError ? '—' : bankOutflowFormatted}
           </div>
           <p className="mt-1 text-xs text-info-text">
             {labels.directBankUpi(bankRows.length)}
@@ -102,7 +114,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3 min-w-0">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-warning-text font-mono break-words">
-            {isError ? '—' : formatCurrency(totalOutflow)}
+            {isError ? '—' : totalOutflowFormatted}
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             {totalEntries} {labels.entries} • {distinctCategories} {labels.categories}

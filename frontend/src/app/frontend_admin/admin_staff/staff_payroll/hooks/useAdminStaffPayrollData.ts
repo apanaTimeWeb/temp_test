@@ -100,14 +100,17 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       const succeeded = results.flatMap((r) => (r.status === 'fulfilled' && r.value.ok ? [r.value] : []));
       const failedCount = pendingList.length - succeeded.length;
       if (succeeded.length === 0) throw new Error(t('TOAST_BULK_ERROR'));
-      const totalDisbursedSum = succeeded.reduce((acc, r) => acc + r.netPayable, 0);
+      const totalsByCurr = new Map<string, number>();
+      for (const s of succeeded) totalsByCurr.set(s.currency, (totalsByCurr.get(s.currency) ?? 0) + s.netPayable);
       const bulkCurrency = succeeded[0]?.currency ?? 'INR';
-      return { empty: false, succeededIds: succeeded.map((s) => s.id), failedCount, totalDisbursedSum, currency: bulkCurrency };
+      const totalDisbursedSum = totalsByCurr.get(bulkCurrency) ?? 0;
+      const formattedByCurrency = Array.from(totalsByCurr.entries()).map(([ccy, sum]) => formatAdminStaffPayrollCurrency(sum, 2, undefined, ccy)).join(' · ');
+      return { empty: false, succeededIds: succeeded.map((s) => s.id), failedCount, totalDisbursedSum, currency: bulkCurrency, formattedByCurrency };
     },
     onSuccess: async (result) => {
       if (result.empty) { toast.info(t('TOAST_BULK_NONE'), { id: 'admin-staff-payroll-bulk-none' }); return; }
       await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
-      const formattedTotal = formatAdminStaffPayrollCurrency(result.totalDisbursedSum, 2, undefined, result.currency);
+      const formattedTotal = result.formattedByCurrency || formatAdminStaffPayrollCurrency(result.totalDisbursedSum, 2, undefined, result.currency);
       if (result.failedCount > 0) {
         toast.warning(
           t('TOAST_BULK_PARTIAL', { amount: formattedTotal, count: result.succeededIds.length, failedCount: result.failedCount }),

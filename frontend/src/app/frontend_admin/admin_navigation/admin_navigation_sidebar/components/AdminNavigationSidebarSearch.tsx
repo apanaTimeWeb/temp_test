@@ -43,6 +43,8 @@ export function AdminNavigationSidebarSearch({
       <div className="admin-sidebar-search-wrap">
         <Search size={14} className="admin-sidebar-search-icon" aria-hidden="true" />
         <input maxLength={100}
+          id="admin-sidebar-module-search"
+          name="moduleSearch"
           ref={searchInputRef}
           type="text"
           value={searchQuery}

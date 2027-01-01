@@ -111,9 +111,32 @@ export function mapExtendedAdminDomainEventTemplate(
       targetRoles: ['ADMIN', 'MANAGER'],
     };
   }
-  if (eventType === 'ADMIN.SEATS_MATRIX.SEAT_VACATED' || eventType === 'ADMIN.SEATS_MATRIX.STATUS_UPDATED') {
+  if (eventType === 'ADMIN.MEMBERS_DIRECTORY.CREATED') {
     return {
-      title: eventType.endsWith('.SEAT_VACATED') ? 'Seat Vacated' : 'Seat Status Changed',
+      title: 'New Member Admitted',
+      message: `A new member admission was completed${suffix}.`,
+      category: 'MEMBERS',
+      priority: 'MEDIUM',
+      icon: '🎓',
+      actionLink: '/admin/admin_members/members_directory',
+      targetRoles: ['ADMIN', 'MANAGER'],
+    };
+  }
+  if (
+    eventType === 'ADMIN.SEATS_MATRIX.SEAT_VACATED' ||
+    eventType === 'ADMIN.SEATS_MATRIX.STATUS_UPDATED' ||
+    eventType === 'ADMIN.SEATS_MATRIX.SEAT_ALLOCATED' ||
+    eventType === 'ADMIN.SEATS_MATRIX.SHIFT_UPDATED'
+  ) {
+    const label = eventType.endsWith('.SEAT_VACATED')
+      ? 'Seat Vacated'
+      : eventType.endsWith('.SEAT_ALLOCATED')
+        ? 'Seat Allocated'
+        : eventType.endsWith('.SHIFT_UPDATED')
+          ? 'Shift Updated'
+          : 'Seat Status Changed';
+    return {
+      title: label,
       message: `Seat matrix override recorded (${eventType.split('.').pop() ?? 'UPDATED'})${suffix}.`,
       category: 'OPERATIONS',
       priority: 'MEDIUM',

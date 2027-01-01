@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
 // FLOW: QueryController -> manager-lockers-management-rag.mapper.ts -> RAG response envelope
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerLockersManagementRagDocument {
   readonly id: string;
@@ -12,7 +12,7 @@ export interface ManagerLockersManagementRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
+  'id', 'uuid', 'email',
   'phone',
   'mobile',
   'name',
@@ -42,15 +42,13 @@ export function mapManagerLockersManagementToRag(
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v, 5, new Set(Array.from(PII_KEYS, (x) => x.toLowerCase())));
   }
-  const id = (typeof rec.uuid === 'string' && rec.uuid.trim()) ||
-    (typeof rec.id === 'string' && rec.id.trim()) ||
-    `manager-lockers-management-${String(index)}`;
-  const title =
-    (typeof rec.id === 'string' && rec.id.trim()) ||
+  const id = sanitizeRagId(rec.uuid ?? rec.id, `manager-lockers-management-${String(index)}`);
+  const rawTitle = (typeof rec.lockerCode === 'string' && rec.lockerCode.trim()) ||
     (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
+  const title = redactRagInlinePii(rawTitle);
   return {
     id,
     source: 'manager-lockers-management',

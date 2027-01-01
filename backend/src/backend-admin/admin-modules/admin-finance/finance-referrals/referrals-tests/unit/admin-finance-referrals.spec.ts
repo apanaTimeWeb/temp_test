@@ -124,7 +124,7 @@ describe('AdminFinanceReferrals unit suite', () => {
     const voucher = await service.issueVoucher(LIB_ID, REF_ID, { amountMinor: 10000, mode: 'FEE_ADJUSTMENT', authorizedBy: 'SPOOFED' }, BRANCH_ID, ACTOR);
     assert.equal(voucher.data.authorizedBy, ACTOR_ID);
     const vInsert = executed.find((q) => q.sql.includes('INSERT INTO public.admin_referral_payout_vouchers'));
-    assert.equal(vInsert?.params[8], ACTOR_ID);
+    assert.equal(vInsert?.params[8], 'Admin');
     assert.match(vInsert?.sql ?? '', /\$7::public\.admin_referral_payout_vouchers_mode_enum/);
 
     debitOk = false;

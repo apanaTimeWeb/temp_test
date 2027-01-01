@@ -3,6 +3,7 @@ import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
+import { logger } from '@/lib/logger';
 import { saveTenantOverride, deleteTenantOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import type {
   FeaturePortalScope,
@@ -71,7 +72,7 @@ export function useSuperadminFeaturesBulkOverrides({
           showNotification(`${persisted.length} modules force-${statusWord} for ${selectedTenant.name}.`, 'success');
           return;
         }
-        await reloadOverrides().catch(() => {});
+        await reloadOverrides().catch((err) => logger.warn('Failed to reload feature overrides after partial bulk update', { error: err instanceof Error ? err.message : String(err) }));
         toast.error(t('toast_bulk_partial_err', { saved: persisted.length, failed: failCount }), {
           id: 'superadmin:features_overview:bulk-override-error',
         });
@@ -111,7 +112,7 @@ export function useSuperadminFeaturesBulkOverrides({
         showNotification(`All ${okCount} module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
         return;
       }
-      await reloadOverrides().catch(() => {});
+      await reloadOverrides().catch((err) => logger.warn('Failed to reload feature overrides after partial bulk reset', { error: err instanceof Error ? err.message : String(err) }));
       toast.error(t('toast_bulk_reset_partial_err', { removed: okCount, failed: failCount }), {
         id: 'superadmin:features_overview:bulk-reset-error',
       });
@@ -125,7 +126,7 @@ export function useSuperadminFeaturesBulkOverrides({
     const settled = await Promise.allSettled(ids.map((id) => deleteTenantOverride(id, createIdempotencyKey())));
     const failCount = settled.filter((s) => !(s.status === 'fulfilled' && s.value.success)).length;
     if (failCount > 0) {
-      await reloadOverrides().catch(() => {});
+      await reloadOverrides().catch((err) => logger.warn('Failed to reload feature overrides after partial clear', { error: err instanceof Error ? err.message : String(err) }));
       toast.error(t('toast_bulk_reset_partial_err', { removed: ids.length - failCount, failed: failCount }), {
         id: 'superadmin:features_overview:clear-children-error',
       });

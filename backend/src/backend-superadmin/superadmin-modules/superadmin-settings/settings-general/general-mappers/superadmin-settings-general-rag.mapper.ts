@@ -34,6 +34,7 @@ export function mapGeneralSettingsToRagMarkdown(state: SuperadminSettingsGeneral
     ...state,
     generalConfig: {
       ...state.generalConfig,
+      supportEmail: state.generalConfig.supportEmail ? '[redacted]' : '',
       supportPhone: state.generalConfig.supportPhone ? '[redacted]' : '',
     },
     maintenance: state.maintenance

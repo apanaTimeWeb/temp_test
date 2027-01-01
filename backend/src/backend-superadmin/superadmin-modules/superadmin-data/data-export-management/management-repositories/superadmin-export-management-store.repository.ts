@@ -14,6 +14,10 @@ import {
   SuperadminExportManagementInternalException,
   SuperadminExportManagementValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-exceptions/superadmin-export-management-exceptions.js';
+import {
+  type ExitBundleResult,
+  generateExitBundleArtifactAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-bundle.helper.js';
 import { queryExportDatasetsAsync } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-dataset.helper.js';
 import {
   type ExportArtifactResult,
@@ -84,10 +88,10 @@ export class SuperadminExportManagementStoreRepository {
   async saveAsync(job: {
     readonly id: string; readonly dataset: string; readonly scope?: 'TENANT' | 'BRANCH'; readonly format: string;
     readonly status: string; readonly libraryId?: string | null; readonly branchId?: string | null;
-    readonly entities?: readonly string[]; readonly requestedBy?: string | null; readonly reason?: string | null;
+    readonly entities?: readonly string[]; readonly includeMedia?: boolean; readonly requestedBy?: string | null; readonly reason?: string | null;
   }): Promise<ExportJobRecord> {
     const ds = this.assertDataSource();
-    const metadata = { entities: job.entities && job.entities.length > 0 ? job.entities : [job.dataset] };
+    const metadata = { entities: job.entities && job.entities.length > 0 ? job.entities : [job.dataset], includeMedia: Boolean(job.includeMedia) };
     const scope = job.scope ?? (job.branchId ? 'BRANCH' : 'TENANT');
     try {
       return await this.runWithTransaction(ds, async (executor) => {
@@ -111,33 +115,28 @@ export class SuperadminExportManagementStoreRepository {
     }
   }
 
-  /** Generates a real local CSV/JSON export artifact from PostgreSQL. */
   async generateExportArtifactAsync(input: {
-    readonly jobId: string; readonly format: string; readonly entities: readonly string[];
-    readonly libraryId: string | null; readonly branchId: string | null;
-  }): Promise<ExportArtifactResult> {
+    readonly jobId: string; readonly format: string; readonly scope?: 'TENANT' | 'BRANCH'; readonly includeMedia?: boolean;
+    readonly entities: readonly string[]; readonly libraryId: string | null; readonly branchId: string | null;
+  }): Promise<ExportArtifactResult & Partial<Pick<ExitBundleResult, 'downloadFileName' | 'storedFormat' | 'mediaFileCount' | 'missingMediaCount'>>> {
     const ds = this.assertDataSource();
+    if ((input.format === 'XLSX' || input.format === 'ZIP') && input.libraryId) {
+      return generateExitBundleArtifactAsync({ ds, jobId: input.jobId, scope: input.scope ?? (input.branchId ? 'BRANCH' : 'TENANT'), libraryId: input.libraryId, branchId: input.branchId, includeMedia: Boolean(input.includeMedia), requestedFormat: input.format });
+    }
     const datasetMap = await queryExportDatasetsAsync(ds, input.entities, input.libraryId, input.branchId);
     return writeExportArtifactAsync({ jobId: input.jobId, format: input.format, datasetMap });
   }
-
-  /** Marks an export job READY with real artifactRef, SHA-256 checksum, and sizeBytes. */
-  async markReadyAsync(id: string, actorId: string | null, artifact: ExportArtifactResult): Promise<ExportJobRecord | null> {
+  async markReadyAsync(id: string, actorId: string | null, artifact: ExportArtifactResult & Partial<Pick<ExitBundleResult, 'downloadFileName' | 'storedFormat' | 'mediaFileCount' | 'missingMediaCount'>>): Promise<ExportJobRecord | null> {
     const ds = this.assertDataSource();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
+        const metaPatch = JSON.stringify({ ...(artifact.downloadFileName ? { downloadFileName: artifact.downloadFileName } : {}), ...(artifact.mediaFileCount !== undefined ? { mediaFileCount: artifact.mediaFileCount, missingMediaCount: artifact.missingMediaCount ?? 0 } : {}) });
         const rows = unwrapReturningRows<ExportJobRow>(await executor.query(
-          `UPDATE public.superadmin_export_management_jobs
-           SET status = 'READY', artifact_ref = $2, sha256_checksum = $3, size_bytes = $4, updated_at = NOW()
-           WHERE id = $1 RETURNING ${RETURNING_COLS}`,
-          [id, artifact.artifactRef, artifact.sha256Checksum, artifact.sizeBytes],
+          `UPDATE public.superadmin_export_management_jobs SET status = 'READY', format = COALESCE($5, format), artifact_ref = $2, sha256_checksum = $3, size_bytes = $4, metadata = COALESCE(metadata, '{}'::jsonb) || $6::jsonb, updated_at = NOW() WHERE id = $1 RETURNING ${RETURNING_COLS}`,
+          [id, artifact.artifactRef, artifact.sha256Checksum, artifact.sizeBytes, artifact.storedFormat ?? null, metaPatch],
         ));
         if (!rows[0]) return null;
-        await this.writeAuditAndOutbox(executor, {
-          actorId, operation: 'EXPORT.JOB.READY', resourceId: rows[0].id, libraryId: rows[0].library_id,
-          reason: `Generated export artifact ${artifact.fileName} (${artifact.sizeBytes} bytes)`,
-          detail: { id: rows[0].id, status: 'READY', artifactRef: artifact.artifactRef, sizeBytes: artifact.sizeBytes, sha256Checksum: artifact.sha256Checksum },
-        });
+        await this.writeAuditAndOutbox(executor, { actorId, operation: 'EXPORT.JOB.READY', resourceId: rows[0].id, libraryId: rows[0].library_id, reason: `Generated export artifact ${artifact.downloadFileName ?? artifact.fileName} (${artifact.sizeBytes} bytes)`, detail: { id: rows[0].id, status: 'READY', artifactRef: artifact.artifactRef, downloadFileName: artifact.downloadFileName ?? artifact.fileName, sizeBytes: artifact.sizeBytes, sha256Checksum: artifact.sha256Checksum } });
         return mapExportJobRow(rows[0]);
       });
     } catch (error) {
@@ -159,12 +158,11 @@ export class SuperadminExportManagementStoreRepository {
     }).catch(() => undefined);
   }
 
-  /** Reads a verified local export artifact buffer from disk (strict UUID path guard). */
-  async readVerifiedArtifactAsync(artifactRef: string, format: string): Promise<{ buffer: Buffer; fileName: string; contentType: string }> {
+  async readVerifiedArtifactAsync(artifactRef: string, format: string, downloadFileName?: string | null): Promise<{ buffer: Buffer; fileName: string; contentType: string }> {
     const fullPath = resolveSafeExportPath(artifactRef);
     const buffer = await readFile(fullPath);
-    const { contentType } = resolveExportFileMeta(format);
-    return { buffer, fileName: artifactRef.split('/').pop() ?? 'export.csv', contentType };
+    const { contentType, ext } = resolveExportFileMeta(format);
+    return { buffer, fileName: downloadFileName || artifactRef.split('/').pop() || `export.${ext}`, contentType };
   }
 
   /** Cancels a QUEUED or PROCESSING export job together with transactional audit_logs and outbox_events. */

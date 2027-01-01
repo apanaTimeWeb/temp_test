@@ -67,7 +67,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Filter size={15} className="text-text-secondary" />
-          <select
+          <select id="sup-integrations-overview-logs-panel-filter-provider" name="sup-integrations-overview-logs-panel-filter-provider"
             value={filterProvider}
             onChange={(e) => { setFilterProvider(e.target.value); setPage(0); }}
             aria-label="Filter logs by provider"
@@ -84,7 +84,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
 
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100}
+          <input id="sup-integrations-overview-logs-panel-search" name="sup-integrations-overview-logs-panel-search" maxLength={100}
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}

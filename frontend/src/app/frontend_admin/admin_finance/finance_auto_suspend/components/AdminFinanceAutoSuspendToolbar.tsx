@@ -147,7 +147,7 @@ export function AdminFinanceAutoSuspendToolbar({
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-56">
             <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input
+            <input id="adm-finance-auto-suspend-toolbar-search-query" name="adm-finance-auto-suspend-toolbar-search-query"
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_PLACEHOLDER')}
@@ -168,7 +168,7 @@ export function AdminFinanceAutoSuspendToolbar({
             ) : null}
           </div>
 
-          <select
+          <select id="adm-finance-auto-suspend-toolbar-shift-filter" name="adm-finance-auto-suspend-toolbar-shift-filter"
             aria-label={t('COL_SEAT_SHIFT')}
             value={shiftFilter}
             onChange={(e) => onShiftFilterChange(e.target.value)}
@@ -181,7 +181,7 @@ export function AdminFinanceAutoSuspendToolbar({
             })}
           </select>
 
-          <select
+          <select id="adm-finance-auto-suspend-toolbar-overdue-filter" name="adm-finance-auto-suspend-toolbar-overdue-filter"
             aria-label={t('COL_DAYS_OVERDUE')}
             value={overdueFilter}
             onChange={(e) => onOverdueFilterChange(e.target.value)}

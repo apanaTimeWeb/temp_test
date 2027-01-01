@@ -33,9 +33,9 @@ export function AdminMembersDirectoryDetailPaymentTab({
   const t = useTranslations('ADMIN_MEMBERS');
   const locale = useLocale();
   const currencyCode = member.currencyCode ?? 'INR';
-  const totalPaidMajor = Math.round((member.totalPaidMinor ?? 0) / 100);
-  const dueMajor = Math.round((member.dueFeeMinor ?? 0) / 100);
-  const totalBilledMajor = totalPaidMajor + dueMajor;
+  const totalPaidMajor = (member.totalPaidMinor ?? 0) / 100;
+  const dueMajor = (member.dueFeeMinor ?? 0) / 100;
+  const totalBilledMajor = ((member.totalPaidMinor ?? 0) + (member.dueFeeMinor ?? 0)) / 100;
 
   return (
     <div className="space-y-5">
@@ -53,8 +53,8 @@ export function AdminMembersDirectoryDetailPaymentTab({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-success bg-success-bg p-4"><p className="text-xs font-semibold uppercase text-success-text">{t('PAYMENT_TOTAL_BILLED')}</p><p className="mt-1 text-2xl font-bold text-text-primary font-mono">{formatAdminMembersDirectoryCurrency(totalBilledMajor, locale, 0, currencyCode)}</p><p className="text-xs text-text-secondary mt-0.5">{t('PAYMENT_LIFETIME_SUB')}</p></div>
-        <div className="rounded-xl border border-info bg-info-bg p-4"><p className="text-xs font-semibold uppercase text-info-text">{t('PAYMENT_TOTAL_PAID')}</p><p className="mt-1 text-2xl font-bold text-text-primary font-mono">{formatAdminMembersDirectoryCurrency(totalPaidMajor, locale, 0, currencyCode)}</p><p className="text-xs text-text-secondary mt-0.5">{t('PAYMENT_SETTLED_SUB')}</p></div>
+        <div className="rounded-xl border border-success bg-success-bg p-4"><p className="text-xs font-semibold uppercase text-success-text">{t('PAYMENT_TOTAL_BILLED')}</p><p className="mt-1 text-2xl font-bold text-text-primary font-mono">{formatAdminMembersDirectoryCurrency(totalBilledMajor, locale, totalBilledMajor % 1 === 0 ? 0 : 2, currencyCode)}</p><p className="text-xs text-text-secondary mt-0.5">{t('PAYMENT_LIFETIME_SUB')}</p></div>
+        <div className="rounded-xl border border-info bg-info-bg p-4"><p className="text-xs font-semibold uppercase text-info-text">{t('PAYMENT_TOTAL_PAID')}</p><p className="mt-1 text-2xl font-bold text-text-primary font-mono">{formatAdminMembersDirectoryCurrency(totalPaidMajor, locale, totalPaidMajor % 1 === 0 ? 0 : 2, currencyCode)}</p><p className="text-xs text-text-secondary mt-0.5">{t('PAYMENT_SETTLED_SUB')}</p></div>
         <div className="rounded-xl border border-border-focus bg-primary-subtle p-4"><p className="text-xs font-semibold uppercase text-primary-text">{t('PAYMENT_TOTAL_WAIVED')}</p><p className="mt-1 text-2xl font-bold text-primary-text font-mono">{formatAdminMembersDirectoryCurrency(totalWaivedAmount, locale, 0, currencyCode)}</p><p className="text-xs text-text-secondary mt-0.5">{t('PAYMENT_WAIVED_SUB')}</p></div>
         <div className={`rounded-xl border p-4 ${dueMajor > 0 ? 'border-danger bg-danger-bg' : 'border-success bg-success-bg'}`}><p className={`text-xs font-semibold uppercase ${dueMajor > 0 ? 'text-danger-text' : 'text-success-text'}`}>{t('PAYMENT_BALANCE_DUE')}</p><p className={`mt-1 text-2xl font-bold font-mono ${dueMajor > 0 ? 'text-danger-text' : 'text-success-text'}`}>{formatAdminMembersDirectoryCurrency(dueMajor, locale, 2, currencyCode)}</p><p className={`text-xs font-semibold mt-0.5 ${dueMajor > 0 ? 'text-danger-text' : 'text-success-text'}`}>{dueMajor > 0 ? 'Pending Dues' : t('PAYMENT_NO_DUES_SUB')}</p></div>
       </div>

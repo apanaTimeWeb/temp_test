@@ -156,7 +156,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input
+            <input id="adm-settings-security-audit-trail-panel-search-query" name="adm-settings-security-audit-trail-panel-search-query"
               maxLength={100}
               type="text"
               placeholder={t('AUDIT_SEARCH_PLACEHOLDER')}
@@ -166,7 +166,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
             />
           </div>
 
-          <select
+          <select id="adm-settings-security-audit-trail-panel-severity-filter" name="adm-settings-security-audit-trail-panel-severity-filter"
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
             className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -177,7 +177,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
             <option value="LOW_INFO">{t('AUDIT_SEV_LOW')}</option>
           </select>
 
-          <select
+          <select id="adm-settings-security-audit-trail-panel-entity-filter" name="adm-settings-security-audit-trail-panel-entity-filter"
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
             className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

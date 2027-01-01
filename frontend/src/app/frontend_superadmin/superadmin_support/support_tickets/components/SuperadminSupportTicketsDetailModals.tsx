@@ -106,7 +106,7 @@ export default function SuperadminSupportTicketsDetailModals({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-text-secondary mb-1">Target Escalation Tier</label>
-                <select
+                <select id="sup-support-tickets-detail-modals-escalate-tier" name="sup-support-tickets-detail-modals-escalate-tier"
                   value={escalateTier}
                   onChange={(e) => setEscalateTier(e.target.value as typeof SUPERADMIN_SUPPORT_ESCALATION_TIERS[number])}
                   className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
@@ -120,7 +120,7 @@ export default function SuperadminSupportTicketsDetailModals({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-text-secondary mb-1">Reason for Escalation *</label>
-                <textarea maxLength={1000}
+                <textarea id="sup-support-tickets-detail-modals-escalate-reason" name="sup-support-tickets-detail-modals-escalate-reason" maxLength={1000}
                   rows={3}
                   placeholder="Describe why standard Tier-1 resolution is blocked..."
                   value={escalateReason}
@@ -170,7 +170,7 @@ export default function SuperadminSupportTicketsDetailModals({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-text-secondary mb-1">Resolution Summary *</label>
-                <textarea maxLength={1000}
+                <textarea id="sup-support-tickets-detail-modals-resolution-notes" name="sup-support-tickets-detail-modals-resolution-notes" maxLength={1000}
                   rows={3}
                   placeholder="Describe the fix or actions taken to resolve the tenant issue..."
                   value={resolutionNotes}
@@ -180,7 +180,7 @@ export default function SuperadminSupportTicketsDetailModals({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-text-secondary mb-1">Root Cause Analysis</label>
-                <input maxLength={100}
+                <input id="sup-support-tickets-detail-modals-root-cause" name="sup-support-tickets-detail-modals-root-cause" maxLength={100}
                   type="text"
                   placeholder="e.g. Memory leak in background worker / Network gateway timeout"
                   value={rootCause}
@@ -230,7 +230,7 @@ export default function SuperadminSupportTicketsDetailModals({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-text-secondary mb-1">Reason for Reopening *</label>
-                <textarea maxLength={1000}
+                <textarea id="sup-support-tickets-detail-modals-reopen-reason" name="sup-support-tickets-detail-modals-reopen-reason" maxLength={1000}
                   rows={3}
                   placeholder="Specify why the issue recurred or remains unresolved..."
                   value={reopenReason}

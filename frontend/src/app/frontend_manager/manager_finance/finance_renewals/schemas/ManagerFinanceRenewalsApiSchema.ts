@@ -25,14 +25,14 @@ const RawRenewalRowSchema = z.object({
   phone: z.string().nullable().optional(),
   isSeatReleased: z.boolean().optional(),
   status: z.string().nullable().optional(),
-}).strict();
+});
 
 export const ManagerFinanceRenewalsListPayloadSchema = z
   .union([
     z.array(RawRenewalRowSchema),
     z.object({
       items: z.array(RawRenewalRowSchema),
-    }).strict(),
+    }),
   ])
   .transform((payload): RenewalListRecord[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -61,7 +61,7 @@ export const ManagerFinanceRenewalsListPayloadSchema = z
 export const ManagerFinanceRenewalReleaseResultSchema = z.object({
   releasedCount: z.coerce.number().default(0),
   releasedIds: z.array(z.string()).default([]),
-}).strict();
+});
 
 export const ManagerFinanceRenewalResultSchema = z.object({
   memberId: z.string(),
@@ -70,18 +70,18 @@ export const ManagerFinanceRenewalResultSchema = z.object({
   amountPaidMinor: z.coerce.number(),
   dueFeeMinor: z.coerce.number(),
   status: z.string(),
-}).strict();
+});
 
 export const ManagerFinanceRenewalReminderResultSchema = z.object({
   memberId: z.string(),
   sent: z.boolean(),
-}).strict();
+});
 
 export const ManagerFinanceRenewalsExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).strict();
+});
 
 export const ManagerFinanceRenewalLinkedFineSchema = z.object({
   id: z.string(),
@@ -89,7 +89,7 @@ export const ManagerFinanceRenewalLinkedFineSchema = z.object({
   remainingMinor: z.coerce.number(),
   currency: z.string(),
   status: z.string(),
-}).strict();
+});
 
 export const ManagerFinanceRenewalPlanOptionSchema = z.object({
   id: z.string(),
@@ -100,7 +100,7 @@ export const ManagerFinanceRenewalPlanOptionSchema = z.object({
   applicableShiftIds: z.array(z.string()).optional().default([]),
   shiftSelectionMode: z.string().optional().default('ALL_SHIFTS'),
   currency: z.string(),
-}).strict();
+});
 
 export type ManagerFinanceRenewalResult = z.infer<typeof ManagerFinanceRenewalResultSchema>;
 export type ManagerFinanceRenewalReminderResult = z.infer<typeof ManagerFinanceRenewalReminderResultSchema>;

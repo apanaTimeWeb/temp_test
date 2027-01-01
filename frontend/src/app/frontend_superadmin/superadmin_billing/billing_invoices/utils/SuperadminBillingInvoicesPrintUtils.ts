@@ -6,18 +6,20 @@ import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/s
  * Opens a print dialog for invoice roster.
  */
 const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-
-export function printSuperadminInvoicesRoster(
-  invoices: SuperadminBillingInvoiceSample[],
-  title = 'Invoices Statement'
-): void {
+const formatMoney = (amount: number, currency = 'INR') => {
+  const code = (currency || 'INR').trim().toUpperCase();
+  try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: code, maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount); } catch { return `${code} ${amount.toLocaleString('en-IN')}`; }
+};
+const groupTotals = (items: SuperadminBillingInvoiceSample[]) => {
+  const map = new Map<string, number>();
+  for (const inv of items) map.set((inv.currency || 'INR').trim().toUpperCase(), (map.get((inv.currency || 'INR').trim().toUpperCase()) ?? 0) + (inv.amount || 0));
+  return map.size === 0 ? formatMoney(0, 'INR') : Array.from(map.entries()).map(([cur, amt]) => formatMoney(amt, cur)).join(' + ');
+};
+export function printSuperadminInvoicesRoster(invoices: SuperadminBillingInvoiceSample[], title = 'Invoices Statement'): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
   printWindow.opener = null;
-
-  const totalAmount = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
-  const paidAmount = invoices.filter((i) => i.status === 'Paid').reduce((sum, i) => sum + (i.amount || 0), 0);
-  const overdueAmount = invoices.filter((i) => i.status === 'Overdue').reduce((sum, i) => sum + (i.amount || 0), 0);
+  const totalText = groupTotals(invoices), paidText = groupTotals(invoices.filter((i) => i.status === 'Paid')), overdueText = groupTotals(invoices.filter((i) => i.status === 'Overdue'));
 
   const rowsHtml = invoices
     .map((inv, idx) => {
@@ -34,7 +36,7 @@ export function printSuperadminInvoicesRoster(
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-weight: 700; font-size: 10px;">${escapeHtml(inv.id)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-weight: 600; font-size: 10px;">${escapeHtml(inv.tenant)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); color: rgb(100, 116, 139); text-align: center; font-size: 9.5px;">${escapeHtml(inv.date)}</td>
-      <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: 700; color: rgb(5, 150, 105); font-size: 10px;">₹${inv.amount.toLocaleString('en-IN')}</td>
+      <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: 700; color: rgb(5, 150, 105); font-size: 10px;">${escapeHtml(formatMoney(inv.amount, inv.currency))}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; ${badgeStyle}">${escapeHtml(inv.status)}</span></td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; color: rgb(71, 85, 105); font-size: 9.5px;">${escapeHtml(inv.method)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-size: 9.5px; color: rgb(100, 116, 139);">${escapeHtml(inv.gst)}</td>
@@ -82,9 +84,9 @@ export function printSuperadminInvoicesRoster(
       </div>
       <div class="kpis">
         <div class="kpi"><span class="kpi-label">Total Invoices:</span><span class="kpi-val">${invoices.length}</span></div>
-        <div class="kpi"><span class="kpi-label">Total Amount:</span><span class="kpi-val">₹${totalAmount.toLocaleString('en-IN')}</span></div>
-        <div class="kpi"><span class="kpi-label">Paid Realized:</span><span class="kpi-val" style="color:rgb(5, 150, 105);">₹${paidAmount.toLocaleString('en-IN')}</span></div>
-        <div class="kpi"><span class="kpi-label">Overdue Outstanding:</span><span class="kpi-val" style="color:rgb(225, 29, 72);">₹${overdueAmount.toLocaleString('en-IN')}</span></div>
+        <div class="kpi"><span class="kpi-label">Total Amount:</span><span class="kpi-val">${escapeHtml(totalText)}</span></div>
+        <div class="kpi"><span class="kpi-label">Paid Realized:</span><span class="kpi-val" style="color:rgb(5, 150, 105);">${escapeHtml(paidText)}</span></div>
+        <div class="kpi"><span class="kpi-label">Overdue Outstanding:</span><span class="kpi-val" style="color:rgb(225, 29, 72);">${escapeHtml(overdueText)}</span></div>
       </div>
       <table>
         <thead>

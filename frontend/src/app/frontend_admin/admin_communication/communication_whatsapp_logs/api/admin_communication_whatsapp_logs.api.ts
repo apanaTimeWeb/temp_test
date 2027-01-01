@@ -110,7 +110,11 @@ export async function fetchAdminWhatsappLogs(params?: {
               : st === 'PENDING' || st === 'QUEUED' ? 'Pending'
                 : 'Unknown';
     const modeRaw = String(r.dispatchMode ?? '').trim().toLowerCase();
-    const sentAt = String(r.sentAt ?? r.createdAt ?? '').slice(0, 16).replace('T', ' ');
+    const rawSentAt = String(r.sentAt ?? r.createdAt ?? '').trim();
+    const sentDate = rawSentAt ? new Date(rawSentAt) : null;
+    const sentAt = sentDate && !Number.isNaN(sentDate.getTime())
+      ? `${sentDate.getFullYear()}-${String(sentDate.getMonth() + 1).padStart(2, '0')}-${String(sentDate.getDate()).padStart(2, '0')} ${String(sentDate.getHours()).padStart(2, '0')}:${String(sentDate.getMinutes()).padStart(2, '0')}`
+      : rawSentAt.slice(0, 16).replace('T', ' ');
     const msgText = String(r.messageContent ?? r.messagePreview ?? r.message ?? '');
     return {
       id: String(r.id ?? ''),

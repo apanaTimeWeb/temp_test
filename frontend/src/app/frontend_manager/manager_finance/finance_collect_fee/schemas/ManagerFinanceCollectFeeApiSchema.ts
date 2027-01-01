@@ -24,11 +24,11 @@ export const ManagerFinanceCollectFeeStudentLookupItemSchema = z.object({
   seatNumber: z.string().nullable().optional(),
   validUpto: z.string().nullable().optional(),
   expiryDate: z.string().nullable().optional(),
-}).strict();
+});
 
 export const ManagerFinanceCollectFeeLookupResponseSchema = z.union([
   z.array(ManagerFinanceCollectFeeStudentLookupItemSchema),
-  z.object({ data: z.array(ManagerFinanceCollectFeeStudentLookupItemSchema) }).strict(),
+  z.object({ data: z.array(ManagerFinanceCollectFeeStudentLookupItemSchema) }),
 ]);
 
 export const ManagerFinanceCollectFeeSubmitResponseSchema = z.object({
@@ -46,7 +46,7 @@ export const ManagerFinanceCollectFeeSubmitResponseSchema = z.object({
   feeStatus: z.string().optional(),
   paymentDate: z.string().optional(),
   promiseId: z.string().nullable().optional(),
-}).strict();
+});
 
 export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
   studentId: z.string(),
@@ -61,7 +61,7 @@ export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
   lockerRentMinor: z.coerce.number().nonnegative().optional(),
   currency: z.string().nullable().optional(),
   expiryDate: z.string().nullable().optional(),
-}).strict();
+});
 
 export const ManagerFinanceCollectFeePaymentModesSchema = z.array(z.string());
 
@@ -74,4 +74,4 @@ export const ManagerFinanceCollectFeeCouponValidationSchema = z.object({
   currency: z.string().optional().default('INR'),
   branchApplicability: z.string().nullable().optional(),
   validUntil: z.string().optional(),
-}).strict();
+});

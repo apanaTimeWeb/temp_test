@@ -32,7 +32,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-exceptions/admin-members-enquiries.exceptions.js';
 import { isValidEnquiryCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
 import { AdminMembersEnquiriesRepository } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries.repository.js';
-import { autoTransitionNewEnquiryOnFollowUp } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-services/admin-members-enquiries-followup.helper.js';
+import { assertAdminEnquiryPhoneAllowed, autoTransitionNewEnquiryOnFollowUp } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-services/admin-members-enquiries-followup.helper.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -140,8 +140,10 @@ export class AdminMembersEnquiriesService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminMembersEnquiriesNotFoundException('Branch not found');
+        const cleanPhone = dto.phone.replace(/\s+/g, '');
+        await assertAdminEnquiryPhoneAllowed(manager, validLibraryId, branchId, cleanPhone);
         const created = await this.repository.createEnquiry(manager, {
-          libraryId: validLibraryId, branchId, name: dto.name.trim(), phone: dto.phone.replace(/\s+/g, ''),
+          libraryId: validLibraryId, branchId, name: dto.name.trim(), phone: cleanPhone,
           preferredShift: dto.preferredShift?.trim() || null, source: dto.source?.trim() || null,
           handledBy: dto.handledBy?.trim() || null, notes: dto.notes?.trim() || null, enquiryDate,
         });
@@ -184,6 +186,9 @@ export class AdminMembersEnquiriesService {
           dto.enquiryDate !== undefined;
         if ((currentStatus === 'CONVERTED' || currentStatus === 'LOST') && mutatesCoreField) {
           throw new AdminMembersEnquiriesValidationException(`Cannot modify core fields of a ${currentStatus} enquiry`);
+        }
+        if (dto.phone !== undefined) {
+          await assertAdminEnquiryPhoneAllowed(manager, validLibraryId, existing.branch_id, dto.phone.replace(/\s+/g, ''), validId);
         }
         const updated = await this.repository.updateEnquiry(manager, validLibraryId, validId, {
           ...(dto.name !== undefined ? { name: dto.name.trim() } : {}), ...(dto.phone !== undefined ? { phone: dto.phone.replace(/\s+/g, '') } : {}),
@@ -247,6 +252,9 @@ export class AdminMembersEnquiriesService {
         }
         if (dto.status === 'CONVERTED' && (prevStatus === 'CONVERTED' || prevStatus === 'LOST')) {
           throw new AdminMembersEnquiriesValidationException(`Cannot convert an enquiry that is already ${prevStatus}`);
+        }
+        if (dto.status === 'CONVERTED' && !convertedMemberId) {
+          throw new AdminMembersEnquiriesConflictException('Enquiries can only be marked CONVERTED with a valid convertedMemberId or through New Admission');
         }
         if (convertedMemberId && !(await this.repository.memberExists(manager, validLibraryId, convertedMemberId))) {
           throw new AdminMembersEnquiriesNotFoundException('Converted member not found in tenant');

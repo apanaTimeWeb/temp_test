@@ -125,19 +125,30 @@ export class ManagerFinanceAutoSuspendService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_AUTO_SUSPEND_LIMITS.CSV_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee (INR)', 'Absent Days', 'Reason'].join(',');
-      const lines = rows.map((r) =>
-        [
+      const toMajor = (minor: number | bigint, currency = 'INR') => {
+        const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+        let digits = 2;
+        try { digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2; } catch { digits = 2; }
+        const val = typeof minor === 'bigint' ? minor : BigInt(Math.trunc(Number(minor) || 0));
+        const factor = 10n ** BigInt(digits);
+        const abs = val < 0n ? -val : val;
+        return digits === 0 ? `${val < 0n ? '-' : ''}${abs}` : `${val < 0n ? '-' : ''}${abs / factor}.${String(abs % factor).padStart(digits, '0')}`;
+      };
+      const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee', 'Currency', 'Absent Days', 'Reason'].join(',');
+      const lines = rows.map((r) => {
+        const cur = (r as { currency?: string | null }).currency ?? 'INR';
+        return [
           escapeAutoSuspendCsvCell(r.smartId),
           escapeAutoSuspendCsvCell(r.studentName),
           escapeAutoSuspendCsvCell(r.phone),
           escapeAutoSuspendCsvCell(r.seatCode ?? ''),
           escapeAutoSuspendCsvCell(r.status),
-          (r.dueFeeMinor / 100).toFixed(2),
+          toMajor(r.dueFeeMinor, cur),
+          escapeAutoSuspendCsvCell(cur),
           String(r.consecutiveAbsentDays),
           escapeAutoSuspendCsvCell(r.reason),
-        ].join(','),
-      );
+        ].join(',');
+      });
       return {
         success: true,
         message: MANAGER_AUTO_SUSPEND_MESSAGES.EXPORTED,

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-daily-settlement (Rule 117).
 // FLOW: AdminAccountingDailySettlementQueryController -> admin-accounting-daily-settlement-rag.mapper.ts -> sanitized output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminAccountingDailySettlementRagDocument {
   readonly id: string;
   readonly source: 'admin-accounting-daily-settlement';
@@ -12,21 +14,26 @@ export interface AdminAccountingDailySettlementRagDocument {
 const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'phone_number', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'accesstoken', 'refreshtoken',
   'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode', 'ifsc', 'upiid',
-  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
   'actorid', 'actor_id', 'userid', 'user_id', 'managerid', 'manager_id', 'staffid', 'staff_id',
   'submittedby', 'submitted_by', 'verifiedby', 'verified_by', 'approvedby', 'approved_by', 'closedby', 'closed_by',
   'name', 'fullname', 'full_name', 'managername', 'manager_name', 'staffname', 'staff_name', 'actorname', 'actor_name',
   'submittedbyname', 'verifiedbyname', 'notes', 'remarks', 'managernotes', 'manager_notes', 'adminnotes', 'admin_notes',
+  'discrepancyreason', 'discrepancy_reason',
   'bankslipurl', 'bank_slip_url', 'bankdepositslipurl', 'bank_deposit_slip_url', 'bankreferencenumber', 'bank_reference_number',
   'slipurl', 'slip_url', 'receipturl', 'receipt_url',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {
-  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactRagInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v, 5, PII_KEYS_LOWER), depth + 1);
+    }
   }
   return out;
 }
@@ -37,13 +44,13 @@ function scrubRagValue(value: unknown, depth = 0): unknown {
 export function mapAdminAccountingDailySettlementToRag(item: unknown, index = 0): AdminAccountingDailySettlementRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' && rec.id ? rec.id : 'admin-accounting-daily-settlement-' + String(index);
+  const id = sanitizeRagId(rec.id, 'admin-accounting-daily-settlement-' + String(index));
   const title =
-    (typeof rec.shiftName === 'string' && typeof rec.settlementDate === 'string' && `${rec.settlementDate} ${rec.shiftName}`) ||
+    redactRagInlinePii((typeof rec.shiftName === 'string' && typeof rec.settlementDate === 'string' && `${rec.settlementDate} ${rec.shiftName}`) ||
     (typeof rec.settlementDate === 'string' && rec.settlementDate) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-accounting-daily-settlement',

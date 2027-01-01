@@ -24,7 +24,7 @@ const RawAutoSuspendRowSchema = z.object({
   dueFeeMinor: z.coerce.number().nullable().optional(),
   hasActivePaymentPromise: z.boolean().nullable().optional(),
   reason: z.string().nullable().optional(),
-}).strict();
+});
 
 const ConfigPatchSchema = z.object({
   daysBeforeSuspend: z.coerce.number().optional(),
@@ -35,7 +35,7 @@ const ConfigPatchSchema = z.object({
   releaseSeatOnSuspend: z.boolean().optional(),
   sendWhatsappWarning: z.boolean().optional(),
   ruleEnabled: z.boolean().optional(),
-}).strict();
+});
 
 function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackIndex: number): ManagerFinanceAutoSuspendSuspendedStudent {
   const rawId = String(row.id);
@@ -79,7 +79,7 @@ export const ManagerFinanceAutoSuspendListSchema = z
     z.object({
       items: z.array(RawAutoSuspendRowSchema).optional().default([]),
       config: ConfigPatchSchema.optional(),
-    }).strict(),
+    }),
   ])
   .transform((payload): ManagerFinanceAutoSuspendPayload => {
     const rawRows = Array.isArray(payload) ? payload : payload.items;
@@ -104,7 +104,7 @@ export const ManagerFinanceAutoSuspendExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).strict();
+});
 
 export const ManagerFinanceAutoSuspendKioskCheckSchema = z.object({
   memberId: z.string(),
@@ -115,7 +115,7 @@ export const ManagerFinanceAutoSuspendKioskCheckSchema = z.object({
   hasActivePaymentPromise: z.boolean(),
   suspendedSince: z.string().nullable().optional().default(null),
   isBlacklisted: z.boolean().optional().default(false),
-}).strict();
+});
 
 export type ManagerFinanceAutoSuspendExportCsvResult = z.infer<typeof ManagerFinanceAutoSuspendExportCsvSchema>;
 export type ManagerFinanceAutoSuspendKioskCheckResult = z.infer<typeof ManagerFinanceAutoSuspendKioskCheckSchema>;

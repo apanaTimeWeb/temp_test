@@ -185,22 +185,18 @@ export class PublicAuthSignInReadRepository {
     branchId?: string,
   ): Promise<{ libraryName?: string; branchName?: string }> {
     if (!libraryId) return {};
-    try {
-      const libRows = (await manager.query(
-        `SELECT NULLIF(BTRIM(name), '') AS library_name FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-        [libraryId],
-      )) as Array<{ library_name?: string | null }>;
-      const libraryName = libRows[0]?.library_name?.trim() || undefined;
-      if (!branchId) return { ...(libraryName ? { libraryName } : {}) };
-      const brRows = (await manager.query(
-        `SELECT NULLIF(BTRIM(name), '') AS branch_name FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-        [branchId, libraryId],
-      )) as Array<{ branch_name?: string | null }>;
-      const branchName = brRows[0]?.branch_name?.trim() || undefined;
-      return { ...(libraryName ? { libraryName } : {}), ...(branchName ? { branchName } : {}) };
-    } catch {
-      return {};
-    }
+    const libRows = (await manager.query(
+      `SELECT NULLIF(BTRIM(name), '') AS library_name FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ library_name?: string | null }>;
+    const libraryName = libRows[0]?.library_name?.trim() || undefined;
+    if (!branchId) return { ...(libraryName ? { libraryName } : {}) };
+    const brRows = (await manager.query(
+      `SELECT NULLIF(BTRIM(name), '') AS branch_name FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ branch_name?: string | null }>;
+    const branchName = brRows[0]?.branch_name?.trim() || undefined;
+    return { ...(libraryName ? { libraryName } : {}), ...(branchName ? { branchName } : {}) };
   }
 
   /** Reads active tenant security policy (`admin_security_policies`) if present; returns null on PG 42P01. */

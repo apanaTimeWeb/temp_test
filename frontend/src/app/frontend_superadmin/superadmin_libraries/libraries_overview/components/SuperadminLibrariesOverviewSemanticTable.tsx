@@ -67,7 +67,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
           <label className="relative flex items-center text-sm text-text-secondary">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
             <span className="sr-only">{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
-            <input maxLength={100}
+            <input id="sup-libraries-overview-semantic-table-filter-text" name="sup-libraries-overview-semantic-table-filter-text" maxLength={100}
               type="search"
               value={filterText}
               onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); onPageChange?.(0); }}
@@ -182,7 +182,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             </span>
             <div className="flex items-center gap-1.5 ml-2">
               <span className="text-xs text-text-secondary">Per page:</span>
-              <select
+              <select id="sup-libraries-overview-semantic-table-current-page-size" name="sup-libraries-overview-semantic-table-current-page-size"
                 aria-label="Rows per page"
                 value={currentPageSize}
                 onChange={(e) => {

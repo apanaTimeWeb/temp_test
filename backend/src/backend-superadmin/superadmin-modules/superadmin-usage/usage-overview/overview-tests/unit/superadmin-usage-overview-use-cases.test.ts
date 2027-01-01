@@ -12,7 +12,10 @@ import {
   SuperadminUsageOverviewInternalException,
   SuperadminUsageOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
-import { mapLiveUsageRow } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-live-sql.helper.js';
+import {
+  LIVE_USAGE_SELECT_SQL,
+  mapLiveUsageRow,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-live-sql.helper.js';
 import {
   formatSafeValidationCode,
   mapUsagePgError,
@@ -75,15 +78,27 @@ test('usage-overview maps live SQL rows, handles unlimited/zero limits, filters/
     branch_limit: 2, admin_limit: null, staff_limit: 0, member_limit: 100, seat_limit: 50, locker_limit: 10,
     storage_limit_bytes: String(5 * 1024 ** 3), sms_credits: 200, whatsapp_credits: 100,
     branches_used: 2, admins_used: 1, staff_used: 3, members_used: 40, seats_used: 12, lockers_used: 2, audit_events_30d: 17,
-  });
+  }, BigInt(2 * 1024 ** 3));
+  assert.match(LIVE_USAGE_SELECT_SQL, /m\.status::text IN \('ACTIVE', 'SUSPENDED', 'PENDING'\)/);
   assert.equal(mappedExceeded.branchUsage.status, 'EXCEEDED_100');
   assert.equal(mappedExceeded.adminUsage.status, 'NORMAL');
   assert.equal(mappedExceeded.adminUsage.details, 'Unlimited in plan');
   assert.equal(mappedExceeded.staffUsage.status, 'NORMAL');
-  assert.equal(mappedExceeded.storageUsage.details, 'Plan quota only — not metered yet');
+  assert.equal(mappedExceeded.storageUsage.current, 2);
+  assert.match(mappedExceeded.storageUsage.details ?? '', /Live disk usage • 2\.00 GB/);
   assert.equal(mappedExceeded.storageUsage.limit, 5);
   assert.equal(mappedExceeded.apiUsage.current, 17);
   assert.equal(mappedExceeded.overagePolicy, 'UPGRADE_REQUIRED');
+
+  const mappedStorageExceeded = mapLiveUsageRow({
+    id: 'lib-s', name: 'Storage Heavy', library_status: 'ACTIVE', plan_id: 'plan-s', plan_name: 'Starter',
+    branch_limit: 5, admin_limit: null, staff_limit: null, member_limit: 100, seat_limit: null, locker_limit: null,
+    storage_limit_bytes: '100', sms_credits: 0, whatsapp_credits: 0,
+    branches_used: 1, admins_used: 1, staff_used: 0, members_used: 1, seats_used: 0, lockers_used: 0, audit_events_30d: 0,
+  }, 140n);
+  assert.equal(mappedStorageExceeded.storageUsage.status, 'EXCEEDED_100');
+  assert.equal(mappedStorageExceeded.overagePolicy, 'UPGRADE_REQUIRED');
+  assert.match(mappedStorageExceeded.storageUsage.details ?? '', /140 B/);
 
   const mappedNormal = mapLiveUsageRow({
     id: 'lib-2', name: 'Beta Library', library_status: 'ACTIVE', plan_id: 'plan-2', plan_name: 'Pro',

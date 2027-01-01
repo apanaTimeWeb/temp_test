@@ -207,7 +207,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
             </div>
             <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
               <span>From</span>
-              <input
+              <input id="sup-security-active-sessions-page-client-date-from" name="sup-security-active-sessions-page-client-date-from"
                 type="date"
                 data-testid="superadmin-security-active-sessions-date-from"
                 value={dateFrom}
@@ -218,7 +218,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
             </label>
             <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
               <span>To</span>
-              <input
+              <input id="sup-security-active-sessions-page-client-date-to" name="sup-security-active-sessions-page-client-date-to"
                 type="date"
                 data-testid="superadmin-security-active-sessions-date-to"
                 value={dateTo}

@@ -134,10 +134,10 @@ export class AdminStaffDirectoryResetPasswordDto {
   @IsIn(['auto', 'manual'])
   mode?: 'auto' | 'manual';
 
-  @ApiPropertyOptional({ minLength: 8, maxLength: 128 })
+  @ApiPropertyOptional({ minLength: 12, maxLength: 128 })
   @IsOptional()
   @IsString()
-  @MinLength(8)
+  @MinLength(12)
   @MaxLength(128)
   password?: string;
 

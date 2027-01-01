@@ -42,5 +42,6 @@ export interface ManagerMembersDirectoryDomain {
   dueFeeMinor?: number;
   referralPoints: number;
   referredBy?: string;
+  photoUrl?: string | null;
   documents: ManagerMembersDirectoryDocumentDomain[];
 }

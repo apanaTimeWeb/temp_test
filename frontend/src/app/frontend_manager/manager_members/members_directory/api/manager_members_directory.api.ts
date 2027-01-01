@@ -130,18 +130,27 @@ export async function exportManagerMembersDirectoryReport(
   return { ...res, data: parsed.data };
 }
 
+export interface ManagerMembersDirectoryEditSeatOption {
+  id?: string;
+  seatCode: string;
+  occupiedShiftIds?: string[];
+  occupants?: Array<{ shiftId: string | null; shiftName: string; memberName: string }>;
+}
+
 export interface ManagerMembersDirectoryEditOptionsResult {
   plans: Array<{ id?: string; name: string; priceMinor?: number; durationDays?: number }>;
   shifts?: Array<{ id?: string; name: string; startTime?: string | null; endTime?: string | null }>;
-  availableSeats?: Array<{ id?: string; seatCode: string }>;
+  availableSeats?: ManagerMembersDirectoryEditSeatOption[];
   availableLockers?: Array<{ id?: string; lockerCode: string }>;
 }
 
 /** Fetches active branch edit options (plans, shifts, seats, lockers) from the directory endpoint. */
-export async function fetchManagerMembersDirectoryEditOptions(): Promise<
+export async function fetchManagerMembersDirectoryEditOptions(includeMemberId?: string): Promise<
   ApiResponse<ManagerMembersDirectoryEditOptionsResult>
 > {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_DIRECTORY_API.OPTIONS, { method: 'GET' });
+  const isUuid = Boolean(includeMemberId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(includeMemberId));
+  const qs = isUuid ? `?includeMemberId=${encodeURIComponent(includeMemberId!)}` : '';
+  const res = await apiFetch<unknown>(`${MANAGER_MEMBERS_DIRECTORY_API.OPTIONS}${qs}`, { method: 'GET' });
   if (!res.success) return res;
   const obj = (res.data ?? {}) as ManagerMembersDirectoryEditOptionsResult;
   return {

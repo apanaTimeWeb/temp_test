@@ -196,10 +196,13 @@ export class ManagerFinanceRenewalsRepository {
     if (paidBig > 0n) {
       const journalId = randomUUID();
       const debitAccount = DEBIT_ACCOUNT_MAP[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS';
+      const arPart = priorDueReductionBig > 0n ? (priorDueReductionBig > feePaymentBig ? feePaymentBig : priorDueReductionBig) : 0n;
+      const revPart = feePaymentBig - arPart;
       const lines: Array<{ account: string; dir: 'DEBIT' | 'CREDIT'; amount: bigint }> = [
         { account: debitAccount, dir: 'DEBIT', amount: paidBig },
       ];
-      if (feePaymentBig > 0n) lines.push({ account: 'MEMBER_FEE_REVENUE', dir: 'CREDIT', amount: feePaymentBig });
+      if (arPart > 0n) lines.push({ account: 'ACCOUNTS_RECEIVABLE', dir: 'CREDIT', amount: arPart });
+      if (revPart > 0n) lines.push({ account: 'MEMBER_FEE_REVENUE', dir: 'CREDIT', amount: revPart });
       if (fineTotalBig > 0n) lines.push({ account: 'FINE_REVENUE', dir: 'CREDIT', amount: fineTotalBig });
       for (const line of lines) {
         await manager.query(
@@ -208,6 +211,15 @@ export class ManagerFinanceRenewalsRepository {
           [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, journalId, line.account, line.dir, line.amount.toString(), currency],
         );
       }
+    }
+    if (couponResult.couponId && discountBig > 0n) {
+      const discJournalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $7::bigint, $8),
+                ($9::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $7::bigint, $8)`,
+        [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, discJournalId, discountBig.toString(), currency, randomUUID()],
+      );
     }
 
     const dueFeeMinor = renewalMinorToSafeNumber(newTotalDueBig, 'dueFeeMinor');

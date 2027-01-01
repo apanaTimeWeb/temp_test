@@ -93,8 +93,9 @@ export async function createInitialInvoiceForSubscriptionTx(
   const subtotal = Number(subtotalMinor) / 100;
   const total = Number(totalMinor) / 100;
   const graceDays = Math.max(1, Number(policyRows[0]?.grace_days_before_suspension ?? 7));
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const dueDate = new Date(Date.now() + graceDays * 86_400_000).toISOString().slice(0, 10);
+  const istFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' });
+  const todayIso = istFmt.format(new Date());
+  const dueDate = istFmt.format(new Date(Date.now() + graceDays * 86_400_000));
   const cycle = toDisplayCycle(record.billingCycle);
   const cityStatePin = [lib.city, lib.state, lib.postal_code].filter((x) => Boolean(x && String(x).trim())).join(', ');
   const items = [{ description: `${record.planName || 'SaaS Plan'} (${cycle} — Initial)`, quantity: 1, rate: subtotal, amount: subtotal, sacCode: '998314' }];

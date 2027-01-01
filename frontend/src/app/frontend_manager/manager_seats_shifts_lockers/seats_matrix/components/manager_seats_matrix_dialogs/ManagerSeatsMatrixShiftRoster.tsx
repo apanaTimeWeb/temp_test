@@ -5,6 +5,10 @@ import type {
   SeatData,
   SeatMatrixBranchShift,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import {
+  findShiftAllocationForShift,
+  getDistinctSeatOccupants,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixOccupants';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { Layers } from 'lucide-react';
 
@@ -26,50 +30,47 @@ export function ManagerSeatsMatrixShiftRoster({
 
   const getShiftStatus = (shiftName: string) => {
     const normalized = shiftName.trim().toLowerCase();
-    const allocEntry = Object.entries(selectedSeat.shiftAllocations ?? {}).find(
-      ([k]) => k.trim().toLowerCase() === normalized,
-    );
+    const allocEntries = Object.entries(selectedSeat.shiftAllocations ?? {});
+    const allocEntry = findShiftAllocationForShift(selectedSeat, shiftName);
     if (allocEntry?.[1]) {
+      const isInheritedFullDay = allocEntry[0].trim().toLowerCase() !== normalized;
       return {
         tone: 'booked' as const,
-        label: allocEntry[1].student || 'Occupied',
+        label: isInheritedFullDay
+          ? `${allocEntry[1].student || 'Occupied'} (Full Day)`
+          : allocEntry[1].student || 'Occupied',
       };
     }
-    const seatShift = (selectedSeat.shift ?? '').trim().toLowerCase();
-    const isOccupiedStatus = selectedSeat.status === 'occupied' || selectedSeat.status === 'expiring';
     const isUnavailable =
       selectedSeat.status === 'maintenance' ||
       selectedSeat.status === 'broken' ||
       selectedSeat.status === 'reserved';
-    const isBooked =
-      isOccupiedStatus &&
-      (seatShift === normalized ||
-        seatShift === 'full day' ||
-        seatShift.includes('full day') ||
-        (Boolean(seatShift) && (seatShift.includes(normalized) || normalized.includes(seatShift))));
-    if (isBooked) {
-      return {
-        tone: 'booked' as const,
-        label: selectedSeat.student || 'Occupied',
-      };
-    }
-    if (isOccupiedStatus) {
-      return {
-        tone: 'exclusive' as const,
-        label: 'Seat Occupied (Release first)',
-      };
-    }
     if (isUnavailable) {
       return {
         tone: 'unavailable' as const,
         label: 'Unavailable',
       };
     }
+    if (allocEntries.length === 0) {
+      const seatTokens = (selectedSeat.shift ?? '')
+        .split('+')
+        .map((p) => p.replace(/\(.*\)/, '').trim().toLowerCase())
+        .filter(Boolean);
+      const isOccupiedStatus = selectedSeat.status === 'occupied' || selectedSeat.status === 'expiring';
+      if (isOccupiedStatus && seatTokens.some((t) => t === normalized || /\bfull[\s_-]*day\b/i.test(t))) {
+        return {
+          tone: 'booked' as const,
+          label: selectedSeat.student || 'Occupied',
+        };
+      }
+    }
     return {
       tone: 'free' as const,
       label: 'Available for Booking',
     };
   };
+
+  const distinctOccupants = getDistinctSeatOccupants(selectedSeat);
 
   return (
     <div className="p-3.5 rounded-xl bg-card border border-border space-y-2">
@@ -79,7 +80,11 @@ export function ManagerSeatsMatrixShiftRoster({
           <span>Shift Sharing Roster (Seat {selectedSeat.id})</span>
         </span>
         <span className="text-xs font-semibold text-success">
-          {shiftItems.length > 0 ? `${shiftItems.length} Configured` : 'No Shifts'}
+          {distinctOccupants.length > 1
+            ? `${distinctOccupants.length} Students · ${shiftItems.length} Shifts`
+            : shiftItems.length > 0
+              ? `${shiftItems.length} Configured`
+              : 'No Shifts'}
         </span>
       </div>
       {shiftItems.length === 0 ? (
@@ -92,11 +97,9 @@ export function ManagerSeatsMatrixShiftRoster({
             const badgeClass =
               slot.tone === 'booked'
                 ? 'bg-danger-bg text-danger-text border border-danger'
-                : slot.tone === 'exclusive'
-                  ? 'bg-warning-bg text-warning-text border border-warning'
-                  : slot.tone === 'unavailable'
-                    ? 'bg-surface text-text-secondary border border-border'
-                    : 'bg-success-bg text-success-text border border-success';
+                : slot.tone === 'unavailable'
+                  ? 'bg-surface text-text-secondary border border-border'
+                  : 'bg-success-bg text-success-text border border-success';
             return (
               <div key={sh.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface border border-border">
                 <div className="flex items-center gap-2 min-w-0">

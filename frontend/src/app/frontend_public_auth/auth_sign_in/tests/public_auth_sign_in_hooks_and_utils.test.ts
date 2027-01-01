@@ -93,6 +93,10 @@ describe('auth_sign_in hooks, schema, and URL guard', () => {
       passwordMax: 'Password max',
     });
 
+    expect(schema.safeParse({ email: '  user@example.invalid  ', password: 'secret' })).toMatchObject({
+      success: true,
+      data: { email: 'user@example.invalid', password: 'secret' },
+    });
     expect(schema.safeParse({ email: '  user@example.invalid  ', password: 'secret', role: 'admin' })).toMatchObject({
       success: true,
       data: { email: 'user@example.invalid', password: 'secret', role: 'admin' },

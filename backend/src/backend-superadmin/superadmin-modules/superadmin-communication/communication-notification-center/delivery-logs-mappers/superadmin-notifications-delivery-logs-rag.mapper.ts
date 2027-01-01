@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Formats notifications-delivery-logs into compact, PII-free RAG markdown documents (strips recipient).
 // FLOW: controller -> SuperadminNotificationsDeliveryLogsRagMapper -> mapped output
 
-const ALLOWED_KEYS = ['id', 'channel', 'status', 'sentAt'] as const;
+const ALLOWED_KEYS = ['channel', 'status', 'sentAt'] as const;
 
 export class SuperadminNotificationsDeliveryLogsRagMapper {
   static toRagDocument(records: readonly Record<string, unknown>[]): { format: 'rag'; module: string; total: number; document: string } {

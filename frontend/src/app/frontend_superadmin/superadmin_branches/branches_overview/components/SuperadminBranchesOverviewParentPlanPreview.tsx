@@ -69,6 +69,14 @@ export default function SuperadminBranchesOverviewParentPlanPreview({ library }:
           <span className="rounded bg-card border border-border px-2 py-0.5 font-mono text-text-secondary">
             {tierLabel} · {subStatus}
           </span>
+          {library.planActive === false && (
+            <span
+              data-testid="superadmin_branches_overview-plan-inactive-badge"
+              className="rounded border border-warning bg-warning-bg px-2 py-0.5 text-xs font-semibold text-warning-text"
+            >
+              Inactive / Retired Plan
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link

@@ -459,3 +459,83 @@ test('auth-sign-in includes public.libraries.timezone and falls back to Asia/Kol
   const fallbackTz = await svc.login({ email: 'mgr@lib.in', password: 'Secret123', role: 'manager' });
   assert.equal(fallbackTz.data.timezone, 'Asia/Kolkata');
 });
+
+test('auth-sign-in supports unified email+password login with deterministic server-side role resolution and no role leak', async () => {
+  const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
+  const makeRoleDs = (roles: string[], libraryActive = true) => {
+    const query = async (sql: string, params: unknown[] = []) => {
+      if (sql.includes('FROM public.users')) {
+        if (params[0] === 'user@lib.in') {
+          return [{ id: '11111111-1111-1111-1111-111111111111', email: 'user@lib.in', display_name: 'Unified User', password_hash: passwordHash, status: 'ACTIVE' }];
+        }
+        return [];
+      }
+      if (sql.includes('COUNT(*)::int AS failed_count')) return [{ failed_count: 0 }];
+      if (sql.includes('FROM public.role_user_assignments') && sql.includes('rua.library_id')) {
+        return [{ library_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', branch_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' }];
+      }
+      if (sql.includes('FROM public.role_user_assignments') && sql.includes('permission_key')) return [];
+      if (sql.includes('FROM public.role_user_assignments')) {
+        return roles.map((role_name) => ({ role_name }));
+      }
+      if (sql.includes('FROM public.libraries') && !sql.includes('timezone')) {
+        return libraryActive ? [{ id: String(params[0]) }] : [];
+      }
+      return [];
+    };
+    return {
+      isInitialized: true,
+      manager: { query },
+      transaction: async <T>(fn: (m: { query: typeof query }) => Promise<T>) => fn({ query }),
+    } as unknown as DataSource;
+  };
+
+  // Auto-detects each single role without client supplying `role`
+  for (const role of ['superadmin', 'admin', 'manager'] as const) {
+    const svc = new PublicAuthSignInService(makeRoleDs([role]));
+    const res = await svc.login({ email: 'user@lib.in', password: 'Secret123' });
+    assert.equal(res.success, true);
+    assert.equal(res.data.role, role);
+  }
+
+  // Deterministic precedence for multi-role accounts: superadmin > admin > manager
+  const multiSvc = new PublicAuthSignInService(makeRoleDs(['manager', 'admin', 'superadmin']));
+  assert.equal((await multiSvc.login({ email: 'user@lib.in', password: 'Secret123' })).data.role, 'superadmin');
+  const adminManagerSvc = new PublicAuthSignInService(makeRoleDs(['manager', 'admin']));
+  assert.equal((await adminManagerSvc.login({ email: 'user@lib.in', password: 'Secret123' })).data.role, 'admin');
+
+  // Wrong password returns INVALID_CREDENTIALS before role resolution (no role enumeration)
+  await assert.rejects(
+    () => new PublicAuthSignInService(makeRoleDs([])).login({ email: 'user@lib.in', password: 'WrongPassword1' }),
+    (err: unknown) => err instanceof PublicAuthSignInInvalidCredentialsException,
+  );
+
+  // Valid password with no recognized roles returns 403 ROLE_NOT_ASSIGNED
+  await assert.rejects(
+    () => new PublicAuthSignInService(makeRoleDs(['student'])).login({ email: 'user@lib.in', password: 'Secret123' }),
+    (err: unknown) => err instanceof PublicAuthSignInRoleNotAssignedException && err.getStatus() === 403,
+  );
+
+  // Explicit wrong role still rejected
+  await assert.rejects(
+    () => new PublicAuthSignInService(makeRoleDs(['manager'])).login({ email: 'user@lib.in', password: 'Secret123', role: 'admin' }),
+    (err: unknown) => err instanceof PublicAuthSignInRoleNotAssignedException,
+  );
+
+  // Suspended library still blocks auto-detected non-superadmin
+  await assert.rejects(
+    () => new PublicAuthSignInService(makeRoleDs(['admin'], false)).login({ email: 'user@lib.in', password: 'Secret123' }),
+    (err: unknown) => err instanceof PublicAuthSignInLibraryInactiveException && err.getStatus() === 403,
+  );
+
+  // Idempotency key fingerprint distinguishes omitted role ('AUTO') from explicit role ('superadmin')
+  const { dataSource } = createSignInDataSource();
+  const idemSvc = new PublicAuthSignInService(dataSource);
+  const idemKey = '44444444-4444-4444-8444-444444444444';
+  const autoRes = await idemSvc.login({ email: 'owner@takshila.org', password: 'Secret123' }, idemKey);
+  assert.equal(autoRes.data.role, 'superadmin');
+  await assert.rejects(
+    () => idemSvc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, idemKey),
+    (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
+  );
+});

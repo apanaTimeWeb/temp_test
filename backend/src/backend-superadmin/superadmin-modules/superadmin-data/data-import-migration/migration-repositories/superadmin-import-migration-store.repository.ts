@@ -48,10 +48,16 @@ export class SuperadminImportMigrationStoreRepository {
   private async recordAuditAndOutbox(query: (sql: string, params?: unknown[]) => Promise<unknown>, ctx: AuditOutboxContext): Promise<void> {
     const outboxId = randomUUID();
     const resourceUuid = toNullableUuid(ctx.resourceId);
+    const rawLibUuid = toNullableUuid(ctx.libraryId);
+    let safeLibUuid: string | null = null;
+    if (rawLibUuid) {
+      const libRows = (await query(`SELECT id FROM public.libraries WHERE id = $1::uuid LIMIT 1`, [rawLibUuid])) as Array<{ id: string }>;
+      safeLibUuid = libRows[0]?.id ?? null;
+    }
     await query(
       `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, device, detail, library_id, old_value, new_value, ip_address, created_at)
        VALUES ($1, $2, $3, $4, NOW(), 'SUCCESS', 'import_batch', $5::text, $6, NULL, NULL, $7, $8, $9::jsonb, $10::jsonb, NULL, NOW())`,
-      [randomUUID(), toNullableUuid(ctx.actorId), ctx.actorRole, ctx.operation, ctx.resourceId, randomUUID(), ctx.detail ?? null, toNullableUuid(ctx.libraryId), ctx.oldValue ? JSON.stringify(ctx.oldValue) : null, ctx.newValue ? JSON.stringify(ctx.newValue) : null],
+      [randomUUID(), toNullableUuid(ctx.actorId), ctx.actorRole, ctx.operation, ctx.resourceId, randomUUID(), ctx.detail ?? null, safeLibUuid, ctx.oldValue ? JSON.stringify(ctx.oldValue) : null, ctx.newValue ? JSON.stringify(ctx.newValue) : null],
     );
     await query(
       `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, published_at, attempt_count, status)

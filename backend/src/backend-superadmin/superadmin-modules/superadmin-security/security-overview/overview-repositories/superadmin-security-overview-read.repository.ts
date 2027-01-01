@@ -156,13 +156,19 @@ export class SuperadminSecurityOverviewReadRepository {
           throw new SuperadminSecurityOverviewValidationException('SECURITY.OVERVIEW.TARGET_ADMIN_NOT_FOUND', 'Selected target admin account was not found in active directory records.', 'errors.target_admin_not_found');
         }
         const target = userRows[0];
-        const grantRows = (await tx.query(
-          `SELECT id::text AS id FROM public.support_access_grants
-            WHERE grantee_user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()
-              AND ($2::uuid IS NULL OR library_id = $2::uuid)
-            ORDER BY expires_at DESC LIMIT 1`,
-          [auditMeta.actorId, target.library_id && /^[0-9a-f-]{36}$/i.test(target.library_id) ? target.library_id : null],
-        ).catch(() => [])) as Array<{ id: string }>;
+        const targetLibId = target.library_id && /^[0-9a-f-]{36}$/i.test(target.library_id) ? target.library_id : null;
+        const grantTblCheck = (await tx.query(
+          `SELECT to_regclass('public.support_access_grants') IS NOT NULL AS exists`,
+        )) as Array<{ exists?: boolean }>;
+        const grantRows = grantTblCheck[0]?.exists
+          ? ((await tx.query(
+              `SELECT id::text AS id FROM public.support_access_grants
+                WHERE grantee_user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()
+                  AND ($2::uuid IS NULL OR library_id = $2::uuid)
+                ORDER BY expires_at DESC LIMIT 1`,
+              [auditMeta.actorId, targetLibId],
+            )) as Array<{ id: string }>)
+          : [];
         const supportGrantId = grantRows[0]?.id ?? null;
         if (!input.readOnly && !supportGrantId) {
           throw new SuperadminSecurityOverviewValidationException(

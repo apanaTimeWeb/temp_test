@@ -8,7 +8,12 @@ import { ManagerAttendanceDailySectionErrorBoundary } from '@/app/frontend_manag
 import { ManagerAttendanceDailyTable } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyTable';
 import { ManagerAttendanceDailyToolbar } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyToolbar';
 import { ManagerAttendanceDailyFloorTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_widgets/ManagerAttendanceDailyFloorTurnoverQueue';
-import { MANAGER_ATTENDANCE_DAILY_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
+import {
+  MANAGER_ATTENDANCE_DAILY_API,
+  MANAGER_ATTENDANCE_DAILY_ROUTES,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
+import { apiFetch } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
 import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyData';
 import { useManagerAttendanceDailyDebounce } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyDebounce';
@@ -43,6 +48,19 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const [pageSize, setPageSize] = useState(10);
 
   const data = useManagerAttendanceDailyData(date);
+  const shiftsQuery = useQuery({
+    queryKey: ['manager', 'attendance_daily', 'shifts'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await apiFetch<Array<{ id: string; name: string }>>(MANAGER_ATTENDANCE_DAILY_API.SHIFTS, { method: 'GET' });
+      return res.success && Array.isArray(res.data) ? res.data : [];
+    },
+  });
+  const shiftOptions = useMemo(() => {
+    const apiNames = (shiftsQuery.data ?? []).map((sh) => sh.name?.trim()).filter((n): n is string => Boolean(n));
+    const studentNames = data.students.map((s) => s.shift?.trim()).filter((n): n is string => Boolean(n));
+    return Array.from(new Set([...apiNames, ...studentNames])).sort((a, b) => a.localeCompare(b));
+  }, [shiftsQuery.data, data.students]);
 
   const shiftLabel = (value: string) => {
     const map: Record<string, string> = {
@@ -70,7 +88,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     return data.students.filter((s) => {
-      const matchShift = shift === 'All' || s.shift.toLowerCase().includes(shift.toLowerCase());
+      const matchShift = shift === 'All' || s.shift.split('+').map((p) => p.replace(/\(.*\)/, '').trim().toLowerCase()).includes(shift.trim().toLowerCase());
       const matchSearch = !q || s.name.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return matchShift && matchSearch;
     });
@@ -162,7 +180,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
             <ManagerAttendanceDailyToolbar
               date={date} setDate={setDate} todayStr={todayStr} yesterdayStr={yesterdayStr}
               searchQuery={searchQuery} setSearchQuery={setSearchQuery} shift={shift} setShift={setShift}
-              shiftOptions={Array.from(new Set(data.students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
+              shiftOptions={shiftOptions}
               present={present} absent={absent} late={late} startItem={startItem} endItem={endItem} totalRows={totalRows}
               onResetPage={() => setPage(0)}
             />

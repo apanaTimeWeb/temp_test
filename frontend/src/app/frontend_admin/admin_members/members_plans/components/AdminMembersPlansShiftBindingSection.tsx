@@ -138,6 +138,8 @@ export function AdminMembersPlansShiftBindingSection({
                 }`}
               >
                 <input
+                  id={`admin-plans-shift-${shift.id}`}
+                  name={`planShift_${shift.id}`}
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleShift(shift.id)}

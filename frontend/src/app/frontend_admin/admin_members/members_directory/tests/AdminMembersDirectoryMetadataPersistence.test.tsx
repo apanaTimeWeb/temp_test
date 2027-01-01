@@ -84,16 +84,16 @@ describe('AD-U17-B14 metadata options and renewal reminders persistence', () => 
     vi.unstubAllGlobals();
   });
 
-  it('handles unmocked and failed GET calls gracefully without crashing', async () => {
+  it('surfaces unmocked and failed GET calls as errors instead of swallowing them to empty arrays', async () => {
     vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce(undefined);
-    expect(await fetchAdminMemberMetadataOptions('CATEGORY')).toEqual([]);
+    await expect(fetchAdminMemberMetadataOptions('CATEGORY')).rejects.toThrow('Failed to load metadata options.');
     expect(apiFetch).toHaveBeenCalledWith(
       `${ADMIN_MEMBERS_DIRECTORY_API.METADATA_OPTIONS}?kind=CATEGORY`,
       { method: 'GET' },
     );
 
     vi.mocked(apiFetch).mockRejectedValueOnce(new Error('Network down'));
-    expect(await fetchAdminMemberRenewalReminders()).toEqual([]);
+    await expect(fetchAdminMemberRenewalReminders()).rejects.toThrow('Network down');
     expect(apiFetch).toHaveBeenCalledWith(
       ADMIN_MEMBERS_DIRECTORY_API.RENEWAL_REMINDERS,
       { method: 'GET' },

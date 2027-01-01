@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function ManagerDomainIndexPage() {
-  redirect('/frontend_manager/manager_dashboard/dashboard_overview');
+  redirect('/manager/manager_dashboard/dashboard_overview');
 }

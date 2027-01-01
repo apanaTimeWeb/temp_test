@@ -17,13 +17,9 @@ import { toast } from '@/lib/toast';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface AdminFinanceRefundDetailModalProps {
-  refund: AdminFinanceRefund | null;
-  isOpen: boolean;
-  onClose: () => void;
-  onApprove?: (refund: AdminFinanceRefund) => void;
-  onReject?: (refund: AdminFinanceRefund) => void;
-  onMarkProcessed?: (refund: AdminFinanceRefund) => void;
-  onOpenDisburseModal?: (refund: AdminFinanceRefund) => void;
+  refund: AdminFinanceRefund | null; isOpen: boolean; onClose: () => void;
+  onApprove?: (refund: AdminFinanceRefund) => void; onReject?: (refund: AdminFinanceRefund) => void;
+  onMarkProcessed?: (refund: AdminFinanceRefund) => void; onOpenDisburseModal?: (refund: AdminFinanceRefund) => void;
 }
 
 export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onApprove, onReject, onMarkProcessed, onOpenDisburseModal }: AdminFinanceRefundDetailModalProps) {
@@ -83,6 +79,7 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
     toast.success(tl('REF_WA_OPENED', `WhatsApp draft opened for ${refund.studentName}`, { name: refund.studentName }), { id: 'refund-detail-whatsapp-sent' });
   };
 
+  const isFeeRefund = Boolean(refund.paymentId && !refund.securityDepositId);
   const handleDownloadPdf = () => {
     downloadRefundVoucherPdf(refund, {
       feeTitle: tl('REF_PDF_FEE_TITLE', 'SMART LIBRARY - FEE REFUND VOUCHER'),
@@ -100,7 +97,12 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
       amountHeaderLabel: tl('REF_PDF_AMOUNT_HEADER', 'AMOUNT'),
       signatureLabel: tl('REF_PDF_SIGNATURE', 'Authorized Accounts Officer'),
     });
-    toast.success(tl('REF_PDF_DETAIL_TOAST', `Downloaded Security Deposit Refund Voucher PDF (${refund.id})`, { id: refund.id }), { id: 'refund-detail-pdf-downloaded' });
+    toast.success(
+      isFeeRefund
+        ? `Downloaded Fee Refund Voucher PDF (${refund.id})`
+        : tl('REF_PDF_DETAIL_TOAST', `Downloaded Security Deposit Refund Voucher PDF (${refund.id})`, { id: refund.id }),
+      { id: 'refund-detail-pdf-downloaded' },
+    );
   };
 
   const formattedDeposit = formatAdminFinanceApiAmount(refund.depositHeld, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major');
@@ -116,7 +118,7 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {((refund as typeof refund & { paymentId?: string | null; securityDepositId?: string | null }).paymentId && !(refund as typeof refund & { securityDepositId?: string | null }).securityDepositId) ? tl('REF_BADGE_FEE', 'Fee Refund') : tl('REF_BADGE_DEPOSIT', 'Security Deposit Refund')}
+                  {isFeeRefund ? tl('REF_BADGE_FEE', 'Fee Refund') : tl('REF_BADGE_DEPOSIT', 'Security Deposit Refund')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
@@ -124,7 +126,7 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">
-                {((refund as typeof refund & { paymentId?: string | null; securityDepositId?: string | null }).paymentId && !(refund as typeof refund & { securityDepositId?: string | null }).securityDepositId) ? tl('REF_TITLE_FEE', 'Fee Refund Claim') : tl('REF_TITLE_DEPOSIT', 'Deposit Refund Claim')}
+                {isFeeRefund ? tl('REF_TITLE_FEE', 'Fee Refund Claim') : tl('REF_TITLE_DEPOSIT', 'Deposit Refund Claim')}
               </DialogTitle>
               <p className="text-xs opacity-90">
                 {tl('REF_CLAIM_ID', 'Claim ID')}: <span className="font-mono font-bold">{refund.id}</span>

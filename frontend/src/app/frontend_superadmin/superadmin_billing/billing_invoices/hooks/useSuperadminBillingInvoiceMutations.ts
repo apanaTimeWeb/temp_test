@@ -47,7 +47,7 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
       const sig = JSON.stringify(payload);
       if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
       const res = await createBillingInvoice(payload, createKeyRef.current.key);
-      if (!res.success) throw new BillingInvoicesRequestError('Failed to create billing invoice', res.statusCode, res.errorCode);
+      if (!res.success) throw new BillingInvoicesRequestError(res.message || 'Failed to create billing invoice', res.statusCode, res.errorCode);
       return { res, inv };
     },
     onSuccess: ({ inv }) => {
@@ -70,7 +70,7 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
       const sig = JSON.stringify({ id: input.invoiceId, ...body });
       if (markPaidKeyRef.current?.sig !== sig) markPaidKeyRef.current = { sig, key: createIdempotencyKey() };
       const res = await updateBillingInvoice(input.invoiceId, body, markPaidKeyRef.current.key);
-      if (!res.success) throw new BillingInvoicesRequestError('Failed to verify offline payment', res.statusCode, res.errorCode);
+      if (!res.success) throw new BillingInvoicesRequestError(res.message || 'Failed to verify offline payment', res.statusCode, res.errorCode);
       return input;
     },
     onSuccess: (input) => {
@@ -88,7 +88,7 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
       const sig = JSON.stringify(input);
       if (autoGenKeyRef.current?.sig !== sig) autoGenKeyRef.current = { sig, key: createIdempotencyKey() };
       const res = await runAutoInvoiceGeneration(input, autoGenKeyRef.current.key);
-      if (!res.success) throw new BillingInvoicesRequestError('Failed to run auto-invoice generation', res.statusCode, res.errorCode);
+      if (!res.success) throw new BillingInvoicesRequestError(res.message || 'Failed to run auto-invoice generation', res.statusCode, res.errorCode);
       const data = unwrapBillingInvoicesObject(res) ?? {};
       return {
         billingMonth: String(data.billingMonth ?? input.billingMonth),
@@ -123,7 +123,7 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
       const sig = JSON.stringify(body);
       if (creditNoteKeyRef.current?.sig !== sig) creditNoteKeyRef.current = { sig, key: createIdempotencyKey() };
       const res = await issueCreditNote(body, creditNoteKeyRef.current.key);
-      if (!res.success) throw new BillingInvoicesRequestError('Failed to issue credit note', res.statusCode, res.errorCode);
+      if (!res.success) throw new BillingInvoicesRequestError(res.message || 'Failed to issue credit note', res.statusCode, res.errorCode);
       return input;
     },
     onSuccess: ({ cnId, amount, reason }) => {

@@ -174,11 +174,11 @@ export class SuperadminWebhooksEndpointsService {
       return {
         format: 'rag' as const,
         total: items.length,
-        chunks: items.map((ep) => ({
-          id: `webhook-endpoint:${ep.id}`,
+        chunks: items.map((ep, i) => ({
+          id: `webhook-endpoint-${i}`,
           source: 'superadmin-webhooks-endpoints',
-          text: `Webhook ${ep.id} (${ep.url}) for library ${ep.libraryId}: enabled=${ep.enabled}, events=${ep.events.join(',')}`,
-          metadata: { libraryId: ep.libraryId, enabled: ep.enabled, events: ep.events },
+          text: `Webhook #${i + 1}: enabled=${ep.enabled}, events=${ep.events.join(',')}`,
+          metadata: { enabled: ep.enabled, events: ep.events },
         })),
       };
     }

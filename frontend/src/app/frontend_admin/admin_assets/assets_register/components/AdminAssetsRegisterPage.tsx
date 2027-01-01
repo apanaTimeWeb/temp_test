@@ -25,26 +25,9 @@ export function AdminAssetsRegisterPage() {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
 
   const {
-    records,
-    kpis,
-    isLoading,
-    isError,
-    errorMessage,
-    refetch,
-    filteredRecords,
-    tabFilter,
-    setTabFilter,
-    branchFilter,
-    setBranchFilter,
-    categoryFilter,
-    setCategoryFilter,
-    searchQuery,
-    setSearchQuery,
-    availableBranches,
-    isAddModalOpen,
-    setIsAddModalOpen,
-    activeAmcAsset,
-    setActiveAmcAsset,
+    records, kpis, isLoading, isError, errorMessage, refetch, filteredRecords,
+    tabFilter, setTabFilter, branchFilter, setBranchFilter, categoryFilter, setCategoryFilter,
+    searchQuery, setSearchQuery, availableBranches, isAddModalOpen, setIsAddModalOpen, activeAmcAsset, setActiveAmcAsset,
   } = useAdminAssetsRegisterState();
 
   const [activeDetailAsset, setActiveDetailAsset] = useState<AdminAssetRecord | null>(null);
@@ -202,6 +185,8 @@ export function AdminAssetsRegisterPage() {
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
               <input
+                id="admin-assets-search-input"
+                name="search"
                 maxLength={100}
                 type="text"
                 aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
@@ -214,6 +199,8 @@ export function AdminAssetsRegisterPage() {
 
             <div className="relative min-w-44">
               <select
+                id="admin-assets-category-filter"
+                name="category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label={t('FILTERS.ALL_CATEGORIES')}

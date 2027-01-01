@@ -189,7 +189,7 @@ export function AdminFinanceRefundsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-60 max-w-md">
           <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
+          <input id="adm-finance-refunds-page-search" name="adm-finance-refunds-page-search"
             maxLength={100}
             type="text"
             value={search}

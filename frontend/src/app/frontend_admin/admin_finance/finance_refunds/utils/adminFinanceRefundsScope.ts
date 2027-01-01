@@ -7,54 +7,49 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 
 export function escapeRefundHtml(value: string | number | undefined): string {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+  return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 
 export function mapAdminFinanceRefund(record: AdminFinanceRefundApiRecord): AdminFinanceRefund {
   const rec = record as Record<string, unknown>;
+  const pickStr = (a: string, b?: string) => (typeof rec[a] === 'string' ? (rec[a] as string) : b && typeof rec[b] === 'string' ? (rec[b] as string) : undefined);
   return {
-    id: record.id,
-    studentName: record.studentName,
-    smartId: record.smartId ?? (typeof rec.smartId === 'string' ? rec.smartId : '—'),
-    exitDate: record.exitDate,
-    depositHeld: record.depositHeld,
-    deductionAmount: record.deductionAmount,
-    netRefund: record.netRefund,
-    currencyCode: record.currencyCode ?? 'INR',
-    amountUnit: record.amountUnit ?? 'major',
-    status: record.status,
-    processedDate: record.processedDate,
-    paymentMethod: record.paymentMethod,
-    rejectionReason: record.rejectionReason,
-    branchName: typeof rec.branchName === 'string' ? rec.branchName : undefined,
-    branchId: typeof rec.branchId === 'string' ? rec.branchId : undefined,
-    studentPhone: typeof rec.studentPhone === 'string' ? rec.studentPhone : (typeof rec.phone === 'string' ? rec.phone : undefined),
-    studentEmail: typeof rec.studentEmail === 'string' ? rec.studentEmail : (typeof rec.email === 'string' ? rec.email : undefined),
-    createdAt: typeof rec.createdAt === 'string' ? rec.createdAt : undefined,
+    id: record.id, studentName: record.studentName, smartId: record.smartId ?? pickStr('smartId') ?? '—',
+    exitDate: record.exitDate, depositHeld: record.depositHeld, deductionAmount: record.deductionAmount, netRefund: record.netRefund,
+    currencyCode: record.currencyCode ?? 'INR', amountUnit: record.amountUnit ?? 'major', status: record.status,
+    processedDate: record.processedDate, paymentMethod: record.paymentMethod, rejectionReason: record.rejectionReason,
+    branchName: pickStr('branchName'), branchId: pickStr('branchId'),
+    studentPhone: pickStr('studentPhone', 'phone'), studentEmail: pickStr('studentEmail', 'email'), createdAt: pickStr('createdAt'),
+    transactionUtr: pickStr('transactionUtr', 'transaction_utr'), beneficiaryAccount: pickStr('beneficiaryAccount', 'beneficiary_account'),
+    receiptNumber: pickStr('receiptNumber', 'receipt_number'), disbursedAt: pickStr('disbursedAt', 'disbursed_at'), disbursedBy: pickStr('disbursedBy', 'disbursed_by'),
+    paymentId: pickStr('paymentId', 'payment_id') ?? null, securityDepositId: pickStr('securityDepositId', 'security_deposit_id') ?? null,
   };
 }
 
 export function buildRefundNotificationMessage(refund: AdminFinanceRefund, detailed = false): string {
   const netMajor = resolveRefundMajorAmount(refund.netRefund, refund.currencyCode, refund.amountUnit ?? 'major');
   const formattedNet = formatRefundMajorAmount(netMajor, refund.currencyCode ?? 'INR');
+  const isFeeRefund = Boolean(refund.paymentId && !refund.securityDepositId);
+  const refundKind = isFeeRefund ? 'fee refund' : 'security deposit refund';
+  const metaParts: string[] = [];
+  if (refund.smartId && refund.smartId !== '—') metaParts.push(`ID: ${refund.smartId}`);
+  if (refund.branchName) metaParts.push(`Branch: ${refund.branchName}`);
+  const metaSuffix = metaParts.length > 0 ? ` (${metaParts.join(', ')})` : '';
   if (refund.status === 'approved') {
-    return `Dear ${refund.studentName}, your Smart Library security deposit refund of ${formattedNet} has been APPROVED! ${detailed ? 'Disbursement method' : 'Method'}: ${refund.paymentMethod || 'UPI/Bank'}. Ref: ${refund.id}.`;
+    return `Dear ${refund.studentName}${metaSuffix}, your Smart Library ${refundKind} of ${formattedNet} has been APPROVED! ${detailed ? 'Disbursement method' : 'Method'}: ${refund.paymentMethod || 'UPI/Bank'}. Ref: ${refund.id}.`;
   }
   if (refund.status === 'rejected') {
-    return `Dear ${refund.studentName}, your${detailed ? ' Smart Library' : ''} deposit refund request has been REJECTED. Reason: ${refund.rejectionReason || (detailed ? 'Pending damages or dues' : 'Pending damages/dues')}. Ref: ${refund.id}.`;
+    return `Dear ${refund.studentName}${metaSuffix}, your${detailed ? ' Smart Library' : ''} ${refundKind} request has been REJECTED. Reason: ${refund.rejectionReason || (detailed ? 'Pending damages or dues' : 'Pending damages/dues')}. Ref: ${refund.id}.`;
   }
   if (detailed && refund.status === 'processed') {
-    return `Dear ${refund.studentName}, your Smart Library security deposit refund of ${formattedNet} has been DISBURSED via ${refund.paymentMethod || 'UPI/Bank'}! Transaction UTR: ${refund.transactionUtr || 'N/A'}. Receipt No: ${refund.receiptNumber || `RCT-REF-${refund.id}`}.`;
+    const receiptLabel = refund.receiptNumber ? ` Receipt No: ${refund.receiptNumber}.` : '';
+    const utrLabel = refund.transactionUtr ? ` Transaction UTR: ${refund.transactionUtr}.` : '';
+    return `Dear ${refund.studentName}${metaSuffix}, your Smart Library ${refundKind} of ${formattedNet} has been DISBURSED via ${refund.paymentMethod || 'UPI/Bank'}!${utrLabel}${receiptLabel}`;
   }
   if (detailed) {
-    return `Dear ${refund.studentName}, your Smart Library deposit refund request (Ref: ${refund.id}) is currently under review by Accounts.`;
+    return `Dear ${refund.studentName}${metaSuffix}, your Smart Library ${refundKind} request (Ref: ${refund.id}) is currently under review by Accounts.`;
   }
-  return `Dear ${refund.studentName}, your security deposit refund status is currently ${refund.status.toUpperCase()}. Net amount: ${formattedNet}. Ref: ${refund.id}.`;
+  return `Dear ${refund.studentName}${metaSuffix}, your ${refundKind} status is currently ${refund.status.toUpperCase()}. Net amount: ${formattedNet}. Ref: ${refund.id}.`;
 }
 
 export function getRefundTimeRangeLabel(timeRange: 'all' | 'today' | 'this_week' | 'this_month' | 'custom'): string {

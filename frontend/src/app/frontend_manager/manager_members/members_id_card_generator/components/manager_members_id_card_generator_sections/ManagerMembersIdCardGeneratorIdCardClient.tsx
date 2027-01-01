@@ -2,19 +2,17 @@
 // RESPONSIBILITY: Orchestrate the client-side view and local interactions for components. It does not own backend persistence or cross-feature business logic.
 import { ManagerMembersIdCardGeneratorEmptyState } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_empty_states/ManagerMembersIdCardGeneratorEmptyState';
 import { ManagerMembersIdCardBulkDispatchModal } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardBulkDispatchModal';
-import {
-  ManagerMembersIdCardPaginationBar,
-  ManagerMembersIdCardThemedCard,
-  resolveIdCardPlanTheme,
-  type IdCardPlanTheme,
-} from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorCardRenderer';
+import { ManagerMembersIdCardPaginationBar, ManagerMembersIdCardThemedCard, resolveIdCardPlanTheme, type IdCardPlanTheme } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorCardRenderer';
 import type { IdCardData, IdCardSide } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard';
 import { MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_BLOCKED, MANAGER_STUDENT_STATUS_INACTIVE, MANAGER_STUDENT_STATUS_PENDING, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
 import { useManagerIdCardGenerator, useSelectedIdCardWifiPassword } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGenerator';
 import { useManagerIdCardGeneratorFormatting } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGeneratorFormatting';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
-import { normalizeIdCardWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
+import { buildIdCardWhatsAppMessage, normalizeIdCardWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
+import { MANAGER_MEMBERS_ID_CARD_GENERATOR_API } from '@/app/frontend_manager/manager_members/members_id_card_generator/config/manager_members_id_card_generator.url_config';
+import { apiFetch } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 import { getCurrentUser } from '@/lib/auth';
 import { CheckCircle2, IdCard, Loader2, MessageSquare, Printer, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -28,25 +26,12 @@ export type { IdCardPlanTheme };
 export function ManagerMembersIdCardGeneratorIdCardClient() {
   const tManagerUi = useTranslations('manager.manager_id_card_generator.ui');
   const { formatDate } = useManagerIdCardGeneratorFormatting();
-  const tenantScope = useMemo(() => {
-    const user = getCurrentUser('manager');
-    return {
-      tenantId: user?.tenantId ?? user?.libraryId ?? null,
-      branchId: user?.branchId ?? null,
-      userId: user?.id ?? null,
-    };
-  }, []);
+  const tenantScope = useMemo(() => { const u = getCurrentUser('manager'); return { tenantId: u?.tenantId ?? u?.libraryId ?? null, branchId: u?.branchId ?? null, userId: u?.id ?? null }; }, []);
   const { data: students = [], isPending, isError, isFetching, refetch, recordPrintForTarget, isRecordingPrint } = useManagerIdCardGenerator(tenantScope);
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const router = useRouter(), pathname = usePathname(), searchParams = useSearchParams();
   const requestedId = searchParams.get('id')?.trim() ?? '';
-  const [selectedId, setSelectedId] = useState(requestedId);
-  const [bulkSelectedIds, setBulkSelectedIds] = useState<string[]>([]);
-  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
-  const [cardSide, setCardSide] = useState<IdCardSide>('front');
-  const [previewScale, setPreviewScale] = useState<'100' | '133' | '150'>('133');
-  const [printTargets, setPrintTargets] = useState<ManagerStudent[] | null>(null);
+  const [selectedId, setSelectedId] = useState(requestedId), [bulkSelectedIds, setBulkSelectedIds] = useState<string[]>([]), [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
+  const [cardSide, setCardSide] = useState<IdCardSide>('front'), [previewScale, setPreviewScale] = useState<'100' | '133' | '150'>('133'), [printTargets, setPrintTargets] = useState<ManagerStudent[] | null>(null);
   useEffect(() => {
     const clearPrint = () => setPrintTargets(null);
     window.addEventListener('afterprint', clearPrint);
@@ -68,14 +53,27 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   const [shiftFilter, setShiftFilter] = useState('All'); const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(0); const pageSize = 6;
   useEffect(() => { const timeout = window.setTimeout(() => { setDebouncedSearch(search); setPage(0); }, 300); return () => window.clearTimeout(timeout); }, [search]);
-  const shiftOptions = useMemo(() => Array.from(new Set(students.map((s) => s.shift).filter((sh): sh is string => Boolean(sh && sh.trim())))).sort((a, b) => a.localeCompare(b)), [students]);
+  const shiftsQuery = useQuery({
+    queryKey: ['manager', 'id_cards', 'shifts', tenantScope.tenantId ?? 'default', tenantScope.branchId ?? 'all'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await apiFetch<Array<{ id: string; name: string }>>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.SHIFTS, { method: 'GET' });
+      return res.success && Array.isArray(res.data) ? res.data : [];
+    },
+  });
+  const shiftOptions = useMemo(() => {
+    const apiNames = (shiftsQuery.data ?? []).map((sh) => sh.name?.trim()).filter((n): n is string => Boolean(n));
+    const studentNames = students.map((s) => s.shift?.trim()).filter((n): n is string => Boolean(n));
+    return Array.from(new Set([...apiNames, ...studentNames])).sort((a, b) => a.localeCompare(b));
+  }, [shiftsQuery.data, students]);
   const shiftLabels: Record<string, string> = useMemo(() => ({ Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day') }), [tManagerUi]);
 
   const filtered = useMemo(() => {
     const value = debouncedSearch.trim().toLowerCase();
     return students.filter((s) => {
       const okQ = !value || s.name.toLowerCase().includes(value) || s.smartId.toLowerCase().includes(value) || s.phone.toLowerCase().includes(value);
-      const okSh = shiftFilter === 'All' || s.shift === shiftFilter || Boolean(s.shift?.includes(shiftFilter));
+      const shiftTokens = (s.shift ?? '').split('+').map((p) => p.replace(/\(.*\)/, '').trim().toLowerCase()).filter(Boolean);
+      const okSh = shiftFilter === 'All' || shiftTokens.includes(shiftFilter.trim().toLowerCase());
       const okSt = statusFilter === 'All' || s.status === statusFilter;
       return okQ && okSh && okSt;
     });
@@ -106,26 +104,20 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   const handleShareWhatsApp = () => {
     if (!selected) return;
     const targetPhone = normalizeIdCardWhatsAppPhone(selected.phone);
-    if (!targetPhone) {
-      toast.error(`Valid phone number is missing for ${selected.name}.`, { id: 'idcard-share-wa-missing' });
-      return;
-    }
+    if (!targetPhone) { toast.error(`Valid phone number is missing for ${selected.name}.`, { id: 'idcard-share-wa-missing' }); return; }
     const user = getCurrentUser('manager');
     const orgLabel = (selected.brandName ?? '').trim() || user?.libraryName?.trim() || (selected.branch ?? '').trim() || user?.branchName?.trim() || 'Library Management';
-    const rawMsg = `Hello ${selected.name},\nYour ${orgLabel} Smart ID Card is ready!\n\nSmart ID: ${selected.smartId}\nShift: ${selected.shift}\nAssigned Seat: ${selected.seat}\nPlan: ${selected.plan}\n\nPlease keep these card details handy while visiting the library.\n— ${orgLabel}`;
+    const rawMsg = buildIdCardWhatsAppMessage({
+      name: selected.name, orgLabel, smartId: selected.smartId, branch: selected.branch || user?.branchName, shift: selected.shift, seat: selected.seat,
+      locker: selected.locker, plan: selected.plan, status: selected.status, joined: selected.joined ? formatDate(selected.joined) : null,
+      expiryDate: selected.expiryDate ? formatDate(selected.expiryDate) : null, helpdeskPhone: selected.helpdeskPhone,
+    });
     const popup = window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(rawMsg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
     recordManualWhatsappDispatch({ recipientPhone: targetPhone, messageContent: rawMsg, messageType: 'id_card', memberId: selected.id });
     toast.success(`Smart ID card WhatsApp link opened for ${selected.name} (+${targetPhone})`, { id: 'idcard-share-wa' });
   };
-
-  const getStatusLabel = (status: string) =>
-    status === MANAGER_STUDENT_STATUS_ACTIVE ? tManagerUi('status_active')
-      : status === MANAGER_STUDENT_STATUS_SUSPENDED ? tManagerUi('status_suspended')
-        : status === MANAGER_STUDENT_STATUS_BLOCKED ? 'Blocked'
-          : status === MANAGER_STUDENT_STATUS_PENDING ? 'Pending'
-            : status === MANAGER_STUDENT_STATUS_INACTIVE ? 'Inactive'
-              : tManagerUi('status_expired');
+  const getStatusLabel = (s: string) => s === MANAGER_STUDENT_STATUS_ACTIVE ? tManagerUi('status_active') : s === MANAGER_STUDENT_STATUS_SUSPENDED ? tManagerUi('status_suspended') : s === MANAGER_STUDENT_STATUS_BLOCKED ? 'Blocked' : s === MANAGER_STUDENT_STATUS_PENDING ? 'Pending' : s === MANAGER_STUDENT_STATUS_INACTIVE ? 'Inactive' : tManagerUi('status_expired');
 
   const handleRecordTargetsPrint = async (targets: ManagerStudent[]): Promise<ManagerStudent[]> => {
     const allowed: ManagerStudent[] = [];

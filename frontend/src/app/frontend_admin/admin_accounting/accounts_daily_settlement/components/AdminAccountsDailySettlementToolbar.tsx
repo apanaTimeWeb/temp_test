@@ -92,7 +92,7 @@ export function AdminAccountsDailySettlementToolbar({
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input
+            <input id="adm-accounts-daily-settlement-toolbar-search-query" name="adm-accounts-daily-settlement-toolbar-search-query"
               maxLength={120}
               type="text"
               data-testid="admin_accounts_daily_settlement-search"

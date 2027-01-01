@@ -11,14 +11,8 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-function getBranchBadgeClass() {
-  return 'border-info bg-info-bg text-info-text';
-}
-
-interface AdminShiftsGapOverstayAuditTableProps {
-  readonly records?: readonly ShiftGapAuditRecord[];
-}
-
+function getBranchBadgeClass() { return 'border-info bg-info-bg text-info-text'; }
+interface AdminShiftsGapOverstayAuditTableProps { readonly records?: readonly ShiftGapAuditRecord[]; }
 export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGapOverstayAuditTableProps) {
   const t = useTranslations('ADMIN_SHIFTS_GAP');
   const locale = useLocale();
@@ -134,6 +128,8 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
+            id="admin-shifts-gap-audit-search"
+            name="search"
             maxLength={100}
             type="text"
             aria-label={t('auditSearchPlaceholder')}

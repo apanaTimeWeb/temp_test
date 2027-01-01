@@ -28,6 +28,8 @@ export interface AdminFinanceRefund {
   receiptNumber?: string;
   disbursedAt?: string;
   disbursedBy?: string;
+  paymentId?: string | null;
+  securityDepositId?: string | null;
 }
 
 export type AdminFinanceRefundsScenario = "ACTIVE" | "EMPTY" | "SERVER_500" | "TIMEOUT" | "UNAUTHORIZED";

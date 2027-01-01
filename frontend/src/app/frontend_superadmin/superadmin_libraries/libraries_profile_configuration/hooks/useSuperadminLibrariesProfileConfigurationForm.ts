@@ -109,8 +109,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       if (!passwordIntentRef.current || passwordIntentRef.current.sig !== sig) passwordIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await changeLibraryProfilePassword({ currentPassword, newPassword }, passwordIntentRef.current.key);
       if (!res.success) {
-        const detail = typeof res.message === 'string' && res.message.trim().length > 0 ? res.message.trim() : tCopy('COPY.PROFILE_PWD_ERR_FAILED');
-        throw new ProfileConfigurationRequestError(detail, res.statusCode, res.errorCode);
+        throw new ProfileConfigurationRequestError(tCopy('COPY.PROFILE_PWD_ERR_FAILED'), res.statusCode, res.errorCode);
       }
       passwordIntentRef.current = null;
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });

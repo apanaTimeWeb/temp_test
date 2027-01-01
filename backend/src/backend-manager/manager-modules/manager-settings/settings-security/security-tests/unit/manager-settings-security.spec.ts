@@ -171,7 +171,7 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
     const pwRes = await service.changePassword(
       LIB_ID,
       { actorId: USER_ID, sessionId: SESS_CURR, actorRole: 'MANAGER' },
-      { currentPassword: 'OldPass!123', newPassword: 'NewPass@456', confirmPassword: 'NewPass@456' },
+      { currentPassword: 'OldPass!123', newPassword: 'NewPass@456Aa', confirmPassword: 'NewPass@456Aa' },
     );
     assert.equal(pwRes.data.revokedSessionsCount, 1);
     assert.deepEqual(timeline, ['txCommitted', 'invalidateUser']);

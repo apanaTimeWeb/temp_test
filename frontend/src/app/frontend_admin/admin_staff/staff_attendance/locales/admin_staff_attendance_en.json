@@ -24,6 +24,7 @@
   "SHIFT_EVENING": "Evening (03 PM - 11 PM)",
   "SHIFT_NIGHT": "Night (11 PM - 07 AM)",
   "COL_STAFF": "Staff / Role",
+  "COL_DATE": "Date",
   "COL_ROLE": "Role",
   "COL_BRANCH": "Branch",
   "COL_SHIFT": "Shift Timing",

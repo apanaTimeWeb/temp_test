@@ -56,7 +56,16 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const effectivePage = Math.min(page, totalPages - 1);
   const paginatedRows = rows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
-  const totalWaivedMinor = rows.reduce((sum, r) => sum + Number(r.waivedMinor || '0'), 0);
+  const totalWaivedByCurr = new Map<string, number>();
+  for (const r of rows) {
+    const ccy = String((r as AdminFineWaiverItem & { currency?: string }).currency ?? 'INR').toUpperCase();
+    totalWaivedByCurr.set(ccy, (totalWaivedByCurr.get(ccy) ?? 0) + Number(r.waivedMinor || '0'));
+  }
+  const formattedTotalWaived = totalWaivedByCurr.size === 0
+    ? formatMinorInr('0')
+    : Array.from(totalWaivedByCurr.entries()).map(([ccy, minor]) =>
+        new Intl.NumberFormat(ccy === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: ccy, maximumFractionDigits: 2 }).format(Number.isFinite(minor) ? minor / 100 : 0),
+      ).join(' · ');
   const openCount = rows.filter((r) => ['PENDING', 'PARTIAL', 'OVERDUE'].includes(r.status.toUpperCase())).length;
 
   const handleExportCsv = () => {
@@ -132,7 +141,7 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs font-semibold text-text-secondary uppercase">{tl('FINES_KPI_WAIVED', 'Total Waived by Managers')}</p>
-          <p className="text-2xl font-bold text-purple-text mt-1 tabular-nums">{formatMinorInr(String(totalWaivedMinor))}</p>
+          <p className="text-2xl font-bold text-purple-text mt-1 tabular-nums">{formattedTotalWaived}</p>
         </div>
       </div>
 

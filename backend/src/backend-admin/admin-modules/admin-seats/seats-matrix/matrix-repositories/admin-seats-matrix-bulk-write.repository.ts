@@ -55,10 +55,12 @@ export class AdminSeatsMatrixBulkWriteRepository {
       return { createdIds: [], createdCodes: [], skippedCodes: [...codes], totalCreated: 0 };
     }
     const capRows = (await manager.query(
-      `SELECT COALESCE(total_capacity, 0)::int AS total_capacity,
+      `SELECT COALESCE(abs.total_capacity, b.capacity, 0)::int AS total_capacity,
               (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL) AS current_count
-         FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+         FROM public.branches b
+         LEFT JOIN public.admin_branch_settings abs
+           ON abs.library_id = b.library_id AND abs.branch_id = b.id AND abs.deleted_at IS NULL
+        WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL LIMIT 1`,
       [libraryId, branchId],
     )) as Array<{ total_capacity: number; current_count: number }>;
     const maxCap = Number(capRows[0]?.total_capacity ?? 0);

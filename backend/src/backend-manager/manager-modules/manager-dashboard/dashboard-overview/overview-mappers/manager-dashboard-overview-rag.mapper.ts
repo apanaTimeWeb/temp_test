@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII/UUID scrubbing and factual summary for manager-dashboard-overview (Rule 117).
 // FLOW: QueryController -> manager-dashboard-overview-rag.mapper.ts -> envelope-preserving RAG response
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerDashboardOverviewRagDocument {
   readonly id: string;
@@ -11,25 +11,37 @@ export interface ManagerDashboardOverviewRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'id', 'userId', 'user_id', 'memberId', 'member_id', 'memberCode', 'member_code',
-  'smartId', 'smart_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id', 'libraryId', 'library_id',
-  'email', 'phone', 'mobile', 'contact', 'phone_number', 'name', 'studentName',
-  'parentPhone', 'parent_phone', 'parentEmail', 'parent_email', 'dob', 'birthDate', 'birth_date',
-  'password', 'passwordHash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
+const PII_KEYS_LOWER = new Set([
+  'id', 'userid', 'user_id', 'memberid', 'member_id', 'membercode', 'member_code',
+  'smartid', 'smart_id', 'branch', 'branchid', 'branch_id', 'branchname', 'branch_name',
+  'libraryname', 'library_name', 'tenantid', 'tenant_id', 'libraryid', 'library_id',
+  'actorid', 'actor_id', 'staffid', 'staff_id',
+  'email', 'phone', 'mobile', 'contact', 'phone_number', 'mobile_number',
+  'name', 'fullname', 'full_name', 'studentname', 'student_name',
+  'membername', 'member_name', 'managername', 'manager_name',
+  'parentphone', 'parent_phone', 'parentemail', 'parent_email',
+  'dob', 'birthdate', 'birth_date', 'dateofbirth',
+  'password', 'passwordhash', 'password_hash', 'token', 'accesstoken', 'refreshtoken',
+  'secret', 'otp', 'aadhaar', 'pan', 'address', 'upiid', 'bankaccount',
 ]);
 
-function scrubPiiRecursive(value: unknown): unknown {
+const ISO_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+
+function redactInlinePii(text: string): string { return redactRagInlinePii(text); }
+
+function scrubPiiRecursive(value: unknown, depth = 0): unknown {
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactInlinePii(value);
   if (Array.isArray(value)) {
-    return value.map((item) => scrubPiiRecursive(item));
+    return value.map((item) => scrubPiiRecursive(item, depth + 1));
   }
   if (!value || typeof value !== 'object') {
     return value;
   }
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) {
-      clean[k] = scrubRagPayload(scrubPiiRecursive(v));
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      clean[k] = scrubPiiRecursive(scrubRagPayload(v), depth + 1);
     }
   }
   return clean;
@@ -66,9 +78,8 @@ export function mapManagerDashboardOverviewToRag(
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubPiiRecursive(rec) as Record<string, unknown>;
   const id = `manager-dashboard-overview-${String(index)}`;
-  const title =
-    (typeof rec.title === 'string' && rec.title.trim()) ||
-    'Dashboard Overview Summary';
+  const title = redactRagInlinePii((typeof rec.title === 'string' && rec.title.trim()) ||
+    'Dashboard Overview Summary');
   return {
     id,
     source: 'manager-dashboard-overview',

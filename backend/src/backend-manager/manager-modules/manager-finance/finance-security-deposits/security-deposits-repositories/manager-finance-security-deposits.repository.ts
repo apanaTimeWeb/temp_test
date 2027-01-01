@@ -41,7 +41,7 @@ export class ManagerFinanceSecurityDepositsRepository {
   /** Collects a new HELD security deposit atomically with balanced clearing/liability journal, audit, and outbox. */
   async createDeposit(manager: EntityManager, libraryId: string, input: ManagerDepositCreateInput, actor: ManagerDepositActorContext): Promise<ManagerFinanceSecurityDepositDomain> {
     const mRows = (await manager.query(
-      `SELECT m.id, m.branch_id, COALESCE(m.currency, 'INR') AS currency, st.seat_code AS seat_code FROM public.admin_members m LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.branch_id = m.branch_id AND st.deleted_at IS NULL WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL FOR UPDATE`,
+      `SELECT m.id, m.branch_id, COALESCE(m.currency, 'INR') AS currency, st.seat_code AS seat_code FROM public.admin_members m LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.branch_id = m.branch_id AND st.deleted_at IS NULL WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL FOR UPDATE OF m`,
       [libraryId, input.memberId],
     )) as Array<{ id: string; branch_id: string; currency: string; seat_code?: string | null }>;
     const member = mRows[0];
@@ -49,6 +49,15 @@ export class ManagerFinanceSecurityDepositsRepository {
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
     const amountBig = BigInt(input.depositAmountMinor);
     if (amountBig <= 0n) throw new ManagerFinanceSecurityDepositsValidationException('Deposit amount must be greater than zero');
+    const lockedCreateDay = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, member.branch_id, input.collectedDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedCreateDay.length > 0) {
+      throw new ManagerFinanceSecurityDepositsConflictException('Daily settlement for this date is APPROVED and locked; deposits cannot be recorded.');
+    }
     const collectedBy = await resolveDepositActorDisplayName(manager, libraryId, actor.actorId);
     const depositId = randomUUID();
     const currency = member.currency || 'INR';
@@ -75,6 +84,15 @@ export class ManagerFinanceSecurityDepositsRepository {
   ): Promise<ManagerFinanceSecurityDepositDomain> {
     const dep = await this.readRepo.lockOpenDeposit(manager, libraryId, id, actor);
     await assertNoActiveAdminRefund(manager, libraryId, id);
+    const lockedDeductDay = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, dep.branch_id, input.businessDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedDeductDay.length > 0) {
+      throw new ManagerFinanceSecurityDepositsConflictException('Daily settlement for this date is APPROVED and locked; deductions cannot be recorded.');
+    }
     const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
     const prevDeductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
     const deltaBig = BigInt(input.deductionAmountMinor);
@@ -129,14 +147,25 @@ export class ManagerFinanceSecurityDepositsRepository {
   ): Promise<ManagerFinanceSecurityDepositDomain> {
     const dep = await this.readRepo.lockOpenDeposit(manager, libraryId, id, actor);
     await assertNoActiveAdminRefund(manager, libraryId, id);
+    const lockedRefundDay = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+          AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, dep.branch_id, input.businessDate.slice(0, 10)],
+    )) as Array<{ id: string }>;
+    if (lockedRefundDay.length > 0) {
+      throw new ManagerFinanceSecurityDepositsConflictException('Daily settlement for this date is APPROVED and locked; deposit refunds cannot be recorded.');
+    }
     const dueRows = (await manager.query(
       `SELECT COALESCE(m.due_fee_minor, 0)::bigint::text AS due_fee_minor,
               COALESCE((SELECT SUM(GREATEST(f.amount_minor - f.waived_minor - COALESCE(f.paid_minor, 0), 0))
                           FROM public.manager_fines f
                          WHERE f.library_id = m.library_id AND f.branch_id = m.branch_id AND f.member_id = m.id
+                           AND UPPER(COALESCE(f.currency, 'INR')) = UPPER(COALESCE(m.currency, 'INR'))
                            AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL), 0)::bigint::text AS unpaid_fine_minor
          FROM public.admin_members m
-        WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL`,
+        WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+        FOR UPDATE OF m`,
       [libraryId, dep.branch_id, dep.member_id],
     )) as Array<{ due_fee_minor?: string; unpaid_fine_minor?: string }>;
     const dueBig = BigInt(dueRows[0]?.due_fee_minor ?? '0');

@@ -55,6 +55,7 @@ export interface AdminAccountsExpensesHeaderSectionProps {
   canMutate: boolean;
   onExportCsv?: () => void;
   onExportExcel?: () => void;
+  manageCategoriesSlot?: ReactNode;
 }
 
 export interface AdminAccountsExpensesKpiSectionProps {

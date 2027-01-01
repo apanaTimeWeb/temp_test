@@ -106,8 +106,8 @@ describe('auth_account_registration hooks, schema, and URL guard', () => {
         libraryName: 'Takshila Central',
         email: 'owner@example.invalid',
         phone: '+91 9876543210',
-        password: 'Password123',
-        confirmPassword: 'Password123',
+        password: 'Password123!',
+        confirmPassword: 'Password123!',
       }).success,
     ).toBe(true);
 

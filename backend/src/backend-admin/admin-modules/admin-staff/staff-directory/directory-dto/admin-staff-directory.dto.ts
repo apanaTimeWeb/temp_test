@@ -86,10 +86,10 @@ export class AdminStaffDirectoryCreateDto {
   @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   currency?: string;
 
-  @ApiPropertyOptional({ description: 'Optional temporary login password for Branch Manager portal access (min 8 chars)' })
+  @ApiPropertyOptional({ description: 'Optional temporary login password for Branch Manager portal access (min 12 chars)' })
   @IsOptional()
   @IsString()
-  @MinLength(8)
+  @MinLength(12)
   @MaxLength(128)
   password?: string;
 

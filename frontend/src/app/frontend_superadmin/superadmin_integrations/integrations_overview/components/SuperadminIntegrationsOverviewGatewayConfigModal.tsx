@@ -93,7 +93,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-medium text-text-primary mb-1">Environment</label>
-              <select
+              <select id="sup-integrations-overview-gateway-config-m-environment" name="sup-integrations-overview-gateway-config-m-environment"
                 value={environment}
                 onChange={(e) => setEnvironment(e.target.value as IntegrationEnvironment)}
                 className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -105,7 +105,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
 
             <div>
               <label className="block font-medium text-text-primary mb-1">Integration Status</label>
-              <select
+              <select id="sup-integrations-overview-gateway-config-m-field" name="sup-integrations-overview-gateway-config-m-field"
                 value={isEnabled ? 'enabled' : 'disabled'}
                 onChange={(e) => setIsEnabled(e.target.value === 'enabled')}
                 className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -122,8 +122,8 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
             <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
               {Object.entries(credentials).map(([key, val]) => (
                 <div key={key} className="space-y-1">
-                  <span className="text-xs font-medium text-text-secondary uppercase tracking-wider">{key}</span>
-                  <input maxLength={100}
+                  <label htmlFor={`sa-gateway-cred-${key}`} className="text-xs font-medium text-text-secondary uppercase tracking-wider">{key}</label>
+                  <input id={`sa-gateway-cred-${key}`} name={`credential_${key}`} maxLength={100}
                     type="text"
                     value={val}
                     onChange={(e) => handleCredentialChange(key, e.target.value)}
@@ -142,7 +142,7 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
           {/* Operational Notes */}
           <div>
             <label className="block font-medium text-text-primary mb-1">Operational Notes / Webhook URL</label>
-            <input maxLength={250}
+            <input id="sup-integrations-overview-gateway-config-m-notes" name="sup-integrations-overview-gateway-config-m-notes" maxLength={250}
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

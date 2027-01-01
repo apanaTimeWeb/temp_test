@@ -43,7 +43,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
           </span>
           <div className="relative flex items-center">
             <Search className="absolute left-3 h-4 w-4 text-primary-text pointer-events-none" aria-hidden="true" />
-            <input
+            <input id="sup-subscriptions-overview-semantic-table-filter-text" name="sup-subscriptions-overview-semantic-table-filter-text"
               maxLength={120}
               type="search"
               value={filterText}

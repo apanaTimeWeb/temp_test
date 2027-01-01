@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-qr-scanner (Rule 117).
 // FLOW: ManagerAttendanceQrScannerQueryController -> manager-attendance-qr-scanner-rag.mapper.ts -> PII-stripped RAG output
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerAttendanceQrScannerRagDocument {
   readonly id: string;
@@ -25,13 +25,12 @@ export function mapManagerAttendanceQrScannerToRag(item: unknown, index = 0): Ma
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v, 5, new Set(Array.from(PII_KEYS, (x) => x.toLowerCase())));
   }
-  const id = typeof rec.id === 'string' ? rec.id : `manager-attendance-qr-scanner-${String(index)}`;
-  const title =
-    (typeof rec.attendanceDate === 'string' && rec.attendanceDate) ||
+  const id = sanitizeRagId(rec.id, `manager-attendance-qr-scanner-${String(index)}`);
+  const title = redactRagInlinePii((typeof rec.attendanceDate === 'string' && rec.attendanceDate) ||
     (typeof rec.action === 'string' && rec.action) ||
-    id;
+    id);
   const actionPart = typeof rec.action === 'string' ? ` (${rec.action})` : '';
   return {
     id,

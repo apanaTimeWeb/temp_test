@@ -39,8 +39,12 @@ export async function fetchManagerReferralBonuses(params?: { page?: number; limi
   return { ...res, data: parsed.data };
 }
 
-export async function fetchManagerReferralBonusMembers() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY, { method: 'GET' });
+export async function fetchManagerReferralBonusMembers(search?: string) {
+  const clean = search?.trim();
+  const url = clean
+    ? `${MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY}?search=${encodeURIComponent(clean)}`
+    : MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersReferralMembersListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);

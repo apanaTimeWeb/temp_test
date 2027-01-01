@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Validated request DTO for public auth sign-in (Rule 3, Rule 37, Rule 116).
 // FLOW: HTTP Body -> PublicAuthSignInRequestDto -> PublicAuthSignInCommandController -> PublicAuthSignInService
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 import {
   PublicAuthRoleIds,
@@ -34,12 +34,13 @@ export class PublicAuthSignInRequestDto {
   @MaxLength(255)
   declare password: string;
 
-  /** Navigation context role (`superadmin` | `admin` | `manager`); server RBAC remains authoritative. */
-  @ApiProperty({
+  /** Optional navigation context role (`superadmin` | `admin` | `manager`); omitted for unified email+password login. Server RBAC remains authoritative. */
+  @ApiPropertyOptional({
     enum: PublicAuthSignInRole,
     example: PublicAuthSignInRole.ADMIN,
-    description: 'Workspace navigation context role verified against server-side role assignments.',
+    description: 'Optional workspace navigation context role. When omitted, server resolves the assigned role deterministically after credential verification.',
   })
+  @IsOptional()
   @IsEnum(PublicAuthSignInRole)
-  declare role: PublicAuthRole;
+  declare role?: PublicAuthRole;
 }

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
+import { IsIn, IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -89,7 +89,7 @@ export class AdminStaffPayrollCreateDto {
   @ApiPropertyOptional({ example: ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode()
   currency?: string;
 
   @ApiPropertyOptional({ type: AdminStaffPayrollAttendanceStatsDto, example: { totalWorkingDays: 26, presentDays: 25, absentDays: 1, leavesTaken: 0 } })

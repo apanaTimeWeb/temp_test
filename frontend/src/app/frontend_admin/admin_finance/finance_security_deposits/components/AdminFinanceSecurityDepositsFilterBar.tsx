@@ -47,7 +47,7 @@ export function AdminFinanceSecurityDepositsFilterBar({
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-56">
           <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input
+          <input id="adm-finance-security-deposits-filter-bar-search-query" name="adm-finance-security-deposits-filter-bar-search-query"
             maxLength={100}
             type="text"
             aria-label={t('SEARCH_PLACEHOLDER')}
@@ -69,7 +69,7 @@ export function AdminFinanceSecurityDepositsFilterBar({
           ) : null}
         </div>
 
-        <select
+        <select id="adm-finance-security-deposits-filter-bar-status-filter" name="adm-finance-security-deposits-filter-bar-status-filter"
           aria-label={t('COL_STATUS')}
           value={statusFilter}
           onChange={(e) => onStatusChange(e.target.value as 'all' | SecurityDepositStatus)}

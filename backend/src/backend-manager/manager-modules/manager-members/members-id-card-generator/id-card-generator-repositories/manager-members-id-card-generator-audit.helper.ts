@@ -10,7 +10,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export const ID_CARD_SELECT_SQL = `
   c.id, c.branch_id, c.member_id, m.name AS member_name, m.member_code, m.phone,
-  sh.name AS shift_name, s.seat_code,
+  NULLIF(CONCAT_WS(' + ', sh.name, (SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.name) FROM public.admin_shifts sh2 WHERE sh2.library_id = c.library_id AND sh2.branch_id = c.branch_id AND sh2.deleted_at IS NULL AND sh2.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])) AND sh2.id <> COALESCE(m.shift_id, '00000000-0000-0000-0000-000000000000'::uuid))), '') AS shift_name, s.seat_code,
   c.card_number, c.qr_payload, c.template_code, c.issued_date::text AS issued_date,
   c.expiry_date::text AS expiry_date, c.print_count, c.status::text AS status
 `;
@@ -30,7 +30,7 @@ export const CANDIDATE_SELECT_SQL = `
   NULLIF(BTRIM(m.phone), '') AS phone, m.status::text AS status,
   COALESCE(m.join_date::text, TO_CHAR(m.created_at, 'YYYY-MM-DD')) AS joined,
   m.expiry_date::text AS "expiryDate", m.department AS college,
-  COALESCE(sh.name, 'Unassigned') AS shift, COALESCE(s.seat_code, 'Unassigned') AS seat,
+  COALESCE(NULLIF(CONCAT_WS(' + ', sh.name, (SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.name) FROM public.admin_shifts sh2 WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL AND sh2.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])) AND sh2.id <> COALESCE(m.shift_id, '00000000-0000-0000-0000-000000000000'::uuid))), ''), 'Unassigned') AS shift, COALESCE(s.seat_code, 'Unassigned') AS seat,
   lk.locker_code AS locker, COALESCE(b.name, 'Library Branch') AS branch,
   l.name AS "brandName",
   CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
@@ -44,7 +44,7 @@ export const CANDIDATE_SELECT_SQL = `
        THEN true ELSE false END AS "wifiConfigured",
   COALESCE(NULLIF(BTRIM(bs.support_phone), ''), NULLIF(BTRIM(b.phone), ''), l.contact_phone) AS "helpdeskPhone",
   m.parent_phone AS "emergencyPhone",
-  COALESCE(sub.plan_name, m.category, 'Monthly') AS plan,
+  COALESCE(sub.plan_name, mp.name, m.category, 'Monthly') AS plan,
   COALESCE(sub.due_minor, 0)::bigint::text AS "dueMinor",
   COALESCE(sub.currency, 'INR') AS currency,
   idc.card_id AS "cardId", idc.card_number AS "cardNumber",
@@ -77,6 +77,8 @@ export const CANDIDATE_JOINS_SQL = `
     ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
   LEFT JOIN public.admin_branch_settings bs
     ON bs.branch_id = m.branch_id AND bs.library_id = m.library_id AND bs.deleted_at IS NULL
+  LEFT JOIN public.admin_membership_plans mp
+    ON mp.id = m.plan_id AND mp.library_id = m.library_id AND mp.deleted_at IS NULL
   LEFT JOIN LATERAL (
     SELECT COALESCE(p.name, 'Monthly') AS plan_name, sub_i.due_amount_minor AS due_minor, sub_i.currency
       FROM public.manager_member_subscriptions sub_i

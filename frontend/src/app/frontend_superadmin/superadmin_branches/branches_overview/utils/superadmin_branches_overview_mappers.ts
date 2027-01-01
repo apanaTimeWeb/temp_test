@@ -20,6 +20,7 @@ export function mapLibraryLookupRows(items: unknown[]): SuperadminLibraryOption[
         plan: String(lib.plan ?? 'STARTER'),
         ...(typeof lib.planName === 'string' ? { planName: lib.planName } : {}),
         ...(planTier ? { planTier } : {}),
+        ...(typeof lib.planActive === 'boolean' ? { planActive: lib.planActive } : {}),
         ...(typeof lib.subscriptionStatus === 'string' ? { subscriptionStatus: lib.subscriptionStatus } : {}),
         maxBranchesAllowed: Number(lib.maxBranchesAllowed ?? lib.maxBranches ?? 999999),
         ...(lib.branchLimit === null || typeof lib.branchLimit === 'number' ? { branchLimit: lib.branchLimit } : {}),
@@ -81,10 +82,11 @@ export function normalizeBranchRecord(raw: unknown): SuperadminBranchRecord {
 }
 
 export function buildLocalAuditEntry(log: Omit<BranchAuditLog, 'id' | 'timestamp'>): BranchAuditLog {
+  const now = new Date();
   return {
     ...log,
-    id: `log-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
-    timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    id: `log-${globalThis.crypto?.randomUUID?.() ?? now.getTime()}`,
+    timestamp: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
   };
 }
 

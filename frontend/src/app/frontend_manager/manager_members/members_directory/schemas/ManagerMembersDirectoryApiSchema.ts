@@ -33,6 +33,7 @@ export const ManagerMembersDirectoryApiItemSchema = z.object({
   emergencyContact: z.string().optional().nullable(),
   referralPoints: z.number().optional().nullable(),
   referredBy: z.string().optional().nullable(),
+  photoUrl: z.string().optional().nullable(),
   isFrozen: z.boolean().optional().nullable(),
   securityDeposit: z.number().optional().nullable(),
   securityDepositMinor: z.number().optional().nullable(),

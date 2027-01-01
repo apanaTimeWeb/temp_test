@@ -126,7 +126,7 @@ describe('AdminStaffPayroll unit suite', () => {
       findPayrollForUpdate: async (_m: EntityManager, _l: string, id: string) =>
         id === PAYROLL_ID
           ? { id, branch_id: BRANCH_ID, status: 'ON_HOLD', net_amount_minor: '10000', currency: 'INR' }
-          : { id, branch_id: BRANCH_ID, status: 'PENDING', net_amount_minor: '1860000', currency: 'INR' },
+          : { id, branch_id: BRANCH_ID, status: 'PENDING', net_amount_minor: '1860000', currency: 'INR', staff_bank_details: { upiId: 'staff@okaxis' } },
     } as unknown as AdminStaffPayrollReadRepository;
     const writeRepo = {
       markDisbursed: async (_m: EntityManager, _l: string, id: string) => ({
@@ -186,7 +186,7 @@ describe('AdminStaffPayroll unit suite', () => {
         if (id === '77777777-7777-4777-8777-777777777777') {
           return { id, branch_id: BRANCH_ID, status: 'PENDING', net_amount_minor: '1000', currency: 'INR', created_by: '99999999-9999-4999-8999-999999999999', staff_master_user_id: ACTOR.actorId };
         }
-        return { id, branch_id: BRANCH_ID, status: 'PENDING', net_amount_minor: '1000', currency: 'INR', created_by: ACTOR.actorId, staff_master_user_id: '88888888-8888-4888-8888-888888888888' };
+        return { id, branch_id: BRANCH_ID, status: 'PENDING', net_amount_minor: '1000', currency: 'INR', created_by: ACTOR.actorId, staff_master_user_id: '88888888-8888-4888-8888-888888888888', staff_bank_details: { upiId: 'staff@okaxis' } };
       },
     } as unknown as AdminStaffPayrollReadRepository;
     const writeRepo = {
@@ -251,6 +251,7 @@ describe('AdminStaffPayroll unit suite', () => {
         id: PAYROLL_ID, branch_id: BRANCH_ID, staff_id: STAFF_ID, status: 'PENDING',
         gross_amount_minor: '2200000', allowances_minor: '200000', deductions_minor: '100000',
         advance_salary_deduction_minor: '50000', net_amount_minor: '2050000', currency: 'INR',
+        staff_bank_details: { upiId: 'staff@okaxis' },
       }),
     } as unknown as AdminStaffPayrollReadRepository;
     const writeRepo = {

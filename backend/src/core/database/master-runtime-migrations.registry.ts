@@ -279,6 +279,7 @@ import { SuperadminIntegrationsAddEncryptedSecretColumns1796600000175 } from '@/
 import { CoreIdentityAddMfaRecoveryCodes1796600000176 } from '@/core/identity/migrations/master/1796600000176-CoreIdentity-AddMfaRecoveryCodes.js';
 import { AdminStaffDirectoryAddJoinExitDates1796600000177 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000177-AdminStaffDirectory-AddJoinExitDates.js';
 import { ManagerFinanceFinesPaymentsAddRevisionColumn1796600000178 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000178-ManagerFinanceFinesPayments-AddRevisionColumn.js';
+import { ManagerFinanceFinesPaymentsAddSoftReversalColumns1796600000188 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000188-ManagerFinanceFinesPayments-AddSoftReversalColumns.js';
 import { ManagerAssetsMaintenanceAddRevisionColumn1796600000179 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-migrations/1796600000179-ManagerAssetsMaintenance-AddRevisionColumn.js';
 import { SuperadminSubscriptionsOverviewAllowNullMoneyOnEndedTrial1796600000180 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000180-SuperadminSubscriptionsOverview-AllowNullMoneyOnEndedTrial.js';
 import { ManagerMembersAlumniPartialUniqueActiveMember1796600000157 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000157-ManagerMembersAlumni-PartialUniqueActiveMember.js';
@@ -579,4 +580,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminSubscriptionsTightenMoneyConstraint1796600000185,
   AdminMembersCouponsAddValidFromColumn1796600000186,
   CoreIdentityAddPasswordHistoryAndChangedAt1796600000187,
+  ManagerFinanceFinesPaymentsAddSoftReversalColumns1796600000188,
 ] as const;

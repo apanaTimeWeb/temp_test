@@ -9,6 +9,7 @@ import {
   queryMemberById,
   queryMemberFormOptions,
   queryMembersList,
+  readAdminMemberPhotoFile,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-read.repository.js';
 import {
   insertMemberAndClaimResources,
@@ -48,6 +49,10 @@ export class AdminMembersDirectoryRepository {
   /** Finds a single active member scoped to libraryId and optional branchId. */
   findById(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<AdminMembersDirectoryDomain | null> {
     return queryMemberById(manager, libraryId, memberId, branchId);
+  }
+  /** Reads private member avatar photo bytes from scoped local storage. */
+  readMemberPhoto(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<{ buffer: Buffer; mimeType: string; fileName: string } | null> {
+    return readAdminMemberPhotoFile(manager, libraryId, memberId, branchId);
   }
   /** Locks an active member row with FOR UPDATE inside a transaction. */
   findForUpdate(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<MemberSqlRow | null> {

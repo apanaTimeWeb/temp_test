@@ -59,8 +59,10 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">City *</label>
+            <label htmlFor="sa-branch-create-city" className="block text-xs font-semibold text-text-secondary mb-1">City *</label>
             <input
+              id="sa-branch-create-city"
+              name="city"
               maxLength={100}
               type="text"
               required
@@ -84,7 +86,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
           </div>
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">PIN Code</label>
-            <input
+            <input id="sup-branches-overview-create-modal-fields-pin-code" name="sup-branches-overview-create-modal-fields-pin-code"
               maxLength={6}
               type="text"
               inputMode="numeric"
@@ -98,7 +100,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         </div>
         <div>
           <label className="block text-xs font-semibold text-text-secondary mb-1">Premises / Street Address</label>
-          <input
+          <input id="sup-branches-overview-create-modal-fields-address" name="sup-branches-overview-create-modal-fields-address"
             maxLength={300}
             type="text"
             placeholder="Plot/Floor, Road or Landmark..."
@@ -110,7 +112,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Phone</label>
-            <input
+            <input id="sup-branches-overview-create-modal-fields-phone" name="sup-branches-overview-create-modal-fields-phone"
               maxLength={24}
               type="tel"
               inputMode="tel"
@@ -123,7 +125,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
           </div>
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Email</label>
-            <input
+            <input id="sup-branches-overview-create-modal-fields-email" name="sup-branches-overview-create-modal-fields-email"
               maxLength={254}
               type="email"
               placeholder="branch@library.org"

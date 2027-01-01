@@ -6,13 +6,7 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
-import {
-  MANAGER_EXPENSES_DEFAULT_TIMEZONE,
-  MANAGER_EXPENSES_EVENTS,
-  MANAGER_EXPENSES_EXPORT_PAGE_SIZE,
-  MANAGER_EXPENSES_MAX_EXPORT_ROWS,
-  MANAGER_EXPENSES_MESSAGES,
-} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
+import { MANAGER_EXPENSES_DEFAULT_TIMEZONE, MANAGER_EXPENSES_EVENTS, MANAGER_EXPENSES_EXPORT_PAGE_SIZE, MANAGER_EXPENSES_MAX_EXPORT_ROWS, MANAGER_EXPENSES_MESSAGES } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
 import {
   ManagerAccountingExpensesConflictException,
   ManagerAccountingExpensesDatabaseUnavailableException,
@@ -221,7 +215,16 @@ export class ManagerAccountingExpensesService {
           throw new ManagerAccountingExpensesValidationException('Active expense category not found in authenticated library.');
         }
         const categoryName = category.name.trim();
-        const expenseDate = validDate ?? (await this.readRepository.resolveTenantBusinessDate(em, validLibraryId));
+        const tenantToday = typeof this.readRepository.resolveTenantBusinessDate === 'function'
+          ? await this.readRepository.resolveTenantBusinessDate(em, validLibraryId)
+          : null;
+        const expenseDate = validDate ?? tenantToday ?? new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_EXPENSES_DEFAULT_TIMEZONE }).format(new Date());
+        if (tenantToday && expenseDate > tenantToday) {
+          throw new ManagerAccountingExpensesValidationException('expenseDate cannot be in the future');
+        }
+        if (typeof this.readRepository.hasApprovedSettlementForDate === 'function' && (await this.readRepository.hasApprovedSettlementForDate(em, validLibraryId, branchId, expenseDate))) {
+          throw new ManagerAccountingExpensesConflictException('Cannot record an expense on a date whose daily settlement is already APPROVED.');
+        }
         const created = await this.repository.createExpense(em, validLibraryId, branchId, expenseDate, validActorId, dto, categoryName, category.id);
         await recordExpenseAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId, actorId: validActorId, actorRole, requestId,

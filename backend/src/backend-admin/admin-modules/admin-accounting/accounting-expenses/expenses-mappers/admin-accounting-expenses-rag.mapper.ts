@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-expenses (Rule 117).
 // FLOW: AdminAccountingExpensesQueryController -> admin-accounting-expenses-rag.mapper.ts -> sanitized output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminAccountingExpensesRagDocument {
   readonly id: string;
   readonly source: 'admin-accounting-expenses';
@@ -12,20 +14,24 @@ export interface AdminAccountingExpensesRagDocument {
 const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordhash', 'password_hash', 'token', 'accesstoken', 'refreshtoken',
   'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode', 'ifsc', 'upiid',
-  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
   'staffid', 'staff_id', 'userid', 'user_id', 'actorid', 'actor_id', 'memberid', 'member_id',
-  'requestedby', 'requested_by', 'paidby', 'paid_by', 'approvedby', 'approved_by', 'rejectedby', 'rejected_by',
+  'requestedby', 'requested_by', 'paidby', 'paid_by', 'paidto', 'paid_to', 'approvedby', 'approved_by', 'rejectedby', 'rejected_by',
   'createdby', 'created_by', 'vendorname', 'vendor_name', 'vendor', 'payee',
-  'notes', 'remarks', 'rejectionreason', 'rejection_reason', 'receipturl', 'receipt_url', 'invoiceurl', 'invoice_url',
+  'description', 'voucherno', 'voucher_no', 'notes', 'remarks', 'rejectionreason', 'rejection_reason', 'receipturl', 'receipt_url', 'invoiceurl', 'invoice_url',
   'phone_number', 'mobile_number', 'full_name', 'actor_name',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {
-  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactRagInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v, 5, PII_KEYS_LOWER), depth + 1);
+    }
   }
   return out;
 }
@@ -34,13 +40,13 @@ function scrubRagValue(value: unknown, depth = 0): unknown {
 export function mapAdminAccountingExpensesToRag(item: unknown, index = 0): AdminAccountingExpensesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' && rec.id ? rec.id : 'admin-accounting-expenses-' + String(index);
+  const id = sanitizeRagId(rec.id, 'admin-accounting-expenses-' + String(index));
   const title =
-    (typeof rec.voucherNo === 'string' && rec.voucherNo) ||
+    redactRagInlinePii((typeof rec.categoryName === 'string' && rec.categoryName) ||
     (typeof rec.category === 'string' && rec.category) ||
-    (typeof rec.title === 'string' && rec.title) ||
+    (typeof rec.expenseDate === 'string' && rec.expenseDate) ||
     (typeof rec.name === 'string' && rec.name) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-accounting-expenses',

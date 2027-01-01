@@ -67,20 +67,20 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
           )) as Array<{ connections?: number; size_mb?: number }>;
           dbConnections = Number(stats[0]?.connections ?? 0);
           dbSizeMb = Number(stats[0]?.size_mb ?? 0);
-        } catch {
-          // pg_stat_activity / pg_database_size optional
+        } catch (err) {
+          const code = (err as { code?: string; driverError?: { code?: string } })?.code ?? (err as { driverError?: { code?: string } })?.driverError?.code;
+          if (code !== '42P01' && code !== '42501') process.stderr.write(`[SystemHealth] stats query error code=${code ?? 'unknown'}\n`);
         }
         try {
-          const bkp = (await this.dataSource.query(
-            `SELECT count(*)::int AS cnt, MAX(updated_at) AS last_at
-             FROM public.superadmin_backup_operations_records
-             WHERE deleted_at IS NULL AND COALESCE(kind, 'EXECUTION') <> 'SCHEDULE' AND UPPER(status) = 'COMPLETED'`,
-          )) as Array<{ cnt?: number; last_at?: Date | string | null }>;
+          const bkp = (await this.dataSource.query(`SELECT count(*)::int AS cnt, MAX(updated_at) AS last_at FROM public.superadmin_backup_operations_records WHERE deleted_at IS NULL AND COALESCE(kind, 'EXECUTION') <> 'SCHEDULE' AND UPPER(status) = 'COMPLETED'`)) as Array<{ cnt?: number; last_at?: Date | string | null }>;
           completedBackupsCount = Number(bkp[0]?.cnt ?? 0);
           const lastRaw = bkp[0]?.last_at;
           lastBackupAt = lastRaw instanceof Date ? lastRaw.toISOString() : lastRaw ? String(lastRaw) : null;
-        } catch {
-          // Backup table optional in minimal unit-test mocks
+        } catch (err) {
+          const code = (err as { code?: string; driverError?: { code?: string } })?.code ?? (err as { driverError?: { code?: string } })?.driverError?.code;
+          if (code !== '42P01') {
+            process.stderr.write(`[SystemHealth] backup stats error code=${code ?? 'unknown'}\n`);
+          }
         }
       }
     }
@@ -117,8 +117,10 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
         apmDistributedTracing: Boolean(row.apm_distributed_tracing),
         maintenanceGate: Boolean(row.maintenance_gate),
       } as T;
-    } catch {
-      return null;
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } })?.code ?? (err as { driverError?: { code?: string } })?.driverError?.code;
+      if (code === '42P01') return null;
+      throw err;
     }
   }
 

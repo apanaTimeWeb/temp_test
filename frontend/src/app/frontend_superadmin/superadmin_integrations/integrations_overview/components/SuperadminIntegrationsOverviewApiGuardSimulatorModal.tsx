@@ -92,7 +92,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-text-secondary text-xs font-bold block mb-1">Target Tenant:</label>
-                <select
+                <select id="sup-integrations-overview-api-guard-simula-selected-library-id" name="sup-integrations-overview-api-guard-simula-selected-library-id"
                   aria-label="Target Tenant"
                   value={selectedLibraryId}
                   onChange={(e) => { setSelectedLibraryId(e.target.value); resetProbeResult(); }}
@@ -112,7 +112,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
               </div>
               <div>
                 <label className="text-text-secondary text-xs font-bold block mb-1">Policy Scenario:</label>
-                <select value={scenario} onChange={(e) => { setScenario(e.target.value as ProbeScenario); resetProbeResult(); }} className="w-full px-3 py-1.5 rounded-xl border border-border bg-input text-info-text font-semibold text-xs focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+                <select id="sup-integrations-overview-api-guard-simula-scenario" name="sup-integrations-overview-api-guard-simula-scenario" value={scenario} onChange={(e) => { setScenario(e.target.value as ProbeScenario); resetProbeResult(); }} className="w-full px-3 py-1.5 rounded-xl border border-border bg-input text-info-text font-semibold text-xs focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   <option value="authorized">Authorized Request (200 OK)</option>
                   <option value="feature_disabled">Feature/Module Disabled (403 Forbidden)</option>
                   <option value="rate_limit">Rate Limit Exceeded (429 Too Many Requests)</option>
@@ -125,13 +125,13 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
             <div>
               <label className="text-text-secondary text-xs font-bold block mb-1">Probe Endpoint &amp; Method:</label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <select value={method} onChange={(e) => setMethod(e.target.value as HttpMethod)} className="w-full sm:w-24 px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+                <select id="sup-integrations-overview-api-guard-simula-method" name="sup-integrations-overview-api-guard-simula-method" value={method} onChange={(e) => setMethod(e.target.value as HttpMethod)} className="w-full sm:w-24 px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   <option value="GET">GET</option>
                   <option value="POST">POST</option>
                   <option value="PUT">PUT</option>
                   <option value="DELETE">DELETE</option>
                 </select>
-                <select value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); resetProbeResult(); }} className="w-full min-w-0 flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+                <select id="sup-integrations-overview-api-guard-simula-selected-endpoint" name="sup-integrations-overview-api-guard-simula-selected-endpoint" value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); resetProbeResult(); }} className="w-full min-w-0 flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   {API_GUARD_PROBE_TARGETS.map((ep) => (<option key={ep.path} value={ep.path}>{ep.name} ({ep.path})</option>))}
                 </select>
                 <button

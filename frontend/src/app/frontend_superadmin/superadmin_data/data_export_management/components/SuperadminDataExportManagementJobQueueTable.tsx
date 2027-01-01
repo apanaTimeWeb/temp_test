@@ -19,7 +19,7 @@ interface JobQueueTableProps {
   onResetFilters: () => void;
   onCancelJob: (id: string) => void;
   downloadingJobId: string | null;
-  onDownloadJob: (id: string, exportNumber: string, format: string) => void;
+  onDownloadJob: (id: string, exportNumber: string, format: string, downloadFileName?: string | null) => void;
 }
 
 export function SuperadminDataExportManagementJobQueueTable({
@@ -203,7 +203,8 @@ export function SuperadminDataExportManagementJobQueueTable({
                         <button
                           type="button"
                           disabled={downloadingJobId === job.id}
-                          onClick={() => onDownloadJob(job.id, job.exportNumber, job.format)}
+                          onClick={() => onDownloadJob(job.id, job.exportNumber, job.format, job.downloadFileName)}
+                          data-testid={`superadmin_data_export_management-download-${job.id}`}
                           className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-success-text bg-success-bg hover:opacity-90 disabled:opacity-60 rounded-lg motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                         >
                           <Download className="w-3.5 h-3.5" aria-hidden="true" />

@@ -151,7 +151,7 @@ describe('ManagerMembersIdCardGenerator unit suite', () => {
   it('locks card FOR UPDATE on print increment, blocks REVOKED print (409), and rejects cross-branch print (403)', async () => {
     const repo = new ManagerMembersIdCardGeneratorRepository();
     const { ds, calls } = makeMockDb((sql) => {
-      if (sql.includes('FOR UPDATE')) return [{ id: CARD_ID, branch_id: BRANCH_A, print_count: 2, status: 'ACTIVE' }];
+      if (sql.includes('FOR UPDATE')) return [{ id: CARD_ID, branch_id: BRANCH_A, print_count: 2, status: 'ACTIVE', member_status: 'ACTIVE', member_expiry_date: '2027-01-20' }];
       if (sql.includes('FROM public.manager_member_id_cards c')) {
         return [{
           id: CARD_ID, branch_id: BRANCH_A, member_id: MEMBER_ID, member_name: 'Riya', member_code: 'SM-1001',

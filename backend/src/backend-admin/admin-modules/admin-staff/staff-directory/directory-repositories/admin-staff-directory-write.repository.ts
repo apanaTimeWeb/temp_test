@@ -2,28 +2,14 @@
 // FLOW: AdminStaffDirectoryService -> AdminStaffDirectoryWriteRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
-
 import { Injectable } from '@nestjs/common';
-
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
-
 import { ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
-import {
-  AdminStaffDirectoryNotFoundException,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
-import {
-  type AdminStaffSqlRow,
-  mapAdminStaffRowToDomain,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
-
+import { AdminStaffDirectoryNotFoundException } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
+import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
 import type { EntityManager } from 'typeorm';
 import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
-import type {
-  CreateStaffInput,
-  DirectoryAuditLogEntry,
-  DirectoryOutboxEventEntry,
-  UpdateStaffPatchInput,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-types/admin-staff-directory.types.js';
+import type { CreateStaffInput, DirectoryAuditLogEntry, DirectoryOutboxEventEntry, UpdateStaffPatchInput } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-types/admin-staff-directory.types.js';
 
 @Injectable()
 export class AdminStaffDirectoryWriteRepository {
@@ -71,8 +57,24 @@ export class AdminStaffDirectoryWriteRepository {
     if (patch.baseSalaryMinor !== undefined) { params.push(patch.baseSalaryMinor); sets.push(`base_salary_minor = $${params.length}::bigint`); }
     if (patch.currency !== undefined) { params.push(patch.currency); sets.push(`currency = $${params.length}`); }
     if (patch.bankDetails !== undefined) {
-      params.push(JSON.stringify(patch.bankDetails)); sets.push(`bank_details = $${params.length}::jsonb`);
-      params.push(patch.bankDetails?.upiId?.trim() || null); sets.push(`upi_id = $${params.length}`);
+      const hasExplicitUpi = patch.bankDetails !== null && patch.bankDetails.upiId !== undefined;
+      const normalizedUpi = hasExplicitUpi ? (patch.bankDetails?.upiId?.trim() || null) : null;
+      if (patch.bankDetails === null) {
+        sets.push(`bank_details = NULL`);
+        sets.push(`upi_id = NULL`);
+      } else if (hasExplicitUpi) {
+        const cleanBank = { ...patch.bankDetails };
+        if (!normalizedUpi) delete cleanBank.upiId;
+        params.push(JSON.stringify(cleanBank));
+        sets.push(`bank_details = $${params.length}::jsonb`);
+        params.push(normalizedUpi);
+        sets.push(`upi_id = $${params.length}`);
+      } else {
+        // Preserve existing upi_id when caller updates bank fields without explicitly supplying/clearing upiId.
+        params.push(JSON.stringify(patch.bankDetails));
+        const jsonIdx = params.length;
+        sets.push(`bank_details = CASE WHEN COALESCE(NULLIF(BTRIM(upi_id), ''), NULLIF(BTRIM(bank_details->>'upiId'), '')) IS NOT NULL THEN jsonb_set($${jsonIdx}::jsonb, '{upiId}', to_jsonb(COALESCE(NULLIF(BTRIM(upi_id), ''), BTRIM(bank_details->>'upiId'))), true) ELSE $${jsonIdx}::jsonb END`);
+      }
     }
     params.push(authorizedBranchId ?? null);
     const branchPred = `$${params.length}::uuid`;
@@ -173,13 +175,7 @@ export class AdminStaffDirectoryWriteRepository {
         $1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS',
         $6, $7, $8::uuid, $9, $10::jsonb, $11::jsonb, $12::inet
       )`,
-      [
-        randomUUID(), entry.libraryId, entry.actorId, entry.actorRole, entry.operation,
-        entry.resourceType, entry.resourceId, entry.requestId, entry.reason,
-        entry.oldValue ? JSON.stringify(entry.oldValue) : null,
-        entry.newValue ? JSON.stringify(entry.newValue) : null,
-        entry.ipAddress ?? null,
-      ],
+      [randomUUID(), entry.libraryId, entry.actorId, entry.actorRole, entry.operation, entry.resourceType, entry.resourceId, entry.requestId, entry.reason, entry.oldValue ? JSON.stringify(entry.oldValue) : null, entry.newValue ? JSON.stringify(entry.newValue) : null, entry.ipAddress ?? null],
     );
   }
 

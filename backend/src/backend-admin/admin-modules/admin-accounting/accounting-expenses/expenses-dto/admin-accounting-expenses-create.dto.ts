@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { ADMIN_ACCOUNTING_EXPENSE_MODES } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 
@@ -49,7 +49,7 @@ export class AdminAccountingExpenseCreateDto {
   @ApiPropertyOptional({ default: 'INR' })
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode()
   declare currency?: string;
 
   @ApiPropertyOptional({ example: 'Satyam Gupta (Admin)', maxLength: 120 })

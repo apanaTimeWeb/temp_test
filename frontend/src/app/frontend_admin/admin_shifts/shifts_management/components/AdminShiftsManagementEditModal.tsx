@@ -9,7 +9,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Banknote, Building2, Clock, Moon, Power, Save, Sun, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 export interface AdminShiftsManagementEditModalProps {
@@ -57,20 +57,26 @@ export function AdminShiftsManagementEditModal({
   const [active, setActive] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const initKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isOpen && shift) {
-      setName(shift.name);
-      setStartTime(shift.startTime || '06:00');
-      setEndTime(shift.endTime || '14:00');
-      setMonthlyPrice(String(shift.monthlyPrice ?? 0));
-      const initialCap = Number(shift.capacity);
-      setHasCustomCapacity(initialCap > 0);
-      setCapacity(initialCap > 0 ? String(initialCap) : '');
-      setBranchName(shift.branchName || branches[0]?.name || 'All Branches');
-      setActive(shift.active);
-      setConfirmDiscard(false);
+    if (!isOpen || !shift) {
+      initKeyRef.current = null;
+      return;
     }
+    const key = String(shift.id ?? shift.name);
+    if (initKeyRef.current === key) return;
+    initKeyRef.current = key;
+    setName(shift.name);
+    setStartTime(shift.startTime || '06:00');
+    setEndTime(shift.endTime || '14:00');
+    setMonthlyPrice(String(shift.monthlyPrice ?? 0));
+    const initialCap = Number(shift.capacity);
+    setHasCustomCapacity(initialCap > 0);
+    setCapacity(initialCap > 0 ? String(initialCap) : '');
+    setBranchName(shift.branchName || branches[0]?.name || 'All Branches');
+    setActive(shift.active);
+    setConfirmDiscard(false);
   }, [isOpen, shift, branches]);
 
   const isSameStartEnd = useMemo(() => {

@@ -15,19 +15,21 @@ import { toast } from '@/lib/toast';
 export function useManagerMembersReferralBonusCandidates(
   isOpen: boolean,
   scope: ManagerMembersReferralBonusTenantScope = {},
+  search = '',
 ) {
   const tErrors = useTranslations('manager.manager_referral_bonus.errors');
+  const trimmedSearch = search.trim();
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
     [scope.tenantId, scope.branchId, scope.userId],
   );
 
   const query = useQuery({
-    queryKey: MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS.candidates(tenantScope),
+    queryKey: [...MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS.candidates(tenantScope), trimmedSearch],
     enabled: isOpen,
     staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerReferralBonusMembers();
+      const res = await fetchManagerReferralBonusMembers(trimmedSearch || undefined);
       if (!res.success || !res.data) {
         logger.warn('Failed to load referral candidate members', { status: !res.success ? res.statusCode : undefined });
         toast.error(tErrors('LOAD_FAILED'), { id: 'referral-candidates-error' });

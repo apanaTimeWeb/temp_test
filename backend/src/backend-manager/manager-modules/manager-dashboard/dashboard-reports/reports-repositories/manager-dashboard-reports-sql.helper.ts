@@ -72,7 +72,8 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string, tzParamIdx: number):
         ${buildShiftNetCollectedSql(tzParamIdx, true)} AS active_collected_minor
        FROM public.admin_shifts sh
        LEFT JOIN public.admin_members m
-         ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
+         ON (m.shift_id = sh.id OR sh.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+        AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL AND sh.active = true${branchFilterAliasSh}
       GROUP BY sh.id, sh.name, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency
       ORDER BY sh.start_time ASC, sh.id ASC

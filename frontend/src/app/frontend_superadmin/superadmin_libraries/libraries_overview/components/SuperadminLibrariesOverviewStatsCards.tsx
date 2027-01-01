@@ -8,6 +8,7 @@ interface SuperadminLibrariesOverviewStatsCardsProps {
   activeCount: number;
   totalStudents: number;
   totalRevenue: number;
+  revenueDisplay?: string;
   locale: string;
 }
 
@@ -16,6 +17,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
   activeCount,
   totalStudents,
   totalRevenue,
+  revenueDisplay,
   locale,
 }: SuperadminLibrariesOverviewStatsCardsProps) {
   const activePct = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
@@ -110,7 +112,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
         </div>
         <div className="relative z-10 mt-3 sm:mt-4">
           <p className="sa-kpi-value text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-text-primary truncate">
-            {SuperadminLibrariesFormatMajorPreviewCurrency(totalRevenue, 'INR', locale)}
+            {revenueDisplay ?? SuperadminLibrariesFormatMajorPreviewCurrency(totalRevenue, 'INR', locale)}
           </p>
           <div className="mt-3.5 flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-border shadow-xs">

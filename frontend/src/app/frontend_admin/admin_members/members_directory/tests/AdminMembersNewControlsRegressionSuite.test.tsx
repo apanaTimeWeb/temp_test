@@ -180,7 +180,8 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
       expect(waiver.receiptNumber).toBe('WAV-2026-1001');
       expect(apiFetch).toHaveBeenCalledWith('/api/v1/admin/members/33333333-3333-4333-8333-333333333333/waivers', expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-w1' }));
 
-      const currentMonth = new Date().toISOString().slice(0, 7);
+      const now = new Date();
+      const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       render(
         <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
           <AdminMembersDirectoryKpiGrid

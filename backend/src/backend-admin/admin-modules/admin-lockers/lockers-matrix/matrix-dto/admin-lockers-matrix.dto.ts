@@ -2,11 +2,8 @@
 // FLOW: controllers | services -> admin-lockers-matrix.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
-
+import { IsBoolean, IsIn, IsInt, IsISO4217CurrencyCode, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
-
 import { ADMIN_LOCKER_FORMATS, ADMIN_LOCKER_STATUSES, ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY, LOCKER_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 
 export class AdminLockersCreateDto {
@@ -107,6 +104,7 @@ export class AdminLockersUpsertPolicyDto {
 
   @ApiPropertyOptional({ default: ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY })
   @IsOptional() @IsString() @Matches(/^[A-Z]{3}$/)
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   declare currency?: string;
 }
 

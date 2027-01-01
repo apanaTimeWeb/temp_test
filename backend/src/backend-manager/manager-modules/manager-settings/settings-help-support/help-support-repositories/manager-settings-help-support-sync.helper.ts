@@ -57,9 +57,16 @@ export function sanitizeManagerTicketRow(row: ManagerSupportTicketDomain): Manag
     for (const entry of parsed) {
       if (!entry || typeof entry !== 'object') continue;
       const msg = entry as Record<string, unknown>;
-      const flag = readSafeOwnValue(msg, 'isInternalNote');
-      if (!flag.ok) continue;
-      if (!(flag.value === undefined || flag.value === false || (typeof flag.value === 'string' && flag.value.toLowerCase() === 'false'))) continue;
+      let isInternal = false;
+      for (const key of ['isInternalNote', 'is_internal_note', 'internal'] as const) {
+        const flag = readSafeOwnValue(msg, key);
+        if (!flag.ok) { isInternal = true; break; }
+        if (!(flag.value === undefined || flag.value === false || (typeof flag.value === 'string' && flag.value.toLowerCase() === 'false'))) {
+          isInternal = true;
+          break;
+        }
+      }
+      if (isInternal) continue;
       const roleDesc = readSafeOwnValue(msg, 'role');
       const senderRoleDesc = readSafeOwnValue(msg, 'senderRole');
       if (!roleDesc.ok || !senderRoleDesc.ok) continue;

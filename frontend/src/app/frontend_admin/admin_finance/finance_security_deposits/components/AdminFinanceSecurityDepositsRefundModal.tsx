@@ -142,7 +142,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
 
             <div className="space-y-1 text-xs text-text-primary">
               <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
-                <input
+                <input id="adm-finance-security-deposits-refund-modal-checkbox-5" name="adm-finance-security-deposits-refund-modal-checkbox-5"
                   type="checkbox"
                   checked={checklist.lockerKeyReturned}
                   onChange={() => toggleCheck('lockerKeyReturned')}
@@ -152,7 +152,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               </label>
 
               <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
-                <input
+                <input id="adm-finance-security-deposits-refund-modal-checkbox-4" name="adm-finance-security-deposits-refund-modal-checkbox-4"
                   type="checkbox"
                   checked={checklist.idCardReturned}
                   onChange={() => toggleCheck('idCardReturned')}
@@ -162,7 +162,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               </label>
 
               <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
-                <input
+                <input id="adm-finance-security-deposits-refund-modal-checkbox-3" name="adm-finance-security-deposits-refund-modal-checkbox-3"
                   type="checkbox"
                   checked={checklist.assetsReturned}
                   onChange={() => toggleCheck('assetsReturned')}
@@ -172,7 +172,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               </label>
 
               <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
-                <input
+                <input id="adm-finance-security-deposits-refund-modal-checkbox-2" name="adm-finance-security-deposits-refund-modal-checkbox-2"
                   type="checkbox"
                   checked={checklist.deskInspected}
                   onChange={() => toggleCheck('deskInspected')}
@@ -182,7 +182,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               </label>
 
               <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
-                <input
+                <input id="adm-finance-security-deposits-refund-modal-checkbox" name="adm-finance-security-deposits-refund-modal-checkbox"
                   type="checkbox"
                   checked={checklist.duesCleared}
                   onChange={() => toggleCheck('duesCleared')}

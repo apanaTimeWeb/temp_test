@@ -50,7 +50,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-sm flex-wrap">
       <div className="relative flex-1 min-w-48">
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
-        <input
+        <input id="sup-subscriptions-overview-filter-bar-search-query" name="sup-subscriptions-overview-filter-bar-search-query"
           maxLength={120}
           type="search"
           aria-label={t('COPY.FILTER_SEARCH_ARIA')}
@@ -71,7 +71,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         )}
       </div>
 
-      <select
+      <select id="sup-subscriptions-overview-filter-bar-plan-filter" name="sup-subscriptions-overview-filter-bar-plan-filter"
         aria-label={t('COPY.FILTER_PLAN_ARIA')}
         value={planFilter}
         onChange={(e) => setPlanFilter(e.target.value)}
@@ -85,7 +85,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         ))}
       </select>
 
-      <select
+      <select id="sup-subscriptions-overview-filter-bar-cycle-filter" name="sup-subscriptions-overview-filter-bar-cycle-filter"
         aria-label={t('COPY.FILTER_CYCLE_ARIA')}
         value={cycleFilter}
         onChange={(e) => setCycleFilter(e.target.value)}
@@ -97,7 +97,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <option value="Yearly">{t('COPY.CYCLE_YEARLY')}</option>
       </select>
 
-      <select
+      <select id="sup-subscriptions-overview-filter-bar-status-filter" name="sup-subscriptions-overview-filter-bar-status-filter"
         aria-label={t('COPY.FILTER_STATUS_ARIA')}
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}

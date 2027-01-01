@@ -55,7 +55,7 @@ export function triggerFinesCsvDownload(filename: string, content: string): void
 }
 
 export function exportReceiptsLedgerCsv(rows: ManagerReceiptRecord[], timeHorizonLabel: string): void {
-  const headers = ['Transaction ID', 'Receipt Number', 'Member', 'Plan', 'Late Fee (INR)', 'Amount (INR)', 'Mode', 'Date', 'Collected By', 'Status']
+  const headers = ['Transaction ID', 'Receipt Number', 'Member', 'Plan', 'Late Fee (INR)', 'Total Amount Incl. Late Fee (INR)', 'Mode', 'Date', 'Collected By', 'Status']
     .map(escapeFinesCsvCell)
     .join(',');
   const csvRows = rows
@@ -90,7 +90,9 @@ export function shareReceiptViaWhatsApp(r: ManagerReceiptRecord, formatCurrency:
     return false;
   }
   const orgLabel = resolveManagerOrgLabel();
-  const rawText = `Hello ${r.member}, your ${orgLabel} fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`;
+  const baseAmt = Math.max(0, r.amount - (r.lateFee || 0));
+  const lateNote = r.lateFee > 0 ? ` (Base: ${formatCurrency(baseAmt)}, Late Fee: ${formatCurrency(r.lateFee)})` : '';
+  const rawText = `Hello ${r.member}, your ${orgLabel} fee receipt #${r.receiptNumber} (${r.plan}) — Total Paid: ${formatCurrency(r.amount)}${lateNote}. Mode: ${r.mode}. Date: ${r.date}. Txn ID: ${r.txnId}.`;
   const text = encodeURIComponent(rawText);
   const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
   if (!popup) {
@@ -115,8 +117,9 @@ export function shareReceiptViaEmail(r: ManagerReceiptRecord, formatCurrency: (n
   }
   const orgLabel = resolveManagerOrgLabel();
   const subject = encodeURIComponent(`${orgLabel} Receipt #${r.receiptNumber} - ${r.plan}`);
+  const baseAmt = Math.max(0, r.amount - (r.lateFee || 0));
   const body = encodeURIComponent(
-    `Dear ${r.member},\n\nHere is your receipt for ${r.plan}.\nReceipt No: ${r.receiptNumber}\nTxn ID: ${r.txnId}\nAmount: ${formatCurrency(r.amount)}\nLate Fee: ${formatCurrency(r.lateFee)}\nStatus: ${r.status}\nDate: ${r.date}\n\nThank you,\n${orgLabel}`,
+    `Dear ${r.member},\n\nHere is your receipt for ${r.plan}.\nReceipt No: ${r.receiptNumber}\nTxn ID: ${r.txnId}\nBase Fee: ${formatCurrency(baseAmt)}\nLate Fee: ${formatCurrency(r.lateFee)}\nTotal Paid (Incl. Late Fee): ${formatCurrency(r.amount)}\nMode: ${r.mode}\nStatus: ${r.status}\nDate: ${r.date}\n\nThank you,\n${orgLabel}`,
   );
   window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
   toast.success(`Email draft opened for ${email}`, { id: 'fines-share-email' });

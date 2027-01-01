@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper stripping PII for manager-finance-auto-suspend (Rule 117).
 // FLOW: QueryController -> manager-finance-auto-suspend-rag.mapper.ts -> envelope-preserving RAG response
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerFinanceAutoSuspendRagDocument {
   readonly id: string;
@@ -11,44 +11,36 @@ export interface ManagerFinanceAutoSuspendRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'studentName',
-  'student_name',
-  'smartId',
-  'smart_id',
-  'name',
-  'title',
-  'libraryId',
-  'library_id',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'studentname', 'student_name', 'smartid', 'smart_id',
+  'membercode', 'member_code', 'name', 'title', 'reason', 'suspensionreason', 'suspension_reason',
+  'notes', 'remarks', 'seatcode', 'seat_code', 'branchid', 'branch_id', 'branchname', 'branch_name',
+  'memberid', 'member_id', 'libraryid', 'library_id', 'tenantid', 'tenant_id',
+  'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
+
+function deepScrubAutoSuspendRag(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(deepScrubAutoSuspendRag);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (PII_KEYS_LOWER.has(k.toLowerCase()) || isCanonicalRagPiiKey(k)) continue;
+      out[k] = deepScrubAutoSuspendRag(scrubRagPayload(v));
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapManagerFinanceAutoSuspendToRag(
   item: unknown,
   index = 0,
 ): ManagerFinanceAutoSuspendRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id = typeof rec.id === 'string' && rec.id.trim()
-    ? rec.id
-    : `manager-finance-auto-suspend-${String(index)}`;
-  const rawTitle =
-    (typeof rec.reason === 'string' && rec.reason.trim()) ||
-    (typeof rec.status === 'string' && rec.status.trim()) ||
-    id;
+  const metadata = deepScrubAutoSuspendRag(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `manager-finance-auto-suspend-${String(index)}`);
+  const rawTitle = redactRagInlinePii((typeof rec.status === 'string' && rec.status.trim()) ||
+    id);
   return {
     id,
     source: 'manager-finance-auto-suspend',

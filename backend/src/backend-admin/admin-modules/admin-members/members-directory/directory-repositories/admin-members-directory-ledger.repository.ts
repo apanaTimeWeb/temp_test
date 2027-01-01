@@ -47,12 +47,12 @@ export async function queryMemberLedger(
       [libraryId, memberId],
     ) as Promise<Array<{ id: string; occurred_at: string; reason: string; status: string }>>,
     manager.query(
-      `SELECT id::text AS id, operation, outcome, detail, occurred_at::text AS occurred_at
+      `SELECT id::text AS id, operation, outcome, detail, old_value, new_value, occurred_at::text AS occurred_at
          FROM public.audit_logs
         WHERE library_id = $1::uuid AND resource_id = $2::text
         ORDER BY occurred_at DESC, id DESC LIMIT 30`,
       [libraryId, memberId],
-    ) as Promise<Array<{ id: string; operation: string; outcome: string; detail: string | null; occurred_at: string }>>,
+    ) as Promise<Array<{ id: string; operation: string; outcome: string; detail: string | null; old_value?: Record<string, unknown> | null; new_value?: Record<string, unknown> | null; occurred_at: string }>>,
     manager.query(
       `SELECT id::text AS id, receipt_number, granted_at::date::text AS granted_date,
               category, amount_minor::text AS amount_minor, currency, reason, status
@@ -105,11 +105,23 @@ export async function queryMemberLedger(
       id: inc.id, occurredAt: inc.occurred_at, item: 'Membership Conduct / Compliance',
       reason: inc.reason, status: inc.status,
     })),
-    activities: auditRows.map((a) => ({
-      id: a.id, occurredAt: a.occurred_at,
-      category: a.operation.toLowerCase().includes('pay') ? ('billing' as const) : ('admin' as const),
-      title: a.operation, description: a.detail ?? `${a.operation} (${a.outcome})`,
-    })),
+    activities: auditRows.map((a) => {
+      const ov = a.old_value && typeof a.old_value === 'object' ? a.old_value : {};
+      const nv = a.new_value && typeof a.new_value === 'object' ? a.new_value : {};
+      const diffs: string[] = [];
+      for (const k of ['expiryDate', 'status', 'dueFeeMinor', 'feeDeltaMinor'] as const) {
+        if (nv[k] !== undefined && String(nv[k]) !== String(ov[k] ?? '')) {
+          diffs.push(`${k}: ${ov[k] !== undefined ? `${String(ov[k])} → ` : ''}${String(nv[k])}`);
+        }
+      }
+      const base = a.detail ?? `${a.operation} (${a.outcome})`;
+      return {
+        id: a.id, occurredAt: a.occurred_at,
+        category: a.operation.toLowerCase().includes('pay') || Boolean(nv.feeDeltaMinor && String(nv.feeDeltaMinor) !== '0') ? ('billing' as const) : ('admin' as const),
+        title: a.operation,
+        description: diffs.length > 0 && !base.includes(':') ? `${base} [${diffs.join(' | ')}]` : base,
+      };
+    }),
   };
 }
 

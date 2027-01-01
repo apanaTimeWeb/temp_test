@@ -89,7 +89,7 @@ export class AdminStaffAttendanceReadRepository {
       [libraryId, branchId ?? null],
     )) as Array<{ total: number }>;
     const rows = (await manager.query(
-      `SELECT a.id, a.library_id, a.branch_id, a.staff_id, a.attendance_date, a.shift_name, a.shift_type,
+      `SELECT a.id, a.library_id, a.branch_id, a.staff_id, a.attendance_date::text AS attendance_date, a.shift_name, a.shift_type,
               a.shift_timing, a.total_hours, a.status::text AS status, a.check_in_at, a.check_out_at,
               a.regularization_note, a.created_at, a.updated_at,
               s.name AS staff_name, s.staff_code AS staff_code, s.role_label AS staff_role, b.name AS branch_name
@@ -160,7 +160,7 @@ export class AdminStaffAttendanceReadRepository {
       params,
     )) as Array<{ total: number }>;
     const rows = (await manager.query(
-      `SELECT l.id, l.library_id, l.branch_id, l.staff_id, l.from_date, l.to_date,
+      `SELECT l.id, l.library_id, l.branch_id, l.staff_id, l.from_date::text AS from_date, l.to_date::text AS to_date,
               l.leave_type::text AS leave_type, l.days_count, l.reason, l.status::text AS status,
               l.created_at, l.updated_at, s.name AS staff_name, s.staff_code AS staff_code, s.role_label AS staff_role, b.name AS branch_name
          FROM public.admin_staff_leave_requests l

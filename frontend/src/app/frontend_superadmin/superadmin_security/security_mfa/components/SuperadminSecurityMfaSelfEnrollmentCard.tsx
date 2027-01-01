@@ -175,6 +175,8 @@ export function SuperadminSecurityMfaSelfEnrollmentCard() {
           </div>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
             <input
+              id="sa-mfa-enable-code"
+              name="mfaEnableCode"
               type="text"
               inputMode="numeric"
               maxLength={6}
@@ -201,6 +203,8 @@ export function SuperadminSecurityMfaSelfEnrollmentCard() {
       {status?.mfaEnabled && (
         <div className="flex flex-col sm:flex-row gap-2 sm:items-center pt-1">
           <input
+            id="sa-mfa-disable-code"
+            name="mfaDisableCode"
             type="text"
             inputMode="numeric"
             maxLength={6}

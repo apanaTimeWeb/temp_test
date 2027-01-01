@@ -220,7 +220,7 @@ export function AdminSeatsManagementPage() {
       <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" strokeWidth={2} aria-hidden="true" />
-          <input
+          <input id="adm-seats-management-page-search-input" name="adm-seats-management-page-search-input"
             maxLength={100} type="text" aria-label={t('searchSeatsPlaceholder')}
             placeholder={t('searchSeatsPlaceholder')}
             className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 ps-10 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
@@ -228,7 +228,7 @@ export function AdminSeatsManagementPage() {
           />
         </div>
         <div className="relative min-w-0 sm:w-56">
-          <select
+          <select id="adm-seats-management-page-status-filter" name="adm-seats-management-page-status-filter"
             aria-label={t('status')} data-testid="admin_seats-page-control-003"
             className="min-h-11 w-full appearance-none rounded-md border border-border bg-input px-3 py-2 pe-9 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | SeatStatus)}

@@ -154,7 +154,7 @@ describe('AdminFinanceRefundDetailModal & Table Controls', () => {
     );
 
     expect(screen.getAllByLabelText(/Download refund voucher for Aditi Rao/i).length).toBeGreaterThan(0);
-    expect(screen.getByLabelText(/Send notification to Aditi Rao/i)).toBeTruthy();
+    expect(screen.getAllByLabelText(/Send notification to Aditi Rao/i).length).toBeGreaterThanOrEqual(2);
   });
 
   it('opens disburse modal, accepts Transaction UTR and generates refund receipt', () => {
@@ -429,7 +429,7 @@ describe('AdminFinanceRefundDetailModal & Table Controls', () => {
           onViewDetail={vi.fn()}
         />,
       );
-      fireEvent.click(screen.getByLabelText(/Send notification to Aditi Rao/i));
+      fireEvent.click(screen.getAllByLabelText(/Send notification to Aditi Rao/i)[0]!);
       expect(openSpy).toHaveBeenNthCalledWith(
         2,
         expect.stringContaining('https://wa.me/9876543220?text='),

@@ -40,6 +40,17 @@ export class ManagerMembersIdCardGeneratorService {
     private readonly repository: ManagerMembersIdCardGeneratorRepository,
   ) {}
 
+  async listBranchShifts(libraryId: string | undefined, branchId?: string, actor: ManagerIdCardActorContext = {}): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    const validLibraryId = assertCardUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedCardBranch(branchId, actor);
+    const ds = assertCardDb(this.dataSource);
+    return runCardOp(async () => ({
+      success: true, message: MANAGER_ID_CARD_MESSAGES.LISTED,
+      data: await this.repository.listBranchShifts(ds.manager, validLibraryId, scopedBranchId),
+      requestId: resolveCardRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
   async listIdCards(
     libraryId: string | undefined,
     query: ManagerIdCardListQueryDto,

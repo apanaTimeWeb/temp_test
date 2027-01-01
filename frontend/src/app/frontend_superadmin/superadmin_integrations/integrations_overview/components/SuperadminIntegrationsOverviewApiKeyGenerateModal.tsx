@@ -85,7 +85,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
             <label className="block font-medium text-text-primary mb-1">
               Key Name / Client Identifier
             </label>
-            <input maxLength={100}
+            <input id="sup-integrations-overview-api-key-generate-key-name" name="sup-integrations-overview-api-key-generate-key-name" maxLength={100}
               type="text"
               required
               value={keyName}
@@ -98,7 +98,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-medium text-text-primary mb-1">Role & Permission Scope</label>
-              <select
+              <select id="sup-integrations-overview-api-key-generate-role-scope" name="sup-integrations-overview-api-key-generate-role-scope"
                 value={roleScope}
                 onChange={(e) => setRoleScope(e.target.value)}
                 className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -113,7 +113,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               <label className="block font-medium text-text-primary mb-1">
                 Rate Limit (Requests / Min)
               </label>
-              <input
+              <input id="sup-integrations-overview-api-key-generate-rate-limit-rpm" name="sup-integrations-overview-api-key-generate-rate-limit-rpm"
                 type="text"
                 inputMode="numeric"
                 required
@@ -136,7 +136,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               Restricted IP Allowlist (CIDR or IPv4)
             </label>
             <div className="flex gap-2 mb-2">
-              <input maxLength={100}
+              <input id="sup-integrations-overview-api-key-generate-new-ip-input" name="sup-integrations-overview-api-key-generate-new-ip-input" maxLength={100}
                 type="text"
                 value={newIpInput}
                 onChange={(e) => setNewIpInput(e.target.value)}

@@ -52,6 +52,8 @@ export function ManagerMembersEnquiriesDesktopRow({
       {onToggleSelectOne && (
         <td className="p-3.5 w-10" onClick={(e) => e.stopPropagation()}>
           <input
+            id={`mgr-enq-select-${enq.id}`}
+            name={`selectEnquiry_${enq.id}`}
             type="checkbox"
             checked={isSelected}
             onChange={() => onToggleSelectOne(enq.id)}

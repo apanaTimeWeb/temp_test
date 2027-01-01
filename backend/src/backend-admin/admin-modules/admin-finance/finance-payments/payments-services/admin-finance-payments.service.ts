@@ -111,6 +111,18 @@ export class AdminFinancePaymentsService {
     });
   }
 
+  async listMemberOptions(libraryId?: string, branchId?: string, search?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId, search?.trim() || undefined);
+      return { success: true, message: ADMIN_FINANCE_PAYMENTS_MESSAGES.LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.rethrowMappedError(err);
+    }
+  }
+
   async listPayments(
     libraryId?: string,
     branchId?: string,
@@ -151,15 +163,19 @@ export class AdminFinancePaymentsService {
     if (!isValidPaymentCalendarDate(dto.paymentDate)) {
       throw new AdminFinancePaymentsValidationException('paymentDate must be a valid YYYY-MM-DD calendar date', { paymentDate: ['Invalid calendar date'] }, [{ field: 'paymentDate', message: 'Invalid calendar date' }]);
     }
-    const maxAllowedDate = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    if (dto.paymentDate > maxAllowedDate) {
-      throw new AdminFinancePaymentsValidationException('paymentDate cannot be in the future', { paymentDate: ['Future payment date is not allowed'] }, [{ field: 'paymentDate', message: 'Future payment date is not allowed' }]);
-    }
-
     const ds = this.assertDb();
     const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
+        const tzRows = (await manager.query(
+          `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+             FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+          [validLibraryId],
+        )) as Array<{ tenant_today?: string | null }>;
+        const tenantToday = tzRows?.[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
+        if (dto.paymentDate > tenantToday) {
+          throw new AdminFinancePaymentsValidationException('paymentDate cannot be in the future', { paymentDate: ['Future payment date is not allowed'] }, [{ field: 'paymentDate', message: 'Future payment date is not allowed' }]);
+        }
         const memberOk = await this.repository.memberExists(manager, validLibraryId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
         if (!memberOk) throw new AdminFinancePaymentsNotFoundException('Member not found for this branch');
         const receivedByName = await this.repository.findActorDisplayName(manager, verifiedActor.actorId);

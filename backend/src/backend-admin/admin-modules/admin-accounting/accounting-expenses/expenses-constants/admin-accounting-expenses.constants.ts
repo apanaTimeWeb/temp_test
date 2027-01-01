@@ -104,6 +104,9 @@ export const ADMIN_ACCOUNTING_EXPENSES_ERRORS = {
 export const ADMIN_ACCOUNTING_EXPENSES_MESSAGES = {
   CATEGORIES_LISTED: 'messages.admin_accounting_expenses.categoriesListed',
   CATEGORY_CREATED: 'messages.admin_accounting_expenses.categoryCreated',
+  CATEGORY_UPDATED: 'messages.admin_accounting_expenses.categoryUpdated',
+  CATEGORY_DELETED: 'messages.admin_accounting_expenses.categoryDeleted',
+  CATEGORIES_SEEDED: 'messages.admin_accounting_expenses.categoriesSeeded',
   KPIS_RETRIEVED: 'messages.admin_accounting_expenses.kpisRetrieved',
   LISTED: 'messages.admin_accounting_expenses.listed',
   CREATED: 'messages.admin_accounting_expenses.created',
@@ -111,3 +114,13 @@ export const ADMIN_ACCOUNTING_EXPENSES_MESSAGES = {
   UPDATED: 'messages.admin_accounting_expenses.updated',
   DELETED: 'messages.admin_accounting_expenses.deleted',
 } as const;
+
+export const ADMIN_ACCOUNTING_DEFAULT_EXPENSE_CATEGORY_PRESETS: ReadonlyArray<{ readonly name: string; readonly color: string }> = [
+  { name: 'Electricity', color: '#f59e0b' },
+  { name: 'Internet', color: '#6366f1' },
+  { name: 'Rent', color: '#ef4444' },
+  { name: 'Water', color: '#06b6d4' },
+  { name: 'Cleaning', color: '#10b981' },
+  { name: 'Maintenance', color: '#f97316' },
+  { name: 'Stationery', color: '#8b5cf6' },
+];

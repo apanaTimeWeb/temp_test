@@ -46,6 +46,21 @@ export class ManagerMembersEnquiriesService {
     private readonly repository: ManagerMembersEnquiriesRepository,
   ) {}
 
+  async listBranchShifts(
+    libraryId: string | undefined,
+    branchId?: string,
+    actor: ManagerEnquiryActorContext = {},
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedEnqBranch(branchId, actor);
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LISTED,
+      data: await this.repository.listBranchShifts(ds.manager, validLibraryId, scopedBranchId),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
   async listEnquiries(
     libraryId: string | undefined,
     query: ManagerEnquiriesListQueryDto,

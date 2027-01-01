@@ -157,44 +157,53 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   if (!cur) return null;
   const nextPlanId = patch.planId ?? cur.plan_id;
   const nextShiftId = patch.shiftId ?? cur.shift_id;
-  if (patch.planId && patch.planId !== cur.plan_id && cur.plan_id && !patch.acknowledgeFeeDelta) {
+  let feeDeltaMinor = 0n;
+  if (patch.planId && patch.planId !== cur.plan_id) {
     const priceRows = (await manager.query(
       `SELECT id::text AS id, COALESCE(price_minor, 0)::bigint::text AS price_minor
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL`,
-      [libraryId, [cur.plan_id, patch.planId]],
+      [libraryId, cur.plan_id ? [cur.plan_id, patch.planId] : [patch.planId]],
     )) as Array<{ id: string; price_minor: string }>;
-    const oldP = BigInt(priceRows.find((r) => r.id === cur.plan_id)?.price_minor ?? '0');
+    const oldP = cur.plan_id ? BigInt(priceRows.find((r) => r.id === cur.plan_id)?.price_minor ?? '0') : 0n;
     const newP = BigInt(priceRows.find((r) => r.id === patch.planId)?.price_minor ?? '0');
     if (newP > oldP) {
-      throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced plan requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+      feeDeltaMinor += newP - oldP;
+      if (!patch.acknowledgeFeeDelta) {
+        throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced plan requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+      }
     }
   }
-  if (patch.shiftId && patch.shiftId !== cur.shift_id && cur.shift_id && !patch.acknowledgeFeeDelta) {
+  if (patch.shiftId && patch.shiftId !== cur.shift_id) {
     const shPrices = (await manager.query(
       `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
          FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
-      [libraryId, cur.branch_id, [cur.shift_id, patch.shiftId]],
+      [libraryId, cur.branch_id, cur.shift_id ? [cur.shift_id, patch.shiftId] : [patch.shiftId]],
     )) as Array<{ id: string; price_minor: string }>;
-    const oldS = BigInt(shPrices.find((r) => r.id === cur.shift_id)?.price_minor ?? '0');
+    const oldS = cur.shift_id ? BigInt(shPrices.find((r) => r.id === cur.shift_id)?.price_minor ?? '0') : 0n;
     const newS = BigInt(shPrices.find((r) => r.id === patch.shiftId)?.price_minor ?? '0');
     if (newS > oldS) {
-      throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced shift requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+      feeDeltaMinor += newS - oldS;
+      if (!patch.acknowledgeFeeDelta) {
+        throw new AdminMembersDirectoryConflictException('Upgrading to a higher-priced shift requires fee-difference confirmation (acknowledgeFeeDelta: true) or processing via Renewals.');
+      }
     }
   }
   if (patch.planId || (patch.shiftId && nextPlanId)) {
+    const planActiveGuard = patch.planId && patch.planId !== cur.plan_id ? ` AND UPPER(COALESCE(status::text, 'ACTIVE')) = 'ACTIVE'` : '';
     const pRows = (await manager.query(
       `SELECT id::text AS id, name, applicable_shift_ids, COALESCE(NULLIF(BTRIM(shift_selection_mode), ''), 'ALL_SHIFTS') AS shift_selection_mode
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL${planActiveGuard} LIMIT 1`,
       [libraryId, nextPlanId],
     )) as Array<{ id: string; name?: string | null; applicable_shift_ids?: unknown; shift_selection_mode?: string | null }>;
-    if (patch.planId && !pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
+    if (patch.planId && !pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced active plan not found');
     if (pRows[0]) assertDirectoryPlanShiftEligibility(pRows[0], nextShiftId);
   }
   if (patch.shiftId) {
-    const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, cur.branch_id, patch.shiftId])) as Array<{ id: string }>;
-    if (!sRows[0]) throw new AdminMembersDirectoryConflictException('Referenced shift not found in branch');
+    const shiftActiveGuard = patch.shiftId !== cur.shift_id ? ` AND COALESCE(active, true) = true` : '';
+    const sRows = (await manager.query(`SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL${shiftActiveGuard} LIMIT 1`, [libraryId, cur.branch_id, patch.shiftId])) as Array<{ id: string }>;
+    if (!sRows[0]) throw new AdminMembersDirectoryConflictException('Referenced active shift not found in branch');
   }
   if (patch.seatId !== undefined && patch.seatId !== cur.seat_id) {
     if (cur.seat_id) {
@@ -238,13 +247,15 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
         SET name = COALESCE($3, name), phone = COALESCE($4, phone), plan_id = COALESCE($5::uuid, plan_id),
             shift_id = COALESCE($6::uuid, shift_id), seat_id = CASE WHEN $15::boolean THEN $7::uuid ELSE seat_id END,
             locker_id = CASE WHEN $16::boolean THEN $8::uuid ELSE locker_id END,
-            status = COALESCE($9::public.admin_members_status_enum, status), fee_status = COALESCE($10::public.admin_members_fee_status_enum, fee_status),
+            status = COALESCE($9::public.admin_members_status_enum, status),
+            due_fee_minor = COALESCE(due_fee_minor, 0) + $17::bigint,
+            fee_status = CASE WHEN (COALESCE(due_fee_minor, 0) + $17::bigint) > 0 THEN 'DUE'::public.admin_members_fee_status_enum ELSE COALESCE($10::public.admin_members_fee_status_enum, fee_status) END,
             status_changed_at = CASE WHEN status IS DISTINCT FROM COALESCE($9::public.admin_members_status_enum, status) THEN clock_timestamp() ELSE status_changed_at END,
             expiry_date = COALESCE($11::date, expiry_date), category = COALESCE($12, category), department = COALESCE($13, department),
             revision = revision + 1, updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND id = $2::uuid AND ($14::uuid IS NULL OR branch_id = $14::uuid) AND deleted_at IS NULL
       RETURNING ${MEMBER_RETURNING_COLS}`,
-    [libraryId, memberId, patch.name ?? null, patch.phone ?? null, patch.planId ?? null, patch.shiftId ?? null, patch.seatId ?? null, patch.lockerId ?? null, patch.status ?? null, patch.feeStatus ?? null, patch.expiryDate ?? null, patch.category ?? null, patch.department ?? null, branchId ?? null, hasSeat, hasLocker],
+    [libraryId, memberId, patch.name ?? null, patch.phone ?? null, patch.planId ?? null, patch.shiftId ?? null, patch.seatId ?? null, patch.lockerId ?? null, patch.status ?? null, patch.feeStatus ?? null, patch.expiryDate ?? null, patch.category ?? null, patch.department ?? null, branchId ?? null, hasSeat, hasLocker, feeDeltaMinor.toString()],
   )) as MemberSqlRow[];
   if (!rows[0]) return null;
   await syncSubscriptionOnMemberUpdate(manager, libraryId, cur.branch_id, memberId, patch);

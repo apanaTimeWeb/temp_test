@@ -89,8 +89,13 @@ export async function insertBlacklistAndBlockMember(
     if (input.revokedSeat && prevSeatId) {
       await manager.query(
         `UPDATE public.admin_seats s SET status = 'FREE'::public.admin_seats_status_enum, revision = s.revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE s.library_id = $1::uuid AND s.status::text IN ('OCCUPIED', 'EXPIRING') AND s.deleted_at IS NULL AND s.id = $2::uuid`,
-        [input.libraryId, prevSeatId],
+          WHERE s.library_id = $1::uuid AND s.status::text IN ('OCCUPIED', 'EXPIRING') AND s.deleted_at IS NULL AND s.id = $2::uuid
+            AND NOT EXISTS (
+              SELECT 1 FROM public.admin_members om
+               WHERE om.library_id = s.library_id AND om.branch_id = s.branch_id AND om.seat_id = s.id
+                 AND om.id <> $3::uuid AND om.status::text = 'ACTIVE' AND om.deleted_at IS NULL
+            )`,
+        [input.libraryId, prevSeatId, input.memberId],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history

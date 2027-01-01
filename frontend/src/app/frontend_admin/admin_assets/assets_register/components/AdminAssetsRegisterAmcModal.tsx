@@ -172,6 +172,7 @@ export function AdminAssetsRegisterAmcModal({
                 <input
                   id="amc-expiry"
                   type="date"
+                  min={asset.purchaseDate ? asset.purchaseDate.slice(0, 10) : undefined}
                   required={amcRequired}
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
@@ -187,6 +188,7 @@ export function AdminAssetsRegisterAmcModal({
                 <input
                   id="amc-next-service"
                   type="date"
+                  min={asset.purchaseDate ? asset.purchaseDate.slice(0, 10) : undefined}
                   value={nextServiceDate}
                   onChange={(e) => setNextServiceDate(e.target.value)}
                   className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

@@ -137,6 +137,8 @@ export function ManagerMembersEnquiriesMobileCards({
             <div className="flex items-center gap-2.5 pb-2">
               {onToggleSelectOne && (
                 <input
+                  id={`mgr-enq-mobile-select-${enq.id}`}
+                  name={`selectEnquiryMobile_${enq.id}`}
                   type="checkbox"
                   checked={isSelected}
                   onChange={() => onToggleSelectOne(enq.id)}

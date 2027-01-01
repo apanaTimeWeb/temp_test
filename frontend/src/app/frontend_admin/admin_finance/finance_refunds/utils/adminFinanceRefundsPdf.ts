@@ -40,8 +40,7 @@ export function downloadRefundVoucherPdf(refund: AdminFinanceRefund, labels?: Ad
   const depositMajor = resolveRefundMajorAmount(refund.depositHeld, currencyCode, unit);
   const deductionMajor = resolveRefundMajorAmount(refund.deductionAmount, currencyCode, unit);
   const netMajor = resolveRefundMajorAmount(refund.netRefund, currencyCode, unit);
-  const rExt = refund as AdminFinanceRefund & { paymentId?: string | null; securityDepositId?: string | null };
-  const isFeeRefund = Boolean(rExt.paymentId && !rExt.securityDepositId);
+  const isFeeRefund = Boolean(refund.paymentId && !refund.securityDepositId);
   const blob = buildRefundPdfBlob({
     title: isFeeRefund
       ? (labels?.feeTitle ?? 'SMART LIBRARY - FEE REFUND VOUCHER')

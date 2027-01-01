@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
 // FLOW: QueryController -> manager-finance-security-deposits-rag.mapper.ts -> RAG response envelope
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerFinanceSecurityDepositsRagDocument {
   readonly id: string;
@@ -11,41 +11,37 @@ export interface ManagerFinanceSecurityDepositsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'name',
-  'studentName',
-  'smartId',
-  'libraryId',
-  'library_id',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'name', 'studentname', 'student_name', 'smartid', 'smart_id',
+  'memberid', 'member_id', 'branchid', 'branch_id', 'branchname', 'branch_name',
+  'libraryid', 'library_id', 'tenantid', 'tenant_id', 'collectedby', 'collected_by',
+  'seatcode', 'seat_code', 'deductionreason', 'deduction_reason', 'notes',
+  'transactionref', 'transaction_ref', 'transactionutr', 'transaction_utr', 'utr',
+  'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
+
+function deepScrubManagerDepositsRag(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(deepScrubManagerDepositsRag);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (PII_KEYS_LOWER.has(k.toLowerCase()) || isCanonicalRagPiiKey(k)) continue;
+      out[k] = deepScrubManagerDepositsRag(scrubRagPayload(v));
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapManagerFinanceSecurityDepositsToRag(
   item: unknown,
   index = 0,
 ): ManagerFinanceSecurityDepositsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id = typeof rec.id === 'string' && rec.id.trim()
-    ? rec.id
-    : `manager-finance-security-deposits-${String(index)}`;
-  const title =
-    (typeof rec.seatCode === 'string' && rec.seatCode.trim()) ||
-    (typeof rec.status === 'string' && rec.status.trim()) ||
-    id;
+  const metadata = deepScrubManagerDepositsRag(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `manager-finance-security-deposits-${String(index)}`);
+  const title = redactRagInlinePii((typeof rec.status === 'string' && rec.status.trim()) ||
+    id);
   return {
     id,
     source: 'manager-finance-security-deposits',

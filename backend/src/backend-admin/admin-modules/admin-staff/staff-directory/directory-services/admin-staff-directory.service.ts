@@ -20,6 +20,10 @@ import {
   generateTemporaryStaffPassword,
   hashStaffPassword,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory-password.helper.js';
+import {
+  loadCorePlatformPasswordPolicy,
+  validateCorePasswordComplexity,
+} from '@/core/security/core-password-policy.helper.js';
 import { AdminStaffDirectoryCreateDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
 import {
   AdminStaffDirectoryAuditQueryDto,
@@ -214,6 +218,13 @@ export class AdminStaffDirectoryService {
     const [status, rawPassword, requestId] = [dto.status ?? 'ACTIVE', dto.password?.trim(), randomUUID()];
     const plainPassword = rawPassword || generateTemporaryStaffPassword();
     return this.runTx(async (manager) => {
+      if (rawPassword) {
+        const policy = await loadCorePlatformPasswordPolicy(manager);
+        const violation = validateCorePasswordComplexity(rawPassword, policy);
+        if (violation) {
+          throw new AdminStaffDirectoryValidationException(violation, { password: [violation] });
+        }
+      }
       const branchId = dto.branchId.toLowerCase();
       const branchName = await this.readRepository.findBranchName(manager, validLibraryId, branchId);
       if (branchName === undefined) throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this library');
@@ -298,9 +309,18 @@ export class AdminStaffDirectoryService {
     const dto = this.validateDto(AdminStaffDirectoryResetPasswordDto, rawInput && typeof rawInput === 'object' ? rawInput : {}, 'Invalid password reset payload');
     const mode = dto.mode ?? (dto.password?.trim() ? 'manual' : 'auto');
     const plainPassword = mode === 'manual' ? (dto.password?.trim() ?? '') : generateTemporaryStaffPassword();
-    if (plainPassword.length < 8 || plainPassword.length > 128) throw new AdminStaffDirectoryValidationException('Password must be between 8 and 128 characters');
-    const [requirePasswordChange, passwordHash, requestId] = [dto.requirePasswordChange ?? true, hashStaffPassword(plainPassword), randomUUID()];
+    if (plainPassword.length > 128) throw new AdminStaffDirectoryValidationException('Password must be 128 characters or fewer');
+    const requirePasswordChange = dto.requirePasswordChange ?? true;
+    const requestId = randomUUID();
     const res = await this.runTx(async (manager) => {
+      if (mode === 'manual') {
+        const policy = await loadCorePlatformPasswordPolicy(manager);
+        const violation = validateCorePasswordComplexity(plainPassword, policy);
+        if (violation) {
+          throw new AdminStaffDirectoryValidationException(violation, { password: [violation] });
+        }
+      }
+      const passwordHash = hashStaffPassword(plainPassword);
       const reset = await this.identityRepository.resetStaffPassword(manager, { libraryId: validLibraryId, id: validId, branchId: validBranchId, passwordHash, requirePasswordChange });
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.PASSWORD_RESET, resourceType: 'STAFF',

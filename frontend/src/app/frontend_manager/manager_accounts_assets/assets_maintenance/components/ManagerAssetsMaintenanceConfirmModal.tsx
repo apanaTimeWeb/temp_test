@@ -115,7 +115,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
               {effectiveCostMinor > 0 && (
                 <div className="space-y-1.5">
                   <label className="flex items-center gap-2 text-xs text-text-primary cursor-pointer">
-                    <input
+                    <input id="man-assets-maintenance-confirm-modal-checkbox-2" name="man-assets-maintenance-confirm-modal-checkbox-2"
                       type="checkbox"
                       checked={autoPost}
                       onChange={(e) => setAutoPost(e.target.checked)}
@@ -125,7 +125,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
                   </label>
                   {autoPost && (
                     <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
-                      <input
+                      <input id="man-assets-maintenance-confirm-modal-checkbox" name="man-assets-maintenance-confirm-modal-checkbox"
                         type="checkbox"
                         checked={isPettyCash}
                         onChange={(e) => {

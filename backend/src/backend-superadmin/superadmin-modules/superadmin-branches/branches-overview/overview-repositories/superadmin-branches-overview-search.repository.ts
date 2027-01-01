@@ -45,6 +45,7 @@ export class SuperadminBranchesOverviewSearchRepository {
            l.status AS library_status,
            COALESCE(p.tier_type, p.name, 'STARTER') AS plan,
            COALESCE(p.name, 'No Active Plan') AS plan_name,
+           p.active AS plan_active,
            COALESCE(sub.status, 'NONE') AS subscription_status,
            COALESCE(sub.is_expired, FALSE) AS is_expired,
            p.branch_limit,
@@ -77,7 +78,7 @@ export class SuperadminBranchesOverviewSearchRepository {
          LEFT JOIN public.branches b
            ON b.library_id = l.id
          WHERE l.deleted_at IS NULL
-         GROUP BY l.id, l.name, l.status, p.tier_type, p.name, sub.status, sub.is_expired, p.branch_limit, p.seat_limit, p.locker_limit
+         GROUP BY l.id, l.name, l.status, p.tier_type, p.name, p.active, sub.status, sub.is_expired, p.branch_limit, p.seat_limit, p.locker_limit
          ORDER BY l.name ASC
          LIMIT 200`,
       )) as Array<Record<string, unknown>>;
@@ -121,6 +122,7 @@ export class SuperadminBranchesOverviewSearchRepository {
           plan: planRaw,
           planName: String(row.plan_name ?? 'No Active Plan'),
           planTier,
+          planActive: row.plan_active === null || row.plan_active === undefined ? undefined : Boolean(row.plan_active),
           subscriptionStatus,
           maxBranchesAllowed: branchLimit ?? 999_999,
           branchLimit,

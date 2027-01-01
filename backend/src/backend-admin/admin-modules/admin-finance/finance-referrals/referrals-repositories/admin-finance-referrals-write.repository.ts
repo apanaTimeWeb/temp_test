@@ -72,8 +72,8 @@ export async function insertReferralAndLedger(
     const pts = (BigInt(input.bonusEarnedMinor) + 50n) / 100n;
     await manager.query(
       `UPDATE public.admin_members SET referral_points = COALESCE(referral_points, 0) + $3::bigint, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [input.libraryId, input.referrerMemberId, pts.toString()],
+        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, input.referrerMemberId, pts.toString(), input.branchId],
     );
   }
   return mapReferralRow(rows[0]);
@@ -114,6 +114,23 @@ export async function debitAndIssueVoucher(
   ) as Array<{ currency: string; branch_id: string; referrer_member_id: string }>;
   if (!debited[0]) return null;
 
+  const tzRows = (await manager.query(
+    `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+       FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+    [libraryId],
+  )) as Array<{ tenant_today?: string | null }>;
+  const entryDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const lockedDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, debited[0].branch_id, entryDate],
+  )) as Array<{ id: string }>;
+  if (lockedDayRows.length > 0) {
+    throw new AdminFinanceReferralsConflictException('Daily settlement for this date is APPROVED and locked');
+  }
+  const resolvedAuthorizer = await resolveReferralActorDisplayName(manager, libraryId, input.authorizedBy);
+
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_referral_payout_vouchers
@@ -121,37 +138,48 @@ export async function debitAndIssueVoucher(
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::public.admin_referral_payout_vouchers_mode_enum, $8, $9, $10, $11, $12, $13, 0)
        RETURNING id::text AS id, branch_id::text AS branch_id, referral_id::text AS referral_id,
                  amount_minor::text AS amount_minor, currency, mode, utr_reference, authorized_by, notes, student_upi, sub_channel, invoice_credit_note, created_at`,
-      [randomUUID(), libraryId, debited[0].branch_id, referralId, String(input.amountMinor), debited[0].currency, input.mode, input.utrReference, input.authorizedBy, input.notes, input.studentUpi ?? null, input.subChannel ?? null, input.invoiceCreditNote ?? null],
+      [randomUUID(), libraryId, debited[0].branch_id, referralId, String(input.amountMinor), debited[0].currency, input.mode, input.utrReference, resolvedAuthorizer, input.notes, input.studentUpi ?? null, input.subChannel ?? null, input.invoiceCreditNote ?? null],
     ),
   ) as VoucherSqlRow[];
   if (!rows[0]) throw new AdminFinanceReferralsTransactionFailedException();
 
   if (BigInt(input.amountMinor) > 0n) {
-    const tzRows = (await manager.query(
-      `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
-         FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
-      [libraryId],
-    )) as Array<{ tenant_today?: string | null }>;
-    const entryDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
     const journalId = randomUUID();
+    const creditAccount = input.mode === 'CASH_UPI' ? 'CASH_RECEIPTS' : input.mode === 'FEE_ADJUSTMENT' ? 'ACCOUNTS_RECEIVABLE' : 'REFERRAL_VOUCHER_PAYOUT';
     await manager.query(
       `INSERT INTO public.ledger_entries
          (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
          ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_VOUCHER', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_VOUCHER', $8::uuid, $9::date, $3::uuid, 'REFERRAL_VOUCHER_PAYOUT', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, String(input.amountMinor), rows[0].currency, randomUUID(), debited[0].branch_id, rows[0].id, entryDate],
+         ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_VOUCHER', $8::uuid, $9::date, $3::uuid, $10, 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), libraryId, journalId, String(input.amountMinor), rows[0].currency, randomUUID(), debited[0].branch_id, rows[0].id, entryDate, creditAccount],
     );
     const pts = (BigInt(input.amountMinor) + 50n) / 100n;
     await manager.query(
       `UPDATE public.admin_members
           SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint),
               revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, debited[0].referrer_member_id, pts.toString()],
+        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, debited[0].referrer_member_id, pts.toString(), debited[0].branch_id],
     );
   }
   return mapVoucherRow(rows[0]);
+}
+
+async function resolveReferralActorDisplayName(manager: EntityManager, libraryId: string, rawActor: string | null | undefined): Promise<string> {
+  const raw = rawActor?.trim() ?? '';
+  if (!raw) return 'Admin';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) return raw.slice(0, 120);
+  const staff = (await manager.query(
+    `SELECT NULLIF(BTRIM(name), '') AS name FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL AND (id = $2::uuid OR master_user_id = $2::uuid) LIMIT 1`,
+    [libraryId, raw],
+  )) as Array<{ name?: string | null }>;
+  if (staff[0]?.name) return staff[0].name.slice(0, 120);
+  const users = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), '')) AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [raw],
+  )) as Array<{ name?: string | null }>;
+  return users[0]?.name?.slice(0, 120) || 'Admin';
 }
 
 export async function insertReferralAuditLog(manager: EntityManager, input: ReferralAuditLogInput): Promise<void> {
@@ -211,8 +239,8 @@ export async function softDeleteReferralAndReverse(
       `UPDATE public.admin_members
           SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint),
               revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [input.libraryId, input.referrerMemberId, pts.toString()],
+        WHERE library_id = $1::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, input.referrerMemberId, pts.toString(), input.branchId ?? null],
     );
   }
   return true;

@@ -12,7 +12,7 @@ const AdminAccountCreateSchema = z.object({
   ),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().max(20).optional(),
-  password: z.string().min(8).max(128).optional(),
+  password: z.string().min(12).max(128).optional(),
 });
 
 export type LibraryAdminAccountCreateInput = z.infer<typeof AdminAccountCreateSchema>;

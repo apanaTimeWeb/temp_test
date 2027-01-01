@@ -182,7 +182,7 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
                 <div key={msg.id || `${msg.role}-${msg.timestamp}`} className={`rounded-xl border p-3 space-y-1 ${msg.role === 'support_agent' || msg.role === 'superadmin' ? 'border-border bg-info-bg' : 'border-border bg-card'}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-text-primary">{msg.sender}</span>
-                    <span className="font-mono text-text-secondary">{msg.timestamp.slice(0, 16).replace('T', ' ')}</span>
+                    <span className="font-mono text-text-secondary">{(() => { const d = new Date(msg.timestamp); return Number.isNaN(d.getTime()) ? msg.timestamp.slice(0, 16).replace('T', ' ') : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })()}</span>
                   </div>
                   <p className="whitespace-pre-wrap text-text-primary leading-relaxed">{msg.text}</p>
                 </div>

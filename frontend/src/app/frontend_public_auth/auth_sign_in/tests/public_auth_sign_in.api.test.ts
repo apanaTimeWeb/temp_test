@@ -69,6 +69,31 @@ describe('auth_sign_in API contract safety', () => {
     });
   });
 
+  it('supports unified login payloads omitting role', async () => {
+    const unifiedPayload = { email: 'person@example.invalid', password: 'SyntheticPassword1' };
+    vi.mocked(apiFetch).mockResolvedValueOnce(
+      makeResponse({
+        success: true,
+        message: 'Accepted',
+        data: {
+          sessionId: '22222222-2222-4222-8222-222222222222',
+          userId: '33333333-3333-4333-8333-333333333333',
+          email: 'person@example.invalid',
+          displayName: 'Aarav Mehta',
+          role: 'manager',
+          expiresAt: '2026-12-08T00:00:00.000Z',
+        },
+      }),
+    );
+    const result = await api.loginPublicAuth(unifiedPayload, VALID_UUID_V4);
+    expect(result.success).toBe(true);
+    expect(apiFetch).toHaveBeenCalledWith('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(unifiedPayload),
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': VALID_UUID_V4 },
+    });
+  });
+
   it('accepts an envelope-symmetric null-data replay response', async () => {
     vi.mocked(apiFetch).mockResolvedValueOnce(makeResponse({ success: true, message: 'Replayed', data: null }));
     const result = await api.loginPublicAuth(BASE_PAYLOAD, VALID_UUID_V4);

@@ -42,7 +42,7 @@ const RawAssetSchema = z
     amcStatus: z.string().nullable().optional(),
     status: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.STATUS_MAX).optional().default('active'),
   })
-  .strict();
+  ;
 
 function normalizeStatus(raw: string): ManagerAssetsRegisterAsset['status'] {
   const normalized = raw.trim().toLowerCase().replace(/-/g, '_');
@@ -93,7 +93,7 @@ export const ManagerAssetsRegisterItemSchema = RawAssetSchema.transform((row) =>
 export const ManagerAssetsRegisterListSchema = z
   .union([
     z.array(RawAssetSchema),
-    z.object({ items: z.array(RawAssetSchema) }).strict(),
+    z.object({ items: z.array(RawAssetSchema) }),
   ])
   .transform((payload): ManagerAssetsRegisterAsset[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -105,7 +105,7 @@ export const ManagerAssetsRegisterDeleteSchema = z
     id: z.string().optional(),
     deleted: z.boolean(),
   })
-  .strict();
+  ;
 
 export const ManagerAssetsRegisterExportCsvSchema = z
   .object({
@@ -115,7 +115,7 @@ export const ManagerAssetsRegisterExportCsvSchema = z
     totalMatching: z.coerce.number().int().min(0).optional(),
     truncated: z.boolean().optional(),
   })
-  .strict();
+  ;
 
 export const ManagerAssetsRegisterKpisSchema = z
   .object({
@@ -127,7 +127,7 @@ export const ManagerAssetsRegisterKpisSchema = z
     totalBookValueMinor: z.string(),
     currency: z.string().min(1),
   })
-  .strict();
+  ;
 
 export type ManagerAssetsRegisterDeleteResult = z.infer<typeof ManagerAssetsRegisterDeleteSchema>;
 export type ManagerAssetsRegisterExportCsvResult = z.infer<typeof ManagerAssetsRegisterExportCsvSchema>;

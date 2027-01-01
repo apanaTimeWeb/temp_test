@@ -24,7 +24,7 @@ const RawWhatsappLogSchema = z.object({
   providerMessageId: z.string().nullable().optional(),
   providerStatus: z.enum(['NOT_CONFIGURED', 'QUEUED']).optional(),
   revision: z.number().int().min(0).optional(),
-}).strict();
+});
 
 function normalizeType(raw: string | null | undefined): string {
   const cleaned = (raw ?? 'notice').trim().toLowerCase();
@@ -60,7 +60,7 @@ export const ManagerWhatsappLogItemSchema = RawWhatsappLogSchema.transform(norma
 export const ManagerWhatsappLogsListSchema = z
   .union([
     z.array(RawWhatsappLogSchema),
-    z.object({ items: z.array(RawWhatsappLogSchema) }).strict(),
+    z.object({ items: z.array(RawWhatsappLogSchema) }),
   ])
   .transform((payload): WaLog[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -73,6 +73,6 @@ export const ManagerWhatsappLogsExportCsvSchema = z.object({
   count: z.coerce.number(),
   totalMatching: z.coerce.number().optional(),
   truncated: z.boolean().optional(),
-}).strict();
+});
 
 export type ManagerWhatsappLogsExportCsvResult = z.infer<typeof ManagerWhatsappLogsExportCsvSchema>;

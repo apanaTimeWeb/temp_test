@@ -62,6 +62,14 @@ export function createAdminBlacklistFormSchema(t: AdminBlacklistTranslate) {
     firRefNo: z.string().optional(),
     incidentNotes: z.string().optional(),
     branch: z.string().optional(),
+  }).superRefine((val, ctx) => {
+    if (val.banValidUntil && val.incidentDate && val.banValidUntil < val.incidentDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['banValidUntil'],
+        message: 'Ban expiry date cannot be earlier than incident date.',
+      });
+    }
   });
 }
 export const AdminBlacklistFormSchema = createAdminBlacklistFormSchema((key) => ADMIN_BLACKLIST_VALIDATION_ENGLISH[key]);

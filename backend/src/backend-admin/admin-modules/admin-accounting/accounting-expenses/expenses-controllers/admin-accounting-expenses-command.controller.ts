@@ -15,6 +15,8 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 import { AdminAccountingExpenseApprovalDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-approval.dto.js';
 import { AdminAccountingExpenseCategoryCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-category-create.dto.js';
+import { AdminAccountingExpenseCategorySeedDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-category-seed.dto.js';
+import { AdminAccountingExpenseCategoryUpdateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-category-update.dto.js';
 import { AdminAccountingExpenseCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-create.dto.js';
 import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
@@ -43,6 +45,54 @@ export class AdminAccountingExpensesCommandController {
     @Body() body: AdminAccountingExpenseCategoryCreateDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain>> {
     return this.service.createCategory(libraryId, body, tenantContext?.actorId, tenantContext?.roles?.[0]);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @Post('categories/seed-defaults')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Idempotently seed starter default expense categories for the library' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for retry-safe mutations' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Default expense categories seeded.' })
+  seedDefaultCategories(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Body() body: AdminAccountingExpenseCategorySeedDto,
+  ): Promise<ApiSuccess<{ createdCount: number; categories: AdminAccountingExpenseCategoryDomain[] }>> {
+    return this.service.seedDefaultCategories(libraryId, body?.currency, tenantContext?.actorId, tenantContext?.roles?.[0]);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @Patch('categories/:id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Update a custom expense category for the authenticated library' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for retry-safe mutations' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense category updated.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Category name already exists.' })
+  updateCategory(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AdminAccountingExpenseCategoryUpdateDto,
+  ): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain>> {
+    return this.service.updateCategory(libraryId, id, body, tenantContext?.actorId, tenantContext?.roles?.[0]);
+  }
+
+  @Delete('categories/:id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete an unused expense category for the authenticated library' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense category soft-deleted.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Category is referenced by active expenses.' })
+  deleteCategory(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.deleteCategory(libraryId, id, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

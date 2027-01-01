@@ -187,9 +187,11 @@ export function SuperadminUsageOverviewTable({
                     <td className="py-3.5 px-4 min-w-[110px] text-text-secondary">
                       <div className="flex items-center gap-1 font-semibold text-text-primary">
                         <HardDrive className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                        <span>{lib.storageUsage.limit > 0 ? `${lib.storageUsage.limit} GB` : '—'}</span>
+                        <span>{lib.storageUsage.limit > 0 ? `${lib.storageUsage.current} / ${lib.storageUsage.limit} GB` : `${lib.storageUsage.current} GB`}</span>
                       </div>
-                      <div className="text-xs text-text-secondary mt-0.5">Plan quota only (not metered)</div>
+                      <div className="text-xs text-text-secondary mt-0.5">
+                        {lib.storageUsage.details ?? 'Live disk usage'}
+                      </div>
                     </td>
                   )}
                   {show('communication') && (

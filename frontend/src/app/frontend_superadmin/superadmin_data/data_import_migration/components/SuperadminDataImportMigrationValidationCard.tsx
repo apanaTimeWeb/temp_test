@@ -96,6 +96,8 @@ export function SuperadminDataImportMigrationValidationCard({
       <div className="mt-5 pt-4 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <label className="min-h-11 flex items-center gap-2 text-xs text-text-primary cursor-pointer">
           <input
+            id="sa-import-take-snapshot"
+            name="takeSnapshot"
             type="checkbox"
             checked={takeSnapshot}
             onChange={(e) => setTakeSnapshot(e.target.checked)}

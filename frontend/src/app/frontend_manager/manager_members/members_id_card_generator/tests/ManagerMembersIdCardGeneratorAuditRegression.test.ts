@@ -36,7 +36,7 @@ describe('Manager Members ID Card Generator - Audit Regression Suite (Section G)
     const cardSource = readSource('components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard.tsx');
     expect(cardSource).toContain("data.status === 'Suspended'");
     expect(cardSource).toContain("data.status === 'Expired'");
-    expect(cardSource).toContain('Verified Active');
+    expect(cardSource).toContain('Active Member');
   });
 
   it('G-M1 & G-M6: supports optional locker and expiryDate fields in ManagerStudentSchema', () => {

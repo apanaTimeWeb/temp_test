@@ -130,8 +130,10 @@ export class SuperadminExportManagementQueryController {
   @Get('jobs/:id/download')
   async downloadJob(@Req() req: SuperadminRequest, @Param('id') id: string, @Res() res: Response): Promise<void> {
     const file = await this.service.downloadJob(resolveVerifiedSuperadminActor(req), id);
+    const safeHeaderName = file.fileName.replace(/["\r\n]/g, '_');
     res.setHeader('Content-Type', file.contentType);
-    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeHeaderName}"`);
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition, X-Checksum-Sha256');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'private, no-store');
     if (file.sha256Checksum) res.setHeader('X-Checksum-Sha256', file.sha256Checksum);

@@ -25,7 +25,7 @@ export const LIVE_USAGE_SELECT_SQL = `
       JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
       WHERE rua.library_id = l.id AND rua.deleted_at IS NULL AND LOWER(r.name) = 'admin') AS admins_used,
     (SELECT COUNT(*)::int FROM public.admin_staff st WHERE st.library_id = l.id AND st.deleted_at IS NULL) AS staff_used,
-    (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = l.id AND m.deleted_at IS NULL) AS members_used,
+    (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = l.id AND m.deleted_at IS NULL AND m.status::text IN ('ACTIVE', 'SUSPENDED', 'PENDING')) AS members_used,
     (SELECT COUNT(*)::int FROM public.admin_seats se WHERE se.library_id = l.id AND se.deleted_at IS NULL) AS seats_used,
     (SELECT COUNT(*)::int FROM public.admin_lockers lk WHERE lk.library_id = l.id AND lk.deleted_at IS NULL) AS lockers_used,
     (SELECT COUNT(*)::int FROM public.audit_logs al
@@ -64,9 +64,28 @@ const unmetered = (rawLimit: unknown, unit: string): ResourceMetric => ({
   current: 0, limit: toNonNegInt(rawLimit), unit, status: 'NORMAL', details: 'Plan quota only — not metered yet',
 });
 
-export function mapLiveUsageRow(row: LiveUsageSqlRow): LibraryUsageRecord {
-  const storageBytes = Number(row.storage_limit_bytes ?? 0);
-  const storageLimitGb = Number.isFinite(storageBytes) && storageBytes > 0 ? Math.round((storageBytes / (1024 ** 3)) * 100) / 100 : 0;
+function formatBytes(bytes: bigint): string {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return '0 B';
+  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toFixed(2)} GB`;
+  if (n >= 1024 ** 2) return `${(n / 1024 ** 2).toFixed(2)} MB`;
+  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${Math.trunc(n)} B`;
+}
+
+function buildStorageMetric(usedBytes: bigint, rawLimitBytes: string | null): ResourceMetric {
+  const limitNum = Number(rawLimitBytes ?? 0);
+  const hasLimit = Number.isFinite(limitNum) && limitNum > 0;
+  const limitGb = hasLimit ? Math.round((limitNum / 1024 ** 3) * 100) / 100 : 0;
+  const usedGb = usedBytes > 0n ? Math.round((Number(usedBytes) / 1024 ** 3) * 1_000_000) / 1_000_000 : 0;
+  const status = hasLimit ? resolveSeverity(Number(usedBytes), limitNum) : 'NORMAL';
+  const details = hasLimit
+    ? `Live disk usage • ${formatBytes(usedBytes)} • Hard-stop enforced`
+    : `Live disk usage • ${formatBytes(usedBytes)} • Unlimited in plan`;
+  return { current: usedGb, limit: limitGb, unit: 'GB', status, details };
+}
+
+export function mapLiveUsageRow(row: LiveUsageSqlRow, usedStorageBytes: bigint = 0n): LibraryUsageRecord {
   const auditEvents = toNonNegInt(row.audit_events_30d);
   const branchUsage = metric(toNonNegInt(row.branches_used), row.branch_limit, 'branches', true);
   const adminUsage = metric(toNonNegInt(row.admins_used), row.admin_limit, 'admins', false);
@@ -74,12 +93,13 @@ export function mapLiveUsageRow(row: LiveUsageSqlRow): LibraryUsageRecord {
   const memberUsage = metric(toNonNegInt(row.members_used), row.member_limit, 'members', true);
   const seatUsage = metric(toNonNegInt(row.seats_used), row.seat_limit, 'seats', true);
   const lockerUsage = metric(toNonNegInt(row.lockers_used), row.locker_limit, 'lockers', true);
-  const anyExceeded = [branchUsage, staffUsage, memberUsage, seatUsage, lockerUsage].some((m) => m.status === 'EXCEEDED_100');
+  const storageUsage = buildStorageMetric(usedStorageBytes, row.storage_limit_bytes);
+  const anyExceeded = [branchUsage, staffUsage, memberUsage, seatUsage, lockerUsage, storageUsage].some((m) => m.status === 'EXCEEDED_100');
   return {
     id: String(row.id), name: String(row.name || 'Unnamed Library'),
     planName: String(row.plan_name || 'Unassigned'), planId: String(row.plan_id || ''),
     branchUsage, adminUsage, staffUsage, memberUsage, seatUsage, lockerUsage,
-    storageUsage: unmetered(storageLimitGb, 'GB'),
+    storageUsage,
     smsUsage: unmetered(row.sms_credits, 'credits'),
     whatsappUsage: unmetered(row.whatsapp_credits, 'messages'),
     emailUsage: { ...unmetered(0, 'emails/mo'), sentCount: 0, monthlyLimit: 0, deliveryRatePercent: 0, bounceRatePercent: 0 } as LibraryUsageRecord['emailUsage'],

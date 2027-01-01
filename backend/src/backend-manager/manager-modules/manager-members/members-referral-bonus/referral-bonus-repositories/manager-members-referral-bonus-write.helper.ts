@@ -139,6 +139,15 @@ export async function reverseVoucherInTx(
   )) as Array<{ id: string; amount_minor: string; currency: string; mode?: string }>;
   const voucher = vRows[0];
   if (!voucher) throw new ManagerMembersReferralBonusNotFoundException('Payout voucher not found');
+  const lockedDayRows = (await manager.query(
+    `SELECT id FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+    [input.libraryId, ref.branch_id, input.entryDate.slice(0, 10)],
+  )) as Array<{ id: string }>;
+  if (lockedDayRows.length > 0) {
+    throw new ManagerMembersReferralBonusConflictException('Daily settlement for this date is APPROVED and locked; vouchers cannot be reversed.');
+  }
   const amountBig = BigInt(voucher.amount_minor || '0');
   await manager.query(
     `UPDATE public.admin_referral_payout_vouchers SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()

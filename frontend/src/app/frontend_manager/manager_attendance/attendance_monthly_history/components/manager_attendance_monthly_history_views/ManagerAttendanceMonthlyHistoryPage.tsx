@@ -38,6 +38,8 @@ export default function ManagerAttendanceMonthlyHistoryPage({
 
   const currentMonthId = useMemo(() => getCurrentMonthId(), []);
   const [selectedMonth, setSelectedMonth] = useState<string>(resolvedMonth ?? currentMonthId);
+  const [customStartDate, setCustomStartDate] = useState<string>('');
+  const [customEndDate, setCustomEndDate] = useState<string>('');
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
 
   const monthOptions = useMemo(() => {
@@ -46,7 +48,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
   }, [selectedMonth]);
 
   const { students, tenantScope, isLoading, isError, errorKey, refetch } =
-    useManagerAttendanceMonthlyHistoryData(selectedMonth);
+    useManagerAttendanceMonthlyHistoryData(selectedMonth, {}, { startDate: customStartDate, endDate: customEndDate });
   const { exportServerCsv, authorizeMemberExport, isExportingServerCsv } =
     useManagerAttendanceMonthlyHistoryExport(selectedMonth, tenantScope);
 
@@ -125,7 +127,10 @@ export default function ManagerAttendanceMonthlyHistoryPage({
           students={students}
           initialMonth={resolvedMonth}
           selectedMonth={selectedMonth}
-          onSelectMonth={setSelectedMonth}
+          onSelectMonth={(m) => { setCustomStartDate(''); setCustomEndDate(''); setSelectedMonth(m); }}
+          customStartDate={customStartDate}
+          customEndDate={customEndDate}
+          onCustomDateChange={(s, e) => { setCustomStartDate(s); setCustomEndDate(e); }}
           onOpenStudentHistory={(student) => setSelectedStudentId(student.id)}
           onExportServerCsv={exportServerCsv}
           isExportingServerCsv={isExportingServerCsv}
@@ -139,7 +144,9 @@ export default function ManagerAttendanceMonthlyHistoryPage({
         student={selectedStudent}
         initialMonth={resolvedMonth}
         selectedMonth={selectedMonth}
-        onSelectMonth={setSelectedMonth}
+        customStartDate={customStartDate}
+        customEndDate={customEndDate}
+        onSelectMonth={(m) => { setCustomStartDate(''); setCustomEndDate(''); setSelectedMonth(m); }}
         onClose={() => setSelectedStudentId(null)}
         monthOptions={monthOptions}
         onAuthorizeExport={authorizeMemberExport}

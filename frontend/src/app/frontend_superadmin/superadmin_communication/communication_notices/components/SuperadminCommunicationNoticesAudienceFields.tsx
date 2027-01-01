@@ -136,6 +136,8 @@ export function SuperadminCommunicationNoticesAudienceFields({
           <div className="relative">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
+              id="sa-notice-library-search"
+              name="librarySearch"
               type="text"
               value={librarySearch}
               onChange={(e) => setLibrarySearch(e.target.value)}
@@ -170,6 +172,8 @@ export function SuperadminCommunicationNoticesAudienceFields({
                     }`}
                   >
                     <input
+                      id={`sa-notice-audience-lib-${lib.id}`}
+                      name={`noticeAudienceLib_${lib.id}`}
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleLibrary(lib.id)}

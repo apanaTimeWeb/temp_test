@@ -77,16 +77,16 @@ export class ChangeManagerPasswordDto {
   @MaxLength(128)
   currentPassword!: string;
 
-  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @ApiProperty({ minLength: 12, maxLength: 128 })
   @IsString()
-  @MinLength(8)
+  @MinLength(12)
   @MaxLength(128)
   @Matches(MANAGER_PASSWORD_POLICY_RE, {
     message: 'New password must include uppercase, lowercase, number, and special character',
   })
   newPassword!: string;
 
-  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @ApiProperty({ minLength: 12, maxLength: 128 })
   @IsString()
   @IsNotEmpty()
   @MaxLength(128)

@@ -145,7 +145,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-52 max-w-sm">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-            <input
+            <input id="man-settings-security-active-sessions-pane-search-query" name="man-settings-security-active-sessions-pane-search-query"
               type="text"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
@@ -166,11 +166,11 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
           </div>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>From</span>
-            <input type="date" data-testid="manager_settings_security-sessions-date-from" aria-label="Filter sessions date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+            <input id="man-settings-security-active-sessions-pane-date-from" name="man-settings-security-active-sessions-pane-date-from" type="date" data-testid="manager_settings_security-sessions-date-from" aria-label="Filter sessions date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>To</span>
-            <input type="date" data-testid="manager_settings_security-sessions-date-to" aria-label="Filter sessions date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+            <input id="man-settings-security-active-sessions-pane-date-to" name="man-settings-security-active-sessions-pane-date-to" type="date" data-testid="manager_settings_security-sessions-date-to" aria-label="Filter sessions date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
           </label>
           {(dateFrom || dateTo) && (
             <button type="button" data-testid="manager_settings_security-sessions-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
@@ -237,7 +237,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
         <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-text-secondary">
           <div className="flex items-center gap-3">
             <span>{startItem}–{endItem} / {filteredSessions.length}</span>
-            <select
+            <select id="man-settings-security-active-sessions-pane-page-size" name="man-settings-security-active-sessions-pane-page-size"
               aria-label={tUi('rows_label')}
               value={pageSize}
               onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}

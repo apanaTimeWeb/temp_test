@@ -13,7 +13,6 @@ export interface ExportManagementRagDocument {
       readonly dataset: string;
       readonly format: string;
       readonly status: string;
-      readonly libraryId: string | null;
     };
   }[];
 }
@@ -34,14 +33,13 @@ export class SuperadminExportManagementRagMapper {
       module: 'export-management',
       generatedAt: new Date().toISOString(),
       totalRecords: records.length,
-      documents: records.map((record) => ({
-        id: record.id,
-        text: `Export job ${record.id} for dataset ${record.dataset} (${record.format}) is currently ${record.status}.`,
+      documents: records.map((record, index) => ({
+        id: `export-job-${index}`,
+        text: `Export job #${index + 1} for dataset ${record.dataset} (${record.format}) is currently ${record.status}.`,
         metadata: {
           dataset: record.dataset,
           format: record.format,
           status: record.status,
-          libraryId: record.libraryId ?? null,
         },
       })),
     };

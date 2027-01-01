@@ -86,8 +86,9 @@ describe('Manager Members New Admission - Security Deposit & Partial Payment (To
   it('includes comprehensive fee breakdown, balance due, and security deposit in WhatsApp receipt', () => {
     const bannerSource = readSource('components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner.tsx');
     expect(bannerSource).toContain('• Refundable Security Deposit:');
-    expect(bannerSource).toContain('• Amount Paid Today (Token):');
-    expect(bannerSource).toContain('• Remaining Balance Due:');
+    expect(bannerSource).toContain('• Fee Paid Today (Token):');
+    expect(bannerSource).toContain('Total Collected Today (Fee + Deposit):');
+    expect(bannerSource).toContain('• Balance Due:');
     expect(bannerSource).toContain('Promised Due Date:');
     expect(bannerSource).toContain('View in Payment Promises');
   });

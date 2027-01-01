@@ -36,7 +36,7 @@ export function matchesSeatGapShiftFilter(rowShift: string, shiftFilter: string)
   if (shiftFilter === 'all') return true;
   const r = rowShift.trim().toLowerCase().replace(/\s+shift$/i, '');
   const f = shiftFilter.trim().toLowerCase().replace(/\s+shift$/i, '');
-  return r === f || r.startsWith(`${f} `);
+  return r === f;
 }
 
 export function resolveSafeCurrencyCode(currency?: string | null): string {

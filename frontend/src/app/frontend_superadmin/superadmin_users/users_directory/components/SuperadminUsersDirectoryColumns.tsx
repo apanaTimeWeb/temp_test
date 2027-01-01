@@ -194,8 +194,9 @@ export function useUsersDirectoryColumns({
         cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => {
           const val = p.value ?? '';
           if (val === 'Never' || !val) return <span className="text-text-secondary text-xs">{t('COPY.NEVER')}</span>;
-          const formatted = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val)
-            ? `${val.slice(0, 10)} ${val.slice(11, 16)}`
+          const parsed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val) ? new Date(val) : null;
+          const formatted = parsed && !Number.isNaN(parsed.getTime())
+            ? `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')} ${String(parsed.getHours()).padStart(2, '0')}:${String(parsed.getMinutes()).padStart(2, '0')}`
             : val;
           return <span className="text-text-secondary text-xs whitespace-nowrap tabular-nums" title={val}>{formatted}</span>;
         },

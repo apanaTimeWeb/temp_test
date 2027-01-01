@@ -35,6 +35,14 @@ async function computeDirBytes(rootDir: string): Promise<number> {
   return total;
 }
 
+/** Computes actual on-disk bytes stored inside a tenant's scoped local uploads folder (returns `0n` for invalid UUID or absent directory). */
+export async function getCoreLibraryStorageUsedBytes(libraryId: string): Promise<bigint> {
+  const cleanId = libraryId.trim();
+  if (!UUID_RE.test(cleanId)) return 0n;
+  const libRoot = path.resolve(resolveUploadRoot(), 'libraries', cleanId);
+  return BigInt(await computeDirBytes(libRoot));
+}
+
 /**
  * Checks whether adding `incomingBytes` to the tenant's disk folder would exceed its active SaaS plan `storage_limit_bytes`.
  * Throws a typed `ConflictException` (`QUOTA.STORAGE_LIMIT.EXCEEDED`) when the cap would be breached.
@@ -65,8 +73,7 @@ export async function assertCoreLibraryStorageQuota(
   const limitBytes = BigInt(rawLimit);
   if (limitBytes <= 0n) return;
 
-  const libRoot = path.resolve(resolveUploadRoot(), 'libraries', cleanId);
-  const usedBytes = BigInt(await computeDirBytes(libRoot));
+  const usedBytes = await getCoreLibraryStorageUsedBytes(cleanId);
   if (usedBytes + BigInt(incomingBytes) > limitBytes) {
     if (onExceeded) throw onExceeded();
     throw new ConflictException({

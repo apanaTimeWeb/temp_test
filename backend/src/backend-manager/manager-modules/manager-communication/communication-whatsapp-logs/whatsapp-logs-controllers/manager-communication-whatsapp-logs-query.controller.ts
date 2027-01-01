@@ -73,12 +73,14 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export WhatsApp delivery logs as formula-safe CSV' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'CSV export payload envelope' })
-  exportCsv(
+  async exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<ManagerWhatsappLogsCsvResult>> {
-    return this.service.exportCsv(libraryId, query, extractActor(req));
+  ): Promise<ApiSuccess<ManagerWhatsappLogsCsvResult> | unknown> {
+    const res = await this.service.exportCsv(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerCommunicationWhatsappLogsListToRag(res) : res;
   }
 }

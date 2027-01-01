@@ -1,5 +1,6 @@
 'use client';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { getDistinctSeatOccupants } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixOccupants';
 import { ArrowDown,ArrowUp,ArrowUpDown,ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -114,11 +115,38 @@ export function ManagerSeatsMatrixTableView({
                 </td>
               </tr>
             ) : (
-              paginatedTableSeats.map((seat, idx) => (
+              Array.from(new Map(paginatedTableSeats.map((s) => [s.uuid || s.id, s])).values()).map((seat, idx) => {
+                const occupants = getDistinctSeatOccupants(seat);
+                const isShared = occupants.length > 1;
+                return (
                 <tr key={`${seat.uuid || seat.id}-${seat.shiftId || seat.shift || ''}-${seat.smartId || idx}`} className="border-b border-border hover:bg-surface-hover motion-safe:transition-colors">
-                  <td className="py-3 px-4 font-mono font-bold text-text-primary">{seat.id}</td>
+                  <td className="py-3 px-4 font-mono font-bold text-text-primary">
+                    <div className="inline-flex items-center gap-1.5">
+                      <span>{seat.id}</span>
+                      {isShared && (
+                        <span
+                          data-testid={`manager_seats_matrix-table-shared-${seat.id}`}
+                          className="rounded-full border border-border-focus bg-primary-subtle px-1.5 py-0.5 text-xs font-bold text-primary-text whitespace-nowrap"
+                        >
+                          {occupants.length} Students
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td className="py-3 px-4 text-text-secondary text-xs">{seat.wing || '—'}</td>
-                  <td className="py-3 px-4 text-xs">{shiftLabel(seat.shift)}</td>
+                  <td className="py-3 px-4 text-xs">
+                    {occupants.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {occupants.map((occ) => (
+                          <div key={`shift-${occ.key}`} className="text-text-primary font-medium leading-tight">
+                            {occ.shifts.length > 0 ? occ.shifts.map((sh) => shiftLabel(sh)).join(' + ') : shiftLabel(seat.shift)}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      shiftLabel(seat.shift)
+                    )}
+                  </td>
                   <td className="py-3 px-4">
                     <span
                       className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${seat.status === 'free'
@@ -152,19 +180,26 @@ export function ManagerSeatsMatrixTableView({
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    {seat.student ? (
-                      <div className="flex items-center justify-between group max-w-[200px]">
-                        <div>
-                          <button type="button" onClick={() => (onViewStudentProfile ? onViewStudentProfile(seat) : onSelectSeat(seat))} className="font-semibold text-text-primary block leading-tight hover:text-text-primary hover:underline text-left cursor-pointer motion-safe:transition-colors" title={`Preview Profile & KYC of ${seat.student}`}>
-                            {seat.student}
-                          </button>
-                          <span className="text-xs text-text-secondary font-mono">{seat.smartId || '—'}</span>
-                        </div>
-                        {onViewStudentProfile && (
-                          <button type="button" onClick={() => onViewStudentProfile(seat)} title={`Directly View Profile & KYC of ${seat.student}`} className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-text-primary hover:bg-primary-subtle motion-safe:transition-all cursor-pointer ml-1.5 shrink-0">
-                            <ShieldCheck size={14} />
-                          </button>
-                        )}
+                    {occupants.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {occupants.map((occ) => {
+                          const focusedSeat: SeatData = { ...seat, student: occ.student, smartId: occ.smartId, studentGender: occ.studentGender, expiry: occ.expiry, shift: occ.shifts.join(' + ') || seat.shift };
+                          return (
+                            <div key={`occ-${occ.key}`} className="flex items-center justify-between group max-w-[220px]">
+                              <div className="min-w-0">
+                                <button type="button" onClick={() => (onViewStudentProfile ? onViewStudentProfile(focusedSeat) : onSelectSeat(focusedSeat))} className="font-semibold text-text-primary block leading-tight hover:text-primary-text hover:underline text-left cursor-pointer motion-safe:transition-colors truncate" title={`Preview Profile & KYC of ${occ.student}`}>
+                                  {occ.student}
+                                </button>
+                                <span className="text-xs text-text-secondary font-mono">{occ.smartId || '—'}</span>
+                              </div>
+                              {onViewStudentProfile && (
+                                <button type="button" onClick={() => onViewStudentProfile(focusedSeat)} title={`Directly View Profile & KYC of ${occ.student}`} className="opacity-70 group-hover:opacity-100 p-1 rounded-md text-text-primary hover:bg-primary-subtle motion-safe:transition-all cursor-pointer ml-1.5 shrink-0">
+                                  <ShieldCheck size={14} />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
                       <span className="text-text-secondary text-xs italic">— Unassigned —</span>
@@ -201,7 +236,8 @@ export function ManagerSeatsMatrixTableView({
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

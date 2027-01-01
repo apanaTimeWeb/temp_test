@@ -17,7 +17,14 @@ import type {
 
 const DAILY_SELECT_COLS = `
   COALESCE(a.id, m.id)::text AS id, m.branch_id::text AS branch_id, m.id::text AS member_id,
-  m.member_code, m.name AS student_name, sh.name AS shift_name, sh.end_time AS shift_end, s.seat_code,
+  m.member_code, m.name AS student_name,
+  COALESCE((
+    SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+      FROM public.admin_shifts sh2
+     WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+       AND (sh2.id = COALESCE(a.shift_id, m.shift_id) OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+  ), sh.name) AS shift_name,
+  sh.end_time AS shift_end, s.seat_code,
   COALESCE(a.attendance_date::text, $2::text) AS attendance_date,
   COALESCE(a.status::text, 'NOT_MARKED') AS status,
   a.in_time, a.out_time, a.check_in_method::text AS check_in_method,
@@ -56,6 +63,16 @@ export class ManagerAttendanceDailyReadRepository {
     };
   }
 
+  async listBranchShifts(manager: EntityManager, libraryId: string, branchId?: string): Promise<Array<{ id: string; name: string; startTime: string; endTime: string }>> {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    return (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(start_time::text, '') AS "startTime", COALESCE(end_time::text, '') AS "endTime"
+         FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchId ? ' AND branch_id = $2::uuid' : ''}
+        ORDER BY start_time ASC, name ASC LIMIT 100`,
+      params,
+    )) as Array<{ id: string; name: string; startTime: string; endTime: string }>;
+  }
+
   /**
    * Lists paginated daily attendance records scoped strictly to libraryId and optional/forced branchId.
    */
@@ -72,7 +89,7 @@ export class ManagerAttendanceDailyReadRepository {
     }
     if (query.shiftId) {
       params.push(query.shiftId);
-      where += ` AND COALESCE(a.shift_id, m.shift_id) = $${params.length}::uuid`;
+      where += ` AND (COALESCE(a.shift_id, m.shift_id) = $${params.length}::uuid OR $${params.length}::uuid = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))`;
     }
     if (query.status) {
       if (query.status === 'OVERSTAY') {
@@ -136,7 +153,14 @@ export class ManagerAttendanceDailyReadRepository {
     const rows = (await manager.query(
       `SELECT
          a.id::text AS id, m.branch_id::text AS branch_id, m.id::text AS member_id,
-         m.member_code, m.name AS student_name, sh.name AS shift_name, sh.end_time AS shift_end, s.seat_code,
+         m.member_code, m.name AS student_name,
+  COALESCE((
+    SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+      FROM public.admin_shifts sh2
+     WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+       AND (sh2.id = COALESCE(a.shift_id, m.shift_id) OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+  ), sh.name) AS shift_name,
+  sh.end_time AS shift_end, s.seat_code,
          a.attendance_date::text AS attendance_date, a.status::text AS status,
          a.in_time, a.out_time, a.check_in_method::text AS check_in_method,
          COALESCE(a.is_overstay, false) AS is_overstay, COALESCE(a.overstay_minutes, 0)::int AS overstay_minutes,

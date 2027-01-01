@@ -108,12 +108,23 @@ export async function validateCouponQuery(
   }
   const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
   const discountValue = Number(coupon.discount_value);
+  if (!Number.isFinite(discountValue) || discountValue <= 0 || (discountType === 'PERCENT' && discountValue >= 100)) {
+    throw new ManagerFinanceCollectFeeValidationException(
+      `Coupon "${coupon.code}" has an invalid discount value`,
+    );
+  }
+  const computedDiscount = computeCouponDiscountMinor(discountType, discountValue, input.amountMinor ?? 0, coupon.currency || 'INR');
+  if (forUpdate && (input.amountMinor ?? 0) > 0 && computedDiscount <= 0) {
+    throw new ManagerFinanceCollectFeeValidationException(
+      `Coupon "${coupon.code}" provides zero discount for this payment`,
+    );
+  }
   return {
     couponId: coupon.id,
     code: coupon.code,
     discountType,
     discountValue,
-    discountMinor: computeCouponDiscountMinor(discountType, discountValue, input.amountMinor ?? 0, coupon.currency || 'INR'),
+    discountMinor: computedDiscount,
     currency: coupon.currency || 'INR',
     branchApplicability: coupon.branch_applicability,
     validUntil: coupon.valid_until,

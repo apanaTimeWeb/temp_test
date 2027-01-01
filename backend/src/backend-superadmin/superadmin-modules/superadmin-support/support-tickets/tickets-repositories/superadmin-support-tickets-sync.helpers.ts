@@ -32,9 +32,13 @@ function readSafeOwnValue(obj: Record<string, unknown>, key: string): { ok: true
 }
 
 function isExplicitlyPublicNoteFlag(msg: Record<string, unknown>): boolean {
-  const flag = readSafeOwnValue(msg, 'isInternalNote');
-  if (!flag.ok) return false;
-  return flag.value === undefined || flag.value === false || (typeof flag.value === 'string' && flag.value.toLowerCase() === 'false');
+  for (const key of ['isInternalNote', 'is_internal_note', 'internal'] as const) {
+    const flag = readSafeOwnValue(msg, key);
+    if (!flag.ok) return false;
+    const isPublic = flag.value === undefined || flag.value === false || (typeof flag.value === 'string' && flag.value.toLowerCase() === 'false');
+    if (!isPublic) return false;
+  }
+  return true;
 }
 
 export function mapSaStatusToAdminEnum(status: SupportTicketStatus): 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED' {

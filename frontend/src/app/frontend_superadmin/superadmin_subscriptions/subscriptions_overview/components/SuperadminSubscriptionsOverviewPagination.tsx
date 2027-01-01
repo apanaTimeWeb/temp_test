@@ -50,7 +50,7 @@ export default function SuperadminSubscriptionsOverviewPagination({
         {onPageSizeChange && (
           <label className="flex items-center gap-1.5">
             <span className="text-xs text-text-secondary">{t('COPY.PAGINATION_ROWS_LABEL')}</span>
-            <select
+            <select id="sup-subscriptions-overview-pagination-safe-page-size" name="sup-subscriptions-overview-pagination-safe-page-size"
               aria-label={t('COPY.PAGINATION_ROWS_ARIA')}
               value={safePageSize}
               onChange={(event) => {

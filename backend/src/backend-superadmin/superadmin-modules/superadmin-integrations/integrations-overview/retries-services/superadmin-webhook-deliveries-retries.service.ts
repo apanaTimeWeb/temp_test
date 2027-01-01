@@ -47,11 +47,11 @@ export class SuperadminWebhookDeliveriesRetriesService {
       return {
         format: 'rag' as const,
         total: items.length,
-        chunks: items.map((d) => ({
-          id: `webhook-delivery:${d.id}`,
+        chunks: items.map((d, i) => ({
+          id: `webhook-delivery-${i}`,
           source: 'superadmin-webhook-deliveries-retries',
-          text: `Delivery ${d.id} (${d.eventType}) to endpoint ${d.endpointId}: status=${d.status}, attempts=${d.attemptCount}.`,
-          metadata: { endpointId: d.endpointId, status: d.status, attemptCount: d.attemptCount },
+          text: `Delivery #${i + 1} (${d.eventType}): status=${d.status}, attempts=${d.attemptCount}.`,
+          metadata: { status: d.status, attemptCount: d.attemptCount },
         })),
       };
     }

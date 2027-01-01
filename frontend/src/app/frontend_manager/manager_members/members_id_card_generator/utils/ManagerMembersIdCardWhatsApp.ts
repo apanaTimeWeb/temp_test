@@ -13,3 +13,39 @@ export function formatIdCardDisplayPhone(phone: string | null | undefined, defau
   const normalized = normalizeIdCardWhatsAppPhone(phone, defaultCountryCode);
   return normalized ? `+${normalized}` : 'No phone';
 }
+
+export function buildIdCardWhatsAppMessage(input: {
+  name: string;
+  orgLabel: string;
+  smartId: string;
+  branch?: string | null;
+  shift?: string | null;
+  seat?: string | null;
+  locker?: string | null;
+  plan?: string | null;
+  status?: string | null;
+  joined?: string | null;
+  expiryDate?: string | null;
+  helpdeskPhone?: string | null;
+  footerNote?: string;
+}): string {
+  const lines = [
+    `Hello ${input.name},`,
+    `Your ${input.orgLabel} Smart ID Card details:`,
+    '',
+    `• Smart ID: ${input.smartId}`,
+    ...(input.branch?.trim() ? [`• Branch: ${input.branch.trim()}`] : []),
+    `• Shift: ${input.shift || '—'}`,
+    `• Assigned Seat: ${input.seat || 'General Study'}`,
+    ...(input.locker?.trim() ? [`• Locker: ${input.locker.trim()}`] : []),
+    `• Plan: ${input.plan || '—'}`,
+    ...(input.status?.trim() ? [`• Status: ${input.status.trim()}`] : []),
+    ...(input.joined?.trim() ? [`• Admission Date: ${input.joined.trim()}`] : []),
+    ...(input.expiryDate?.trim() ? [`• Valid Till: ${input.expiryDate.trim()}`] : []),
+    ...(input.helpdeskPhone?.trim() ? [`• Helpdesk: ${input.helpdeskPhone.trim()}`] : []),
+    '',
+    input.footerNote || 'Please keep these card details handy while visiting the library.',
+    `— ${input.orgLabel}`,
+  ];
+  return lines.join('\n');
+}

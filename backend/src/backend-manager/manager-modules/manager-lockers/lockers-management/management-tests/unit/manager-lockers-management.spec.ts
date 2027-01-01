@@ -115,12 +115,13 @@ describe('ManagerLockersManagement behavioral suite', () => {
     const queries: Array<{ sql: string; params?: unknown[] }> = [];
     const dsRelease = makeDs((sql, params) => {
       queries.push({ sql, params });
-      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: true }];
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: false }];
       return [sampleRow({ status: 'FREE', lost_key_reported: false })];
     });
     await repo.releaseLocker(dsRelease.manager, LIB_ID, LOCKER_ID, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('lost_key_reported = false') && q.sql.includes('seat_number = NULL')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('AND locker_id = $4::uuid')));
+    await assert.rejects(() => repo.releaseLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: true }]).manager, LIB_ID, LOCKER_ID, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
     await assert.rejects(() => repo.releaseLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_B, status: 'OCCUPIED', allotted_member_id: MEM_ID }]).manager, LIB_ID, LOCKER_ID, { actorBranchId: BR_A }), ManagerLockersManagementForbiddenException);
   });
 

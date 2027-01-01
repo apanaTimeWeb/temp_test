@@ -60,6 +60,10 @@ export function buildMonthlyHistoryQueryString(
   if (params.month && MANAGER_ATTENDANCE_MONTHLY_HISTORY_MONTH_REGEX.test(params.month.trim())) {
     qs.set('month', params.month.trim());
   }
+  if (params.startDate && params.endDate) {
+    qs.set('startDate', params.startDate.trim());
+    qs.set('endDate', params.endDate.trim());
+  }
   if (params.branchId?.trim()) {
     qs.set('branchId', params.branchId.trim());
   }

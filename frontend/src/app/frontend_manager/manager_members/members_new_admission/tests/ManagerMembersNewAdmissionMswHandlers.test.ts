@@ -152,7 +152,7 @@ describe('ManagerMembersNewAdmission MSW v2 Handlers (all 4 verified endpoints)'
     expect(resolveAdmissionErrorKey(409, undefined, 'SUBMIT_FAILED')).toBe('CONFLICT');
     expect(resolveAdmissionErrorKey(429, undefined, 'SUBMIT_FAILED')).toBe('RATE_LIMITED');
     expect(resolveAdmissionErrorKey(503, 'DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
-    expect(resolveAdmissionErrorKey(400, 'BAD_REQUEST', 'SUBMIT_FAILED')).toBe('SUBMIT_FAILED');
+    expect(resolveAdmissionErrorKey(400, 'BAD_REQUEST', 'SUBMIT_FAILED')).toBe('VALIDATION_FAILED');
 
     const ref: { current: { fp: string; key: string } | null } = { current: null };
     let seq = 0;

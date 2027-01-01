@@ -162,10 +162,10 @@ export function AdminAssetsRegisterEditModal({
               <input id="edit-asset-bookvalue" type="number" min="0" step="0.01" value={bookValueRupees} onChange={(e) => setBookValueRupees(e.target.value)} className={`${inputCls} font-mono`} />
             </div>
           </div>
-          <div>
-            <label htmlFor="edit-asset-warranty" className="block font-semibold text-text-secondary mb-1">{tEdit('WARRANTY_EXPIRY_LABEL')}</label>
-            <input id="edit-asset-warranty" type="date" value={warrantyExpiryDate} onChange={(e) => setWarrantyExpiryDate(e.target.value)} className={inputCls} />
-          </div>
+            <div>
+              <label htmlFor="edit-asset-warranty" className="block font-semibold text-text-secondary mb-1">{tEdit('WARRANTY_EXPIRY_LABEL')}</label>
+              <input id="edit-asset-warranty" type="date" min={asset.purchaseDate ? asset.purchaseDate.slice(0, 10) : undefined} value={warrantyExpiryDate} onChange={(e) => setWarrantyExpiryDate(e.target.value)} className={inputCls} />
+            </div>
           <div>
             <label htmlFor="edit-asset-notes" className="block font-semibold text-text-secondary mb-1">{tEdit('NOTES_LABEL')}</label>
             <textarea id="edit-asset-notes" rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-lg border border-border bg-input p-2.5 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />

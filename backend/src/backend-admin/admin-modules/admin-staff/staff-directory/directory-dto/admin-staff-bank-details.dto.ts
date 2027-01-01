@@ -34,7 +34,7 @@ export class AdminStaffBankDetailsDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  @Matches(/^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32}$/, {
+  @Matches(/^(?:$|[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,32})$/, {
     message: 'upiId must be a valid UPI ID (e.g. name@bank)',
   })
   upiId?: string;

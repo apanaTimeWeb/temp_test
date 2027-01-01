@@ -56,6 +56,9 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
   };
 
   const handleShareWhatsApp = () => {
+    const lateFeeVal = payment.lateFee ?? 0;
+    const baseLine = lateFeeVal > 0 ? `Base Fee: ${formatAdminFinanceApiAmount(payment.amount, currencyCode, payment.amountUnit ?? 'major')}\nLate Fee: ${formatAdminFinanceApiAmount(lateFeeVal, currencyCode, payment.amountUnit ?? 'major')}\n` : '';
+    const gstSplitLine = calcs.gstAmount > 0 ? `CGST (${calcs.cgstRatePercent}%): ${formatPart(calcs.cgst)}\nSGST (${calcs.sgstRatePercent}%): ${formatPart(calcs.sgst)}\n` : '';
     const text =
       `*SMART LIBRARY - TAX INVOICE*\n` +
       `---------------------------------\n` +
@@ -66,8 +69,10 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
       `Smart ID: ${payment.smartId}\n` +
       `Branch: ${payment.branch || '—'}\n` +
       `---------------------------------\n` +
+      baseLine +
       `Taxable Value: ${formatPart(calcs.taxableAmount)}\n` +
-      `GST (${calcs.gstRatePercent}%): ${formatPart(calcs.gstAmount)}\n` +
+      gstSplitLine +
+      `Total GST (${calcs.gstRatePercent}%): ${formatPart(calcs.gstAmount)}\n` +
       `*Grand Total: ${formattedAmount}*\n` +
       `Mode: ${payment.mode.toUpperCase()}\n` +
       (payment.txnId ? `Txn ID: ${payment.txnId}\n` : '') +

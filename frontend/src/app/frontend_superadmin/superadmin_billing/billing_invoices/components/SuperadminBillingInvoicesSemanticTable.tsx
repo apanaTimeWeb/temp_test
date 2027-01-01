@@ -45,7 +45,7 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
         <div className="flex justify-end border-b border-border bg-surface-zebra p-3">
           <label className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
             <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
-            <input maxLength={100}
+            <input id="sup-billing-invoices-semantic-table-filter-text" name="sup-billing-invoices-semantic-table-filter-text" maxLength={100}
               type="search"
               value={filterText}
               onChange={(event) => {

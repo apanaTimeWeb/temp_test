@@ -163,17 +163,17 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           <div className="relative flex-1 min-w-0 w-full sm:min-w-52 max-w-md">
             <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+            <input id="adm-staff-directory-manager-table-search" name="adm-staff-directory-manager-table-search" maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
           </div>
           {onDateFromChange && onDateToChange && (
             <div className="flex flex-wrap items-center gap-2">
               <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
                 <span>From</span>
-                <input type="date" data-testid="admin_staff_directory-date-from" value={dateFrom} onChange={(e) => { onDateFromChange(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input id="adm-staff-directory-manager-table-date-from" name="adm-staff-directory-manager-table-date-from" type="date" data-testid="admin_staff_directory-date-from" value={dateFrom} onChange={(e) => { onDateFromChange(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </label>
               <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
                 <span>To</span>
-                <input type="date" data-testid="admin_staff_directory-date-to" value={dateTo} onChange={(e) => { onDateToChange(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input id="adm-staff-directory-manager-table-date-to" name="adm-staff-directory-manager-table-date-to" type="date" data-testid="admin_staff_directory-date-to" value={dateTo} onChange={(e) => { onDateToChange(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </label>
               {(dateFrom || dateTo) && (
                 <button type="button" onClick={() => { onDateFromChange(''); onDateToChange(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">Clear Dates</button>

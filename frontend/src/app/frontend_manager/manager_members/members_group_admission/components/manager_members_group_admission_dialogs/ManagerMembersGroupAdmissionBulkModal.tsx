@@ -9,6 +9,9 @@ import type { GroupStudentEntry as ManualGroupStudentEntry } from '@/app/fronten
 import { parseManagerGroupAdmissionCsv } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
 import { Armchair, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+
+const maskPreviewPhone = (raw: string) => { const d = raw.replace(/\D/g, ''); return d.length >= 5 ? `${d.slice(0, 2)}••• ••${d.slice(-3)}` : '••••'; };
+const maskPreviewEmail = (raw: string) => { const [u, dom] = raw.split('@'); return u && dom ? `${u.slice(0, 2)}•••@${dom}` : '•••'; };
 import { toast } from '@/lib/toast';
 
 interface BulkParsedCsvRow {
@@ -257,8 +260,8 @@ export function ManagerMembersGroupAdmissionBulkModal({
                   {parsedRows.slice(0, 10).map((row) => (
                     <tr key={`${row.id}-${row.phone || row.name}`} className="border-b border-border last:border-0">
                       <td className="p-2 font-medium">{row.name}</td>
-                      <td className="p-2 font-mono">{row.phone}</td>
-                      <td className="p-2">{row.email}</td>
+                      <td className="p-2 font-mono">{row.phone ? maskPreviewPhone(row.phone) : '—'}</td>
+                      <td className="p-2">{row.email ? maskPreviewEmail(row.email) : '—'}</td>
                       <td className="p-2">{row.plan || bulkMeta.planName || '—'}</td>
                       <td className="p-2">{row.shift}</td>
                       <td className="p-2 font-mono text-primary-text font-bold flex items-center gap-1.5">

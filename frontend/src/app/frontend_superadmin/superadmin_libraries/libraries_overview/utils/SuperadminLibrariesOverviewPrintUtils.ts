@@ -7,6 +7,11 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
  */
 const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
+const formatMoney = (amount: number, currency = 'INR') => {
+  const code = (currency || 'INR').trim().toUpperCase();
+  try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: code, maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount); } catch { return `${code} ${amount.toLocaleString('en-IN')}`; }
+};
+
 export function printSuperadminLibrariesRoster(
   libraries: SuperadminLibrariesLibrary[],
   title = 'Registered Facilities Directory'
@@ -15,7 +20,9 @@ export function printSuperadminLibrariesRoster(
   if (!printWindow) return;
   printWindow.opener = null;
 
-  const totalRev = libraries.reduce((sum, l) => sum + (l.revenue || 0), 0);
+  const revByCurrency = new Map<string, number>();
+  for (const l of libraries) revByCurrency.set((l.currency || 'INR').trim().toUpperCase(), (revByCurrency.get((l.currency || 'INR').trim().toUpperCase()) ?? 0) + (l.revenue || 0));
+  const totalRevText = revByCurrency.size === 0 ? formatMoney(0, 'INR') : Array.from(revByCurrency.entries()).map(([cur, amt]) => formatMoney(amt, cur)).join(' + ');
   const totalStudents = libraries.reduce((sum, l) => sum + (l.students || 0), 0);
   const totalBranches = libraries.reduce((sum, l) => sum + (l.branches || 0), 0);
 
@@ -29,7 +36,7 @@ export function printSuperadminLibrariesRoster(
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: right; font-size: 10px; font-weight: 600;">${lib.students?.toLocaleString() ?? 0}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: rgb(224, 231, 255); color: rgb(55, 48, 163);">${escapeHtml(lib.plan)}</span></td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${lib.status === 'Active' ? 'rgb(220, 252, 231); color: rgb(21, 128, 61);' : 'rgb(254, 243, 199); color: rgb(180, 83, 9);'}">${escapeHtml(lib.status)}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: 700; font-size: 10px; color: rgb(5, 150, 105);">₹${lib.revenue?.toLocaleString('en-IN') ?? 0}</td>
+      <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: 700; font-size: 10px; color: rgb(5, 150, 105);">${escapeHtml(formatMoney(lib.revenue ?? 0, lib.currency))}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-size: 9.5px;">${escapeHtml(lib.owner)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-size: 9px; color: rgb(71, 85, 105); word-break: break-all;">${escapeHtml(lib.email)}<br/><span style="color:rgb(2, 132, 199);font-weight:600;">${escapeHtml(lib.phone || '')}</span></td>
     </tr>`
@@ -78,7 +85,7 @@ export function printSuperadminLibrariesRoster(
         <div class="kpi"><span class="kpi-label">Facilities:</span><span class="kpi-val">${libraries.length}</span></div>
         <div class="kpi"><span class="kpi-label">Branches:</span><span class="kpi-val">${totalBranches}</span></div>
         <div class="kpi"><span class="kpi-label">Students:</span><span class="kpi-val">${totalStudents.toLocaleString()}</span></div>
-        <div class="kpi"><span class="kpi-label">Monthly MRR:</span><span class="kpi-val" style="color:rgb(5, 150, 105);">₹${totalRev.toLocaleString('en-IN')}</span></div>
+        <div class="kpi"><span class="kpi-label">Monthly MRR:</span><span class="kpi-val" style="color:rgb(5, 150, 105);">${escapeHtml(totalRevText)}</span></div>
       </div>
       <table>
         <thead>

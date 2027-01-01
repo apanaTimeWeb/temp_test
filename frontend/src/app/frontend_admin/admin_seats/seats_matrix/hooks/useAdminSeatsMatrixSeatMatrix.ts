@@ -75,6 +75,10 @@ export function useAdminSeatMatrixSeatMatrix() {
           expiry: typeof item.expiry === 'string' ? item.expiry : undefined,
           branchId: typeof record.branchId === 'string' ? record.branchId : undefined,
           branchName: typeof record.branchName === 'string' ? record.branchName : undefined,
+          shiftAllocations:
+            record.shiftAllocations && typeof record.shiftAllocations === 'object' && !Array.isArray(record.shiftAllocations)
+              ? (record.shiftAllocations as AdminSeatMatrixSeatMatrixViewModel['shiftAllocations'])
+              : undefined,
         };
       });
     },

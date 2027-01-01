@@ -9,6 +9,10 @@ import { useManagerSeatsMatrix } from '@/app/frontend_manager/manager_seats_shif
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { sanitizeManagerSeatMatrixCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixCsv';
 import { formatMatrixLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
+import {
+  getDistinctSeatOccupants,
+  seatMatchesSearchQuery,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixOccupants';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -63,23 +67,23 @@ export function ManagerSeatsMatrixClient() {
   // Unified filtered seats for BOTH Table View and Grid View
   const filteredSeats = useMemo(() => {
     return visible.filter((seat) => {
-      // 1. Search Query filter (ID, Student Name, Smart ID, Shift)
-      const q = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        q === '' ||
-        seat.id.toLowerCase().includes(q) ||
-        `s-${seat.id}`.toLowerCase().includes(q) ||
-        (seat.student && seat.student.toLowerCase().includes(q)) ||
-        (seat.smartId && seat.smartId.toLowerCase().includes(q)) ||
-        (seat.shift && seat.shift.toLowerCase().includes(q));
+      // 1. Search Query filter (ID, ALL occupants' Student Names, Smart IDs, Shifts)
+      const matchesSearch = seatMatchesSearchQuery(seat, searchQuery);
 
       // 2. Status filter
       const matchesStatus = statusFilter === 'all' || seat.status === statusFilter;
 
-      // 3. Gender filter
+      // 3. Gender filter (checks all distinct occupants on shared seats)
+      const occupants = getDistinctSeatOccupants(seat);
       const matchesGender =
         genderFilter === 'all' ||
-        (statusFilter === 'free' ? true : seat.student ? seat.studentGender === genderFilter : false);
+        (statusFilter === 'free'
+          ? true
+          : occupants.length > 0
+            ? occupants.some((occ) => occ.studentGender === genderFilter)
+            : seat.student
+              ? seat.studentGender === genderFilter
+              : false);
 
       // 4. Zone / Hall filter (AC Hall A, AC Hall B, Silent Zone, Girls Cabin)
       const matchesZone =
@@ -151,15 +155,24 @@ export function ManagerSeatsMatrixClient() {
 
   const handleExportCsv = () => {
     const headers = ['Seat No', 'Wing / Hall', 'Shift', 'Status', 'Assigned Student', 'Smart ID', 'Gender'];
-    const rows = filteredTableSeats.map((s) => [
-      sanitizeManagerSeatMatrixCsvCell(s.id),
-      sanitizeManagerSeatMatrixCsvCell(s.wing ?? ''),
-      sanitizeManagerSeatMatrixCsvCell(s.shift ?? activeTab),
-      sanitizeManagerSeatMatrixCsvCell(s.status),
-      sanitizeManagerSeatMatrixCsvCell(s.student ?? '—'),
-      sanitizeManagerSeatMatrixCsvCell(s.smartId ?? '—'),
-      sanitizeManagerSeatMatrixCsvCell(s.studentGender ?? '—'),
-    ]);
+    const rows = filteredTableSeats.map((s) => {
+      const occupants = getDistinctSeatOccupants(s);
+      const studentText = occupants.length > 1
+        ? occupants.map((o) => `${o.student} (${o.shifts.join(' + ') || '—'})`).join('; ')
+        : (s.student ?? '—');
+      const smartIdText = occupants.length > 1
+        ? occupants.map((o) => o.smartId ?? '—').join('; ')
+        : (s.smartId ?? '—');
+      return [
+        sanitizeManagerSeatMatrixCsvCell(s.id),
+        sanitizeManagerSeatMatrixCsvCell(s.wing ?? ''),
+        sanitizeManagerSeatMatrixCsvCell(s.shift ?? activeTab),
+        sanitizeManagerSeatMatrixCsvCell(s.status),
+        sanitizeManagerSeatMatrixCsvCell(studentText),
+        sanitizeManagerSeatMatrixCsvCell(smartIdText),
+        sanitizeManagerSeatMatrixCsvCell(s.studentGender ?? '—'),
+      ];
+    });
     const blob = new Blob([[headers.join(','), ...rows.map((r) => r.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = Object.assign(document.createElement('a'), { href: url, download: `seat_matrix_${formatMatrixLocalIsoDate()}.csv` });

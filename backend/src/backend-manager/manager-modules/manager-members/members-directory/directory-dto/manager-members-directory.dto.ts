@@ -25,6 +25,7 @@ function normalizeUpper(value: unknown): unknown {
 
 export class ManagerMembersDirectoryListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() includeMemberId?: string;
   @ApiPropertyOptional({ enum: [...MANAGER_MEMBERS_DIRECTORY_STATUSES, 'ALL'] })
   @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn([...MANAGER_MEMBERS_DIRECTORY_STATUSES, 'ALL']) status?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX })
@@ -69,8 +70,8 @@ export class UpdateManagerMemberProfileDto {
   @ApiPropertyOptional() @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsDateString() expiryDate?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.CATEGORY_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.CATEGORY_MAX) type?: string;
-  @ApiPropertyOptional({ maxLength: 120 })
-  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) shift?: string;
+  @ApiPropertyOptional({ maxLength: 255 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) shift?: string;
   @ApiPropertyOptional({ maxLength: 32 })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(32) seat?: string;
   @ApiPropertyOptional({ maxLength: 32 })

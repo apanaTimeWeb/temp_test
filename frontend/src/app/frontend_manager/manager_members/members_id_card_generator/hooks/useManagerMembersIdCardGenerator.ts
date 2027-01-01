@@ -110,7 +110,9 @@ export function useSelectedIdCardWifiPassword(selected: { id: string; status: st
           setCache((prev) => ({ ...prev, [selected.id]: detail.wifiPassword as string }));
         }
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        logger.warn('Failed to fetch member Wi-Fi password for ID card', { memberId: selected.id, error: err instanceof Error ? err.message : String(err) });
+      });
     return () => { cancelled = true; };
   }, [selected, cache]);
   return cache;

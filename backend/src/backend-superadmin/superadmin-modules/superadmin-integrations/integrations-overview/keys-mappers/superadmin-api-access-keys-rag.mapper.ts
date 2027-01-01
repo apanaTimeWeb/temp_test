@@ -12,8 +12,8 @@ export class SuperadminApiAccessKeysRagMapper {
    */
   static toRagDocument(result: SuperadminApiAccessKeysApiKeyListResponseDto): string {
     const lines = result.items.map(
-      (item) =>
-        `- **${item.label}** (\`${item.keyPrefix}\`) | Library: \`${item.libraryId}\` | Status: \`${item.status}\` | Scopes: ${item.scopes.join(', ')}`,
+      (item, index) =>
+        `- **Key #${index + 1}** (\`${item.keyPrefix}\`) | Status: \`${item.status}\` | Scopes: ${item.scopes.join(', ')}`,
     );
     return ['# Superadmin API Access Keys', `- **Total Keys**: ${result.total}`, ...lines].join('\n');
   }

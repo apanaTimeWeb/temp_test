@@ -218,7 +218,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
         <div className="admin-header-branch-pill">
           <Building2 size={16} className="admin-header-branch-icon" aria-hidden="true" />
           <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
-            <SelectTrigger className="admin-header-branch-select w-36 sm:w-48 min-h-11 text-xs sm:text-sm font-semibold border-0 bg-transparent text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-none" aria-label={t('SELECT_BRANCH')}>
+            <SelectTrigger id="admin-header-branch-select" name="branchId" className="admin-header-branch-select w-36 sm:w-48 min-h-11 text-xs sm:text-sm font-semibold border-0 bg-transparent text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-none" aria-label={t('SELECT_BRANCH')}>
               <SelectValue placeholder={t('SELECT_BRANCH')} />
             </SelectTrigger>
             <SelectContent className="border border-border bg-overlay text-text-primary shadow-dialog">

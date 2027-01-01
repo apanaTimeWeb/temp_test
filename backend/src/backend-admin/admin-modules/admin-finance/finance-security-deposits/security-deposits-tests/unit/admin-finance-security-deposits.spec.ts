@@ -106,7 +106,7 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
       },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-finance-security-deposits');
-    assert.equal(rag[0].title, DEPOSIT_ID);
+    assert.equal(rag[0].title, 'admin-finance-security-deposits-0');
     for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'collectedBy', 'transactionRef', 'transaction_ref', 'beneficiaryAccount', 'beneficiary_account']) {
       assert.equal(k in rag[0].metadata, false);
     }

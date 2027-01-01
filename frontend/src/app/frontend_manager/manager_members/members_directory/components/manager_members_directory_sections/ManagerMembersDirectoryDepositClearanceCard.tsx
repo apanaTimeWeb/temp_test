@@ -31,7 +31,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
             <span className="text-xs text-text-secondary block">
               {depositInfo.status === 'Refunded'
                 ? 'Security deposit is already refunded. Safe to graduate without outstanding financial dues.'
-                : 'No active held security deposit on record. Locker & account clearance verified.'}
+                : 'No active held security deposit on record.'}
             </span>
           </div>
         </div>
@@ -47,7 +47,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
             <ExternalLink size={10} />
           </a>
           <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
-            Clearance Verified
+            No Held Deposit
           </span>
         </div>
       </div>

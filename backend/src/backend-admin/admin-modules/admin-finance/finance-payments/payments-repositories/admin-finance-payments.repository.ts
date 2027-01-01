@@ -10,8 +10,10 @@ import {
   findPaymentStatus,
   memberExistsForBranch,
   queryManagerFinesAndWaivers,
+  queryPaymentMemberOptions,
   queryPaymentsByLibraryId,
   type AdminFineWaiverOverviewRow,
+  type AdminPaymentMemberOptionRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-read.repository.js';
 import {
   insertPaymentAndSyncLedger,
@@ -46,6 +48,15 @@ export class AdminFinancePaymentsRepository {
     search?: string,
   ): Promise<{ items: AdminFinancePaymentDomain[]; total: number }> {
     return queryPaymentsByLibraryId(manager, this.mapper, libraryId, branchId, status, mode, page, limit, search);
+  }
+
+  listMemberOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    search?: string,
+  ): Promise<AdminPaymentMemberOptionRow[]> {
+    return queryPaymentMemberOptions(manager, libraryId, branchId, search);
   }
 
   listFinesAndWaivers(

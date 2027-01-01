@@ -175,7 +175,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
               </button>
               <button
                 type="submit"
-                disabled={!isMatch || !isValid || isSubmitting}
+                disabled={isSubmitting}
                 className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-danger bg-danger hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-card motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />

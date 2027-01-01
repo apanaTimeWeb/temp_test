@@ -145,9 +145,18 @@ export class ManagerMembersDirectoryService {
     }));
   }
 
-  async getEditOptions(libraryId?: string, branchId?: string, actor: ManagerDirectoryActorContext = {}): Promise<ApiSuccess<ManagerDirectoryEditOptions>> {
+  async downloadMemberPhoto(libraryId: string | undefined, id: string, actor: ManagerDirectoryActorContext = {}): Promise<{ buffer: Buffer; mimeType: string; fileName: string }> {
+    const validLibraryId = assertDirUuid(libraryId, 'libraryId');
+    const validId = assertDirUuid(id, 'id');
+    const scopedActor: ManagerDirectoryActorContext = { ...actor, actorBranchId: resolveScopedDirBranch(undefined, actor) };
+    const ds = assertDirDb(this.dataSource);
+    return runDirOp(() => this.readRepo.readMemberPhoto(ds.manager, validLibraryId, validId, scopedActor));
+  }
+
+  async getEditOptions(libraryId?: string, branchId?: string, actor: ManagerDirectoryActorContext = {}, includeMemberId?: string): Promise<ApiSuccess<ManagerDirectoryEditOptions>> {
     const validLibraryId = assertDirUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedDirBranch(branchId, actor);
+    const validIncludeId = includeMemberId ? assertDirUuid(includeMemberId, 'includeMemberId') : undefined;
     const ds = assertDirDb(this.dataSource);
     return runDirOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
@@ -155,7 +164,7 @@ export class ManagerMembersDirectoryService {
       }
       return {
         success: true, message: MANAGER_MEMBERS_DIRECTORY_MESSAGES.EDIT_OPTIONS_LOADED,
-        data: await this.readRepo.getEditOptions(ds.manager, validLibraryId, scopedBranchId),
+        data: await this.readRepo.getEditOptions(ds.manager, validLibraryId, scopedBranchId, validIncludeId),
         requestId: resolveDirRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

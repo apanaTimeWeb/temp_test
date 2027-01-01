@@ -113,8 +113,8 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     const csv = await new ManagerFinanceSubscriptionsService(dsCsv, readRepo, repo).exportCsv(LIB_ID, {}, {});
     assert.equal(csv.data.filename, 'manager-subscriptions-2026-12-21.csv');
     assert.match(csv.data.csv, /"'\+CMD\(\)"/);
-    assert.match(csv.data.csv, /Total \(INR\),Paid \(INR\),Due \(INR\)/);
-    assert.match(csv.data.csv, /,1000\.00,1000\.00,0\.00,/);
+    assert.match(csv.data.csv, /Total,Paid,Due,Currency/);
+    assert.match(csv.data.csv, /,1000\.00,1000\.00,0\.00,"INR"/);
 
     await assert.rejects(() => new ManagerFinanceSubscriptionsService(undefined, readRepo, repo).listSubscriptions(LIB_ID, {}), ManagerFinanceSubscriptionsDatabaseUnavailableException);
     await assert.rejects(() => new ManagerFinanceSubscriptionsService(makeDs(() => { throw new Error('db fail'); }), readRepo, repo).listSubscriptions(LIB_ID, {}), ManagerFinanceSubscriptionsTransactionFailedException);
@@ -159,6 +159,7 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
       if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
       if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, name: 'Gold', price_minor_text: '120000', duration_days: 30, currency: 'INR', status: 'ACTIVE', branch_applicability: 'ALL' }];
+      if (sql.includes('FROM public.admin_daily_settlements')) return [];
       return [sampleSqlRow({ startDate: '2026-01-31', endDate: '2026-02-28' })];
     });
     await repo.renewSubscription(dsRenew.manager, LIB_ID, SUB_ID, { months: 1, amountPaidMinor: 100000, discountMinor: 20000, paymentMode: 'BANK', referenceNo: 'TXN-1', businessDate: '2026-01-10' }, { actorId: ACTOR_ID, actorBranchId: BR_A });

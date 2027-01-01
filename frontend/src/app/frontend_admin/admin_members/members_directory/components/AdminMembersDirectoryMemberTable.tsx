@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminMembersMemberTable component owned by admin_members.
 
+import { AdminMembersDirectoryAvatar } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryAvatar';
 import AdminMembersDirectoryMemberMobileCards from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberMobileCards';
 import { AdminMembersDirectoryMemberTableToolbar } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberTableToolbar';
 import { AdminMembersDirectoryTablePagination } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryTablePagination';
@@ -199,6 +200,8 @@ export default function AdminMembersMemberTable({
                   {onToggleSelectAll && (
                     <th scope="col" className="w-10 px-4 py-3">
                       <input
+                        id="admin-dir-select-all"
+                        name="selectAllMembers"
                         type="checkbox"
                         className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
                         checked={searchedMembers.length > 0 && searchedMembers.every((m) => selectedIds.includes(m.id))}
@@ -222,6 +225,8 @@ export default function AdminMembersMemberTable({
                     {onToggleSelectAll && (
                       <td className="w-10 px-4 py-3">
                         <input
+                          id={`admin-dir-select-${member.id}`}
+                          name={`selectMember_${member.id}`}
                           type="checkbox"
                           className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
                           checked={selectedIds.includes(member.id)}
@@ -232,8 +237,8 @@ export default function AdminMembersMemberTable({
                     )}
                     <th scope="row" className="px-4 py-3 font-medium text-text-primary">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl border border-border-focus bg-primary-subtle flex items-center justify-center shrink-0 font-bold text-xs text-primary-text">
-                          {member.name.trim().slice(0, 2).toUpperCase() || 'ST'}
+                        <div className="w-8 h-8 rounded-xl border border-border-focus bg-primary-subtle overflow-hidden flex items-center justify-center shrink-0 font-bold text-xs text-primary-text">
+                          <AdminMembersDirectoryAvatar photoUrl={member.photoUrl} name={member.name} sizePx={32} className="w-8 h-8 flex items-center justify-center" />
                         </div>
                         <div>
                           <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-start block" onClick={() => onSelectMember(member)}>

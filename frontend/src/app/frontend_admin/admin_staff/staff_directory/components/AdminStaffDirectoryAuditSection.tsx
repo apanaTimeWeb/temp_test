@@ -63,7 +63,7 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-56 flex-1 sm:flex-initial max-w-sm">
             <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-            <input
+            <input id="adm-staff-directory-audit-section-activity-search-query" name="adm-staff-directory-audit-section-activity-search-query"
               maxLength={100}
               type="text"
               value={activitySearchQuery}
@@ -78,11 +78,11 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
           </div>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>From</span>
-            <input type="date" data-testid="admin_staff_directory-activity-date-from" aria-label="Filter activity date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setActivityPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+            <input id="adm-staff-directory-audit-section-date-from" name="adm-staff-directory-audit-section-date-from" type="date" data-testid="admin_staff_directory-activity-date-from" aria-label="Filter activity date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setActivityPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>To</span>
-            <input type="date" data-testid="admin_staff_directory-activity-date-to" aria-label="Filter activity date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setActivityPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+            <input id="adm-staff-directory-audit-section-date-to" name="adm-staff-directory-audit-section-date-to" type="date" data-testid="admin_staff_directory-activity-date-to" aria-label="Filter activity date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setActivityPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
           </label>
           {(dateFrom || dateTo) && (
             <button type="button" data-testid="admin_staff_directory-activity-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setActivityPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 export function AdminAccountsExpensesHeaderSection({
   onAddExpense,
   canMutate,
+  manageCategoriesSlot,
 }: AdminAccountsExpensesHeaderSectionProps) {
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
@@ -27,6 +28,7 @@ export function AdminAccountsExpensesHeaderSection({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {manageCategoriesSlot}
           <button
             type="button"
             onClick={() => window.print()}

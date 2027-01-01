@@ -160,6 +160,7 @@ describe('Admin Staff Directory Roster & Matrix Controls', () => {
       phone: '+91 9876543210',
       branchId: 'branch-1',
       initialStatus: 'Active' as const,
+      upiId: 'rohan@okaxis',
     };
 
     expect(schema.safeParse({ ...basePayload, passwordSetup: 'auto' }).success).toBe(true);

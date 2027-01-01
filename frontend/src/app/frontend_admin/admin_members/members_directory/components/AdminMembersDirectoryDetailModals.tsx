@@ -75,7 +75,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div>
                   <p className="text-sm font-bold text-text-primary">{member.name}</p>
                   <p className="text-xs text-text-secondary font-mono mt-0.5">{previewDoc.number}</p>
-                  <p className="text-xs text-success-text font-semibold mt-1">✓ {previewDoc.note || 'Government Identity Verified by Desk Manager'}</p>
+                  <p className="text-xs text-text-secondary font-medium mt-1">{previewDoc.note || 'Uploaded document preview'}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary pt-2">

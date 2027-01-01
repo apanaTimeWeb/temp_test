@@ -220,7 +220,17 @@ export default function ManagerSettingsBranchInfoPage() {
               setShowPagePassword(next);
             }}
             copiedKey={copiedKey}
-            onCopy={(text, label, key) => void copyToClipboard(text, label, key)}
+            onCopy={(text, label, key) => {
+              if (key === 'card_pwd' && !text && hasWifiPassword) {
+                void (async () => {
+                  const res = await revealWifiCredentials();
+                  const revealed = typeof res.data?.wifiPassword === 'string' ? res.data.wifiPassword : '';
+                  if (revealed) await copyToClipboard(revealed, label, key);
+                })();
+                return;
+              }
+              void copyToClipboard(text, label, key);
+            }}
             onOpenModal={() => {
               void revealWifiCredentials();
               setIsWifiModalOpen(true);

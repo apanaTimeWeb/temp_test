@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Query controller for member directory, options, ledger, and profile with RAG projection (Rule 48).
 // FLOW: HTTP request -> AdminMembersDirectoryQueryController -> AdminMembersDirectoryService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Res, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -82,6 +83,26 @@ export class AdminMembersDirectoryQueryController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminMemberLedgerDomain>> {
     return this.service.getMemberLedger(libraryId, id, tenantContext?.branchId);
+  }
+
+  @Get(':id/photo')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Download private member avatar photo' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  async downloadMemberPhoto(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadMemberPhoto(libraryId, id, tenantContext?.branchId);
+    const safeName = file.fileName.replaceAll(/[\r\n"\\]/g, '_').trim().slice(0, 120) || 'photo';
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
+    res.send(file.buffer);
   }
 
   @Get(':id')

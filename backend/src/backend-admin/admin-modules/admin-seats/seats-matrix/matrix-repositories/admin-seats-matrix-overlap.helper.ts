@@ -77,15 +77,32 @@ export async function assertMatrixSeatShiftAvailable(
   )) as Array<{ name?: string; start_time?: string | null; end_time?: string | null }>;
   const reqShift = reqRows[0];
   const reqIsFullDay = isFullDayShiftName(reqShift?.name);
+  const allOccShiftIds = Array.from(
+    new Set(
+      occRows.flatMap((occ) => [occ.shift_id, ...(occ.extra_ids ?? [])]).filter(Boolean) as string[],
+    ),
+  );
+  const shiftMetaRows = allOccShiftIds.length > 0
+    ? ((await manager.query(
+        `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+        [libraryId, branchId, allOccShiftIds],
+      )) as Array<{ id: string; name?: string | null; start_time?: string | null; end_time?: string | null }>)
+    : [];
+  const shiftMetaMap = new Map(shiftMetaRows.map((s) => [s.id.toLowerCase(), s]));
   for (const occ of occRows) {
-    const occIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]);
-    if (
-      reqIsFullDay ||
-      isFullDayShiftName(occ.shift_name) ||
-      occIds.has(shiftId) ||
-      shiftRangesOverlap(reqShift?.start_time, reqShift?.end_time, occ.start_time, occ.end_time)
-    ) {
+    const occIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean).map((x) => String(x).toLowerCase()));
+    if (reqIsFullDay || occIds.has(shiftId.toLowerCase())) {
       throw new AdminSeatsMatrixConflictException('Seat is already occupied for the selected or overlapping shift');
+    }
+    for (const occShiftId of occIds) {
+      const meta = shiftMetaMap.get(occShiftId);
+      const occName = meta?.name ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.shift_name : null);
+      const occStart = meta?.start_time ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.start_time : null);
+      const occEnd = meta?.end_time ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.end_time : null);
+      if (isFullDayShiftName(occName) || shiftRangesOverlap(reqShift?.start_time, reqShift?.end_time, occStart, occEnd)) {
+        throw new AdminSeatsMatrixConflictException('Seat is already occupied for the selected or overlapping shift');
+      }
     }
   }
 }

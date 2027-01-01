@@ -195,7 +195,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
                 />
               </div>
               {watchedLocker && (
-                <input
+                <input id="man-members-new-admission-admission-enroll-selected-locker-monthly-pric" name="man-members-new-admission-admission-enroll-selected-locker-monthly-pric"
                   type="text"
                   readOnly
                   aria-label="Selected locker monthly price"

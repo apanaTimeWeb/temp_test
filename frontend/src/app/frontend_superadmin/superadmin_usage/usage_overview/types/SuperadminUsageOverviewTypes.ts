@@ -59,7 +59,7 @@ export interface LibraryUsageRecord {
   memberUsage: ResourceMetric;        // 4. Member Usage (Allowed vs Current)
   seatUsage?: ResourceMetric;         // Enforced Seat Usage (Live DB vs Plan Limit)
   lockerUsage?: ResourceMetric;       // Enforced Locker Usage (Live DB vs Plan Limit)
-  storageUsage: ResourceMetric;       // 5. Storage Usage (Plan Quota Only)
+  storageUsage: ResourceMetric;       // 5. Storage Usage (Live disk bytes vs plan cap)
   fileUploadUsage: FileUploadMetric;  // 6. File Uploads (Number and Size)
   smsUsage: ResourceMetric;           // 7. SMS Usage (Credits Consumed vs Limit)
   whatsappUsage: ResourceMetric;      // 8. WhatsApp Usage (Credits Consumed vs Limit)

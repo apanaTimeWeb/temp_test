@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for graduated/alumni member records (Rule 39A).
 // FLOW: repositories -> ManagerMembersAlumniRecordEntity -> table manager_alumni_records
 
-import { Check, Column, Entity, Index, Unique } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
@@ -23,7 +23,7 @@ export enum ManagerAlumniDepositStatus {
  * TENANT_DB schema for library alumni achievements & exit settlement snapshots.
  */
 @Entity('manager_alumni_records')
-@Unique('UQ_mgr_alumni_gym_member', ['libraryId', 'memberId'])
+@Index('UQ_mgr_alumni_gym_member_active', ['libraryId', 'memberId'], { unique: true, where: 'deleted_at IS NULL' })
 @Index('IDX_mgr_alumni_gym_br_status', ['libraryId', 'branchId', 'currentStatus'])
 @Check('CHK_mgr_alumni_dep_nonneg', 'deposit_amount_minor >= 0')
 export class ManagerMembersAlumniRecordEntity extends BaseBranchScopedEntity {

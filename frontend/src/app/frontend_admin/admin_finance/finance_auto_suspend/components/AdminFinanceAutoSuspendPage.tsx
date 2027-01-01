@@ -106,10 +106,10 @@ export function AdminFinanceAutoSuspendPage() {
     [t],
   );
   const shiftOptions = useMemo(() => {
-    const base = new Set(['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day']);
+    const base = new Set<string>();
     for (const s of suspended) if (s.shift && s.shift !== '—') base.add(s.shift);
     if (shiftFilter !== 'all' && shiftFilter.trim()) base.add(shiftFilter);
-    return Array.from(base);
+    return Array.from(base).sort((a, b) => a.localeCompare(b));
   }, [suspended, shiftFilter]);
 
   const { filtered, sortedRows } = useMemo(

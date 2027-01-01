@@ -1,7 +1,7 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-assets-maintenance (Rule 117).
 // FLOW: ManagerAssetsMaintenanceQueryController -> manager-assets-maintenance-rag.mapper.ts -> sanitized RAG output
 
-import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerAssetsMaintenanceRagDocument {
   readonly id: string;
@@ -11,9 +11,13 @@ export interface ManagerAssetsMaintenanceRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryId', 'library_id', 'branchId', 'branch_id', 'assetId', 'expenseId',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'branchname', 'branch_name', 'assetid', 'asset_id', 'expenseid', 'expense_id',
+  'vendorname', 'vendor_name', 'vendorcontact', 'vendor_contact',
+  'technicianname', 'technician_name', 'technicianphone', 'technician_phone',
+  'reportedby', 'reported_by', 'issue', 'notes', 'remarks', 'resolutionnotes', 'resolution_notes',
 ]);
 
 /**
@@ -21,16 +25,13 @@ const PII_KEYS = new Set([
  */
 export function mapManagerAssetsMaintenanceToRag(item: unknown, index = 0): ManagerAssetsMaintenanceRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
-  }
-  const id = typeof rec.id === 'string' ? rec.id : `manager-assets-maintenance-${String(index)}`;
-  const title =
-    (typeof rec.assetName === 'string' && rec.assetName) ||
+  const lowerKeys = new Set(Array.from(PII_KEYS_LOWER, (x) => x.toLowerCase()));
+  const metadata = scrubRagPayload(rec, 5, lowerKeys) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `manager-assets-maintenance-${String(index)}`);
+  const title = redactRagInlinePii((typeof rec.assetName === 'string' && rec.assetName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.assetCode === 'string' && rec.assetCode) ||
-    id;
+    id);
   const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,

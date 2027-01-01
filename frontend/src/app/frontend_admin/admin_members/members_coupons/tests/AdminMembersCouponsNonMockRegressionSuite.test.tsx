@@ -67,16 +67,17 @@ describe("Consolidated: AdminMembersCouponsRegressionSuite", () => {
             });
         });
         describe('coupon discount and expiry boundaries', () => {
-            const base = { code: 'TEST', maxUses: '1', expiry: '2024-02-29' };
-            it('accepts 100 percent and rejects percentage discounts above 100', () => {
-                expect(englishSchema.safeParse({ ...base, type: 'Percent', discount: '100' }).success).toBe(true);
+            const base = { code: 'TEST', maxUses: '1', expiry: '2028-02-29' };
+            it('accepts up to 99.99 percent and rejects 100 percent or above', () => {
+                expect(englishSchema.safeParse({ ...base, type: 'Percent', discount: '99.99' }).success).toBe(true);
+                expect(englishSchema.safeParse({ ...base, type: 'Percent', discount: '100' }).success).toBe(false);
                 expect(englishSchema.safeParse({ ...base, type: 'Percent', discount: '100.01' }).success).toBe(false);
                 expect(englishSchema.safeParse({ ...base, type: 'Percent', discount: '150' }).success).toBe(false);
                 expect(englishSchema.safeParse({ ...base, type: 'Flat', discount: '-1' }).success).toBe(false);
             });
             it('rejects impossible dates and accepts a leap day', () => {
                 expect(englishSchema.safeParse({ ...base, expiry: '2026-02-30', type: 'Flat', discount: '10' }).success).toBe(false);
-                expect(englishSchema.safeParse({ ...base, expiry: '2024-02-29', type: 'Flat', discount: '10' }).success).toBe(true);
+                expect(englishSchema.safeParse({ ...base, expiry: '2028-02-29', type: 'Flat', discount: '10' }).success).toBe(true);
             });
         });
         describe('coupon date display formatting', () => {

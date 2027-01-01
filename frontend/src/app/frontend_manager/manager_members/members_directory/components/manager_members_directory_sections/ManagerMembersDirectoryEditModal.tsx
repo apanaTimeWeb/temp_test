@@ -115,6 +115,13 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, tenantScope, 
     null;
 
   const onValidSubmit = async () => {
+    const joinIso = (member.joinDate ?? '').trim().slice(0, 10);
+    const expiryIso = (formData.expiryDate ?? '').trim().slice(0, 10);
+    if (joinIso && expiryIso && expiryIso < joinIso) {
+      setError('expiryDate', { message: `Plan Expiry Date cannot be earlier than Join Date (${joinIso}).` });
+      setActiveTab('plan_status');
+      return;
+    }
     try {
       await onSave(formData);
     } catch {
@@ -215,6 +222,9 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, tenantScope, 
           <ManagerMembersDirectoryEditFormTabs
             activeTab={activeTab}
             formData={formData}
+            memberId={member.id}
+            originalSeat={member.seat}
+            originalLocker={member.locker}
             tenantScope={tenantScope}
             onChange={handleChange}
             errorId={firstError ? 'manager-edit-member-error' : undefined}

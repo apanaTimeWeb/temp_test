@@ -77,6 +77,9 @@ export function SearchableComboboxPopover({
         <div className="relative flex items-center flex-1 min-w-0">
           <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           <input
+            id="searchable-combobox-search"
+            name="comboboxSearch"
+            aria-label={searchPlaceholder || 'Search options'}
             maxLength={100}
             ref={searchInputRef}
             type="text"

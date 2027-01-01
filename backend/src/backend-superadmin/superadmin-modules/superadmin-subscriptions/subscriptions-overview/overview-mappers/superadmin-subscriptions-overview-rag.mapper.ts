@@ -33,9 +33,10 @@ export class SuperadminSubscriptionsOverviewRagMapper {
       '## Records',
     ];
 
-    for (const item of listResponse.items) {
+    for (let i = 0; i < listResponse.items.length; i += 1) {
+      const item = listResponse.items[i]!;
       lines.push(
-        `- [${item.id}] ${item.libraryName} | Plan: ${item.planName} | Cycle: ${item.displayCycle} | Status: ${item.displayStatus} | MRR: ${item.mrr} | AutoRenewal: ${item.autoRenewal}`,
+        `- [sub-${i + 1}] Plan: ${item.planName} | Cycle: ${item.displayCycle} | Status: ${item.displayStatus} | MRR: ${item.mrr} | AutoRenewal: ${item.autoRenewal}`,
       );
     }
 

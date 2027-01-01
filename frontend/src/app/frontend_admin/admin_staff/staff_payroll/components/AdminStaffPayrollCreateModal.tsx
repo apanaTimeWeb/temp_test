@@ -192,7 +192,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
           </div>
           <div className="space-y-2">
             <label htmlFor="payroll-staff-id" className="block text-xs font-semibold text-text-secondary">Staff *</label>
-            <input type="text" value={staffSearch} onChange={(e) => setStaffSearch(e.target.value)} placeholder={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} aria-label={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-xs text-text-primary placeholder:text-text-secondary" />
+            <input id="payroll-staff-search" name="payrollStaffSearch" type="text" value={staffSearch} onChange={(e) => setStaffSearch(e.target.value)} placeholder={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} aria-label={tOr('CREATE_SEARCH_STAFF', 'Search staff...')} className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-xs text-text-primary placeholder:text-text-secondary" />
             <select
               id="payroll-staff-id"
               aria-invalid={Boolean(errors.staffId)}

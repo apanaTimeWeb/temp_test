@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { X, Download, FileText, FileSpreadsheet, Printer, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
@@ -37,12 +37,30 @@ export default function SuperadminSystemHealthOverviewExportModal({
   snapshotTime,
 }: ExportModalProps) {
   const [copied, setCopied] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
       setCopied(false);
+      return;
     }
-  }, [isOpen]);
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      openerRef.current?.focus();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -80,8 +98,8 @@ export default function SuperadminSystemHealthOverviewExportModal({
   };
 
   return (
-    <ModalPortal><div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col">
+    <ModalPortal><div role="dialog" aria-modal="true" aria-labelledby="sa-health-export-title" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
+      <div ref={dialogRef} tabIndex={-1} className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col focus:outline-none">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -89,7 +107,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
               <Download size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-text-primary">Export System Health Snapshot</h2>
+              <h2 id="sa-health-export-title" className="text-base font-bold text-text-primary">Export System Health Snapshot</h2>
               <p className="text-xs text-text-secondary">Download telemetry metrics, cluster status, and audit reports</p>
             </div>
           </div>

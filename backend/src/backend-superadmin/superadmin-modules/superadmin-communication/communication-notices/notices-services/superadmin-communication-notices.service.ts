@@ -85,9 +85,9 @@ export class SuperadminCommunicationNoticesService {
       const lines = [
         '# Superadmin Communication Notices',
         ...items.map(
-          (n) => {
+          (n, i) => {
             const safeAuthor = n.postedByName && !n.postedByName.includes('@') ? n.postedByName : 'SuperAdmin';
-            return `- [${n.id}] [${n.priority}] ${n.title} (${n.category}, Valid till ${n.validTill}) | ${n.status} | Roles: ${n.targetRoles.join(',')} | Channels: ${n.deliveryChannels.join(',')} | By: ${safeAuthor}`;
+            return `- [notice-${i + 1}] [${n.priority}] ${n.title} (${n.category}, Valid till ${n.validTill}) | ${n.status} | Roles: ${n.targetRoles.join(',')} | Channels: ${n.deliveryChannels.join(',')} | By: ${safeAuthor}`;
           },
         ),
       ];

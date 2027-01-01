@@ -163,7 +163,7 @@ export function ManagerMembersDirectoryTable({
                 <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
                   {onToggleSelectOne && (
                     <th scope="col" className="px-3 py-3 w-10">
-                      <input
+                      <input id="man-members-directory-table-select-all-visible-members" name="man-members-directory-table-select-all-visible-members"
                         type="checkbox"
                         checked={allVisibleSelected}
                         onChange={() => onToggleSelectAll?.()}

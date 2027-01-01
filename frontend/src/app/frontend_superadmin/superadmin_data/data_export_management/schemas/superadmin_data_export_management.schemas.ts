@@ -10,7 +10,8 @@ export const CreateExportSchema = z.object({
   scope: z.enum(['TENANT', 'BRANCH']),
   tenantId: z.string().min(1, 'Target tenant library must be selected'),
   branchId: z.string().optional().nullable(),
-  format: z.enum(['CSV', 'JSON']),
+  format: z.enum(['XLSX', 'ZIP', 'CSV', 'JSON']),
+  includeMedia: z.boolean().optional(),
   entities: z.array(z.string()).min(1, 'At least one data entity must be selected for export'),
   reason: z.string().min(5, 'Audit reason is required for data export (min 5 characters)'),
 }).refine(
@@ -70,6 +71,8 @@ export const ExportJobResponseSchema = z.object({
   sizeBytes: z.coerce.number().nullable().optional().default(null),
   sha256Checksum: z.string().nullable().optional().default(null),
   downloadUrl: z.string().nullable().optional().default(null),
+  downloadFileName: z.string().nullable().optional().default(null),
+  includeMedia: z.boolean().optional().default(false),
   status: z.enum(['READY', 'PROCESSING', 'QUEUED', 'FAILED', 'CANCELLED']).optional().default('QUEUED'),
   progressPercent: z.coerce.number().optional().default(0),
   createdAt: z.string(),

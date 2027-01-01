@@ -6,7 +6,8 @@ import { resolveAdminFinanceRefundsErrorMessage } from '@/app/frontend_admin/adm
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { createIdempotencyKey } from '@/lib/api';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { RotateCcw, X } from 'lucide-react';
@@ -34,6 +35,13 @@ export function AdminFinanceRefundCreateModal({ isOpen, defaultBranchId, branche
   const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
   const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.id ?? '');
   const [memberId, setMemberId] = useState('');
+  const [selectedMember, setSelectedMember] = useState<{ id: string; name: string; smartId: string | null } | null>(null);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [memberOptions, setMemberOptions] = useState<Array<{ id: string; name: string; smartId: string | null }>>([]);
+  const [paymentOptions, setPaymentOptions] = useState<Array<{ id: string; label: string }>>([]);
+  const [depositOptions, setDepositOptions] = useState<Array<{ id: string; label: string }>>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [paymentId, setPaymentId] = useState('');
   const [securityDepositId, setSecurityDepositId] = useState('');
   const [refundAmount, setRefundAmount] = useState('');
@@ -46,9 +54,56 @@ export function AdminFinanceRefundCreateModal({ isOpen, defaultBranchId, branche
   useEffect(() => {
     if (isOpen) {
       setBranchId(defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? ''));
-      setMemberId(''); setPaymentId(''); setSecurityDepositId(''); setRefundAmount(''); setCurrency('INR'); setReason(''); setError(null); intentKeyRef.current = null;
+      setMemberId(''); setSelectedMember(null); setMemberSearch(''); setDebouncedSearch(''); setPaymentOptions([]); setDepositOptions([]);
+      setPaymentId(''); setSecurityDepositId(''); setRefundAmount(''); setCurrency('INR'); setReason(''); setError(null); intentKeyRef.current = null;
     }
   }, [isOpen, defaultBranchId, branches]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const tmr = window.setTimeout(() => setDebouncedSearch(memberSearch.trim()), 300);
+    return () => window.clearTimeout(tmr);
+  }, [isOpen, memberSearch]);
+
+  useEffect(() => {
+    if (!isOpen || !UUID_RE.test(branchId.trim())) { setMemberOptions([]); return; }
+    let cancelled = false;
+    setLoadingMembers(true);
+    const qs = new URLSearchParams({ branchId: branchId.trim() });
+    if (debouncedSearch) qs.set('search', debouncedSearch);
+    void apiFetch<Array<{ id: string; name: string; smartId: string | null }>>(`/api/v1/admin/finance/payments/member-options?${qs.toString()}`, { method: 'GET' })
+      .then((res) => { if (!cancelled && res.success && Array.isArray(res.data)) setMemberOptions(res.data); })
+      .finally(() => { if (!cancelled) setLoadingMembers(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, branchId, debouncedSearch]);
+
+  useEffect(() => {
+    if (!isOpen || !UUID_RE.test(branchId.trim()) || !UUID_RE.test(memberId.trim())) { setPaymentOptions([]); setDepositOptions([]); return; }
+    let cancelled = false;
+    const smart = selectedMember?.smartId?.trim() || selectedMember?.name?.trim() || '';
+    const pQs = new URLSearchParams({ branchId: branchId.trim(), limit: '50' });
+    if (smart) pQs.set('search', smart);
+    void apiFetch<Array<{ id?: string; memberId?: string; receiptNumber?: string; amount?: number; amountMinor?: number; currency?: string; currencyCode?: string; status?: string }>>(`/api/v1/admin/finance/payments?${pQs.toString()}`, { method: 'GET' })
+      .then((res) => {
+        if (cancelled || !res.success || !Array.isArray(res.data)) return;
+        const rows = res.data.filter((p) => (!p.memberId || p.memberId === memberId) && String(p.status ?? '').toUpperCase() !== 'REVERSED' && p.id);
+        setPaymentOptions(rows.map((p) => ({
+          id: String(p.id),
+          label: `${p.receiptNumber || String(p.id).slice(0, 8)} · ${p.currencyCode ?? p.currency ?? 'INR'} ${typeof p.amount === 'number' ? p.amount : (typeof p.amountMinor === 'number' ? (p.amountMinor / 100).toFixed(2) : '')}`,
+        })));
+      }).catch(() => { if (!cancelled) setPaymentOptions([]); });
+    const dQs = new URLSearchParams({ branchId: branchId.trim(), limit: '100' });
+    void apiFetch<Array<{ id?: string; memberId?: string; depositAmountMinor?: number; amountMinor?: number; depositAmount?: number; currency?: string; status?: string }>>(`/api/v1/admin/finance/security-deposits?${dQs.toString()}`, { method: 'GET' })
+      .then((res) => {
+        if (cancelled || !res.success || !Array.isArray(res.data)) return;
+        const rows = res.data.filter((d) => (!d.memberId || d.memberId === memberId) && String(d.status ?? '').toUpperCase() === 'HELD' && d.id);
+        setDepositOptions(rows.map((d) => ({
+          id: String(d.id),
+          label: `Deposit ${String(d.id).slice(0, 8)} · ${d.currency ?? 'INR'} ${typeof d.depositAmount === 'number' ? d.depositAmount : ((d.depositAmountMinor ?? d.amountMinor ?? 0) / 100).toFixed(2)}`,
+        })));
+      }).catch(() => { if (!cancelled) setDepositOptions([]); });
+    return () => { cancelled = true; };
+  }, [isOpen, branchId, memberId, selectedMember]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -94,11 +149,55 @@ export function AdminFinanceRefundCreateModal({ isOpen, defaultBranchId, branche
         <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex-1 overflow-y-auto px-6 py-4 space-y-3 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="ref-branch" className="admin-label">{t('COL_BRANCH')} *</label><select id="ref-branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className="admin-input min-h-11" required>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-            <div><label htmlFor="ref-member" className="admin-label">{tl('REF_MEMBER_UUID', 'Member UUID')} *</label><input id="ref-member" value={memberId} onChange={(e) => setMemberId(e.target.value)} maxLength={36} placeholder="xxxxxxxx-xxxx-..." className="admin-input font-mono min-h-11" required /></div>
+            <div>
+              <label htmlFor="ref-member" className="admin-label">{tl('REF_MEMBER_LABEL', 'Student / Member')} *</label>
+              <SearchableCombobox
+                id="ref-member"
+                value={memberId}
+                search={memberSearch}
+                onSearchChange={setMemberSearch}
+                onChange={(val) => {
+                  setMemberId(val);
+                  setPaymentId(''); setSecurityDepositId('');
+                  setSelectedMember(memberOptions.find((m) => m.id === val) ?? null);
+                }}
+                options={(selectedMember && !memberOptions.some((m) => m.id === selectedMember.id) ? [selectedMember, ...memberOptions] : memberOptions).map((m) => ({
+                  value: m.id,
+                  label: `${m.name}${m.smartId ? ` (${m.smartId})` : ''}`,
+                }))}
+                placeholder={loadingMembers ? 'Loading students...' : 'Select student...'}
+                searchPlaceholder="Search student name or Smart ID..."
+                countLabel="students"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label htmlFor="ref-payment" className="admin-label">{tl('REF_PAYMENT_UUID', 'Payment UUID (Fee Refund)')}</label><input id="ref-payment" value={paymentId} onChange={(e) => setPaymentId(e.target.value)} maxLength={36} className="admin-input font-mono min-h-11" /></div>
-            <div><label htmlFor="ref-deposit" className="admin-label">{tl('REF_DEPOSIT_UUID', 'Deposit UUID (Deposit Refund)')}</label><input id="ref-deposit" value={securityDepositId} onChange={(e) => setSecurityDepositId(e.target.value)} maxLength={36} className="admin-input font-mono min-h-11" /></div>
+            <div>
+              <label htmlFor="ref-payment" className="admin-label">{tl('REF_PAYMENT_LABEL', 'Payment (Fee Refund)')}</label>
+              <SearchableCombobox
+                id="ref-payment"
+                value={paymentId}
+                onChange={setPaymentId}
+                options={paymentOptions.map((p) => ({ value: p.id, label: p.label }))}
+                placeholder={memberId ? (paymentOptions.length > 0 ? 'Select payment (optional)...' : 'No active payments found') : 'Select student first'}
+                searchPlaceholder="Filter receipt..."
+                clearable={true}
+                countLabel="payments"
+              />
+            </div>
+            <div>
+              <label htmlFor="ref-deposit" className="admin-label">{tl('REF_DEPOSIT_LABEL', 'Deposit (Deposit Refund)')}</label>
+              <SearchableCombobox
+                id="ref-deposit"
+                value={securityDepositId}
+                onChange={setSecurityDepositId}
+                options={depositOptions.map((d) => ({ value: d.id, label: d.label }))}
+                placeholder={memberId ? (depositOptions.length > 0 ? 'Select deposit (optional)...' : 'No held deposits found') : 'Select student first'}
+                searchPlaceholder="Filter deposit..."
+                clearable={true}
+                countLabel="deposits"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label htmlFor="ref-amount" className="admin-label">{tl('REF_AMOUNT_LABEL', 'Refund Amount')} ({currency}) *</label><input id="ref-amount" type="number" step="0.01" min="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} className="admin-input font-mono min-h-11" required /></div>

@@ -95,6 +95,7 @@ export async function settleOpenFinesFifoTx(
   memberId: string,
   paymentId: string,
   lateFeeBig: bigint,
+  currency?: string,
 ): Promise<void> {
   if (lateFeeBig <= 0n) return;
   const openFines = (await manager.query(
@@ -105,10 +106,11 @@ export async function settleOpenFinesFifoTx(
             currency
        FROM public.manager_fines
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND ($4::text IS NULL OR UPPER(COALESCE(currency, 'INR')) = UPPER($4::text))
         AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL
       ORDER BY due_date ASC, created_at ASC, id ASC
       FOR UPDATE`,
-    [libraryId, branchId, memberId],
+    [libraryId, branchId, memberId, currency ?? null],
   )) as Array<{ id: string; amount_minor_text: string; waived_minor_text: string; paid_minor_text?: string; currency?: string }>;
 
   let remaining = lateFeeBig;

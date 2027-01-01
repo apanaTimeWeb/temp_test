@@ -55,7 +55,7 @@ export function SuperadminUsageOverviewFilters({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary" />
-          <input maxLength={100}
+          <input id="sup-usage-overview-filters-search" name="sup-usage-overview-filters-search" maxLength={100}
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -65,7 +65,7 @@ export function SuperadminUsageOverviewFilters({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <select
+          <select id="sup-usage-overview-filters-plan-tier" name="sup-usage-overview-filters-plan-tier"
             aria-label="Filter by plan tier"
             value={planTier}
             onChange={(e) => setPlanTier(e.target.value)}
@@ -79,7 +79,7 @@ export function SuperadminUsageOverviewFilters({
             ))}
           </select>
 
-          <select
+          <select id="sup-usage-overview-filters-severity" name="sup-usage-overview-filters-severity"
             aria-label="Filter by quota severity"
             value={severity}
             onChange={(e) => setSeverity(e.target.value as 'ALL' | QuotaSeverity)}

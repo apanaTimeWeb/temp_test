@@ -175,7 +175,7 @@ export function SuperadminDataExportManagementMain() {
           onResetFilters={resetFilters}
           onCancelJob={cancelExport}
           downloadingJobId={downloadingJobId}
-          onDownloadJob={(id, exportNumber, format) => { void handleDownloadExport(id, exportNumber, format); }}
+          onDownloadJob={(id, exportNumber, format, downloadFileName) => { void handleDownloadExport(id, exportNumber, format, downloadFileName); }}
         />
       </SuperadminDataExportManagementSectionBoundary>
 

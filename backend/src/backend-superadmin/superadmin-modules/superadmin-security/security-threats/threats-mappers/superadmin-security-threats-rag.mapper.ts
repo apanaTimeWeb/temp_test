@@ -22,6 +22,36 @@ function maskIp(ip: string): string {
   return '[masked-ip]';
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function scrubThreatIds<T extends Record<string, unknown>>(obj: T, index: number): T {
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === 'id') {
+      clean[key] = `threat-${index + 1}`;
+      continue;
+    }
+    if (key === 'sourceIp') {
+      clean[key] = maskIp(sanitizeCell(value));
+      continue;
+    }
+    if (key === 'targetEmail') {
+      clean[key] = value ? '[redacted]' : null;
+      continue;
+    }
+    if (/(id|by)$/i.test(key) && typeof value === 'string' && UUID_RE.test(value)) {
+      clean[key] = '[redacted-id]';
+      continue;
+    }
+    if (typeof value === 'string' && UUID_RE.test(value)) {
+      clean[key] = '[redacted-id]';
+      continue;
+    }
+    clean[key] = value;
+  }
+  return clean as T;
+}
+
 export function mapSecurityThreatsToRagMarkdown(result: SecurityThreatsListResult): {
   format: 'rag';
   markdown: string;
@@ -35,16 +65,14 @@ export function mapSecurityThreatsToRagMarkdown(result: SecurityThreatsListResul
     '| ID | Severity | Status | Source IP | Description |',
     '| --- | --- | --- | --- | --- |',
     ...result.items.map(
-      (item) =>
-        `| ${sanitizeCell(item.id)} | ${sanitizeCell(item.severity)} | ${sanitizeCell(item.status)} | ${maskIp(sanitizeCell(item.sourceIp))} | ${sanitizeCell(item.description)} |`,
+      (item, i) =>
+        `| threat-${i + 1} | ${sanitizeCell(item.severity)} | ${sanitizeCell(item.status)} | ${maskIp(sanitizeCell(item.sourceIp))} | ${sanitizeCell(item.description)} |`,
     ),
   ];
 
-  const maskedItems = result.items.map((item) => ({
-    ...item,
-    sourceIp: maskIp(sanitizeCell(item.sourceIp)),
-    targetEmail: item.targetEmail ? '[redacted]' : null,
-  }));
+  const maskedItems = result.items.map((item, i) =>
+    scrubThreatIds(item as unknown as Record<string, unknown>, i) as unknown as (typeof result.items)[number],
+  );
 
   return {
     format: 'rag',

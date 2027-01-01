@@ -30,6 +30,7 @@ export interface AdminMembersDirectoryDomain {
   readonly dueFeeMinor: string;
   readonly currency: string;
   readonly consecutiveAbsentDays: number;
+  readonly photoUrl?: string | null;
   readonly documents?: Array<Record<string, string>>;
   readonly createdAt: string;
 }

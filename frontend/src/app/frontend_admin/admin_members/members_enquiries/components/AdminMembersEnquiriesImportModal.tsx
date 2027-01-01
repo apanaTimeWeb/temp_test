@@ -235,7 +235,7 @@ export default function AdminMembersEnquiriesImportModal({
 
           {parsedRows.length === 0 ? (
             <div onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
-              <input ref={fileInputRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleFileChange} />
+              <input id="adm-members-enquiries-import-modal-file" name="adm-members-enquiries-import-modal-file" ref={fileInputRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleFileChange} />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}

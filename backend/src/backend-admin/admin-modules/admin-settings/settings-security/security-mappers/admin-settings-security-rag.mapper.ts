@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-settings-security (Rule 117).
 // FLOW: AdminSettingsSecurityQueryController -> admin-settings-security-rag.mapper.ts -> mapped output
 
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface AdminSettingsSecurityRagDocument {
   readonly id: string;
   readonly source: 'admin-settings-security';
@@ -27,31 +29,31 @@ function redactRagString(value: string): string {
 }
 
 function scrubRagValue(value: unknown, depth = 0): unknown {
-  if (depth > 6) return '[REDACTED]';
-  if (typeof value === 'string') return redactRagString(value);
-  if (Array.isArray(value)) return value.map((entry) => scrubRagValue(entry, depth + 1));
-  if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  if (depth > 5) return undefined;
+  if (typeof value === 'string') return redactRagInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase()) && !isCanonicalRagPiiKey(k)) {
+      out[k] = scrubRagValue(scrubRagPayload(v, 5, PII_KEYS_LOWER), depth + 1);
     }
-    return out;
   }
-  return value;
+  return out;
 }
 
 export function mapAdminSettingsSecurityToRag(item: unknown, index = 0): AdminSettingsSecurityRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubRagValue(rec) as Record<string, unknown>;
-  const rawId = typeof rec.id === 'string' && rec.id.trim() ? rec.id : `admin-settings-security-${String(index)}`;
-  const id = typeof rec.libraryId === 'string' && rec.id === rec.libraryId ? `admin-settings-security-${String(index)}` : rawId;
+  const id = sanitizeRagId(rec.id, `admin-settings-security-${String(index)}`);
   const rawTitle =
     (typeof rec.actionTitle === 'string' && rec.actionTitle) ||
     (typeof rec.operation === 'string' && rec.operation) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;
-  const title = redactRagString(rawTitle);
+  const title =
+    redactRagInlinePii(redactRagString(rawTitle));
   return {
     id,
     source: 'admin-settings-security',

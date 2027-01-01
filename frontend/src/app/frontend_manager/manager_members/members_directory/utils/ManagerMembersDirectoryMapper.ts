@@ -95,6 +95,7 @@ export function mapManagerDirectoryRows(data: unknown): ManagerMembersDirectoryR
       remarks: typeof r.remarks === 'string' && r.remarks ? r.remarks : undefined,
       referralPoints: typeof r.referralPoints === 'number' ? r.referralPoints : undefined,
       referredBy: typeof r.referredBy === 'string' && r.referredBy ? r.referredBy : undefined,
+      photoUrl: typeof r.photoUrl === 'string' && r.photoUrl.trim() ? r.photoUrl.trim() : null,
       isFrozen: typeof r.isFrozen === 'boolean' ? r.isFrozen : undefined,
       securityDeposit: typeof r.securityDeposit === 'number' ? r.securityDeposit : undefined,
       securityDepositMinor: typeof r.securityDepositMinor === 'number' ? r.securityDepositMinor : undefined,

@@ -24,14 +24,14 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 // Canonical password policy shared 1:1 with DTO & Frontend Zod schema.
-export const MANAGER_PASSWORD_POLICY_RE = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}$/;
+export const MANAGER_PASSWORD_POLICY_RE = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,128}$/;
 
 export const ManagerChangePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Current password is required').max(128),
     newPassword: z
       .string()
-      .min(8, 'New password must be at least 8 characters')
+      .min(12, 'New password must be at least 12 characters')
       .max(128, 'New password must be at most 128 characters')
       .regex(/[A-Z]/, 'New password must include an uppercase letter')
       .regex(/[a-z]/, 'New password must include a lowercase letter')

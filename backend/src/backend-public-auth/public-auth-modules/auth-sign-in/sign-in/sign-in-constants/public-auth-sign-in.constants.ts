@@ -19,6 +19,13 @@ export const PublicAuthRoleIds = [
 
 export type PublicAuthRole = (typeof PublicAuthRoleIds)[number];
 
+/** Deterministic precedence when a unified login omits `role` and a user holds multiple assignments. */
+export const PUBLIC_AUTH_ROLE_PRIORITY: readonly PublicAuthRole[] = [
+  PublicAuthSignInRole.SUPERADMIN,
+  PublicAuthSignInRole.ADMIN,
+  PublicAuthSignInRole.MANAGER,
+] as const;
+
 /** Maximum consecutive failed sign-in attempts within the lockout window before temporary lockout (Rule 54). */
 export const PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS = 5;
 

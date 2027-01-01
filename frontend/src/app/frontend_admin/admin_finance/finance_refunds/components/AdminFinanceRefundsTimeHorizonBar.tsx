@@ -62,7 +62,7 @@ export function AdminFinanceRefundsTimeHorizonBar({
         </div>
         {timeRange === 'custom' && (
           <div className="flex items-center gap-1.5 text-xs">
-            <input
+            <input id="adm-finance-refunds-time-horizon-bar-custom-start-date" name="adm-finance-refunds-time-horizon-bar-custom-start-date"
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
@@ -70,7 +70,7 @@ export function AdminFinanceRefundsTimeHorizonBar({
               className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-text-secondary">{t('DATE_TO')}</span>
-            <input
+            <input id="adm-finance-refunds-time-horizon-bar-custom-end-date" name="adm-finance-refunds-time-horizon-bar-custom-end-date"
               type="date"
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}

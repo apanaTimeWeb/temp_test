@@ -38,7 +38,7 @@ export default function SuperadminUsersDirectoryPagination({
         {onPageSizeChange && (
           <label className="inline-flex items-center gap-1.5">
             <span>Rows:</span>
-            <select
+            <select id="sup-users-directory-pagination-safe-size" name="sup-users-directory-pagination-safe-size"
               aria-label="Rows per page"
               value={safeSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}

@@ -5,6 +5,7 @@ import {
   createManagerFine,
   fetchManagerFineMemberCandidates,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 import { createIdempotencyKey } from '@/lib/api';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Loader2, Plus, X } from 'lucide-react';
@@ -28,6 +29,9 @@ interface Props {
 export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreated }: Props) {
   const t = useTranslations('manager.manager_fines_payments.ui');
   const [members, setMembers] = useState<MemberOption[]>([]);
+  const [selectedMemberCache, setSelectedMemberCache] = useState<MemberOption | null>(null);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [debouncedMemberSearch, setDebouncedMemberSearch] = useState('');
   const [memberId, setMemberId] = useState('');
   const [fineType, setFineType] = useState<'LATE_FEE' | 'LOST_KEY' | 'DISCIPLINE' | 'DAMAGE'>('LATE_FEE');
   const [amountRupees, setAmountRupees] = useState('');
@@ -40,10 +44,20 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
   useModalScrollLock(isOpen);
 
   useEffect(() => {
+    if (!isOpen) {
+      setMemberSearch('');
+      setDebouncedMemberSearch('');
+      return;
+    }
+    const timer = window.setTimeout(() => setDebouncedMemberSearch(memberSearch.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, memberSearch]);
+
+  useEffect(() => {
     if (!isOpen) return;
     let active = true;
     setIsLoadingMembers(true);
-    fetchManagerFineMemberCandidates()
+    fetchManagerFineMemberCandidates(debouncedMemberSearch || undefined)
       .then((res) => {
         if (!active) return;
         if (res.success && Array.isArray(res.data)) setMembers(res.data);
@@ -54,15 +68,25 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
       .finally(() => {
         if (active) setIsLoadingMembers(false);
       });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, debouncedMemberSearch, t]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isSubmitting) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      active = false;
       window.removeEventListener('keydown', onKey);
     };
-  }, [isOpen, isSubmitting, onClose, t]);
+  }, [isOpen, isSubmitting, onClose]);
+
+  const mergedMembers = selectedMemberCache && !members.some((m) => m.id === selectedMemberCache.id)
+    ? [selectedMemberCache, ...members]
+    : members;
 
   if (!isOpen) return null;
 
@@ -141,19 +165,25 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
         <div className="space-y-3">
           <div>
             <label htmlFor="issue-fine-member" className="block text-xs font-semibold text-text-secondary mb-1">{t('issue_modal_member_label')}</label>
-            <select
+            <SearchableCombobox
               id="issue-fine-member"
               value={memberId}
-              disabled={isLoadingMembers || isSubmitting}
-              onChange={(e) => setMemberId(e.target.value)}
-              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary"
-              required
-            >
-              <option value="">{isLoadingMembers ? t('issue_modal_loading_members') : t('issue_modal_select_member')}</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>{m.name}{m.smartId ? ` (${m.smartId})` : ''}</option>
-              ))}
-            </select>
+              disabled={isSubmitting}
+              search={memberSearch}
+              onSearchChange={setMemberSearch}
+              onChange={(val) => {
+                setMemberId(val);
+                const found = mergedMembers.find((m) => m.id === val) ?? null;
+                setSelectedMemberCache(found);
+              }}
+              placeholder={isLoadingMembers ? t('issue_modal_loading_members') : t('issue_modal_select_member')}
+              searchPlaceholder="Search student name or Smart ID..."
+              options={mergedMembers.map((m) => ({
+                value: m.id,
+                label: `${m.name}${m.smartId ? ` (${m.smartId})` : ''}`,
+              }))}
+              countLabel="students"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

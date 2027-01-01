@@ -83,9 +83,8 @@ export default function SuperadminLibrariesProfileSecurityCard({
       setNewPassword('');
       setConfirmPassword('');
     } catch (err) {
-      const detail = err instanceof Error && err.message.trim().length > 0 ? err.message.trim() : tCopy('COPY.PROFILE_PWD_ERR_FAILED');
       setPasswordStatus({
-        message: `${detail}${formatProfileConfigurationErrorTag(err)}`,
+        message: `${tCopy('COPY.PROFILE_PWD_ERR_FAILED')}${formatProfileConfigurationErrorTag(err)}`,
         isError: true,
       });
     }

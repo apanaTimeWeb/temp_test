@@ -4,7 +4,7 @@ import { ManagerMembersIdCardGeneratorBarcodeStripes, ManagerMembersIdCardGenera
 import { ManagerMembersIdCardGeneratorSideToggle } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorSideToggle';
 import { ManagerMembersIdCardGeneratorStudentIdCardFullYearBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardFullYearBack';
 import type { IdCardSide, ManagerMembersIdCardGeneratorStudentIdCardProps } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
-import Image from 'next/image';
+import { ManagerMembersIdCardPhoto } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardPhoto';
 import { useEffect, useState } from 'react';
 
 function maskPhone(phone?: string | null): string {
@@ -55,7 +55,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
         ? '⚠ Suspended'
         : data.status === 'Expired'
           ? '✕ Expired'
-          : '🛡️ Verified';
+          : 'Active';
   const vSub =
     data.status === 'Blocked'
       ? 'Denied'
@@ -109,11 +109,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
         <div className="fy-profile-row">
           <div className="fy-photo-frame">
             <div className="fy-photo">
-              {data.avatar ? (
-                <Image src={data.avatar} alt={data.name} width={96} height={96} unoptimized className="w-full h-full object-cover rounded-[inherit]" referrerPolicy="no-referrer" />
-              ) : (
-                initials
-              )}
+              <ManagerMembersIdCardPhoto src={data.avatar} alt={data.name} initials={initials} />
             </div>
             <div className="fy-live-dot" aria-hidden="true" />
           </div>

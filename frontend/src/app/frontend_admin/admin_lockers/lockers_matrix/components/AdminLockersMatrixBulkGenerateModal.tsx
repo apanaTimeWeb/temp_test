@@ -6,7 +6,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { Building2, KeyRound, Layers, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface AdminLockersMatrixBulkGenerateModalProps {
   isOpen: boolean;
@@ -37,9 +37,10 @@ export function AdminLockersMatrixBulkGenerateModal({
   const [endNumStr, setEndNumStr] = useState('20');
   const [monthlyRentStr, setMonthlyRentStr] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !wasOpenRef.current) {
       setBranchId(
         defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL'
           ? defaultBranchId
@@ -47,6 +48,7 @@ export function AdminLockersMatrixBulkGenerateModal({
       );
       setValidationError(null);
     }
+    wasOpenRef.current = isOpen;
   }, [isOpen, defaultBranchId, branches]);
 
   const startNum = startNumStr.trim() === '' ? NaN : Number(startNumStr);

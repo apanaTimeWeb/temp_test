@@ -117,6 +117,7 @@ export function AdminMembersCouponsEditDialog({
             <input
               id="admin-coupon-edit-expiry"
               type="date"
+              min={validFrom || undefined}
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

@@ -24,6 +24,7 @@
   "SHIFT_EVENING": "दोपहर/शाम (03 PM - 11 PM)",
   "SHIFT_NIGHT": "रात (11 PM - 07 AM)",
   "COL_STAFF": "स्टाफ / पद",
+  "COL_DATE": "तारीख",
   "COL_ROLE": "पद",
   "COL_BRANCH": "शाखा",
   "COL_SHIFT": "शिफ्ट समय",

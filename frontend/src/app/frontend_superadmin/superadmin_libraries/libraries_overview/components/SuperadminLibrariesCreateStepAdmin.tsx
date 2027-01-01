@@ -201,7 +201,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
 
       <div className="p-4 rounded-xl border border-border bg-surface flex flex-wrap items-center justify-between gap-2 text-xs">
         <label className="flex items-center gap-2 cursor-pointer text-text-primary font-medium min-h-11">
-          <input
+          <input id="sup-libraries-create-step-admin-checkbox" name="sup-libraries-create-step-admin-checkbox"
             type="checkbox"
             checked={data.mfaEnforced}
             onChange={(e) => onChange({ ...data, mfaEnforced: e.target.checked })}

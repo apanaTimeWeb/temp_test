@@ -53,13 +53,17 @@ export function ManagerSeatsMatrixStudentProfileModal({
   const resolvedPhotoUrl = useAuthenticatedImageUrl(matchedCandidateForPhoto?.photoUrl, 'manager');
 
   useEffect(() => {
+    if (!isOpen) {
+      setIsZoomed(false);
+      return;
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isZoomed) setIsZoomed(false);
         else onClose();
       }
     };
-    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isZoomed, onClose]);
 
@@ -137,7 +141,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 aria-label={`Zoom photo of ${studentName}`}
               >
                 {resolvedPhotoUrl ? (
-                  <Image src={resolvedPhotoUrl} alt={studentName} fill unoptimized sizes="96px" className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base" />
+                  <Image src={resolvedPhotoUrl} alt={studentName} fill unoptimized sizes="96px" className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-200" />
                 ) : (
                   <span className="text-xl font-black text-text-primary tracking-wider">{initials}</span>
                 )}

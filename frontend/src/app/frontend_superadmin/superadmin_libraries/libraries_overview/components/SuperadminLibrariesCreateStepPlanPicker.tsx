@@ -186,7 +186,7 @@ export default function SuperadminLibrariesCreateStepPlanPicker({ selection, onC
         <div className="space-y-3 pt-2 border-t border-border">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="inline-flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer min-h-11">
-              <input
+              <input id="sup-libraries-create-step-plan-picker-checkbox" name="sup-libraries-create-step-plan-picker-checkbox"
                 type="checkbox"
                 checked={selection.isTrial}
                 onChange={(e) => onChange({ ...selection, isTrial: e.target.checked, ...(e.target.checked ? { appliedPromoCode: undefined, appliedDiscountSummary: undefined, finalPriceMinor: undefined } : {}) }, selectedPlan)}

@@ -260,7 +260,7 @@ export function AdminCouponsDialog({
                   <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-coupon-expiry">{t('FIELD_EXPIRY')}</label>
                   <span className="text-xs text-danger-text font-bold">*</span>
                 </div>
-                <input id="admin-coupon-expiry" type="date" {...form.register('expiry')} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none" aria-invalid={Boolean(errors.expiry)} />
+                <input id="admin-coupon-expiry" type="date" min={form.watch('validFrom') || undefined} {...form.register('expiry')} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none" aria-invalid={Boolean(errors.expiry)} />
                 {typeof errors.expiry?.message === 'string' && <p id="admin-coupon-expiry-error" role="alert" className="text-xs text-danger-text">{errors.expiry.message}</p>}
               </div>
             </div>

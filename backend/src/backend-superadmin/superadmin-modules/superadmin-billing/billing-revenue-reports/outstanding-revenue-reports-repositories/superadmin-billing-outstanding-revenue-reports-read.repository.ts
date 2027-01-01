@@ -139,7 +139,7 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
              CASE WHEN i.invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(i.invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', i.updated_at))::date END AS eff_date,
              UPPER(COALESCE(i.status, '')) AS inv_status,
              COALESCE(i.paid_amount, CASE WHEN UPPER(COALESCE(i.status, '')) = 'PAID' THEN COALESCE(i.amount, 0) ELSE 0 END)::numeric AS raw_paid,
-             COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id), 0)::numeric / 100 AS cn_amount,
+             COALESCE((SELECT SUM(cn.amount_minor) FROM public.superadmin_billing_credit_note_records cn WHERE cn.invoice_id = i.id AND UPPER(COALESCE(NULLIF(BTRIM(cn.currency), ''), 'INR')) = 'INR'), 0)::numeric / 100 AS cn_amount,
              COALESCE(i.cgst, 0) + COALESCE(i.sgst, 0) + COALESCE(i.igst, 0) AS tax_amount
            FROM public.superadmin_billing_invoices_records i
            WHERE i.deleted_at IS NULL

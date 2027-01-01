@@ -1,11 +1,14 @@
 'use client';
 
+import { useManagerFinancePaymentPromiseCandidateSearch } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromiseCandidateSearch';
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { parsePromiseMajorToMinor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+
+const maskPhone = (raw: string) => { const d = raw.replace(/\D/g, ''); return d.length >= 5 ? `${d.slice(0, 2)}••• ••${d.slice(-3)}` : d ? '••••' : ''; };
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -19,28 +22,12 @@ export interface ManagerFinancePaymentPromisesAddModalProps {
   studentCandidates?: ManagerFinancePaymentPromiseCandidate[];
 }
 
-export function ManagerFinancePaymentPromisesAddModal({
-  isOpen,
-  onClose,
-  onAddPromise,
-  onCreatePromise,
-  isSubmitting = false,
-  studentCandidates = [],
-}: ManagerFinancePaymentPromisesAddModalProps) {
+export function ManagerFinancePaymentPromisesAddModal({ isOpen, onClose, onAddPromise, onCreatePromise, isSubmitting = false, studentCandidates = [] }: ManagerFinancePaymentPromisesAddModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  const studentLabelId = useId();
-  const studentSelectId = useId();
-  const studentErrId = useId();
-  const amountId = useId();
-  const amountErrId = useId();
-  const dateId = useId();
-  const dateErrId = useId();
-  const remarksId = useId();
-  const [selectedStudentId, setSelectedStudentId] = useState('');
-  const [studentName, setStudentName] = useState('');
-  const [smartId, setSmartId] = useState('');
-  const [amount, setAmount] = useState('');
+  const wasOpenRef = useRef(false);
+  const titleId = useId(), studentLabelId = useId(), studentSelectId = useId(), studentErrId = useId();
+  const amountId = useId(), amountErrId = useId(), dateId = useId(), dateErrId = useId(), remarksId = useId();
+  const [selectedStudentId, setSelectedStudentId] = useState(''), [studentName, setStudentName] = useState(''), [smartId, setSmartId] = useState(''), [amount, setAmount] = useState('');
   const [expectedDate, setExpectedDate] = useState(() => {
     const nextWeek = new Date();
     nextWeek.setDate(nextWeek.getDate() + 7);
@@ -52,32 +39,40 @@ export function ManagerFinancePaymentPromisesAddModal({
   useManagerPaymentPromisesDialogFocus(dialogRef, onClose, isOpen);
 
   useEffect(() => {
-    if (!isOpen) {
-      setFieldErrors({});
-    }
+    if (isOpen && !wasOpenRef.current) {
+      const nextWeek = new Date();
+      nextWeek.setDate(nextWeek.getDate() + 7);
+      setSelectedStudentId(''); setStudentName(''); setSmartId(''); setAmount('');
+      setExpectedDate(formatPaymentPromisesLocalIsoDate(nextWeek)); setRemarks(''); setFieldErrors({});
+    } else if (!isOpen) setFieldErrors({});
+    wasOpenRef.current = isOpen;
   }, [isOpen]);
 
+  const { candidateSearch, setCandidateSearch, effectiveCandidates, setSelectedCandidateCache } = useManagerFinancePaymentPromiseCandidateSearch(isOpen, studentCandidates);
+
   const studentOptions: ComboboxOption[] = useMemo(() => {
-    return studentCandidates.map((s) => ({
+    return effectiveCandidates.map((s) => ({
       value: s.id,
       label: s.smartId ? `${s.name} (${s.smartId})` : `${s.name} (${s.id})`,
-      subLabel: s.seat ? `Seat ${s.seat}${s.phone ? ` · ${s.phone}` : ''}` : s.phone,
+      subLabel: s.seat ? `Seat ${s.seat}${s.phone ? ` · ${maskPhone(s.phone)}` : ''}` : s.phone ? maskPhone(s.phone) : undefined,
       badge: s.status,
     }));
-  }, [studentCandidates]);
+  }, [effectiveCandidates]);
 
   if (!isOpen) return null;
 
   const handleSelectStudent = (val: string) => {
     if (!val) {
       setSelectedStudentId('');
+      setSelectedCandidateCache(null);
       setStudentName('');
       setSmartId('');
       return;
     }
-    const student = studentCandidates.find((s) => s.id === val);
+    const student = effectiveCandidates.find((s) => s.id === val);
     if (student) {
       setSelectedStudentId(student.id);
+      setSelectedCandidateCache(student);
       setStudentName(student.name);
       setSmartId(student.smartId ?? student.id);
       if (student.dueFeeMinor && student.dueFeeMinor > 0) {
@@ -142,12 +137,7 @@ export function ManagerFinancePaymentPromisesAddModal({
       onAddPromise(newPromise);
     }
 
-    setSelectedStudentId('');
-    setStudentName('');
-    setSmartId('');
-    setRemarks('');
-    setFieldErrors({});
-    onClose();
+    setSelectedStudentId(''); setStudentName(''); setSmartId(''); setRemarks(''); setFieldErrors({}); onClose();
   };
 
   return (
@@ -190,6 +180,8 @@ export function ManagerFinancePaymentPromisesAddModal({
               id={studentSelectId}
               options={studentOptions}
               value={selectedStudentId}
+              search={candidateSearch}
+              onSearchChange={setCandidateSearch}
               onChange={handleSelectStudent}
               placeholder="Search student by name or Smart ID..."
               searchPlaceholder="Type name or LIB-ID..."

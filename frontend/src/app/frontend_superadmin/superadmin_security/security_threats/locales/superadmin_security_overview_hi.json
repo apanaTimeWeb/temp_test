@@ -8,7 +8,7 @@
       "LOCK_DURATION_CANNOT_EXCEED_1440_MINUTES": "लॉक अवधि 1,440 मिनट से अधिक नहीं हो सकती।",
       "SESSION_TIMEOUT_MUST_BE_AT_LEAST_ONE_MINUTE": "सेशन टाइमआउट कम से कम एक मिनट होना चाहिए।",
       "SESSION_TIMEOUT_CANNOT_EXCEED_10080_MINUTES": "सेशन टाइमआउट 10,080 मिनट से अधिक नहीं हो सकता।",
-      "PASSWORD_LENGTH_MUST_BE_AT_LEAST_8_CHARACTERS": "पासवर्ड में कम से कम 8 वर्ण होने चाहिए।",
+      "PASSWORD_LENGTH_MUST_BE_AT_LEAST_8_CHARACTERS": "पासवर्ड में कम से कम 12  होने चाहिए।",
       "PASSWORD_LENGTH_MUST_BE_128_CHARACTERS_OR_FEWER": "पासवर्ड 128 वर्णों या उससे कम होना चाहिए।",
       "PASSWORD_EXPIRY_MUST_BE_AT_LEAST_ONE_DAY": "पासवर्ड की समय-सीमा कम से कम एक दिन होनी चाहिए।",
       "PASSWORD_EXPIRY_CANNOT_EXCEED_365_DAYS": "पासवर्ड की समय-सीमा 365 दिनों से अधिक नहीं हो सकती।",

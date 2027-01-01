@@ -5,6 +5,8 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
+import { getCoreLibraryStorageUsedBytes } from '@/core/storage/core-storage-quota.helper.js';
+
 import { SuperadminUsageOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
 import {
   LIVE_USAGE_SELECT_SQL,
@@ -24,6 +26,7 @@ function matchesSeverity(record: LibraryUsageRecord, severity: string): boolean 
     record.adminUsage,
     record.staffUsage,
     record.memberUsage,
+    record.storageUsage,
     ...(record.seatUsage ? [record.seatUsage] : []),
     ...(record.lockerUsage ? [record.lockerUsage] : []),
   ];
@@ -47,7 +50,9 @@ export class SuperadminUsageOverviewSearchRepository implements UsageOverviewRep
          WHERE l.deleted_at IS NULL
          ORDER BY l.updated_at DESC, l.id ASC`,
       )) as LiveUsageSqlRow[];
-      return rows.map((r) => mapLiveUsageRow(r));
+      return Promise.all(
+        rows.map(async (r) => mapLiveUsageRow(r, await getCoreLibraryStorageUsedBytes(String(r.id ?? '')))),
+      );
     } catch (error) {
       mapUsagePgError(error);
     }
@@ -62,7 +67,8 @@ export class SuperadminUsageOverviewSearchRepository implements UsageOverviewRep
          LIMIT 1`,
         [libraryId],
       )) as LiveUsageSqlRow[];
-      return rows[0] ? mapLiveUsageRow(rows[0]) : null;
+      if (!rows[0]) return null;
+      return mapLiveUsageRow(rows[0], await getCoreLibraryStorageUsedBytes(String(rows[0].id ?? '')));
     } catch (error) {
       mapUsagePgError(error);
     }

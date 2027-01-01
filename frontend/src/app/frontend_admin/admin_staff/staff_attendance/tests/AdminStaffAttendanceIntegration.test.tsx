@@ -96,8 +96,12 @@ describe('AdminStaffAttendance Live API Integration', () => {
 
     expect((await screen.findAllByText('Asha Rao')).length).toBeGreaterThan(0);
     const table = within(screen.getByRole('table'));
-    expect(table.getByText('07:20')).toBeTruthy();
-    expect(table.getByText('15:35')).toBeTruthy();
+    const fmtLocal = (iso: string) => {
+      const d = new Date(iso);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    expect(table.getByText(fmtLocal('2026-12-15T07:20:00.000Z'))).toBeTruthy();
+    expect(table.getByText(fmtLocal('2026-12-15T15:35:00.000Z'))).toBeTruthy();
     expect(table.getByText('8.25 hrs')).toBeTruthy();
 
     expect(vi.mocked(fetchAdminStaffAttendance)).toHaveBeenCalledWith(

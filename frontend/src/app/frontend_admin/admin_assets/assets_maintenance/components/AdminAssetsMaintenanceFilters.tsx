@@ -65,6 +65,8 @@ export function AdminAssetsMaintenanceFilters({
             className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary"
           />
           <input
+            id="admin-maint-search-input"
+            name="search"
             type="text"
             maxLength={120}
             value={searchQuery}
@@ -77,6 +79,8 @@ export function AdminAssetsMaintenanceFilters({
         </div>
 
         <select
+          id="admin-maint-branch-filter"
+          name="branchId"
           value={branchFilter}
           onChange={(e) => onBranchChange(e.target.value)}
           aria-label={t('FILTERS.BRANCH_LABEL')}
@@ -92,6 +96,8 @@ export function AdminAssetsMaintenanceFilters({
         </select>
 
         <select
+          id="admin-maint-status-filter"
+          name="status"
           value={statusFilter}
           onChange={(e) => onStatusChange(e.target.value)}
           aria-label={t('FILTERS.STATUS_LABEL')}
@@ -107,6 +113,8 @@ export function AdminAssetsMaintenanceFilters({
         </select>
 
         <select
+          id="admin-maint-priority-filter"
+          name="priority"
           value={priorityFilter}
           onChange={(e) => onPriorityChange(e.target.value)}
           aria-label={t('FILTERS.PRIORITY_LABEL')}
@@ -122,6 +130,8 @@ export function AdminAssetsMaintenanceFilters({
         </select>
 
         <select
+          id="admin-maint-type-filter"
+          name="maintenanceType"
           value={typeFilter}
           onChange={(e) => onTypeChange(e.target.value)}
           aria-label={t('FILTERS.TYPE_LABEL')}

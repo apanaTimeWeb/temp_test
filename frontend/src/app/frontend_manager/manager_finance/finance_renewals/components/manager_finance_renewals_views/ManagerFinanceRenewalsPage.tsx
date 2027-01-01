@@ -76,7 +76,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     const q = searchQuery.trim().toLowerCase();
     return visible.filter((r) => {
       const matchShift = shiftFilter === 'all' || r.shift.toLowerCase() === shiftFilter.toLowerCase();
-      const matchPlan = planFilter === 'all' || r.plan.toLowerCase().includes(planFilter.toLowerCase());
+      const matchPlan = planFilter === 'all' || r.plan.trim().toLowerCase() === planFilter.trim().toLowerCase();
       const matchDue = dueFilter === 'all' || (dueFilter === 'due_only' ? Number(r.due) > 0 : true);
       const matchQ = !q || r.studentName.toLowerCase().includes(q) || r.smartId.toLowerCase().includes(q) || r.plan.toLowerCase().includes(q) || r.shift.toLowerCase().includes(q);
       return matchShift && matchPlan && matchDue && matchQ;

@@ -182,10 +182,14 @@ export class ManagerFinanceFinesPaymentsService {
         throw new ManagerFinanceFinesPaymentsNotFoundException('Branch not found');
       }
       const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const formatMinorMajor = (minor: number | bigint) => {
-        const val = BigInt(Math.trunc(Number(minor) || 0));
+      const formatMinorMajor = (minor: number | bigint, currency = 'INR') => {
+        const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+        let digits = 2;
+        try { digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2; } catch { digits = 2; }
+        const val = typeof minor === 'bigint' ? minor : BigInt(Math.trunc(Number.isFinite(minor) ? minor : 0));
+        const factor = 10n ** BigInt(digits);
         const abs = val < 0n ? -val : val;
-        return `${val < 0n ? '-' : ''}${(abs / 100n).toString()}.${String(abs % 100n).padStart(2, '0')}`;
+        return digits === 0 ? `${val < 0n ? '-' : ''}${abs.toString()}` : `${val < 0n ? '-' : ''}${(abs / factor).toString()}.${String(abs % factor).padStart(digits, '0')}`;
       };
       if (query.kind === 'payments') {
         const collected: ManagerPaymentLedgerRow[] = [];

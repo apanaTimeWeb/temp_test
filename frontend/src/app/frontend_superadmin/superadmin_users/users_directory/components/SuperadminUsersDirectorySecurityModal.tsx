@@ -16,7 +16,9 @@ interface SuperadminUsersDirectorySecurityModalProps {
 const fmtTime = (iso: string) => {
   if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toISOString().slice(0, 16).replace('T', ' ');
+  return Number.isNaN(d.getTime())
+    ? iso
+    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
 export default function SuperadminUsersDirectorySecurityModal({ user, onClose }: SuperadminUsersDirectorySecurityModalProps) {
@@ -141,7 +143,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
               </span>
             </div>
             {!isLocked && (
-              <input
+              <input id="sup-users-directory-security-modal-lock-reason" name="sup-users-directory-security-modal-lock-reason"
                 type="text"
                 maxLength={300}
                 value={lockReason}

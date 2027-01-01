@@ -1,5 +1,7 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-refunds (Rule 117).
+// RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII redaction for admin-finance-refunds (Rule 117).
 // FLOW: AdminFinanceRefundsQueryController -> admin-finance-refunds-rag.mapper.ts -> PII-redacted output
+
+import { isCanonicalRagPiiKey, redactRagInlinePii, sanitizeRagId, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface AdminFinanceRefundsRagDocument {
   readonly id: string;
@@ -9,28 +11,38 @@ export interface AdminFinanceRefundsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'studentName', 'studentEmail', 'phone', 'studentPhone', 'mobile', 'smartId', 'processedBy',
-  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
-  'memberId', 'member_id', 'paymentId', 'payment_id', 'securityDepositId', 'security_deposit_id',
-  'reason', 'rejectionReason', 'rejection_reason', 'notes', 'transactionRef', 'utr',
-  'transactionUtr', 'transaction_utr', 'beneficiaryAccount', 'beneficiary_account',
-  'receiptNumber', 'receipt_number',
-  'beneficiaryName', 'receiptUrl',
-  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+const PII_KEYS_LOWER = new Set([
+  'email', 'studentname', 'student_name', 'studentemail', 'student_email', 'phone', 'studentphone', 'student_phone',
+  'mobile', 'smartid', 'smart_id', 'processedby', 'processed_by',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
+  'memberid', 'member_id', 'paymentid', 'payment_id', 'securitydepositid', 'security_deposit_id',
+  'reason', 'rejectionreason', 'rejection_reason', 'notes', 'transactionref', 'transaction_ref', 'utr',
+  'transactionutr', 'transaction_utr', 'beneficiaryaccount', 'beneficiary_account',
+  'receiptnumber', 'receipt_number', 'beneficiaryname', 'beneficiary_name', 'receipturl', 'receipt_url',
+  'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
+
+function deepScrubRefundsRag(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(deepScrubRefundsRag);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (PII_KEYS_LOWER.has(k.toLowerCase()) || isCanonicalRagPiiKey(k)) continue;
+      out[k] = deepScrubRefundsRag(scrubRagPayload(v));
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapAdminFinanceRefundsToRag(item: unknown, index = 0): AdminFinanceRefundsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : `admin-finance-refunds-${String(index)}`;
+  const metadata = deepScrubRefundsRag(rec) as Record<string, unknown>;
+  const id = sanitizeRagId(rec.id, `admin-finance-refunds-${String(index)}`);
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
+    redactRagInlinePii((typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    id;
+    id);
   return {
     id,
     source: 'admin-finance-refunds',

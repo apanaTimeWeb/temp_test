@@ -135,8 +135,8 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     const csv = await svcCsv.exportCsv(LIB_ID, {}, {});
     assert.equal(csv.data.filename, 'manager-security-deposits-2026-12-21.csv');
     assert.match(csv.data.csv, /"'=SUM\(1,1\)"/);
-    assert.match(csv.data.csv, /Deposit \(INR\),Deduction \(INR\),Refundable \(INR\)/);
-    assert.match(csv.data.csv, /,1000\.00,200\.00,800\.00,/);
+    assert.match(csv.data.csv, /Deposit,Deduction,Refundable,Currency/);
+    assert.match(csv.data.csv, /,1000\.00,200\.00,800\.00,"INR"/);
 
     const svcNoDb = new ManagerFinanceSecurityDepositsService(
       undefined,
@@ -166,7 +166,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     const dsFull = makeDs((sql, params) => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
-      if (sql.includes('FROM public.admin_refunds')) return [];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
       if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
       if (sql.includes('LIMIT 1')) return [sampleSqlRow({ deductionAmountMinorText: '100000', status: 'FORFEITED' })];
       return [];
@@ -181,7 +181,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     const dsPartial = makeDs((sql, params) => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
-      if (sql.includes('FROM public.admin_refunds')) return [];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
       if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
       return [sampleSqlRow({ deductionAmountMinorText: '30000', status: 'HELD' })];
     });
@@ -200,7 +200,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
       ManagerFinanceSecurityDepositsConflictException,
     );
     await assert.rejects(
-      () => repo.deductDeposit(makeDs((sql) => (sql.includes('FROM public.admin_refunds') ? [] : [makeLocked('HELD')])).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 90000, reason: 'Too much', businessDate: '2026-12-21' }, { actorBranchId: BR_A }),
+      () => repo.deductDeposit(makeDs((sql) => (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements') ? [] : [makeLocked('HELD')])).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 90000, reason: 'Too much', businessDate: '2026-12-21' }, { actorBranchId: BR_A }),
       ManagerFinanceSecurityDepositsValidationException,
     );
     await assert.rejects(
@@ -230,7 +230,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     const dsRefund = makeDs((sql, params) => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
-      if (sql.includes('FROM public.admin_refunds')) return [];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
       if (sql.includes('FOR UPDATE')) {
         return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '100000', deduction_amount_minor_text: '25000', currency: 'INR', status: 'HELD' }];
       }
@@ -263,7 +263,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     const dsZero = makeDs((sql, params) => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
-      if (sql.includes('FROM public.admin_refunds')) return [];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
       if (sql.includes('FOR UPDATE')) {
         return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '50000', deduction_amount_minor_text: '50000', currency: 'INR', status: 'HELD' }];
       }

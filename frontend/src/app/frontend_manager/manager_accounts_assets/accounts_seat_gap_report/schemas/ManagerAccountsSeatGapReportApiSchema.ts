@@ -34,7 +34,7 @@ const RawGapRowSchema = z.object({
   revenueGapMinor: z.coerce.number().optional(),
   potentialRevenueMinor: z.coerce.number().optional(),
   status: z.string().optional().default('vacant'),
-}).strict();
+});
 
 const RawLeadSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
@@ -47,7 +47,7 @@ const RawLeadSchema = z.object({
   status: z.string().nullable().optional(),
   enquiryDate: z.string().nullable().optional(),
   createdAt: z.string().nullable().optional(),
-}).strict();
+});
 
 function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
   const shiftLabel = row.shift?.trim() || row.shiftName?.trim() || '';
@@ -96,8 +96,8 @@ function normalizeIntent(intent: string | undefined, status: string): MatchingLe
 export const ManagerSeatGapReportListSchema = z
   .union([
     z.array(RawGapRowSchema),
-    z.object({ rows: z.array(RawGapRowSchema) }).strict(),
-    z.object({ items: z.array(RawGapRowSchema) }).strict(),
+    z.object({ rows: z.array(RawGapRowSchema) }),
+    z.object({ items: z.array(RawGapRowSchema) }),
   ])
   .transform((payload): GapRow[] => {
     const rows: Array<z.infer<typeof RawGapRowSchema>> = Array.isArray(payload)
@@ -113,7 +113,7 @@ export const ManagerSeatGapReportListSchema = z
 export const ManagerSeatGapEnquiriesListSchema = z
   .union([
     z.array(RawLeadSchema),
-    z.object({ items: z.array(RawLeadSchema) }).strict(),
+    z.object({ items: z.array(RawLeadSchema) }),
   ])
   .transform((payload): MatchingLead[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -135,13 +135,13 @@ export const ManagerSeatGapExportCsvSchema = z.object({
   count: z.coerce.number(),
   totalMatching: z.coerce.number().optional(),
   truncated: z.boolean().optional(),
-}).strict();
+});
 
 export type ManagerSeatGapExportCsvResult = z.infer<typeof ManagerSeatGapExportCsvSchema>;
 
 export const ManagerSeatGapStatusUpdateSchema = z.object({
   id: z.string().optional(),
   status: z.enum(['vacant', 'maintenance']).optional(),
-}).strict();
+});
 
 export type ManagerSeatGapStatusUpdateResult = z.infer<typeof ManagerSeatGapStatusUpdateSchema>;

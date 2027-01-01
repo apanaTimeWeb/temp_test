@@ -52,7 +52,7 @@ export function ManagerMembersGroupAdmissionCardView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
             <div>
-              <label className="text-xs font-medium text-text-secondary block mb-1">Full Name *</label>
+              <label htmlFor={`grp-card-name-${row.id}`} className="text-xs font-medium text-text-secondary block mb-1">Full Name *</label>
               <div className="mgr-input-icon-wrap">
                 <User size={15} className="mgr-input-icon text-primary-text" />
             <input
@@ -78,7 +78,7 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-text-secondary block mb-1">Mobile (WhatsApp) *</label>
+              <label htmlFor={`grp-card-phone-${row.id}`} className="text-xs font-medium text-text-secondary block mb-1">Mobile (WhatsApp) *</label>
               <div className="mgr-input-icon-wrap">
                 <Phone size={15} className="mgr-input-icon text-primary-text" />
                 <input
@@ -107,7 +107,7 @@ export function ManagerMembersGroupAdmissionCardView({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-text-secondary block mb-1">Gender</label>
+              <label htmlFor={`grp-card-gender-${row.id}`} className="text-xs font-medium text-text-secondary block mb-1">Gender</label>
                 <select
                   id={`grp-card-gender-${row.id}`}
                   name={`memberGender_${index}`}

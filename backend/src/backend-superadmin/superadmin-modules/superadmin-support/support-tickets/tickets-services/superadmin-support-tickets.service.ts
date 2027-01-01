@@ -78,12 +78,20 @@ export class SuperadminSupportTicketsService {
     });
 
     if (format === 'rag') {
-      const sanitizedItems = result.items.map((item) => ({
-        ...item,
-        ...(item.phone ? { phone: '[redacted]' } : {}),
-        ...(item.email ? { email: '[redacted]' } : {}),
-        ...(item.contact ? { contact: '[redacted]' } : {}),
-      }));
+      const sanitizedItems = result.items.map((item, i) => ({
+        id: `ticket-${i + 1}`,
+        category: item.category,
+        priority: item.priority,
+        status: item.status,
+        subject: item.subject,
+        desc: item.desc,
+        replies: item.replies,
+        hasAttachment: item.hasAttachment,
+        slaBreach: item.slaBreach,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+        messages: [],
+      })) as unknown as SupportTicketRecord[];
       return {
         total: result.total,
         page: result.page,
