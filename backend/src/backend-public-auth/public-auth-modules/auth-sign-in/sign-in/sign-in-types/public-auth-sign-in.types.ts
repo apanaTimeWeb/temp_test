@@ -28,6 +28,7 @@ export interface ActiveSessionLookupRecord {
   readonly sessionStatus: string;
   readonly revokedAt: Date | string | null;
   readonly startedAt?: Date | string | null;
+  readonly lastSeenAt?: Date | string | null;
   readonly createdAt?: Date | string | null;
   readonly expiresAt: Date | string | null;
   readonly sessionTokenHash: string | null;

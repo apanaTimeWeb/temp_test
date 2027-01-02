@@ -50,6 +50,41 @@ function resolveCrossPortalRedirect(pathname: string, role: string | null): stri
   return null;
 }
 
+function buildSafeRedirect(request: NextRequest, locationPath: string): NextResponse {
+  const safePath = locationPath.startsWith('/') && !locationPath.startsWith('//') ? locationPath : '/auth/login';
+  // Prefer explicit server-configured public origin when set (never trust X-Forwarded-Host -> open-redirect safe).
+  const configuredOrigin = (process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_URL || '').trim();
+  if (configuredOrigin) {
+    try {
+      const parsed = new URL(configuredOrigin);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        const res = NextResponse.redirect(new URL(safePath, parsed.origin), 307);
+        res.headers.set('Cache-Control', 'no-store');
+        return res;
+      }
+    } catch {
+      // Ignore malformed env value and fall through to request origin.
+    }
+  }
+  const hostHeader = (request.headers.get('host') || '').trim();
+  const baseOrigin = /^[a-z0-9.-]+(:\d{1,5})?$/i.test(hostHeader)
+    ? `${request.nextUrl.protocol}//${hostHeader}`
+    : request.nextUrl.origin;
+  const target = new URL(safePath, baseOrigin);
+  const protoHeader = (request.headers.get('x-forwarded-proto') || '').split(',')[0]?.trim().toLowerCase();
+  const isLocalHost = target.hostname === 'localhost' || target.hostname === '127.0.0.1';
+  if (!isLocalHost && (protoHeader === 'https' || protoHeader === 'http')) {
+    target.protocol = `${protoHeader}:`;
+    // Strip internal Node listen port (:3000) when terminating TLS / proxying behind Nginx or Cloudflare.
+    if (target.port === '3000' && protoHeader === 'https') {
+      target.port = '';
+    }
+  }
+  const res = NextResponse.redirect(target, 307);
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some(
@@ -63,14 +98,12 @@ export function middleware(request: NextRequest) {
   const refreshCookie = request.cookies.get(REFRESH_COOKIE_NAME)?.value?.trim() ?? '';
   const { expiredOrMalformed, role } = refreshCookie ? parseTokenClaims(refreshCookie) : { expiredOrMalformed: true, role: null };
   if (!refreshCookie || expiredOrMalformed) {
-    const loginUrl = new URL('/auth/login', request.nextUrl.origin);
-    return NextResponse.redirect(loginUrl);
+    return buildSafeRedirect(request, '/auth/login');
   }
 
   const roleRedirect = resolveCrossPortalRedirect(pathname, role);
   if (roleRedirect) {
-    const portalUrl = new URL(roleRedirect, request.nextUrl.origin);
-    return NextResponse.redirect(portalUrl);
+    return buildSafeRedirect(request, roleRedirect);
   }
 
   return NextResponse.next();

@@ -193,7 +193,14 @@ export class PublicAuthSignInSessionRefreshService {
         const effectiveTimeoutMin = Math.min(tenantTimeoutMin, platformTimeoutMin);
         const startedRaw = session.startedAt ?? session.createdAt;
         const startedMs = startedRaw instanceof Date ? startedRaw.getTime() : typeof startedRaw === 'string' ? Date.parse(startedRaw) : NaN;
-        if (Number.isFinite(effectiveTimeoutMin) && Number.isFinite(startedMs) && Date.now() - startedMs >= effectiveTimeoutMin * 60_000) {
+        const lastSeenRaw = session.lastSeenAt ?? startedRaw;
+        const lastSeenMs = lastSeenRaw instanceof Date ? lastSeenRaw.getTime() : typeof lastSeenRaw === 'string' ? Date.parse(lastSeenRaw) : NaN;
+        // Enforce idle timeout against last_seen_at so active users stay logged in up to the absolute refresh TTL cap.
+        if (Number.isFinite(effectiveTimeoutMin) && Number.isFinite(lastSeenMs) && Date.now() - lastSeenMs >= effectiveTimeoutMin * 60_000) {
+          throw new PublicAuthSignInRefreshTokenExpiredException();
+        }
+        const absoluteCapMs = Number.isFinite(startedMs) ? startedMs + runtimeConfig.refreshTtlDays * 86_400_000 : Number.POSITIVE_INFINITY;
+        if (Date.now() >= absoluteCapMs) {
           throw new PublicAuthSignInRefreshTokenExpiredException();
         }
 
@@ -233,10 +240,8 @@ export class PublicAuthSignInSessionRefreshService {
           },
           runtimeConfig,
         );
-        const policyCapMs = Number.isFinite(effectiveTimeoutMin)
-          ? (Number.isFinite(startedMs) ? startedMs : Date.now()) + effectiveTimeoutMin * 60_000
-          : Number.POSITIVE_INFINITY;
-        const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyCapMs)).toISOString();
+        const idleExpiryMs = Number.isFinite(effectiveTimeoutMin) ? Date.now() + effectiveTimeoutMin * 60_000 : Number.POSITIVE_INFINITY;
+        const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), absoluteCapMs, idleExpiryMs)).toISOString();
         const rotated = await this.writeRepository.rotateSessionToken(manager, {
           sessionId: session.sessionId, userId: session.userId, newSessionTokenHash: issued.sessionTokenHash, newExpiresAtIso: effectiveExpiryIso,
         });
