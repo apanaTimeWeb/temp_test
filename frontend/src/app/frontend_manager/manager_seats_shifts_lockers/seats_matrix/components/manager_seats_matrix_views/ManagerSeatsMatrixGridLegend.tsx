@@ -2,6 +2,7 @@
 
 import { LEGEND_ITEMS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
 import type { SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { buildShiftLedCodeMap } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixShiftCodes';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { Armchair, Clock, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -13,9 +14,10 @@ interface ManagerSeatsMatrixGridLegendProps {
 /** Desk status and dynamic branch shift LED indicator legend for the interactive Seat Matrix grid. */
 export function ManagerSeatsMatrixGridLegend({ shifts = [] }: ManagerSeatsMatrixGridLegendProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
+  const shiftLedCodes = buildShiftLedCodeMap(shifts);
   const shiftBadges = shifts.map((shift, idx) => ({
     key: shift.id || `${shift.name}-${idx}`,
-    code: (shift.name.trim()[0] || '?').toUpperCase(),
+    code: shiftLedCodes.get(shift.id || shift.name) ?? (shift.name.trim()[0] || '?').toUpperCase(),
     name: shift.name,
     hours: shift.startTime && shift.endTime
       ? `${formatTime12h(shift.startTime)}–${formatTime12h(shift.endTime)}`
@@ -56,11 +58,11 @@ export function ManagerSeatsMatrixGridLegend({ shifts = [] }: ManagerSeatsMatrix
             <Clock size={13} className="text-text-primary" /> Shift LED Colors:
           </span>
           <div className="flex items-center gap-2 text-xs font-semibold">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-success-bg border border-success text-success">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-success-bg border border-success text-success-text">
               <span className="w-2 h-2 rounded-full bg-success" />
               Green = Vacant (Available)
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-danger-bg border border-danger text-danger">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-danger-bg border border-danger text-danger-text">
               <span className="w-2 h-2 rounded-full bg-danger" />
               Red = Booked (Occupied)
             </span>
@@ -77,7 +79,7 @@ export function ManagerSeatsMatrixGridLegend({ shifts = [] }: ManagerSeatsMatrix
             {shiftBadges.length > 0 ? (
               shiftBadges.map((badge) => (
                 <div key={badge.key} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border">
-                  <span className="w-5 h-5 rounded font-mono font-bold text-xs flex items-center justify-center bg-primary-subtle text-text-primary border border-border">
+                  <span className="min-w-5 h-5 px-1 rounded font-mono font-bold text-xs flex items-center justify-center bg-primary-subtle text-text-primary border border-border">
                     {badge.code}
                   </span>
                   <span className="text-text-primary font-semibold">{badge.name}</span>

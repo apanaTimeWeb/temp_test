@@ -106,7 +106,7 @@ export function ManagerSeatsMatrixModalActionsTab({
         </div>
         <button
           type="button"
-          className="mgr-btn-ghost w-full h-9 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+          className="mgr-btn-ghost w-full min-h-11 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           onClick={onClose}
         >
           {tManagerUi('close')}
@@ -120,13 +120,13 @@ export function ManagerSeatsMatrixModalActionsTab({
     return (
       <div className="space-y-4">
         <div className="p-4 rounded-xl bg-surface border border-border flex items-start gap-3">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isBroken ? 'bg-danger-bg text-danger' : 'bg-warning-bg text-warning'}`}>
-            <Wrench size={20} className={isBroken ? 'text-danger' : 'text-warning'} />
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isBroken ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`}>
+            <Wrench size={20} className={isBroken ? 'text-danger-text' : 'text-warning-text'} />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-text-primary">{isBroken ? 'Seat Broken — Needs Repair' : 'Seat Under Maintenance'}</h3>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${isBroken ? 'bg-danger-bg text-danger border-danger' : 'bg-surface text-text-secondary border-border'}`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${isBroken ? 'bg-danger-bg text-danger-text border-danger' : 'bg-surface text-text-secondary border-border'}`}>
                 {isBroken ? tManagerUi('broken') : tManagerUi('maintenance')}
               </span>
             </div>
@@ -182,8 +182,8 @@ export function ManagerSeatsMatrixModalActionsTab({
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${
               selectedSeat.status === 'expiring'
-                ? 'bg-warning-bg text-warning border border-warning'
-                : 'bg-danger-bg text-danger border border-danger'
+                ? 'bg-warning-bg text-warning-text border border-warning'
+                : 'bg-danger-bg text-danger-text border border-danger'
             }`}
           >
             {selectedSeat.status === 'expiring' ? tManagerUi('expiring_soon') : tManagerUi('occupied')}
@@ -202,7 +202,7 @@ export function ManagerSeatsMatrixModalActionsTab({
               {tManagerUi('expires')}
             </span>
             <span className={`font-semibold ${selectedSeat.status === 'expiring' ? 'text-danger font-bold' : 'text-text-primary'}`}>
-              {selectedSeat.expiry || 'Active'}
+              {selectedSeat.expiry || '—'}
             </span>
           </div>
         </div>
@@ -262,10 +262,10 @@ export function ManagerSeatsMatrixModalActionsTab({
           />
         ) : (
           <div className="flex gap-2.5 pt-2 border-t border-border">
-            <button type="button" data-testid="manager-seat-vacate-btn" className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer" onClick={() => setPendingAction('vacate')}>
+            <button type="button" data-testid="manager-seat-vacate-btn" className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer" onClick={() => setPendingAction('vacate')}>
               <LogOut size={13} aria-hidden="true" /><span>Vacate Seat</span>
             </button>
-            <button type="button" data-testid="manager-seat-maintenance-btn" className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 motion-safe:transition-opacity cursor-pointer" onClick={() => setPendingAction('maintenance')}>
+            <button type="button" data-testid="manager-seat-maintenance-btn" className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer" onClick={() => setPendingAction('maintenance')}>
               <Wrench size={13} aria-hidden="true" /><span>Mark Maintenance</span>
             </button>
           </div>

@@ -1,9 +1,11 @@
 import { formatManagerHelpSupportCalendarDate } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportDateFormatting';
 import {
+  formatHelpSupportIstTimestamp,
   formatHelpSupportLocalIsoDate,
   HelpSupportApiError,
   nextHelpSupportIdempotencyKey,
   resolveHelpSupportErrorKey,
+  resolveSafeHelpSupportErrorMessage,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
 import { describe,expect,it } from 'vitest';
 
@@ -35,5 +37,11 @@ describe('formatManagerHelpSupportCalendarDate', () => {
     expect(nextHelpSupportIdempotencyKey(ref, 'fp-a', mint)).toBe('idem-1');
     expect(nextHelpSupportIdempotencyKey(ref, 'fp-a', mint)).toBe('idem-1');
     expect(nextHelpSupportIdempotencyKey(ref, 'fp-b', mint)).toBe('idem-2');
+    expect(formatHelpSupportLocalIsoDate(new Date('2026-12-31T20:00:00.000Z'))).toBe('2027-01-01');
+    expect(formatHelpSupportIstTimestamp('2026-12-31T20:05:00.000Z')).toBe('2027-01-01 01:35');
+    expect(resolveSafeHelpSupportErrorMessage('Cross-branch support ticket access denied', 403, undefined, 'Fallback')).toBe('Cross-branch support ticket access denied');
+    expect(resolveSafeHelpSupportErrorMessage('JWT expired', 401, undefined, 'Fallback')).toBe('Fallback');
+    expect(resolveSafeHelpSupportErrorMessage('DB timeout', 500, undefined, 'Fallback')).toBe('Fallback');
+    expect(resolveSafeHelpSupportErrorMessage('Schema mismatch', 400, 'INVALID_RESPONSE_SCHEMA', 'Fallback')).toBe('Fallback');
   });
 });

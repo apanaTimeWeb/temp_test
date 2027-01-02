@@ -2,6 +2,7 @@
 
 import { useManagerNewAdmissionDialogFocus } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/ManagerMembersNewAdmissionDialogFocus';
 import type { PendingConfirmation } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useCallback,useId,useRef,useState } from 'react';
 
 
@@ -38,6 +39,7 @@ export function useManagerMembersNewAdmissionConfirm() {
   }, []);
 
   useManagerNewAdmissionDialogFocus(dialogRef, () => settle(false), Boolean(pending));
+  useModalScrollLock(Boolean(pending));
 
   const dialog = pending ? (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" data-testid="managermembersnewadmission-unsaved-confirm-overlay">

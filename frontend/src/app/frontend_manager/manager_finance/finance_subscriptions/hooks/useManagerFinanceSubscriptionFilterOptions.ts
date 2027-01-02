@@ -14,7 +14,11 @@ export function useManagerFinanceSubscriptionFilterOptions(): { apiPlans: string
     let active = true;
     void fetchManagerSubscriptionOptions()
       .then((res) => {
-        if (!active || !res.success) return;
+        if (!active) return;
+        if (!res.success) {
+          logger.warn('Failed to load subscription filter options', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
+          return;
+        }
         setApiPlans(res.data.plans.map((p) => p.name.trim()).filter(Boolean));
         setApiShifts(res.data.shifts.map((s) => s.name.trim()).filter(Boolean));
       })

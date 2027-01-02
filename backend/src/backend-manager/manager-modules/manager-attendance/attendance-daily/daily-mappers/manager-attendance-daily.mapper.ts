@@ -3,7 +3,6 @@
 
 import {
   MANAGER_ATTENDANCE_DAILY_DEFAULT_SEAT,
-  MANAGER_ATTENDANCE_DAILY_DEFAULT_SHIFT,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
 
 import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
@@ -30,7 +29,7 @@ export class ManagerAttendanceDailyMapper {
       memberId: row.member_id,
       smartId: row.member_code,
       studentName: row.student_name,
-      shift: row.shift_name ?? MANAGER_ATTENDANCE_DAILY_DEFAULT_SHIFT,
+      shift: row.shift_name ?? '',
       shiftEnd: row.shift_end ?? null,
       seat: row.seat_code ?? MANAGER_ATTENDANCE_DAILY_DEFAULT_SEAT,
       attendanceDate: row.attendance_date,

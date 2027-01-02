@@ -24,7 +24,7 @@ export const managerReportsSchema = z.object({
   attendanceData: z.array(z.object({ day: z.string().trim().min(1), avg: percentageNumber })),
   absenteesChartData: z.array(z.object({ name: z.string().trim().min(1), absences: nonNegativeNumber })),
   complaintsData: z.array(z.object({ name: z.string().trim().min(1), value: nonNegativeNumber })),
-  absenteeRows: z.array(z.object({ id: z.string().optional(), name: z.string().trim().min(1), smartId: z.string().trim().min(1), shift: z.string().trim().min(1), daysAbsent: nonNegativeNumber, lastPresent: z.string() })),
+  absenteeRows: z.array(z.object({ id: z.string().optional(), name: z.string().trim().min(1), smartId: z.string().trim().min(1), shift: z.string().trim().default(''), daysAbsent: nonNegativeNumber, lastPresent: z.string() })),
   conversionRows: z.array(z.object({ month: z.string().trim().min(1), newEnq: nonNegativeNumber, converted: nonNegativeNumber, rate: percentageDisplay })),
   seatRows: z.array(z.object({ shift: z.string().trim().min(1), occupancy: percentageDisplay, avgDuration: z.string().trim().min(1) })),
   lockerRows: z.array(z.object({ type: z.string().trim().min(1), occupied: nonNegativeNumber, total: nonNegativeNumber, pct: percentageDisplay })),

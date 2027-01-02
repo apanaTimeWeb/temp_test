@@ -136,7 +136,12 @@
         "invalid_view_description": "अनुरोधित दृश्य पहचाना नहीं गया। उपलब्ध पृष्ठ चुनने के लिए सुविधा नेविगेशन का उपयोग करें।",
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
-        "confirm_leave_with_unsaved_changes": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पृष्ठ छोड़ना चाहते हैं?"
+        "confirm_leave_with_unsaved_changes": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पृष्ठ छोड़ना चाहते हैं?",
+        "select_preferred_shifts_placeholder": "पसंदीदा शिफ्ट चुनें",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गईं",
+        "select_all_label": "सभी चुनें",
+        "clear_label": "हटाएँ",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

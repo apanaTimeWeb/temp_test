@@ -81,8 +81,23 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const handleBulkWa = () => {
     if (filtered.length === 0) return;
     const result = dispatchBulkSuspendedWhatsApp(filtered, (s) => tManagerUi('wa_notice_body', { name: s.studentName, smartId: s.smartId, seat: s.seat, shift: shiftLabels[s.shift] ?? s.shift, days: s.daysOverdue }));
-    if (!result.opened) { toast.error((result.blockedCount ?? 0) > 0 ? `Browser blocked ${result.blockedCount} WhatsApp tab(s). Please allow popups.` : tManagerUi('toast_wa_no_valid_phone'), { id: 'autosuspend-bulk-wa-error' }); return; }
-    toast.success(`Opened ${result.openedCount ?? 0} of ${result.reachableCount ?? 0} WhatsApp reminder(s)${(result.blockedCount ?? 0) > 0 ? ` (${result.blockedCount} blocked by browser)` : ''}${result.skippedNoPhone > 0 ? ` (${result.skippedNoPhone} skipped — no phone)` : ''}.`, { id: 'autosuspend-bulk-wa-success' });
+    if (!result.opened) {
+      toast.error(
+        (result.blockedCount ?? 0) > 0
+          ? tManagerUi('toast_bulk_wa_blocked', { blocked: result.blockedCount ?? 0 })
+          : tManagerUi('toast_wa_no_valid_phone'),
+        { id: 'autosuspend-bulk-wa-error' },
+      );
+      return;
+    }
+    const blockedPart =
+      (result.blockedCount ?? 0) > 0 ? tManagerUi('toast_bulk_wa_blocked_suffix', { blocked: result.blockedCount ?? 0 }) : '';
+    const skippedPart =
+      result.skippedNoPhone > 0 ? tManagerUi('toast_bulk_wa_skipped_suffix', { skipped: result.skippedNoPhone }) : '';
+    toast.success(
+      `${tManagerUi('toast_bulk_wa_summary', { opened: result.openedCount ?? 0, reachable: result.reachableCount ?? 0 })}${blockedPart}${skippedPart}.`,
+      { id: 'autosuspend-bulk-wa-success' },
+    );
   };
   if (isLoading && suspended.length === 0) return <ManagerFinanceAutoSuspendLoadingState />;
 
@@ -155,16 +170,29 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
-            Rule: <strong className="text-text-primary">{config?.ruleEnabled === false ? 'Disabled' : 'Enabled'}</strong>
+            {tManagerUi('policy_rule_label')}:{' '}
+            <strong className="text-text-primary">
+              {tManagerUi(config?.ruleEnabled === false ? 'policy_status_disabled' : 'policy_status_enabled')}
+            </strong>
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
-            Max Absent Days: <strong className="text-text-primary">{config?.maxConsecutiveAbsentDays ?? '—'}</strong>
+            {tManagerUi('policy_max_absent_label')}: <strong className="text-text-primary">{config?.maxConsecutiveAbsentDays ?? '—'}</strong>
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
-            Release Seat/Locker: <strong className="text-text-primary">{config?.releaseSeatOnSuspend === undefined ? '—' : config.releaseSeatOnSuspend ? 'Yes' : 'No'}</strong>
+            {tManagerUi('policy_release_seat_label')}:{' '}
+            <strong className="text-text-primary">
+              {config?.releaseSeatOnSuspend === undefined
+                ? '—'
+                : tManagerUi(config.releaseSeatOnSuspend ? 'policy_yes' : 'policy_no')}
+            </strong>
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-highlight px-2.5 py-1 font-medium text-text-secondary">
-            WhatsApp Warning: <strong className="text-text-primary">{config?.sendWhatsappWarning === undefined ? '—' : config.sendWhatsappWarning ? 'On' : 'Off'}</strong>
+            {tManagerUi('policy_wa_warning_label')}:{' '}
+            <strong className="text-text-primary">
+              {config?.sendWhatsappWarning === undefined
+                ? '—'
+                : tManagerUi(config.sendWhatsappWarning ? 'policy_on' : 'policy_off')}
+            </strong>
           </span>
           <span className="text-text-secondary ml-auto">{tManagerUi('managed_by_admin_policy_readonly')}</span>
         </div>

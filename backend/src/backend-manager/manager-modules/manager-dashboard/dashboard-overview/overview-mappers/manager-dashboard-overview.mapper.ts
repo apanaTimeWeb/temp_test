@@ -93,8 +93,7 @@ export function mapOverviewSeatStatus(rawStatus: string, isExpiring: boolean): M
 
 export function mapOverviewShiftLabel(rawShift: string | null): ManagerDashboardOverviewShiftLabel {
   const trimmed = (rawShift ?? '').trim();
-  if (trimmed.length > 0) return trimmed;
-  return 'Full Day';
+  return trimmed;
 }
 
 export function mapOverviewEnquiryStatus(rawStatus: string): ManagerDashboardOverviewEnquiryStatus {

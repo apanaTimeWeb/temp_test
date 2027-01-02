@@ -12,6 +12,7 @@ import { logger } from '@/lib/logger';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { toast } from '@/lib/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
 
@@ -41,6 +42,14 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
   }), [libraryId, currentUser?.libraryId, currentUser?.tenantId, currentUser?.branchId, currentUser?.userId]);
   const listKey = MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.list(scope);
   const invalidateAll = () => queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.all });
+  const safeError = useCallback((res: { message?: string; statusCode?: number; errorCode?: string }, key: DepositsErrorMessageKey) => {
+    const fallback = tErrors(key);
+    const code = res.statusCode ?? 0;
+    if (code >= StatusCodes.BAD_REQUEST && code < StatusCodes.INTERNAL_SERVER_ERROR && code !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA') {
+      return resolveSafeApiErrorMessage(res.message, code, fallback);
+    }
+    return fallback;
+  }, [tErrors]);
 
   const query = useQuery({
     queryKey: listKey, staleTime: 30_000,
@@ -51,7 +60,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
         if (!res.success) {
           logger.warn('manager_security_deposits.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
           const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-          const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key));
+          const msg = safeError(res, key);
           toast.error(msg, { id: 'security-deposits-load-error' });
           throw new DepositRequestError(key, msg);
         }
@@ -77,7 +86,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
       if (!res.success) {
         logger.warn('manager_security_deposits.refund_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
         const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'REFUND_FAILED');
-        throw new DepositRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
+        throw new DepositRequestError(key, safeError(res, key));
       }
       return res.data;
     },
@@ -96,7 +105,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
       if (!res.success) {
         logger.warn('manager_security_deposits.deduct_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
         const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'DEDUCT_FAILED');
-        throw new DepositRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
+        throw new DepositRequestError(key, safeError(res, key));
       }
       return res.data;
     },
@@ -114,7 +123,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
       if (!res.success) {
         logger.warn('manager_security_deposits.collect_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
         const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-        throw new DepositRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
+        throw new DepositRequestError(key, safeError(res, key));
       }
       return res.data;
     },
@@ -139,11 +148,11 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
   const exportDepositsCsv = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerSecurityDepositsReport(params);
     if (!res.success) {
-      const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
+      const msg = safeError(res, resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
       toast.error(msg, { id: 'security-deposits-export-error' }); return { ok: false, error: msg };
     }
     downloadServerSecurityDepositsCsv(res.data.filename, res.data.csv); return { ok: true, count: res.data.count };
-  }, [tErrors]);
+  }, [safeError]);
 
   return {
     depositsList: query.data ?? EMPTY_DEPOSITS, setDepositsList, collectDeposit, refundDeposit, deductDeposit, exportDepositsCsv,

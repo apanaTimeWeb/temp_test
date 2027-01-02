@@ -13,9 +13,11 @@ import type {
 import {
   MonthlyHistoryRequestError,
   resolveMonthlyHistoryErrorKey,
+  resolveMonthlyHistoryErrorMessage,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
 import { getCurrentUser } from '@/lib/auth';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 export function useManagerAttendanceMonthlyHistoryData(
@@ -23,6 +25,7 @@ export function useManagerAttendanceMonthlyHistoryData(
   scope: ManagerAttendanceMonthlyHistoryTenantScope = {},
   customRange?: { startDate?: string; endDate?: string },
 ) {
+  const tErrors = useTranslations('manager.manager_attendance_monthly_history.errors');
   const sessionUser = getCurrentUser('manager');
   const startDate = customRange?.startDate?.trim() || undefined;
   const endDate = customRange?.endDate?.trim() || undefined;
@@ -49,6 +52,7 @@ export function useManagerAttendanceMonthlyHistoryData(
         throw new MonthlyHistoryRequestError(
           res.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
           res.errorCode || 'LOAD_FAILED',
+          res.message,
         );
       }
       return res.data as Student[];
@@ -63,6 +67,10 @@ export function useManagerAttendanceMonthlyHistoryData(
       )
     : null;
 
+  const errorMessage = query.isError
+    ? resolveMonthlyHistoryErrorMessage(query.error, tErrors, 'LOAD_FAILED')
+    : null;
+
   return {
     students: query.data ?? [],
     tenantScope,
@@ -70,6 +78,7 @@ export function useManagerAttendanceMonthlyHistoryData(
     isFetching: query.isFetching,
     isError: query.isError,
     errorKey,
+    errorMessage,
     refetch: query.refetch,
   };
 }

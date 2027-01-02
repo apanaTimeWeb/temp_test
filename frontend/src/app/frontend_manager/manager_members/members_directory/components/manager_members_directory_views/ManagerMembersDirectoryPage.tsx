@@ -18,8 +18,9 @@ import { useManagerMemberDirectoryPageState } from '@/app/frontend_manager/manag
 import { useManagerMembersDirectoryTimeFilter } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryTimeFilter';
 import type { ManagerMembersDirectoryRouteQueryProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import { triggerDirectoryCsvDownload } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryCsvExport';
-import { isExpiryWithinDays, resolveDirectoryJoinDateBounds } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { isDirectoryActionable4xx, isExpiryWithinDays, resolveDirectoryErrorKey, resolveDirectoryJoinDateBounds } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -58,7 +59,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   const {
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
     profileSearch, setProfileSearch, members, serverTotal, serverSummary, catalogPlanNames, catalogShiftNames, profileMember, tenantScope,
-    updateMember, updateMemberStatus, graduateMember, isLoading, isError, refetch,
+    updateMember, updateMemberStatus, graduateMember, isLoading, isError, error, refetch,
   } = useManagerMemberDirectoryPageState(_routeQuery, serverFilters);
   const editIntent = _routeQuery.view === 'edit';
   const livePlanFilterOptions = useMemo(
@@ -169,7 +170,9 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         ...joinDateBounds,
       });
       if (!res.success) {
-        toast.error(tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
+        const fallback = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'EXPORT_FAILED'));
+        const safeMsg = isDirectoryActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
+        toast.error(safeMsg, { id: 'members-directory-export-error' });
         return;
       }
       triggerDirectoryCsvDownload(res.data.filename, res.data.csv);
@@ -190,7 +193,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     return (
       <section className="rounded-2xl border border-border bg-card p-6 text-center shadow-card space-y-3" role="alert">
         <h2 className="text-lg font-semibold text-text-primary">{tErrors('GENERIC_TITLE')}</h2>
-        <p className="text-sm text-text-secondary">{tErrors('LOAD_FAILED')}</p>
+        <p className="text-sm text-text-secondary">{error || tErrors('LOAD_FAILED')}</p>
         <button
           type="button"
           onClick={() => void refetch()}
@@ -235,7 +238,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       <div className="mgr-card p-3.5 sm:p-5 lg:p-6 min-h-96 w-full max-w-full min-w-0 shadow-card border border-border overflow-x-hidden">
         {/* GRIDS (All, Active, Expired, Suspended) */}
         {['All Members', 'Active Members', 'Expired Members', 'Suspended Members'].includes(activeTab) && (
-          <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col">
+          <div className="motion-safe:transition-all motion-safe:duration-200 h-full flex flex-col">
             {/* Table and Filter Bar */}
             <ManagerMembersDirectoryTable
               sortedMembers={sortedMembers} paginatedMembers={paginatedMembers} totalRows={totalRows}

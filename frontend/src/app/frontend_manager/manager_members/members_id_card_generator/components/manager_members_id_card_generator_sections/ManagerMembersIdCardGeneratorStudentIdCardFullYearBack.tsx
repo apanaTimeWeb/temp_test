@@ -112,7 +112,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardFullYearBack({
       <div className="fy-back-bottom">
         <div className="flex items-center gap-2 mgr-idcard-2xs text-text-secondary">
           <span className="font-semibold text-text-secondary">Desk:</span>
-          <span className="font-mono text-success">{helpdeskPhone}</span>
+          <span className="font-mono text-success-text">{helpdeskPhone}</span>
           {helpdeskEmail ? (
             <>
               <span className="text-text-secondary">·</span>

@@ -150,15 +150,15 @@ export function ManagerSeatsMatrixTableView({
                   <td className="py-3 px-4">
                     <span
                       className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${seat.status === 'free'
-                        ? 'bg-success-bg text-success border border-success'
+                        ? 'bg-success-bg text-success-text border border-success'
                         : seat.status === 'occupied'
-                          ? 'bg-danger-bg text-danger border border-danger'
+                          ? 'bg-danger-bg text-danger-text border border-danger'
                         : seat.status === 'expiring'
-                          ? 'bg-warning-bg text-warning border border-warning'
+                          ? 'bg-warning-bg text-warning-text border border-warning'
                           : seat.status === 'reserved'
                             ? 'bg-info-bg text-info-text border border-info'
                             : seat.status === 'broken'
-                              ? 'bg-danger-bg text-danger border border-danger'
+                              ? 'bg-danger-bg text-danger-text border border-danger'
                               : seat.status === 'maintenance'
                                 ? 'bg-secondary text-text-secondary border border-border'
                                 : 'bg-floating text-text-secondary border border-border'
@@ -206,18 +206,21 @@ export function ManagerSeatsMatrixTableView({
                     )}
                   </td>
                   <td className="py-3 px-4">
-                    {seat.student && seat.studentGender ? (
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full font-semibold border ${seat.studentGender === 'Female'
-                          ? 'bg-primary-subtle text-text-primary border-border'
-                          : 'bg-surface text-text-secondary border-border'
-                          }`}
-                      >
-                        {seat.studentGender === 'Female' ? '👩 Female' : '👨 Male'}
-                      </span>
-                    ) : (
-                      <span className="text-text-secondary text-xs">—</span>
-                    )}
+                    {occupants.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {occupants.map((occ) => (
+                          <div key={`gender-${occ.key}`}>
+                            {occ.studentGender ? (
+                              <span className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full font-semibold border ${occ.studentGender === 'Female' ? 'bg-primary-subtle text-text-primary border-border' : 'bg-surface text-text-secondary border-border'}`}>
+                                {occ.studentGender === 'Female' ? '👩 Female' : '👨 Male'}
+                              </span>
+                            ) : (
+                              <span className="text-text-secondary text-xs">—</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : <span className="text-text-secondary text-xs">—</span>}
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-1.5 justify-end">

@@ -44,8 +44,8 @@ export function ManagerLockersManagementToolbar({
             count: lockers.filter((l) => l.status === 'Free').length,
             activeClass: 'bg-success text-on-success ring-1 ring-success shadow-card hover:opacity-90',
             activeBadge: 'bg-card text-text-primary',
-            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-success hover:border-success hover:bg-success-bg',
-            inactiveBadge: 'bg-success-bg text-success',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-success-text hover:border-success hover:bg-success-bg',
+            inactiveBadge: 'bg-success-bg text-success-text',
             dotColor: 'bg-success',
           },
           {
@@ -54,8 +54,8 @@ export function ManagerLockersManagementToolbar({
             count: lockers.filter((l) => l.status === 'Occupied').length,
             activeClass: 'bg-danger text-on-danger ring-1 ring-danger shadow-card hover:opacity-90',
             activeBadge: 'bg-card text-text-primary',
-            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg',
-            inactiveBadge: 'bg-danger-bg text-danger',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-danger-text hover:border-danger hover:bg-danger-bg',
+            inactiveBadge: 'bg-danger-bg text-danger-text',
             dotColor: 'bg-danger',
           },
           {
@@ -69,8 +69,8 @@ export function ManagerLockersManagementToolbar({
             ).length,
             activeClass: 'bg-warning text-on-warning ring-1 ring-warning shadow-card hover:opacity-90',
             activeBadge: 'bg-card text-text-primary',
-            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-warning hover:border-warning hover:bg-warning-bg',
-            inactiveBadge: 'bg-warning-bg text-warning',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-warning-text hover:border-warning hover:bg-warning-bg',
+            inactiveBadge: 'bg-warning-bg text-warning-text',
             dotColor: 'bg-warning',
           },
           {
@@ -117,7 +117,7 @@ export function ManagerLockersManagementToolbar({
             name="search"
             maxLength={100}
             type="search"
-            placeholder="Search locker ID, student name, or Smart ID..."
+            placeholder="Search locker, student, ID…"
             className="mgr-input !pl-10 !pr-9 text-xs w-full min-h-11 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
             value={mainTableSearch}
             onChange={(e) => setMainTableSearch(e.target.value)}

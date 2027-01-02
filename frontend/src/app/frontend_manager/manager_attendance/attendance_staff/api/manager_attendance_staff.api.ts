@@ -37,7 +37,7 @@ async function fetchAllStaffPages<T>(
     }
     const res = await apiFetch<unknown>(`${baseUrl}?${qs.toString()}`, { method: 'GET' });
     if (!res.success) {
-      throw new ApiResponseError(fallbackError, {
+      throw new ApiResponseError(res.message || fallbackError, {
         errorCode: res.errorCode,
         statusCode: res.statusCode,
         requestId: res.requestId,

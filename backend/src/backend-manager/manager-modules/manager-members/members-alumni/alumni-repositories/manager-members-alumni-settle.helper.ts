@@ -19,6 +19,34 @@ const MODE_BY_LEDGER_ACCOUNT: Record<string, string> = {
   CASH_RECEIPTS: 'CASH',
 };
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function resolveActorDisplayName(
+  manager: EntityManager,
+  libraryId: string,
+  actorId: string | null | undefined,
+): Promise<string> {
+  const trimmed = actorId?.trim();
+  if (!trimmed) return 'SYSTEM';
+  if (!UUID_RE.test(trimmed)) return trimmed.slice(0, 120);
+  const rows = (await manager.query(
+    `SELECT COALESCE(
+       (SELECT NULLIF(BTRIM(s.name), '')
+          FROM public.admin_staff s
+         WHERE s.library_id = $2::uuid AND s.master_user_id = $1::uuid AND s.deleted_at IS NULL
+         LIMIT 1),
+       (SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.email), ''))
+          FROM public.users u
+         WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+         LIMIT 1),
+       'SYSTEM'
+     ) AS display_name`,
+    [trimmed, libraryId],
+  )) as Array<{ display_name?: string | null }>;
+  const resolved = rows[0]?.display_name?.trim();
+  return resolved && !UUID_RE.test(resolved) ? resolved.slice(0, 120) : 'SYSTEM';
+}
+
 export interface SettledAlumniDepositResult {
   readonly totalDepositMinor: bigint;
   readonly outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }>;
@@ -150,6 +178,9 @@ export async function settleDepositsOnAlumniArchival(
   ) as Array<{ id?: string; dep_text?: string; ded_text?: string; currency?: string }>;
 
   let totalDepositMinor = 0n;
+  const actorDisplayName = settledDeps.length > 0
+    ? await resolveActorDisplayName(manager, p.libraryId, p.actorId)
+    : 'SYSTEM';
   for (const dep of settledDeps) {
     if (!dep?.id) continue;
     const depBig = BigInt(dep.dep_text ?? '0');
@@ -192,7 +223,7 @@ export async function settleDepositsOnAlumniArchival(
           randomUUID(), p.libraryId, p.branchId, p.memberId, dep.id, p.leftDate,
           depBig.toString(), dedBig.toString(), netRef.toString(), cur,
           p.depositStatus === 'SETTLED' ? 'Security deposit settled on alumni archival' : 'Security deposit refunded on alumni archival',
-          paymentMethod, p.actorId ?? 'SYSTEM',
+          paymentMethod, actorDisplayName,
         ],
       );
     }

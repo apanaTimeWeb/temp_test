@@ -18,10 +18,10 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
   onClose,
 }: ManagerSeatsMatrixStudentPhotoLightboxProps) {
   const resolvedPhotoUrl = useAuthenticatedImageUrl(photoUrl, 'manager');
-  const initials = studentName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'ST';
+  const initials = studentName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || '—';
   return (
     <div
-      className="fixed inset-0 z-80 flex items-center justify-center bg-page/80 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-page/80 p-4"
       onClick={onClose}
     >
       <div
@@ -46,7 +46,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
           <button
             type="button"
             onClick={onClose}
-            className="text-xs px-3 py-1 rounded-lg border border-border text-text-secondary hover:text-text-primary cursor-pointer"
+            className="text-xs px-3 min-h-11 rounded-lg border border-border text-text-secondary hover:text-text-primary cursor-pointer"
           >
             Close
           </button>

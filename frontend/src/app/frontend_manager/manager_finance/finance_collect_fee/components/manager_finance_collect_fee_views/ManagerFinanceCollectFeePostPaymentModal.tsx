@@ -1,11 +1,12 @@
 'use client';
 
+import { useManagerCollectFeeDialogFocus } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeDialogFocus';
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { ArrowRight, CheckCircle2, MessageSquare, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId } from 'react';
+import { useId, useRef } from 'react';
 import { toast } from '@/lib/toast';
 
 export interface FeeReceiptLineItem {
@@ -43,15 +44,9 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
 }: ManagerFinanceCollectFeePostPaymentModalProps) {
   const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  useManagerCollectFeeDialogFocus(dialogRef, onClose, isOpen);
 
   if (!isOpen) return null;
 
@@ -80,7 +75,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
       items: itemsSummary,
       mode: paymentMode.toUpperCase() + (txnId ? ` (Ref: ${txnId})` : ''),
       cycle: billingPeriod ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod}` : '',
-      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      date: new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }),
     });
     const text = encodeURIComponent(rawMessage);
 
@@ -96,13 +91,13 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 motion-safe:animate-in fade-in motion-safe:duration-base"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 motion-safe:animate-in fade-in motion-safe:duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       data-testid="manager-finance-post-payment-modal"
     >
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base print-target">
+      <div ref={dialogRef} tabIndex={-1} className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-200 print-target">
         <div className="flex flex-col items-center text-center space-y-2">
           <div className="w-14 h-14 rounded-full bg-success-bg border-2 border-success flex items-center justify-center text-success-text">
             <CheckCircle2 size={32} className="stroke-[2.5]" aria-hidden="true" />

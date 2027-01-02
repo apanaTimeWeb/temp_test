@@ -5,6 +5,7 @@ import type {
   ManagerWhatsappLogsErrorKey,
   WaLog,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 export function maskManagerWhatsappLogsPhone(phone: string | null | undefined): string {
   const raw = (phone ?? '').trim();
@@ -21,12 +22,14 @@ export function maskManagerWhatsappLogsPhone(phone: string | null | undefined): 
 export class WhatsappLogsRequestError extends Error {
   public readonly statusCode: number;
   public readonly errorCode: string;
+  public readonly safeMessage?: string;
 
-  constructor(statusCode: number, errorCode: string) {
+  constructor(statusCode: number, errorCode: string, safeMessage?: string) {
     super(errorCode);
     this.name = 'WhatsappLogsRequestError';
     this.statusCode = statusCode;
     this.errorCode = errorCode;
+    this.safeMessage = safeMessage;
   }
 }
 
@@ -63,6 +66,30 @@ export function resolveWhatsappLogsErrorKey(
   if (statusCode === S.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
   if (typeof statusCode === 'number' && statusCode >= S.INTERNAL_SERVER_ERROR) return 'SERVER_ERROR';
   return fallback;
+}
+
+export function resolveWhatsappLogsErrorMessage(
+  error: unknown,
+  tErrors: (key: ManagerWhatsappLogsErrorKey) => string,
+  fallback: ManagerWhatsappLogsErrorKey = 'LOAD_FAILED',
+): string {
+  const key = resolveWhatsappLogsErrorKey(error, fallback);
+  const localizedFallback = tErrors(key);
+  if (!(error instanceof WhatsappLogsRequestError)) return localizedFallback;
+  const code = error.errorCode.toUpperCase();
+  if (
+    code === 'INVALID_RESPONSE_SCHEMA' ||
+    code === 'NETWORK_ERROR' ||
+    code === 'TIMEOUT' ||
+    code === 'MANAGER.WA_LOGS.DATABASE_UNAVAILABLE' ||
+    code === 'MANAGER.WA_LOGS.TRANSACTION_FAILED' ||
+    error.statusCode === MANAGER_WHATSAPP_LOGS_HTTP_STATUS.UNAUTHORIZED ||
+    error.statusCode < MANAGER_WHATSAPP_LOGS_HTTP_STATUS.BAD_REQUEST ||
+    error.statusCode >= MANAGER_WHATSAPP_LOGS_HTTP_STATUS.INTERNAL_SERVER_ERROR
+  ) {
+    return localizedFallback;
+  }
+  return resolveSafeApiErrorMessage(error.safeMessage, error.statusCode, localizedFallback);
 }
 
 export function formatWhatsappLogsLocalIsoDate(date: Date): string {

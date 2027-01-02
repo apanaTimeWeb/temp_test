@@ -1,7 +1,8 @@
 'use client';
 // RESPONSIBILITY: Modal dialog for directly swapping or exchanging seats between students without vacating or losing allocation data.
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { ArrowLeftRight,CheckCircle2,User,X } from 'lucide-react';
-import { useMemo,useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SEAT_SWAP_REASONS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -25,6 +26,17 @@ export function ManagerSeatsMatrixSwapModal({
   const [swapReason, setSwapReason] = useState<string>(SEAT_SWAP_REASONS[0]);
   const [targetFilter, setTargetFilter] = useState<'all' | 'free' | 'occupied'>('all');
   const [swapping, setSwapping] = useState(false);
+
+  useModalScrollLock(Boolean(isOpen && sourceSeat));
+
+  useEffect(() => {
+    if (!isOpen || !sourceSeat) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !swapping) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, sourceSeat, swapping, onClose]);
 
   // Available destination seats excluding the source seat, maintenance, broken, and reserved seats
   const candidateSeats = useMemo(() => {
@@ -69,7 +81,7 @@ export function ManagerSeatsMatrixSwapModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-seat-swap-modal-title"
-      onClick={onClose}
+      onClick={() => { if (!swapping) onClose(); }}
     >
       <div
         className="w-full max-w-xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
@@ -127,7 +139,7 @@ export function ManagerSeatsMatrixSwapModal({
         </div>
 
         {targetSeat && (
-          <div className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${isTargetFree ? 'bg-success-bg border-success text-success' : 'bg-primary-subtle border-primary text-text-primary'}`}>
+          <div className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${isTargetFree ? 'bg-success-bg border-success text-success-text' : 'bg-primary-subtle border-primary text-text-primary'}`}>
             <CheckCircle2 size={16} className="shrink-0" />
             <div>
               <span className="font-bold block uppercase tracking-wider text-xs">{isTargetFree ? 'Mode: Direct Relocation (To Free Seat)' : 'Mode: Bilateral Mutual Swap (Exchange)'}</span>
@@ -195,7 +207,7 @@ export function ManagerSeatsMatrixSwapModal({
           <button
             type="button"
             disabled={swapping}
-            onClick={onClose}
+            onClick={() => { if (!swapping) onClose(); }}
             className="px-4 min-h-11 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
           >
             Cancel

@@ -9,7 +9,7 @@ import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members
 import type { AppliedAdmissionCoupon } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionCoupon';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import type { LiveAdmissionSubmitParams } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPayloadBuilder';
-import { formatAdmissionInr, formatAdmissionLocalIsoDate, nextAdmissionIdempotencyKey } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { formatAdmissionInr, formatAdmissionIstIsoDate, nextAdmissionIdempotencyKey } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { createIdempotencyKey } from '@/lib/api';
 import { toast } from '@/lib/toast';
 import { useCallback, useRef, useState } from 'react';
@@ -53,7 +53,7 @@ export function useManagerMembersNewAdmissionSubmit(params: {
           ? Math.min(rawManualDiscountNum, Math.max(0, params.maxManualDiscount))
           : rawManualDiscountNum;
         const expectedDueDate = isPartial
-          ? (values.promiseDueDate || formatAdmissionLocalIsoDate(new Date(Date.now() + 7 * 24 * 3600 * 1000)))
+          ? (values.promiseDueDate || formatAdmissionIstIsoDate(new Date(Date.now() + 7 * 24 * 3600 * 1000)))
           : '';
 
         const studentData = await params.submitLiveAdmission(values, {
@@ -98,7 +98,7 @@ export function useManagerMembersNewAdmissionSubmit(params: {
         const planLabel = values.plan && values.plan !== '__MANUAL__' ? values.plan : `Manual (${values.durationDays || '30'}d)`;
         const baseMsg = isPartial
           ? `Admission registered for ${values.fullName}. Token: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
-          : `Admission registered for ${values.fullName}. Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${planLabel}, Mode: ${values.paymentMode}.`;
+          : `Admission registered for ${values.fullName}. Seat: ${values.seat || '—'}, Shift: ${values.shift}, Plan: ${planLabel}, Mode: ${values.paymentMode}.`;
         const fullMsg = uploadWarnings.length > 0 ? `${baseMsg} (Upload failed for ${uploadWarnings.join(' & ')}; retry from profile.)` : baseMsg;
         params.onSuccess(studentData, fullMsg);
         if (uploadWarnings.length > 0) {

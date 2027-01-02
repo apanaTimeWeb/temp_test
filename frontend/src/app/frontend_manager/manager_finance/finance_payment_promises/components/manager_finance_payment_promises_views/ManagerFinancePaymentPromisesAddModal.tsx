@@ -4,7 +4,7 @@ import { useManagerFinancePaymentPromiseCandidateSearch } from '@/app/frontend_m
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
+import { formatPaymentPromisesIstIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { parsePromiseMajorToMinor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -27,12 +27,9 @@ export function ManagerFinancePaymentPromisesAddModal({ isOpen, onClose, onAddPr
   const wasOpenRef = useRef(false);
   const titleId = useId(), studentLabelId = useId(), studentSelectId = useId(), studentErrId = useId();
   const amountId = useId(), amountErrId = useId(), dateId = useId(), dateErrId = useId(), remarksId = useId();
+  const todayIst = useMemo(() => formatPaymentPromisesIstIsoDate(), []);
   const [selectedStudentId, setSelectedStudentId] = useState(''), [studentName, setStudentName] = useState(''), [smartId, setSmartId] = useState(''), [amount, setAmount] = useState('');
-  const [expectedDate, setExpectedDate] = useState(() => {
-    const nextWeek = new Date();
-    nextWeek.setDate(nextWeek.getDate() + 7);
-    return formatPaymentPromisesLocalIsoDate(nextWeek);
-  });
+  const [expectedDate, setExpectedDate] = useState(() => formatPaymentPromisesIstIsoDate(new Date(Date.now() + 7 * 86_400_000)));
   const [remarks, setRemarks] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ student?: string; amount?: string; date?: string }>({});
 
@@ -40,10 +37,8 @@ export function ManagerFinancePaymentPromisesAddModal({ isOpen, onClose, onAddPr
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
-      const nextWeek = new Date();
-      nextWeek.setDate(nextWeek.getDate() + 7);
       setSelectedStudentId(''); setStudentName(''); setSmartId(''); setAmount('');
-      setExpectedDate(formatPaymentPromisesLocalIsoDate(nextWeek)); setRemarks(''); setFieldErrors({});
+      setExpectedDate(formatPaymentPromisesIstIsoDate(new Date(Date.now() + 7 * 86_400_000))); setRemarks(''); setFieldErrors({});
     } else if (!isOpen) setFieldErrors({});
     wasOpenRef.current = isOpen;
   }, [isOpen]);
@@ -108,7 +103,7 @@ export function ManagerFinancePaymentPromisesAddModal({ isOpen, onClose, onAddPr
       toast.error('Please enter a valid promised amount greater than 0.', { id: 'payment-promise-bad-amount' });
       return;
     }
-    const normalizedExpectedDate = expectedDate || formatPaymentPromisesLocalIsoDate();
+    const normalizedExpectedDate = expectedDate || todayIst;
     const trimmedRemarks = remarks.trim() || undefined;
 
     if (onCreatePromise && selectedStudentId) {
@@ -234,6 +229,7 @@ export function ManagerFinancePaymentPromisesAddModal({ isOpen, onClose, onAddPr
                 id={dateId}
                 name="expectedDate"
                 type="date"
+                min={todayIst}
                 required
                 aria-invalid={Boolean(fieldErrors.date)}
                 aria-describedby={fieldErrors.date ? dateErrId : undefined}

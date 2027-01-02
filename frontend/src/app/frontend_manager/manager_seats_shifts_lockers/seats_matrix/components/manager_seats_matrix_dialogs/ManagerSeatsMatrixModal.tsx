@@ -1,6 +1,7 @@
 'use client';
 
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertCircle, Armchair, CheckCircle, History, Layers, Settings, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -32,6 +33,7 @@ export function ManagerSeatsMatrixModal({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useModalScrollLock(Boolean(selectedSeat));
   useManagerSeatMatrixDialogFocus(dialogRef, onClose, Boolean(selectedSeat));
 
   if (!selectedSeat) return null;
@@ -112,15 +114,15 @@ export function ManagerSeatsMatrixModal({
 
   const statusBadgeClass =
     selectedSeat.status === 'free'
-      ? 'bg-success-bg text-success border border-success'
+      ? 'bg-success-bg text-success-text border border-success'
       : selectedSeat.status === 'occupied'
-        ? 'bg-danger-bg text-danger border border-danger'
+        ? 'bg-danger-bg text-danger-text border border-danger'
         : selectedSeat.status === 'reserved'
           ? 'bg-info-bg text-info-text border border-info'
           : selectedSeat.status === 'broken'
-            ? 'bg-danger-bg text-danger border border-danger'
+            ? 'bg-danger-bg text-danger-text border border-danger'
             : selectedSeat.status === 'expiring'
-              ? 'bg-warning-bg text-warning border border-warning'
+              ? 'bg-warning-bg text-warning-text border border-warning'
               : 'bg-surface text-text-secondary border border-border';
 
   return (
@@ -151,7 +153,9 @@ export function ManagerSeatsMatrixModal({
                   {selectedSeat.status}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || '—'}</p>
+              {selectedSeat.wing?.trim() ? (
+                <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing}</p>
+              ) : null}
             </div>
           </div>
           <button type="button" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-floating rounded-xl motion-safe:transition-colors cursor-pointer" aria-label="Close dialog"><X size={18} /></button>
@@ -178,13 +182,13 @@ export function ManagerSeatsMatrixModal({
 
         <div className="flex-1 overflow-y-auto pr-1 space-y-4">
           {feedback && (
-            <div className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2" role="status">
-              <CheckCircle size={16} className="text-success shrink-0" /><span>{feedback}</span>
+            <div className="p-3 bg-success-bg border border-success text-success-text text-xs font-semibold rounded-xl flex items-center gap-2" role="status">
+              <CheckCircle size={16} className="text-success-text shrink-0" /><span>{feedback}</span>
             </div>
           )}
           {errorMsg && (
-            <div className="p-3 bg-danger-bg border border-danger text-danger text-xs font-semibold rounded-xl flex items-center gap-2" role="alert">
-              <AlertCircle size={16} className="text-danger shrink-0" /><span>{errorMsg}</span>
+            <div className="p-3 bg-danger-bg border border-danger text-danger-text text-xs font-semibold rounded-xl flex items-center gap-2" role="alert">
+              <AlertCircle size={16} className="text-danger-text shrink-0" /><span>{errorMsg}</span>
             </div>
           )}
 

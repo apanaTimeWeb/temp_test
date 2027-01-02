@@ -1,6 +1,7 @@
 'use client';
 
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Award, Building2, Clock, Trash2, Users, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef } from 'react';
@@ -81,6 +82,7 @@ export function ManagerMembersAlumniDeleteModal({
   onConfirm: () => void;
 }) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
+  useModalScrollLock(Boolean(deleteTarget));
   const titleId = useId();
   const prevFocusRef = useRef<HTMLElement | null>(null);
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);

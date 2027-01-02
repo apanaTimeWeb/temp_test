@@ -58,7 +58,7 @@ function normalizeThrownError<T>(err: unknown): ApiResponse<T> {
     const failure: ApiFailure = {
       success: false,
       data: null,
-      message: err.errorCode ?? 'API_ERROR',
+      message: err.message || err.errorCode || 'API_ERROR',
       errorCode: err.errorCode ?? 'API_ERROR',
       statusCode: err.statusCode ?? MANAGER_ATTENDANCE_ABSENTEE_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: err.requestId ?? '',

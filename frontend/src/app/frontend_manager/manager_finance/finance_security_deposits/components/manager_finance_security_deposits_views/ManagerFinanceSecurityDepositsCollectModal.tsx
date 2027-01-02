@@ -3,6 +3,9 @@
 import { fetchManagerSecurityDepositMembers } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
 import type { ManagerFinanceSecurityDepositMemberOption } from '@/app/frontend_manager/manager_finance/finance_security_deposits/schemas/ManagerFinanceSecurityDepositsApiSchema';
 import { getDepositCurrencySymbol } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { StatusCodes } from 'http-status-codes';
 import { CheckCircle, Loader2, PlusCircle, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -40,6 +43,9 @@ export default function ManagerFinanceSecurityDepositsCollectModal({
   const [seatCode, setSeatCode] = useState('');
   const [collectedDate, setCollectedDate] = useState(todayIso);
   const [formError, setFormError] = useState<string | null>(null);
+  const [membersError, setMembersError] = useState<string | null>(null);
+
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -73,10 +79,24 @@ export default function ManagerFinanceSecurityDepositsCollectModal({
       void fetchManagerSecurityDepositMembers(search)
         .then((res) => {
           if (!active) return;
-          setMembers(res.success ? res.data : []);
+          if (res.success) {
+            setMembers(res.data);
+            setMembersError(null);
+          } else {
+            setMembers([]);
+            const fallback = t('collect_modal_no_students');
+            const code = res.statusCode ?? 0;
+            const msg = code >= StatusCodes.BAD_REQUEST && code < StatusCodes.INTERNAL_SERVER_ERROR && code !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+              ? resolveSafeApiErrorMessage(res.message, code, fallback)
+              : fallback;
+            setMembersError(msg);
+          }
         })
         .catch(() => {
-          if (active) setMembers([]);
+          if (active) {
+            setMembers([]);
+            setMembersError(t('collect_modal_no_students'));
+          }
         })
         .finally(() => {
           if (active) setIsSearching(false);
@@ -86,7 +106,7 @@ export default function ManagerFinanceSecurityDepositsCollectModal({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [isOpen, search]);
+  }, [isOpen, search, t]);
 
   if (!isOpen) return null;
 
@@ -160,7 +180,7 @@ export default function ManagerFinanceSecurityDepositsCollectModal({
                 {isSearching ? (
                   <p className="p-2.5 text-xs text-text-secondary flex items-center gap-1.5"><Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> {t('collect_modal_loading_students')}</p>
                 ) : members.length === 0 ? (
-                  <p className="p-2.5 text-xs text-text-secondary">{t('collect_modal_no_students')}</p>
+                  <p className={`p-2.5 text-xs ${membersError ? 'text-danger-text' : 'text-text-secondary'}`}>{membersError ?? t('collect_modal_no_students')}</p>
                 ) : (
                   members.map((m) => (
                     <button

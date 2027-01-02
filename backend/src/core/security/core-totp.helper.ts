@@ -103,26 +103,42 @@ export function hashMfaRecoveryCode(rawCode: string): string {
   return createHash('sha256').update(normalized).digest('hex');
 }
 
+function hashLegacyHyphenatedRecoveryCode(rawCode: string): string | null {
+  const upper = rawCode.trim().toUpperCase();
+  if (!upper.includes('-')) return null;
+  return createHash('sha256').update(upper).digest('hex');
+}
+
 /**
  * Checks a submitted recovery code against stored SHA-256 digests and returns remaining digests if matched.
+ * Accepts both canonical hyphen-stripped digests and legacy hyphenated digests.
  */
 export function consumeMfaRecoveryCode(
   rawCode: string,
   storedHashes: readonly string[],
-): { readonly matched: boolean; readonly remainingHashes: readonly string[] } {
-  const digest = hashMfaRecoveryCode(rawCode);
-  const digestBuf = Buffer.from(digest, 'utf8');
+): { readonly matched: boolean; readonly remainingHashes: readonly string[]; readonly matchedHash?: string } {
+  const candidateDigests = [hashMfaRecoveryCode(rawCode)];
+  const legacyDigest = hashLegacyHyphenatedRecoveryCode(rawCode);
+  if (legacyDigest && legacyDigest !== candidateDigests[0]) candidateDigests.push(legacyDigest);
   let matchedIndex = -1;
+  let matchedHash: string | undefined;
   for (let i = 0; i < storedHashes.length; i += 1) {
-    const candidateBuf = Buffer.from(String(storedHashes[i] ?? '').toLowerCase(), 'utf8');
-    if (candidateBuf.length === digestBuf.length && timingSafeEqual(candidateBuf, digestBuf)) {
-      matchedIndex = i;
-      break;
+    const storedLower = String(storedHashes[i] ?? '').toLowerCase();
+    const candidateBuf = Buffer.from(storedLower, 'utf8');
+    for (const digest of candidateDigests) {
+      const digestBuf = Buffer.from(digest, 'utf8');
+      if (candidateBuf.length === digestBuf.length && timingSafeEqual(candidateBuf, digestBuf)) {
+        matchedIndex = i;
+        matchedHash = storedLower;
+        break;
+      }
     }
+    if (matchedIndex !== -1) break;
   }
   if (matchedIndex === -1) return { matched: false, remainingHashes: storedHashes };
   return {
     matched: true,
     remainingHashes: storedHashes.filter((_, idx) => idx !== matchedIndex),
+    matchedHash,
   };
 }

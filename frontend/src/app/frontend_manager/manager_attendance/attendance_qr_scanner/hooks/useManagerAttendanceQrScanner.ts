@@ -6,7 +6,11 @@ import { fetchManagerQrRecentScans, scanManagerAttendanceQr } from '@/app/fronte
 import { MANAGER_ATTENDANCE_QR_SCANNER_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.query_keys';
 import { MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS, MANAGER_ATTENDANCE_QR_SCANNER_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
 import type { EarlyEntryWarningData, ManagerAttendanceQrScannerErrorKey, ManagerAttendanceQrScannerTenantScope, QrRecentScanLog } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
-import { QrScannerRequestError, resolveQrScannerErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
+import {
+  QrScannerRequestError,
+  resolveQrScannerErrorKey,
+  resolveQrScannerErrorMessage,
+} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
 import { mapQrScanToRecentLog, parseEarlyShiftError, playKioskBeep } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -89,7 +93,7 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
           toast.error(tUi('toast_early_entry_blocked', { name: earlyWarning.studentName, shift: earlyWarning.shiftName, window: earlyWarning.shiftWindow }), { id: `qr-scanner-early-entry-${earlyWarning.smartId}` });
           return;
         }
-        const resolved = tErrors(resolveQrScannerErrorKey(err.statusCode, 'SCAN_FAILED', err.errorCode));
+        const resolved = resolveQrScannerErrorMessage(err, tErrors, 'SCAN_FAILED');
         setLastScanError(resolved);
         toast.error(resolved, { id: 'qr-scanner-live-error' });
         return;
@@ -132,13 +136,16 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
         recentScansQuery.error instanceof QrScannerRequestError ? recentScansQuery.error.errorCode : undefined,
       )
     : null;
+  const recentErrorMessage: string | null = recentScansQuery.isError
+    ? resolveQrScannerErrorMessage(recentScansQuery.error, tErrors, 'RECENT_LOAD_FAILED')
+    : null;
 
   return {
     manualInput, setManualInput, isSoundEnabled, setIsSoundEnabled,
     earlyEntryWarning, setEarlyEntryWarning, recentLog, recentScans,
     lastScanError, clearLastScanError: () => setLastScanError(null),
     isLoading: recentScansQuery.isPending, isError: recentScansQuery.isError,
-    recentErrorKey, refetchRecentScans: recentScansQuery.refetch,
+    recentErrorKey, recentErrorMessage, refetchRecentScans: recentScansQuery.refetch,
     handleManualAction, isScanning: scanMutation.isPending,
   };
 }

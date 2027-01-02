@@ -1,6 +1,7 @@
 'use client';
 
 import type { PendingConfirmation } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useCallback,useEffect,useId,useRef,useState } from 'react';
 
 
@@ -11,6 +12,8 @@ export function useManagerSettingsHelpSupportConfirm() {
   const pendingRef = useRef<PendingConfirmation | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+
+  useModalScrollLock(Boolean(pending));
 
   const settle = useCallback((confirmed: boolean) => {
     const current = pendingRef.current;

@@ -13,6 +13,7 @@ import type { SystemNotificationItem } from '@/app/frontend_manager/manager_comm
 import {
   NotificationCenterRequestError,
   resolveNotificationCenterErrorKey,
+  resolveNotificationCenterErrorMessage,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +45,7 @@ export function useManagerMyNotificationsData() {
     staleTime: 30_000,
     queryFn: async () => {
       const res = await fetchManagerNotifications(scope.branchId, 'inbox');
-      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
       const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
       return { items: res.data, isTruncated, totalCount: totalFromMeta };
@@ -87,33 +88,33 @@ export function useManagerMyNotificationsData() {
         readKeyRef.current = { id, isRead, key: createIdempotencyKey() };
       }
       const res = await markManagerNotificationRead(id, readKeyRef.current.key, isRead);
-      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'UPDATE_FAILED');
+      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'UPDATE_FAILED', res.message);
       return res.data;
     },
     onSuccess: async (_data, vars) => { readKeyRef.current = null; toast.info(tUi('toast_status_updated'), { id: `manager-notif-read-${vars.id}` }); await invalidateAll(); },
-    onError: (err) => { toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'UPDATE_FAILED')), { id: 'manager-notif-read-error' }); },
+    onError: (err) => { toast.error(resolveNotificationCenterErrorMessage(err, tErrors, 'UPDATE_FAILED'), { id: 'manager-notif-read-error' }); },
   });
 
   const clearAllMutation = useMutation({
     mutationFn: async () => {
       if (!clearAllKeyRef.current) clearAllKeyRef.current = createIdempotencyKey();
       const res = await clearAllManagerNotifications(clearAllKeyRef.current, scope.branchId);
-      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'CLEAR_FAILED');
+      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'CLEAR_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => { clearAllKeyRef.current = null; toast.success(tUi('toast_all_marked_read'), { id: 'manager-notif-mark-all-read' }); await invalidateAll(); },
-    onError: (err) => { toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'CLEAR_FAILED')), { id: 'manager-notif-clear-error' }); },
+    onError: (err) => { toast.error(resolveNotificationCenterErrorMessage(err, tErrors, 'CLEAR_FAILED'), { id: 'manager-notif-clear-error' }); },
   });
 
   const dismissMutation = useMutation({
     mutationFn: async (id: string) => {
       if (!dismissKeyRef.current || dismissKeyRef.current.id !== id) dismissKeyRef.current = { id, key: createIdempotencyKey() };
       const res = await dismissManagerNotification(id, dismissKeyRef.current.key);
-      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'DISMISS_FAILED');
+      if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'DISMISS_FAILED', res.message);
       return res.data;
     },
     onSuccess: async (_data, id) => { dismissKeyRef.current = null; toast.success(tUi('toast_dismissed'), { id: `manager-notif-dismiss-${id}` }); await invalidateAll(); },
-    onError: (err) => { toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'DISMISS_FAILED')), { id: 'manager-notif-dismiss-error' }); },
+    onError: (err) => { toast.error(resolveNotificationCenterErrorMessage(err, tErrors, 'DISMISS_FAILED'), { id: 'manager-notif-dismiss-error' }); },
   });
 
   return {
@@ -128,6 +129,7 @@ export function useManagerMyNotificationsData() {
     isError: query.isError,
     isMutating: markReadMutation.isPending || clearAllMutation.isPending || dismissMutation.isPending,
     errorKey: query.isError ? resolveNotificationCenterErrorKey(query.error, 'LOAD_FAILED') : null,
+    errorMessage: query.isError ? resolveNotificationCenterErrorMessage(query.error, tErrors, 'LOAD_FAILED') : null,
     refetch: query.refetch,
   };
 }

@@ -1,5 +1,8 @@
 import { StatusCodes } from 'http-status-codes';
-/** Local ISO date formatting, typed security API error, localized error mapping, and fp keys. */
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+/** IST ISO date formatting, typed security API error, safe 4xx mapping, and fp keys. */
+
+const IST_TIMEZONE = 'Asia/Kolkata';
 
 export type SecurityErrorKey =
   | 'ERR_UNAUTHORIZED'
@@ -21,12 +24,41 @@ export class SecurityApiError extends Error {
   }
 }
 
-/** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
+/** Formats a Date as Asia/Kolkata (IST) YYYY-MM-DD (avoiding browser/UTC day-shift). */
 export function formatSecurityLocalIsoDate(date: Date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: IST_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date);
+  } catch {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+}
+
+export function isSecurityActionable4xx(statusCode: number | undefined, errorCode?: string): boolean {
+  return (
+    typeof statusCode === 'number' &&
+    statusCode >= StatusCodes.BAD_REQUEST &&
+    statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    statusCode !== StatusCodes.UNAUTHORIZED &&
+    errorCode !== 'INVALID_RESPONSE_SCHEMA'
+  );
+}
+
+export function resolveSafeSecurityErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isSecurityActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
 }
 
 /** Maps a typed SecurityApiError/unknown failure to a symmetric locale error key. */

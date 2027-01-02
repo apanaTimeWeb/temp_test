@@ -3,6 +3,7 @@
 import type { ManagerFinanceCollectFeeMode, ManagerFinanceCollectFeeStudent } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { AlertTriangle, Calendar, CheckCircle, IndianRupee, UserCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerFinanceCollectFeePaymentInputsProps {
   paymentDate?: string;
@@ -75,13 +76,14 @@ export default function ManagerFinanceCollectFeePaymentInputs({
   onTxnIdChange,
   onCollectedByChange,
 }: ManagerFinanceCollectFeePaymentInputsProps) {
+  const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="fin-label flex items-center gap-1.5" htmlFor="manager-collect-fee-payment-date">
             <Calendar size={13} className="fin-icon-muted" />
-            <span>Payment Date</span>
+            <span>{tManagerUi('payment_date_label')}</span>
             <span className="fin-text-danger">*</span>
           </label>
           <input name="manager_collect_fee_payment_date"
@@ -94,7 +96,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
           />
           {isFuturePaymentDate && (
             <p className="fin-input-hint fin-text-danger mt-1 text-xs" role="alert">
-              Payment date cannot be in the future.
+              {tManagerUi('err_future_date')}
             </p>
           )}
         </div>
@@ -106,12 +108,12 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             </label>
             <span className="text-xs text-primary-text font-medium">
               {collectionType === 'dues'
-                ? 'Auto-filled Due'
+                ? tManagerUi('auto_filled_due')
                 : collectionType === 'monthly'
-                  ? 'Auto-filled Cycle'
+                  ? tManagerUi('auto_filled_cycle')
                   : collectionType === 'fine'
-                    ? 'Settles Fine Only'
-                    : 'Amount'}
+                    ? tManagerUi('settles_fine_only')
+                    : labels.amountLabel}
             </span>
           </div>
           <div className="relative mt-1">
@@ -136,7 +138,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
           )}
           {!amountError && amount !== '' && isAmountInvalid && (
             <p className="fin-input-hint fin-text-danger mt-1 text-xs" role="alert">
-              {`Amount must be greater than ${formatCollectFeeInr(0, true)}.`}
+              {tManagerUi('amount_gt_zero', { amount: formatCollectFeeInr(0, true) })}
             </p>
           )}
         </div>
@@ -146,25 +148,25 @@ export default function ManagerFinanceCollectFeePaymentInputs({
         <div className="p-3 rounded-lg border text-xs space-y-1.5 motion-safe:transition-colors bg-card border-border">
           <div className="flex justify-between items-center text-text-secondary">
             <span>
-              Target Due / Fee:{' '}
+              {tManagerUi('target_due_fee_label')}{' '}
               <span className="font-semibold text-danger">
                 {formatCurrency(studentDuePaise > 0 ? studentDuePaise : toMinorUnits(targetReconciliationAmount))}
               </span>
             </span>
             <span>
-              Amount Paying: <span className="font-semibold text-text-primary">{formatCollectFeeInr(total)}</span>
+              {tManagerUi('amount_paying_label')} <span className="font-semibold text-text-primary">{formatCollectFeeInr(total)}</span>
             </span>
           </div>
           {(isPartialPayment || (collectionType === 'partial' && remainingDuePaise > 0)) && (
             <div className="space-y-2">
               <div className="text-warning font-medium flex items-center gap-1.5">
                 <AlertTriangle size={13} className="shrink-0" />
-                <span>Partial Payment: Remaining balance due will be {formatCurrency(remainingDuePaise)}.</span>
+                <span>{tManagerUi('partial_payment_remaining', { amount: formatCurrency(remainingDuePaise) })}</span>
               </div>
               {remainingDuePaise > 0 && onPromisedDateChange && (
                 <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
                   <label htmlFor="manager-collect-fee-promised-date" className="text-xs font-medium text-text-secondary shrink-0">
-                    Promised Date for Remaining Due (optional)
+                    {tManagerUi('promised_date_optional')}
                   </label>
                   <input
                     id="manager-collect-fee-promised-date"
@@ -182,12 +184,12 @@ export default function ManagerFinanceCollectFeePaymentInputs({
           {isFullPayment && (
             <div className="text-success font-medium flex items-center gap-1.5">
               <CheckCircle size={13} className="shrink-0" />
-              <span>Full Settlement: Total pending dues of {formatCurrency(studentDuePaise)} will be completely cleared.</span>
+              <span>{tManagerUi('full_settlement_cleared', { amount: formatCurrency(studentDuePaise) })}</span>
             </div>
           )}
           {isAdvancePayment && (
             <div className="text-info font-medium">
-              {`Advance Payment: Outstanding dues cleared + ${formatCollectFeeInr(total - studentDueMajor)} credited to subsequent cycle.`}
+              {tManagerUi('advance_payment_credited', { amount: formatCollectFeeInr(total - studentDueMajor) })}
             </div>
           )}
         </div>
@@ -199,12 +201,12 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <span>
               {labels.transactionId} <span className="fin-text-danger">*</span>
             </span>
-            <span className="text-xs text-text-secondary">Mandatory for {mode.toUpperCase()}</span>
+            <span className="text-xs text-text-secondary">{tManagerUi('mandatory_for_mode', { mode: mode.toUpperCase() })}</span>
           </label>
           <input name="rbg4_managerfinancecollectfeepage_155"
             maxLength={100}
             id="rbg4-managerfinancecollectfeepage-155"
-            className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isTxnIdMissing && (isSubmitted || txnId !== '') ? 'border-danger bg-danger' : ''}`}
+            className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isTxnIdMissing && (isSubmitted || txnId !== '') ? 'border-danger bg-danger-bg' : ''}`}
             placeholder={
               mode === 'upi'
                 ? 'Enter UPI UTR / Txn Reference (e.g. 425123456789)'
@@ -236,7 +238,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             id="rbg4-managerfinancecollectfeepage-collected-by"
             type="text"
             className="fin-input fin-input--pl8"
-            placeholder="Collector Name"
+            placeholder={tManagerUi('collector_name_placeholder')}
             value={collectedBy}
             onChange={(e) => onCollectedByChange(e.target.value)}
           />

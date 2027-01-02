@@ -87,7 +87,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
               <button
                 type="button"
                 onClick={() => setShowUnlockPin((prev) => !prev)}
-                aria-label={showUnlockPin ? 'Hide PIN' : 'Show PIN'}
+                aria-label={tUi(showUnlockPin ? 'hide_pin' : 'show_pin')}
                 aria-pressed={showUnlockPin}
                 className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >

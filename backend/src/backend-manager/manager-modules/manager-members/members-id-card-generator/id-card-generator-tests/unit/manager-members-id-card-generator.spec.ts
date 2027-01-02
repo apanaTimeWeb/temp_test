@@ -17,7 +17,10 @@ import {
   ManagerMembersIdCardTransactionFailedException,
   ManagerMembersIdCardValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
-import { parseSafeIdCardMinor } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-mappers/manager-members-id-card-generator.mapper.js';
+import {
+  ManagerMembersIdCardGeneratorMapper,
+  parseSafeIdCardMinor,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-mappers/manager-members-id-card-generator.mapper.js';
 import { mapManagerMembersIdCardGeneratorListToRag } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-mappers/manager-members-id-card-generator-rag.mapper.js';
 import { ManagerMembersIdCardGeneratorRepository } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator.repository.js';
 import {
@@ -62,6 +65,13 @@ describe('ManagerMembersIdCardGenerator unit suite', () => {
     const longCard = buildBoundedCardNumber('VERY_LONG_MEMBER_CODE_1234567890_EXTRA', MEMBER_ID);
     assert.ok(longCard.length <= MANAGER_ID_CARD_LIMITS.CARD_NUMBER_MAX);
     assert.equal(parseSafeIdCardMinor('999999999999'), 999999999999);
+    const emptyMapped = ManagerMembersIdCardGeneratorMapper.toCardDomain({
+      id: CARD_ID, branch_id: BRANCH_A, member_id: MEMBER_ID, member_name: 'Riya', member_code: null,
+      phone: null, shift_name: null, seat_code: null, card_number: 'CARD-1', qr_payload: 'idc1.a.b',
+      template_code: 'STANDARD_QR', issued_date: '2026-12-21', expiry_date: null, print_count: 0, status: 'ACTIVE',
+    });
+    assert.equal(emptyMapped.shift, '');
+    assert.equal(emptyMapped.seat, '');
     assert.equal(new ManagerMembersIdCardValidationException().errorCode, MANAGER_ID_CARD_ERRORS.VALIDATION_FAILED.errorCode);
     assert.equal(new ManagerMembersIdCardForbiddenException().getStatus(), 403);
     assert.equal(new ManagerMembersIdCardConflictException().getStatus(), 409);

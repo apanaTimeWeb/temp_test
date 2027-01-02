@@ -1,5 +1,6 @@
 'use client';
 
+import { formatReferralIstIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { CalendarRange,X } from 'lucide-react';
 
 export type ManagerReferralTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
@@ -30,6 +31,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
   customEndDate,
   onCustomEndDateChange,
 }: ManagerMembersReferralBonusTimeHorizonBarProps) {
+  const todayIst = formatReferralIstIsoDate();
   return (
     <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
       <div className="flex items-center gap-2">
@@ -66,7 +68,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
                   name="customStartDate"
                   type="date"
                   value={customStartDate}
-                  max={customEndDate || undefined}
+                  max={customEndDate && customEndDate < todayIst ? customEndDate : todayIst}
                   onChange={(e) => onCustomStartDateChange(e.target.value)}
                   className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-primary-text outline-none focus:border-primary"
                 />
@@ -79,6 +81,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
                   type="date"
                   value={customEndDate}
                   min={customStartDate || undefined}
+                  max={todayIst}
                   onChange={(e) => onCustomEndDateChange(e.target.value)}
                   className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-primary-text outline-none focus:border-primary"
                 />
@@ -90,11 +93,11 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
                     onCustomStartDateChange('');
                     onCustomEndDateChange('');
                   }}
-                  className="min-h-11 min-w-11 flex items-center justify-center p-1 text-danger hover:opacity-80 motion-safe:transition-opacity"
+                  className="min-h-11 min-w-11 flex items-center justify-center p-1 text-danger-text hover:opacity-80 motion-safe:transition-opacity"
                   title="Clear custom dates"
                   aria-label="Clear custom dates"
                 >
-                  <X size={14} className="text-danger shrink-0" />
+                  <X size={14} className="text-danger-text shrink-0" />
                 </button>
               )}
             </div>

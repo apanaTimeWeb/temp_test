@@ -188,7 +188,7 @@ export function ManagerAttendanceQrKioskOverlay({
                   <button
                     type="button"
                     onClick={() => setShowOverridePin((prev) => !prev)}
-                    aria-label={showOverridePin ? 'Hide PIN' : 'Show PIN'}
+                    aria-label={tUi(showOverridePin ? 'hide_pin' : 'show_pin')}
                     aria-pressed={showOverridePin}
                     className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                   >

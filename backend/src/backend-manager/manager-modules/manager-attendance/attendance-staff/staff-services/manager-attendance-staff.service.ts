@@ -205,7 +205,7 @@ export class ManagerAttendanceStaffService {
     return this.runStaffOp(async () => {
       const ds = this.assertDb();
       const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
-      const maxAllowedDate = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const maxAllowedDate = await resolveTenantBusinessDate(ds.manager, scope.libraryId);
       if (dto.attendanceDate > maxAllowedDate) {
         throw new BadRequestException('attendanceDate cannot be in the future');
       }

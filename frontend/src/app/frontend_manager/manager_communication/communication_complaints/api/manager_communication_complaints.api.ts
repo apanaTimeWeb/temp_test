@@ -15,10 +15,26 @@ export interface FetchManagerComplaintsWithMetaResult {
   total: number;
 }
 
+function extractSafe4xxDetail(statusCode: number | undefined, message: unknown): string | undefined {
+  if (typeof message !== 'string') return undefined;
+  const trimmed = message.trim();
+  if (!trimmed) return undefined;
+  if (
+    typeof statusCode === 'number' &&
+    statusCode >= MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST &&
+    statusCode !== MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.UNAUTHORIZED &&
+    statusCode < MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR
+  ) {
+    return trimmed;
+  }
+  return undefined;
+}
+
 function normalizeError(err: unknown, fallbackCode: string): ComplaintsRequestError {
   if (err instanceof ComplaintsRequestError) return err;
   if (err instanceof ApiResponseError) {
-    return new ComplaintsRequestError(err.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, err.errorCode ?? fallbackCode);
+    const status = err.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
+    return new ComplaintsRequestError(status, err.errorCode ?? fallbackCode, extractSafe4xxDetail(status, err.message));
   }
   return new ComplaintsRequestError(MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, fallbackCode);
 }
@@ -26,7 +42,10 @@ function normalizeError(err: unknown, fallbackCode: string): ComplaintsRequestEr
 export async function createManagerComplaint(body: CreateManagerComplaintPayload, idempotencyKey: string) {
   try {
     const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.CREATE, { method: 'POST', idempotencyKey, body: JSON.stringify(body) });
-    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'CREATE_FAILED', res.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+    if (!res.success) {
+      const status = res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
+      throw new ComplaintsRequestError(status, res.errorCode || 'CREATE_FAILED', extractSafe4xxDetail(status, res.message));
+    }
     return res;
   } catch (err) { throw normalizeError(err, 'CREATE_FAILED'); }
 }
@@ -34,7 +53,10 @@ export async function createManagerComplaint(body: CreateManagerComplaintPayload
 export async function updateManagerComplaintStatus(complaintId: string, body: ResolveManagerComplaintPayload, idempotencyKey: string) {
   try {
     const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_API.UPDATE_STATUS(complaintId), { method: 'PATCH', idempotencyKey, body: JSON.stringify(body) });
-    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'UPDATE_FAILED', res.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+    if (!res.success) {
+      const status = res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
+      throw new ComplaintsRequestError(status, res.errorCode || 'UPDATE_FAILED', extractSafe4xxDetail(status, res.message));
+    }
     return res;
   } catch (err) { throw normalizeError(err, 'UPDATE_FAILED'); }
 }
@@ -57,7 +79,10 @@ export async function fetchManagerCommunicationComplaintsKpis(branchId?: string)
   try {
     const qs = branchId?.trim() ? `?branchId=${encodeURIComponent(branchId.trim())}` : '';
     const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_API.KPIS}${qs}`, { method: 'GET' });
-    if (!res.success) throw new ComplaintsRequestError(res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, res.errorCode || 'LOAD_FAILED', res.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+    if (!res.success) {
+      const status = res.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
+      throw new ComplaintsRequestError(status, res.errorCode || 'LOAD_FAILED', extractSafe4xxDetail(status, res.message));
+    }
     const parsed = managerComplaintsKpisResponseSchema.safeParse(res.data);
     if (!parsed.success) throw new ComplaintsRequestError(MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
     return parsed.data;
@@ -90,7 +115,10 @@ export async function fetchManagerCommunicationComplaintsWithMeta(
       if (params?.category?.trim() && params.category !== 'all') qs.set('category', params.category.trim());
       if (params?.search?.trim()) qs.set('search', params.search.trim());
       const response = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?${qs.toString()}`);
-      if (!response.success) throw new ComplaintsRequestError(response.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, response.errorCode || 'LOAD_FAILED', response.statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST && typeof response.message === 'string' ? response.message.trim() || undefined : undefined);
+      if (!response.success) {
+        const status = response.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
+        throw new ComplaintsRequestError(status, response.errorCode || 'LOAD_FAILED', extractSafe4xxDetail(status, response.message));
+      }
       const normalized = normalizeArrayEnvelope(response) as { data: unknown; meta?: { total?: number } };
       const batch = Array.isArray(normalized.data) ? normalized.data : [];
       rawItems.push(...batch);

@@ -158,6 +158,7 @@ function resolveNonManagerRedirectTarget(): '/admin' | '/superadmin' | null {
 }
 
 export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps) {
+  const tManagerUi = useTranslations('manager.manager_navigation.ui');
   const pathname = usePathname();
   const queryClient = useContext(QueryClientContext);
   const [collapsed, setCollapsed] = useState(false);
@@ -195,7 +196,7 @@ export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps
         data-testid="manager-shell-role-redirect"
         className="flex min-h-screen items-center justify-center bg-page text-sm text-text-secondary"
       >
-        Redirecting to your portal...
+        {tManagerUi('redirecting_to_portal')}
       </div>
     );
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
+import { formatReferralIstIsoDate, getReferralCurrencyDivisor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import {
   applyReferralBonusToNextRenewal,
   formatReferralInr,
@@ -12,6 +12,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { Calendar, Check, ExternalLink, Gift, IndianRupee, Loader2, Receipt, ShieldCheck, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { toast } from '@/lib/toast';
 export interface ManagerMembersReferralBonusApplyRenewalModalProps {
   isOpen: boolean; onClose: () => void; referral: ReferralRow | null;
@@ -24,12 +25,14 @@ export function ManagerMembersReferralBonusApplyRenewalModal({ isOpen, onClose, 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
   const initKeyRef = useRef<string | null>(null);
+  useModalScrollLock(isOpen && Boolean(referral));
 
+  const divisor = getReferralCurrencyDivisor(referral?.currency || 'INR');
   const availableBalance = referral
     ? typeof referral.balanceMinor === 'number'
-      ? referral.balanceMinor / 100
+      ? referral.balanceMinor / divisor
       : typeof referral.bonusMinor === 'number'
-        ? referral.bonusMinor / 100
+        ? referral.bonusMinor / divisor
         : parseBonusNumber(referral.bonus)
     : 0;
 
@@ -41,10 +44,11 @@ export function ManagerMembersReferralBonusApplyRenewalModal({ isOpen, onClose, 
     const key = `${referral.id}:${referral.balanceMinor ?? referral.bonusMinor ?? referral.bonus}`;
     if (initKeyRef.current === key) return;
     initKeyRef.current = key;
+    const refDivisor = getReferralCurrencyDivisor(referral.currency || 'INR');
     const initial = typeof referral.balanceMinor === 'number'
-      ? referral.balanceMinor / 100
+      ? referral.balanceMinor / refDivisor
       : typeof referral.bonusMinor === 'number'
-        ? referral.bonusMinor / 100
+        ? referral.bonusMinor / refDivisor
         : parseBonusNumber(referral.bonus);
     setDiscountAmount(initial > 0 ? initial : 0);
   }, [isOpen, referral]);
@@ -94,7 +98,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({ isOpen, onClose, 
       status: availableBalance > 0 && discountAmount < availableBalance ? 'Partial' : 'Adjusted in Renewal',
       method: 'Fee Discount',
       appliedDiscountAmount: discountAmount,
-      appliedRenewalDate: formatReferralLocalIsoDate(),
+      appliedRenewalDate: formatReferralIstIsoDate(),
     };
 
     setIsSubmitting(true);

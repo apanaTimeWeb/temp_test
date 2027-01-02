@@ -13,6 +13,7 @@ import type {
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
 import {
   resolveWhatsappLogsErrorKey,
+  resolveWhatsappLogsErrorMessage,
   WhatsappLogsRequestError,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/utils/ManagerCommunicationWhatsappLogsUtilities';
 import { createIdempotencyKey } from '@/lib/api';
@@ -72,7 +73,7 @@ export function useManagerCommunicationWhatsappLogsData(
     queryFn: async () => {
       const res = await fetchManagerWhatsappLogs(queryParams);
       if (!res.success) {
-        throw new WhatsappLogsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+        throw new WhatsappLogsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       }
       const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
       const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
@@ -92,7 +93,7 @@ export function useManagerCommunicationWhatsappLogsData(
       }
       const res = await resendManagerWhatsappLog(id, resendKeyRef.current.key);
       if (!res.success) {
-        throw new WhatsappLogsRequestError(res.statusCode, res.errorCode || 'RESEND_FAILED');
+        throw new WhatsappLogsRequestError(res.statusCode, res.errorCode || 'RESEND_FAILED', res.message);
       }
       return res.data;
     },
@@ -105,7 +106,7 @@ export function useManagerCommunicationWhatsappLogsData(
       await invalidateAll();
     },
     onError: (err) => {
-      toast.error(tErrors(resolveWhatsappLogsErrorKey(err, 'RESEND_FAILED')), {
+      toast.error(resolveWhatsappLogsErrorMessage(err, tErrors, 'RESEND_FAILED'), {
         id: 'manager-wa-logs-resend-err',
       });
     },
@@ -115,7 +116,7 @@ export function useManagerCommunicationWhatsappLogsData(
     try {
       const result = await query.refetch();
       if (result.isError) {
-        toast.error(tErrors(resolveWhatsappLogsErrorKey(result.error, 'REFRESH_FAILED')), {
+        toast.error(resolveWhatsappLogsErrorMessage(result.error, tErrors, 'REFRESH_FAILED'), {
           id: 'manager-wa-logs-refresh-err',
         });
         return;
@@ -137,5 +138,6 @@ export function useManagerCommunicationWhatsappLogsData(
     isFetching: query.isFetching,
     isResending: resendMutation.isPending,
     errorKey: query.isError ? resolveWhatsappLogsErrorKey(query.error, 'LOAD_FAILED') : null,
+    errorMessage: query.isError ? resolveWhatsappLogsErrorMessage(query.error, tErrors, 'LOAD_FAILED') : null,
   };
 }

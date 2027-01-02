@@ -1,5 +1,6 @@
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { StatusCodes } from 'http-status-codes';
-/** Local ISO date formatting, localized error mapping, and payload-fingerprinted idempotency keys. */
+/** Local/IST ISO date formatting, safe 4xx error mapping, currency minor divisor, and payload-fingerprinted idempotency keys. */
 
 /** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
 export function formatReferralLocalIsoDate(date: Date = new Date()): string {
@@ -7,6 +8,50 @@ export function formatReferralLocalIsoDate(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business date bounds. */
+export function formatReferralIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
+}
+
+/** Returns currency minor-unit divisor (e.g. 1 for JPY, 100 for INR, 1000 for KWD). */
+export function getReferralCurrencyDivisor(currency = 'INR'): number {
+  const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+  try {
+    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+    return 10 ** digits;
+  } catch {
+    return 100;
+  }
+}
+
+/** True only for client-actionable 4xx responses (excludes 401, 5xx, and schema errors). */
+export function isReferralActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  if (typeof statusCode !== 'number') return false;
+  if (statusCode < StatusCodes.BAD_REQUEST || statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return false;
+  if (statusCode === StatusCodes.UNAUTHORIZED) return false;
+  const code = (errorCode ?? '').toUpperCase();
+  if (code === 'INVALID_RESPONSE_SCHEMA') return false;
+  return true;
+}
+
+/** Returns a safe backend message only for actionable 4xx responses, else the localized fallback. */
+export function resolveSafeReferralErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isReferralActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
 }
 
 export type ReferralErrorKey =

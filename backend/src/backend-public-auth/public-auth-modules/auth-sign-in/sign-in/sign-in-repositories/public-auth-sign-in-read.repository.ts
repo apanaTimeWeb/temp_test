@@ -308,6 +308,19 @@ export class PublicAuthSignInReadRepository {
     }
   }
 
+  /** Returns unused SHA-256 backup code hashes stored in `public.user_mfa_backup_codes` for the user. */
+  async findUnusedMfaBackupCodeHashes(manager: EntityManager, userId: string): Promise<string[]> {
+    const rows = (await manager.query(
+      `SELECT code_hash
+         FROM public.user_mfa_backup_codes
+        WHERE user_id = $1::uuid
+          AND used_at IS NULL
+        ORDER BY created_at ASC`,
+      [userId],
+    )) as Array<{ code_hash?: string | null }>;
+    return rows.map((r) => String(r.code_hash ?? '').trim()).filter(Boolean);
+  }
+
   /** Returns `true` if `users.password_changed_at` is set and older than `superadmin_security_password_policy_records.expiry` days. */
   async isUserPasswordExpired(manager: EntityManager, userId: string): Promise<boolean> {
     try {

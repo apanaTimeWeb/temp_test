@@ -2,7 +2,7 @@ import type { ManagerPasswordPolicyRule } from '@/app/frontend_manager/manager_s
 import { z } from 'zod';
 
 export const DEFAULT_MANAGER_PASSWORD_POLICY: ManagerPasswordPolicyRule = {
-  minLength: 8,
+  minLength: 12,
   requireUpper: true,
   requireLower: true,
   requireNumbers: true,
@@ -10,7 +10,7 @@ export const DEFAULT_MANAGER_PASSWORD_POLICY: ManagerPasswordPolicyRule = {
   expiryDays: 90,
 };
 
-/** Builds a dynamic password policy Zod schema from live `superadmin_security_password_policy_records` (defaulting to min 8 + all 4 classes). */
+/** Builds a dynamic password policy Zod schema from live `superadmin_security_password_policy_records` (defaulting to min 12 + all 4 classes). */
 export function buildChangePasswordSchema(passwordPolicy?: ManagerPasswordPolicyRule | null) {
   const minLength = Math.min(128, Math.max(8, passwordPolicy?.minLength ?? DEFAULT_MANAGER_PASSWORD_POLICY.minLength));
   const requireUpper = passwordPolicy?.requireUpper ?? DEFAULT_MANAGER_PASSWORD_POLICY.requireUpper;
@@ -54,7 +54,7 @@ export function buildChangePasswordSchema(passwordPolicy?: ManagerPasswordPolicy
     });
 }
 
-/** Canonical default password policy aligned 1:1 with backend DTO and guard helper (8–128 chars, upper, lower, digit, symbol). */
+/** Canonical default password policy aligned 1:1 with backend DTO and guard helper (12–128 chars, upper, lower, digit, symbol). */
 export const changePasswordSchema = buildChangePasswordSchema(DEFAULT_MANAGER_PASSWORD_POLICY);
 
 export const twoFactorVerificationSchema = z.object({

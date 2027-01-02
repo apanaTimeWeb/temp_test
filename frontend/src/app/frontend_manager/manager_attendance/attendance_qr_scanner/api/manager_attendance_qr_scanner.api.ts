@@ -35,7 +35,7 @@ function normalizeThrownError<T>(err: unknown): ApiResponse<T> {
     return {
       success: false,
       data: null,
-      message: err.errorCode ?? 'REQUEST_FAILED',
+      message: err.message || err.errorCode || 'REQUEST_FAILED',
       errorCode: err.errorCode ?? 'REQUEST_FAILED',
       statusCode: err.statusCode ?? MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: err.requestId ?? '',
@@ -80,6 +80,7 @@ export async function fetchManagerQrRecentScans(
       throw new QrScannerRequestError(
         res.statusCode ?? MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.INTERNAL_SERVER_ERROR,
         res.errorCode || 'RECENT_LOAD_FAILED',
+        res.message || '',
       );
     }
     const parsed = ManagerAttendanceQrRecentScansResponseSchema.safeParse(res.data ?? []);
@@ -96,6 +97,7 @@ export async function fetchManagerQrRecentScans(
     throw new QrScannerRequestError(
       normalized.success ? MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.INTERNAL_SERVER_ERROR : normalized.statusCode,
       normalized.success ? 'RECENT_LOAD_FAILED' : normalized.errorCode,
+      normalized.success ? '' : normalized.message || '',
     );
   }
 }

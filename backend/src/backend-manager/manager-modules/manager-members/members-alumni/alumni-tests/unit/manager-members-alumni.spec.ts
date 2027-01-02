@@ -110,6 +110,7 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       if (sql.includes('FROM public.manager_fines')) return [];
       if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
       if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
+      if (sql.includes('FROM public.admin_staff') && sql.includes('AS display_name')) return [{ display_name: 'Priya Sharma' }];
       if (sql.includes('FROM public.ledger_entries') && sql.includes('posted_forfeit')) return [{ pf: '0', pl: '0' }];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
@@ -132,6 +133,8 @@ describe('ManagerMembersAlumni behavioral suite', () => {
     assert.ok(refundIns, 'Expected canonical admin_refunds row');
     assert.equal(refundIns?.params?.[11], 'UPI');
     assert.equal(refundIns?.params?.[8], '40000');
+    assert.equal(refundIns?.params?.[12], 'Priya Sharma');
+    assert.ok(queries.some((q) => q.sql.includes('FROM public.manager_fines') && q.sql.includes('currency = $4')));
     const alumniIns = queries.find((q) => q.sql.includes('INSERT INTO public.manager_alumni_records'));
     assert.equal(alumniIns?.params?.[11], '50000');
     const ledgerRows = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
@@ -168,10 +171,12 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       currentStatus: 'OTHER', designation: null, testimonial: null, depositSettlementStatus: 'NONE', depositAmountMinor: 0,
     }, { actorBranchId: BR_A }), ManagerMembersAlumniConflictException);
 
-    const dsActive = makeDs(() => [{ id: MEM_ID, memberCode: 'M-1', name: 'Asha', phone: '9876543210', department: 'UPSC', status: 'ACTIVE', seat: 'S-1', heldDepositMinorText: '50075' }]);
+    const activeQueries: string[] = [];
+    const dsActive = makeDs((sql) => { activeQueries.push(sql); return [{ id: MEM_ID, memberCode: 'M-1', name: 'Asha', phone: '9876543210', department: 'UPSC', status: 'ACTIVE', seat: 'S-1', currency: 'INR', heldDepositMinorText: '50075' }]; });
     const activeList = await readRepo.listActiveMembers(dsActive.manager, LIB_ID, BR_A, { search: 'Asha', page: 1, limit: 50 });
     assert.equal(activeList[0]?.heldDepositMinor, 50075);
     assert.equal(activeList[0]?.securityDeposit, 500.75);
+    assert.ok(activeQueries[0]?.includes('d.currency = m.currency') && activeQueries[0]?.includes('f.currency = m.currency'));
   });
 
   it('rejects duplicate alumni archival (409) and cross-branch archive/delete (403)', async () => {

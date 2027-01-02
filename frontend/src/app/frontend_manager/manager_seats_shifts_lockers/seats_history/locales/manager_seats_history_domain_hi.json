@@ -371,7 +371,9 @@
         "toolbar_audit_banner_seat": "विशेष रूप से सीट {seat} पर",
         "toolbar_audit_banner_all_seats": "सभी सीटों पर",
         "toolbar_audit_banner_suffix": "। टूटी सीटों या चोरी की रिपोर्ट की जाँच हेतु इस सूची का उपयोग करें।",
-        "toolbar_clear_horizon": "1-माह सीमा हटाएँ"
+        "toolbar_clear_horizon": "1-माह सीमा हटाएँ",
+        "n_shifts_selected": "{count} शिफ्ट चुनी गईं",
+        "no_shifts_found": "कोई शिफ्ट नहीं मिली"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

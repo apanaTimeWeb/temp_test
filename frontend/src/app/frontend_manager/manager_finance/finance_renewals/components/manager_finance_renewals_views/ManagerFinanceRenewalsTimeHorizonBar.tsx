@@ -78,6 +78,7 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
                 id={startId}
                 name="customStartDate"
                 type="date"
+                max={customEndDate || undefined}
                 value={customStartDate}
                 aria-invalid={isInvalidDateRange}
                 aria-describedby={isInvalidDateRange ? errorId : undefined}
@@ -91,6 +92,7 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
                 id={endId}
                 name="customEndDate"
                 type="date"
+                min={customStartDate || undefined}
                 value={customEndDate}
                 aria-invalid={isInvalidDateRange}
                 aria-describedby={isInvalidDateRange ? errorId : undefined}

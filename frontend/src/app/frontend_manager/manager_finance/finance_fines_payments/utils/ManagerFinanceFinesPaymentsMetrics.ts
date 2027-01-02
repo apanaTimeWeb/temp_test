@@ -29,14 +29,18 @@ export function isDateInTimeHorizon(
   if (timeHorizon === 'all') return true;
   const d = parseLocalCalendarDate(dateStr);
   if (!d) return false;
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const istParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-');
+  const nowYear = Number(istParts[0]);
+  const nowMonth = Number(istParts[1]) - 1;
+  const nowDay = Number(istParts[2]);
+  const nowIstDate = new Date(nowYear, nowMonth, nowDay);
+  const startOfToday = nowIstDate.getTime();
   if (timeHorizon === 'today') return d.getTime() >= startOfToday && d.getTime() < startOfToday + 86400000;
   if (timeHorizon === 'this_week') {
-    const startOfWeek = startOfToday - ((now.getDay() || 7) - 1) * 86400000;
+    const startOfWeek = startOfToday - ((nowIstDate.getDay() || 7) - 1) * 86400000;
     return d.getTime() >= startOfWeek && d.getTime() <= startOfWeek + 7 * 86400000;
   }
-  if (timeHorizon === 'this_month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  if (timeHorizon === 'this_month') return d.getFullYear() === nowYear && d.getMonth() === nowMonth;
   if (timeHorizon === 'custom') {
     if (customStartDate && d.getTime() < new Date(`${customStartDate}T00:00:00`).getTime()) return false;
     if (customEndDate && d.getTime() > new Date(`${customEndDate}T23:59:59`).getTime()) return false;

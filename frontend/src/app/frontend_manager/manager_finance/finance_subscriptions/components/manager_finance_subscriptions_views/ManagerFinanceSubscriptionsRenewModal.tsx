@@ -2,6 +2,7 @@
 
 import { ManagerFinanceSubscriptionsRenewDurationSelector } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsRenewDurationSelector';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { addMonths, format } from 'date-fns';
 import { Calendar, Loader2, RefreshCw, User, X } from 'lucide-react';
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -54,6 +55,8 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   const [referenceNo, setReferenceNo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useModalScrollLock(Boolean(subscription));
+
   useEffect(() => {
     if (!subscription) return;
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -80,7 +83,7 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   if (!subscription) return null;
 
   const isExpired = subscription.daysLeft <= 0;
-  const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
+  const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const newStartDate = isExpired ? todayStr : subscription.endDate;
   const newEndDate = addMonthsToDate(newStartDate, selectedMonths);
   const daysAdded = selectedMonths * 30;

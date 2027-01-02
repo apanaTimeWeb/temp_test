@@ -1,5 +1,6 @@
 'use client';
 import type { ManagerCrmTimeHorizon } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesEnquiries';
+import { formatEnquiriesIstIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { Calendar,X } from 'lucide-react';
 
 interface ManagerMembersEnquiriesTimeHorizonBarProps {
@@ -21,6 +22,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
   customEndDate,
   setCustomEndDate,
 }: ManagerMembersEnquiriesTimeHorizonBarProps) {
+  const todayIst = formatEnquiriesIstIsoDate();
   return (
     <div className="menq-surface-card w-full max-w-full min-w-0 rounded-2xl border p-3.5 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div className="flex items-center gap-2">
@@ -61,7 +63,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                   maxLength={100}
                   type="date"
                   value={customStartDate}
-                  max={customEndDate || undefined}
+                  max={customEndDate && customEndDate < todayIst ? customEndDate : todayIst}
                   onChange={(e) => setCustomStartDate(e.target.value)}
                   className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary-text outline-none focus:border-primary"
                 />
@@ -75,6 +77,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                   type="date"
                   value={customEndDate}
                   min={customStartDate || undefined}
+                  max={todayIst}
                   onChange={(e) => setCustomEndDate(e.target.value)}
                   className="menq-date-input px-2 py-1 border rounded-lg text-xs text-primary-text outline-none focus:border-primary"
                 />
@@ -86,7 +89,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                     setCustomStartDate('');
                     setCustomEndDate('');
                   }}
-                  className="p-1 text-text-secondary hover:text-danger motion-safe:transition-colors"
+                  className="p-1 text-text-secondary hover:text-danger-text motion-safe:transition-colors"
                   title="Clear custom dates"
                 >
                   <X size={13} />

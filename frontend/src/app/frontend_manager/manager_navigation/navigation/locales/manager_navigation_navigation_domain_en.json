@@ -130,7 +130,8 @@
         "shell_error_reload": "Reload view",
         "language_label": "Language:",
         "switch_to_english": "Switch to English",
-        "switch_to_hindi": "Switch to Hindi"
+        "switch_to_hindi": "Switch to Hindi",
+        "redirecting_to_portal": "Redirecting to your portal…"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

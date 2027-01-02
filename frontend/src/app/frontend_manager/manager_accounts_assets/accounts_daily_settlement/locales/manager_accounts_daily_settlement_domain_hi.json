@@ -352,7 +352,11 @@
         "wa_handed_by": "सौंपा गया: {name}",
         "wa_received_by": "प्राप्त किया: {name}",
         "wa_status_verified": "स्थिति: सत्यापित एवं संतुलित",
-        "wa_status_flagged": "स्थिति: अंतर चिह्नित"
+        "wa_status_flagged": "स्थिति: अंतर चिह्नित",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं है",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं",
+        "err_settlement_date_future": "सेटलमेंट तिथि भविष्य की नहीं हो सकती।",
+        "err_settlement_date_invalid": "कृपया सही सेटलमेंट तिथि दर्ज करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

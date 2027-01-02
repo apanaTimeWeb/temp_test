@@ -37,27 +37,27 @@ export function ManagerSettingsHelpSupportAnnouncements({
     const tag = tagRaw.trim().toLowerCase();
     if (tag.includes('urgent') || tag.includes('high') || tag.includes('maintenance')) {
       return {
-        icon: <Wrench size={12} className="shrink-0 text-warning" />,
-        badgeClass: 'bg-warning-bg text-warning border-warning',
+        icon: <Wrench size={12} className="shrink-0 text-warning-text" />,
+        badgeClass: 'bg-warning-bg text-warning-text border-warning',
         cardBorder: 'border-l-4 border-l-warning',
       };
     }
     if (tag.includes('feature') || tag.includes('release')) {
       return {
-        icon: <Megaphone size={12} className="shrink-0 text-success" />,
-        badgeClass: 'bg-success-bg text-success border-success',
+        icon: <Megaphone size={12} className="shrink-0 text-success-text" />,
+        badgeClass: 'bg-success-bg text-success-text border-success',
         cardBorder: 'border-l-4 border-l-success',
       };
     }
     return {
-      icon: <Layers size={12} className="shrink-0 text-info" />,
-      badgeClass: 'bg-info-bg text-info border-info',
+      icon: <Layers size={12} className="shrink-0 text-info-text" />,
+      badgeClass: 'bg-info-bg text-info-text border-info',
       cardBorder: 'border-l-4 border-l-info',
     };
   };
 
   return (
-    <div data-testid="manager_settings_help_support-announcements" className="max-w-4xl space-y-6 motion-safe:transition-all motion-safe:duration-base">
+    <div data-testid="manager_settings_help_support-announcements" className="max-w-4xl space-y-6 motion-safe:transition-all motion-safe:duration-200">
       {announcements.length === 0 && (
         <div
           className="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-surface-highlight border border-border text-xs text-text-secondary"
@@ -89,7 +89,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
           return (
             <div
               key={ann.id}
-              className={`mgr-card p-5 md:p-6 ${styleInfo.cardBorder} hover:border-border-focus motion-safe:transition-all motion-safe:duration-base relative overflow-hidden group`}
+              className={`mgr-card p-5 md:p-6 ${styleInfo.cardBorder} hover:border-border-focus motion-safe:transition-all motion-safe:duration-200 relative overflow-hidden group`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
                 <div className="flex items-center gap-2">

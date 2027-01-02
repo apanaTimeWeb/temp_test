@@ -10,6 +10,8 @@ import { useManagerIdCardGeneratorFormatting } from '@/app/frontend_manager/mana
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { buildIdCardWhatsAppMessage, normalizeIdCardWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
+import { extractIdCardErrorMeta, resolveIdCardErrorKey, resolveSafeIdCardErrorMessage } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
+import { logger } from '@/lib/logger';
 import { MANAGER_MEMBERS_ID_CARD_GENERATOR_API } from '@/app/frontend_manager/manager_members/members_id_card_generator/config/manager_members_id_card_generator.url_config';
 import { apiFetch } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
@@ -29,9 +31,10 @@ export type { IdCardPlanTheme };
 
 export function ManagerMembersIdCardGeneratorIdCardClient() {
   const tManagerUi = useTranslations('manager.manager_id_card_generator.ui');
+  const tErrors = useTranslations('manager.manager_id_card_generator.errors');
   const { formatDate } = useManagerIdCardGeneratorFormatting();
   const tenantScope = useMemo(() => { const u = getCurrentUser('manager'); return { tenantId: u?.tenantId ?? u?.libraryId ?? null, branchId: u?.branchId ?? null, userId: u?.id ?? null }; }, []);
-  const { data: students = [], isPending, isError, isFetching, refetch, recordPrintForTarget, isRecordingPrint } = useManagerIdCardGenerator(tenantScope);
+  const { data: students = [], isPending, isError, error, isFetching, refetch, recordPrintForTarget, isRecordingPrint } = useManagerIdCardGenerator(tenantScope);
   const router = useRouter(), pathname = usePathname(), searchParams = useSearchParams();
   const requestedId = searchParams.get('id')?.trim() ?? '';
   const [selectedId, setSelectedId] = useState(requestedId), [bulkSelectedIds, setBulkSelectedIds] = useState<string[]>([]), [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
@@ -62,7 +65,8 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
     staleTime: 60_000,
     queryFn: async () => {
       const res = await apiFetch<Array<{ id: string; name: string }>>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.SHIFTS, { method: 'GET' });
-      return res.success && Array.isArray(res.data) ? res.data : [];
+      if (!res.success) { logger.warn('ID card shift filter options fetch failed', { statusCode: res.statusCode, errorCode: res.errorCode }); return []; }
+      return Array.isArray(res.data) ? res.data : [];
     },
   });
   const shiftOptions = useMemo(() => {
@@ -146,7 +150,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   };
   const handleRecordBulkPrint = () => (bulkStudents.length === 0 ? Promise.resolve(false) : preparePrintTargets(bulkStudents));
 
-  if (isError) return <div className="mgr-page mgr-students-theme"><div className="mgr-state-card mgr-state-card-error" role="alert"><p className="mgr-state-title">{tManagerUi('unable_to_load_students')}</p><p className="mgr-state-description">{tManagerUi('please_retry_from_the_students_directory')}</p><button type="button" className="mgr-btn-primary mgr-btn-sm min-h-11 mt-3 inline-flex items-center gap-1.5" onClick={() => { void refetch(); }} disabled={isFetching}>{isFetching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : null}<span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button></div></div>;
+  if (isError) { const meta = extractIdCardErrorMeta(error); const errMsg = resolveSafeIdCardErrorMessage(meta.message, meta.statusCode, meta.errorCode, tErrors(resolveIdCardErrorKey(meta.statusCode, meta.errorCode))); return <div className="mgr-page mgr-students-theme"><div className="mgr-state-card mgr-state-card-error" role="alert"><p className="mgr-state-title">{tManagerUi('unable_to_load_students')}</p><p className="mgr-state-description">{errMsg}</p><button type="button" className="mgr-btn-primary mgr-btn-sm min-h-11 mt-3 inline-flex items-center gap-1.5" onClick={() => { void refetch(); }} disabled={isFetching}>{isFetching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : null}<span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button></div></div>; }
 
   const activeTheme = cardData ? resolveIdCardPlanTheme(cardData.plan) : 'monthly';
   const themeBadgeClass = activeTheme === 'quarterly' ? 'bg-warning-bg text-warning-text border border-warning' : activeTheme === 'half-yearly' ? 'bg-success-bg text-success-text border border-success' : activeTheme === 'full-year' ? 'bg-surface text-text-primary border border-border shadow-card' : 'bg-primary-subtle text-primary-text border border-border';
@@ -180,7 +184,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             </div>
 
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 mb-3">
-              <MultiSelectDropdown id="manager-id-card-shift-filter" name="shiftFilter" aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" options={shiftOptions.map((shift) => ({ value: shift, label: shiftLabels[shift] ?? shift }))} values={shiftFilters} onChange={(next) => { setShiftFilters(next); setPage(0); }} placeholder={tManagerUi('all_shifts')} selectedCountLabel={(count) => `${count} shifts selected`} emptyMessage="No shifts configured" />
+              <MultiSelectDropdown id="manager-id-card-shift-filter" name="shiftFilter" aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" options={shiftOptions.map((shift) => ({ value: shift, label: shiftLabels[shift] ?? shift }))} values={shiftFilters} onChange={(next) => { setShiftFilters(next); setPage(0); }} placeholder={tManagerUi('all_shifts')} selectedCountLabel={(count) => tManagerUi('n_shifts_selected', { count })} emptyMessage={tManagerUi('no_shifts_configured')} />
               <select id="manager-id-card-status-filter" name="statusFilter" aria-label="Filter by Status" data-testid="manager-id-card-status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="w-full min-h-11 rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary-text font-medium">
                 <option value="All">{tManagerUi('all_status')}</option>
                 {MANAGER_STUDENT_STATUSES.map((status) => (
@@ -216,7 +220,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                     <div className="mgr-avatar-sm shrink-0">{initials}</div>
                     <div className="mgr-idcard-student-info flex-1 min-w-0">
                       <p className="mgr-cell-name truncate">{student.name}</p>
-                      <p className="mgr-cell-sub truncate">{student.smartId} · {student.plan} · {shiftLabels[student.shift] ?? student.shift} · {student.seat}</p>
+                      <p className="mgr-cell-sub truncate">{[student.smartId, student.plan, shiftLabels[student.shift] ?? student.shift, student.seat].filter(Boolean).join(' · ')}</p>
                     </div>
                     <span className={`shrink-0 ${student.status === MANAGER_STUDENT_STATUS_ACTIVE ? 'mgr-badge mgr-badge--success' : student.status === MANAGER_STUDENT_STATUS_SUSPENDED ? 'mgr-badge mgr-badge--warning' : 'mgr-badge mgr-badge--danger'} hidden xs:inline-flex`}>{statusLabel}</span>
                   </div>
@@ -235,7 +239,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
                   <p className="mgr-page-subtitle mgr-idcard-preview-label mb-0 font-bold">{tManagerUi('preview')} {selected?.name}</p>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${themeBadgeClass}`}>{cardData.plan || 'Monthly'}</span>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${themeBadgeClass}`}>{cardData.plan || '—'}</span>
                   <span className="text-xs font-mono font-bold text-primary-text bg-primary-subtle border border-border px-2 py-0.5 rounded-full hidden sm:inline-block">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

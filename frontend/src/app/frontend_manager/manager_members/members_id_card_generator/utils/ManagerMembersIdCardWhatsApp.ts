@@ -36,7 +36,7 @@ export function buildIdCardWhatsAppMessage(input: {
     `• Smart ID: ${input.smartId}`,
     ...(input.branch?.trim() ? [`• Branch: ${input.branch.trim()}`] : []),
     `• Shift: ${input.shift || '—'}`,
-    `• Assigned Seat: ${input.seat || 'General Study'}`,
+    `• Assigned Seat: ${input.seat || '—'}`,
     ...(input.locker?.trim() ? [`• Locker: ${input.locker.trim()}`] : []),
     `• Plan: ${input.plan || '—'}`,
     ...(input.status?.trim() ? [`• Status: ${input.status.trim()}`] : []),

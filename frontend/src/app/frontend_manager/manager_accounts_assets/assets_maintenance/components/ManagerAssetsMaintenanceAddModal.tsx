@@ -215,7 +215,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
               <Calendar size={18} strokeWidth={2} aria-hidden="true" />
               {tUi('scheduled_date_required')}
             </label>
-            <input id="maintenance-scheduledDate" type="date" className={`${INPUT_CLASS} ${errors.scheduledDate ? 'border-danger' : ''}`} aria-invalid={Boolean(errors.scheduledDate)} aria-describedby={errors.scheduledDate ? 'scheduledDate-error' : undefined} {...register('scheduledDate')} />
+            <input id="maintenance-scheduledDate" type="date" min={formatMaintenanceLocalIsoDate(new Date())} className={`${INPUT_CLASS} ${errors.scheduledDate ? 'border-danger' : ''}`} aria-invalid={Boolean(errors.scheduledDate)} aria-describedby={errors.scheduledDate ? 'scheduledDate-error' : undefined} {...register('scheduledDate')} />
             {errors.scheduledDate && <p id="scheduledDate-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">{errors.scheduledDate.message}</p>}
           </div>
 

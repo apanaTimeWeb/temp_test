@@ -6,6 +6,7 @@ import { toast } from '@/lib/toast';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { maskManagerMemberPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryPrivacy';
 import { normalizeDirectoryWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface ManagerMembersDirectoryBulkWhatsAppModalProps {
@@ -40,6 +41,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
   isPageScoped = false,
   onComplete,
 }: ManagerMembersDirectoryBulkWhatsAppModalProps) {
+  useModalScrollLock(isOpen);
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
   const [messageTemplate, setMessageTemplate] = useState(DIRECTORY_TEMPLATES[0].text);
 
@@ -104,7 +106,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-base"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bulk-members-whatsapp-title"

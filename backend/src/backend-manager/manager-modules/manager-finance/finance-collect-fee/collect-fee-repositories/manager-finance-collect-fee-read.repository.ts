@@ -84,8 +84,8 @@ export class ManagerFinanceCollectFeeReadRepository {
                   FROM public.admin_shifts sh2
                  WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
                    AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
-              ), s.name, 'General') AS "shiftName",
-              COALESCE(st.seat_code, 'Unassigned') AS "seatNumber", m.expiry_date::text AS "validUpto",
+              ), s.name, '') AS "shiftName",
+              COALESCE(st.seat_code, '') AS "seatNumber", m.expiry_date::text AS "validUpto",
               COALESCE(m.status::text, 'ACTIVE') AS status,
               COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
               COALESCE(m.total_paid_minor, 0)::bigint::text AS "totalPaidMinorText",

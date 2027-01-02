@@ -142,7 +142,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       complaintsData: complaintRows.map((row) => ({ name: formatComplaintStatusLabel(row.status ?? row.category ?? 'OPEN'), value: Number(row.total) })),
       absenteeRows: absenteeRows.map((row) => ({
         id: row.id, name: row.name, smartId: row.member_code ?? 'PENDING',
-        shift: row.shift_name ?? 'Unassigned', daysAbsent: Number(row.consecutive_absent_days), lastPresent: row.last_present ?? '',
+        shift: row.shift_name ?? '', daysAbsent: Number(row.consecutive_absent_days), lastPresent: row.last_present ?? '',
       })),
       conversionRows: conversionRows.map((row) => {
         const newEnq = Number(row.new_enq);

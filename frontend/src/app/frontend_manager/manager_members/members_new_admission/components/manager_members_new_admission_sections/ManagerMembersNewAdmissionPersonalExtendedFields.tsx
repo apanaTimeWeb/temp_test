@@ -7,6 +7,7 @@ import {
   MANAGER_ADMISSION_REFERRAL_OPTIONS,
 } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission_options';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
+import { formatAdmissionIstIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 import { Accessibility, Activity, Building, Calendar, GraduationCap, MapPin, ShieldAlert, User } from 'lucide-react';
@@ -68,7 +69,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
             id="admission-dob"
             {...register('dob')}
             type="date"
-            max={new Intl.DateTimeFormat('en-CA').format(new Date())}
+            max={formatAdmissionIstIsoDate()}
             className={`mgr-input mgr-input-with-icon${errors.dob ? ' mgr-input-error' : ''}`}
           />
         </div>
@@ -154,7 +155,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
       {/* Library Branch (Locked to Manager's Assigned Branch) */}
       <div className="mgr-form-field">
         <label className="mgr-label" htmlFor="admission-branch">
-          Library Branch <span className="text-xs font-semibold text-success">(Current Branch)</span>
+          Library Branch <span className="text-xs font-semibold text-success-text">(Current Branch)</span>
         </label>
         <div className="mgr-input-icon-wrap">
           <Building size={18} strokeWidth={2} className="mgr-input-icon text-primary-text" />
@@ -190,7 +191,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
       <div className="mgr-form-field">
         <label className="mgr-label" htmlFor="admission-medical-issues">Medical Issues / Allergies (Optional)</label>
         <div className="mgr-input-icon-wrap">
-          <Activity size={18} strokeWidth={2} className="mgr-input-icon text-warning" />
+          <Activity size={18} strokeWidth={2} className="mgr-input-icon text-warning-text" />
           <input maxLength={500} id="admission-medical-issues" {...register('medicalIssues')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Asthma, Dust Allergy, None" />
         </div>
       </div>

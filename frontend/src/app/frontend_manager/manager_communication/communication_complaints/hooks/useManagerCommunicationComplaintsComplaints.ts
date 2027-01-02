@@ -6,7 +6,11 @@ import { createManagerComplaint, fetchManagerComplaintMembers, fetchManagerCommu
 import { MANAGER_COMMUNICATION_QUERY_KEYS } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.query_keys';
 import { MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import type { ComplaintMemberOption, CreateManagerComplaintPayload, ManagerCommunicationComplaintsErrorKey, ManagerCommunicationComplaintsKeyFilters, ManagerCommunicationComplaintsTenantScope, ResolveManagerComplaintPayload } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
-import { ComplaintsRequestError, resolveComplaintsErrorKey } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsErrorHelpers';
+import {
+  ComplaintsRequestError,
+  resolveComplaintsErrorKey,
+  resolveComplaintsErrorMessage,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsErrorHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -34,6 +38,7 @@ export function useManagerCommunicationComplaints(
   scopeOrLibraryId?: string | ManagerCommunicationComplaintsTenantScope,
   filters?: ManagerCommunicationComplaintsKeyFilters,
 ) {
+  const tErrors = useTranslations('manager.manager_complaints.errors');
   const normalized: ManagerCommunicationComplaintsTenantScope = typeof scopeOrLibraryId === 'string' ? { tenantId: scopeOrLibraryId } : scopeOrLibraryId ?? {};
   const tenantScope = useResolvedComplaintsScope(normalized);
   const cleanFilters = useMemo<ManagerCommunicationComplaintsKeyFilters>(() => ({
@@ -52,8 +57,11 @@ export function useManagerCommunicationComplaints(
   const errorKey: ManagerCommunicationComplaintsErrorKey | null = query.isError
     ? resolveComplaintsErrorKey(query.error instanceof ComplaintsRequestError ? query.error.statusCode : undefined, 'LOAD_FAILED', query.error instanceof ComplaintsRequestError ? query.error.errorCode : undefined)
     : null;
+  const errorMessage: string | null = query.isError
+    ? resolveComplaintsErrorMessage(query.error, tErrors, 'LOAD_FAILED')
+    : null;
   const refetchAll = async () => (await Promise.all([query.refetch(), kpisQuery.refetch()]))[0];
-  return { ...query, tenantScope, errorKey, complaints: query.data?.items ?? [], isTruncated: query.data?.isTruncated ?? false, totalServerCount: query.data?.total ?? 0, kpis: kpisQuery.data ?? null, refetch: refetchAll };
+  return { ...query, tenantScope, errorKey, errorMessage, complaints: query.data?.items ?? [], isTruncated: query.data?.isTruncated ?? false, totalServerCount: query.data?.total ?? 0, kpis: kpisQuery.data ?? null, refetch: refetchAll };
 }
 
 export function useManagerComplaintStatusMutation(scope: ManagerCommunicationComplaintsTenantScope = {}) {
@@ -77,9 +85,7 @@ export function useManagerComplaintStatusMutation(scope: ManagerCommunicationCom
       await queryClient.invalidateQueries({ queryKey: MANAGER_COMMUNICATION_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      const status = err instanceof ComplaintsRequestError ? err.statusCode : undefined;
-      const code = err instanceof ComplaintsRequestError ? err.errorCode : undefined;
-      toast.error(tErrors(resolveComplaintsErrorKey(status, 'UPDATE_FAILED', code)), { id: 'manager-complaints-status-error' });
+      toast.error(resolveComplaintsErrorMessage(err, tErrors, 'UPDATE_FAILED'), { id: 'manager-complaints-status-error' });
     },
   });
 }
@@ -102,9 +108,7 @@ export function useManagerCreateComplaintMutation(scope: ManagerCommunicationCom
       await queryClient.invalidateQueries({ queryKey: MANAGER_COMMUNICATION_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      const status = err instanceof ComplaintsRequestError ? err.statusCode : undefined;
-      const code = err instanceof ComplaintsRequestError ? err.errorCode : undefined;
-      toast.error(tErrors(resolveComplaintsErrorKey(status, 'CREATE_FAILED', code)), { id: 'manager-complaints-create-error' });
+      toast.error(resolveComplaintsErrorMessage(err, tErrors, 'CREATE_FAILED'), { id: 'manager-complaints-create-error' });
     },
   });
 }
@@ -119,9 +123,17 @@ export function useManagerComplaintMembersOptions(isOpen: boolean, scopeOrLibrar
     queryFn: async (): Promise<ComplaintMemberOption[]> => {
       const res = await fetchManagerComplaintMembers(tenantScope.branchId ?? undefined);
       if (!res.success || !res.data) {
+        const safe4xx =
+          !res.success &&
+          res.statusCode >= MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST &&
+          res.statusCode !== MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.UNAUTHORIZED &&
+          res.statusCode < MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR
+            ? res.message?.trim() || undefined
+            : undefined;
         throw new ComplaintsRequestError(
           res.success ? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_GATEWAY : res.statusCode,
           res.success ? 'INVALID_RESPONSE_SCHEMA' : res.errorCode || 'MEMBERS_LOAD_FAILED',
+          safe4xx,
         );
       }
       const rows = Array.isArray(res.data) ? res.data : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items) ? (res.data as { items: unknown[] }).items : [];

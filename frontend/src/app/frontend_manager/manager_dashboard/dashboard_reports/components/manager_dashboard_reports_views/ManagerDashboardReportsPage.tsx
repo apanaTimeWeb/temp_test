@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Orchestrate manager dashboard reports view, URL-synced date range filters, CSV export, and print controls.
 
+import { ManagerDashboardReportsRequestError } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/api/manager_dashboard_reports.api';
 import { ManagerDashboardReportsChartsGrid } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_charts/ManagerDashboardReportsChartsGrid';
 import { ManagerDashboardReportsHeader } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_sections/ManagerDashboardReportsHeader';
 import { ManagerDashboardReportsKpiGrid } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_sections/ManagerDashboardReportsKpiGrid';
@@ -12,6 +13,7 @@ import { ManagerDashboardReportsContractBlockedError, useManagerReports } from '
 import type { ManagerDashboardReportsDateRange } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
 import { exportManagerDashboardReportsCsv } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsCsvExport';
 import { getCurrentUser } from '@/lib/auth';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -69,10 +71,10 @@ export default function ManagerDashboardReportsPage() {
   const customEndDate = searchParams?.get('endDate') || '';
   const branchParam = searchParams?.get('branchId') || searchParams?.get('branch') || undefined;
 
-  const todayIso = useMemo(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  }, []);
+  const todayIso = useMemo(
+    () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+    [],
+  );
 
   const customDateError = useMemo(() => {
     if (!isCustomMode) return null;
@@ -161,6 +163,15 @@ export default function ManagerDashboardReportsPage() {
 
   if (query.isError) {
     const contractBlocked = query.error instanceof ManagerDashboardReportsContractBlockedError;
+    const fallbackErr = tManagerUi('unable_to_load_reports');
+    const safeErr =
+      !contractBlocked &&
+      query.error instanceof ManagerDashboardReportsRequestError &&
+      query.error.statusCode >= 400 &&
+      query.error.statusCode !== 401 &&
+      query.error.statusCode < 500
+        ? resolveSafeApiErrorMessage(query.error.safeMessage, query.error.statusCode, fallbackErr)
+        : fallbackErr;
     return (
       <div className="mgr-page mgr-reports-theme space-y-6">
         {headerNode}
@@ -170,7 +181,7 @@ export default function ManagerDashboardReportsPage() {
           data-testid="manager-reports-contract-state"
         >
           <p className="mgr-page-subtitle text-danger-text font-semibold text-section-title">
-            {contractBlocked ? tManagerUi('reports_api_contract_not_supplied') : tManagerUi('unable_to_load_reports')}
+            {contractBlocked ? tManagerUi('reports_api_contract_not_supplied') : safeErr}
           </p>
           {!contractBlocked && (
             <button

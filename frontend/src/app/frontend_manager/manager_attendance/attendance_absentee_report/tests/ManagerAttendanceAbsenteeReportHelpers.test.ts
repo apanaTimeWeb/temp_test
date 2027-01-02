@@ -2,7 +2,10 @@ import {
   escapeAbsenteeCsvCell,
   formatAbsenteeLocalIsoDate,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
-import { resolveAbsenteeErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportErrorHelpers';
+import {
+  resolveAbsenteeErrorKey,
+  resolveAbsenteeErrorMessage,
+} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportErrorHelpers';
 import {
   buildSafeWhatsAppUrl,
   maskAbsenteePhone,
@@ -50,5 +53,42 @@ describe('ManagerAttendanceAbsenteeReport helpers', () => {
     expect(resolveAbsenteeErrorKey({ errorCode: 'IDEMPOTENCY.KEY_REQUIRED' })).toBe('VALIDATION');
     expect(resolveAbsenteeErrorKey({ errorCode: 'INVALID_RESPONSE_SCHEMA' })).toBe('INVALID_RESPONSE');
     expect(resolveAbsenteeErrorKey(new Error('raw leak'))).toBe('LOAD_FAILED');
+  });
+
+  it('preserves safe actionable 4xx backend messages while blocking 5xx, SQL, dotted codes, and raw Error leaks', () => {
+    const tErrors = (key: string) => `ERR:${key}`;
+    expect(
+      resolveAbsenteeErrorMessage(
+        {
+          statusCode: 409,
+          errorCode: 'ATTENDANCE.ABSENTEE.CONFLICT',
+          message: 'Today attendance is already marked PRESENT/LATE; cannot overwrite with absentee/excused leave.',
+        },
+        tErrors,
+      ),
+    ).toBe('Today attendance is already marked PRESENT/LATE; cannot overwrite with absentee/excused leave.');
+    expect(
+      resolveAbsenteeErrorMessage(
+        {
+          statusCode: 403,
+          errorCode: 'ATTENDANCE.ABSENTEE.FORBIDDEN',
+          message: 'Requested branchId is outside JWT branch scope.',
+        },
+        tErrors,
+      ),
+    ).toBe('Requested branchId is outside JWT branch scope.');
+    expect(
+      resolveAbsenteeErrorMessage(
+        { statusCode: 500, errorCode: 'ATTENDANCE.ABSENTEE.TRANSACTION_FAILED', message: 'SELECT * FROM admin_members' },
+        tErrors,
+      ),
+    ).toBe('ERR:SERVER');
+    expect(
+      resolveAbsenteeErrorMessage(
+        { statusCode: 409, errorCode: 'ATTENDANCE.ABSENTEE.CONFLICT', message: 'ATTENDANCE.ABSENTEE.CONFLICT' },
+        tErrors,
+      ),
+    ).toBe('ERR:CONFLICT');
+    expect(resolveAbsenteeErrorMessage(new Error('raw leak'), tErrors)).toBe('ERR:LOAD_FAILED');
   });
 });

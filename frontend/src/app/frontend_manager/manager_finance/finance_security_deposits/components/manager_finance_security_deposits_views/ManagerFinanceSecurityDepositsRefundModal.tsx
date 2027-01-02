@@ -2,6 +2,7 @@
 
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositInr, getDepositCurrencySymbol } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertTriangle, CheckCircle, ShieldCheck, Undo2, X } from 'lucide-react';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
@@ -52,6 +53,8 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
   const [hasDamageDeduction, setHasDamageDeduction] = useState(false);
   const [damageAmount, setDamageAmount] = useState('0');
   const [damageReason, setDamageReason] = useState('Property/Key damage inspection deduction');
+
+  useModalScrollLock(Boolean(refundTarget));
 
   useEffect(() => {
     if (!refundTarget) return;
@@ -181,7 +184,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
                 ['duesCleared', 'checklist-dues-cleared', 'All subscription dues and pending fines cleared'],
               ] as const).map(([key, testId, label]) => (
                 <label key={key} className="flex items-center gap-2 cursor-pointer text-text-primary select-none">
-                  <input id="financesecuritydepositsrefundmodal_input_1_1" type="checkbox" name={key} data-testid={testId} checked={checklist[key]} onChange={() => toggleCheck(key)} className="rounded focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4" />
+                  <input id={`refund-checklist-${key}`} type="checkbox" name={key} data-testid={testId} checked={checklist[key]} onChange={() => toggleCheck(key)} className="rounded focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4" />
                   <span>{label}</span>
                 </label>
               ))}

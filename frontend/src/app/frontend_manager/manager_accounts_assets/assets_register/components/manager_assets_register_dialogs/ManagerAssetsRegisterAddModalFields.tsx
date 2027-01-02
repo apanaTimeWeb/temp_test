@@ -18,6 +18,7 @@ export function ManagerAssetsRegisterAddModalFields({
   translateErr,
 }: ManagerAssetsRegisterAddModalFieldsProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
   return (
     <>
@@ -72,6 +73,7 @@ export function ManagerAssetsRegisterAddModalFields({
           <input
             id="asset-date"
             type="date"
+            max={todayIst}
             className={`mgr-input w-full min-h-11 text-xs ${errors.purchaseDate ? 'border-danger' : ''}`}
             aria-invalid={Boolean(errors.purchaseDate)}
             aria-describedby={errors.purchaseDate ? 'asset-date-error' : undefined}

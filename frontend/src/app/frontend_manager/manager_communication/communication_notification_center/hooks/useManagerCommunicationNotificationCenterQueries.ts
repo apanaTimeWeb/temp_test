@@ -14,6 +14,7 @@ import {
   mapRawToHistoryRow,
   NotificationCenterRequestError,
   resolveNotificationCenterErrorKey,
+  resolveNotificationCenterErrorMessage,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -52,7 +53,7 @@ export function useManagerSendNotificationMutation() {
       if (!sendKeyRef.current) sendKeyRef.current = createIdempotencyKey();
       const res = await sendManagerNotification(enriched, sendKeyRef.current);
       if (!res.success) {
-        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'SEND_FAILED');
+        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'SEND_FAILED', res.message);
       }
       return res.data;
     },
@@ -64,7 +65,7 @@ export function useManagerSendNotificationMutation() {
       });
     },
     onError: (err) => {
-      toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'SEND_FAILED')), {
+      toast.error(resolveNotificationCenterErrorMessage(err, tErrors, 'SEND_FAILED'), {
         id: 'manager-notif-send-error',
       });
     },
@@ -72,6 +73,7 @@ export function useManagerSendNotificationMutation() {
 }
 
 export function useManagerNotificationHistoryData() {
+  const tErrors = useTranslations('manager.manager_notification_center.errors');
   const scope = useManagerNotificationCenterScope();
   const query = useQuery({
     queryKey: [...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope), 'history'],
@@ -79,7 +81,7 @@ export function useManagerNotificationHistoryData() {
     queryFn: async () => {
       const res = await fetchManagerNotifications(scope.branchId, 'history');
       if (!res.success) {
-        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       }
       const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
       const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
@@ -98,6 +100,7 @@ export function useManagerNotificationHistoryData() {
     isLoading: query.isLoading,
     isError: query.isError,
     errorKey: query.isError ? resolveNotificationCenterErrorKey(query.error, 'LOAD_FAILED') : null,
+    errorMessage: query.isError ? resolveNotificationCenterErrorMessage(query.error, tErrors, 'LOAD_FAILED') : null,
     refetch: query.refetch,
   };
 }
@@ -110,7 +113,7 @@ export function useManagerNotificationMemberOptions() {
     queryFn: async () => {
       const res = await fetchManagerNotificationMembers(scope.branchId);
       if (!res.success) {
-        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'MEMBERS_LOAD_FAILED');
+        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'MEMBERS_LOAD_FAILED', res.message);
       }
       return res.data;
     },
@@ -131,7 +134,7 @@ export function useManagerNotificationQuickTemplates() {
     queryFn: async () => {
       const res = await fetchManagerQuickTemplates();
       if (!res.success) {
-        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'TEMPLATES_LOAD_FAILED');
+        throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'TEMPLATES_LOAD_FAILED', res.message);
       }
       return res.data;
     },

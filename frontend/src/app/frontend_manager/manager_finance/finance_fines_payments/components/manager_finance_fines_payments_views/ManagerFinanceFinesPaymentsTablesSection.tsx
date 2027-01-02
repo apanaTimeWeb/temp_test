@@ -118,7 +118,7 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
       : `${filteredReceiptRows.length} of ${totalReceiptsCount} Receipts`;
 
   return (
-    <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col space-y-4">
+    <div className="motion-safe:transition-all motion-safe:duration-200 h-full flex flex-col space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">

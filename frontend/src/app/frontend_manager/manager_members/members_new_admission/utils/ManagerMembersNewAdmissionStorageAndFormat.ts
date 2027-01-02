@@ -1,3 +1,4 @@
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { StatusCodes } from 'http-status-codes';
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
 
@@ -10,6 +11,28 @@ export function formatAdmissionLocalIsoDate(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business date bounds. */
+export function formatAdmissionIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
+}
+
+/** True only for client-actionable 4xx responses (excludes 401, 5xx, and schema errors). */
+export function isAdmissionActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  if (typeof statusCode !== 'number') return false;
+  if (statusCode < StatusCodes.BAD_REQUEST || statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return false;
+  if (statusCode === StatusCodes.UNAUTHORIZED) return false;
+  const code = (errorCode ?? '').toUpperCase();
+  if (code === 'INVALID_RESPONSE_SCHEMA') return false;
+  return true;
 }
 
 export type NewAdmissionErrorKey =
@@ -33,21 +56,25 @@ export function resolveAdmissionErrorKey(statusCode: number | undefined, errorCo
   return fallback;
 }
 
-/** Extracts safe user-facing validation details from ApiFailure without leaking SQL/stack traces. */
-export function extractSafeAdmissionServerError(res: { message?: unknown; validationErrors?: unknown }): string | undefined {
+/** Extracts safe user-facing validation details from actionable 4xx ApiFailure only. */
+export function extractSafeAdmissionServerError(res: {
+  message?: unknown;
+  validationErrors?: unknown;
+  statusCode?: number;
+  errorCode?: string;
+}): string | undefined {
+  if (!isAdmissionActionable4xx(res.statusCode, res.errorCode)) return undefined;
+  const sentinel = '__UNSAFE_ADMISSION_ERR__';
   if (Array.isArray(res.validationErrors) && res.validationErrors.length > 0) {
     const first = res.validationErrors[0] as { field?: unknown; message?: unknown } | undefined;
-    const msg = typeof first?.message === 'string' ? first.message.trim() : '';
-    if (msg && msg.length <= 240 && !/(sql|select\s|insert\s|stack|at\s+\w+\s*\()/i.test(msg)) {
+    const safeFirst = resolveSafeApiErrorMessage(first?.message, res.statusCode, sentinel);
+    if (safeFirst !== sentinel) {
       const field = typeof first?.field === 'string' && first.field !== 'request' ? `${first.field}: ` : '';
-      return `${field}${msg}`;
+      return `${field}${safeFirst}`;
     }
   }
-  const raw = typeof res.message === 'string' ? res.message.trim() : '';
-  if (raw && raw.length <= 240 && !/(sql|select\s|insert\s|pg_|relation\s|constraint\s|stack|at\s+\w+\s*\()/i.test(raw)) {
-    return raw;
-  }
-  return undefined;
+  const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, sentinel);
+  return safeMsg !== sentinel ? safeMsg : undefined;
 }
 
 /** Reuses an idempotency key for identical fingerprints and mints a fresh one on change. */

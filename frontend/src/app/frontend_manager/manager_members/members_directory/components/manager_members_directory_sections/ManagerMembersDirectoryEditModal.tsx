@@ -7,6 +7,7 @@ import type {
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertTriangle, Armchair, Check, CreditCard, GraduationCap, Loader2, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -37,6 +38,7 @@ export interface ManagerMembersDirectoryEditModalProps {
 }
 
 export function ManagerMembersDirectoryEditModal({ member, isOpen, tenantScope, onClose, onSave }: ManagerMembersDirectoryEditModalProps) {
+  useModalScrollLock(isOpen);
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const [formData, setFormData] = useState<ManagerMembersDirectoryRecord>({ ...member });
   const [activeTab, setActiveTab] = useState<EditTab>('personal');

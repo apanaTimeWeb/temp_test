@@ -110,7 +110,7 @@ export class ManagerFinanceTrustScoresService {
       const header = ['Smart ID', 'Name', 'Phone', 'Shift', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
       const lines = rows.map((r) => [
         escapeTrustCsvCell(r.smartId), escapeTrustCsvCell(r.studentName), escapeTrustCsvCell(r.phone ?? ''),
-        escapeTrustCsvCell(r.shift ?? 'Full Day'), String(r.trustScore), String(r.totalPromises),
+        escapeTrustCsvCell(r.shift ?? ''), String(r.trustScore), String(r.totalPromises),
         String(r.timesChanged), String(r.fulfilledCount), escapeTrustCsvCell(r.badge),
       ].join(','));
       return {

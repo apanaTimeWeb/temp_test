@@ -23,6 +23,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 
 export interface FetchManagerTrustScoresParams {
   badge?: string;
+  shift?: string;
   search?: string;
   page?: number;
   limit?: number;
@@ -32,6 +33,7 @@ function buildQueryString(params?: FetchManagerTrustScoresParams): string {
   if (!params) return '';
   const query = new URLSearchParams();
   if (params.badge) query.set('badge', params.badge);
+  if (params.shift?.trim()) query.set('shift', params.shift.trim());
   if (params.search?.trim()) query.set('search', params.search.trim());
   if (params.page !== undefined) query.set('page', String(params.page));
   if (params.limit !== undefined) query.set('limit', String(params.limit));

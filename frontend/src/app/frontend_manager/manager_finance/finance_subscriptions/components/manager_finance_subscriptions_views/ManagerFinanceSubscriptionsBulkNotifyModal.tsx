@@ -7,6 +7,8 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import { createIdempotencyKey } from '@/lib/api';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { StatusCodes } from 'http-status-codes';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -35,7 +37,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
   onDispatched,
 }: ManagerFinanceSubscriptionsBulkNotifyModalProps) {
   const tManagerUi = useTranslations('manager.manager_subscriptions.ui');
-  const idempKeyRef = useRef<string | null>(null);
+  const idempKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const titleId = useId();
   const subjectId = useId();
   const messageId = useId();
@@ -52,6 +54,8 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
     () => subscriptions.map((s) => String(s.id)).filter((id) => UUID_RE.test(id)),
     [subscriptions],
   );
+
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -72,20 +76,24 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
       toast.error(tManagerUi('bulk_notify_toast_empty'), { id: 'subs-bulk-notify-empty' });
       return;
     }
-    if (!idempKeyRef.current) idempKeyRef.current = createIdempotencyKey();
+    const payload = {
+      channel,
+      subscriptionIds: subscriptionIds.slice(0, 200),
+      subject: subject.trim() || undefined,
+      message: message.trim() || undefined,
+    };
+    const fp = JSON.stringify(payload);
+    if (idempKeyRef.current?.fp !== fp) idempKeyRef.current = { fp, key: createIdempotencyKey() };
     setIsSending(true);
     try {
-      const res = await dispatchManagerSubscriptionsBulkNotify(
-        {
-          channel,
-          subscriptionIds: subscriptionIds.slice(0, 200),
-          subject: subject.trim() || undefined,
-          message: message.trim() || undefined,
-        },
-        idempKeyRef.current,
-      );
+      const res = await dispatchManagerSubscriptionsBulkNotify(payload, idempKeyRef.current.key);
       if (!res.success) {
-        toast.error(resolveSafeApiErrorMessage(res.message, res.statusCode, tManagerUi('bulk_notify_toast_error', { channel })), { id: 'subs-bulk-notify-error' });
+        const fallback = tManagerUi('bulk_notify_toast_error', { channel });
+        const code = res.statusCode ?? 0;
+        const msg = code >= StatusCodes.BAD_REQUEST && code < StatusCodes.INTERNAL_SERVER_ERROR && code !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+          ? resolveSafeApiErrorMessage(res.message, code, fallback)
+          : fallback;
+        toast.error(msg, { id: 'subs-bulk-notify-error' });
         return;
       }
       idempKeyRef.current = null;

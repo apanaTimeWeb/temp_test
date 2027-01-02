@@ -9,7 +9,7 @@ import type {
   ManagerLockersManagementSampleLocker as Locker,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
-import { formatLockerLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
+import { formatLockerIstIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { DoorClosed, Key, ShieldCheck, UserPlus, X } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -31,12 +31,13 @@ export function ManagerLockersManagementAssignModal({
   onAssign,
 }: ManagerLockersManagementAssignModalProps) {
   const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+  const todayIst = formatLockerIstIsoDate();
   const [selectedStudent, setSelectedStudent] = useState<LockerAssignableStudent | null>(null);
   const [keyNumber, setKeyNumber] = useState<string>(locker.keyNumber || `KEY-${locker.lockerId}`);
   const [expiryDate, setExpiryDate] = useState<string>(() => {
     const d = new Date();
     d.setMonth(d.getMonth() + 1);
-    return formatLockerLocalIsoDate(d);
+    return formatLockerIstIsoDate(d);
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -69,7 +70,7 @@ export function ManagerLockersManagementAssignModal({
                 <h2 id="ss-locker-assign-title" className="text-base font-bold text-text-primary">
                   Allot Locker #{locker.lockerId}
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-subtle text-success">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-subtle text-success-text">
                   Available
                 </span>
               </div>
@@ -105,8 +106,8 @@ export function ManagerLockersManagementAssignModal({
           </div>
           <div className="space-y-0.5">
             <span className="text-xs text-text-secondary uppercase font-semibold">Deposit</span>
-            <div className="font-bold text-success flex items-center gap-1">
-              <ShieldCheck size={13} className="text-success" />
+            <div className="font-bold text-success-text flex items-center gap-1">
+              <ShieldCheck size={13} className="text-success-text" />
               <span>{depositAmount !== null ? formatManagerLockerInr(depositAmount, true) : 'Not configured'}</span>
             </div>
           </div>
@@ -151,6 +152,7 @@ export function ManagerLockersManagementAssignModal({
                 name="expiryDate"
                 data-testid="manager-assign-expiry-date-input"
                 type="date"
+                min={todayIst}
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
                 className="w-full min-h-11 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"

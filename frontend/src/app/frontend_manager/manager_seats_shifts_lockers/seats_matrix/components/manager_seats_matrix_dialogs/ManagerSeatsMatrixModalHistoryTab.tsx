@@ -46,12 +46,12 @@ export function ManagerSeatsMatrixModalHistoryTab({
         ? 'Expiring'
         : 'Occupied';
   const badgeClass = selectedSeat.status === 'free'
-    ? 'bg-success-bg text-success border-success'
+    ? 'bg-success-bg text-success-text border-success'
     : selectedSeat.status === 'maintenance'
       ? 'bg-surface text-text-secondary border-border'
       : selectedSeat.status === 'expiring'
-        ? 'bg-warning-bg text-warning border-warning'
-        : 'bg-danger-bg text-danger border-danger';
+        ? 'bg-warning-bg text-warning-text border-warning'
+        : 'bg-danger-bg text-danger-text border-danger';
 
   const entries = historyQuery.data ?? [];
 
@@ -114,7 +114,7 @@ export function ManagerSeatsMatrixModalHistoryTab({
       <button
         type="button"
         onClick={onBack}
-        className="w-full h-9 rounded-xl border border-border bg-surface text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
+        className="w-full min-h-11 rounded-xl border border-border bg-surface text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
       >
         Back to Actions
       </button>

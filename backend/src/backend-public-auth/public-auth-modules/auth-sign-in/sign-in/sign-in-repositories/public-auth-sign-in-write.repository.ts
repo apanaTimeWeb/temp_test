@@ -62,6 +62,18 @@ export class PublicAuthSignInWriteRepository {
     );
   }
 
+  /** Marks a consumed single-use backup code as used in `public.user_mfa_backup_codes`. */
+  async markMfaBackupCodeUsed(manager: EntityManager, userId: string, matchedHash: string): Promise<void> {
+    await manager.query(
+      `UPDATE public.user_mfa_backup_codes
+          SET used_at = clock_timestamp()
+        WHERE user_id = $1::uuid
+          AND LOWER(code_hash) = LOWER($2)
+          AND used_at IS NULL`,
+      [userId, matchedHash],
+    );
+  }
+
   /** Inserts an immutable login attempt record into `public.user_login_attempts`. */
   async recordAttempt(manager: EntityManager, input: RecordSignInAttemptInput): Promise<void> {
     await manager.query(

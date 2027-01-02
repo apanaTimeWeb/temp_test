@@ -1,6 +1,8 @@
-// RESPONSIBILITY: Pure tenant-timezone formatting, inclusive day-count, and badge helpers for attendance_staff (U29-B02).
+// RESPONSIBILITY: Pure tenant-timezone formatting, inclusive day-count, badge, and safe 4xx API error helpers for attendance_staff (U29-B02).
 
 import { STAFF_ATTENDANCE_TIMEZONE } from '@/app/frontend_manager/manager_attendance/attendance_staff/constants/ManagerAttendanceStaffConstants';
+import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 /**
  * Formats an ISO/timestamptz punch timestamp into HH:mm in the tenant IANA timezone (default IST).
@@ -48,4 +50,12 @@ export function getStaffStatusBadgeClass(status: string | null | undefined): str
   if (s === 'ABSENT' || s === 'REJECTED') return 'border-danger bg-danger-bg text-danger-text';
   if (s === 'ON_LEAVE') return 'border-info bg-info-bg text-info-text';
   return 'border-border bg-surface-highlight text-text-secondary';
+}
+
+export function resolveStaffApiErrorMessage(err: unknown, fallback: string): string {
+  if (!(err instanceof ApiResponseError)) return fallback;
+  if (typeof err.statusCode === 'number' && (err.statusCode === 401 || err.statusCode < 400 || err.statusCode >= 500)) {
+    return fallback;
+  }
+  return resolveSafeApiErrorMessage(err.message, err.statusCode, fallback);
 }

@@ -58,7 +58,21 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
 
   const resolveErrorText = useCallback((err: unknown, fallback: 'LOAD_FAILED' | 'REINSTATE_FAILED' | 'SUSPEND_FAILED'): string => {
     const mapped = tErrors(mapAutoSuspendErrorKey(err, fallback));
-    return err instanceof ManagerFinanceAutoSuspendRequestError ? resolveSafeApiErrorMessage(err.serverMessage, err.statusCode, mapped) : mapped;
+    if (!(err instanceof ManagerFinanceAutoSuspendRequestError)) return mapped;
+    const code = err.errorCode.toUpperCase();
+    if (
+      code === 'INVALID_RESPONSE_SCHEMA' ||
+      code === 'NETWORK_ERROR' ||
+      code === 'TIMEOUT' ||
+      code === 'MANAGER.AUTO_SUSPEND.DATABASE_UNAVAILABLE' ||
+      code === 'MANAGER.AUTO_SUSPEND.TRANSACTION_FAILED' ||
+      err.statusCode === StatusCodes.UNAUTHORIZED ||
+      err.statusCode < StatusCodes.BAD_REQUEST ||
+      err.statusCode >= StatusCodes.INTERNAL_SERVER_ERROR
+    ) {
+      return mapped;
+    }
+    return resolveSafeApiErrorMessage(err.serverMessage, err.statusCode, mapped);
   }, [tErrors]);
 
   const query = useQuery({

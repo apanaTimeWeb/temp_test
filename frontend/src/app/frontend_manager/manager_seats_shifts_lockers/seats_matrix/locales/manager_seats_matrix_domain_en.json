@@ -126,7 +126,7 @@
         "seats": "Seats",
         "manage_all_library_seats": "Manage all library seats",
         "add_seat": "Add Seat",
-        "search_by_seat_branch_or_student": "Search by seat #, branch or student...",
+        "search_by_seat_branch_or_student": "Search seat, branch, student…",
         "no_seats_found": "No seats found.",
         "add_your_first_seat_to_get_started": "Add your first seat to get started.",
         "edit_seat": "✏️ Edit Seat",
@@ -380,7 +380,8 @@
         "NOT_FOUND": "The requested seat or member was not found.",
         "CONFLICT": "This seat action conflicts with the current allocation state.",
         "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
-        "SERVER_ERROR": "Seat matrix service is temporarily unavailable. Please try again."
+        "SERVER_ERROR": "Seat matrix service is temporarily unavailable. Please try again.",
+        "SELECT_REGISTERED_STUDENT": "Please select a registered student from the list to allocate a seat."
       }
     }
   }

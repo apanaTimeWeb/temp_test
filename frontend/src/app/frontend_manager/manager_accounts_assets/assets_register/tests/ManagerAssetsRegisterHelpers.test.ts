@@ -1,5 +1,6 @@
 import {
   resolveAssetRegisterErrorKey,
+  resolveAssetRegisterErrorMessage,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterErrorHelpers';
 import { escapeAssetsRegisterCsvCell } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { describe, expect, it } from 'vitest';
@@ -29,5 +30,42 @@ describe('ManagerAssetsRegister helpers', () => {
     expect(resolveAssetRegisterErrorKey({ errorCode: 'ASSETS.REGISTER.DATABASE_UNAVAILABLE', statusCode: 503 })).toBe('NETWORK');
     expect(resolveAssetRegisterErrorKey({ errorCode: 'IDEMPOTENCY.KEY_CONFLICT', statusCode: 409 })).toBe('CONFLICT');
     expect(resolveAssetRegisterErrorKey(new Error('raw internal stack'))).toBe('GENERIC_BODY');
+  });
+
+  it('preserves safe actionable 4xx backend messages while blocking 5xx, SQL, dotted codes, and raw Error leaks', () => {
+    const tErrors = (key: string) => `ERR:${key}`;
+    expect(
+      resolveAssetRegisterErrorMessage(
+        {
+          statusCode: 409,
+          errorCode: 'ASSETS.REGISTER.CONFLICT',
+          message: 'Only disposed or retired assets can be deleted. Retire or dispose the asset first.',
+        },
+        tErrors,
+      ),
+    ).toBe('Only disposed or retired assets can be deleted. Retire or dispose the asset first.');
+    expect(
+      resolveAssetRegisterErrorMessage(
+        {
+          statusCode: 403,
+          errorCode: 'ASSETS.REGISTER.FORBIDDEN',
+          message: 'Requested branchId is outside JWT branch scope.',
+        },
+        tErrors,
+      ),
+    ).toBe('Requested branchId is outside JWT branch scope.');
+    expect(
+      resolveAssetRegisterErrorMessage(
+        { statusCode: 500, errorCode: 'ASSETS.REGISTER.TRANSACTION_FAILED', message: 'SELECT * FROM admin_assets' },
+        tErrors,
+      ),
+    ).toBe('ERR:SERVER');
+    expect(
+      resolveAssetRegisterErrorMessage(
+        { statusCode: 409, errorCode: 'ASSETS.REGISTER.CONFLICT', message: 'ASSETS.REGISTER.CONFLICT' },
+        tErrors,
+      ),
+    ).toBe('ERR:CONFLICT');
+    expect(resolveAssetRegisterErrorMessage(new Error('raw internal stack'), tErrors)).toBe('ERR:GENERIC_BODY');
   });
 });

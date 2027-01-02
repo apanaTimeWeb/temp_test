@@ -5,8 +5,10 @@ import { ManagerStaffLeaveFormSchema } from '@/app/frontend_manager/manager_atte
 import {
   computeInclusiveLeaveDays,
   formatStaffPunchTime,
+  resolveStaffApiErrorMessage,
   todayTenantIsoDate,
 } from '@/app/frontend_manager/manager_attendance/attendance_staff/utils/ManagerAttendanceStaffHelpers';
+import { ApiResponseError } from '@/lib/apiSchema';
 
 describe('ManagerAttendanceStaffHelpers (U29)', () => {
   it('formats UTC timestamps in IST instead of slicing raw UTC HH:mm', () => {
@@ -40,5 +42,21 @@ describe('ManagerAttendanceStaffHelpers (U29)', () => {
       reason: 'Personal work',
     });
     expect(bad.success).toBe(false);
+  });
+
+  it('surfaces safe 4xx ApiResponseError messages while blocking 5xx, 401, SQL, and plain Errors', () => {
+    expect(
+      resolveStaffApiErrorMessage(
+        new ApiResponseError('An overlapping pending or approved leave request already exists for these dates.', { statusCode: 409 }),
+        'FALLBACK',
+      ),
+    ).toBe('An overlapping pending or approved leave request already exists for these dates.');
+    expect(
+      resolveStaffApiErrorMessage(new ApiResponseError('SELECT * FROM admin_staff', { statusCode: 500 }), 'FALLBACK'),
+    ).toBe('FALLBACK');
+    expect(
+      resolveStaffApiErrorMessage(new ApiResponseError('Token expired', { statusCode: 401 }), 'FALLBACK'),
+    ).toBe('FALLBACK');
+    expect(resolveStaffApiErrorMessage(new Error('raw boom'), 'FALLBACK')).toBe('FALLBACK');
   });
 });

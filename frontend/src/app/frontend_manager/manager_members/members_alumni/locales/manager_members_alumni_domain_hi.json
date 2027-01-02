@@ -360,7 +360,9 @@
         "open_security_deposits_title": "नए टैब में वित्त सुरक्षा जमा डेस्क खोलें",
         "settle_deposit_label": "जमा निपटाएँ",
         "refund_deposit_now_label": "जमा अभी वापस करें ({amount})",
-        "keep_held_label": "रोकी गई स्थिति में रखें (निपटान लंबित)"
+        "keep_held_label": "रोकी गई स्थिति में रखें (निपटान लंबित)",
+        "pending_dues_warning": "चेतावनी: सदस्य पर {amount} का बकाया/जुर्माना लंबित है। खाता बंद करने से पहले Finance में बकाया जमा करें।",
+        "pending_dues_clearance_alert": "{amount} का बकाया/जुर्माना लंबित है। जमा राशि लौटाने से पहले Finance में बकाया चुकाएं या समायोजित करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

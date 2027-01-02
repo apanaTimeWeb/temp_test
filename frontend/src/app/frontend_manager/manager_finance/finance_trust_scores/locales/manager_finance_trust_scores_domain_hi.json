@@ -475,7 +475,11 @@
         "kpi_campus_standing_badge": "परिसर स्तर",
         "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक",
         "unrated_badge": "अमूल्यांकित",
-        "unrated_history_label": "अमूल्यांकित (0 इतिहास)"
+        "unrated_history_label": "अमूल्यांकित (0 इतिहास)",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गईं",
+        "select_all_label": "सभी चुनें",
+        "clear_label": "हटाएँ",
+        "no_shifts_available": "कोई शिफ्ट उपलब्ध नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -18,7 +18,9 @@ import { MANAGER_HELP_SUPPORT_TABS } from '@/app/frontend_manager/manager_settin
 import { useManagerHelpSupportPageState } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportPageState';
 import {
   formatHelpSupportLocalIsoDate,
+  HelpSupportApiError,
   normalizeHelpSupportCategoryKey,
+  resolveSafeHelpSupportErrorMessage,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
 
 export default function ManagerSettingsHelpSupportPage() {
@@ -31,7 +33,7 @@ export default function ManagerSettingsHelpSupportPage() {
     myTickets, serverMeta, serverPage, setServerPage,
     announcements, announcementsMeta, announcementsPage, setAnnouncementsPage,
     systemStatus, isSystemStatusError,
-    isLoading, isError, refetch,
+    isLoading, isError, error, refetch,
   } = useManagerHelpSupportPageState();
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
@@ -162,16 +164,23 @@ export default function ManagerSettingsHelpSupportPage() {
       <ManagerSettingsHelpSupportTabs tabs={MANAGER_HELP_SUPPORT_TABS} activeTab={activeTab} onSelect={setActiveTab} />
 
       {isError && (
-        <div role="alert" data-testid="manager_settings_help_support-error-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger">
-          <span>{tManagerUi('load_error_banner')}</span>
-          <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 font-semibold text-danger hover:opacity-90 cursor-pointer">
+        <div role="alert" data-testid="manager_settings_help_support-error-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
+          <span>
+            {resolveSafeHelpSupportErrorMessage(
+              error instanceof HelpSupportApiError ? error.message : undefined,
+              error instanceof HelpSupportApiError ? error.statusCode : undefined,
+              error instanceof HelpSupportApiError ? error.errorCode : undefined,
+              tManagerUi('load_error_banner'),
+            )}
+          </span>
+          <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 font-semibold text-danger-text hover:opacity-90 cursor-pointer">
             {tManagerUi('retry')}
           </button>
         </div>
       )}
 
       {isSystemStatusError && !isError && (
-        <div role="alert" data-testid="manager_settings_help_support-status-error" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning">
+        <div role="alert" data-testid="manager_settings_help_support-status-error" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning-text">
           <span>{tManagerUi('system_status_error_banner')}</span>
           <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1 font-semibold text-text-primary cursor-pointer">
             {tManagerUi('retry')}
@@ -183,13 +192,13 @@ export default function ManagerSettingsHelpSupportPage() {
         <div data-testid="manager_settings_help_support-status-bar" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-xs" aria-label={tManagerUi('platform_status_label')}>
           <span className="font-semibold text-text-primary">
             {tManagerUi('platform_status_label')}:{' '}
-            <span className={isPlatformOperational ? 'text-success' : 'text-warning'}>
+            <span className={isPlatformOperational ? 'text-success-text' : 'text-warning-text'}>
               {isPlatformOperational ? tManagerUi('status_operational') : tManagerUi('status_degraded')}
             </span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {systemStatus.services.map((svc) => (
-              <span key={svc.name} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${svc.status === 'OPERATIONAL' ? 'bg-success-bg text-success' : 'bg-warning-bg text-warning'}`}>
+              <span key={svc.name} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${svc.status === 'OPERATIONAL' ? 'bg-success-bg text-success-text' : 'bg-warning-bg text-warning-text'}`}>
                 {svc.name}: {svc.status}
               </span>
             ))}
@@ -198,7 +207,7 @@ export default function ManagerSettingsHelpSupportPage() {
       )}
 
       {activeTab === 'Support Tickets' && (
-        <div className="motion-safe:transition-all motion-safe:duration-base">
+        <div className="motion-safe:transition-all motion-safe:duration-200">
           <div className="flex items-center gap-4 mb-6">
             <button
               type="button"

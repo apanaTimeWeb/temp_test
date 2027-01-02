@@ -86,8 +86,9 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
     try {
       await data.syncBalances();
       toast.success(tUi('toast_sync_success'), { id: 'manager-settlement-sync-balances' });
-    } catch {
-      toast.error(tErrors('LOAD_FAILED'), { id: 'manager-settlement-sync-balances' });
+    } catch (err) {
+      const safeMsg = err instanceof Error && err.message.trim().length > 0 ? err.message : tErrors('LOAD_FAILED');
+      toast.error(safeMsg, { id: 'manager-settlement-sync-balances' });
     } finally {
       setIsSyncing(false);
     }

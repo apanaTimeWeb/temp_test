@@ -36,7 +36,11 @@ export function useManagerMembersEnquiriesBranchProfile(scope: ManagerMembersEnq
     queryKey: [...MANAGER_CRM_QUERY_KEYS.all(tenantScope), 'branch_context'] as const,
     queryFn: async (): Promise<ManagerEnquiriesBranchInfo | null> => {
       const res = await fetchManagerEnquiriesBranchInfo();
-      return res.success && res.data ? res.data : null;
+      if (!res.success) {
+        logger.warn('Failed to fetch enquiries branch context', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        return null;
+      }
+      return res.data ?? null;
     },
     staleTime: 300_000,
   });

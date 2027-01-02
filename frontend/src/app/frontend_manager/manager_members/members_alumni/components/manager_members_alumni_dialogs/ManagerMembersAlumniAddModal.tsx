@@ -5,10 +5,12 @@ import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
+import { maskAlumniPhoneForDisplay } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import { formatAlumniInr } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
-import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
+import { formatAlumniIstIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -23,6 +25,7 @@ export interface ManagerMembersAlumniAddModalProps {
 
 export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onAdd }: ManagerMembersAlumniAddModalProps) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
+  useModalScrollLock(isOpen);
   const titleId = useId();
   const studentSelectId = useId();
   const studentErrorId = useId();
@@ -33,7 +36,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
   const [phone, setPhone] = useState('');
   const [exam, setExam] = useState('');
   const [duration, setDuration] = useState('12 Months');
-  const [leftDate, setLeftDate] = useState(() => formatAlumniLocalIsoDate());
+  const [leftDate, setLeftDate] = useState(() => formatAlumniIstIsoDate());
   const [currentStatus, setCurrentStatus] = useState<MembersAlumniRow['currentStatus']>('Cleared Exam');
   const [designation, setDesignation] = useState('');
   const [testimonial, setTestimonial] = useState('');
@@ -46,7 +49,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
 
   const handleResetForm = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam(''); setDuration('12 Months');
-    setLeftDate(formatAlumniLocalIsoDate()); setCurrentStatus('Cleared Exam');
+    setLeftDate(formatAlumniIstIsoDate()); setCurrentStatus('Cleared Exam');
     setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(0); setDepositAmountMinor(undefined); setDepositSettlementStatus('Refunded');
     setValidationError(null);
   };
@@ -77,7 +80,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
   });
 
   const studentOptions: ComboboxOption[] = useMemo(
-    () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `${s.phone} · ${s.department || s.preparationFor || 'Competitive Exams'}`, badge: s.status })),
+    () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `${maskAlumniPhoneForDisplay(s.phone)}${s.department || s.preparationFor ? ` · ${s.department || s.preparationFor}` : ''}`, badge: s.status })),
     [availableStudents],
   );
 
@@ -205,7 +208,9 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
                 <span className="flex items-center gap-1.5 text-xs truncate">
                   <Check size={14} className="text-success-text shrink-0" aria-hidden="true" />
                   <span>{selectedStudent.name} ({selectedStudent.id})</span>
-                  <span className="text-text-secondary text-xs hidden sm:inline">· {selectedStudent.seat || 'General'} · {selectedStudent.phone}</span>
+                  <span className="text-text-secondary text-xs hidden sm:inline">
+                    {selectedStudent.seat ? `· ${selectedStudent.seat} ` : ''}· {maskAlumniPhoneForDisplay(selectedStudent.phone)}
+                  </span>
                 </span>
                 <button type="button" onClick={handleClearSelectedStudent} className="min-h-11 px-2 text-xs text-danger-text font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">
                   {tManagerUi('clear_change_label')}
@@ -214,7 +219,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
             )}
             {selectedStudent && ((selectedStudent.dueFeeMinor ?? 0) + (selectedStudent.unpaidFineMinor ?? 0) > 0) && !hasHeldDeposit && (
               <p role="alert" className="mt-2 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
-                {`Warning: Member has pending dues/fines (${formatAlumniInr(((selectedStudent.dueFeeMinor ?? 0) + (selectedStudent.unpaidFineMinor ?? 0)) / 100)}). Collect dues in Finance to close their account cleanly.`}
+                {tManagerUi('pending_dues_warning', { amount: formatAlumniInr(((selectedStudent.dueFeeMinor ?? 0) + (selectedStudent.unpaidFineMinor ?? 0)) / 100) })}
               </p>
             )}
             {hasHeldDeposit && (
@@ -231,7 +236,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
           <ManagerMembersAlumniAddFormFields
             name={name} setName={setName} phone={phone} setPhone={setPhone} exam={exam} setExam={setExam}
             designation={designation} setDesignation={setDesignation} currentStatus={currentStatus} setCurrentStatus={setCurrentStatus}
-            duration={duration} setDuration={setDuration} leftDate={leftDate} setLeftDate={setLeftDate} testimonial={testimonial} setTestimonial={setTestimonial}
+            duration={duration} setDuration={setDuration} leftDate={leftDate} setLeftDate={setLeftDate} maxLeftDate={formatAlumniIstIsoDate()} testimonial={testimonial} setTestimonial={setTestimonial}
             validationError={validationError}
             onClearValidationError={(field) => {
               if (validationError?.field === field) setValidationError(null);

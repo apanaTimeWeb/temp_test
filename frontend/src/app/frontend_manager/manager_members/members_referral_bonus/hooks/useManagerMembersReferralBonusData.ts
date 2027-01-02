@@ -5,11 +5,10 @@ import {
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.query_keys';
 import type { ManagerMembersReferralBonusTenantScope, ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { nextReferralIdempotencyKey, resolveReferralErrorKey } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
+import { nextReferralIdempotencyKey, resolveReferralErrorKey, resolveSafeReferralErrorMessage } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { parseReferralRupeesToMinor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusMoney';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
-import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
@@ -62,7 +61,7 @@ export function useManagerMembersReferralBonusData(
       const res = await fetchManagerReferralBonuses(listParams);
       if (!res.success) {
         logger.warn('Failed to load referral bonus records', { status: res.statusCode, code: res.errorCode });
-        toast.error(resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveReferralErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'))), { id: 'referral-load-error' });
+        toast.error(resolveSafeReferralErrorMessage(res.message, res.statusCode, res.errorCode, tErrors(resolveReferralErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'))), { id: 'referral-load-error' });
         throw makeRefErr(res.statusCode, res.errorCode, res.message);
       }
       const items = parseArrayPayload(res.data) as ReferralRow[];
@@ -85,7 +84,7 @@ export function useManagerMembersReferralBonusData(
   const onMutationError = (err: unknown, context: string, fallback: 'APPROVE_FAILED' | 'CREATE_FAILED' | 'DELETE_FAILED', id: string) => {
     const { status, code, message } = (typeof err === 'object' && err !== null ? err : {}) as RefRequestError;
     logger.warn(context, { status, code });
-    toast.error(resolveSafeApiErrorMessage(message, status, tErrors(resolveReferralErrorKey(status, code, fallback))), { id });
+    toast.error(resolveSafeReferralErrorMessage(message, status, code, tErrors(resolveReferralErrorKey(status, code, fallback))), { id });
   };
   const approveMutation = useMutation({
     mutationFn: async (input: { id: string; redeemAmountMinor?: number; method?: string; notes?: string }) => {
@@ -143,7 +142,7 @@ export function useManagerMembersReferralBonusData(
   return {
     records, meta, updateRecords, setRecords: updateRecords,
     approveReferral, reverseVoucher, createReferral, deleteReferral,
-    isLoading: referralsQuery.isPending, isError: referralsQuery.isError, refetch: referralsQuery.refetch,
+    isLoading: referralsQuery.isPending, isError: referralsQuery.isError, error: referralsQuery.error, refetch: referralsQuery.refetch,
     isMutating: approveMutation.isPending || reverseMutation.isPending || createMutation.isPending || deleteMutation.isPending,
   };
 }

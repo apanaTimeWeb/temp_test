@@ -22,7 +22,7 @@ export function ManagerMembersDirectoryBulkToolbar({
 
   return (
     <div
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-auto min-w-[280px] sm:min-w-[340px] max-w-[95vw] px-4 py-3 md-surface-panel border border-primary shadow-2xl rounded-2xl flex items-center justify-between gap-4 motion-safe:transition-all motion-safe:duration-base"
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-auto min-w-[280px] sm:min-w-[340px] max-w-[95vw] px-4 py-3 md-surface-panel border border-primary shadow-2xl rounded-2xl flex items-center justify-between gap-4 motion-safe:transition-all motion-safe:duration-200"
       role="region"
       aria-label="Bulk actions toolbar"
     >

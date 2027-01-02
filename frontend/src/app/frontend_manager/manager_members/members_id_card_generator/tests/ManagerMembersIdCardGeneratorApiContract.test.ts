@@ -44,7 +44,36 @@ describe('ManagerMembersIdCardGenerator API Contract', () => {
       requestId: 'req-2',
     });
 
-    await expect(fetchManagerIdCardGenerator()).rejects.toThrow('Directory unavailable');
+    await expect(fetchManagerIdCardGenerator()).rejects.toMatchObject({
+      message: 'Directory unavailable',
+      statusCode: 503,
+      errorCode: 'SERVICE_UNAVAILABLE',
+    });
+  });
+
+  it('maps missing shift/seat/plan to empty strings instead of fake defaults', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: 'req-empty-1',
+      data: [{
+        id: 'mem-uuid-2',
+        smartId: 'SM-102',
+        name: 'Kabir Mehta',
+        phone: '9876543211',
+        status: 'ACTIVE',
+        joined: '2026-12-20',
+        shift: null,
+        seat: null,
+        plan: null,
+        dueMinor: 0,
+        currency: 'INR',
+      }],
+    });
+    const list = await fetchManagerIdCardGenerator();
+    expect(list[0]?.shift).toBe('');
+    expect(list[0]?.seat).toBe('');
+    expect(list[0]?.plan).toBe('');
   });
 
   it('normalizes uppercase PostgreSQL status and forwards idempotencyKey on issue/print mutations', async () => {

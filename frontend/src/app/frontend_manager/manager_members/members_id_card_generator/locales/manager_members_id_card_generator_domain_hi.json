@@ -268,7 +268,9 @@
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
         "adjust_search_or_filters": "अपनी खोज या फ़िल्टर बदलकर देखें।",
-        "clear_filters": "फ़िल्टर हटाएँ"
+        "clear_filters": "फ़िल्टर हटाएँ",
+        "n_shifts_selected": "{count} शिफ्ट चुनी गईं",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं है"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

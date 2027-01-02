@@ -20,7 +20,7 @@ export class ManagerFinanceTrustScoresMapper {
       smartId: row.smartId ?? '',
       studentName: row.studentName,
       phone: row.phone ?? '',
-      shift: row.shift || 'Full Day',
+      shift: row.shift ?? '',
       trustScore: toNonNegInt(row.trustScore, 100),
       totalPromises: toNonNegInt(row.totalPromises),
       timesChanged: toNonNegInt(row.timesChanged),

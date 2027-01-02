@@ -17,7 +17,7 @@ import { useManagerFinanceCollectFeeUnsavedChangesGuard } from '@/app/frontend_m
 import { managerFinanceCollectFeeDraftSchema, type ManagerFinanceCollectFeeDraft } from '@/app/frontend_manager/manager_finance/finance_collect_fee/schemas/ManagerFinanceCollectFeeDraftSchema';
 import type { ManagerFinanceCollectFeeRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeComponentTypes';
 import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
-import { formatCollectFeeLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
+import { formatCollectFeeIstIsoDate, getCollectFeeCurrencyFractionDigits } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { computeCollectionReconciliation, INITIAL_COMPOSITE_ITEMS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeReconciliation';
 import { calculateBillingCycleInfo, formatCollectFeeInr, getAvailableBillingMonths, paiseToRupees } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { getCurrentUser } from '@/lib/auth';
@@ -40,8 +40,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const modeLabels: Record<ManagerFinanceCollectFeeMode, string> = {
     cash: tManagerUi('cash'), upi: tManagerUi('upi'), card: tManagerUi('card'), bank: tManagerUi('bank_transfer'),
   };
-  const todayDateStr = useMemo(() => formatCollectFeeLocalIsoDate(new Date()), []);
-  const currentYearMonth = useMemo(() => `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`, []);
+  const todayDateStr = useMemo(() => formatCollectFeeIstIsoDate(new Date()), []);
+  const currentYearMonth = todayDateStr.slice(0, 7);
   const availableMonths = useMemo(() => getAvailableBillingMonths(6), []);
   const [search, setSearch] = useState(''); const [debouncedSearch, setDebouncedSearch] = useState(search);
   const blurTimerRef = useRef<number | null>(null);
@@ -68,7 +68,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const setDraftValue = useCallback((k: keyof ManagerFinanceCollectFeeDraft, v: string) => setValue(k, v as never, { shouldDirty: true, shouldValidate: true }), [setValue]);
   const coupon = useManagerFinanceCollectFeeCoupon({
     amount, couponCode, selectedStudentId: selectedStudent ? String(selectedStudent.id) : undefined,
-    toMinorUnits, setCouponCode: (c) => setDraftValue('couponCode', c), validateCoupon,
+    currency: studentPlan?.currency ?? 'INR', toMinorUnits, formatCurrency, setCouponCode: (c) => setDraftValue('couponCode', c), validateCoupon,
   });
 
   const [lateFeeOverride, setLateFeeOverride] = useState(false); const [isCustomDuration, setIsCustomDuration] = useState(false);
@@ -102,7 +102,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   // Guard contract: if (confirmed) router.push(`${next.pathname}${next.search}${next.hash}`);
   useManagerFinanceCollectFeeUnsavedChangesGuard({ isDirty: hasUnsavedCollectionDraft, confirm, router, tManagerUi });
   const filteredStudents = liveStudents.filter((s) => !debouncedSearch.trim() || s.name.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.smartId.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.phone.includes(debouncedSearch.trim()));
-  const liveMonthlyRate = studentPlan?.planPriceMinor && studentPlan.planPriceMinor > 0 ? Math.round(studentPlan.planPriceMinor / 100 / Math.max(1, Math.round((studentPlan.planDurationDays ?? 30) / 30))) : 0;
+  const planDivisor = 10 ** getCollectFeeCurrencyFractionDigits(studentPlan?.currency ?? 'INR');
+  const liveMonthlyRate = studentPlan?.planPriceMinor && studentPlan.planPriceMinor > 0 ? Math.round(studentPlan.planPriceMinor / planDivisor / Math.max(1, Math.round((studentPlan.planDurationDays ?? 30) / 30))) : 0;
   const resolveCycleRate = useCallback((d: string): number => { const m = Number(d); return liveMonthlyRate > 0 && Number.isFinite(m) && m > 0 ? liveMonthlyRate * m : 0; }, [liveMonthlyRate]);
   function applyCollectionType(type: ManagerFinanceCollectionType, student = selectedStudent, duration = monthsToRenew) {
     setDraftValue('collectionType', type);
@@ -228,7 +229,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
                 <div id="manager-collect-fee-student-options" className="fin-dropdown-list" role="listbox" aria-label={tManagerUi('student')}>
                   {filteredStudents.map((s, index) => (
                     <div id={`manager-collect-fee-student-option-${s.id}`} key={s.id} role="option" aria-selected={activeStudentIndex === index} className={`fin-dropdown-item${activeStudentIndex === index ? ' is-active' : ''}`} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActiveStudentIndex(index)} onClick={() => selectStudent(s)}>
-                      <div><div className="font-medium">{s.name}</div><div className="fin-cell-subtext">{s.smartId} · {s.plan} {tManagerUi('valid_till')} {s.validUpto}</div></div>
+                      <div><div className="font-medium">{s.name}</div><div className="fin-cell-subtext">{[s.smartId, s.plan].filter(Boolean).join(' · ')} {tManagerUi('valid_till')} {s.validUpto || '—'}</div></div>
                       <span className={`fin-badge ${s.status === 'active' ? 'fin-badge--success' : s.status === 'suspended' ? 'fin-badge--danger' : 'fin-badge--warning'}`}>{tManagerUi(s.status)}</span>
                     </div>
                   ))}
@@ -284,7 +285,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
             billingPeriod={collectionType === 'monthly' || collectionType === 'locker' ? billingCycleInfo.coverageLabel : collectionType === 'dues' ? tManagerUi('purpose_dues_clearance') : collectionType === 'fine' ? tManagerUi('purpose_late_penalty') : tManagerUi('purpose_partial_payment')}
             nextDueDate={collectionType === 'monthly' || collectionType === 'locker' ? billingCycleInfo.nextDueDateFormatted : undefined}
             balanceRemaining={remainingDuePaise} paymentDate={paymentDate} txnId={txnId} isSubmitting={isSubmitting} isCollectAvailable={true}
-            receiptNumber={receiptNumber} lineItems={compositeEnabled ? compositeItems.filter((i) => i.enabled) : undefined} onCollect={handleCollect} onCancel={resetForm}
+            receiptNumber={receiptNumber} lineItems={compositeEnabled ? compositeItems.filter((i) => i.enabled) : undefined} onCollect={handleClickCollect} onCancel={resetForm}
           />
         </div>
       </div>

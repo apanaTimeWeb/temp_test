@@ -11,8 +11,8 @@ import type {
 import {
   HelpSupportApiError,
   resolveHelpSupportErrorKey,
+  resolveSafeHelpSupportErrorMessage,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
-import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -51,7 +51,7 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
       const res = await fetchManagerHelpSupportTickets({ page: serverPage, limit: serverLimit });
       if (!res.success) {
         logger.warn('Help support tickets fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new HelpSupportApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new HelpSupportApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return { items: res.data, meta: res.meta };
     },
@@ -64,7 +64,7 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
       const res = await fetchManagerHelpSupportAnnouncements({ page: announcementsPage, limit: announcementsLimit });
       if (!res.success) {
         logger.warn('Help support announcements fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new HelpSupportApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new HelpSupportApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return { items: res.data, meta: res.meta };
     },
@@ -76,7 +76,7 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
       const res = await fetchManagerHelpSupportSystemStatus();
       if (!res.success) {
         logger.warn('Help support system status fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new HelpSupportApiError('Failed to load system status', res.statusCode, res.errorCode);
+        throw new HelpSupportApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -85,13 +85,15 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   useEffect(() => {
     if (!ticketsQuery.isError) return;
     const e = ticketsQuery.error instanceof HelpSupportApiError ? ticketsQuery.error : undefined;
-    toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode))), { id: 'help-support-tickets-error' });
+    const fallback = tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode));
+    toast.error(resolveSafeHelpSupportErrorMessage(e?.message, e?.statusCode, e?.errorCode, fallback), { id: 'help-support-tickets-error' });
   }, [ticketsQuery.isError, ticketsQuery.error, tErrors]);
 
   useEffect(() => {
     if (!announcementsQuery.isError) return;
     const e = announcementsQuery.error instanceof HelpSupportApiError ? announcementsQuery.error : undefined;
-    toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode))), { id: 'help-support-announcements-error' });
+    const fallback = tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode));
+    toast.error(resolveSafeHelpSupportErrorMessage(e?.message, e?.statusCode, e?.errorCode, fallback), { id: 'help-support-announcements-error' });
   }, [announcementsQuery.isError, announcementsQuery.error, tErrors]);
 
   return {
@@ -107,6 +109,7 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
     isSystemStatusError: systemStatusQuery.isError,
     isLoading: ticketsQuery.isPending || announcementsQuery.isPending,
     isError: ticketsQuery.isError || announcementsQuery.isError,
+    error: ticketsQuery.error ?? announcementsQuery.error,
     refetch: () => Promise.all([ticketsQuery.refetch(), announcementsQuery.refetch(), systemStatusQuery.refetch()]),
   };
 }

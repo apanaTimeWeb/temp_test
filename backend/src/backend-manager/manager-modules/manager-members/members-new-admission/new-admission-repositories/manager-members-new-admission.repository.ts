@@ -11,6 +11,7 @@ import {
   ManagerNewAdmissionConflictException,
   ManagerNewAdmissionForbiddenException,
   ManagerNewAdmissionNotFoundException,
+  ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { ManagerMembersNewAdmissionMapper } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission.mapper.js';
 import {
@@ -72,6 +73,9 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       manager, libraryId, { code: codeToValidate, branchId: dto.branchId, amountMinor: Number(expectedGrossMinor) }, true, joinDate,
       { expectedCurrency: currency, expectedCouponId: dto.couponId },
     );
+    if (BigInt(validated.discountMinor) <= 0n) {
+      throw new ManagerNewAdmissionValidationException('Coupon does not apply any discount to this admission.');
+    }
     await manager.query(
       `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
@@ -127,7 +131,10 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       securityDepositMinor: dto.securityDepositMinor, planPriceMinor: effectivePlanPriceMinor,
       expectedGrossMinor, validatedCouponDiscountMinor: hasCoupon ? validatedCouponDiscountMinor : null, hasCoupon,
     });
-    if (paidBig > 0n) {
+    if (dueBig > 0n && !dto.promiseDueDate) {
+      throw new ManagerNewAdmissionValidationException('Promise due date is required when there is a pending due fee');
+    }
+    if (paidBig > 0n || depositBig > 0n) {
       const lockedDayRows = (await manager.query(
         `SELECT id FROM public.admin_daily_settlements
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date

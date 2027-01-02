@@ -115,6 +115,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const handleExportCsv = () => {
     void exportTrustScoresCsvReport({
       badge: levelFilter !== 'all' && levelFilter !== 'unrated' ? levelFilter.toUpperCase() : undefined,
+      shift: selectedShifts.length > 0 ? selectedShifts.join(',') : undefined,
       search: searchQuery.trim() || undefined,
     }).then((ok) => {
       if (ok) toast.success(tManagerUi('exported_csv_notice'));
@@ -239,7 +240,10 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
           data-testid="trust-scores-shift-multiselect"
           options={shiftOptions.map((shift) => ({ value: shift, label: shiftLabels[shift] ?? shift }))}
           values={selectedShifts}
-          selectedCountLabel={(n) => `${n} shifts selected`}
+          selectedCountLabel={(n) => tManagerUi('shifts_selected_count', { count: n })}
+          selectAllLabel={tManagerUi('select_all_label')}
+          clearLabel={tManagerUi('clear_label')}
+          emptyMessage={tManagerUi('no_shifts_available')}
           onChange={(vals) => {
             setUrlFilter('shift', vals.length === 0 ? 'all' : vals.join(','));
             setPage(0);

@@ -1,9 +1,11 @@
 'use client';
 // RESPONSIBILITY: Accessible confirmation modal before resetting a library-wide WhatsApp template to canonical default.
 
+import { useManagerWhatsappTemplatesDialogFocus } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDialogFocus';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 
 interface ManagerCommunicationWhatsappTemplatesResetModalProps {
   isOpen: boolean;
@@ -21,7 +23,9 @@ export function ManagerCommunicationWhatsappTemplatesResetModal({
   onConfirm,
 }: ManagerCommunicationWhatsappTemplatesResetModalProps) {
   const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
+  const dialogRef = useRef<HTMLDivElement>(null);
   useModalScrollLock(isOpen);
+  useManagerWhatsappTemplatesDialogFocus(dialogRef, onCancel, isOpen && !isResetting);
 
   if (!isOpen) return null;
 
@@ -35,7 +39,11 @@ export function ManagerCommunicationWhatsappTemplatesResetModal({
         if (e.target === e.currentTarget && !isResetting) onCancel();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-dialog space-y-4">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-dialog space-y-4"
+      >
         <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-warning-bg text-warning-text border border-warning flex items-center justify-center shrink-0">

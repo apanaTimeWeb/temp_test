@@ -1,11 +1,12 @@
 // RESPONSIBILITY: Real 2-step TOTP setup/verify/disable state machine synchronized across public.users and public.user_mfa_enrollments.
 // FLOW: ManagerSettingsSecurityRepository -> manager-settings-security-mfa.helper.ts -> PostgreSQL
 
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { ServiceUnavailableException } from '@nestjs/common';
 
 import { decryptMfaSecret, encryptMfaSecret } from '@/core/identity/helpers/core-mfa-cipher.helper.js';
+import { hashMfaRecoveryCode } from '@/core/security/core-totp.helper.js';
 import { ManagerSettingsSecurityValidationException } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-exceptions/manager-settings-security.exceptions.js';
 import { extractSecurityReturningRows } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-mappers/manager-settings-security.mapper.js';
 import { generateRandomBase32TotpSecret } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.js';
@@ -72,7 +73,7 @@ function generateBackupCodes(count = MFA_BACKUP_CODE_COUNT): string[] {
 }
 
 function hashBackupCode(code: string): string {
-  return createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+  return hashMfaRecoveryCode(code);
 }
 
 /** [Scope: MASTER_DB] Verifies RFC 6238 TOTP code against PENDING secret, activates MFA, and rotates 8 one-time backup codes atomically. */
@@ -96,17 +97,20 @@ export async function verifyAndEnableActorMfa(
     throw new ManagerSettingsSecurityValidationException('Invalid 6-digit authenticator verification code');
   }
 
+  const backupCodes = generateBackupCodes(MFA_BACKUP_CODE_COUNT);
+  const backupHashes = backupCodes.map(hashBackupCode);
   const userRows = extractSecurityReturningRows<{ id: string }>(
     await manager.query(
       `UPDATE public.users
           SET mfa_enabled = true,
               mfa_secret_encrypted = $2::text,
+              mfa_recovery_codes_hashes = $3::jsonb,
               mfa_enrolled_at = COALESCE(mfa_enrolled_at, clock_timestamp()),
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE id = $1::uuid AND deleted_at IS NULL
         RETURNING id::text AS id`,
-      [actorUserId, rawSecret.startsWith('v1:') ? rawSecret : protectMfaSecretForStorage(secret)],
+      [actorUserId, rawSecret.startsWith('v1:') ? rawSecret : protectMfaSecretForStorage(secret), JSON.stringify(backupHashes)],
     ),
   );
   if (userRows.length === 0) return null;
@@ -118,15 +122,14 @@ export async function verifyAndEnableActorMfa(
     [actorUserId],
   );
 
-  const backupCodes = generateBackupCodes(MFA_BACKUP_CODE_COUNT);
   await manager.query(
     `DELETE FROM public.user_mfa_backup_codes WHERE user_id = $1::uuid AND used_at IS NULL`,
     [actorUserId],
   );
   const valuesSql: string[] = [];
   const params: unknown[] = [actorUserId, libraryId ?? null];
-  for (const code of backupCodes) {
-    params.push(randomUUID(), hashBackupCode(code));
+  for (const codeHash of backupHashes) {
+    params.push(randomUUID(), codeHash);
     const idx = params.length;
     valuesSql.push(`($${idx - 1}::uuid, $1::uuid, $2::uuid, $${idx}::varchar, NULL, NOW())`);
   }
@@ -161,6 +164,7 @@ export async function disableActorMfa(
       `UPDATE public.users
           SET mfa_enabled = false,
               mfa_secret_encrypted = NULL,
+              mfa_recovery_codes_hashes = NULL,
               mfa_enrolled_at = NULL,
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP

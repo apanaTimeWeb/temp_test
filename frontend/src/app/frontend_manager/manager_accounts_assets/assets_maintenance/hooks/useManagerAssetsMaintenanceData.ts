@@ -51,7 +51,15 @@ const MAINT_STATUS_TO_BE: Record<string, string> = {
 
 const extractSafeMaintenanceDetail = (res: { statusCode?: number; message?: unknown }): string | undefined => {
   const status = res.statusCode ?? 0;
-  if (status !== MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && status !== MANAGER_MAINTENANCE_HTTP_STATUS.CONFLICT && status !== StatusCodes.UNPROCESSABLE_ENTITY) return undefined;
+  if (
+    status !== MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST &&
+    status !== MANAGER_MAINTENANCE_HTTP_STATUS.FORBIDDEN &&
+    status !== MANAGER_MAINTENANCE_HTTP_STATUS.NOT_FOUND &&
+    status !== MANAGER_MAINTENANCE_HTTP_STATUS.CONFLICT &&
+    status !== StatusCodes.UNPROCESSABLE_ENTITY
+  ) {
+    return undefined;
+  }
   const resolved = resolveSafeApiErrorMessage(typeof res.message === 'string' ? res.message : undefined, status, '');
   return resolved || undefined;
 };

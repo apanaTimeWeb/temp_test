@@ -16,7 +16,7 @@ import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manage
 import { managerCrmFollowUpDraftSchema,type ManagerMembersEnquiriesFollowUpFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesDetailPageProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
-import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
+import { formatEnquiriesIstIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import {
   cleanManagerEnquiriesWhatsAppPhone,
   getManagerEnquiriesDemoPassMessage,
@@ -91,7 +91,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   };
 
   const handleConfirmLost = async (reason: string, notes?: string) => {
-    const todayStr = formatEnquiriesLocalIsoDate();
+    const todayStr = formatEnquiriesIstIsoDate();
     const combinedReason = notes ? `${reason} (${notes})` : reason;
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`

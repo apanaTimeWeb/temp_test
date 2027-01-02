@@ -41,8 +41,8 @@ export function ManagerMembersEnquiriesEnquiryProfileCard({
       </div>
 
       {enquiry.status === 'Lost' && enquiry.lostReason && (
-        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-danger flex items-start gap-2.5 text-xs text-danger">
-          <span className="font-bold text-danger shrink-0">Lost Reason:</span>
+        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-danger flex items-start gap-2.5 text-xs text-danger-text">
+          <span className="font-bold text-danger-text shrink-0">Lost Reason:</span>
           <span>{enquiry.lostReason}</span>
           {enquiry.lostDate && <span className="text-text-secondary font-mono ml-auto">({enquiry.lostDate})</span>}
         </div>

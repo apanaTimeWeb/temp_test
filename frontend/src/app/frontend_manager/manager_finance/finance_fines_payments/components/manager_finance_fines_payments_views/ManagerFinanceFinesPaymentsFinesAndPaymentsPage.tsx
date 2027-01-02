@@ -13,6 +13,7 @@ import ManagerFinanceFinesPaymentsTimeHorizonBar, { type ManagerFinanceTimeHoriz
 import { setManagerFineRenewalFlag } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
 import { MANAGER_FINANCE_FINES_PAYMENTS_ROUTES } from '@/app/frontend_manager/manager_finance/finance_fines_payments/config/manager_finance_fines_payments.url_config';
 import { createIdempotencyKey } from '@/lib/api';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useManagerFinesPaymentsFormatting } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/ManagerFinanceFinesPaymentsFormattingHook';
 import { useManagerFinanceFinesPaymentsPageData } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/useManagerFinanceFinesPaymentsPageData';
 import type { ManagerFinanceFinesPaymentsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_fines_payments/types/ManagerFinanceFinesPaymentsComponentTypes';
@@ -90,7 +91,11 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     setLocalRenewalAdded((prev) => new Set(prev).add(fine.id));
     try {
       const res = await setManagerFineRenewalFlag(fine.id, true, createIdempotencyKey());
-      if (!res.success) { throw new Error(res.message || 'Failed to flag fine for renewal.'); }
+      if (!res.success) {
+        setLocalRenewalAdded((prev) => { const next = new Set(prev); next.delete(fine.id); return next; });
+        toast.error(resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors('GENERIC_BODY')), { id: 'fines-renewal-flag-error' });
+        return;
+      }
       const qs = new URLSearchParams({ fineId: fine.id });
       toast.info(tManagerUi('toast_opening_renewals', { id: fine.id, amount: formatCurrency(fine.amount) }), { id: 'fines-add-renewal-nav' });
       router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);

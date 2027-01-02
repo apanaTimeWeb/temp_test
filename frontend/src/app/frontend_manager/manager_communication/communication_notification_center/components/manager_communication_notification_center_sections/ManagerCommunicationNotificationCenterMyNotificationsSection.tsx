@@ -4,6 +4,7 @@
 import { ManagerCommunicationNotificationCenterLoadingState } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/ManagerCommunicationNotificationCenterLoadingState';
 import { ManagerCommunicationNotificationCenterAlertCard } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
+import { resolveNotificationCenterErrorMessage } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
 import { AlertCircle, AlertTriangle, CheckCheck, CheckCircle2, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
@@ -14,7 +15,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const tErrors = useTranslations('manager.manager_notification_center.errors');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(null);
-  const [actionErrorKey, setActionErrorKey] = useState<string | null>(null);
+  const [actionErrorMessage, setActionErrorMessage] = useState<string | null>(null);
   const {
     notificationList,
     isTruncated,
@@ -26,6 +27,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
     isError,
     isMutating,
     errorKey,
+    errorMessage,
     refetch,
   } = useManagerMyNotificationsData();
 
@@ -37,36 +39,36 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
 
   const handleToggleRead = (id: string, isRead: boolean, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setActionErrorKey(null);
+    setActionErrorMessage(null);
     void (async () => {
       try {
         await toggleRead(id, isRead);
-      } catch {
-        setActionErrorKey('UPDATE_FAILED');
+      } catch (err) {
+        setActionErrorMessage(resolveNotificationCenterErrorMessage(err, tErrors, 'UPDATE_FAILED'));
       }
     })();
   };
 
   const handleMarkAllRead = () => {
-    setActionErrorKey(null);
+    setActionErrorMessage(null);
     void (async () => {
       try {
         await markAllRead();
-      } catch {
-        setActionErrorKey('CLEAR_FAILED');
+      } catch (err) {
+        setActionErrorMessage(resolveNotificationCenterErrorMessage(err, tErrors, 'CLEAR_FAILED'));
       }
     })();
   };
 
   const handleDeleteNotification = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setActionErrorKey(null);
+    setActionErrorMessage(null);
     void (async () => {
       try {
         await dismissNotification(id);
         setSelectedNotificationId((prev) => (prev === id ? null : prev));
-      } catch {
-        setActionErrorKey('DISMISS_FAILED');
+      } catch (err) {
+        setActionErrorMessage(resolveNotificationCenterErrorMessage(err, tErrors, 'DISMISS_FAILED'));
       }
     })();
   };
@@ -162,13 +164,13 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
             <span>{tUi('truncated_history_banner', { loaded: notificationList.length, total: totalCount })}</span>
           </div>
         )}
-        {actionErrorKey && (
+        {actionErrorMessage && (
           <div
             role="alert"
             className="p-3 rounded-xl border border-danger bg-danger-bg flex items-center gap-2 text-xs text-danger-text font-medium"
           >
             <AlertCircle size={15} aria-hidden="true" />
-            <span>{tErrors(actionErrorKey)}</span>
+            <span>{actionErrorMessage}</span>
           </div>
         )}
         {isError ? (
@@ -178,7 +180,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
           >
             <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
               <AlertCircle size={16} aria-hidden="true" />
-              <span>{tErrors(errorKey ?? 'LOAD_FAILED')}</span>
+              <span>{errorMessage || tErrors(errorKey ?? 'LOAD_FAILED')}</span>
             </div>
             <button
               type="button"

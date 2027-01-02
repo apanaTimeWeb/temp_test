@@ -10,6 +10,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, type SetStateAction } from 'react';
 import { toast } from '@/lib/toast';
@@ -66,7 +67,10 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
         if (!res.success) {
           logger.warn('manager_renewals.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
           const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-          const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key));
+          const fallback = tErrors(key);
+          const msg = res.statusCode >= StatusCodes.BAD_REQUEST && res.statusCode < StatusCodes.INTERNAL_SERVER_ERROR && res.statusCode !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+            ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback)
+            : fallback;
           toast.error(msg, { id: 'renewals-load-error' });
           throw new RenewalsLoadError(key, msg, res.statusCode);
         }

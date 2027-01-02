@@ -202,7 +202,7 @@
         "due_amount_label": "DUE AMT :",
         "please_clear_dues_to_avoid_seat_suspension": "Please clear dues to avoid seat suspension.",
         "branch_label": "Branch",
-        "all_status": "All status",
+        "all_status": "All Statuses",
         "status_active": "Active",
         "status_suspended": "Suspended",
         "status_expired": "Expired",
@@ -268,7 +268,9 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "n_shifts_selected": "{count} shifts selected",
+        "no_shifts_configured": "No shifts configured"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

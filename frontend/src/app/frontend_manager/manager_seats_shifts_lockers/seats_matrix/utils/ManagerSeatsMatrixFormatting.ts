@@ -1,5 +1,8 @@
-/** Local ISO date formatting, typed seat-matrix API error, localized error mapping, and fp idempotency keys. */
+/** IST-aware YYYY-MM-DD formatter and safe seat-matrix error mapping & fp idempotency helpers. */
 import { StatusCodes } from 'http-status-codes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+
+const IST_TIMEZONE = 'Asia/Kolkata';
 
 export class SeatsMatrixApiError extends Error {
   readonly statusCode?: number;
@@ -13,12 +16,41 @@ export class SeatsMatrixApiError extends Error {
   }
 }
 
-/** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
+/** Formats a Date as Asia/Kolkata (IST) YYYY-MM-DD to avoid browser/UTC day-shift. */
 export function formatMatrixLocalIsoDate(date: Date = new Date()): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: IST_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date);
+  } catch {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+}
+
+export function isMatrixActionable4xx(statusCode: number | undefined, errorCode?: string): boolean {
+  return (
+    typeof statusCode === 'number' &&
+    statusCode >= StatusCodes.BAD_REQUEST &&
+    statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    statusCode !== StatusCodes.UNAUTHORIZED &&
+    errorCode !== 'INVALID_RESPONSE_SCHEMA'
+  );
+}
+
+export function resolveSafeMatrixErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isMatrixActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
 }
 
 export type MatrixErrorKey =

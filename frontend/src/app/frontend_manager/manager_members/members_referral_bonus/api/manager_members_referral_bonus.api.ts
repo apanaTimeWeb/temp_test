@@ -95,8 +95,16 @@ export async function deleteManagerReferralBonus(id: string, idempotencyKey: str
   return { ...res, data: parsed.data };
 }
 
-export async function exportManagerReferralBonusCsv() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.EXPORT_CSV, { method: 'GET' });
+export async function exportManagerReferralBonusCsv(params?: { search?: string; status?: string; method?: string; dateFrom?: string; dateTo?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.search) qs.set('search', params.search);
+  if (params?.status) qs.set('status', params.status);
+  if (params?.method) qs.set('method', params.method);
+  if (params?.dateFrom) qs.set('dateFrom', params.dateFrom);
+  if (params?.dateTo) qs.set('dateTo', params.dateTo);
+  const query = qs.toString();
+  const url = query ? `${MANAGER_MEMBERS_REFERRAL_BONUS_API.EXPORT_CSV}?${query}` : MANAGER_MEMBERS_REFERRAL_BONUS_API.EXPORT_CSV;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersReferralExportCsvSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<{ filename: string; csv: string; count: number }>(res.requestId);

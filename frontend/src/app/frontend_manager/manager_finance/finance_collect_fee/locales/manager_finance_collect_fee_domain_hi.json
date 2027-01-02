@@ -486,7 +486,21 @@
         "partial_payment_balance": "आंशिक भुगतान · शेष बकाया: {amount}",
         "full_paid_billing_period": "✓ बिलिंग अवधि के लिए पूर्ण भुगतान",
         "receipt_verified_note": "शाखा प्रबंधक द्वारा सत्यापित आधिकारिक शुल्क रसीद",
-        "btn_send_receipt_wa": "WhatsApp पर रसीद भेजें"
+        "btn_send_receipt_wa": "WhatsApp पर रसीद भेजें",
+        "payment_date_label": "भुगतान तिथि",
+        "auto_filled_due": "स्वतः भरी गई बकाया राशि",
+        "auto_filled_cycle": "स्वतः भरा गया चक्र",
+        "settles_fine_only": "केवल जुर्माना चुकता करेगा",
+        "amount_gt_zero": "राशि {amount} से अधिक होनी चाहिए।",
+        "target_due_fee_label": "लक्षित बकाया / शुल्क:",
+        "amount_paying_label": "भुगतान की जा रही राशि:",
+        "partial_payment_remaining": "आंशिक भुगतान: शेष बकाया राशि {amount} होगी।",
+        "promised_date_optional": "शेष बकाया की वादा तिथि (वैकल्पिक)",
+        "full_settlement_cleared": "पूर्ण निपटान: कुल बकाया {amount} पूरी तरह चुकता हो जाएगा।",
+        "advance_payment_credited": "अग्रिम भुगतान: बकाया चुकता + {amount} अगले चक्र में जमा होगा।",
+        "mandatory_for_mode": "{mode} के लिए अनिवार्य",
+        "collector_name_placeholder": "संग्रहकर्ता का नाम",
+        "remove_coupon_aria": "कूपन हटाएँ"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -11,6 +11,7 @@ import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/man
 import {
   AlumniRequestError,
   extractAlumniErrorMeta,
+  isAlumniActionable4xx,
   nextAlumniIdempotencyKey,
   parseAlumniArrayPayload,
   resolveAlumniErrorKey,
@@ -82,7 +83,8 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
         throw new AlumniRequestError(safeMsg, meta.statusCode, meta.errorCode);
       }
       if (!res.success) {
-        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
+        const fallback = tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+        const safeMsg = isAlumniActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
         logger.warn('Failed to fetch alumni records', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         toast.error(safeMsg, { id: 'alumni-load-error' });
         throw new AlumniRequestError(safeMsg, res.statusCode, res.errorCode);
@@ -110,13 +112,20 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
       if (!res.success || !res.data || typeof res.data !== 'object') {
         const statusCode = res.success ? undefined : res.statusCode;
         const errorCode = res.success ? 'EMPTY_DATA' : res.errorCode;
-        const safeMsg = resolveSafeApiErrorMessage(!res.success ? res.message : undefined, statusCode, tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'CREATE_FAILED')));
+        const fallback = tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'CREATE_FAILED'));
+        const safeMsg = !res.success && isAlumniActionable4xx(statusCode, errorCode) ? resolveSafeApiErrorMessage(res.message, statusCode, fallback) : fallback;
         logger.warn('Failed to create alumni record', { errorCode, statusCode });
         throw new AlumniRequestError(safeMsg, statusCode, errorCode);
       }
       return { ...newRecord, id: String(res.data.id ?? newRecord.id) };
     },
-    onSuccess: async () => { createKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: recordsKey }); },
+    onSuccess: async () => {
+      createKeyRef.current = null;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: recordsKey }),
+        queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.activeMembers(tenantScope) }),
+      ]);
+    },
     onError: (err) => toast.error(err instanceof AlumniRequestError ? err.message : tErrors('CREATE_FAILED'), { id: 'alumni-create-error' }),
   });
 
@@ -124,7 +133,8 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     mutationFn: async (id: string) => {
       const res = await deleteManagerAlumniRecord(id, nextAlumniIdempotencyKey(deleteKeyRef, id, createIdempotencyKey));
       if (!res.success) {
-        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'DELETE_FAILED')));
+        const fallback = tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'DELETE_FAILED'));
+        const safeMsg = isAlumniActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
         logger.warn('Failed to delete alumni record', { errorCode: res.errorCode, statusCode: res.statusCode });
         throw new AlumniRequestError(safeMsg, res.statusCode, res.errorCode);
       }

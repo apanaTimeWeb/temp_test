@@ -52,7 +52,7 @@
         "daily_settlement": "दैनिक निपटान",
         "shift_wise_cash_upi_reconciliation": "शिफ्ट के अनुसार नकद और UPI का मिलान।",
         "shift_balances_and_statuses_are_sample_records_settlemen_26c33a": "शिफ्ट की शेष राशियाँ और स्थितियाँ नमूना रिकॉर्ड हैं। सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट मिलने तक निपटान बंद रहेगा।",
-        "sample_settlement_date": "नमूना निपटान तिथि",
+        "sample_settlement_date": "निपटान तिथि",
         "sample_snapshot_only_date_filtering_is_not_connected_to_9140bb": "केवल नमूना स्नैपशॉट; तिथि फ़िल्टर किसी डेटा स्रोत से जुड़ा नहीं है।",
         "cash_collected": "एकत्रित नकद",
         "upi_collected": "एकत्रित UPI",

@@ -4,8 +4,10 @@ import {
   fingerprintSecurityPayload,
   formatSecurityLocalIsoDate,
   nextSecurityIdempotencyKey,
+  resolveSafeSecurityErrorMessage,
   resolveSecurityErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
+import { DEFAULT_MANAGER_PASSWORD_POLICY } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecuritySchema';
 
 describe('ManagerSettingsSecurityFormatting', () => {
   it('formats local ISO date without UTC shift', () => {
@@ -36,5 +38,11 @@ describe('ManagerSettingsSecurityFormatting', () => {
     expect(s1.key).toBe('k-1');
     expect(s2.key).toBe('k-1');
     expect(s3.key).toBe('k-2');
+    expect(DEFAULT_MANAGER_PASSWORD_POLICY.minLength).toBe(12);
+    expect(formatSecurityLocalIsoDate(new Date('2026-12-31T20:00:00.000Z'))).toBe('2027-01-01');
+    expect(resolveSafeSecurityErrorMessage('Cross-branch access denied', 403, undefined, 'Fallback')).toBe('Cross-branch access denied');
+    expect(resolveSafeSecurityErrorMessage('JWT invalid', 401, undefined, 'Fallback')).toBe('Fallback');
+    expect(resolveSafeSecurityErrorMessage('DB timeout', 500, undefined, 'Fallback')).toBe('Fallback');
+    expect(resolveSafeSecurityErrorMessage('Schema mismatch', 400, 'INVALID_RESPONSE_SCHEMA', 'Fallback')).toBe('Fallback');
   });
 });

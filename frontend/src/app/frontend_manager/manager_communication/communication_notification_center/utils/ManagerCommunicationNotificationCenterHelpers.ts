@@ -8,15 +8,18 @@ import type {
   NotificationCenterDeliveryStatus,
   NotificationCenterDisplayChannel,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 export class NotificationCenterRequestError extends Error {
   public readonly statusCode: number;
   public readonly errorCode: string;
-  constructor(statusCode: number, errorCode: string) {
+  public readonly safeMessage?: string;
+  constructor(statusCode: number, errorCode: string, safeMessage?: string) {
     super(errorCode);
     this.name = 'NotificationCenterRequestError';
     this.statusCode = statusCode;
     this.errorCode = errorCode;
+    this.safeMessage = safeMessage;
   }
 }
 
@@ -52,6 +55,30 @@ export function resolveNotificationCenterErrorKey(
   if (statusCode === S.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
   if (typeof statusCode === 'number' && statusCode >= S.INTERNAL_SERVER_ERROR) return 'SERVER_ERROR';
   return fallback;
+}
+
+export function resolveNotificationCenterErrorMessage(
+  error: unknown,
+  tErrors: (key: ManagerNotificationCenterErrorKey) => string,
+  fallback: ManagerNotificationCenterErrorKey = 'LOAD_FAILED',
+): string {
+  const key = resolveNotificationCenterErrorKey(error, fallback);
+  const localizedFallback = tErrors(key);
+  if (!(error instanceof NotificationCenterRequestError)) return localizedFallback;
+  const code = error.errorCode.toUpperCase();
+  if (
+    code === 'INVALID_RESPONSE_SCHEMA' ||
+    code === 'NETWORK_ERROR' ||
+    code === 'TIMEOUT' ||
+    code === 'MANAGER.NOTIF.DATABASE_UNAVAILABLE' ||
+    code === 'MANAGER.NOTIF.TRANSACTION_FAILED' ||
+    error.statusCode === MANAGER_NOTIFICATION_CENTER_HTTP_STATUS.UNAUTHORIZED ||
+    error.statusCode < MANAGER_NOTIFICATION_CENTER_HTTP_STATUS.BAD_REQUEST ||
+    error.statusCode >= MANAGER_NOTIFICATION_CENTER_HTTP_STATUS.INTERNAL_SERVER_ERROR
+  ) {
+    return localizedFallback;
+  }
+  return resolveSafeApiErrorMessage(error.safeMessage, error.statusCode, localizedFallback);
 }
 
 export function maskNotificationPhone(phone?: string | null): string {

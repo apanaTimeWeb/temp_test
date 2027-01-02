@@ -7,9 +7,11 @@ import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/man
 import {
   AlumniRequestError,
   extractAlumniErrorMeta,
+  isAlumniActionable4xx,
   resolveAlumniErrorKey,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -64,7 +66,10 @@ export function useManagerMembersAlumniActiveMembers(
       if (!res.success || !res.data) {
         const statusCode = res.success ? undefined : res.statusCode;
         const errorCode = res.success ? 'EMPTY_DATA' : res.errorCode;
-        const safeMsg = tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'LOAD_FAILED'));
+        const fallback = tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'LOAD_FAILED'));
+        const safeMsg = !res.success && isAlumniActionable4xx(statusCode, errorCode)
+          ? resolveSafeApiErrorMessage(res.message, statusCode, fallback)
+          : fallback;
         logger.warn('Failed to fetch alumni active members', { errorCode, statusCode });
         toast.error(safeMsg, { id: 'alumni-members-load-error' });
         throw new AlumniRequestError(safeMsg, statusCode, errorCode);

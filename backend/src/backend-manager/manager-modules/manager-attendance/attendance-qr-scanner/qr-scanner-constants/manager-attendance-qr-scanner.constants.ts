@@ -7,8 +7,8 @@ export const MANAGER_QR_SCANNER_RATE_TIERS = {
 } as const;
 
 export const MANAGER_QR_SCANNER_DEFAULT_TIMEZONE = 'Asia/Kolkata';
-export const MANAGER_QR_SCANNER_DEFAULT_SHIFT = 'Full Day';
-export const MANAGER_QR_SCANNER_DEFAULT_SEAT = 'Unassigned';
+export const MANAGER_QR_SCANNER_DEFAULT_SHIFT = '';
+export const MANAGER_QR_SCANNER_DEFAULT_SEAT = '';
 export const MANAGER_QR_SCANNER_EARLY_GRACE_MINUTES = 30;
 
 export const MANAGER_QR_SCANNER_MESSAGES = {

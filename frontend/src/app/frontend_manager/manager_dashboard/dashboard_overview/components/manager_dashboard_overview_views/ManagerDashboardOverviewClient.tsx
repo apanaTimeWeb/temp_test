@@ -14,12 +14,14 @@ import { ManagerDashboardOverviewLiveShiftBar } from '@/app/frontend_manager/man
 import { ManagerDashboardOverviewOperationalAlerts } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_widgets/ManagerDashboardOverviewOperationalAlerts';
 import { ManagerDashboardOverviewSeatMatrix } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_widgets/ManagerDashboardOverviewSeatMatrix';
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
+import { ManagerDashboardOverviewRequestError } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/api/manager_dashboard_overview.api';
 import {
   ManagerDashboardOverviewContractBlockedError,
   useManagerDashboardData,
 } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewData';
 import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
 import type { ManagerDashboardOverviewTimeRange } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { format } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
 import { useLocale, useTranslations } from 'next-intl';
@@ -72,10 +74,14 @@ export function ManagerDashboardOverviewClient() {
     [router, searchParams],
   );
 
+  const todayIso = useMemo(
+    () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
+    [],
+  );
+
   const handleTimeRangeChange = useCallback(
     (nextRange: ManagerDashboardOverviewTimeRange) => {
       if (nextRange === 'custom') {
-        const todayIso = format(new Date(), 'yyyy-MM-dd');
         updateUrlParams({
           timeRange: nextRange,
           startDate: customStartDate || todayIso,
@@ -85,10 +91,8 @@ export function ManagerDashboardOverviewClient() {
       }
       updateUrlParams({ timeRange: nextRange, startDate: undefined, endDate: undefined });
     },
-    [customEndDate, customStartDate, updateUrlParams],
+    [customEndDate, customStartDate, todayIso, updateUrlParams],
   );
-
-  const todayIso = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
 
   const customDateError = useMemo(() => {
     if (timeRange !== 'custom') return null;
@@ -168,11 +172,19 @@ export function ManagerDashboardOverviewClient() {
     );
   }
   if (isError) {
+    const fallbackErr = tManagerUi('unable_to_load_dashboard_data');
+    const safeErr =
+      error instanceof ManagerDashboardOverviewRequestError &&
+      error.statusCode >= 400 &&
+      error.statusCode !== 401 &&
+      error.statusCode < 500
+        ? resolveSafeApiErrorMessage(error.safeMessage, error.statusCode, fallbackErr)
+        : fallbackErr;
     return (
       <div className="space-y-6">
         {headerNode}
         <ManagerDashboardOverviewErrorState
-          message={tManagerUi('unable_to_load_dashboard_data')}
+          message={safeErr}
           onRetry={() => void refetch()}
         />
       </div>

@@ -3,7 +3,11 @@ import {
   escapeMonthlyCsvCell,
   sanitizeCsvFilename,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryCsv';
-import { resolveMonthlyHistoryErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
+import {
+  MonthlyHistoryRequestError,
+  resolveMonthlyHistoryErrorKey,
+  resolveMonthlyHistoryErrorMessage,
+} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
 import {
   formatMonthLabel,
   getStudentMonthlyAttendance,
@@ -41,6 +45,28 @@ describe('ManagerAttendanceMonthlyHistory Helpers', () => {
     expect(resolveMonthlyHistoryErrorKey(undefined, 'LOAD_FAILED', 'ATTENDANCE.MONTHLY_HISTORY.TRANSACTION_FAILED')).toBe('SERVER_ERROR');
     expect(resolveMonthlyHistoryErrorKey(400, 'EXPORT_FAILED', 'ATTENDANCE.MONTHLY_HISTORY.VALIDATION_FAILED')).toBe('EXPORT_FAILED');
     expect(resolveMonthlyHistoryErrorKey(400, 'EXPORT_FAILED')).toBe('EXPORT_FAILED');
+    const tErrors = (k: string) => `ERR:${k}`;
+    expect(
+      resolveMonthlyHistoryErrorMessage(
+        new MonthlyHistoryRequestError(400, 'ATTENDANCE.MONTHLY_HISTORY.VALIDATION_FAILED', 'Custom date range cannot exceed 93 days'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('Custom date range cannot exceed 93 days');
+    expect(
+      resolveMonthlyHistoryErrorMessage(
+        new MonthlyHistoryRequestError(403, 'ATTENDANCE.MONTHLY_HISTORY.FORBIDDEN', 'Requested branchId is outside JWT branch scope.'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('Requested branchId is outside JWT branch scope.');
+    expect(
+      resolveMonthlyHistoryErrorMessage(
+        new MonthlyHistoryRequestError(500, 'ATTENDANCE.MONTHLY_HISTORY.TRANSACTION_FAILED', 'SELECT * FROM admin_members'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('ERR:SERVER_ERROR');
   });
 
   it('reports authoritative summary availability accurately without fake data', () => {

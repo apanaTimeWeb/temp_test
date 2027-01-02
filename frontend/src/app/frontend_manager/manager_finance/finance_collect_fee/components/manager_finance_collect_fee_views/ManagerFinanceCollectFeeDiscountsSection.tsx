@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerFinanceCollectFeeContractStatus } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeComponentTypes';
+import { useTranslations } from 'next-intl';
 
 export interface ManagerFinanceCollectFeeDiscountsSectionProps {
   couponCode: string;
@@ -47,6 +48,7 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
   remarkOptionalLabel,
   anyNotesPlaceholder,
 }: ManagerFinanceCollectFeeDiscountsSectionProps) {
+  const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
   return (
     <>
       <div>
@@ -72,7 +74,7 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
               type="button"
               onClick={onClearCoupon}
               className="fin-badge fin-badge--neutral min-h-11 px-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              aria-label="Remove coupon"
+              aria-label={tManagerUi('remove_coupon_aria')}
             >
               ✕
             </button>

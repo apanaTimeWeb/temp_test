@@ -108,6 +108,16 @@ export async function insertAdmissionFinancialsAndEnquiry(
   return { receiptNumber, paymentStatus };
 }
 
+function getReferralMinorFactor(currency = 'INR'): bigint {
+  const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+  try {
+    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+    return 10n ** BigInt(digits);
+  } catch {
+    return 100n;
+  }
+}
+
 /** Auto-credits referrer ONLY when admin_library_pricing_rules.config.defaultReferralBonus > 0. */
 export async function applyConfiguredReferralBonusOnAdmissionTx(
   manager: EntityManager,
@@ -119,7 +129,8 @@ export async function applyConfiguredReferralBonusOnAdmissionTx(
 ): Promise<string | null> {
   if (input.bonusMinor <= 0n) return null;
   const referralId = randomUUID();
-  const points = Number((input.bonusMinor + 50n) / 100n);
+  const factor = getReferralMinorFactor(input.currency);
+  const points = Number((input.bonusMinor + factor / 2n) / factor);
   await manager.query(
     `INSERT INTO public.admin_referrals (
        id, library_id, branch_id, referrer_member_id, referred_member_names,

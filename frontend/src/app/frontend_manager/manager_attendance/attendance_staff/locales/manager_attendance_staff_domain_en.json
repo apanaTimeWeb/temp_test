@@ -89,5 +89,11 @@
     "punch_error": "Unable to save attendance",
     "leave_saved": "Leave request submitted",
     "leave_error": "Unable to submit leave request"
+  },
+  "leave_statuses": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled"
   }
 }

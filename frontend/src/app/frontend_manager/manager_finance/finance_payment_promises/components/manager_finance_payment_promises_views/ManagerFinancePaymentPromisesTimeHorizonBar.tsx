@@ -80,6 +80,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                   id={fromId}
                   name="customStartDate"
                   type="date"
+                  max={customEndDate || undefined}
                   value={customStartDate}
                   onChange={(e) => onCustomStartDateChange(e.target.value)}
                   className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -91,6 +92,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                   id={toId}
                   name="customEndDate"
                   type="date"
+                  min={customStartDate || undefined}
                   value={customEndDate}
                   onChange={(e) => onCustomEndDateChange(e.target.value)}
                   className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"

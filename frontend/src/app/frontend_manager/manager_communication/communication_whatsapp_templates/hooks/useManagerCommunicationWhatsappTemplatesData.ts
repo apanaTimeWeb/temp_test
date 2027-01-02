@@ -10,7 +10,11 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.api';
 import { MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_QUERY_KEYS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/api/manager_communication_whatsapp_templates.query_keys';
 import type { ManagerWhatsappTemplatesTenantScope, Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
-import { resolveWhatsappTemplatesErrorKey, WhatsappTemplatesRequestError } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/utils/ManagerCommunicationWhatsappTemplatesErrorHelpers';
+import {
+  resolveWhatsappTemplatesErrorKey,
+  resolveWhatsappTemplatesErrorMessage,
+  WhatsappTemplatesRequestError,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/utils/ManagerCommunicationWhatsappTemplatesErrorHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { toast } from '@/lib/toast';
@@ -52,7 +56,7 @@ export function useManagerCommunicationWhatsappTemplatesData(options: UseManager
     staleTime: 30_000,
     queryFn: async (): Promise<Template[]> => {
       const res = await fetchManagerWhatsappTemplates(queryParams);
-      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       return res.data;
     },
   });
@@ -70,42 +74,42 @@ export function useManagerCommunicationWhatsappTemplatesData(options: UseManager
     mutationFn: async (input: { id: string; body: string; title?: string; expectedRevision: number }) => {
       const key = nextKey(saveKeyRef, `${input.id}|${input.expectedRevision}|${input.title ?? ''}|${input.body}`);
       const res = await updateManagerWhatsappTemplate(input.id, { body: input.body, title: input.title, expectedRevision: input.expectedRevision }, key);
-      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'SAVE_FAILED');
+      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'SAVE_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => {
       saveKeyRef.current = null;
       await Promise.all([invalidateAll(), queryClient.invalidateQueries({ queryKey: ['manager', 'communication', 'notification_center'] })]);
     },
-    onError: (err) => { toast.error(tErrors(resolveWhatsappTemplatesErrorKey(err, 'SAVE_FAILED')), { id: 'manager-wa-tpl-save-err' }); },
+    onError: (err) => { toast.error(resolveWhatsappTemplatesErrorMessage(err, tErrors, 'SAVE_FAILED'), { id: 'manager-wa-tpl-save-err' }); },
   });
 
   const resetDefaultMutation = useMutation({
     mutationFn: async (input: { id: string; expectedRevision: number }) => {
       const key = nextKey(resetKeyRef, `${input.id}|${input.expectedRevision}`);
       const res = await resetManagerWhatsappTemplateDefault(input.id, input.expectedRevision, key);
-      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'SAVE_FAILED');
+      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'SAVE_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => {
       resetKeyRef.current = null;
       await Promise.all([invalidateAll(), queryClient.invalidateQueries({ queryKey: ['manager', 'communication', 'notification_center'] })]);
     },
-    onError: (err) => { toast.error(tErrors(resolveWhatsappTemplatesErrorKey(err, 'SAVE_FAILED')), { id: 'manager-wa-tpl-reset-err' }); },
+    onError: (err) => { toast.error(resolveWhatsappTemplatesErrorMessage(err, tErrors, 'SAVE_FAILED'), { id: 'manager-wa-tpl-reset-err' }); },
   });
 
   const sendTestMutation = useMutation({
     mutationFn: async (input: { id: string; phone: string }) => {
       const key = nextKey(testKeyRef, `${input.id}|${input.phone}`);
       const res = await sendTestManagerWhatsappTemplate(input.id, { phone: input.phone, branchId: scope.branchId }, key);
-      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'TEST_FAILED');
+      if (!res.success) throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'TEST_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => {
       testKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: ['manager', 'communication', 'whatsapp_logs'] });
     },
-    onError: (err) => { toast.error(tErrors(resolveWhatsappTemplatesErrorKey(err, 'TEST_FAILED')), { id: 'manager-wa-tpl-test-err-live' }); },
+    onError: (err) => { toast.error(resolveWhatsappTemplatesErrorMessage(err, tErrors, 'TEST_FAILED'), { id: 'manager-wa-tpl-test-err-live' }); },
   });
 
   return {
@@ -120,6 +124,7 @@ export function useManagerCommunicationWhatsappTemplatesData(options: UseManager
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     errorKey: query.isError ? resolveWhatsappTemplatesErrorKey(query.error, 'LOAD_FAILED') : null,
+    errorMessage: query.isError ? resolveWhatsappTemplatesErrorMessage(query.error, tErrors, 'LOAD_FAILED') : null,
     refetch: query.refetch,
   };
 }

@@ -10,6 +10,10 @@ import { ManagerSettingsBranchInfoKpis } from '@/app/frontend_manager/manager_se
 import { ManagerSettingsBranchInfoWifiCard } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_views/ManagerSettingsBranchInfoWifiCard';
 import { useManagerBranchInfoForm } from '@/app/frontend_manager/manager_settings/settings_branch_info/hooks/useManagerSettingsBranchInfoForm';
 import {
+  BranchInfoApiError,
+  resolveSafeBranchInfoErrorMessage,
+} from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
+import {
   canGenerateWifiQr,
   formatWifiQrPayload,
   generateQrMatrix,
@@ -24,7 +28,7 @@ import { toast } from '@/lib/toast';
 /** Main branch information dashboard view with live Wi-Fi QR standee and clipboard actions. */
 export default function ManagerSettingsBranchInfoPage() {
   const tManagerUi = useTranslations('manager.manager_branch_info.ui');
-  const { branchData, isLoading, isError, isWifiError, hasWifiPassword, isSaving, refetch, revealWifiCredentials, saveWifiSettings } = useManagerBranchInfoForm();
+  const { branchData, isLoading, isError, error, isWifiError, hasWifiPassword, isSaving, refetch, revealWifiCredentials, saveWifiSettings } = useManagerBranchInfoForm();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const [isWifiModalOpen, setIsWifiModalOpen] = useState(false);
@@ -140,10 +144,10 @@ export default function ManagerSettingsBranchInfoPage() {
           void revealWifiCredentials();
           setIsWifiModalOpen(true);
         }}
-            className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-warning-bg hover:opacity-80 text-warning border border-warning motion-safe:transition-all cursor-pointer shadow-sm"
+            className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-warning-bg hover:opacity-80 text-warning-text border border-warning motion-safe:transition-all cursor-pointer shadow-sm"
             title={tManagerUi('open_wifi_standee_title')}
           >
-            <Wifi size={14} className="text-warning" />
+            <Wifi size={14} className="text-warning-text" />
             <span>{tManagerUi('wifi_standee_qr')}</span>
           </button>
 
@@ -164,9 +168,16 @@ export default function ManagerSettingsBranchInfoPage() {
         <div
           role="alert"
           data-testid="manager_settings_branch_info-error-banner"
-          className="p-3 rounded-xl border border-danger bg-danger-bg text-danger text-xs flex items-center justify-between gap-2"
+          className="p-3 rounded-xl border border-danger bg-danger-bg text-danger-text text-xs flex items-center justify-between gap-2"
         >
-          <span>{tManagerUi('load_error_banner')}</span>
+          <span>
+            {resolveSafeBranchInfoErrorMessage(
+              error instanceof BranchInfoApiError ? error.message : undefined,
+              error instanceof BranchInfoApiError ? error.statusCode : undefined,
+              error instanceof BranchInfoApiError ? error.errorCode : undefined,
+              tManagerUi('load_error_banner'),
+            )}
+          </span>
           <button
             type="button"
             data-testid="manager_settings_branch_info-btn-retry"
@@ -182,7 +193,7 @@ export default function ManagerSettingsBranchInfoPage() {
         <div
           role="alert"
           data-testid="manager_settings_branch_info-wifi-error-banner"
-          className="p-3 rounded-xl border border-warning bg-warning-bg text-warning text-xs"
+          className="p-3 rounded-xl border border-warning bg-warning-bg text-warning-text text-xs"
         >
           {tManagerUi('wifi_load_error_banner')}
         </div>

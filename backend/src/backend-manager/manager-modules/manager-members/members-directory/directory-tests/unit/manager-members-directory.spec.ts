@@ -151,6 +151,7 @@ describe('ManagerMembersDirectory behavioral suite', () => {
       if (sql.includes('FROM public.manager_alumni_records')) return [];
       if (sql.includes('FROM public.manager_fines')) return [{ unpaid_fine_minor: '0' }];
       if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
+      if (sql.includes('FROM public.admin_staff') && sql.includes('AS display_name')) return [{ display_name: 'Priya Sharma' }];
       if (sql.includes('FROM public.ledger_entries') && sql.includes('SECURITY_DEPOSIT_LIABILITY')) return [{ pf: '0', pl: '0' }];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
@@ -174,6 +175,8 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     assert.ok(refundIns, 'Expected canonical admin_refunds row');
     assert.equal(refundIns?.params?.[10], 'UPI');
     assert.equal(refundIns?.params?.[8], '40000');
+    assert.equal(refundIns?.params?.[11], 'Priya Sharma');
+    assert.ok(gradQueries.some((q) => q.sql.includes('FROM public.manager_fines') && q.sql.includes('currency = $4')));
     const alumniIns = gradQueries.find((q) => q.sql.includes('INSERT INTO public.manager_alumni_records'));
     assert.equal(alumniIns?.params?.[11], '50000');
     const depOutbox = gradQueries.find((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED);
@@ -183,8 +186,9 @@ describe('ManagerMembersDirectory behavioral suite', () => {
   });
 
   it('maps PENDING/deposit fields, blocks phone blacklist & non-FREE seats, syncs history/lockers, and flags truncated CSV', async () => {
-    const pendingDom = ManagerMembersDirectoryMapper.toDomain(sampleRow({ status: 'PENDING', held_deposit_minor: '50000' }));
+    const pendingDom = ManagerMembersDirectoryMapper.toDomain(sampleRow({ status: 'PENDING', held_deposit_minor: '50000', plan_name: null, category: null }));
     assert.equal(pendingDom.status, 'Pending');
+    assert.equal(pendingDom.type, '');
     assert.equal(pendingDom.securityDepositMinor, 50000);
     assert.equal(pendingDom.securityDeposit, 500);
 

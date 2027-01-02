@@ -23,7 +23,7 @@ import { toast } from '@/lib/toast';
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tUi = useTranslations('manager.manager_notification_center.ui');
   const tErrors = useTranslations('manager.manager_notification_center.errors');
-  const { historyRows: historySource, isTruncated, totalCount, isLoading, isError, errorKey, refetch } = useManagerNotificationHistoryData();
+  const { historyRows: historySource, isTruncated, totalCount, isLoading, isError, errorKey, errorMessage, refetch } = useManagerNotificationHistoryData();
   const resendMutation = useManagerSendNotificationMutation();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -169,7 +169,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         >
           <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
             <AlertCircle size={16} aria-hidden="true" />
-            <span>{tErrors(errorKey ?? 'LOAD_FAILED')}</span>
+            <span>{errorMessage || tErrors(errorKey ?? 'LOAD_FAILED')}</span>
           </div>
           <button
             type="button"

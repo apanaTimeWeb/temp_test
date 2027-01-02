@@ -1,7 +1,8 @@
-// RESPONSIBILITY: Map HTTP status codes and API failures to safe localized message keys (never exposing raw backend text).
+// RESPONSIBILITY: Map HTTP status codes and API failures to safe 4xx backend messages or localized fallback keys.
 
 import { MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
 import type { ManagerAttendanceQrScannerErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 export class QrScannerRequestError extends Error {
   public readonly statusCode: number;
@@ -9,7 +10,7 @@ export class QrScannerRequestError extends Error {
   public readonly rawMessage: string;
 
   constructor(statusCode: number, errorCode: string, rawMessage = '') {
-    super(errorCode);
+    super(rawMessage || errorCode);
     this.name = 'QrScannerRequestError';
     this.statusCode = statusCode;
     this.errorCode = errorCode;
@@ -68,4 +69,31 @@ export function resolveQrScannerErrorKey(
     return fallback;
   }
   return fallback;
+}
+
+export function resolveQrScannerErrorMessage(
+  error: unknown,
+  tErrors: (key: ManagerAttendanceQrScannerErrorKey) => string,
+  fallbackKey: ManagerAttendanceQrScannerErrorKey = 'SCAN_FAILED',
+): string {
+  if (error instanceof QrScannerRequestError) {
+    const key = resolveQrScannerErrorKey(error.statusCode, fallbackKey, error.errorCode);
+    const fallback = tErrors(key);
+    const code = error.errorCode.toUpperCase();
+    if (
+      code === 'INVALID_RESPONSE_SCHEMA' ||
+      code === 'NETWORK_ERROR' ||
+      code === 'TIMEOUT' ||
+      code === 'ATTENDANCE.QR_SCAN.DATABASE_UNAVAILABLE' ||
+      code === 'ATTENDANCE.QR_SCAN.TRANSACTION_FAILED' ||
+      error.rawMessage.startsWith('[EARLY_SHIFT') ||
+      error.statusCode === MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.UNAUTHORIZED ||
+      error.statusCode < MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.BAD_REQUEST ||
+      error.statusCode >= MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.INTERNAL_SERVER_ERROR
+    ) {
+      return fallback;
+    }
+    return resolveSafeApiErrorMessage(error.rawMessage, error.statusCode, fallback);
+  }
+  return tErrors(fallbackKey);
 }

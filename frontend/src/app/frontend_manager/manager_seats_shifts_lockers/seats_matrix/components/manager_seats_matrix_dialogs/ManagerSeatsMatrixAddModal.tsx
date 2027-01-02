@@ -1,8 +1,9 @@
 'use client';
 
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { CheckCircle, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface ManagerSeatsMatrixAddModalProps {
   isOpen: boolean;
@@ -17,6 +18,21 @@ export function ManagerSeatsMatrixAddModal({ isOpen, onClose, onAddSeat }: Manag
   const [submitting, setSubmitting] = useState(false);
   const [addFeedback, setAddFeedback] = useState<string | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
+
+  useModalScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setAddError(null);
+      setAddFeedback(null);
+      return;
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, submitting, onClose]);
 
   if (!isOpen) return null;
 
@@ -53,18 +69,18 @@ export function ManagerSeatsMatrixAddModal({ isOpen, onClose, onAddSeat }: Manag
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-seat-modal-title"
-      onClick={onClose}
+      onClick={() => { if (!submitting) onClose(); }}
     >
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
         <h3 id="add-seat-modal-title" className="text-base sm:text-lg font-bold text-text-primary">Add New Library Desk / Seat</h3>
         {addFeedback && (
-          <div className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2" role="status">
-            <CheckCircle size={16} className="text-success shrink-0" />
+          <div className="p-3 bg-success-bg border border-success text-success-text text-xs font-semibold rounded-xl flex items-center gap-2" role="status">
+            <CheckCircle size={16} className="text-success-text shrink-0" />
             <span>{addFeedback}</span>
           </div>
         )}
         {addError && (
-          <div className="p-3 bg-danger-bg border border-danger text-danger text-xs font-semibold rounded-xl" role="alert">
+          <div className="p-3 bg-danger-bg border border-danger text-danger-text text-xs font-semibold rounded-xl" role="alert">
             {addError}
           </div>
         )}
@@ -115,7 +131,7 @@ export function ManagerSeatsMatrixAddModal({ isOpen, onClose, onAddSeat }: Manag
             <button
               type="button"
               disabled={submitting}
-              className="mgr-btn-ghost flex-1 min-h-11 text-xs font-semibold rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              className="mgr-btn-ghost flex-1 min-h-11 text-xs font-semibold rounded-xl border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
               onClick={onClose}
             >
               Cancel

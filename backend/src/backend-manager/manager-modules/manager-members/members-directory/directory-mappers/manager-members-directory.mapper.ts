@@ -63,7 +63,7 @@ export class ManagerMembersDirectoryMapper {
       name: row.name,
       phone: row.phone ?? '',
       email: row.email ?? '',
-      type: row.plan_name ?? row.category ?? 'General',
+      type: row.plan_name ?? row.category ?? '',
       status: mapDirectoryUiStatus(row.status),
       joinDate: row.join_date ?? '',
       expiryDate: row.expiry_date ?? '',
@@ -84,8 +84,8 @@ export class ManagerMembersDirectoryMapper {
       parentEmail: row.parent_email ?? undefined,
       securityDepositMinor: parseSafeDirectoryMinor(row.held_deposit_minor ?? 0, 'heldDepositMinor'),
       securityDeposit: (() => {
-        const cur = typeof (row as { currency?: string | null }).currency === 'string' && /^[A-Z]{3}$/.test(String((row as { currency?: string | null }).currency).toUpperCase())
-          ? String((row as { currency?: string | null }).currency).toUpperCase()
+        const cur = typeof row.currency === 'string' && /^[A-Z]{3}$/.test(row.currency.toUpperCase())
+          ? row.currency.toUpperCase()
           : 'INR';
         let digits = 2;
         try { digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits ?? 2; } catch { digits = 2; }

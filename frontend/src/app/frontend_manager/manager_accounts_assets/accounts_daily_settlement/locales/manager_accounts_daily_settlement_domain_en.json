@@ -352,7 +352,11 @@
         "wa_handed_by": "Handed By: {name}",
         "wa_received_by": "Received By: {name}",
         "wa_status_verified": "Status: Verified & Balanced",
-        "wa_status_flagged": "Status: Discrepancy Flagged"
+        "wa_status_flagged": "Status: Discrepancy Flagged",
+        "no_shifts_configured": "No shifts configured",
+        "shifts_selected_count": "{count} shifts selected",
+        "err_settlement_date_future": "Settlement date cannot be in the future.",
+        "err_settlement_date_invalid": "Enter a valid settlement date."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

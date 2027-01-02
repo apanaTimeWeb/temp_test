@@ -79,6 +79,7 @@
         "btn_cancel": "रद्द करें",
         "sessions_heading": "सक्रिय लॉगिन डिवाइस (Active Sessions)",
         "sessions_subheading": "ये डिवाइस वर्तमान में आपके मैनेजर खाते से जुड़े हुए हैं। किसी अनजान डिवाइस को तुरंत रिमोट लॉगआउट करें।",
+        "session_count_badge_one": "सक्रिय डिवाइस",
         "sessions_count_badge": "सक्रिय डिवाइस",
         "current_device_badge": "वर्तमान डिवाइस (यह सत्र)",
         "btn_logout_all_other": "अन्य सभी डिवाइस से लॉगआउट करें",

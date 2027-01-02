@@ -59,6 +59,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
     isSendingTest,
     isLoading,
     errorKey,
+    errorMessage,
     refetch,
   } = useManagerCommunicationWhatsappTemplatesData();
 
@@ -203,7 +204,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
         <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
             <AlertCircle size={16} aria-hidden="true" />
-            <span>{tErrors(errorKey)}</span>
+            <span>{errorMessage || tErrors(errorKey)}</span>
           </div>
           <button type="button" data-testid="manager_whatsapp_templates-retry-btn" onClick={() => void refetch()} className="inline-flex min-h-11 items-center px-3.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer">
             {tErrors('RETRY')}

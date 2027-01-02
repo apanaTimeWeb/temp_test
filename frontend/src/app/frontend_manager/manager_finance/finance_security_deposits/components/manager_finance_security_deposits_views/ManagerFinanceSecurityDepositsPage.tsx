@@ -19,7 +19,7 @@ import type {
   ManagerFinanceSecurityDepositsRouteQueryProps,
   ManagerFinanceSecurityDepositsSampleDeposit,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
-import { formatDepositsLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsFormatting';
+import { formatDepositsIstIsoDate } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsFormatting';
 import { formatDepositInr } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -37,7 +37,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const statusFilter = urlFilters.status;
   const { depositsList, collectDeposit, refundDeposit, deductDeposit, exportDepositsCsv, isCollecting, isLoading, error, refetch } = useManagerFinanceSecurityDepositsData();
   const [isCollectOpen, setIsCollectOpen] = useState(false);
-  const todayIso = useMemo(() => formatDepositsLocalIsoDate(new Date()), []);
+  const todayIso = useMemo(() => formatDepositsIstIsoDate(new Date()), []);
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
@@ -81,21 +81,22 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
 
   const timeFilteredDeposits = useMemo(() => {
     if (timeHorizon === 'all' || isInvalidCustomRange) return depositsList;
-    const now = new Date();
+    const [istY, istM] = todayIso.split('-').map(Number);
+    const todayMs = new Date(`${todayIso}T23:59:59+05:30`).getTime();
     return depositsList.filter((d) => {
       const recDate = new Date(d.collectedDate);
       if (isNaN(recDate.getTime())) return true;
-      if (timeHorizon === 'today') return formatDepositsLocalIsoDate(recDate) === formatDepositsLocalIsoDate(now);
-      if (timeHorizon === 'this_week') { const diff = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24); return diff >= 0 && diff <= 7; }
-      if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();
+      const dateStr = formatDepositsIstIsoDate(recDate);
+      if (timeHorizon === 'today') return dateStr === todayIso;
+      if (timeHorizon === 'this_week') { const diff = (todayMs - recDate.getTime()) / (1000 * 3600 * 24); return diff >= 0 && diff <= 7; }
+      if (timeHorizon === 'this_month') { const [dy, dm] = dateStr.split('-').map(Number); return dy === istY && dm === istM; }
       if (timeHorizon === 'custom') {
-        const dateStr = formatDepositsLocalIsoDate(recDate);
         if (customStartDate && dateStr < customStartDate) return false;
         if (customEndDate && dateStr > customEndDate) return false;
       }
       return true;
     });
-  }, [depositsList, timeHorizon, customStartDate, customEndDate, isInvalidCustomRange]);
+  }, [depositsList, timeHorizon, customStartDate, customEndDate, isInvalidCustomRange, todayIso]);
 
   const timeHorizonLabel = useMemo(() => {
     if (timeHorizon === 'today') return 'Today';

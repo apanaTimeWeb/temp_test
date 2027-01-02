@@ -12,6 +12,7 @@ import { ManagerStaffLeaveFormSchema } from '@/app/frontend_manager/manager_atte
 import {
   computeInclusiveLeaveDays,
   getStaffStatusBadgeClass,
+  resolveStaffApiErrorMessage,
 } from '@/app/frontend_manager/manager_attendance/attendance_staff/utils/ManagerAttendanceStaffHelpers';
 import { CalendarPlus, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -23,6 +24,7 @@ interface Props {
   readonly leaves: readonly ManagerStaffLeaveRecord[];
   readonly isLoading: boolean;
   readonly isError: boolean;
+  readonly error?: unknown;
   readonly isSubmitting: boolean;
   readonly onRetry: () => void;
   readonly onSubmitLeave: (payload: LeaveIntentPayload) => Promise<unknown>;
@@ -34,6 +36,7 @@ export function ManagerAttendanceStaffLeavesPanel({
   leaves,
   isLoading,
   isError,
+  error,
   isSubmitting,
   onRetry,
   onSubmitLeave,
@@ -202,7 +205,9 @@ export function ManagerAttendanceStaffLeavesPanel({
 
       {isError ? (
         <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-danger-text">{t('errors.leaves_load_failed')}</p>
+          <p className="text-sm text-danger-text">
+            {resolveStaffApiErrorMessage(error, t('errors.leaves_load_failed'))}
+          </p>
           <button
             type="button"
             onClick={onRetry}
@@ -228,11 +233,16 @@ export function ManagerAttendanceStaffLeavesPanel({
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-semibold text-text-primary">{lv.staffName || '—'}</p>
                   <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getStaffStatusBadgeClass(lv.status)}`}>
-                    {lv.status}
+                    {['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'].includes(String(lv.status).toUpperCase())
+                      ? t(`leave_statuses.${String(lv.status).toUpperCase()}`)
+                      : lv.status}
                   </span>
                 </div>
                 <p className="font-mono text-xs text-text-secondary">
-                  {lv.fromDate} → {lv.toDate} ({lv.daysCount}d) · {lv.leaveType}
+                  {lv.fromDate} → {lv.toDate} ({lv.daysCount}d) ·{' '}
+                  {STAFF_LEAVE_TYPES.includes(lv.leaveType as ManagerStaffLeaveType)
+                    ? t(`leave_types.${lv.leaveType}`)
+                    : lv.leaveType}
                 </p>
                 <p className="text-xs text-text-secondary">{lv.reason}</p>
               </article>
@@ -255,12 +265,18 @@ export function ManagerAttendanceStaffLeavesPanel({
                   <tr key={lv.id} className="hover:bg-surface-hover">
                     <td className="p-3 font-semibold text-text-primary">{lv.staffName || '—'}</td>
                     <td className="p-3 font-mono text-xs text-text-secondary">{lv.fromDate} → {lv.toDate}</td>
-                    <td className="p-3 text-text-secondary">{lv.leaveType}</td>
+                    <td className="p-3 text-text-secondary">
+                      {STAFF_LEAVE_TYPES.includes(lv.leaveType as ManagerStaffLeaveType)
+                        ? t(`leave_types.${lv.leaveType}`)
+                        : lv.leaveType}
+                    </td>
                     <td className="p-3 font-mono text-text-primary">{lv.daysCount}</td>
                     <td className="p-3 text-text-secondary">{lv.reason}</td>
                     <td className="p-3">
                       <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getStaffStatusBadgeClass(lv.status)}`}>
-                        {lv.status}
+                        {['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'].includes(String(lv.status).toUpperCase())
+                          ? t(`leave_statuses.${String(lv.status).toUpperCase()}`)
+                          : lv.status}
                       </span>
                     </td>
                   </tr>

@@ -6,7 +6,10 @@ import { ManagerAttendanceStaffLeavesPanel } from '@/app/frontend_manager/manage
 import { ManagerAttendanceStaffRosterTable } from '@/app/frontend_manager/manager_attendance/attendance_staff/components/ManagerAttendanceStaffRosterTable';
 import { useManagerAttendanceStaffData } from '@/app/frontend_manager/manager_attendance/attendance_staff/hooks/useManagerAttendanceStaffData';
 import { useManagerAttendanceStaffMutations } from '@/app/frontend_manager/manager_attendance/attendance_staff/hooks/useManagerAttendanceStaffMutations';
-import { todayTenantIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_staff/utils/ManagerAttendanceStaffHelpers';
+import {
+  resolveStaffApiErrorMessage,
+  todayTenantIsoDate,
+} from '@/app/frontend_manager/manager_attendance/attendance_staff/utils/ManagerAttendanceStaffHelpers';
 import { CalendarCheck, CalendarOff, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -16,7 +19,8 @@ const ROSTER_PAGE_SIZE = 20;
 
 export function ManagerAttendanceStaffPage() {
   const t = useTranslations('manager.manager_attendance_staff');
-  const [date, setDate] = useState(() => todayTenantIsoDate());
+  const todayIso = todayTenantIsoDate();
+  const [date, setDate] = useState(todayIso);
   const [activeTab, setActiveTab] = useState<ActiveTab>('roster');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -80,6 +84,7 @@ export function ManagerAttendanceStaffPage() {
               id="mgr-staff-att-date"
               name="attendanceDate"
               type="date"
+              max={todayIso}
               value={date}
               onChange={(e) => {
                 setDate(e.target.value);
@@ -158,6 +163,7 @@ export function ManagerAttendanceStaffPage() {
             leaves={leaves}
             isLoading={leavesQuery.isPending}
             isError={leavesQuery.isError}
+            error={leavesQuery.error}
             isSubmitting={leaveMutation.isPending}
             onRetry={() => {
               void leavesQuery.refetch();
@@ -170,7 +176,9 @@ export function ManagerAttendanceStaffPage() {
             data-testid="manager_attendance_staff-load-error"
             className="rounded-xl border border-danger bg-danger-bg p-4 flex flex-wrap items-center justify-between gap-3"
           >
-            <p className="text-sm text-danger-text">{t('errors.load_failed')}</p>
+            <p className="text-sm text-danger-text">
+              {resolveStaffApiErrorMessage(rosterQuery.error ?? attendanceQuery.error, t('errors.load_failed'))}
+            </p>
             <button
               type="button"
               onClick={() => {

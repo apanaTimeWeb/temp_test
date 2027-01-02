@@ -100,6 +100,8 @@ describe('manager_settings_branch_info.api contract', () => {
       expect(res.data.totalSeatingCapacity).toBe('180 Seats');
       expect(res.data.totalFloors).toBe('3 Floors');
       expect(res.data.totalShifts).toBe('4 Shifts');
+      expect(res.data.timezone).toBeUndefined();
+      expect(res.data.currency).toBeUndefined();
     }
   });
 });

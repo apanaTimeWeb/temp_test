@@ -54,7 +54,7 @@ export class ManagerFinancePaymentPromisesMapper {
       smartId: row.smartId ?? '',
       name: row.name,
       phone: row.phone ?? null,
-      seat: row.seat ?? 'Unassigned',
+      seat: row.seat ?? '',
       status: row.status,
       dueFeeMinor: ptpMinorToSafeNumber(parseSafePtpMinor(row.dueFeeMinorText, 'dueFeeMinor'), 'dueFeeMinor'),
     };

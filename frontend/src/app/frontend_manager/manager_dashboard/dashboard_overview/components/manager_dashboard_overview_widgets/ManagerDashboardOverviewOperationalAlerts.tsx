@@ -23,7 +23,7 @@ export function ManagerDashboardOverviewOperationalAlerts({
   return (
     <section
       aria-labelledby="manager-operational-alerts-heading"
-      className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base flex flex-col justify-between h-full"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-200 flex flex-col justify-between h-full"
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-border">

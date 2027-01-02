@@ -6,6 +6,10 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
 import { MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/config/manager_accounts_seat_gap_report.url_config';
 import { MANAGER_ACCOUNTS_SEAT_GAP_REPORT_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/mocks/scenarios/manager_accounts_seat_gap_report.scenarios';
+import {
+  SeatGapDomainError,
+  resolveSeatGapErrorMessage,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportErrorHelpers';
 import * as apiModule from '@/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,19 +50,29 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
     if (!res.success) expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
   });
 
-  it('normalizes thrown ApiResponseError using real host signature', async () => {
+  it('normalizes thrown ApiResponseError using real host signature and preserves 4xx message', async () => {
     mockApiFetch.mockRejectedValueOnce(
-      new apiModule.ApiResponseError('Unauthorized', {
-        errorCode: 'UNAUTHORIZED',
-        statusCode: 401,
-        requestId: 'req-401',
+      new apiModule.ApiResponseError('Requested branchId is outside JWT branch scope.', {
+        errorCode: 'ACCOUNTING.SEAT_GAP.FORBIDDEN',
+        statusCode: 403,
+        requestId: 'req-403',
       }),
     );
     const res = await fetchManagerSeatGapReport();
     expect(res.success).toBe(false);
     if (!res.success) {
-      expect(res.statusCode).toBe(401);
-      expect(res.errorCode).toBe('UNAUTHORIZED');
+      expect(res.statusCode).toBe(403);
+      expect(res.errorCode).toBe('ACCOUNTING.SEAT_GAP.FORBIDDEN');
+      expect(res.message).toBe('Requested branchId is outside JWT branch scope.');
+      expect(
+        resolveSeatGapErrorMessage(new SeatGapDomainError(res.errorCode, res.statusCode, res.message), (k) => `ERR:${k}`),
+      ).toBe('Requested branchId is outside JWT branch scope.');
+      expect(
+        resolveSeatGapErrorMessage(
+          new SeatGapDomainError('ACCOUNTING.SEAT_GAP.NOT_FOUND', 404, 'Physical seat record not found.'),
+          (k) => `ERR:${k}`,
+        ),
+      ).toBe('Physical seat record not found.');
     }
   });
 

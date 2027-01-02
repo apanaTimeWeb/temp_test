@@ -4,6 +4,7 @@ import { ManagerFinancePaymentPromisesEditDetailsView } from '@/app/frontend_man
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseEditSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import { formatPaymentPromisesIstIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { AlertCircle, CheckCircle, Edit3, Eye, IndianRupee, X } from 'lucide-react';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
@@ -44,6 +45,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
   const dateErrId = useId();
   const remarksId = useId();
   const [fieldErrors, setFieldErrors] = useState<{ amount?: string; date?: string }>({});
+  const todayIst = formatPaymentPromisesIstIsoDate();
 
   useManagerPaymentPromisesDialogFocus(dialogRef, onClose, Boolean(promise));
 
@@ -163,6 +165,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
                 id={dateId}
                 name="expectedDate"
                 type="date"
+                min={todayIst}
                 required
                 aria-invalid={Boolean(fieldErrors.date)}
                 aria-describedby={fieldErrors.date ? dateErrId : undefined}

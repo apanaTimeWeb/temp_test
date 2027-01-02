@@ -3,6 +3,7 @@ import { managerWhatsappTemplatesHandlers } from '@/app/frontend_manager/manager
 import {
   maskTemplatePhone,
   resolveWhatsappTemplatesErrorKey,
+  resolveWhatsappTemplatesErrorMessage,
   WhatsappTemplatesRequestError,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/utils/ManagerCommunicationWhatsappTemplatesErrorHelpers';
 import { setupServer } from 'msw/node';
@@ -30,6 +31,21 @@ describe('whatsapp templates MSW handlers & helpers', () => {
     expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'IDEMPOTENCY.REQUEST_IN_PROGRESS'))).toBe('CONFLICT');
     expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.DATABASE_UNAVAILABLE'))).toBe('SERVER_ERROR');
     expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.TRANSACTION_FAILED'))).toBe('SERVER_ERROR');
+    const tErrors = (k: string) => `ERR:${k}`;
+    expect(
+      resolveWhatsappTemplatesErrorMessage(
+        new WhatsappTemplatesRequestError(409, 'MANAGER.WA_TPL.CONFLICT', 'Template was modified by another user; refresh and try again'),
+        tErrors,
+        'SAVE_FAILED',
+      ),
+    ).toBe('Template was modified by another user; refresh and try again');
+    expect(
+      resolveWhatsappTemplatesErrorMessage(
+        new WhatsappTemplatesRequestError(500, 'MANAGER.WA_TPL.TRANSACTION_FAILED', 'SELECT * FROM admin_whatsapp_templates'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('ERR:SERVER_ERROR');
   });
 
   it('handles populated, empty, 500, 401, 504, preview, PATCH, and test POST routes', async () => {

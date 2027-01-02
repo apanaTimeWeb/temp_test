@@ -32,7 +32,7 @@ function normalizeThrownError<T>(error: unknown): ApiResponse<T> {
       error.errorCode ?? MANAGER_SEAT_GAP_ERROR_CODES.REQUEST_FAILED,
       error.statusCode ?? 0,
       error.requestId ?? '',
-      '',
+      error.message || '',
     );
   }
   const isAbort = error instanceof Error && error.name === 'AbortError';

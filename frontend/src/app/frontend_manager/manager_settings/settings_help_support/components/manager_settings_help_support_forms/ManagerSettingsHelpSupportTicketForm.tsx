@@ -54,7 +54,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
       {unsavedConfirmDialog}
       <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-6">
         {pendingRetryTicket && (
-          <div role="alert" data-testid="manager_settings_help_support-retry-attachment-banner" className="rounded-xl border border-warning bg-warning-bg p-3 text-xs text-warning">
+          <div role="alert" data-testid="manager_settings_help_support-retry-attachment-banner" className="rounded-xl border border-warning bg-warning-bg p-3 text-xs text-warning-text">
             {tManagerUi('retry_attachment_notice', { code: pendingRetryTicket.ticketCode })}
           </div>
         )}
@@ -86,7 +86,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
           <div className="flex flex-col">
             <label htmlFor="manager-ticket-priority" className="flex items-center gap-2 text-sm font-semibold text-text-primary mb-1.5 cursor-pointer">
-              <span className="w-5 h-5 rounded-md bg-warning-bg border border-warning text-warning flex items-center justify-center shrink-0"><Flame size={12} /></span>
+              <span className="w-5 h-5 rounded-md bg-warning-bg border border-warning text-warning-text flex items-center justify-center shrink-0"><Flame size={12} /></span>
               <span>{tManagerUi('priority')}</span><span className="text-danger font-bold">*</span>
             </label>
             <select
@@ -110,7 +110,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
         <div className="flex flex-col">
           <label htmlFor="manager-ticket-subject" className="flex items-center gap-2 text-sm font-semibold text-text-primary mb-1.5 cursor-pointer">
-            <span className="w-5 h-5 rounded-md bg-info-bg border border-info text-info flex items-center justify-center shrink-0"><PenLine size={12} /></span>
+            <span className="w-5 h-5 rounded-md bg-info-bg border border-info text-info-text flex items-center justify-center shrink-0"><PenLine size={12} /></span>
             <span>{tManagerUi('subject')}</span><span className="text-danger font-bold">*</span>
           </label>
           <input
@@ -128,7 +128,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
 
         <div className="flex flex-col">
           <label htmlFor="manager-ticket-description" className="flex items-center gap-2 text-sm font-semibold text-text-primary mb-1.5 cursor-pointer">
-            <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success flex items-center justify-center shrink-0"><AlignLeft size={12} /></span>
+            <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success-text flex items-center justify-center shrink-0"><AlignLeft size={12} /></span>
             <span>{tManagerUi('description')}</span><span className="text-danger font-bold">*</span>
           </label>
           <textarea

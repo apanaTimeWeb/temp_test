@@ -475,7 +475,11 @@
         "kpi_campus_standing_badge": "Campus Standing",
         "kpi_campus_standing_caption": "Campus-wide reliability benchmark",
         "unrated_badge": "Unrated",
-        "unrated_history_label": "Unrated (0 history)"
+        "unrated_history_label": "Unrated (0 history)",
+        "shifts_selected_count": "{count} shifts selected",
+        "select_all_label": "Select all",
+        "clear_label": "Clear",
+        "no_shifts_available": "No shifts available"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

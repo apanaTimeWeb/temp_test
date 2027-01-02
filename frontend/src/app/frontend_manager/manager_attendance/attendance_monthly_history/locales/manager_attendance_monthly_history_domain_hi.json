@@ -98,7 +98,12 @@
         "toast_slip_printed": "{name} की मासिक उपस्थिति पर्ची प्रिंटर को भेजी गई।",
         "toast_member_csv_exported": "{name} के लिए {month} का उपस्थिति रजिस्टर निर्यात हुआ।",
         "not_found_title": "मासिक उपस्थिति रिकॉर्ड नहीं मिला",
-        "not_found_body": "अनुरोधित उपस्थिति रिकॉर्ड उपलब्ध नहीं है।"
+        "not_found_body": "अनुरोधित उपस्थिति रिकॉर्ड उपलब्ध नहीं है।",
+        "date_from": "से",
+        "date_to": "तक",
+        "clear_dates": "हटाएं",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं",
+        "no_shifts_found": "कोई शिफ्ट नहीं मिली"
       },
       "errors": {
         "MODULE_ERROR": "मासिक उपस्थिति इतिहास लोड नहीं हो सका",

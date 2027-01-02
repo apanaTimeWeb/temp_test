@@ -175,7 +175,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               const isInvalid = Boolean(dateInputRef.current && !dateInputRef.current.validity.valid);
               if (isInvalid || !/^\d{4}-\d{2}-\d{2}$/.test(rawVal) || rawVal > todayIst) {
                 e.preventDefault();
-                setDateError(rawVal > todayIst ? 'Settlement date cannot be in the future.' : 'Enter a valid settlement date.');
+                setDateError(rawVal > todayIst ? tUi('err_settlement_date_future') : tUi('err_settlement_date_invalid'));
                 dateInputRef.current?.focus();
                 return;
               }
@@ -229,7 +229,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                     className="w-full min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     {shiftChoices.length === 0 ? (
-                      <option value="">No shifts configured</option>
+                      <option value="">{tUi('no_shifts_configured')}</option>
                     ) : (
                       shiftChoices.map((shiftName) => (
                         <option key={shiftName} value={shiftName}>
@@ -247,6 +247,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                     ref={dateInputRef}
                     id="denom-settlement-date"
                     type="date"
+                    max={todayIst}
                     value={selectedDate}
                     aria-invalid={Boolean(dateError)}
                     aria-describedby={dateError ? 'denom-settlement-date-err' : undefined}

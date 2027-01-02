@@ -12,6 +12,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from '@/lib/toast';
@@ -59,7 +60,11 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
   const fail = (tag: string, code: ActionErrorCode, res: { statusCode: number; errorCode: string; message?: string; requestId: string }) => {
     logger.warn(tag, { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
     const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, code);
-    return new RenewalActionError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
+    const fallback = tErrors(key);
+    const msg = res.statusCode >= StatusCodes.BAD_REQUEST && res.statusCode < StatusCodes.INTERNAL_SERVER_ERROR && res.statusCode !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+      ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback)
+      : fallback;
+    return new RenewalActionError(key, msg);
   };
   const reportError = (err: unknown, fallback: ActionErrorCode, toastId: string, setNotice = true) => {
     const msg = err instanceof RenewalActionError ? (err.safeMessage ?? tErrors(err.code)) : tErrors(fallback);

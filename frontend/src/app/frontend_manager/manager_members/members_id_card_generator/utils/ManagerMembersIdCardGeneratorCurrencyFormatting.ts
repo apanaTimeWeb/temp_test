@@ -1,3 +1,4 @@
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { StatusCodes } from 'http-status-codes';
 const supportedCurrencies = typeof Intl !== 'undefined' && typeof (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf === 'function'
   ? new Set<string>((Intl as unknown as { supportedValuesOf: (key: string) => string[] }).supportedValuesOf('currency'))
@@ -84,13 +85,47 @@ export function resolveIdCardErrorKey(statusCode?: number, errorCode?: string): 
   return 'GENERIC_BODY';
 }
 
-/** Extracts safe statusCode/errorCode metadata from an unknown thrown error. */
-export function extractIdCardErrorMeta(err: unknown): { statusCode?: number; errorCode?: string } {
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business dates. */
+export function formatIdCardIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
+}
+
+/** True only for client-actionable 4xx responses (excludes 401, 5xx, and schema errors). */
+export function isIdCardActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  if (typeof statusCode !== 'number') return false;
+  if (statusCode < StatusCodes.BAD_REQUEST || statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return false;
+  if (statusCode === StatusCodes.UNAUTHORIZED) return false;
+  const code = (errorCode ?? '').toUpperCase();
+  if (code === 'INVALID_RESPONSE_SCHEMA') return false;
+  return true;
+}
+
+/** Returns a safe backend message only for actionable 4xx responses, else the localized fallback. */
+export function resolveSafeIdCardErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isIdCardActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
+}
+
+/** Extracts safe statusCode/errorCode/message metadata from an unknown thrown error. */
+export function extractIdCardErrorMeta(err: unknown): { statusCode?: number; errorCode?: string; message?: string } {
   if (typeof err !== 'object' || err === null) return {};
   const rec = err as Record<string, unknown>;
   return {
     statusCode: typeof rec.statusCode === 'number' ? rec.statusCode : typeof rec.status === 'number' ? rec.status : undefined,
     errorCode: typeof rec.errorCode === 'string' ? rec.errorCode : typeof rec.code === 'string' ? rec.code : undefined,
+    message: typeof rec.message === 'string' ? rec.message : undefined,
   };
 }
 

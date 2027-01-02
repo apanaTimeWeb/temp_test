@@ -53,6 +53,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
 }: ManagerAttendanceMonthlyHistoryToolbarProps) {
   const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
   const locale = useLocale();
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card space-y-4">
@@ -84,21 +85,22 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
           })}
           {onCustomDateChange && (
             <div className="flex items-center gap-1.5 pl-2 border-l border-border shrink-0">
-              <label htmlFor="att-hist-from" className="text-xs text-text-secondary whitespace-nowrap">From</label>
+              <label htmlFor="att-hist-from" className="text-xs text-text-secondary whitespace-nowrap">{tUi('date_from')}</label>
               <input
                 id="att-hist-from"
                 type="date"
                 value={customStartDate}
-                max={customEndDate || undefined}
+                max={customEndDate || todayIst}
                 onChange={(e) => onCustomDateChange(e.target.value, customEndDate)}
                 className="min-h-11 rounded-lg border border-border bg-input px-2 text-xs text-text-primary"
               />
-              <label htmlFor="att-hist-to" className="text-xs text-text-secondary whitespace-nowrap">To</label>
+              <label htmlFor="att-hist-to" className="text-xs text-text-secondary whitespace-nowrap">{tUi('date_to')}</label>
               <input
                 id="att-hist-to"
                 type="date"
                 value={customEndDate}
                 min={customStartDate || undefined}
+                max={todayIst}
                 onChange={(e) => onCustomDateChange(customStartDate, e.target.value)}
                 className="min-h-11 rounded-lg border border-border bg-input px-2 text-xs text-text-primary"
               />
@@ -108,7 +110,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
                   onClick={() => onCustomDateChange('', '')}
                   className="min-h-11 px-2 rounded-lg border border-border text-xs text-text-secondary hover:bg-surface-hover cursor-pointer"
                 >
-                  Clear
+                  {tUi('clear_dates')}
                 </button>
               )}
             </div>
@@ -183,8 +185,8 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
               values={selectedShifts}
               onChange={onSelectShifts}
               placeholder={tUi('shift_all')}
-              selectedCountLabel={(count) => `${count} shifts selected`}
-              emptyMessage="No shifts found"
+              selectedCountLabel={(count) => tUi('shifts_selected_count', { count })}
+              emptyMessage={tUi('no_shifts_found')}
             />
           </div>
         </div>

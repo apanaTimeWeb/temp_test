@@ -8,6 +8,7 @@ import {
   type ManagerEnquiriesWhatsAppBranchMeta,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesWhatsAppTemplates';
 import { useManagerEnquiriesDialogFocus } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/ManagerMembersEnquiriesDialogFocus';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle,Info,MessageCircle,RotateCcw,Users,X } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
@@ -29,6 +30,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
   onClearSelection,
   branchProfile,
 }: ManagerMembersEnquiriesBulkWhatsAppModalProps) {
+  useModalScrollLock(isOpen);
   const [template, setTemplate] = useState<string>(MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES[0].text);
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
   const [statusFilter, setStatusFilter] = useState<string>('All');
@@ -98,7 +100,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
       className="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div className="fixed inset-0 bg-page/80 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget && template === MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES[0].text && openedKeys.size === 0) onClose(); }} aria-hidden="true" />
-      <div ref={dialogRef} tabIndex={-1} className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
+      <div ref={dialogRef} tabIndex={-1} className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-200">
         {/* Header */}
         <div className="px-6 py-4 bg-success text-on-success flex items-center justify-between">
           <div className="flex items-center gap-3">

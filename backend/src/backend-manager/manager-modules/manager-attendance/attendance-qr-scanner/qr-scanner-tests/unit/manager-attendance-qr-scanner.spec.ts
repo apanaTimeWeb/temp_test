@@ -102,6 +102,13 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
     });
     assert.equal(mappedOut.action, 'CHECK_OUT');
     assert.equal(mappedOut.status, 'CHECKED_OUT');
+    const mappedNull = ManagerAttendanceQrScannerMapper.toDomain({
+      id: ATT_ID, member_id: MEMBER_ID, member_code: 'LIB-101', student_name: 'Rohan',
+      shift_name: null, shift_start_time: null, shift_end_time: null,
+      seat_code: null, attendance_date: '2026-12-21', status: 'PRESENT', in_time: '08:00', out_time: null,
+    });
+    assert.equal(mappedNull.shift, '');
+    assert.equal(mappedNull.seat, '');
 
     const token = signIdCardQrPayload({ cardId: ATT_ID, cardNumber: 'CARD-1', smartId: 'LIB-101', issuedDate: '2026-12-21' });
     const dto = plainToInstance(ScanManagerQrAttendanceDto, { smartId: token });

@@ -27,8 +27,8 @@ export function ManagerSettingsBranchInfoHero({
   const statusBadgeClass = !rawStatus
     ? 'bg-surface text-text-secondary border-border'
     : isActive
-      ? 'bg-success-bg text-success border-success'
-      : 'bg-warning-bg text-warning border-warning';
+      ? 'bg-success-bg text-success-text border-success'
+      : 'bg-warning-bg text-warning-text border-warning';
 
   return (
     <div
@@ -49,7 +49,7 @@ export function ManagerSettingsBranchInfoHero({
               />
             </div>
           ) : (
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-warning-bg border border-warning text-warning flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-warning-bg border border-warning text-warning-text flex items-center justify-center shrink-0 shadow-md">
               <Building size={24} />
             </div>
           )}
@@ -70,15 +70,15 @@ export function ManagerSettingsBranchInfoHero({
                 type="button"
                 data-testid="manager_settings_branch_info-btn-copy-code-hero"
                 onClick={() => onCopy(branchData.branchCode, tUi('branch_code'), 'hero_code')}
-                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-warning-bg hover:opacity-80 text-warning font-mono font-semibold border border-warning motion-safe:transition-colors cursor-pointer"
+                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-warning-bg hover:opacity-80 text-warning-text font-mono font-semibold border border-warning motion-safe:transition-colors cursor-pointer"
                 title={tUi('copy_code')}
               >
-                <Hash size={12} className="text-warning" />
+                <Hash size={12} className="text-warning-text" />
                 <span>{branchData.branchCode || '—'}</span>
                 {copiedKey === 'hero_code' ? (
-                  <Check size={12} className="text-success ml-0.5" />
+                  <Check size={12} className="text-success-text ml-0.5" />
                 ) : (
-                  <Copy size={12} className="text-warning ml-0.5" />
+                  <Copy size={12} className="text-warning-text ml-0.5" />
                 )}
               </button>
 
@@ -96,10 +96,10 @@ export function ManagerSettingsBranchInfoHero({
                 type="button"
                 data-testid="manager_settings_branch_info-hero-btn-wifi"
                 onClick={onOpenWifiModal}
-                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-info-bg hover:opacity-80 text-info font-medium border border-info motion-safe:transition-all cursor-pointer"
+                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-info-bg hover:opacity-80 text-info-text font-medium border border-info motion-safe:transition-all cursor-pointer"
                 title={tUi('open_wifi_standee_title')}
               >
-                <Wifi size={12} className="text-info" />
+                <Wifi size={12} className="text-info-text" />
                 <span>{tUi('wifi_standee_qr')}</span>
               </button>
             </div>

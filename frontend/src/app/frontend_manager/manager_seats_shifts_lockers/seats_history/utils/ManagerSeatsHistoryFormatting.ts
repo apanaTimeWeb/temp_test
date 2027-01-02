@@ -1,4 +1,5 @@
-/** Local ISO date formatting, typed seats-history API error, and localized error-key mapping. */
+/** Local/IST ISO date formatting, typed seats-history API error, and safe 4xx error mapping. */
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { StatusCodes } from 'http-status-codes';
 
 export class SeatsHistoryApiError extends Error {
@@ -19,6 +20,39 @@ export function formatHistoryLocalIsoDate(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business date bounds. */
+export function formatHistoryIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
+}
+
+/** True only for client-actionable 4xx responses (excludes 401, 5xx, and schema errors). */
+export function isHistoryActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  if (typeof statusCode !== 'number') return false;
+  if (statusCode < StatusCodes.BAD_REQUEST || statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return false;
+  if (statusCode === StatusCodes.UNAUTHORIZED) return false;
+  const code = (errorCode ?? '').toUpperCase();
+  if (code === 'INVALID_RESPONSE_SCHEMA') return false;
+  return true;
+}
+
+/** Returns a safe backend message only for actionable 4xx responses, else the localized fallback. */
+export function resolveSafeHistoryErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isHistoryActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
 }
 
 export type HistoryErrorKey =

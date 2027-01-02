@@ -163,7 +163,7 @@ export function ManagerMembersDirectoryProfileSection({
     : { container: 'bg-card border-border text-primary-text', icon: <CheckCircle size={13} aria-hidden="true" /> };
 
   return (
-    <section className="motion-safe:transition-all motion-safe:duration-base w-full max-w-full min-w-0" aria-labelledby="manager-members-profile-title">
+    <section className="motion-safe:transition-all motion-safe:duration-200 w-full max-w-full min-w-0" aria-labelledby="manager-members-profile-title">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-border pb-4">
         <h2 id="manager-members-profile-title" className="text-xl font-bold text-primary-text">{tManagerUi('search_view_profile')}</h2>
         {onBack && (

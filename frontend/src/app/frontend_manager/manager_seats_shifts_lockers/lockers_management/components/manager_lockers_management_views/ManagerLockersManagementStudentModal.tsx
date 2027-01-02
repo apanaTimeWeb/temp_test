@@ -67,12 +67,12 @@ export function ManagerLockersManagementStudentModal({
                 <span
                   className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                     isPlanExpired
-                      ? 'bg-warning-bg text-warning border border-warning'
+                      ? 'bg-warning-bg text-warning-text border border-warning'
                       : isOccupied
-                      ? 'bg-danger-bg text-danger'
+                      ? 'bg-danger-bg text-danger-text'
                       : locker.status === 'Free'
-                      ? 'bg-success-subtle text-success'
-                      : 'bg-warning-subtle text-warning'
+                      ? 'bg-success-subtle text-success-text'
+                      : 'bg-warning-subtle text-warning-text'
                   }`}
                 >
                   {isPlanExpired ? 'Plan Expired' : locker.status}
@@ -95,11 +95,11 @@ export function ManagerLockersManagementStudentModal({
 
         {/* Plan Overdue Warning */}
         {isPlanExpired && (
-          <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning text-xs flex items-start gap-2.5">
-            <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" />
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning-text text-xs flex items-start gap-2.5">
+            <AlertTriangle size={16} className="text-warning-text shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Student Seat Plan Ended without Key Return</p>
-              <p className="text-xs text-warning mt-0.5">
+              <p className="text-xs text-warning-text mt-0.5">
                 Seat plan expired on <strong>{locker.expiryDate}</strong>. Physical key <strong>{keyTag}</strong> has not been handed over.
               </p>
             </div>
@@ -144,7 +144,7 @@ export function ManagerLockersManagementStudentModal({
                   <ShieldCheck size={13} />
                   <span>Held Security Deposit</span>
                 </div>
-                <div className="font-semibold text-success">
+                <div className="font-semibold text-success-text">
                   {depositAmount !== null ? formatManagerLockerInr(depositAmount, true) : '—'}
                 </div>
               </div>
@@ -154,7 +154,7 @@ export function ManagerLockersManagementStudentModal({
                   <User size={13} />
                   <span>Seat Plan Tenure</span>
                 </div>
-                <div className={`font-semibold ${isPlanExpired ? 'text-warning' : 'text-text-primary'}`}>
+                <div className={`font-semibold ${isPlanExpired ? 'text-warning-text' : 'text-text-primary'}`}>
                   {locker.expiryDate || '—'}
                 </div>
               </div>
@@ -162,7 +162,7 @@ export function ManagerLockersManagementStudentModal({
 
             {/* Lost key report indicator if already flagged */}
             {locker.lostKeyReported && (
-              <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger text-xs flex items-center justify-between">
+              <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger-text text-xs flex items-center justify-between">
                 <span>🚨 Lost Key Fine Recorded:</span>
                 <strong className="font-mono">
                   {locker.lostKeyFine && locker.lostKeyFine > 0 ? `${formatManagerLockerInr(locker.lostKeyFine, true)} Penalty` : 'Recorded'}
@@ -180,7 +180,7 @@ export function ManagerLockersManagementStudentModal({
                     onClose();
                     onReportLostKey(locker);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-danger text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-danger text-danger-text hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
                   title="Report Lost Key & Apply Fine"
                 >
                   <KeyRound size={13} />

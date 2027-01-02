@@ -13,7 +13,7 @@ import type {
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
 
 const DEFAULT_PLATFORM_PASSWORD_POLICY: ManagerPasswordPolicyRuleDomain = {
-  minLength: 8,
+  minLength: 12,
   requireUpper: true,
   requireLower: true,
   requireNumbers: true,
@@ -39,7 +39,7 @@ export async function readPlatformPasswordPolicy(manager: EntityManager): Promis
     const row = rows[0];
     if (!row) return DEFAULT_PLATFORM_PASSWORD_POLICY;
     return {
-      minLength: Math.min(128, Math.max(8, Number(row.length ?? 8))),
+      minLength: Math.min(128, Math.max(8, Number(row.length ?? 12))),
       requireUpper: row.upper !== false,
       requireLower: row.require_lowercase !== false,
       requireNumbers: row.require_numbers !== false,

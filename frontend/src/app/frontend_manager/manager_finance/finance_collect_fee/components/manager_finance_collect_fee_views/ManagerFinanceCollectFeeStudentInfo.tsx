@@ -53,8 +53,12 @@ export default function ManagerFinanceCollectFeeStudentInfo({
               </span>
             </div>
             <div className="fin-cell-subtext text-xs text-text-secondary mt-0.5">
-              {maskManagerCollectFeePhone(selectedStudent.phone)} · {selectedStudent.plan} · {selectedStudent.shift} Shift (Seat:{' '}
-              {selectedStudent.seat})
+              {[
+                maskManagerCollectFeePhone(selectedStudent.phone),
+                selectedStudent.plan || null,
+                selectedStudent.shift ? `${selectedStudent.shift} Shift` : null,
+                selectedStudent.seat ? `(Seat: ${selectedStudent.seat})` : null,
+              ].filter(Boolean).join(' · ')}
             </div>
             <div className="text-xs text-text-secondary mt-0.5">
               Current Validity: <span className="font-medium text-text-primary">{selectedStudent.validUpto}</span>
@@ -84,9 +88,9 @@ export default function ManagerFinanceCollectFeeStudentInfo({
       )}
 
       {selectedStudent.dueAmount > 0 ? (
-        <div className="p-3 rounded-lg border border-danger bg-danger space-y-2">
+        <div className="p-3 rounded-lg border border-danger bg-danger-bg space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-danger flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-danger-text flex items-center gap-1.5">
               <AlertTriangle size={14} />
               <span>
                 {dueAmountText} {formatCurrency(selectedStudent.dueAmount)}

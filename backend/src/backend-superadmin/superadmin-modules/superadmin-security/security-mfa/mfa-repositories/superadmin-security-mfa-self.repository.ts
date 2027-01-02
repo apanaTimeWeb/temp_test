@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Personal TOTP 2FA setup/verify/disable state machine for SuperAdmin accounts synced with public.users and public.user_mfa_enrollments.
 // FLOW: SuperadminSecurityMfaSelfController -> SuperadminSecurityMfaSelfRepository -> PostgreSQL
 
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { decryptMfaSecret, encryptMfaSecret } from '@/core/identity/helpers/core-mfa-cipher.helper.js';
 import { buildTotpOtpAuthUri, generateTotpSecret, verifyTotpCode } from '@/core/identity/helpers/core-totp.helper.js';
+import { hashMfaRecoveryCode } from '@/core/security/core-totp.helper.js';
 import { SuperadminSecurityMfaInternalException, SuperadminSecurityMfaValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-exceptions/superadmin-security-mfa-exceptions.js';
 
 import type { DataSource } from 'typeorm';
@@ -27,7 +28,7 @@ function unprotectSecret(stored: string): string {
 }
 
 function hashBackupCode(code: string): string {
-  return createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+  return hashMfaRecoveryCode(code);
 }
 
 function generateBackupCodes(): string[] {

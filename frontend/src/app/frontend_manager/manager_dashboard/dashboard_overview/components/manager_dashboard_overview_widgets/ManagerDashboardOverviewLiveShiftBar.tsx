@@ -39,7 +39,7 @@ export function ManagerDashboardOverviewLiveShiftBar({
   return (
     <section
       aria-label={tManagerUi('current_shift')}
-      className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-card motion-safe:transition-all motion-safe:duration-base"
+      className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-card motion-safe:transition-all motion-safe:duration-200"
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">

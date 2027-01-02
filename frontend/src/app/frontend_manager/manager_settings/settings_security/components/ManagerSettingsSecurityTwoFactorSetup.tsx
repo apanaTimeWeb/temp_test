@@ -98,7 +98,7 @@ export function ManagerSettingsSecurityTwoFactorSetup({
                 required
               />
               {verificationError && (
-                <p id="twoFactorCode-error" role="alert" className="text-xs text-danger mt-1">{verificationError}</p>
+                <p id="twoFactorCode-error" role="alert" className="text-xs text-danger-text mt-1">{verificationError}</p>
               )}
             </div>
 

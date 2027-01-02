@@ -102,7 +102,7 @@ export function buildManagerSeatsHistoryColumns(
         const formatted = formatHistoryDate(rawTill, params.data?.status);
         return (
           <span
-            className={isInverted ? 'text-warning font-medium' : undefined}
+            className={isInverted ? 'text-warning-text font-medium' : undefined}
             title={isInverted ? 'Date drift: release date precedes start date in history record' : undefined}
           >
             {formatted}
@@ -120,7 +120,7 @@ export function buildManagerSeatsHistoryColumns(
         if (isInverted) {
           return (
             <span
-              className="text-warning font-mono text-xs"
+              className="text-warning-text font-mono text-xs"
               title="Invalid historical date order (release date precedes start date)"
             >
               —
@@ -152,11 +152,11 @@ export function buildManagerSeatsHistoryColumns(
         const lower = status.toLowerCase();
         const badgeCls =
           lower === 'active'
-            ? 'bg-success-bg text-success border border-success'
+            ? 'bg-success-bg text-success-text border border-success'
             : lower === 'completed'
-              ? 'bg-info-bg text-info border border-info'
+              ? 'bg-info-bg text-info-text border border-info'
               : lower === 'expired' || lower === 'suspended'
-                ? 'bg-danger-bg text-danger border border-danger'
+                ? 'bg-danger-bg text-danger-text border border-danger'
                 : 'bg-surface text-text-secondary border border-border';
         return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeCls}`}>{status}</span>;
       },

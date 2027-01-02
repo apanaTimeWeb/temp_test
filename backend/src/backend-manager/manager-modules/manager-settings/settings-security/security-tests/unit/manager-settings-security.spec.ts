@@ -179,5 +179,11 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
       queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && !q.sql.includes('id <> $2::uuid')),
       true,
     );
+
+    // Default platform password policy fallback matches DTO/seed minLength=12
+    const fallbackPolicy = await repo.getPlatformPasswordPolicy({ query: async () => [] } as never);
+    assert.equal(fallbackPolicy.minLength, 12);
+    const nullRowPolicy = await repo.getPlatformPasswordPolicy({ query: async () => [{ length: null }] } as never);
+    assert.equal(nullRowPolicy.minLength, 12);
   });
 });

@@ -176,7 +176,8 @@ export function ManagerFinanceTrustScoresTable({
           ) : (
             paginated.map((s) => {
               const unrated = isUnratedTrustScoreStudent(s);
-              const badgeKey = unrated ? 'unrated' : s.badge;
+              const normalizedBadge = s.badge.trim().toLowerCase();
+              const badgeKey = unrated ? 'unrated' : normalizedBadge;
               const Icon = BADGE_ICON[badgeKey] || ShieldCheck;
               const gaugeLabel = unrated ? tManagerUi('unrated_history_label') : badgeText(s.badge);
               return (
@@ -187,7 +188,11 @@ export function ManagerFinanceTrustScoresTable({
                     <div className="fin-cell-subtext">{s.smartId}</div>
                   </td>
                   <td className="py-3 px-4">
-                    <span className="fin-badge fin-badge--neutral">{shiftLabels[s.shift] ?? s.shift}</span>
+                    {s.shift ? (
+                      <span className="fin-badge fin-badge--neutral">{shiftLabels[s.shift] ?? s.shift}</span>
+                    ) : (
+                      <span className="fin-text-muted">—</span>
+                    )}
                   </td>
                   <td className="py-3 px-4">
                     <TrustGauge score={s.trustScore} badge={s.badge} label={gaugeLabel} unrated={unrated} />

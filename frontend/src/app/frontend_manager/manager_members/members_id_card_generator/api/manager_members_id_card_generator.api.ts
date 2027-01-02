@@ -5,7 +5,7 @@ ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/schemas/ManagerMembersIdCardGeneratorSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
 import {
-  formatIdCardLocalIsoDate,
+  formatIdCardIstIsoDate,
   IdCardRequestError,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -13,11 +13,11 @@ import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
-    throw Object.assign(new Error(response.message || fallbackMessage), {
-      code: response.errorCode,
-      status: response.statusCode,
-      requestId: response.requestId,
-    });
+    throw new IdCardRequestError(
+      response.message || fallbackMessage,
+      response.statusCode,
+      response.errorCode,
+    );
   }
   return response.data;
 }
@@ -38,7 +38,7 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
               ? 'Pending'
               : 'Inactive';
   const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
-  const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? formatIdCardLocalIsoDate();
+  const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? formatIdCardIstIsoDate();
   const phoneVal = optStr(r.phone) ?? '';
   const rawPhotoUrl = optStr(r.photoUrl);
   const rawAvatar = optStr(r.avatar) ?? rawPhotoUrl;
@@ -51,10 +51,10 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
     smartId: String(r.smartId ?? r.memberCode ?? r.id ?? ''),
     name: String(r.name ?? ''),
     phone: phoneVal,
-    shift: String(r.shift ?? r.shiftName ?? 'Unassigned'),
-    seat: String(r.seat ?? r.seatCode ?? 'Unassigned'),
+    shift: optStr(r.shift) ?? optStr(r.shiftName) ?? '',
+    seat: optStr(r.seat) ?? optStr(r.seatCode) ?? '',
     status,
-    plan: String(r.plan ?? r.planName ?? r.type ?? 'Standard'),
+    plan: optStr(r.plan) ?? optStr(r.planName) ?? optStr(r.type) ?? '',
     dueMinor: typeof r.dueMinor === 'number' ? Math.trunc(r.dueMinor) : 0,
     currency: String(r.currency ?? 'INR'),
     joined: joinedVal,

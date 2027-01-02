@@ -46,7 +46,7 @@ export function resolveExpensesErrorMessage(
       error.statusCode === MANAGER_EXPENSES_HTTP_STATUS.FORBIDDEN ||
       error.errorCode === MANAGER_EXPENSES_ERROR_CODES.FORBIDDEN
     ) {
-      return tErrors('FORBIDDEN');
+      return resolveSafeApiErrorMessage(error.safeDetail, error.statusCode, tErrors('FORBIDDEN'));
     }
     if (error.errorCode === MANAGER_EXPENSES_ERROR_CODES.TIMEOUT) {
       return tErrors('TIMEOUT');

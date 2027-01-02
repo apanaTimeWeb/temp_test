@@ -46,7 +46,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
             <span>Ledger</span>
             <ExternalLink size={10} />
           </a>
-          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
+          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success">
             No Held Deposit
           </span>
         </div>
@@ -58,13 +58,13 @@ export function ManagerMembersDirectoryDepositClearanceCard({
     <div className="p-3.5 rounded-xl bg-warning-bg border border-warning space-y-3" data-testid="held-deposit-clearance-box">
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-start gap-2.5">
-          <ShieldAlert size={18} className="text-warning shrink-0 mt-0.5" />
+          <ShieldAlert size={18} className="text-warning-text shrink-0 mt-0.5" />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-warning">
+              <span className="text-xs font-bold text-warning-text">
                 {`Active Security Deposit Held: ${formatDirectoryInrRupees(depositInfo.amount)}`}
               </span>
-              <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning">
+              <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
                 Pending Settlement
               </span>
             </div>
@@ -77,7 +77,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
           href={getDepositSettlementFinanceUrl(member.name, member.phone)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-warning-bg text-warning hover:opacity-90 border border-warning motion-safe:transition-colors shrink-0"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-warning-bg text-warning-text hover:opacity-90 border border-warning motion-safe:transition-colors shrink-0"
           title="Open Finance Security Deposits desk in new tab"
         >
           <span>Settle Deposit ↗</span>

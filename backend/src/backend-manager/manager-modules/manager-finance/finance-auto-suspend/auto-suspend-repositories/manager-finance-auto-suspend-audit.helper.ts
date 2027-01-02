@@ -21,7 +21,7 @@ export function buildAutoSuspendSelect(datePlaceholder: string, reasonExpr: stri
         FROM public.admin_shifts sh2
        WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
          AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
-    ), sh.name, 'Full Day') AS shift,
+    ), sh.name, '') AS shift,
     (SELECT MAX(p.payment_date)::text
        FROM public.admin_payments p
       WHERE p.library_id = m.library_id

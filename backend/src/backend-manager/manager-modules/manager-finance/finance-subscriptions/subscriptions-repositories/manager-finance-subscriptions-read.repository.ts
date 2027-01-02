@@ -75,7 +75,7 @@ export class ManagerFinanceSubscriptionsReadRepository {
       const shiftTokens = filters.shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
       if (shiftTokens.length > 0) {
         params.push(shiftTokens);
-        where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = ANY($${params.length}::text[])`;
+        where += ` AND LOWER(COALESCE(sh.name, '')) = ANY($${params.length}::text[])`;
       }
     }
     if (filters.search) {

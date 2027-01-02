@@ -5,7 +5,7 @@ import { useManagerCollectFeeFormatting } from '@/app/frontend_manager/manager_f
 import type { ManagerFinanceCollectFeeReceiptPreviewProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
-import { formatCollectFeeLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
+import { formatCollectFeeIstIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { formatCollectFeeInr, maskManagerCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { getCurrentUser } from '@/lib/auth';
 import { AlertCircle, BookOpen, CheckCircle, Loader2, MessageSquare, X } from 'lucide-react';
@@ -52,7 +52,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
       return;
     }
     const formattedTotal = total > 0 ? formatCurrency(toMinorUnits(total)) : formatCollectFeeInr(0);
-    const activeDate = paymentDate ? formatDate(paymentDate) : formatDate(new Date().toISOString());
+    const activeDate = paymentDate ? formatDate(paymentDate) : formatDate(formatCollectFeeIstIsoDate(new Date()));
     const rawMessage = tManagerUi('wa_receipt_message', {
       name: selectedStudent.name,
       receiptNumber: displayReceiptNumber,
@@ -105,7 +105,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             </div>
             <div className="space-y-2.5 text-left mb-6 text-xs">
               {[
-                { label: tManagerUi('date'), value: paymentDate ? formatDate(paymentDate) : formatDate(formatCollectFeeLocalIsoDate(new Date())) },
+                { label: tManagerUi('date'), value: paymentDate ? formatDate(paymentDate) : formatDate(formatCollectFeeIstIsoDate(new Date())) },
                 { label: tManagerUi('student'), value: selectedStudent?.name || '—' },
                 { label: tManagerUi('smart_id'), value: selectedStudent?.smartId || '—' },
                 { label: tManagerUi('phone_label'), value: selectedStudent ? maskManagerCollectFeePhone(selectedStudent.phone) : '—' },
@@ -150,7 +150,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             ) : null}
             <button
               type="button"
-              className={`fin-receipt-paid-badge w-full border-0 motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`fin-receipt-paid-badge w-full border-0 motion-safe:transition-all motion-safe:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 isDisabled ? 'fin-receipt-paid-badge--disabled cursor-not-allowed' : 'bg-success text-on-success cursor-pointer'
               }`}
               data-testid="manager-finance-collect-submit"

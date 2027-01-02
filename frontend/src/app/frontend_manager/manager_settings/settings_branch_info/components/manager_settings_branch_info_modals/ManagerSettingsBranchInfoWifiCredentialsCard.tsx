@@ -74,8 +74,9 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
             <button
               type="button"
               data-testid="manager_settings_branch_info-modal-btn-copy-ssid"
+              disabled={!ssid.trim()}
               onClick={() => onCopy(ssid, tUi('wifi_ssid'), 'modal_ssid')}
-              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer shrink-0"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
               title={tUi('copy_ssid')}
               aria-label={tUi('copy_ssid')}
             >
@@ -98,8 +99,9 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
               <button
                 type="button"
                 data-testid="manager_settings_branch_info-modal-btn-toggle-password"
+                disabled={!password}
                 onClick={() => setShowPassword(!showPassword)}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title={showPassword ? tUi('hide_password') : tUi('show_password')}
                 aria-label={showPassword ? tUi('hide_password') : tUi('show_password')}
               >
@@ -108,8 +110,9 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
               <button
                 type="button"
                 data-testid="manager_settings_branch_info-modal-btn-copy-password"
+                disabled={!password}
                 onClick={() => onCopy(password, tUi('wifi_password'), 'modal_pwd')}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title={tUi('copy_password')}
                 aria-label={tUi('copy_password')}
               >

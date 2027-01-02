@@ -40,6 +40,15 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
+function getCurrentIstYearMonth(): { year: number; monthIndex: number } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(new Date()).split('-');
+  return { year: Number(parts[0]), monthIndex: Number(parts[1]) - 1 };
+}
+
 export function calculateBillingCycleInfo(startYearMonth: string, durationMonths = 1): BillingPeriodCalculation {
   let year: number;
   let monthIndex: number;
@@ -49,9 +58,9 @@ export function calculateBillingCycleInfo(startYearMonth: string, durationMonths
     year = Number(parts[0]);
     monthIndex = Number(parts[1]) - 1;
   } else {
-    const now = new Date();
-    year = now.getFullYear();
-    monthIndex = now.getMonth();
+    const ist = getCurrentIstYearMonth();
+    year = ist.year;
+    monthIndex = ist.monthIndex;
   }
 
   const numMonths = Math.max(1, Math.min(36, Number(durationMonths) || 1));
@@ -86,10 +95,10 @@ export function calculateBillingCycleInfo(startYearMonth: string, durationMonths
 
 export function getAvailableBillingMonths(count = 6): Array<{ id: string; label: string }> {
   const result: Array<{ id: string; label: string }> = [];
-  const now = new Date();
+  const ist = getCurrentIstYearMonth();
 
   // 1 month past (for backlog)
-  const pastDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const pastDate = new Date(ist.year, ist.monthIndex - 1, 1);
   const pastKey = `${pastDate.getFullYear()}-${String(pastDate.getMonth() + 1).padStart(2, '0')}`;
   result.push({
     id: pastKey,
@@ -98,7 +107,7 @@ export function getAvailableBillingMonths(count = 6): Array<{ id: string; label:
 
   // current month and future months
   for (let i = 0; i < count; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const d = new Date(ist.year, ist.monthIndex + i, 1);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const name = `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
     const tag = i === 0 ? ' (Current Month)' : i === 1 ? ' (Next Month)' : '';

@@ -176,10 +176,10 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
   ): Promise<ManagerSeatMatrixItemDomain> {
     if (scopedBranchId) await assertBranchBelongsToLibrary(manager, libraryId, scopedBranchId);
     const memberRows = (await manager.query(
-      `SELECT id, branch_id, seat_id, locker_id, shift_id, status::text AS status, phone, expiry_date::text AS expiry_date
+      `SELECT id, branch_id, seat_id, locker_id, shift_id, COALESCE(additional_shift_ids, ARRAY[]::uuid[])::text[] AS extra_ids, status::text AS status, phone, expiry_date::text AS expiry_date
          FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, dto.memberId],
-    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null; status?: string; phone?: string | null; expiry_date?: string | null }>;
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null; extra_ids?: string[] | null; status?: string; phone?: string | null; expiry_date?: string | null }>;
     const member = memberRows[0];
     if (!member) throw new ManagerSeatsMatrixNotFoundException('Member not found');
     if (scopedBranchId && member.branch_id !== scopedBranchId) throw new ManagerSeatsMatrixForbiddenException('Member belongs to a different branch');
@@ -221,10 +221,14 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
         for (const [x1, x2] of segs(s1, e1)) for (const [y1, y2] of segs(s2, e2)) if (x1 < y2 && y1 < x2) return true;
         return false;
       };
-      const reqShiftRows = (await manager.query(`SELECT name, start_time, end_time FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`, [libraryId, effectiveBranchId, effectiveShiftId])) as Array<{ name?: string; start_time?: string | null; end_time?: string | null }>;
+      const reqShiftIds = Array.from(new Set([effectiveShiftId, ...(member.extra_ids ?? [])].filter(Boolean) as string[]));
+      const reqShiftMetaRows = (await manager.query(
+        `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+        [libraryId, effectiveBranchId, reqShiftIds],
+      )) as Array<{ id: string; name?: string; start_time?: string | null; end_time?: string | null }>;
       const isFullDayName = (n?: string | null) => /\bfull[\s_-]*day\b/i.test(String(n ?? ''));
-      const reqShift = reqShiftRows[0];
-      const reqIsFullDay = isFullDayName(reqShift?.name);
+      const reqHasFullDay = reqShiftMetaRows.some((r) => isFullDayName(r.name));
+      const reqIdSet = new Set(reqShiftIds.map((x) => x.toLowerCase()));
       const occRows = (await manager.query(
         `SELECT m.id, m.shift_id::text AS shift_id, COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])::text[] AS extra_ids, sh.name AS shift_name, sh.start_time, sh.end_time
            FROM public.admin_members m
@@ -246,7 +250,7 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       const occShiftMap = new Map(occShiftMetaRows.map((s) => [s.id.toLowerCase(), s]));
       for (const occ of occRows) {
         const occIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean).map((x) => String(x).toLowerCase()));
-        if (reqIsFullDay || occIds.has(effectiveShiftId.toLowerCase())) {
+        if (reqHasFullDay || Array.from(reqIdSet).some((rid) => occIds.has(rid))) {
           throw new ManagerSeatsMatrixConflictException('Target seat is already occupied for the chosen shift');
         }
         for (const occShiftId of occIds) {
@@ -254,7 +258,7 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
           const occName = meta?.name ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.shift_name : null);
           const occStart = meta?.start_time ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.start_time : null);
           const occEnd = meta?.end_time ?? (occShiftId === occ.shift_id?.toLowerCase() ? occ.end_time : null);
-          if (isFullDayName(occName) || rangesOverlap(reqShift?.start_time, reqShift?.end_time, occStart, occEnd)) {
+          if (isFullDayName(occName) || reqShiftMetaRows.some((rs) => rangesOverlap(rs.start_time, rs.end_time, occStart, occEnd))) {
             throw new ManagerSeatsMatrixConflictException('Target seat is already occupied for the chosen shift');
           }
         }
@@ -280,7 +284,7 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
               duration_days = CASE WHEN $4::date >= occupied_from THEN GREATEST(0, ($4::date - occupied_from)) ELSE 0 END,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid
-          AND (member_id = $3::uuid OR (seat_id = $5::uuid AND ($6::uuid IS NULL OR shift_id = $6::uuid)))
+          AND (member_id = $3::uuid OR (seat_id = $5::uuid AND $6::uuid IS NOT NULL AND shift_id = $6::uuid))
           AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
       [libraryId, effectiveBranchId, member.id, businessDate, dto.seatId, effectiveShiftId],
     );

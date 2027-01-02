@@ -36,7 +36,12 @@ function buildFailure<T>(errorCode: string, statusCode: number, requestId: strin
 
 function normalizeThrownError<T>(error: unknown): ApiResponse<T> {
   if (error instanceof ApiResponseError) {
-    return buildFailure<T>(error.errorCode ?? MANAGER_EXPENSES_ERROR_CODES.REQUEST_FAILED, error.statusCode ?? 0, error.requestId ?? '', '');
+    return buildFailure<T>(
+      error.errorCode ?? MANAGER_EXPENSES_ERROR_CODES.REQUEST_FAILED,
+      error.statusCode ?? 0,
+      error.requestId ?? '',
+      error.message || '',
+    );
   }
   const isAbort = error instanceof Error && error.name === 'AbortError';
   return buildFailure<T>(isAbort ? MANAGER_EXPENSES_ERROR_CODES.TIMEOUT : MANAGER_EXPENSES_ERROR_CODES.NETWORK_ERROR, 0, '');

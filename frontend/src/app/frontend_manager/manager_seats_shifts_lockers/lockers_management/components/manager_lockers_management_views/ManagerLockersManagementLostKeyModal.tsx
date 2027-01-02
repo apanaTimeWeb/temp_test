@@ -79,7 +79,7 @@ export function ManagerLockersManagementLostKeyModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-danger-bg text-danger flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-danger-bg text-danger-text flex items-center justify-center shrink-0">
               <KeyRound size={20} />
             </div>
             <div>
@@ -102,11 +102,11 @@ export function ManagerLockersManagementLostKeyModal({
         </div>
 
         {/* Warning Banner */}
-        <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning text-xs flex items-start gap-2.5">
-          <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" />
+        <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning-text text-xs flex items-start gap-2.5">
+          <AlertTriangle size={16} className="text-warning-text shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Student Seat / Plan Ended without Key Return</p>
-            <p className="text-xs text-warning mt-0.5">
+            <p className="text-xs text-warning-text mt-0.5">
               Physical key <strong>{keyTag}</strong> was not deposited by <strong>{locker.assignedTo}</strong> ({locker.studentId || 'LIB'}). A standard replacement fine will be levied.
             </p>
           </div>
@@ -128,7 +128,7 @@ export function ManagerLockersManagementLostKeyModal({
           </div>
           <div>
             <span className="text-xs text-text-secondary uppercase font-semibold block">Escrow Deposit</span>
-            <span className="font-bold text-success">{depositHeld !== null ? formatManagerLockerInr(depositHeld, true) : 'Not configured'}</span>
+            <span className="font-bold text-success-text">{depositHeld !== null ? formatManagerLockerInr(depositHeld, true) : 'Not configured'}</span>
           </div>
         </div>
 

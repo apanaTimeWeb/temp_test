@@ -58,8 +58,8 @@ export class ManagerMembersAlumniRepository {
         `SELECT COALESCE(SUM(GREATEST(amount_minor - waived_minor - COALESCE(paid_minor, 0), 0)), 0)::bigint::text AS unpaid_fine_minor
            FROM public.manager_fines
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-            AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL`,
-        [libraryId, member.branch_id, member.id],
+            AND currency = $4 AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL`,
+        [libraryId, member.branch_id, member.id, member.currency || 'INR'],
       )) as Array<{ unpaid_fine_minor?: string }>;
       const unpaidFineMinor = BigInt(fineRows[0]?.unpaid_fine_minor ?? '0');
       if (BigInt(member.due_fee_minor || '0') > 0n || unpaidFineMinor > 0n) {

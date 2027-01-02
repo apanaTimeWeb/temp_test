@@ -7,6 +7,10 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
 import { MANAGER_ACCOUNTS_EXPENSES_API } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/config/manager_accounts_expenses.url_config';
 import { MANAGER_ACCOUNTS_EXPENSES_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/mocks/scenarios/manager_accounts_expenses.scenarios';
+import {
+  ExpensesDomainError,
+  resolveExpensesErrorMessage,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesErrorHelpers';
 import * as apiModule from '@/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -60,20 +64,24 @@ describe('manager_accounts_expenses.api contracts', () => {
     }
   });
 
-  it('normalizes thrown ApiResponseError without uncaught rejection', async () => {
+  it('normalizes thrown ApiResponseError without uncaught rejection and preserves 4xx message', async () => {
     mockApiFetch.mockRejectedValueOnce(
-      new apiModule.ApiResponseError('Unauthorized', {
-        errorCode: 'UNAUTHORIZED',
-        statusCode: 401,
-        requestId: 'req-401',
+      new apiModule.ApiResponseError('Only the creator or an admin may delete this pending expense.', {
+        errorCode: 'ACCOUNTING.EXPENSE.FORBIDDEN',
+        statusCode: 403,
+        requestId: 'req-403',
       }),
     );
 
     const res = await fetchManagerExpenses();
     expect(res.success).toBe(false);
     if (!res.success) {
-      expect(res.statusCode).toBe(401);
-      expect(res.errorCode).toBe('UNAUTHORIZED');
+      expect(res.statusCode).toBe(403);
+      expect(res.errorCode).toBe('ACCOUNTING.EXPENSE.FORBIDDEN');
+      expect(res.message).toBe('Only the creator or an admin may delete this pending expense.');
+      expect(
+        resolveExpensesErrorMessage(new ExpensesDomainError(res.errorCode, res.statusCode, res.message), (k) => `ERR:${k}`),
+      ).toBe('Only the creator or an admin may delete this pending expense.');
     }
   });
 

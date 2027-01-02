@@ -270,4 +270,54 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
     assert.equal(res.statusCode, 201);
   });
+
+  it('blocks deposit-only admission on APPROVED settled day, missing promiseDueDate on spoofed dueFeeMinor, and zero-discount coupon burn', async () => {
+    const repo = new ManagerMembersNewAdmissionRepository();
+    const baseDb = (opts: { lockedDay?: boolean; couponDiscount?: number }) => makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+      if (sql.includes('FROM public.admin_members') && sql.includes('phone')) return [];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ id: BRANCH_A, name: 'Main Branch', ok: 1 }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, name: 'Morning', monthly_price_minor: '0' }];
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
+      if (sql.includes('FROM public.admin_daily_settlements')) return opts.lockedDay ? [{ id: 'day-1' }] : [];
+      if (sql.includes('FROM public.admin_coupons')) {
+        return [{ id: COUPON_ID, code: 'ZERO', discount_type: 'FLAT', discount_value: opts.couponDiscount ?? 0, currency: 'INR', used_count: 0, max_uses: 10, valid_until: '2027-01-01', branch_applicability: 'all', status: 'ACTIVE', is_expired: false }];
+      }
+      return [];
+    });
+
+    // 1. Repository-level defense-in-depth: pending due without promiseDueDate must throw even if service check is bypassed.
+    await assert.rejects(
+      () => repo.admitMember(baseDb({}).em, LIB_ID, {
+        branchId: BRANCH_A, fullName: 'Underpaid', phone: '9876543221',
+        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+        amountPaidMinor: 40000, dueFeeMinor: 60000, paymentMode: 'cash',
+      }, undefined, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }, '2026-12-21'),
+      /Promise due date is required/i,
+    );
+
+    // 2. Deposit-only admission (paid=0, deposit>0) on APPROVED settled day must throw 409.
+    await assert.rejects(
+      () => new ManagerMembersNewAdmissionService(baseDb({ lockedDay: true }).ds, repo, ALLOW_QUOTA).admitMember(LIB_ID, {
+        branchId: BRANCH_A, fullName: 'DepLocked', phone: '9876543222',
+        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+        amountPaidMinor: 0, dueFeeMinor: 100000, promiseDueDate: '2026-12-28', securityDepositMinor: 50000, paymentMode: 'cash',
+      }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
+      ManagerNewAdmissionConflictException,
+    );
+
+    // 3. Zero-discount coupon must be rejected before incrementing used_count.
+    const zeroCouponDb = baseDb({ couponDiscount: 0 });
+    await assert.rejects(
+      () => new ManagerMembersNewAdmissionService(zeroCouponDb.ds, repo, ALLOW_QUOTA).admitMember(LIB_ID, {
+        branchId: BRANCH_A, fullName: 'ZeroCoupon', phone: '9876543223',
+        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+        amountPaidMinor: 100000, couponId: COUPON_ID, couponCode: 'ZERO', discountMinor: 0, paymentMode: 'cash',
+      }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
+      /does not apply any discount/i,
+    );
+    assert.equal(zeroCouponDb.calls.some((c) => c.sql.includes('UPDATE public.admin_coupons')), false);
+  });
 });

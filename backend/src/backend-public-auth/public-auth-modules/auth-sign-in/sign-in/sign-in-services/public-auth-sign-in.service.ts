@@ -478,11 +478,23 @@ export class PublicAuthSignInService {
 
       if (dto.isRecoveryCode) {
         const consumed = consumeMfaRecoveryCode(dto.code, user.mfaRecoveryCodesHashes ?? []);
-        if (!consumed.matched) {
+        let matched = consumed.matched;
+        let matchedHash = consumed.matchedHash;
+        if (matched) {
+          await this.writeRepository.updateMfaRecoveryCodes(manager, user.id, consumed.remainingHashes);
+        } else if (typeof this.readRepository.findUnusedMfaBackupCodeHashes === 'function') {
+          const tableHashes = await this.readRepository.findUnusedMfaBackupCodeHashes(manager, user.id);
+          const tableConsumed = consumeMfaRecoveryCode(dto.code, tableHashes);
+          matched = tableConsumed.matched;
+          matchedHash = tableConsumed.matchedHash;
+        }
+        if (!matched) {
           mfaFailureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, maskedEmail: maskAttemptedEmail(user.email), reason: 'MFA_INVALID_RECOVERY_CODE', error: new PublicAuthSignInInvalidCredentialsException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
-        await this.writeRepository.updateMfaRecoveryCodes(manager, user.id, consumed.remainingHashes);
+        if (matchedHash && typeof this.writeRepository.markMfaBackupCodeUsed === 'function') {
+          await this.writeRepository.markMfaBackupCodeUsed(manager, user.id, matchedHash);
+        }
       } else if (!verifyTotpCode(secretBase32, dto.code)) {
         mfaFailureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, maskedEmail: maskAttemptedEmail(user.email), reason: 'MFA_INVALID_TOTP', error: new PublicAuthSignInInvalidCredentialsException() };
         return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;

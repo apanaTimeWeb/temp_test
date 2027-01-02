@@ -360,7 +360,9 @@
         "open_security_deposits_title": "Open Finance Security Deposits desk in new tab",
         "settle_deposit_label": "Settle Deposit",
         "refund_deposit_now_label": "Refund Deposit Now ({amount})",
-        "keep_held_label": "Keep as Held (Pending Settlement)"
+        "keep_held_label": "Keep as Held (Pending Settlement)",
+        "pending_dues_warning": "Warning: Member has pending dues/fines ({amount}). Collect dues in Finance to close their account cleanly.",
+        "pending_dues_clearance_alert": "Pending dues/fines of {amount} detected. Collect or settle dues in Finance before issuing a deposit refund."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

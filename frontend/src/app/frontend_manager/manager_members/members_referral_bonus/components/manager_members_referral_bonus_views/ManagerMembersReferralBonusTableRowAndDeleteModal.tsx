@@ -3,6 +3,7 @@
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { Calendar, CheckCircle2, Clock, Gift, Loader2, Receipt, RotateCcw, Trash2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useEffect, useRef } from 'react';
 
 export function ManagerMembersReferralBonusTableRow({
@@ -135,6 +136,7 @@ export function ManagerMembersReferralBonusDeleteModal({
   const t = useTranslations('manager.manager_referral_bonus.ui');
   const openerRef = useRef<HTMLElement | null>(null);
   const isOpen = Boolean(deleteTarget);
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerActiveSession } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import { formatSecurityLocalIsoDate } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Globe, Laptop, Loader2, LogOut, MapPin, Monitor, Search, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -22,8 +23,7 @@ function toLocalIsoDate(raw: string | null | undefined): string | null {
   const trimmed = raw.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
   const dt = new Date(trimmed);
-  if (Number.isNaN(dt.getTime())) return null;
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  return Number.isNaN(dt.getTime()) ? null : formatSecurityLocalIsoDate(dt);
 }
 
 export function ManagerSettingsSecurityActiveSessionsPanel({
@@ -50,11 +50,15 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
   useEffect(() => {
     if (!showLogoutAllModal && !confirmRevokeTarget) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) { setShowLogoutAllModal(false); setConfirmRevokeTarget(null); }
+      if (e.key === 'Escape' && !e.defaultPrevented && !isRevokingAll && !revokingId) {
+        setShowLogoutAllModal(false);
+        setConfirmRevokeTarget(null);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showLogoutAllModal, confirmRevokeTarget]);
+  }, [showLogoutAllModal, confirmRevokeTarget, isRevokingAll, revokingId]);
+  const todayIst = formatSecurityLocalIsoDate();
 
   const getDeviceIcon = (session: ManagerActiveSession) => {
     const dev = (session.device ?? '').toLowerCase();
@@ -133,7 +137,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
           <button
             type="button" data-testid="manager_settings_security-btn-logout-others"
             onClick={() => setShowLogoutAllModal(true)}
-            className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:opacity-90 text-danger cursor-pointer self-start sm:self-auto shrink-0"
+            className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:opacity-90 text-danger-text cursor-pointer self-start sm:self-auto shrink-0"
           >
             <LogOut size={13} />
             <span>{tUi('btn_logout_all_other')} ({otherSessionsCount})</span>
@@ -166,11 +170,11 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
           </div>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>From</span>
-            <input id="man-settings-security-active-sessions-pane-date-from" name="man-settings-security-active-sessions-pane-date-from" type="date" data-testid="manager_settings_security-sessions-date-from" aria-label="Filter sessions date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+            <input id="man-settings-security-active-sessions-pane-date-from" name="man-settings-security-active-sessions-pane-date-from" type="date" max={dateTo || todayIst} data-testid="manager_settings_security-sessions-date-from" aria-label="Filter sessions date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>To</span>
-            <input id="man-settings-security-active-sessions-pane-date-to" name="man-settings-security-active-sessions-pane-date-to" type="date" data-testid="manager_settings_security-sessions-date-to" aria-label="Filter sessions date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+            <input id="man-settings-security-active-sessions-pane-date-to" name="man-settings-security-active-sessions-pane-date-to" type="date" min={dateFrom || undefined} max={todayIst} data-testid="manager_settings_security-sessions-date-to" aria-label="Filter sessions date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
           </label>
           {(dateFrom || dateTo) && (
             <button type="button" data-testid="manager_settings_security-sessions-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
@@ -195,7 +199,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs sm:text-sm font-bold text-text-primary">{session.device || '—'}</span>
                       {session.isCurrent ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.5 text-xs font-bold text-success">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.5 text-xs font-bold text-success-text">
                           <CheckCircle2 size={10} />{tUi('current_device_badge')}
                         </span>
                       ) : (
@@ -215,12 +219,12 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                 </div>
                 <div className="self-end sm:self-center shrink-0">
                   {session.isCurrent ? (
-                    <span className="text-xs font-semibold text-success px-2.5 py-1 rounded-md bg-success-bg border border-success">{tUi('online_now_badge')}</span>
+                    <span className="text-xs font-semibold text-success-text px-2.5 py-1 rounded-md bg-success-bg border border-success">{tUi('online_now_badge')}</span>
                   ) : (
                     <button
                       type="button" data-testid={`manager_settings_security-btn-revoke-${session.id}`}
                       onClick={() => setConfirmRevokeTarget(session)} disabled={revokingId === session.id}
-                      className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:opacity-90 text-danger cursor-pointer disabled:opacity-50"
+                      className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:opacity-90 text-danger-text cursor-pointer disabled:opacity-50"
                     >
                       {revokingId === session.id ? <Loader2 size={12} className="motion-safe:animate-spin" /> : <LogOut size={12} />}
                       <span>{tUi('btn_revoke_session')}</span>
@@ -300,9 +304,9 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
       )}
 
       {confirmRevokeTarget && (
-        <div role="dialog" aria-modal="true" aria-label={tUi('confirm_revoke_single_title')} data-testid="manager_settings_security-revoke-single-modal" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4" onClick={() => setConfirmRevokeTarget(null)}>
+        <div role="dialog" aria-modal="true" aria-label={tUi('confirm_revoke_single_title')} data-testid="manager_settings_security-revoke-single-modal" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4" onClick={() => { if (!revokingId) setConfirmRevokeTarget(null); }}>
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2.5 text-danger"><AlertTriangle size={20} /><h4 className="text-sm font-bold text-text-primary">{tUi('confirm_revoke_single_title')}</h4></div>
+            <div className="flex items-center gap-2.5 text-danger-text"><AlertTriangle size={20} /><h4 className="text-sm font-bold text-text-primary">{tUi('confirm_revoke_single_title')}</h4></div>
             <p className="text-xs text-text-secondary">{confirmRevokeTarget.device} ({confirmRevokeTarget.ip})</p>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setConfirmRevokeTarget(null)} className="min-h-11 px-3 py-1.5 rounded-lg border border-border text-xs text-text-primary hover:bg-surface-hover cursor-pointer">{tUi('btn_cancel')}</button>
@@ -313,9 +317,9 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
       )}
 
       {showLogoutAllModal && (
-        <div role="dialog" aria-modal="true" aria-label={tUi('confirm_logout_all_title')} data-testid="manager_settings_security-logout-all-modal" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4" onClick={() => setShowLogoutAllModal(false)}>
+        <div role="dialog" aria-modal="true" aria-label={tUi('confirm_logout_all_title')} data-testid="manager_settings_security-logout-all-modal" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4" onClick={() => { if (!isRevokingAll) setShowLogoutAllModal(false); }}>
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2.5 text-danger"><AlertTriangle size={20} /><h4 className="text-sm font-bold text-text-primary">{tUi('confirm_logout_all_title')}</h4></div>
+            <div className="flex items-center gap-2.5 text-danger-text"><AlertTriangle size={20} /><h4 className="text-sm font-bold text-text-primary">{tUi('confirm_logout_all_title')}</h4></div>
             <p className="text-xs text-text-secondary">{tUi('confirm_logout_all_desc')}</p>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setShowLogoutAllModal(false)} className="min-h-11 px-3 py-1.5 rounded-lg border border-border text-xs text-text-primary hover:bg-surface-hover cursor-pointer">{tUi('btn_cancel')}</button>

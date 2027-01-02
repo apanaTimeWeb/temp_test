@@ -7,7 +7,17 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { downloadServerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
 import { createIdempotencyKey } from '@/lib/api';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { StatusCodes } from 'http-status-codes';
 import { useCallback, useRef } from 'react';
+
+function safeTransferError(res: { message?: string; statusCode?: number; errorCode?: string }, fallback: string): string {
+  const code = res.statusCode ?? 0;
+  if (code >= StatusCodes.BAD_REQUEST && code < StatusCodes.INTERNAL_SERVER_ERROR && code !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA') {
+    return resolveSafeApiErrorMessage(res.message, code, fallback);
+  }
+  return fallback;
+}
 
 interface UseRenewalsTransfersParams {
   filter: string;
@@ -45,7 +55,7 @@ export function useManagerFinanceRenewalsTransfers({
       dateTo: dateTo || undefined,
     });
     if (!res.success) {
-      setFeedbackMsg(res.message || 'CSV export failed or requires export plan entitlement.');
+      setFeedbackMsg(safeTransferError(res, 'CSV export failed or requires export plan entitlement.'));
       return;
     }
     downloadServerRenewalsCsv(res.data.filename, res.data.csv);
@@ -75,7 +85,7 @@ export function useManagerFinanceRenewalsTransfers({
     }
     const res = await importManagerRenewalsCsv(file, importKeyRef.current.key);
     if (!res.success) {
-      setFeedbackMsg(res.message || 'Bulk CSV renewal import failed.');
+      setFeedbackMsg(safeTransferError(res, 'Bulk CSV renewal import failed.'));
       return;
     }
     importKeyRef.current = null;

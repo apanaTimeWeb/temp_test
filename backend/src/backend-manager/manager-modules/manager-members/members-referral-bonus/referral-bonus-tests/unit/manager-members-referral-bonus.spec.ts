@@ -59,6 +59,8 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     assert.equal(Object.keys(MANAGERMEMBERSREFERRALBONUS_8_STATES).length, 8);
     assert.equal(createManagerMembersReferralBonusHarness().buildMeta(0, 1, 25).totalPages, 0);
     assert.equal(minorToRoundedMajorBigInt('25050'), 251n);
+    assert.equal(minorToRoundedMajorBigInt('1500', 'JPY'), 1500n);
+    assert.equal(minorToRoundedMajorBigInt('1234', 'KWD'), 1n);
     assert.equal(escapeRefCsvCell('=CMD("calc")'), `"'=CMD(""calc"")"`);
     assert.equal(escapeRefCsvCell(' \uFEFF+1+1'), `"' \uFEFF+1+1"`);
     assert.throws(() => resolveScopedRefBranch(BRANCH_B, { actorBranchId: BRANCH_A }), ManagerMembersReferralBonusForbiddenException);
@@ -169,6 +171,9 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) {
         return [{ id: REF_ID, branch_id: BRANCH_A, redeemed_minor: '0', balance_minor: '50000', currency: 'INR' }];
       }
+      if (sql.includes('FROM public.admin_staff s')) {
+        return [{ display_name: 'Priya Manager' }];
+      }
       if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
         return [];
       }
@@ -189,6 +194,8 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     );
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_referrals') && c.sql.includes('revision = revision + 1')));
     assert.ok(calls.some((c) => c.sql.includes('admin_referral_payout_vouchers_mode_enum')));
+    const voucherIns = calls.find((c) => c.sql.includes('INSERT INTO public.admin_referral_payout_vouchers'));
+    assert.equal(voucherIns?.params[7], 'Priya Manager');
     // Balanced payout journal posted in same tx (B01)
     const payoutLedger = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
     assert.ok(payoutLedger);

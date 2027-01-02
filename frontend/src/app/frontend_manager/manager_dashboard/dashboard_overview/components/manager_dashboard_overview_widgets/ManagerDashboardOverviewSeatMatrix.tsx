@@ -30,7 +30,7 @@ export function ManagerDashboardOverviewSeatMatrix({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base flex flex-col justify-between h-full">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-200 flex flex-col justify-between h-full">
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export function ManagerDashboardOverviewSeatMatrix({
                 type="button"
                 aria-label={`${tManagerUi('open_students_filtered_by_seat_named', { seat: seat.id })} (${statusLabel})`}
                 title={`${seat.id} — ${statusLabel}`}
-                className={`h-16 w-full rounded-lg flex flex-col items-center justify-center gap-1 motion-safe:transition-all motion-safe:duration-base cursor-pointer border-2 motion-safe:hover:scale-105 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${SEAT_CLASS[seat.status] || 'bg-card text-text-secondary border-border'}`}
+                className={`h-16 w-full rounded-lg flex flex-col items-center justify-center gap-1 motion-safe:transition-all motion-safe:duration-200 cursor-pointer border-2 motion-safe:hover:scale-105 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${SEAT_CLASS[seat.status] || 'bg-card text-text-secondary border-border'}`}
                 onClick={() =>
                   router.push(
                     `${MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS}?seat=${encodeURIComponent(seat.id)}`,

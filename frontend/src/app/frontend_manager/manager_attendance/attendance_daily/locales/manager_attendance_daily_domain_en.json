@@ -37,7 +37,7 @@
         "label_7_days_critical": "7+ Days (Critical)",
         "show_all": "Show All",
         "all": "All",
-      "all_shifts": "All Shifts",
+        "all_shifts": "All Shifts",
         "morning": "Morning",
         "afternoon": "Afternoon",
         "evening": "Evening",
@@ -206,7 +206,9 @@
         "toast_save_success": "Attendance for {date} ({count} students marked) saved successfully.",
         "toast_server_csv_truncated": "Server CSV exported first {count} of {total} records (export limit).",
         "mark_out_btn": "Mark OUT",
-        "update_out_btn": "Update OUT"
+        "update_out_btn": "Update OUT",
+        "no_shifts_configured": "No shifts configured",
+        "shifts_selected_count": "{count} shifts selected"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

@@ -1,3 +1,4 @@
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { StatusCodes } from 'http-status-codes';
 /** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
 export function formatEnquiriesLocalIsoDate(date: Date = new Date()): string {
@@ -5,6 +6,18 @@ export function formatEnquiriesLocalIsoDate(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business date bounds. */
+export function formatEnquiriesIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
 }
 
 export type EnquiriesErrorKey =
@@ -50,23 +63,22 @@ export function extractEnquiriesErrorMeta(err: unknown): { statusCode?: number; 
   return { statusCode, errorCode, message };
 }
 
-/** Returns a safe, human-readable backend message when present, otherwise a localized fallback. */
+/** Returns a safe, human-readable 4xx backend message (excluding 401, 5xx, SQL/stack/schema errors), else a localized fallback. */
 export function resolveSafeEnquiriesErrorMessage(
   err: unknown,
   tErrors: (key: EnquiriesErrorKey) => string,
   fallback: 'LOAD_FAILED' | 'CREATE_FAILED' | 'UPDATE_FAILED' | 'DELETE_FAILED',
 ): string {
   const meta = extractEnquiriesErrorMeta(err);
-  const msg = meta.message ?? '';
-  const isGenericOrUnsafe =
-    msg.length < 4 ||
-    msg.length > 240 ||
-    /^(CONFLICT|BAD_REQUEST|FORBIDDEN|UNAUTHORIZED|NOT_FOUND|INTERNAL_SERVER_ERROR|SERVICE_UNAVAILABLE|Error)$/i.test(msg) ||
-    /^[A-Z0-9_]+\.[A-Z0-9_.]+$/.test(msg) ||
-    /(SELECT\s+|INSERT\s+|UPDATE\s+|DELETE\s+|DROP\s+|CONSTRAINT|violates|relation\s+"|stack|TypeError:|ReferenceError:|PG|SQL)/i.test(msg) ||
-    (meta.statusCode !== undefined && meta.statusCode >= StatusCodes.INTERNAL_SERVER_ERROR);
-  if (!isGenericOrUnsafe) return msg;
-  return tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, fallback));
+  const localizedFallback = tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, fallback));
+  const isActionable4xx =
+    typeof meta.statusCode === 'number' &&
+    meta.statusCode >= StatusCodes.BAD_REQUEST &&
+    meta.statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    meta.statusCode !== StatusCodes.UNAUTHORIZED &&
+    meta.errorCode !== 'INVALID_RESPONSE_SCHEMA';
+  if (!isActionable4xx) return localizedFallback;
+  return resolveSafeApiErrorMessage(meta.message, meta.statusCode, localizedFallback);
 }
 
 /** Typed request error carrying safe HTTP/errorCode metadata without raw server internals. */

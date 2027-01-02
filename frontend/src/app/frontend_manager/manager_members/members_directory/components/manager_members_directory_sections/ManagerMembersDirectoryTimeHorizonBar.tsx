@@ -1,6 +1,7 @@
 'use client';
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
+import { formatDirectoryIstIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { Calendar, X } from 'lucide-react';
 
 export type ManagerMembersTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
@@ -32,6 +33,7 @@ export function ManagerMembersDirectoryTimeHorizonBar({
   onCustomEndDateChange,
   activeCount,
 }: ManagerMembersDirectoryTimeHorizonBarProps) {
+  const todayIst = formatDirectoryIstIsoDate();
   return (
     <div className="w-full max-w-full min-w-0 rounded-2xl border border-primary md-surface-panel p-3.5 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
       <div className="flex items-center gap-2">
@@ -65,6 +67,7 @@ export function ManagerMembersDirectoryTimeHorizonBar({
               <span>From:</span>
               <input id="membersdirectorytimehorizonbar_input_1_1" name="input_1_1" maxLength={100}
                 type="date"
+                max={customEndDate && customEndDate < todayIst ? customEndDate : todayIst}
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
                 className="px-2 py-1 bg-card border border-border rounded text-xs text-primary-text outline-none focus:border-primary"
@@ -74,6 +77,8 @@ export function ManagerMembersDirectoryTimeHorizonBar({
               <span>To:</span>
               <input id="membersdirectorytimehorizonbar_input_2_2" name="input_2_2" maxLength={100}
                 type="date"
+                min={customStartDate || undefined}
+                max={todayIst}
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
                 className="px-2 py-1 bg-card border border-border rounded text-xs text-primary-text outline-none focus:border-primary"
@@ -86,7 +91,7 @@ export function ManagerMembersDirectoryTimeHorizonBar({
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="p-1 text-text-secondary hover:text-danger cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none rounded"
+                className="p-1 text-text-secondary hover:text-danger-text cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none rounded"
                 title="Clear custom dates"
                 aria-label="Clear custom dates"
               >

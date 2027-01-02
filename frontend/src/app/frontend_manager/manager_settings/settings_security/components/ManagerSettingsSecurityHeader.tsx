@@ -56,8 +56,8 @@ export function ManagerSettingsSecurityHeader({
               </span>
               {profile.email ? (
                 <>
-                  <span>•</span>
-                  <span className="font-mono text-xs text-text-secondary">{profile.email}</span>
+                  <span className="hidden sm:inline" aria-hidden="true">•</span>
+                  <span className="font-mono text-xs text-text-secondary break-all sm:break-normal">{profile.email}</span>
                 </>
               ) : null}
             </div>
@@ -65,13 +65,13 @@ export function ManagerSettingsSecurityHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${twoFactor.enabled ? 'border-success bg-success-bg text-success' : 'border-warning bg-warning-bg text-warning'}`}>
-            {twoFactor.enabled ? <ShieldCheck className="h-3.5 w-3.5 text-success" /> : <ShieldAlert className="h-3.5 w-3.5 text-warning" />}
+          <div className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${twoFactor.enabled ? 'border-success bg-success-bg text-success-text' : 'border-warning bg-warning-bg text-warning-text'}`}>
+            {twoFactor.enabled ? <ShieldCheck className="h-3.5 w-3.5 text-success-text" /> : <ShieldAlert className="h-3.5 w-3.5 text-warning-text" />}
             <span>{twoFactor.enabled ? tUi('badge_2fa_active') : tUi('badge_2fa_off')}</span>
           </div>
 
           {orgMfaRequired ? (
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-2.5 py-1.5 text-xs font-semibold text-info">
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-2.5 py-1.5 text-xs font-semibold text-info-text">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>{tUi('org_mfa_policy_required')}</span>
             </div>
@@ -79,7 +79,7 @@ export function ManagerSettingsSecurityHeader({
 
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-medium text-text-primary">
             <MonitorSmartphone className="h-3.5 w-3.5 text-text-primary" />
-            <span>{displaySessionsCount} {tUi('sessions_count_badge')}</span>
+            <span>{displaySessionsCount} {displaySessionsCount === 1 ? tUi('session_count_badge_one') : tUi('sessions_count_badge')}</span>
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-medium text-text-secondary">

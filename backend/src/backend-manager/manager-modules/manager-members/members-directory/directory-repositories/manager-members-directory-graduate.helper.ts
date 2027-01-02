@@ -16,6 +16,34 @@ const MODE_BY_LEDGER_ACCOUNT: Record<string, string> = {
   CASH_RECEIPTS: 'CASH',
 };
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function resolveActorDisplayName(
+  manager: EntityManager,
+  libraryId: string,
+  actorId: string | null | undefined,
+): Promise<string> {
+  const trimmed = actorId?.trim();
+  if (!trimmed) return 'SYSTEM';
+  if (!UUID_RE.test(trimmed)) return trimmed.slice(0, 120);
+  const rows = (await manager.query(
+    `SELECT COALESCE(
+       (SELECT NULLIF(BTRIM(s.name), '')
+          FROM public.admin_staff s
+         WHERE s.library_id = $2::uuid AND s.master_user_id = $1::uuid AND s.deleted_at IS NULL
+         LIMIT 1),
+       (SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.email), ''))
+          FROM public.users u
+         WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+         LIMIT 1),
+       'SYSTEM'
+     ) AS display_name`,
+    [trimmed, libraryId],
+  )) as Array<{ display_name?: string | null }>;
+  const resolved = rows[0]?.display_name?.trim();
+  return resolved && !UUID_RE.test(resolved) ? resolved.slice(0, 120) : 'SYSTEM';
+}
+
 export interface SettledDepositSummary {
   readonly totalDepositMinor: bigint;
   readonly outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }>;
@@ -36,8 +64,8 @@ export async function settleHeldDepositsOnGraduation(
       `SELECT COALESCE(SUM(deposit_amount_minor - deduction_amount_minor), 0)::bigint::text AS total_minor
          FROM public.admin_security_deposits
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-          AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL`,
-      [p.libraryId, p.branchId, p.memberId],
+          AND currency = $4 AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL`,
+      [p.libraryId, p.branchId, p.memberId, p.currency || 'INR'],
     )) as Array<{ total_minor?: string }>;
     return { totalDepositMinor: BigInt(heldRows[0]?.total_minor ?? '0'), outboxEvents };
   }
@@ -75,6 +103,9 @@ export async function settleHeldDepositsOnGraduation(
   );
   const deps = (Array.isArray(rawDeps) && Array.isArray(rawDeps[0]) ? rawDeps[0] : Array.isArray(rawDeps) ? rawDeps : []) as Array<{ id?: string; dep_text?: string; ded_text?: string; currency?: string }>;
   let totalDepositMinor = 0n;
+  const actorDisplayName = deps.length > 0
+    ? await resolveActorDisplayName(manager, p.libraryId, p.actorId)
+    : 'SYSTEM';
 
   for (const dep of deps) {
     if (!dep?.id) continue;
@@ -112,7 +143,7 @@ export async function settleHeldDepositsOnGraduation(
            reason, payment_method, processed_date, status, processed_by
          ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::date,
            $7::bigint, $8::bigint, $9::bigint, $10, 'Security deposit settled on graduation', $11, $6::date, 'PROCESSED', $12)`,
-        [randomUUID(), p.libraryId, p.branchId, p.memberId, dep.id, p.leftDate, depBig.toString(), dedBig.toString(), netRef.toString(), cur, paymentMethod, p.actorId ?? 'SYSTEM'],
+        [randomUUID(), p.libraryId, p.branchId, p.memberId, dep.id, p.leftDate, depBig.toString(), dedBig.toString(), netRef.toString(), cur, paymentMethod, actorDisplayName],
       );
     }
     if (depBig > 0n) {

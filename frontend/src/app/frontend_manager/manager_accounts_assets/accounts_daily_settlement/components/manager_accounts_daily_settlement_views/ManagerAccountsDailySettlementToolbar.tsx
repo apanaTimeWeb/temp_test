@@ -177,8 +177,8 @@ export function ManagerAccountsDailySettlementToolbar({
             values={shiftFilters}
             onChange={setShiftFilters}
             placeholder={tUi('all_shifts')}
-            selectedCountLabel={(count) => `${count} shifts selected`}
-            emptyMessage="No shifts configured"
+            selectedCountLabel={(count) => tUi('shifts_selected_count', { count })}
+            emptyMessage={tUi('no_shifts_configured')}
           />
         </div>
       </div>

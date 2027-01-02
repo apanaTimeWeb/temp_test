@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Accessible Collect & Waive confirmation modal preventing accidental 1-click fine mutations (MG-P4-U16-B03, Rule 71).
 
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle, ShieldAlert, X } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 
@@ -39,6 +40,17 @@ export function ManagerFinanceFinesPaymentsActionModal({
   const [referenceId, setReferenceId] = useState('');
   const [reason, setReason] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+
+  useModalScrollLock(Boolean(target));
+
+  useEffect(() => {
+    if (!target) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [target, isSubmitting, onClose]);
 
   useEffect(() => {
     if (!target) return;

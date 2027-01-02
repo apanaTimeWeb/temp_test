@@ -118,7 +118,7 @@ export class ManagerAccountingSeatGapReportReadRepository {
         AND s.status::text IN ('FREE', 'MAINTENANCE', 'BROKEN')${seatBranchFilter}
       ORDER BY gap_days DESC,
         CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
-        CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
         s.seat_code ASC, s.id ASC
       LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`;
 

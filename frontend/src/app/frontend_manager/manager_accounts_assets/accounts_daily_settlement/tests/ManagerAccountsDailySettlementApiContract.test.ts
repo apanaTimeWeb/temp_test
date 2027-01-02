@@ -93,6 +93,7 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     if (!res.success) {
       expect(res.statusCode).toBe(403);
       expect(res.errorCode).toBe('AUTH.FORBIDDEN');
+      expect(res.message).toBe('Forbidden resource');
     }
   });
 
@@ -210,6 +211,15 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
         'SETTLE_FAILED',
       ),
     ).toBe('localized:SETTLE_FAILED');
+    expect(
+      resolveSettlementErrorMessage(
+        'ACCOUNTING.DAILY_SETTLEMENT.FORBIDDEN',
+        403,
+        'Requested branchId is outside JWT branch scope.',
+        t,
+        'LOAD_FAILED',
+      ),
+    ).toBe('Requested branchId is outside JWT branch scope.');
     expect(SETTLEMENT_STATUS_VALUES).toContain('PENDING_APPROVAL');
     expect(SETTLEMENT_STATUS_VALUES).toContain('DISCREPANCY_FLAGGED');
   });

@@ -209,7 +209,14 @@
         "camera_upload_no_qr_found": "No QR code was detected in the uploaded image. Try a clearer photo.",
         "camera_upload_failed": "Could not decode the uploaded image. Please try another PNG or JPG file.",
         "camera_upload_unsupported": "QR image decoding is unavailable in this browser because native BarcodeDetector is not supported.",
-        "camera_video_aria": "Live camera QR scanner preview"
+        "camera_video_aria": "Live camera QR scanner preview",
+        "hide_session_pin": "Hide session PIN",
+        "show_session_pin": "Show session PIN",
+        "hide_pin": "Hide PIN",
+        "show_pin": "Show PIN",
+        "toast_kiosk_insecure_warning": "Insecure HTTP origin detected — kiosk lock uses reduced client-side protection. Use HTTPS in production.",
+        "toast_kiosk_cooldown": "Too many invalid PIN attempts. Try again in {seconds}s.",
+        "toast_kiosk_lockout_started": "Too many invalid PIN attempts. Unlock paused for {seconds}s."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

@@ -224,7 +224,7 @@ export class ManagerFinanceFinesPaymentsReadRepository {
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
       `SELECT p.id::text AS id, COALESCE(p.receipt_number, p.id::text) AS "receiptNumber", p.txn_id AS "txnId",
-              COALESCE(m.name, 'Member') AS "memberName", m.member_code AS "smartId", m.phone, m.email,
+              COALESCE(m.name, '') AS "memberName", m.member_code AS "smartId", m.phone, m.email,
               COALESCE(p.amount_minor, 0)::bigint::text AS "amountMinorText",
               COALESCE(p.late_fee_minor, 0)::bigint::text AS "lateFeeMinorText",
               COALESCE(p.currency, 'INR') AS currency,

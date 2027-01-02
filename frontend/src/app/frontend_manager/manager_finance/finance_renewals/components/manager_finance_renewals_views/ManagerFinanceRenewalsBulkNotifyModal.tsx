@@ -8,6 +8,8 @@ import {
 import { useManagerRenewalsDialogFocus } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/ManagerFinanceRenewalsDialogFocus';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { StatusCodes } from 'http-status-codes';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -36,7 +38,7 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
   onDispatched,
 }: ManagerFinanceRenewalsBulkNotifyModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const idempKeyRef = useRef<string | null>(null);
+  const idempKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const titleId = useId();
   const subjectId = useId();
   const messageId = useId();
@@ -74,20 +76,24 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
       toast.error('No synced members selected for dispatch.', { id: 'renewals-bulk-notify-empty' });
       return;
     }
-    if (!idempKeyRef.current) idempKeyRef.current = createIdempotencyKey();
+    const payload = {
+      channel,
+      memberIds: memberIds.slice(0, 200),
+      subject: subject.trim() || undefined,
+      message: message.trim() || undefined,
+    };
+    const fp = JSON.stringify(payload);
+    if (idempKeyRef.current?.fp !== fp) idempKeyRef.current = { fp, key: createIdempotencyKey() };
     setIsSending(true);
     try {
-      const res = await dispatchManagerRenewalsBulkNotify(
-        {
-          channel,
-          memberIds: memberIds.slice(0, 200),
-          subject: subject.trim() || undefined,
-          message: message.trim() || undefined,
-        },
-        idempKeyRef.current,
-      );
+      const res = await dispatchManagerRenewalsBulkNotify(payload, idempKeyRef.current.key);
       if (!res.success) {
-        toast.error(res.message || `Failed to queue ${channel} reminders.`, { id: 'renewals-bulk-notify-error' });
+        const fallback = `Failed to queue ${channel} reminders.`;
+        const code = res.statusCode ?? 0;
+        const msg = code >= StatusCodes.BAD_REQUEST && code < StatusCodes.INTERNAL_SERVER_ERROR && code !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+          ? resolveSafeApiErrorMessage(res.message, code, fallback)
+          : fallback;
+        toast.error(msg, { id: 'renewals-bulk-notify-error' });
         return;
       }
       idempKeyRef.current = null;

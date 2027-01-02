@@ -30,7 +30,9 @@ export function resolveSettlementErrorMessage(
   fallbackKey: string,
 ): string {
   if (statusCode === SETTLEMENT_HTTP_STATUS.UNAUTHORIZED) return tErrors('UNAUTHORIZED');
-  if (statusCode === SETTLEMENT_HTTP_STATUS.FORBIDDEN) return tErrors('FORBIDDEN');
+  if (statusCode === SETTLEMENT_HTTP_STATUS.FORBIDDEN) {
+    return resolveSafeApiErrorMessage(backendMessage, statusCode, tErrors('FORBIDDEN'));
+  }
   if (errorCode === SETTLEMENT_ERROR_CODES.NETWORK_ERROR) return tErrors('NETWORK_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.REQUEST_TIMEOUT) return tErrors('TIMEOUT_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.INVALID_RESPONSE_SCHEMA) return tErrors('INVALID_CONTRACT');

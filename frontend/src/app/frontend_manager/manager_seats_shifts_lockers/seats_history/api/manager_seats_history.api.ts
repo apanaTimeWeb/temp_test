@@ -29,10 +29,13 @@ async function fetchValidatedPage(endpoint: string): Promise<ValidatedPage> {
   const response = await apiFetch<unknown>(endpoint);
   if (Array.isArray(response)) return { rows: recordArraySchema.parse(response), hasNextPage: false };
   if (response && typeof response === 'object') {
-    const env = response as { data?: unknown; meta?: { hasNextPage?: boolean }; success?: boolean; errorCode?: string; statusCode?: number; requestId?: string };
+    const env = response as { data?: unknown; meta?: { hasNextPage?: boolean }; success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string };
     if (env.success === false) {
       logger.warn('Seats history API returned failure envelope', { errorCode: env.errorCode, statusCode: env.statusCode, requestId: env.requestId });
-      throw new SeatsHistoryApiError('Unable to load seats history data.', env.statusCode, env.errorCode);
+      const safeMsg = env.statusCode !== undefined && env.statusCode >= StatusCodes.BAD_REQUEST && env.statusCode < StatusCodes.INTERNAL_SERVER_ERROR && env.statusCode !== StatusCodes.UNAUTHORIZED && typeof env.message === 'string' && env.message.trim()
+        ? env.message.trim()
+        : 'Unable to load seats history data.';
+      throw new SeatsHistoryApiError(safeMsg, env.statusCode, env.errorCode);
     }
     if ('data' in response) return { rows: recordArraySchema.parse(env.data), hasNextPage: env.meta?.hasNextPage === true };
   }

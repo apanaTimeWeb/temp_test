@@ -3,7 +3,6 @@
 
 import { MANAGER_REPORTS_DATE_RANGES } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/constants/ManagerDashboardReportsConstants';
 import type { ManagerDashboardReportsDateRange } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
-import { format } from 'date-fns';
 import { CalendarRange, Clock, Download, Loader2, Printer, RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -39,7 +38,7 @@ export function ManagerDashboardReportsHeader({
   const tManagerUi = useTranslations('manager.manager_reports.ui');
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-200">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -136,11 +135,12 @@ export function ManagerDashboardReportsHeader({
               type="button"
               aria-pressed={isCustomMode}
               onClick={() => {
-                const todayIso = format(new Date(), 'yyyy-MM-dd');
+                const defaultDate =
+                  todayIso || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
                 onUpdateParams({
                   mode: 'custom',
-                  startDate: customStartDate || todayIso,
-                  endDate: customEndDate || todayIso,
+                  startDate: customStartDate || defaultDate,
+                  endDate: customEndDate || defaultDate,
                 });
               }}
               className={`min-h-11 px-3 py-1.5 rounded-sm text-caption font-semibold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${

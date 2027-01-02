@@ -42,8 +42,8 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (shift) {
       case 'Morning':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
-            <Sun size={10} className="text-warning" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
+            <Sun size={10} className="text-warning-text" />
             {label}
           </span>
         );
@@ -90,8 +90,8 @@ export function ManagerMembersEnquiriesMobileCards({
         );
       case 'Visited':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning">
-            <MapPin size={10} className="text-warning" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning-text border border-warning">
+            <MapPin size={10} className="text-warning-text" />
             {label}
           </span>
         );
@@ -104,8 +104,8 @@ export function ManagerMembersEnquiriesMobileCards({
         );
       case 'Converted':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
-            <CheckCircle2 size={10} className="text-success" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success">
+            <CheckCircle2 size={10} className="text-success-text" />
             {label}
           </span>
         );
@@ -115,10 +115,10 @@ export function ManagerMembersEnquiriesMobileCards({
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-danger"
             title={lostReason ? `Lost Reason: ${lostReason}` : undefined}
           >
-            <XCircle size={10} className="text-danger" />
+            <XCircle size={10} className="text-danger-text" />
             {label}
             {lostReason && (
-              <span className="text-xs font-normal text-danger ml-1">
+              <span className="text-xs font-normal text-danger-text ml-1">
                 ({lostReason.split('/')[0].trim()})
               </span>
             )}
@@ -154,7 +154,7 @@ export function ManagerMembersEnquiriesMobileCards({
                     </span>
                     <span className="font-bold text-text-primary text-sm">{enq.name}</span>
                   </div>
-                  <span className="text-xs font-mono text-warning bg-warning-bg px-2 py-0.5 rounded-md border border-warning">
+                  <span className="text-xs font-mono text-warning-text bg-warning-bg px-2 py-0.5 rounded-md border border-warning">
                     {maskManagerEnquiriesPhone(enq.phone)}
                   </span>
                 </div>
@@ -190,7 +190,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* WhatsApp Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success-text border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={`WhatsApp: ${enq.name}`}
                 title="Send WhatsApp"
                 onClick={(e) => onSendWhatsApp(e, enq)}

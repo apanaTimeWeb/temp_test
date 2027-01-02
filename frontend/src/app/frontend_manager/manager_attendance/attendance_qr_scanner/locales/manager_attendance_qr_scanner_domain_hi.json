@@ -209,7 +209,14 @@
         "camera_upload_no_qr_found": "अपलोड की गई इमेज में कोई QR कोड नहीं मिला। कृपया स्पष्ट फ़ोटो आज़माएँ।",
         "camera_upload_failed": "अपलोड की गई इमेज डिकोड नहीं हो सकी। कृपया कोई अन्य PNG या JPG फ़ाइल चुनें।",
         "camera_upload_unsupported": "नेटिव BarcodeDetector सपोर्ट न होने के कारण इस ब्राउज़र में QR इमेज डिकोडिंग उपलब्ध नहीं है।",
-        "camera_video_aria": "लाइव कैमरा QR स्कैनर पूर्वावलोकन"
+        "camera_video_aria": "लाइव कैमरा QR स्कैनर पूर्वावलोकन",
+        "hide_session_pin": "सत्र PIN छिपाएं",
+        "show_session_pin": "सत्र PIN दिखाएं",
+        "hide_pin": "PIN छिपाएं",
+        "show_pin": "PIN दिखाएं",
+        "toast_kiosk_insecure_warning": "असुरक्षित HTTP कनेक्शन मिला — कियोस्क लॉक सीमित सुरक्षा उपयोग कर रहा है। प्रोडक्शन में HTTPS का उपयोग करें।",
+        "toast_kiosk_cooldown": "बहुत अधिक गलत PIN प्रयास। कृपया {seconds} सेकंड बाद पुनः प्रयास करें।",
+        "toast_kiosk_lockout_started": "बहुत अधिक गलत PIN प्रयास। अनलॉक {seconds} सेकंड के लिए रोक दिया गया है।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

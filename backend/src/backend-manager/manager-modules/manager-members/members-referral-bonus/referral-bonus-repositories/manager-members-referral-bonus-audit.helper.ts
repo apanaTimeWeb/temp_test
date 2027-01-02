@@ -38,6 +38,32 @@ function toUuidOrNull(value: string | undefined): string | null {
   return UUID_RE.test(trimmed) ? trimmed : null;
 }
 
+export async function resolveReferralActorDisplayName(
+  manager: EntityManager,
+  libraryId: string,
+  actorId: string | undefined,
+): Promise<string> {
+  const trimmed = actorId?.trim();
+  if (!trimmed) return 'SYSTEM';
+  if (!UUID_RE.test(trimmed)) return trimmed.slice(0, 120);
+  const rows = (await manager.query(
+    `SELECT COALESCE(
+       (SELECT NULLIF(BTRIM(s.name), '')
+          FROM public.admin_staff s
+         WHERE s.library_id = $2::uuid AND s.master_user_id = $1::uuid AND s.deleted_at IS NULL
+         LIMIT 1),
+       (SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.email), ''))
+          FROM public.users u
+         WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+         LIMIT 1),
+       'SYSTEM'
+     ) AS display_name`,
+    [trimmed, libraryId],
+  )) as Array<{ display_name?: string | null }>;
+  const resolved = rows[0]?.display_name?.trim();
+  return resolved && !UUID_RE.test(resolved) ? resolved.slice(0, 120) : 'SYSTEM';
+}
+
 export async function recordReferralAuditAndOutbox(
   manager: EntityManager,
   input: {

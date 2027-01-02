@@ -89,8 +89,8 @@ export function ManagerSettingsBranchInfoStandeePreview({
           )}
         </div>
 
-        <div className="w-full py-1.5 px-3 rounded-lg bg-warning-bg border border-warning mb-3 flex items-center justify-center gap-1.5 text-xs font-bold text-warning">
-          <Smartphone size={13} className="text-warning shrink-0" />
+        <div className="w-full py-1.5 px-3 rounded-lg bg-warning-bg border border-warning mb-3 flex items-center justify-center gap-1.5 text-xs font-bold text-warning-text">
+          <Smartphone size={13} className="text-warning-text shrink-0" />
           <span>{tUi('scan_to_connect')}</span>
         </div>
 

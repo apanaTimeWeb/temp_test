@@ -123,7 +123,12 @@
         "export_truncated": "निर्यात अधिकतम पंक्ति सीमा तक पहुँच गया है। सभी रिकॉर्ड निर्यात करने के लिए फ़िल्टर सीमित करें।",
         "profile_updated": "सदस्य प्रोफ़ाइल सफलतापूर्वक अपडेट की गई।",
         "member_frozen": "सदस्यता रोकी गई और स्थिति अपडेट की गई।",
-        "member_resumed": "सदस्यता फिर से सक्रिय की गई।"
+        "member_resumed": "सदस्यता फिर से सक्रिय की गई।",
+        "all_shifts_placeholder": "सभी शिफ्ट",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गईं",
+        "select_all_label": "सभी चुनें",
+        "clear_label": "हटाएँ",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

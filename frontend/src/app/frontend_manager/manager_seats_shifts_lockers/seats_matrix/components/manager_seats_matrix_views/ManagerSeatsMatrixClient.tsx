@@ -8,7 +8,12 @@ import { useManagerSeatsMatrixCandidates } from '@/app/frontend_manager/manager_
 import { useManagerSeatsMatrix } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/useManagerSeatsMatrixSeatMatrix';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { sanitizeManagerSeatMatrixCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixCsv';
-import { formatMatrixLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
+import {
+  formatMatrixLocalIsoDate,
+  resolveMatrixErrorKey,
+  resolveSafeMatrixErrorMessage,
+  SeatsMatrixApiError,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
 import {
   getDistinctSeatOccupants,
   seatMatchesSearchQuery,
@@ -22,15 +27,17 @@ import { toast } from '@/lib/toast';
 
 export function ManagerSeatsMatrixClient() {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
+  const tManagerErrors = useTranslations('manager.manager_seat_matrix.errors');
   const shiftLabels: Record<string, string> = {
     Morning: tManagerUi('morning'),
-    Afternoon: 'Afternoon',
+    Afternoon: tManagerUi('afternoon'),
     Evening: tManagerUi('evening'),
-    Night: 'Night',
+    Night: tManagerUi('night'),
     'Full Day': tManagerUi('full_day'),
   };
   const shiftLabel = (value?: string) => (value ? (shiftLabels[value] ?? value) : '—');
   const {
+    error,
     isError,
     isPending,
     isFetching,
@@ -184,10 +191,15 @@ export function ManagerSeatsMatrixClient() {
   };
 
   if (isError) {
+    const apiErr = error instanceof SeatsMatrixApiError ? error : undefined;
+    const errFallback = tManagerErrors(resolveMatrixErrorKey(apiErr?.statusCode, apiErr?.errorCode));
+    const safeErrorBody = apiErr
+      ? resolveSafeMatrixErrorMessage(apiErr.message, apiErr.statusCode, apiErr.errorCode, errFallback)
+      : tManagerUi('check_your_connection_and_try_again');
     return (
       <section className="ss-page p-8" role="alert" aria-live="assertive">
-        <p className="text-danger font-semibold">{tManagerUi('unable_to_load_the_seat_matrix')}</p>
-        <p className="text-text-secondary mt-2">{tManagerUi('check_your_connection_and_try_again')}</p>
+        <p className="text-danger-text font-semibold">{tManagerUi('unable_to_load_the_seat_matrix')}</p>
+        <p className="text-text-secondary mt-2">{safeErrorBody}</p>
         <button
           type="button"
           className="mgr-btn-primary mt-4 inline-flex items-center gap-1.5"

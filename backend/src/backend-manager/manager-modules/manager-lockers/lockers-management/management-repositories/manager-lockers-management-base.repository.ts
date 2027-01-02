@@ -69,7 +69,7 @@ export abstract class ManagerLockersManagementRepositoryBase {
         WHERE ${where}
         ORDER BY
           CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC,
-          CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          CASE WHEN l.locker_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
           l.locker_code ASC, l.id ASC
         LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
       rowParams,

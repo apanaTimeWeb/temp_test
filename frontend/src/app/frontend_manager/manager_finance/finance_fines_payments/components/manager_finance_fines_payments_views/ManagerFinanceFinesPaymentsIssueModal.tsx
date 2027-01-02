@@ -62,6 +62,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
       .then((res) => {
         if (!active) return;
         if (res.success && Array.isArray(res.data)) setMembers(res.data);
+        else if (!res.success) toast.error(resolveSafeApiErrorMessage(res.message, res.statusCode, t('issue_modal_toast_members_error')), { id: 'fines-issue-members-err' });
       })
       .catch(() => {
         if (active) toast.error(t('issue_modal_toast_members_error'), { id: 'fines-issue-members-err' });

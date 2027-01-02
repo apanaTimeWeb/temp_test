@@ -74,9 +74,9 @@ export function mapCollectFeeStudentRows(
     phone: String(row.phone ?? ''),
     status: normalizeMemberStatus(row.status),
     dueAmount: Number(row.dueFeeMinor ?? row.dueAmountMinor ?? row.dueAmount ?? 0),
-    plan: String(row.plan ?? row.planName ?? 'Regular Seat Plan'),
-    shift: String(row.shift ?? row.shiftName ?? 'General'),
-    seat: String(row.seat ?? row.seatNumber ?? 'N/A'),
+    plan: String(row.plan ?? row.planName ?? ''),
+    shift: String(row.shift ?? row.shiftName ?? ''),
+    seat: String(row.seat ?? row.seatNumber ?? ''),
     validUpto: String(row.validUpto ?? row.expiryDate ?? fallbackDate),
   }));
 }

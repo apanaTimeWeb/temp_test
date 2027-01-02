@@ -2,6 +2,7 @@
 
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositInr } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle, IndianRupee, Minus, X } from 'lucide-react';
 import React, { useEffect, useId, useRef } from 'react';
 
@@ -29,6 +30,8 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
   const reasonId = useId();
   const amountId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalScrollLock(Boolean(deductionTarget));
 
   useEffect(() => {
     if (!deductionTarget) return;

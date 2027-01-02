@@ -352,7 +352,11 @@
         "wa_received_by": "प्राप्त किया: {name}",
         "wa_status_verified": "स्थिति: सत्यापित एवं संतुलित",
         "wa_status_flagged": "स्थिति: अंतर चिह्नित",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "हटाना उपलब्ध नहीं: सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट नहीं दिया गया है।"
+        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "हटाना उपलब्ध नहीं: सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट नहीं दिया गया है।",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं है",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं",
+        "err_settlement_date_future": "सेटलमेंट तिथि भविष्य की नहीं हो सकती।",
+        "err_settlement_date_invalid": "कृपया सही सेटलमेंट तिथि दर्ज करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -431,7 +435,7 @@
         "daily_settlement": "दैनिक निपटान",
         "shift_wise_cash_upi_reconciliation": "शिफ्ट के अनुसार नकद और UPI का मिलान।",
         "shift_balances_and_statuses_are_sample_records_settlemen_26c33a": "शिफ्ट की शेष राशियाँ और स्थितियाँ नमूना रिकॉर्ड हैं। सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट मिलने तक निपटान बंद रहेगा।",
-        "sample_settlement_date": "नमूना निपटान तिथि",
+        "sample_settlement_date": "निपटान तिथि",
         "sample_snapshot_only_date_filtering_is_not_connected_to_9140bb": "केवल नमूना स्नैपशॉट; तिथि फ़िल्टर किसी डेटा स्रोत से जुड़ा नहीं है।",
         "cash_collected": "एकत्रित नकद",
         "upi_collected": "एकत्रित UPI",
@@ -734,7 +738,7 @@
         "daily_settlement": "दैनिक निपटान",
         "shift_wise_cash_upi_reconciliation": "शिफ्ट के अनुसार नकद और UPI का मिलान।",
         "shift_balances_and_statuses_are_sample_records_settlemen_26c33a": "शिफ्ट की शेष राशियाँ और स्थितियाँ नमूना रिकॉर्ड हैं। सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट मिलने तक निपटान बंद रहेगा।",
-        "sample_settlement_date": "नमूना निपटान तिथि",
+        "sample_settlement_date": "निपटान तिथि",
         "sample_snapshot_only_date_filtering_is_not_connected_to_9140bb": "केवल नमूना स्नैपशॉट; तिथि फ़िल्टर किसी डेटा स्रोत से जुड़ा नहीं है।",
         "cash_collected": "एकत्रित नकद",
         "upi_collected": "एकत्रित UPI",
@@ -1032,7 +1036,7 @@
         "daily_settlement": "दैनिक निपटान",
         "shift_wise_cash_upi_reconciliation": "शिफ्ट के अनुसार नकद और UPI का मिलान।",
         "shift_balances_and_statuses_are_sample_records_settlemen_26c33a": "शिफ्ट की शेष राशियाँ और स्थितियाँ नमूना रिकॉर्ड हैं। सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट मिलने तक निपटान बंद रहेगा।",
-        "sample_settlement_date": "नमूना निपटान तिथि",
+        "sample_settlement_date": "निपटान तिथि",
         "sample_snapshot_only_date_filtering_is_not_connected_to_9140bb": "केवल नमूना स्नैपशॉट; तिथि फ़िल्टर किसी डेटा स्रोत से जुड़ा नहीं है।",
         "cash_collected": "एकत्रित नकद",
         "upi_collected": "एकत्रित UPI",
@@ -1968,7 +1972,9 @@
         "toast_server_csv_truncated": "सर्वर CSV में {total} में से पहले {count} रिकॉर्ड निर्यात हुए (निर्यात सीमा)।",
         "mark_out_btn": "आउट मार्क करें",
         "update_out_btn": "आउट अपडेट करें",
-        "all_shifts": "सभी शिफ्ट"
+        "all_shifts": "सभी शिफ्ट",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं है",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -2328,7 +2334,14 @@
         "camera_upload_no_qr_found": "अपलोड की गई इमेज में कोई QR कोड नहीं मिला। कृपया स्पष्ट फ़ोटो आज़माएँ।",
         "camera_upload_failed": "अपलोड की गई इमेज डिकोड नहीं हो सकी। कृपया कोई अन्य PNG या JPG फ़ाइल चुनें।",
         "camera_upload_unsupported": "नेटिव BarcodeDetector सपोर्ट न होने के कारण इस ब्राउज़र में QR इमेज डिकोडिंग उपलब्ध नहीं है।",
-        "camera_video_aria": "लाइव कैमरा QR स्कैनर पूर्वावलोकन"
+        "camera_video_aria": "लाइव कैमरा QR स्कैनर पूर्वावलोकन",
+        "hide_session_pin": "सत्र PIN छिपाएं",
+        "show_session_pin": "सत्र PIN दिखाएं",
+        "hide_pin": "PIN छिपाएं",
+        "show_pin": "PIN दिखाएं",
+        "toast_kiosk_insecure_warning": "असुरक्षित HTTP कनेक्शन मिला — कियोस्क लॉक सीमित सुरक्षा उपयोग कर रहा है। प्रोडक्शन में HTTPS का उपयोग करें।",
+        "toast_kiosk_cooldown": "बहुत अधिक गलत PIN प्रयास। कृपया {seconds} सेकंड बाद पुनः प्रयास करें।",
+        "toast_kiosk_lockout_started": "बहुत अधिक गलत PIN प्रयास। अनलॉक {seconds} सेकंड के लिए रोक दिया गया है।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -2654,7 +2667,14 @@
         "aria_reopen": "शिकायत #{id} फिर से खोलें",
         "toast_escalated_hq": "शिकायत #{id} HQ को भेजी गई।",
         "toast_reopened": "शिकायत #{id} फिर से खोली गई।",
-        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} शिकायतें दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; सटीक परिणाम के लिए खोज या फ़िल्टर सीमित करें।"
+        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} शिकायतें दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; सटीक परिणाम के लिए खोज या फ़िल्टर सीमित करें।",
+        "escalate_modal_title": "शिकायत को HQ में एस्केलेट करें?",
+        "escalate_modal_anonymous": "अनाम",
+        "escalate_modal_close_aria": "पुष्टि संवाद बंद करें",
+        "escalate_modal_body": "{title} को सीधे HQ / एडमिन सहायता पर भेजा जाएगा। शाखा पोर्टल से इसे वापस नहीं लिया जा सकता।",
+        "escalate_modal_cancel": "रद्द करें",
+        "escalate_modal_confirm": "एस्केलेट की पुष्टि करें",
+        "escalate_modal_submitting": "एस्केलेट हो रहा है..."
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -4650,7 +4670,34 @@
         "badge_payment_promise": "भुगतान वादा",
         "at_risk_eligible_count": "{count} जोखिम / बकाया",
         "payment_promise_count": "{count} भुगतान वादा",
-        "payment_promise_active_hint": "सक्रिय भुगतान वादा — वादा समाप्त होने तक ऑटो-सस्पेंड अवरुद्ध"
+        "payment_promise_active_hint": "सक्रिय भुगतान वादा — वादा समाप्त होने तक ऑटो-सस्पेंड अवरुद्ध",
+        "confirm_suspend_title": "{name} को निलंबित करें?",
+        "confirm_reinstate_title": "{name} को बहाल करें?",
+        "confirm_meta": "{smartId} • सीट {seat} • {shift}",
+        "confirm_close_aria": "पुष्टि संवाद बंद करें",
+        "confirm_suspend_body": "इससे {name} की लाइब्रेरी पहुंच निलंबित हो जाएगी ({days} दिन बकाया{dueSuffix})।",
+        "confirm_reinstate_body": "इससे {name} की सक्रिय लाइब्रेरी पहुंच बहाल हो जाएगी{dueSuffix}।",
+        "confirm_auto_release_warn": "ऑटो-रिलीज नीति चालू है: निलंबित करने पर सीट {seat} (और असाइन लॉकर) मुक्त हो सकता है।",
+        "confirm_cancel": "रद्द करें",
+        "confirm_processing": "प्रोसेस हो रहा है...",
+        "confirm_suspend_btn": "निलंबन की पुष्टि करें",
+        "confirm_reinstate_btn": "बहाली की पुष्टि करें",
+        "toast_bulk_wa_blocked": "ब्राउज़र ने {blocked} WhatsApp टैब ब्लॉक कर दिए। कृपया पॉप-अप की अनुमति दें।",
+        "toast_bulk_wa_summary": "{reachable} में से {opened} WhatsApp रिमाइंडर खोले गए",
+        "toast_bulk_wa_blocked_suffix": " ({blocked} ब्राउज़र द्वारा ब्लॉक)",
+        "toast_bulk_wa_skipped_suffix": " ({skipped} छोड़े गए — फ़ोन नंबर नहीं)",
+        "policy_rule_label": "नियम",
+        "policy_status_enabled": "सक्रिय",
+        "policy_status_disabled": "निष्क्रिय",
+        "policy_max_absent_label": "अधिकतम अनुपस्थित दिन",
+        "policy_release_seat_label": "सीट/लॉकर मुक्त करें",
+        "policy_yes": "हां",
+        "policy_no": "नहीं",
+        "policy_wa_warning_label": "WhatsApp चेतावनी",
+        "policy_on": "चालू",
+        "policy_off": "बंद",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं",
+        "no_shifts_found": "कोई शिफ्ट नहीं मिली"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -5156,7 +5203,21 @@
         "partial_payment_balance": "आंशिक भुगतान · शेष बकाया: {amount}",
         "full_paid_billing_period": "✓ बिलिंग अवधि के लिए पूर्ण भुगतान",
         "receipt_verified_note": "शाखा प्रबंधक द्वारा सत्यापित आधिकारिक शुल्क रसीद",
-        "btn_send_receipt_wa": "WhatsApp पर रसीद भेजें"
+        "btn_send_receipt_wa": "WhatsApp पर रसीद भेजें",
+        "payment_date_label": "भुगतान तिथि",
+        "auto_filled_due": "स्वतः भरी गई बकाया राशि",
+        "auto_filled_cycle": "स्वतः भरा गया चक्र",
+        "settles_fine_only": "केवल जुर्माना चुकता करेगा",
+        "amount_gt_zero": "राशि {amount} से अधिक होनी चाहिए।",
+        "target_due_fee_label": "लक्षित बकाया / शुल्क:",
+        "amount_paying_label": "भुगतान की जा रही राशि:",
+        "partial_payment_remaining": "आंशिक भुगतान: शेष बकाया राशि {amount} होगी।",
+        "promised_date_optional": "शेष बकाया की वादा तिथि (वैकल्पिक)",
+        "full_settlement_cleared": "पूर्ण निपटान: कुल बकाया {amount} पूरी तरह चुकता हो जाएगा।",
+        "advance_payment_credited": "अग्रिम भुगतान: बकाया चुकता + {amount} अगले चक्र में जमा होगा।",
+        "mandatory_for_mode": "{mode} के लिए अनिवार्य",
+        "collector_name_placeholder": "संग्रहकर्ता का नाम",
+        "remove_coupon_aria": "कूपन हटाएँ"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -10928,7 +10989,11 @@
         "kpi_campus_standing_badge": "परिसर स्तर",
         "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक",
         "unrated_badge": "अमूल्यांकित",
-        "unrated_history_label": "अमूल्यांकित (0 इतिहास)"
+        "unrated_history_label": "अमूल्यांकित (0 इतिहास)",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गईं",
+        "select_all_label": "सभी चुनें",
+        "clear_label": "हटाएँ",
+        "no_shifts_available": "कोई शिफ्ट उपलब्ध नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -11305,7 +11370,9 @@
         "settle_deposit_label": "जमा निपटाएँ",
         "refund_deposit_now_label": "जमा अभी वापस करें ({amount})",
         "keep_held_label": "रोकी गई स्थिति में रखें (निपटान लंबित)",
-        "exported_csv_truncated_notice": "पूर्व छात्र CSV निर्यात की गई (प्रथम 1,000 मिलान रिकॉर्ड)।"
+        "exported_csv_truncated_notice": "पूर्व छात्र CSV निर्यात की गई (प्रथम 1,000 मिलान रिकॉर्ड)।",
+        "pending_dues_warning": "चेतावनी: सदस्य पर {amount} का बकाया/जुर्माना लंबित है। खाता बंद करने से पहले Finance में बकाया जमा करें।",
+        "pending_dues_clearance_alert": "{amount} का बकाया/जुर्माना लंबित है। जमा राशि लौटाने से पहले Finance में बकाया चुकाएं या समायोजित करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -11447,7 +11514,12 @@
         "member_frozen": "सदस्यता रोकी गई और स्थिति अपडेट की गई।",
         "member_resumed": "सदस्यता फिर से सक्रिय की गई।",
         "member_status_pending": "लंबित",
-        "export_truncated": "निर्यात अधिकतम पंक्ति सीमा तक पहुँच गया है। सभी रिकॉर्ड निर्यात करने के लिए फ़िल्टर सीमित करें।"
+        "export_truncated": "निर्यात अधिकतम पंक्ति सीमा तक पहुँच गया है। सभी रिकॉर्ड निर्यात करने के लिए फ़िल्टर सीमित करें।",
+        "all_shifts_placeholder": "सभी शिफ्ट",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गईं",
+        "select_all_label": "सभी चुनें",
+        "clear_label": "हटाएँ",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -11641,7 +11713,12 @@
         "invalid_view_description": "अनुरोधित दृश्य पहचाना नहीं गया। उपलब्ध पृष्ठ चुनने के लिए सुविधा नेविगेशन का उपयोग करें।",
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
-        "confirm_leave_with_unsaved_changes": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पृष्ठ छोड़ना चाहते हैं?"
+        "confirm_leave_with_unsaved_changes": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पृष्ठ छोड़ना चाहते हैं?",
+        "select_preferred_shifts_placeholder": "पसंदीदा शिफ्ट चुनें",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गईं",
+        "select_all_label": "सभी चुनें",
+        "clear_label": "हटाएँ",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -12222,7 +12299,9 @@
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
         "adjust_search_or_filters": "अपनी खोज या फ़िल्टर बदलकर देखें।",
-        "clear_filters": "फ़िल्टर हटाएँ"
+        "clear_filters": "फ़िल्टर हटाएँ",
+        "n_shifts_selected": "{count} शिफ्ट चुनी गईं",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं है"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -12813,7 +12892,17 @@
         "delete_modal_body": "क्या आप वाकई {referred} के लिए रेफ़रल {id} हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
         "delete_modal_cancel": "रद्द करें",
         "delete_modal_deleting": "हटाया जा रहा है…",
-        "delete_modal_confirm": "हटाएँ"
+        "delete_modal_confirm": "हटाएँ",
+        "action_reverse_title": "{id} का वाउचर रिवर्स करें?",
+        "action_approve_title": "{id} का बोनस स्वीकृत करें?",
+        "action_reverse_body": "इससे {referred} के रेफरल हेतु {referrer} को जारी नवीनतम वाउचर ({voucher}) रिवर्स हो जाएगा।",
+        "action_approve_body": "{referred} के रेफरल हेतु {referrer} को {method} से {bonus} स्वीकृत और जारी करें?",
+        "action_cancel": "रद्द करें",
+        "action_processing": "प्रोसेस हो रहा है...",
+        "action_confirm_reverse": "रिवर्स की पुष्टि करें",
+        "action_confirm_approve": "स्वीकृति की पुष्टि करें",
+        "action_method_fallback": "शुल्क छूट",
+        "action_voucher_fallback": "नवीनतम"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -12963,7 +13052,8 @@
         "shell_error_reload": "दृश्य पुनः लोड करें",
         "language_label": "भाषा:",
         "switch_to_english": "अंग्रेज़ी में बदलें",
-        "switch_to_hindi": "हिंदी में बदलें"
+        "switch_to_hindi": "हिंदी में बदलें",
+        "redirecting_to_portal": "आपके पोर्टल पर रीडायरेक्ट किया जा रहा है…"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -13321,8 +13411,8 @@
         "net_refund_payable": "छात्र को देय शुद्ध रिफंड:",
         "clearance_remarks": "हैंडओवर टिप्पणी (वैकल्पिक)",
         "clearance_remarks_placeholder": "उदा. लॉकर साफ मिला, मूल चाबी वापस मिली",
-        "submit_vacate_and_refund": "हैंडओवर की पुष्टि करें और रिफंड कतारबद्ध करें",
-        "vacate_success_toast": "लॉकर {id} खाली किया गया। ₹{amount} का शुद्ध रिफंड व्यवस्थापक अनुमोदन के लिए कतारबद्ध हुआ।"
+        "submit_vacate_and_refund": "हैंडओवर की पुष्टि करें और लॉकर खाली करें",
+        "vacate_success_toast": "लॉकर {id} खाली किया गया। ₹{amount} का कोई भी शुद्ध रिफंड एडमिन वित्त → रिफंड / सुरक्षा जमा से पूरा करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -14392,7 +14482,9 @@
         "toolbar_audit_banner_seat": "विशेष रूप से सीट {seat} पर",
         "toolbar_audit_banner_all_seats": "सभी सीटों पर",
         "toolbar_audit_banner_suffix": "। टूटी सीटों या चोरी की रिपोर्ट की जाँच हेतु इस सूची का उपयोग करें।",
-        "toolbar_clear_horizon": "1-माह सीमा हटाएँ"
+        "toolbar_clear_horizon": "1-माह सीमा हटाएँ",
+        "n_shifts_selected": "{count} शिफ्ट चुनी गईं",
+        "no_shifts_found": "कोई शिफ्ट नहीं मिली"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -15129,7 +15221,8 @@
         "NOT_FOUND": "अनुरोधित सीट या सदस्य नहीं मिला।",
         "CONFLICT": "यह सीट क्रिया वर्तमान आवंटन स्थिति से टकराती है।",
         "RATE_LIMITED": "बहुत अधिक अनुरोध। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
-        "SERVER_ERROR": "सीट मैट्रिक्स सेवा अस्थायी रूप से अनुपलब्ध है। कृपया पुनः प्रयास करें।"
+        "SERVER_ERROR": "सीट मैट्रिक्स सेवा अस्थायी रूप से अनुपलब्ध है। कृपया पुनः प्रयास करें।",
+        "SELECT_REGISTERED_STUDENT": "सीट आवंटित करने के लिए कृपया सूची से एक पंजीकृत छात्र चुनें।"
       }
     },
     "manager_shifts": {
@@ -16247,7 +16340,8 @@
         "recent_alerts_heading": "हालिया सुरक्षा अलर्ट",
         "recent_alerts_count": "{count} अलर्ट",
         "recent_alerts_empty": "इस शाखा के लिए कोई हालिया सुरक्षा अलर्ट दर्ज नहीं है।",
-        "recent_alert_meta": "लक्ष्य: {target} · कर्ता: {actor} · IP: {ip}"
+        "recent_alert_meta": "लक्ष्य: {target} · कर्ता: {actor} · IP: {ip}",
+        "session_count_badge_one": "सक्रिय डिवाइस"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हो गया",
@@ -16360,7 +16454,12 @@
         "not_found_body": "अनुरोधित उपस्थिति रिकॉर्ड उपलब्ध नहीं है।",
         "status_leave": "स्वीकृत अवकाश",
         "toast_server_csv_truncated": "सर्वर CSV में {total} में से पहले {count} रिकॉर्ड निर्यात हुए (निर्यात सीमा)।",
-        "status_expired": "समाप्त"
+        "status_expired": "समाप्त",
+        "date_from": "से",
+        "date_to": "तक",
+        "clear_dates": "हटाएं",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं",
+        "no_shifts_found": "कोई शिफ्ट नहीं मिली"
       },
       "errors": {
         "MODULE_ERROR": "मासिक उपस्थिति इतिहास लोड नहीं हो सका",
@@ -16536,7 +16635,8 @@
         "validation_book_exceeds_cost": "वर्तमान बुक वैल्यू खरीद लागत से अधिक नहीं हो सकती।",
         "toast_asset_updated": "संपत्ति \"{name}\" सफलतापूर्वक अपडेट हुई।",
         "toast_asset_disposed": "संपत्ति \"{name}\" निस्तारित चिह्नित हुई।",
-        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} संपत्तियाँ दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; पूर्ण डेटा के लिए सर्वर CSV निर्यात करें।"
+        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} संपत्तियाँ दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; पूर्ण डेटा के लिए सर्वर CSV निर्यात करें।",
+        "validation_warranty_before_purchase": "वारंटी समाप्ति तिथि खरीद तिथि से पहले नहीं हो सकती।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -16646,6 +16746,12 @@
         "page_of": "पृष्ठ {page} / {total}",
         "previous": "पिछला",
         "next": "अगला"
+      },
+      "leave_statuses": {
+        "PENDING": "लंबित",
+        "APPROVED": "स्वीकृत",
+        "REJECTED": "अस्वीकृत",
+        "CANCELLED": "रद्द"
       }
     }
   },

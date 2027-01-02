@@ -22,6 +22,10 @@ describe('ManagerAssetsMaintenance CSV & Error Helpers', () => {
     expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.NOT_FOUND', 404), t)).toBe('t:NOT_FOUND');
     expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.DB_UNAVAILABLE', 503), t)).toBe('t:DB_UNAVAILABLE');
     expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('IDEMPOTENCY.KEY_CONFLICT', 409), t)).toBe('t:CONFLICT');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.FORBIDDEN', 403, 'Requested branchId is outside JWT branch scope.'), t)).toBe('Requested branchId is outside JWT branch scope.');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.NOT_FOUND', 404, 'Asset not found in tenant/branch scope.'), t)).toBe('Asset not found in tenant/branch scope.');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.VALIDATION_FAILED', 400, 'Scheduled date cannot be earlier than reported date.'), t)).toBe('Scheduled date cannot be earlier than reported date.');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.CONFLICT', 409, 'DELETE FROM manager_asset_maintenance_logs'), t)).toBe('t:CONFLICT');
     expect(resolveMaintenanceErrorMessage(new Error('Raw SQL leak'), t)).toBe('t:GENERIC_BODY');
   });
 });

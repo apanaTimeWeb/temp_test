@@ -1,5 +1,9 @@
 import { MANAGER_COMMUNICATION_COMPLAINTS_LIMITS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
-import { resolveComplaintsErrorKey } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsErrorHelpers';
+import {
+  ComplaintsRequestError,
+  resolveComplaintsErrorKey,
+  resolveComplaintsErrorMessage,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsErrorHelpers';
 import {
   escapeComplaintCsvCell,
   escapeComplaintHtmlCell,
@@ -70,6 +74,28 @@ describe('manager communication complaints helpers & security', () => {
     expect(resolveComplaintsErrorKey(undefined, 'CREATE_FAILED', 'IDEMPOTENCY.REQUEST_IN_PROGRESS')).toBe('CONFLICT');
     expect(resolveComplaintsErrorKey(400, 'CREATE_FAILED', 'COMMUNICATION.COMPLAINT.VALIDATION_FAILED')).toBe('CREATE_FAILED');
     expect(resolveComplaintsErrorKey(400, 'CREATE_FAILED')).toBe('CREATE_FAILED');
+    const tErrors = (k: string) => `ERR:${k}`;
+    expect(
+      resolveComplaintsErrorMessage(
+        new ComplaintsRequestError(403, 'COMMUNICATION.COMPLAINT.FORBIDDEN', 'HQ-escalated complaints can only be transitioned by an org admin.'),
+        tErrors,
+        'UPDATE_FAILED',
+      ),
+    ).toBe('HQ-escalated complaints can only be transitioned by an org admin.');
+    expect(
+      resolveComplaintsErrorMessage(
+        new ComplaintsRequestError(409, 'COMMUNICATION.COMPLAINT.CONFLICT', 'Complaint is already resolved; reopen it before modifying resolution.'),
+        tErrors,
+        'UPDATE_FAILED',
+      ),
+    ).toBe('Complaint is already resolved; reopen it before modifying resolution.');
+    expect(
+      resolveComplaintsErrorMessage(
+        new ComplaintsRequestError(500, 'COMMUNICATION.COMPLAINT.TRANSACTION_FAILED', 'SELECT * FROM admin_complaints'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('ERR:SERVER_ERROR');
   });
 
   it('computes stats, filters rows, and formats calendar dates safely', () => {

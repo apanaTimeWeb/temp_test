@@ -26,11 +26,13 @@ export const DIR_SELECT_SQL = `
   m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
   ref.name AS referred_by_name, m.photo_storage_key, m.documents,
   m.fee_status::text AS fee_status,
+  COALESCE(m.currency, 'INR') AS currency,
   COALESCE(m.due_fee_minor, 0)::bigint::text AS due_fee_minor,
   COALESCE((SELECT SUM(d.deposit_amount_minor - d.deduction_amount_minor)
               FROM public.admin_security_deposits d
              WHERE d.library_id = m.library_id AND d.branch_id = m.branch_id
-               AND d.member_id = m.id AND d.status = 'HELD'::public.admin_security_deposits_status_enum
+               AND d.member_id = m.id AND d.currency = m.currency
+               AND d.status = 'HELD'::public.admin_security_deposits_status_enum
                AND d.deleted_at IS NULL), 0)::bigint::text AS held_deposit_minor
 `;
 

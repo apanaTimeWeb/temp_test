@@ -11,6 +11,7 @@ import type {
   ManagerLockersManagementSampleLocker as Locker,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import type { RefObject } from 'react';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface ManagerLockersManagementModalsProps {
   dialogRef: RefObject<HTMLDivElement>;
@@ -71,6 +72,7 @@ export function ManagerLockersManagementModals({
   onCloseLostKey,
   onConfirmLostKey,
 }: ManagerLockersManagementModalsProps) {
+  useModalScrollLock(Boolean(showAddModal || showAssign || freeTarget || selectedLockerStudent || lostKeyTarget));
   return (
     <>
       {showAddModal && (

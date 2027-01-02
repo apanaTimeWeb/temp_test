@@ -15,7 +15,6 @@ import {
   triggerFinesCsvDownload,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsExportAndShare';
 import { createIdempotencyKey } from '@/lib/api';
-import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from '@/lib/toast';
@@ -99,7 +98,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       search: tableSearchQuery.trim() || undefined,
     });
     if (!res.success) {
-      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-error' });
+      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message), 'LOAD_FAILED'), { id: 'fines-export-error' });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
@@ -115,7 +114,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       search: tableSearchQuery.trim() || undefined,
     });
     if (!res.success) {
-      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: `${toastId}-error` });
+      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message), 'LOAD_FAILED'), { id: `${toastId}-error` });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
@@ -133,7 +132,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       search: tableSearchQuery.trim() || undefined,
     });
     if (!res.success) {
-      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-history-error' });
+      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message), 'LOAD_FAILED'), { id: 'fines-export-history-error' });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);

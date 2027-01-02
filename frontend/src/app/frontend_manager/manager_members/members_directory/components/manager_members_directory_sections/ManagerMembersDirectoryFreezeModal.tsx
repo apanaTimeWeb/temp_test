@@ -2,7 +2,8 @@
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { diffIsoCalendarDays, formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { diffIsoCalendarDays, formatDirectoryIstIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Check, Clock, PauseCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,9 +30,10 @@ export function ManagerMembersDirectoryFreezeModal({
   member,
   onConfirmFreeze,
 }: ManagerMembersDirectoryFreezeModalProps) {
+  useModalScrollLock(isOpen);
   const [mounted, setMounted] = useState(false);
-  const todayStr = formatDirectoryLocalIsoDate();
-  const defaultEndStr = formatDirectoryLocalIsoDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000));
+  const todayStr = formatDirectoryIstIsoDate();
+  const defaultEndStr = formatDirectoryIstIsoDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000));
 
   const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState(defaultEndStr);
@@ -43,6 +45,16 @@ export function ManagerMembersDirectoryFreezeModal({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen || !member) return;
+    setStartDate(formatDirectoryIstIsoDate());
+    setEndDate(formatDirectoryIstIsoDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000)));
+    setSelectedReason(MANAGER_MEMBERS_LEAVE_REASONS[0].label);
+    setNotes('');
+    setExtendExpiry(true);
+    setReleaseSeatBuffer(true);
+  }, [isOpen, member]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,7 +92,7 @@ export function ManagerMembersDirectoryFreezeModal({
       className="fixed inset-0 md-modal-shell flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
       <div className="fixed inset-0 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-2xl md-modal-card border border-warning rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto text-primary-text">
+      <div className="relative z-10 w-full max-w-2xl md-modal-card border border-warning rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-200 my-auto text-primary-text">
         <div className="px-6 py-4 md-freeze-header border-b border-warning flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-warning-bg border border-warning text-warning flex items-center justify-center shrink-0">
@@ -146,7 +158,7 @@ export function ManagerMembersDirectoryFreezeModal({
                       isSelected ? 'bg-warning-bg border-warning text-primary-text shadow-md' : 'md-surface-card border-border text-text-secondary hover:border-primary'
                     }`}
                   >
-                    <input id="membersdirectoryfreezemodal_leavereason_3" type="radio" name="leaveReason" value={r.label} checked={isSelected} onChange={() => setSelectedReason(r.label)} className="mt-0.5 text-warning focus:ring-warning h-3.5 w-3.5 cursor-pointer" />
+                    <input id={`leave-reason-${r.id}`} type="radio" name="leaveReason" value={r.label} checked={isSelected} onChange={() => setSelectedReason(r.label)} className="mt-0.5 text-warning focus:ring-warning h-3.5 w-3.5 cursor-pointer" />
                     <div className="flex-1 min-w-0">
                       <span className="font-bold text-text-primary block">{r.label}</span>
                       <span className="text-xs text-text-secondary leading-tight block mt-0.5">{r.desc}</span>

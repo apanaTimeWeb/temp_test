@@ -19,8 +19,9 @@ import { useManagerSeatsHistory } from '@/app/frontend_manager/manager_seats_shi
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 import { sanitizeManagerSeatHistoryCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryCsv';
 import {
-  formatHistoryLocalIsoDate,
+  formatHistoryIstIsoDate,
   resolveHistoryErrorKey,
+  resolveSafeHistoryErrorMessage,
   SeatsHistoryApiError,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 
@@ -66,7 +67,7 @@ export function ManagerSeatsHistoryClient() {
     if (timeHorizon === 'all') return null;
     const now = new Date();
     const days = timeHorizon === '7days' ? 7 : timeHorizon === '30days' ? 30 : 90;
-    return formatHistoryLocalIsoDate(new Date(now.getTime() - days * 24 * 60 * 60 * 1000));
+    return formatHistoryIstIsoDate(new Date(now.getTime() - days * 24 * 60 * 60 * 1000));
   }, [timeHorizon]);
 
   const hasActiveFilters =
@@ -103,7 +104,7 @@ export function ManagerSeatsHistoryClient() {
         }
       }
 
-      const todayIso = formatHistoryLocalIsoDate();
+      const todayIso = formatHistoryIstIsoDate();
       const fromIso = /^\d{4}-\d{2}-\d{2}/.test(h.occupiedFrom) ? h.occupiedFrom.slice(0, 10) : '';
       const hasEndIso = Boolean(h.occupiedTill && h.occupiedTill !== 'Present' && /^\d{4}-\d{2}-\d{2}/.test(h.occupiedTill));
       const tillIso = hasEndIso ? h.occupiedTill.slice(0, 10) : '';
@@ -151,7 +152,7 @@ export function ManagerSeatsHistoryClient() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `seat_history_export_${formatHistoryLocalIsoDate()}.csv`);
+    link.setAttribute('download', `seat_history_export_${formatHistoryIstIsoDate()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -217,9 +218,9 @@ export function ManagerSeatsHistoryClient() {
       {/* ── Table Card Presentation ── */}
       {historyQuery.isError ? (
         <div className="ss-empty-state p-8 rounded-2xl bg-card border border-border text-center">
-          <p className="ss-empty-state__title text-danger font-semibold">
+          <p className="ss-empty-state__title text-danger-text font-semibold">
             {historyQuery.error instanceof SeatsHistoryApiError
-              ? tErrors(resolveHistoryErrorKey(historyQuery.error.statusCode, historyQuery.error.errorCode))
+              ? resolveSafeHistoryErrorMessage(historyQuery.error.message, historyQuery.error.statusCode, historyQuery.error.errorCode, tErrors(resolveHistoryErrorKey(historyQuery.error.statusCode, historyQuery.error.errorCode)))
               : tManagerUi('unable_to_load_seat_history')}
           </p>
           <button

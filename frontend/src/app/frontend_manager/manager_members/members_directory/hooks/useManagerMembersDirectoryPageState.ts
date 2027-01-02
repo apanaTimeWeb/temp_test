@@ -10,6 +10,7 @@ import type {
 import {
   DirectoryRequestError,
   extractDirectoryErrorMeta,
+  isDirectoryActionable4xx,
   resolveDirectoryErrorKey,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import {
@@ -20,6 +21,7 @@ import {
   type ManagerDirectoryFilterInput,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -86,7 +88,11 @@ export function useManagerMemberDirectoryPageState(
     staleTime: 60_000,
     queryFn: async () => {
       const res = await fetchManagerMembersDirectoryEditOptions();
-      return res.success ? res.data : { plans: [], shifts: [] };
+      if (!res.success) {
+        logger.warn('Failed to fetch members directory filter options', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        return { plans: [], shifts: [] };
+      }
+      return res.data;
     },
   });
 
@@ -104,7 +110,8 @@ export function useManagerMemberDirectoryPageState(
         throw new DirectoryRequestError(safeMsg, meta.statusCode, meta.errorCode);
       }
       if (!res.success) {
-        const safeMsg = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+        const fallback = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+        const safeMsg = isDirectoryActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
         logger.warn('Failed to fetch members directory', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         toast.error(safeMsg, { id: 'members-directory-load-error' });
         throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);

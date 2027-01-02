@@ -7,7 +7,9 @@ import type { TrustScoreStudentRecord } from '@/app/frontend_manager/manager_fin
 import { downloadServerTrustScoresCsv, resolveTrustScoresErrorKey } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useQuery } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { toast } from '@/lib/toast';
@@ -25,6 +27,16 @@ class TrustScoresRequestError extends Error {
   }
 }
 
+function isActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  return (
+    typeof statusCode === 'number' &&
+    statusCode >= StatusCodes.BAD_REQUEST &&
+    statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    statusCode !== StatusCodes.UNAUTHORIZED &&
+    errorCode !== 'INVALID_RESPONSE_SCHEMA'
+  );
+}
+
 export interface UseManagerFinanceTrustScoresDataOptions extends FetchManagerTrustScoresParams {
   libraryId?: string;
 }
@@ -34,8 +46,16 @@ export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrust
   const tErrors = useTranslations('manager.manager_trust_scores.errors');
   const currentUser = getCurrentUser('manager');
   const queryParams = useMemo<FetchManagerTrustScoresParams>(
-    () => ({ badge: options.badge, search: options.search }),
-    [options.badge, options.search],
+    () => ({ badge: options.badge, shift: options.shift, search: options.search }),
+    [options.badge, options.shift, options.search],
+  );
+  const resolveSafeError = useCallback(
+    (rawMessage: unknown, statusCode?: number, errorCode?: string): string => {
+      const fallback = tErrors(resolveTrustScoresErrorKey(statusCode, errorCode));
+      if (!isActionable4xx(statusCode, errorCode)) return fallback;
+      return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
+    },
+    [tErrors],
   );
   const scope = useMemo(() => ({
     libraryId: options.libraryId ?? currentUser?.libraryId ?? currentUser?.tenantId,
@@ -56,13 +76,14 @@ export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrust
         } catch (err) {
           const statusCode = typeof err === 'object' && err !== null && 'statusCode' in err && typeof err.statusCode === 'number' ? err.statusCode : undefined;
           const errorCode = typeof err === 'object' && err !== null && 'errorCode' in err && typeof err.errorCode === 'string' ? err.errorCode : undefined;
-          const safeMsg = tErrors(resolveTrustScoresErrorKey(statusCode, errorCode));
+          const rawMessage = err instanceof Error ? err.message : undefined;
+          const safeMsg = resolveSafeError(rawMessage, statusCode, errorCode);
           logger.warn('Trust scores query threw an error', { isErrorInstance: err instanceof Error, statusCode, errorCode });
           toast.error(safeMsg, { id: 'trust-scores-load-error' });
           throw new TrustScoresRequestError(safeMsg, statusCode, errorCode);
         }
         if (!res.success) {
-          const safeMsg = tErrors(resolveTrustScoresErrorKey(res.statusCode, res.errorCode));
+          const safeMsg = resolveSafeError(res.message, res.statusCode, res.errorCode);
           logger.warn('Failed to fetch manager trust scores', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
           toast.error(safeMsg, { id: 'trust-scores-load-error' });
           throw new TrustScoresRequestError(safeMsg, res.statusCode, res.errorCode);
@@ -76,14 +97,25 @@ export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrust
   });
 
   const exportTrustScoresCsvReport = useCallback(async (params?: FetchManagerTrustScoresParams): Promise<boolean> => {
-    const res = await exportManagerTrustScoresReport(params);
-    if (!res.success) {
-      toast.error(tErrors(resolveTrustScoresErrorKey(res.statusCode, res.errorCode)), { id: 'trust-scores-export-error' });
+    try {
+      const res = await exportManagerTrustScoresReport(params);
+      if (!res.success) {
+        const safeMsg = resolveSafeError(res.message, res.statusCode, res.errorCode);
+        toast.error(safeMsg, { id: 'trust-scores-export-error' });
+        return false;
+      }
+      downloadServerTrustScoresCsv(res.data.filename, res.data.csv);
+      return true;
+    } catch (err) {
+      const statusCode = typeof err === 'object' && err !== null && 'statusCode' in err && typeof err.statusCode === 'number' ? err.statusCode : undefined;
+      const errorCode = typeof err === 'object' && err !== null && 'errorCode' in err && typeof err.errorCode === 'string' ? err.errorCode : undefined;
+      const rawMessage = err instanceof Error ? err.message : undefined;
+      const safeMsg = resolveSafeError(rawMessage, statusCode, errorCode);
+      logger.warn('Trust scores CSV export threw an error', { isErrorInstance: err instanceof Error, statusCode, errorCode });
+      toast.error(safeMsg, { id: 'trust-scores-export-error' });
       return false;
     }
-    downloadServerTrustScoresCsv(res.data.filename, res.data.csv);
-    return true;
-  }, [tErrors]);
+  }, [resolveSafeError]);
 
   return {
     students: query.data ?? EMPTY_STUDENTS,

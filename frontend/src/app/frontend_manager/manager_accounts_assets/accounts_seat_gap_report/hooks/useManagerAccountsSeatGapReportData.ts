@@ -43,7 +43,15 @@ function useSeatGapSessionScope(libraryId?: string): ManagerAccountsSeatGapQuery
 
 const extractSafeSeatGapDetail = (res: { statusCode?: number; message?: unknown }): string | undefined => {
   const status = res.statusCode ?? 0;
-  if (status !== MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && status !== MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT && status !== StatusCodes.UNPROCESSABLE_ENTITY) return undefined;
+  if (
+    status !== MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST &&
+    status !== MANAGER_SEAT_GAP_HTTP_STATUS.FORBIDDEN &&
+    status !== MANAGER_SEAT_GAP_HTTP_STATUS.NOT_FOUND &&
+    status !== MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT &&
+    status !== StatusCodes.UNPROCESSABLE_ENTITY
+  ) {
+    return undefined;
+  }
   const resolved = resolveSafeApiErrorMessage(typeof res.message === 'string' ? res.message : undefined, status, '');
   return resolved || undefined;
 };

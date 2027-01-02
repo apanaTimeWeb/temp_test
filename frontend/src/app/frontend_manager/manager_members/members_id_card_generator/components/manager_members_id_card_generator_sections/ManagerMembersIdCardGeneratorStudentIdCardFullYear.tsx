@@ -135,15 +135,15 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
         <div className="fy-details">
           <div className="fy-detail fy-d-shift">
             <div className="fy-detail-label">Shift</div>
-            <div className="fy-detail-value" title={data.shift}>{data.shift}</div>
+            <div className="fy-detail-value" title={data.shift || undefined}>{data.shift || '—'}</div>
           </div>
           <div className="fy-detail fy-d-seat">
             <div className="fy-detail-label">Seat</div>
-            <div className="fy-detail-value" title={data.seat}>{data.seat}</div>
+            <div className="fy-detail-value" title={data.seat || undefined}>{data.seat || '—'}</div>
           </div>
           <div className="fy-detail fy-d-plan">
             <div className="fy-detail-label">Plan</div>
-            <div className="fy-detail-value" title={data.plan || 'Full Year'}>{data.plan || 'Full Year'}</div>
+            <div className="fy-detail-value" title={data.plan || undefined}>{data.plan || '—'}</div>
           </div>
           <div className="fy-detail fy-d-locker">
             <div className="fy-detail-label">Locker</div>

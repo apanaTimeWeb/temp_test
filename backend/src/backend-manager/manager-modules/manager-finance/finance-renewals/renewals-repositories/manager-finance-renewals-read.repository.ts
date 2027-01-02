@@ -74,7 +74,7 @@ export class ManagerFinanceRenewalsReadRepository {
     if (filters.plan) {
       const escapedPlan = filters.plan.replace(/[%_\\]/g, '\\$&');
       params.push(`%${escapedPlan}%`);
-      where += ` AND COALESCE(p.name, 'Standard') ILIKE $${params.length} ESCAPE '\\'`;
+      where += ` AND COALESCE(p.name, '') ILIKE $${params.length} ESCAPE '\\'`;
     }
     if (filters.due === 'due_only') {
       where += ` AND COALESCE(m.due_fee_minor, p.price_minor, 0) > 0`;

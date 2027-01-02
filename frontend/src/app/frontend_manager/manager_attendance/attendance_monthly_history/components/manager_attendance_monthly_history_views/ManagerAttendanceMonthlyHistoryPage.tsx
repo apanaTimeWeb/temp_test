@@ -47,7 +47,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
     return base.includes(selectedMonth) ? base : [selectedMonth, ...base];
   }, [selectedMonth]);
 
-  const { students, tenantScope, isLoading, isError, errorKey, refetch } =
+  const { students, tenantScope, isLoading, isError, errorKey, errorMessage, refetch } =
     useManagerAttendanceMonthlyHistoryData(selectedMonth, {}, { startDate: customStartDate, endDate: customEndDate });
   const { exportServerCsv, authorizeMemberExport, isExportingServerCsv } =
     useManagerAttendanceMonthlyHistoryExport(selectedMonth, tenantScope);
@@ -83,7 +83,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
           className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <span className="text-xs font-semibold text-danger-text">
-            {tManagerErr(errorKey ?? 'LOAD_FAILED')}
+            {errorMessage || tManagerErr(errorKey ?? 'LOAD_FAILED')}
           </span>
           <button
             type="button"

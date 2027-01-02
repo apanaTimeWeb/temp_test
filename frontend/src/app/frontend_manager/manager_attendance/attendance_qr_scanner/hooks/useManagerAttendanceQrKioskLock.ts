@@ -48,7 +48,7 @@ export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Reco
       return;
     }
     if (!isWebCryptoSubtleAvailable()) {
-      toast.warning('Insecure HTTP origin detected — kiosk lock uses reduced client-side protection. Use HTTPS in production.', {
+      toast.warning(tUi('toast_kiosk_insecure_warning'), {
         id: 'qr-scanner-insecure-kiosk-warning',
       });
     }
@@ -76,7 +76,7 @@ export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Reco
     const now = Date.now();
     if (now < lockUntil) {
       const waitSec = Math.max(1, Math.ceil((lockUntil - now) / 1000));
-      toast.error(`Too many invalid PIN attempts. Try again in ${waitSec}s.`, { id: 'qr-scanner-kiosk-cooldown' });
+      toast.error(tUi('toast_kiosk_cooldown', { seconds: waitSec }), { id: 'qr-scanner-kiosk-cooldown' });
       return;
     }
     if (hasSessionPin && (await verifyOverridePin(unlockPin))) {
@@ -99,7 +99,7 @@ export function useManagerAttendanceQrKioskLock(tUi: (key: string, values?: Reco
     saveKioskLockState(true, sessionPinHash, sessionPinSalt, storedAttempts, nextLockUntil);
     toast.error(
       nextLockUntil > 0
-        ? `Too many invalid PIN attempts. Unlock paused for ${Math.ceil(KIOSK_LOCKOUT_MS / 1000)}s.`
+        ? tUi('toast_kiosk_lockout_started', { seconds: Math.ceil(KIOSK_LOCKOUT_MS / 1000) })
         : tUi('toast_kiosk_wrong_pin'),
       { id: 'qr-scanner-kiosk-wrong-pin' },
     );

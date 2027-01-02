@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
+import { formatHistoryIstIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 
 export interface ManagerSeatsHistoryToolbarProps {
   filteredCount: number;
@@ -31,6 +32,7 @@ export function ManagerSeatsHistoryToolbar({
   hasActiveFilters, onResetFilters, onExportCsv, onOpenAuditModal,
 }: ManagerSeatsHistoryToolbarProps) {
   const tManagerUi = useTranslations('manager.manager_seat_history.ui');
+  const todayIst = formatHistoryIstIsoDate();
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
 
   const secondaryFilterCount =
@@ -227,8 +229,8 @@ export function ManagerSeatsHistoryToolbar({
               values={shiftFilters}
               onChange={setShiftFilters}
               placeholder={tManagerUi('toolbar_all_shifts')}
-              selectedCountLabel={(count) => `${count} shifts selected`}
-              emptyMessage="No shifts found"
+              selectedCountLabel={(count) => tManagerUi('n_shifts_selected', { count })}
+              emptyMessage={tManagerUi('no_shifts_found')}
             />
           </div>
 
@@ -246,12 +248,12 @@ export function ManagerSeatsHistoryToolbar({
 
           <div className="flex items-center gap-1.5 px-2.5 min-h-11 rounded-xl border border-border bg-surface text-xs shrink-0">
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tManagerUi('toolbar_from_label')}</span>
-            <input id="seat-history-date-from" name="dateFrom" maxLength={100} aria-label={tManagerUi('date_from')} type="date" className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+            <input id="seat-history-date-from" name="dateFrom" maxLength={100} aria-label={tManagerUi('date_from')} type="date" max={dateTo && dateTo < todayIst ? dateTo : todayIst} className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </div>
 
           <div className="flex items-center gap-1.5 px-2.5 min-h-11 rounded-xl border border-border bg-surface text-xs shrink-0">
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tManagerUi('toolbar_to_label')}</span>
-            <input id="seat-history-date-to" name="dateTo" maxLength={100} aria-label={tManagerUi('date_to')} type="date" className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+            <input id="seat-history-date-to" name="dateTo" maxLength={100} aria-label={tManagerUi('date_to')} type="date" min={dateFrom || undefined} max={todayIst} className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
 
           {hasActiveFilters && (

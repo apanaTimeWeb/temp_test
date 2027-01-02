@@ -149,6 +149,17 @@ describe('ManagerLockersManagement behavioral suite', () => {
 
     // Unoccupied locker blocked (409)
     await assert.rejects(() => repo.reportLostKey(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }]).manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: false, vacateNow: false, businessDate: '2026-12-26' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
+    // Non-deducted lost-key fine preserves member currency (USD, never hardcoded INR).
+    queries.length = 0;
+    const dsUsdFine = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: false }];
+      if (sql.includes('SELECT currency FROM public.admin_members')) return [{ currency: 'USD' }];
+      return [sampleRow({ lost_key_reported: true, lost_key_fine_minor_text: '2000' })];
+    });
+    await repo.reportLostKey(dsUsdFine.manager, LIB_ID, LOCKER_ID, { fineMinor: 2000, deductFromDeposit: false, vacateNow: false, businessDate: '2026-12-26' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    const usdFineIns = queries.find((q) => q.sql.includes('INSERT INTO public.manager_fines'));
+    assert.equal(usdFineIns?.params?.[6], 'USD');
     // Duplicate lost-key report blocked (409)
     await assert.rejects(() => repo.reportLostKey(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: true }]).manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: false, vacateNow: false, businessDate: '2026-12-26' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
     // Full forfeiture emits DEPOSIT_SETTLED

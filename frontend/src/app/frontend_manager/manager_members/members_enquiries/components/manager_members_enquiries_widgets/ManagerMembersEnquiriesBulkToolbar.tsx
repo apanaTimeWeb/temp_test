@@ -33,7 +33,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
   return (
     <div
       aria-label="Bulk Lead Actions Toolbar"
-      className="menq-bulk-bar p-3.5 sm:p-4 rounded-2xl border border-success shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3 motion-safe:animate-in fade-in slide-in-from-top-2 motion-safe:duration-base"
+      className="menq-bulk-bar p-3.5 sm:p-4 rounded-2xl border border-success shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3 motion-safe:animate-in fade-in slide-in-from-top-2 motion-safe:duration-200"
     >
       {/* Left: Selection Counter & Quick Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
@@ -103,7 +103,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onClearSelection}
-            className="inline-flex items-center gap-1 text-xs text-danger hover:opacity-80 hover:underline px-2 py-1 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs text-danger-text hover:opacity-80 hover:underline px-2 py-1 motion-safe:transition-colors cursor-pointer"
           >
             <X size={12} />
             <span>Clear</span>

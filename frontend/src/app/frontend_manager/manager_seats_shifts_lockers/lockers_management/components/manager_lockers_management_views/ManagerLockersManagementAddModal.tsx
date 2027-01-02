@@ -79,7 +79,7 @@ export function ManagerLockersManagementAddModal({
               className="text-xs font-semibold text-text-secondary uppercase tracking-wider"
               htmlFor="manager_lockers_management-add-locker-code"
             >
-              {tManagerUi('locker_id')} <span className="text-danger">*</span>
+              {tManagerUi('locker_id')} <span className="text-danger-text">*</span>
             </label>
             <div className="relative">
               <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">
@@ -99,7 +99,7 @@ export function ManagerLockersManagementAddModal({
               />
             </div>
             {addError && (
-              <p className="text-xs text-danger font-medium mt-1" role="alert">
+              <p className="text-xs text-danger-text font-medium mt-1" role="alert">
                 {addError.includes(' ') ? addError : tManagerUi(addError)}
               </p>
             )}

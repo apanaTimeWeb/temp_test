@@ -35,7 +35,7 @@ export function ManagerDashboardOverviewHeaderBar({
   const occupancyPct = hasCapacity ? Math.round((liveHeadcount / totalCapacity) * PERCENT_SCALE) : 0;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base space-y-4">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-200 space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -80,7 +80,7 @@ export function ManagerDashboardOverviewHeaderBar({
           </button>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.REPORTS}
-            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary text-caption font-bold hover:bg-primary-hover shadow-card motion-safe:transition-all motion-safe:duration-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary text-caption font-bold hover:bg-primary-hover shadow-card motion-safe:transition-all motion-safe:duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <TrendingUp size={18} strokeWidth={2} aria-hidden="true" />
             <span>{tManagerUi('view_reports')}</span>

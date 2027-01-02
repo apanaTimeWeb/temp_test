@@ -129,15 +129,15 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
         <div className="hy-details">
           <div className="hy-detail hy-d-shift">
             <div className="hy-detail-label">Shift</div>
-            <div className="hy-detail-value" title={data.shift}>{data.shift}</div>
+            <div className="hy-detail-value" title={data.shift || undefined}>{data.shift || '—'}</div>
           </div>
           <div className="hy-detail hy-d-seat">
             <div className="hy-detail-label">Seat</div>
-            <div className="hy-detail-value" title={data.seat}>{data.seat}</div>
+            <div className="hy-detail-value" title={data.seat || undefined}>{data.seat || '—'}</div>
           </div>
           <div className="hy-detail hy-d-plan">
             <div className="hy-detail-label">Plan</div>
-            <div className="hy-detail-value" title={data.plan || 'Half-Yearly'}>{data.plan || 'Half-Yearly'}</div>
+            <div className="hy-detail-value" title={data.plan || undefined}>{data.plan || '—'}</div>
           </div>
           <div className="hy-detail hy-d-locker">
             <div className="hy-detail-label">Locker</div>

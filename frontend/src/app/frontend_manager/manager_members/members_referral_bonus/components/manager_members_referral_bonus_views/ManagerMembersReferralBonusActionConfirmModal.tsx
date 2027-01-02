@@ -4,6 +4,7 @@
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { CheckCircle2, Loader2, RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useEffect, useId, useRef } from 'react';
 
 export interface ManagerMembersReferralBonusActionConfirmModalProps {
@@ -23,6 +24,7 @@ export function ManagerMembersReferralBonusActionConfirmModal({
   const titleId = useId();
   const openerRef = useRef<HTMLElement | null>(null);
   const isOpen = Boolean(target);
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

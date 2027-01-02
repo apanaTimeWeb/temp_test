@@ -1,7 +1,7 @@
 'use client';
 
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
-import { formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { formatAdmissionInr, formatAdmissionIstIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { AlertCircle, Calendar, IndianRupee, Info, MessageSquare, ShieldCheck, Tag } from 'lucide-react';
 import type { UseFormRegister, UseFormSetValue } from 'react-hook-form';
 
@@ -148,7 +148,7 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
             setValue?.('amountPaid', defaultPaid, { shouldValidate: true, shouldDirty: true });
             const nextWeek = new Date();
             nextWeek.setDate(nextWeek.getDate() + 7);
-            setValue?.('promiseDueDate', formatAdmissionLocalIsoDate(nextWeek), { shouldDirty: true });
+            setValue?.('promiseDueDate', formatAdmissionIstIsoDate(nextWeek), { shouldDirty: true });
             setValue?.('promiseRemarks', 'Balance token payment commitment recorded at admission.', { shouldDirty: true });
           }}
           className={`flex items-start gap-3 p-3.5 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
@@ -192,10 +192,11 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
   currentPaid,
   totalDue,
 }: PartialPromiseCardProps) {
+  const todayIst = formatAdmissionIstIsoDate();
   const setDaysOffset = (days: number | 'monthEnd') => {
     const now = new Date();
     const target = days === 'monthEnd' ? new Date(now.getFullYear(), now.getMonth() + 1, 0) : new Date(now.getTime() + days * 24 * 3600 * 1000);
-    setValue?.('promiseDueDate', formatAdmissionLocalIsoDate(target), { shouldDirty: true });
+    setValue?.('promiseDueDate', formatAdmissionIstIsoDate(target), { shouldDirty: true });
   };
 
   return (
@@ -229,7 +230,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
           </div>
           <div className="mgr-input-icon-wrap">
             <Calendar size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-            <input id="admission-promise-date" {...register('promiseDueDate')} type="date" className="mgr-input mgr-input-with-icon" />
+            <input id="admission-promise-date" {...register('promiseDueDate')} type="date" min={todayIst} className="mgr-input mgr-input-with-icon" />
           </div>
         </div>
 

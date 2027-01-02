@@ -75,7 +75,7 @@ export default function ManagerCommunicationComplaintsPage({
     }),
     [tab, categoryFilter, debouncedSearch],
   );
-  const { complaints, kpis, isTruncated, totalServerCount, isPending, isError, errorKey, refetch } =
+  const { complaints, kpis, isTruncated, totalServerCount, isPending, isError, errorKey, errorMessage, refetch } =
     useManagerCommunicationComplaints(undefined, serverFilters);
   const statusMutation = useManagerComplaintStatusMutation();
   const createMutation = useManagerCreateComplaintMutation();
@@ -201,7 +201,7 @@ export default function ManagerCommunicationComplaintsPage({
 
         {isError && complaints.length > 0 && (
           <div role="alert" className="rounded-2xl border border-danger bg-danger-bg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-xs font-semibold text-danger-text">{tErrors(errorKey ?? 'LOAD_FAILED')}</span>
+            <span className="text-xs font-semibold text-danger-text">{errorMessage || tErrors(errorKey ?? 'LOAD_FAILED')}</span>
             <button type="button" className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer" onClick={() => void refetch()}>
               {tErrors('RETRY')}
             </button>
@@ -213,7 +213,7 @@ export default function ManagerCommunicationComplaintsPage({
             <div className="p-4"><ManagerCommunicationComplaintsLoadingState /></div>
           ) : isError ? (
             <div className="flex flex-col items-center justify-center py-16 px-6 gap-3 text-center" role="alert" aria-live="assertive">
-              <p className="text-base font-semibold text-text-secondary">{tErrors(errorKey ?? 'LOAD_FAILED')}</p>
+              <p className="text-base font-semibold text-text-secondary">{errorMessage || tErrors(errorKey ?? 'LOAD_FAILED')}</p>
               <button
                 type="button"
                 className="mt-3 inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-text-primary bg-transparent border border-border hover:bg-surface-hover cursor-pointer"

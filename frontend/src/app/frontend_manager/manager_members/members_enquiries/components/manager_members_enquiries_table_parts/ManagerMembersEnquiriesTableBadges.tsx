@@ -14,8 +14,8 @@ export function ManagerMembersEnquiriesShiftBadge({
   switch (shift) {
     case 'Morning':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
-          <Sun size={12} className="text-warning" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
+          <Sun size={12} className="text-warning-text" />
           {label}
         </span>
       );
@@ -130,8 +130,8 @@ export function ManagerMembersEnquiriesStatusBadge({
       );
     case 'Visited':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning">
-          <MapPin size={11} className="text-warning" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-warning-bg text-warning-text border border-warning">
+          <MapPin size={11} className="text-warning-text" />
           {label}
         </span>
       );
@@ -144,21 +144,21 @@ export function ManagerMembersEnquiriesStatusBadge({
       );
     case 'Converted':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
-          <CheckCircle2 size={11} className="text-success" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success">
+          <CheckCircle2 size={11} className="text-success-text" />
           {label}
         </span>
       );
     case 'Lost':
       return (
         <span
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-danger-bg text-danger border border-danger"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-danger"
           title={lostReason ? `Lost Reason: ${lostReason}` : undefined}
         >
-          <XCircle size={11} className="text-danger" />
+          <XCircle size={11} className="text-danger-text" />
           {label}
           {lostReason && (
-            <span className="text-xs font-normal text-danger ml-1">
+            <span className="text-xs font-normal text-danger-text ml-1">
               ({lostReason.split('/')[0].trim()})
             </span>
           )}

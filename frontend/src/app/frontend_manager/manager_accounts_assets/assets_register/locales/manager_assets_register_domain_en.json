@@ -161,7 +161,8 @@
         "validation_serial_max": "Serial number cannot exceed 100 characters.",
         "validation_notes_max": "Notes cannot exceed 500 characters.",
         "field_warranty_expiry": "Warranty Expiry",
-        "truncated_list_notice": "Showing the latest {shown} of {total} assets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results."
+        "truncated_list_notice": "Showing the latest {shown} of {total} assets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results.",
+        "validation_warranty_before_purchase": "Warranty expiry date cannot be earlier than purchase date."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

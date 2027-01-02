@@ -5,10 +5,11 @@ import type {
   ManagerMembersReferralBonusTenantScope,
   ReferralRow,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
+import { formatReferralIstIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { parseReferralRupeesToMinor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusMoney';
 import { formatReferralInr } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertCircle, CheckCircle2, Gift, IndianRupee, Info, Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -21,13 +22,19 @@ interface ManagerMembersReferralBonusAddModalProps {
   nextId: string;
 }
 
+function maskReferralPhone(phone?: string): string {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  if (!digits) return '—';
+  return digits.length >= 4 ? `••••••${digits.slice(-4)}` : '••••';
+}
+
 function toReferralCandidateOptions(
   rows: readonly { id: string; name: string; phone?: string; seat?: string; status: string }[],
 ): ComboboxOption[] {
   return rows.map((s) => ({
     value: `${s.name} (${s.id})`,
     label: `${s.name} (${s.id})`,
-    subLabel: `Phone: ${s.phone || '—'} · Seat: ${s.seat || 'General'}`,
+    subLabel: `Phone: ${maskReferralPhone(s.phone)} · Seat: ${s.seat || '—'}`,
     badge: s.status,
   }));
 }
@@ -50,6 +57,7 @@ export function ManagerMembersReferralBonusAddModal({
   const [debouncedReferrerSearch, setDebouncedReferrerSearch] = useState('');
   const [debouncedReferredSearch, setDebouncedReferredSearch] = useState('');
   const openerRef = useRef<HTMLElement | null>(null);
+  useModalScrollLock(isOpen);
 
   useEffect(() => { const t = window.setTimeout(() => setDebouncedReferrerSearch(referrerSearch), 300); return () => window.clearTimeout(t); }, [referrerSearch]);
   useEffect(() => { const t = window.setTimeout(() => setDebouncedReferredSearch(referredSearch), 300); return () => window.clearTimeout(t); }, [referredSearch]);
@@ -117,7 +125,7 @@ export function ManagerMembersReferralBonusAddModal({
       referredMemberId: matchedReferred?.memberUuid || undefined,
       referrer: referrer.trim(),
       referred: matchedReferred?.name || referred.trim(),
-      date: formatReferralLocalIsoDate(),
+      date: formatReferralIstIsoDate(),
       status: 'Pending',
       bonus: formatReferralInr(parsedBonus),
       bonusMinor,

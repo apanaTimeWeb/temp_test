@@ -24,6 +24,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
 }: ManagerAccountsDailySettlementTimeHorizonBarProps) {
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const isCustomActive = timeHorizon === 'custom';
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
   const horizonOptions: Array<{
     id: ManagerDailySettlementTimeHorizon;
@@ -96,6 +97,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
             id="settlement-custom-date"
             name="settlementDate"
             type="date"
+            max={todayIst}
             className="min-h-11 px-2 py-1 bg-input border border-border rounded-lg text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus cursor-pointer"
             value={settlementDate}
             onChange={(e) => {

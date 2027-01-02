@@ -4,8 +4,9 @@ import { Calendar,Check,Clock,Copy,Filter,Search,ShieldAlert,User,X } from 'luci
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
-import { formatHistoryLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
+import { formatHistoryIstIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 export interface ManagerSeatsHistoryAuditModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export function ManagerSeatsHistoryAuditModal({
   const [copied, setCopied] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
   const dialogPanelRef = useRef<HTMLDivElement>(null);
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -75,7 +77,7 @@ export function ManagerSeatsHistoryAuditModal({
       cutoffDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
     }
 
-    const cutoffStr = cutoffDate ? formatHistoryLocalIsoDate(cutoffDate) : null;
+    const cutoffStr = cutoffDate ? formatHistoryIstIsoDate(cutoffDate) : null;
     const q = studentSearch.trim().toLowerCase();
 
     return historyData
@@ -152,7 +154,7 @@ export function ManagerSeatsHistoryAuditModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning-text flex items-center justify-center shrink-0">
               <ShieldAlert size={20} />
             </div>
             <div>
@@ -191,12 +193,12 @@ export function ManagerSeatsHistoryAuditModal({
         <div className="flex items-center justify-between text-xs px-1">
           <div className="flex items-center gap-2">
             <span className="font-bold text-text-primary">Occupancy Roster:</span>
-            <span className="px-2 py-0.5 rounded-full bg-warning-bg text-warning font-semibold text-xs border border-warning">
+            <span className="px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-semibold text-xs border border-warning">
               {seatOccupants.length} student{seatOccupants.length === 1 ? '' : 's'} on Seat {selectedSeat}
             </span>
           </div>
           <button type="button" data-testid="manager-audit-copy-report-btn" onClick={() => { void handleCopyReport(); }} className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer">
-            {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-success-text" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy Audit Report'}</span>
           </button>
         </div>

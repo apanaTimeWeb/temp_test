@@ -112,10 +112,10 @@ export function ManagerLockersManagementVacateModal({
                 value="lost"
                 checked={keyStatus === 'lost'}
                 onChange={() => setKeyStatus('lost')}
-                className="mt-0.5 text-danger"
+                className="mt-0.5 text-danger-text"
               />
               <div>
-                <p className="text-sm font-semibold text-danger">
+                <p className="text-sm font-semibold text-danger-text">
                   {tManagerUi('key_lost_option')}
                 </p>
                 <p className="text-xs text-text-secondary">
@@ -131,13 +131,13 @@ export function ManagerLockersManagementVacateModal({
           <div className="rounded-lg border border-border bg-surface-highlight p-3 space-y-1.5 text-xs">
             <div className="flex justify-between text-text-secondary">
               <span>{tManagerUi('deduction_amount')}</span>
-              <span className={keyStatus === 'lost' ? 'font-bold text-danger' : 'font-medium'}>
+              <span className={keyStatus === 'lost' ? 'font-bold text-danger-text' : 'font-medium'}>
                 {keyStatus === 'lost' && lostKeyFee === null ? 'Not configured' : `- ${formatManagerLockerInr(deduction, true)}`}
               </span>
             </div>
             <div className="flex justify-between font-bold text-sm text-text-primary pt-1.5 border-t border-border">
               <span>{tManagerUi('net_refund_payable')}</span>
-              <span className="text-success">{netRefund !== null ? formatManagerLockerInr(netRefund, true) : 'Not configured'}</span>
+              <span className="text-success-text">{netRefund !== null ? formatManagerLockerInr(netRefund, true) : 'Not configured'}</span>
             </div>
             {keyStatus === 'lost' && lostKeyFee === null && (
               <p className="pt-1 text-xs text-warning-text" role="alert">

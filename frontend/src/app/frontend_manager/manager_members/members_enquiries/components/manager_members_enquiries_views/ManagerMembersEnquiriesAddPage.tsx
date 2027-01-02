@@ -2,6 +2,8 @@
 // RESPONSIBILITY: Render the canonical add-enquiry view and preserve incoming route query context.
 // DATA FLOW: Enquiries Main -> AddPage -> enquiry form UI.
 import { useManagerEnquiriesDialogFocus } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/ManagerMembersEnquiriesDialogFocus';
+import { logger } from '@/lib/logger';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useTranslations } from 'next-intl';
 import { useRef,useState,useMemo } from 'react';
 import { getCurrentUser } from '@/lib/auth';
@@ -33,6 +35,7 @@ import { useForm } from 'react-hook-form';
 
 
 export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembersEnquiriesAddPageRouteProps) {
+  useModalScrollLock(true);
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
   const tErrors = useTranslations('manager.manager_enquiries.errors');
   const sourceLabel = (source: string) => ({ 'Walk-in': tManagerUi('source_walk_in'), WhatsApp: tManagerUi('source_whatsapp'), Referral: tManagerUi('source_referral'), 'Social Media': tManagerUi('source_social_media'), 'Phone Call': tManagerUi('source_phone_call'), 'Google Ads': tManagerUi('source_google_ads'), Instagram: tManagerUi('source_instagram'), Facebook: tManagerUi('source_facebook'), Other: tManagerUi('source_other') } as Record<string, string>)[source] ?? source;
@@ -51,7 +54,11 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
     staleTime: 60_000,
     queryFn: async () => {
       const res = await apiFetch<Array<{ id: string; name: string; startTime?: string; endTime?: string }>>(MANAGER_MEMBERS_ENQUIRIES_API.SHIFTS, { method: 'GET' });
-      return res.success && Array.isArray(res.data) ? res.data : [];
+      if (!res.success) {
+        logger.warn('Failed to load branch shifts for enquiry form', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        return [];
+      }
+      return Array.isArray(res.data) ? res.data : [];
     },
   });
   const { register, handleSubmit, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
@@ -139,7 +146,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             <div className="crm-field">
               <label htmlFor="enq-name" className="crm-label crm-label--required font-semibold block mb-1">{tManagerUi('full_name')}</label>
               <input maxLength={100} id="enq-name" type="text" autoComplete="name" className={`mgr-input w-full${errors.name ? ' mgr-input-error' : ''}`} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'enq-name-error' : undefined} {...register('name')} />
-              {errors.name && <p id="enq-name-error" className="crm-error text-danger mt-1" role="alert">{errors.name.message}</p>}
+              {errors.name && <p id="enq-name-error" className="crm-error text-danger-text mt-1" role="alert">{errors.name.message}</p>}
             </div>
             <div className="crm-field">
               <label htmlFor="enq-phone" className="crm-label crm-label--required font-semibold block mb-1">{tManagerUi('mobile_number')}</label>
@@ -161,7 +168,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
                   })}
                 />
               </div>
-              {errors.phone && <p id="enq-phone-error" className="crm-error text-danger mt-1" role="alert">{errors.phone.message}</p>}
+              {errors.phone && <p id="enq-phone-error" className="crm-error text-danger-text mt-1" role="alert">{errors.phone.message}</p>}
             </div>
             <div className="crm-field">
               <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
@@ -173,9 +180,11 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
                 options={shiftSelectOptions}
                 values={selectedShifts}
                 onChange={handleSelectedShiftsChange}
-                placeholder="Select preferred shift(s)"
-                selectedCountLabel={(count) => `${count} shifts selected`}
-                emptyMessage="No shifts configured"
+                placeholder={tManagerUi('select_preferred_shifts_placeholder')}
+                selectedCountLabel={(count) => tManagerUi('shifts_selected_count', { count })}
+                selectAllLabel={tManagerUi('select_all_label')}
+                clearLabel={tManagerUi('clear_label')}
+                emptyMessage={tManagerUi('no_shifts_configured')}
               />
               {selectedShifts.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-2">

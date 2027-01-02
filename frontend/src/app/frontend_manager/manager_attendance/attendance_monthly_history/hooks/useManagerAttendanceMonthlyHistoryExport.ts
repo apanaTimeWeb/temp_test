@@ -7,7 +7,7 @@ import type { ManagerAttendanceMonthlyHistoryTenantScope } from '@/app/frontend_
 import { downloadServerMonthlyHistoryCsv } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryCsv';
 import {
   MonthlyHistoryRequestError,
-  resolveMonthlyHistoryErrorKey,
+  resolveMonthlyHistoryErrorMessage,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -30,6 +30,7 @@ export function useManagerAttendanceMonthlyHistoryExport(
         throw new MonthlyHistoryRequestError(
           res.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
           res.errorCode || 'EXPORT_FAILED',
+          res.message,
         );
       }
       return res.data;
@@ -48,10 +49,9 @@ export function useManagerAttendanceMonthlyHistoryExport(
       });
     },
     onError: (err) => {
-      const status = err instanceof MonthlyHistoryRequestError ? err.statusCode : undefined;
-      const code = err instanceof MonthlyHistoryRequestError ? err.errorCode : undefined;
-      const key = resolveMonthlyHistoryErrorKey(status, 'EXPORT_FAILED', code);
-      toast.error(tErrors(key), { id: 'monthly-history-server-csv-error' });
+      toast.error(resolveMonthlyHistoryErrorMessage(err, tErrors, 'EXPORT_FAILED'), {
+        id: 'monthly-history-server-csv-error',
+      });
     },
   });
 
@@ -62,12 +62,14 @@ export function useManagerAttendanceMonthlyHistoryExport(
       memberId,
     });
     if (!res.success) {
-      const key = resolveMonthlyHistoryErrorKey(
+      const err = new MonthlyHistoryRequestError(
         res.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        'EXPORT_FAILED',
         res.errorCode || 'EXPORT_FAILED',
+        res.message,
       );
-      toast.error(tErrors(key), { id: 'monthly-history-member-csv-error' });
+      toast.error(resolveMonthlyHistoryErrorMessage(err, tErrors, 'EXPORT_FAILED'), {
+        id: 'monthly-history-member-csv-error',
+      });
       return false;
     }
     return true;

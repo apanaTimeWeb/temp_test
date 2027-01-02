@@ -24,6 +24,15 @@ interface ManagerAssetsRegisterEditModalProps {
   onSave: (asset: ManagerAssetsRegisterAsset, patch: ManagerAssetsRegisterUpdatePayload) => Promise<boolean>;
 }
 
+function getCurrencyDecimals(currencyCode?: string): number {
+  const code = (currencyCode || 'INR').trim().toUpperCase();
+  try {
+    return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
 export function ManagerAssetsRegisterEditModal({
   asset,
   isSaving,
@@ -51,11 +60,13 @@ export function ManagerAssetsRegisterEditModal({
 
   useEffect(() => {
     if (!asset) return;
+    const decimals = getCurrencyDecimals(asset.currency);
+    const divisor = 10 ** decimals;
     setName(asset.name);
     setCategory(asset.category || 'OTHER');
     setLocation(asset.location);
-    setPurchaseMajor((asset.purchaseValue / 100).toFixed(2));
-    setBookMajor((asset.currentValue / 100).toFixed(2));
+    setPurchaseMajor((asset.purchaseValue / divisor).toFixed(decimals));
+    setBookMajor((asset.currentValue / divisor).toFixed(decimals));
     setVendorName(asset.vendorName ?? '');
     setSerialNumber(asset.serialNumber ?? '');
     setWarrantyExpiryDate(asset.warrantyExpiryDate ?? '');
@@ -73,8 +84,9 @@ export function ManagerAssetsRegisterEditModal({
       setFormError(tUi('validation_name_min'));
       return;
     }
-    const costMinor = parseManagerAssetsDecimalToMinor(Number(purchaseMajor || 0), 2);
-    const bookMinor = parseManagerAssetsDecimalToMinor(Number(bookMajor || 0), 2);
+    const decimals = getCurrencyDecimals(asset.currency);
+    const costMinor = parseManagerAssetsDecimalToMinor(Number(purchaseMajor || 0), decimals);
+    const bookMinor = parseManagerAssetsDecimalToMinor(Number(bookMajor || 0), decimals);
     if (costMinor <= 0) {
       setFormError(tUi('validation_cost_positive'));
       return;
@@ -84,7 +96,7 @@ export function ManagerAssetsRegisterEditModal({
       return;
     }
     if (warrantyExpiryDate.trim() && asset.purchaseDate && warrantyExpiryDate.trim() < asset.purchaseDate.slice(0, 10)) {
-      setFormError('Warranty expiry date cannot be earlier than purchase date.');
+      setFormError(tUi('validation_warranty_before_purchase'));
       return;
     }
     const backendStatus = status === 'disposed' ? 'DISPOSED' : status === 'maintenance' ? 'UNDER_REPAIR' : 'OPERATIONAL';

@@ -17,8 +17,8 @@ import {
 import {
   nextLockerIdempotencyKey,
   resolveLockerErrorKey,
+  resolveSafeLockerErrorMessage,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
-import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
@@ -36,7 +36,7 @@ const toMinorUnits = (amount: number): number => {
   return Number.parseInt(wholeRaw, 10) * 100 + Number.parseInt(fracRaw.padEnd(2, '0').slice(0, 2), 10);
 };
 const makeLockerErr = (status?: number, code?: string, serverMessage?: string) =>
-  Object.assign(new Error(resolveSafeApiErrorMessage(serverMessage, status, '') || code || 'LOCKER_REQ_FAILED'), { status, code, serverMessage });
+  Object.assign(new Error(resolveSafeLockerErrorMessage(serverMessage, status, code, '') || code || 'LOCKER_REQ_FAILED'), { status, code, serverMessage });
 
 export function useManagerLockersManagementData(libraryId?: string) {
   const tErrors = useTranslations('manager.manager_lockers.errors');
@@ -74,7 +74,8 @@ export function useManagerLockersManagementData(libraryId?: string) {
     queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.memberOptions(scope),
     queryFn: async () => {
       const res = await fetchManagerLockerMemberOptions();
-      return res.success ? res.data : EMPTY_STUDENTS;
+      if (!res.success) { logger.warn('Failed to load assignable locker members', { status: res.statusCode, code: res.errorCode }); return EMPTY_STUDENTS; }
+      return res.data;
     },
     staleTime: 30_000,
   });
@@ -82,7 +83,7 @@ export function useManagerLockersManagementData(libraryId?: string) {
   useEffect(() => {
     if (!query.isError) return;
     const { status, code, serverMessage } = (query.error ?? {}) as LockerReqError & { serverMessage?: string };
-    toast.error(resolveSafeApiErrorMessage(serverMessage, status, tErrors(resolveLockerErrorKey(status, code))), { id: 'lockers-fetch-error' });
+    toast.error(resolveSafeLockerErrorMessage(serverMessage, status, code, tErrors(resolveLockerErrorKey(status, code))), { id: 'lockers-fetch-error' });
   }, [query.isError, query.error, tErrors]);
 
   const resolveLockerUuid = useCallback(
@@ -92,7 +93,7 @@ export function useManagerLockersManagementData(libraryId?: string) {
   const onMutError = (err: unknown, ctx: string, toastId: string) => {
     const { status, code, serverMessage } = (typeof err === 'object' && err !== null ? err : {}) as LockerReqError & { serverMessage?: string };
     logger.warn(ctx, { status, code });
-    toast.error(resolveSafeApiErrorMessage(serverMessage, status, tErrors(resolveLockerErrorKey(status, code))), { id: toastId });
+    toast.error(resolveSafeLockerErrorMessage(serverMessage, status, code, tErrors(resolveLockerErrorKey(status, code))), { id: toastId });
   };
   const invalidate = () => { void queryClient.invalidateQueries({ queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.all }); };
 

@@ -37,7 +37,7 @@
         "label_7_days_critical": "7+ दिन (गंभीर)",
         "show_all": "दिखाएँ सभी",
         "all": "सभी",
-      "all_shifts": "सभी शिफ्ट",
+        "all_shifts": "सभी शिफ्ट",
         "morning": "सुबह",
         "afternoon": "दोपहर",
         "evening": "शाम",
@@ -206,7 +206,9 @@
         "toast_save_success": "{date} की उपस्थिति ({count} छात्र चिह्नित) सफलतापूर्वक सहेजी गई।",
         "toast_server_csv_truncated": "सर्वर CSV में {total} में से पहले {count} रिकॉर्ड निर्यात हुए (निर्यात सीमा)।",
         "mark_out_btn": "आउट मार्क करें",
-        "update_out_btn": "आउट अपडेट करें"
+        "update_out_btn": "आउट अपडेट करें",
+        "no_shifts_configured": "कोई शिफ्ट कॉन्फ़िगर नहीं है",
+        "shifts_selected_count": "{count} शिफ्ट चुनी गई हैं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

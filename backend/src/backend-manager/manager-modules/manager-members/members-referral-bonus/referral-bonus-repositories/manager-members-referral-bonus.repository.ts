@@ -13,7 +13,10 @@ import {
   ManagerMembersReferralBonusValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
 import { minorToRoundedMajorBigInt } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-mappers/manager-members-referral-bonus.mapper.js';
-import { recordReferralAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus-audit.helper.js';
+import {
+  recordReferralAuditAndOutbox,
+  resolveReferralActorDisplayName,
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus-audit.helper.js';
 import { ManagerMembersReferralBonusReadRepository } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus-read.repository.js';
 import {
   postReferralVoucherJournal,
@@ -38,7 +41,7 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
     const valid = await validateReferralParticipants(manager, libraryId, input, actor);
     const id = randomUUID();
     const bonusStr = BigInt(input.bonusMinor).toString();
-    const points = Number(minorToRoundedMajorBigInt(bonusStr));
+    const points = Number(minorToRoundedMajorBigInt(bonusStr, valid.currency));
     const plannedMethod = input.plannedMethod === 'CASH_UPI' || input.plannedMethod === 'FEE_ADJUSTMENT' ? input.plannedMethod : null;
     await manager.query(
       `INSERT INTO public.admin_referrals (
@@ -99,12 +102,6 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
       throw new ManagerMembersReferralBonusValidationException('Redeem amount exceeds available referral balance');
     }
 
-    await manager.query(
-      `UPDATE public.admin_referrals
-          SET redeemed_minor = redeemed_minor + $3::bigint, balance_minor = balance_minor - $3::bigint, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, referralId, redeemBig.toString(), ref.branch_id],
-    );
     const voucherId = randomUUID();
     const currency = ref.currency || 'INR';
     const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
@@ -117,14 +114,57 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
     if (lockedApproveDay.length > 0) {
       throw new ManagerMembersReferralBonusConflictException('Daily settlement for this date is APPROVED and locked; vouchers cannot be issued.');
     }
+    if (dbMode === 'FEE_ADJUSTMENT' && ref.referrer_member_id && redeemBig > 0n) {
+      const mDueRows = (await manager.query(
+        `SELECT COALESCE(due_fee_minor, 0)::text AS due_fee_minor, currency
+           FROM public.admin_members
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+          FOR UPDATE`,
+        [libraryId, ref.branch_id, ref.referrer_member_id],
+      )) as Array<{ due_fee_minor?: string | null; currency?: string | null }>;
+      if (mDueRows[0]?.currency && mDueRows[0].currency.toUpperCase() !== currency.toUpperCase()) {
+        throw new ManagerMembersReferralBonusConflictException('Member currency does not match referral voucher currency');
+      }
+      const mDueBig = BigInt(mDueRows[0]?.due_fee_minor ?? '0');
+      if (redeemBig > mDueBig) {
+        throw new ManagerMembersReferralBonusConflictException('Fee adjustment voucher exceeds member pending due balance');
+      }
+      await manager.query(
+        `UPDATE public.admin_members
+            SET due_fee_minor = GREATEST(0, COALESCE(due_fee_minor, 0) - $3::bigint),
+                fee_status = (CASE WHEN GREATEST(0, COALESCE(due_fee_minor, 0) - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum,
+                revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, ref.referrer_member_id, redeemBig.toString(), ref.branch_id],
+      );
+      await manager.query(
+        `UPDATE public.manager_member_subscriptions
+            SET due_amount_minor = GREATEST(0, COALESCE(due_amount_minor, 0) - $3::bigint),
+                updated_at = NOW()
+          WHERE id = (
+            SELECT id FROM public.manager_member_subscriptions
+             WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+               AND status::text IN ('ACTIVE', 'EXPIRED') AND deleted_at IS NULL
+             ORDER BY end_date DESC, created_at DESC LIMIT 1
+          )`,
+        [libraryId, ref.referrer_member_id, redeemBig.toString(), ref.branch_id],
+      );
+    }
+    await manager.query(
+      `UPDATE public.admin_referrals
+          SET redeemed_minor = redeemed_minor + $3::bigint, balance_minor = balance_minor - $3::bigint, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, referralId, redeemBig.toString(), ref.branch_id],
+    );
+    const authorizedBy = await resolveReferralActorDisplayName(manager, libraryId, actor.actorId);
     await manager.query(
       `INSERT INTO public.admin_referral_payout_vouchers (id, library_id, branch_id, referral_id, amount_minor, currency, mode, authorized_by, notes)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::public.admin_referral_payout_vouchers_mode_enum, $8, $9)`,
-      [voucherId, libraryId, ref.branch_id, referralId, redeemBig.toString(), currency, dbMode, actor.actorId ?? 'SYSTEM', input.notes ?? 'Approved by Branch Manager'],
+      [voucherId, libraryId, ref.branch_id, referralId, redeemBig.toString(), currency, dbMode, authorizedBy, input.notes ?? 'Approved by Branch Manager'],
     );
     await postReferralVoucherJournal(manager, { libraryId, branchId: ref.branch_id, voucherId, amountMinor: redeemBig, currency, entryDate, mode: dbMode });
     if (ref.referrer_member_id) {
-      const redeemedPts = minorToRoundedMajorBigInt(redeemBig);
+      const redeemedPts = minorToRoundedMajorBigInt(redeemBig, currency);
       await manager.query(
         `UPDATE public.admin_members SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint), revision = revision + 1, updated_at = NOW()
           WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
@@ -195,7 +235,7 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
         [randomUUID(), libraryId, randomUUID(), bonusBig.toString(), ref.currency || 'INR', randomUUID(), ref.branch_id, referralId, entryDate],
       );
       if (ref.referrer_member_id) {
-        const pts = minorToRoundedMajorBigInt(bonusBig);
+        const pts = minorToRoundedMajorBigInt(bonusBig, ref.currency || 'INR');
         await manager.query(
           `UPDATE public.admin_members SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint), revision = revision + 1, updated_at = NOW()
             WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,

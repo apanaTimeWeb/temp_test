@@ -81,6 +81,23 @@ describe('manager_communication_complaints.api contracts', () => {
         !err.message.includes('SQL')
       );
     });
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: false,
+      data: null,
+      message: 'Complaint was modified by another request; refresh and retry.',
+      errorCode: 'COMMUNICATION.COMPLAINT.CONFLICT',
+      statusCode: 409,
+      requestId: 'req-409',
+    });
+    await expect(
+      updateManagerComplaintStatus('cmp-1', { status: 'RESOLVED', resolvedNote: 'Fixed' }, 'idem-409'),
+    ).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof ComplaintsRequestError &&
+        err.statusCode === 409 &&
+        err.safeDetail === 'Complaint was modified by another request; refresh and retry.',
+    );
   });
 
   it('rejects records with missing createdAt instead of synthesizing today date', async () => {

@@ -143,7 +143,7 @@ export function ManagerAccountsDailySettlementKpis({
               }
               aria-pressed={isActive}
               title={tUi('kpi_filter_hint')}
-              className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card flex flex-col justify-between min-h-28 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${card.bgClass} ${
+              className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card flex flex-col justify-between min-h-28 motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${card.bgClass} ${
                 isActive ? 'ring-2 ring-focus-ring border-border-focus' : card.borderClass
               }`}
             >

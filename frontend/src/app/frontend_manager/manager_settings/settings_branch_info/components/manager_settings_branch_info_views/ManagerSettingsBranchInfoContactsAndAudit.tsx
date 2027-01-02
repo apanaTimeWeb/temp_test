@@ -50,7 +50,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-info-bg border border-info gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-info-bg text-info flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-info-bg text-info-text flex items-center justify-center shrink-0">
                 <Phone size={13} />
               </div>
               <div className="min-w-0">
@@ -83,11 +83,11 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
 
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-danger-bg border border-danger gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-danger-bg text-danger flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-danger-bg text-danger-text flex items-center justify-center shrink-0">
                 <PhoneCall size={13} />
               </div>
               <div className="min-w-0">
-                <span className="text-xs text-danger font-medium block">{tUi('support_phone')}</span>
+                <span className="text-xs text-danger-text font-medium block">{tUi('support_phone')}</span>
                 <span className="font-mono font-bold text-text-primary text-xs truncate block">{branchData.supportPhone || '—'}</span>
               </div>
             </div>
@@ -95,11 +95,11 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
 
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-success-bg border border-success gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-success-bg text-success flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-success-bg text-success-text flex items-center justify-center shrink-0">
                 <LifeBuoy size={13} />
               </div>
               <div className="min-w-0">
-                <span className="text-xs text-success font-medium block">{tUi('support_email')}</span>
+                <span className="text-xs text-success-text font-medium block">{tUi('support_email')}</span>
                 <span className="font-medium text-text-primary text-xs truncate block">{supportEmail || '—'}</span>
               </div>
             </div>
@@ -130,7 +130,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
         </div>
 
         <div className="flex items-center gap-3 p-2.5 rounded-lg bg-card border border-border">
-          <div className="w-9 h-9 rounded-full bg-warning-bg border border-warning text-warning flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-full bg-warning-bg border border-warning text-warning-text flex items-center justify-center font-bold text-xs shrink-0">
             {getInitials(branchData.managerName)}
           </div>
           <div className="min-w-0 flex-1 leading-tight">

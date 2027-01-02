@@ -8,6 +8,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
 import { CheckCircle2, MessageSquare, Printer, Send, ShieldCheck, X } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -33,6 +34,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
     'Please present your digital ID details at the library reception upon arrival.'
   );
   const openerRef = useRef<HTMLElement | null>(null);
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -191,7 +193,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                         {student.name}
                       </p>
                       <p className="text-xs text-text-secondary mt-0.5">
-                        <span className="font-mono">{student.smartId}</span> • Seat: {student.seat} • Shift: {student.shift} • {phoneLabel}
+                        <span className="font-mono">{student.smartId}</span> • Seat: {student.seat || '—'} • Shift: {student.shift || '—'} • {phoneLabel}
                       </p>
                     </div>
                   </div>

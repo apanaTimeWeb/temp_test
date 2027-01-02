@@ -1,4 +1,3 @@
-import { DEFAULT_BRANCH_CURRENCY } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
 import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
 import { z } from 'zod';
 
@@ -111,8 +110,8 @@ export const ManagerSettingsBranchInfoApiResponseSchema = RawBranchInfoSchema.tr
           ? { totalShifts: `${shiftsNum} ${shiftsNum === 1 ? 'Shift' : 'Shifts'}` }
           : {}),
       ...(Array.isArray(r.liveShifts) ? { liveShifts: r.liveShifts } : {}),
-      ...(str(r.timezone) ? { timezone: str(r.timezone) } : { timezone: 'Asia/Kolkata (IST)' }),
-      ...(str(r.currency) ? { currency: str(r.currency) } : { currency: DEFAULT_BRANCH_CURRENCY }),
+      ...(str(r.timezone) ? { timezone: str(r.timezone) } : {}),
+      ...(str(r.currency) ? { currency: str(r.currency) } : {}),
       ...(str(r.supportPhone) ? { supportPhone: str(r.supportPhone) } : {}),
       ...(str(r.supportEmail) ? { supportEmail: str(r.supportEmail) } : {}),
       ...(str(r.profileCreatedDate) ? { profileCreatedDate: str(r.profileCreatedDate) } : {}),

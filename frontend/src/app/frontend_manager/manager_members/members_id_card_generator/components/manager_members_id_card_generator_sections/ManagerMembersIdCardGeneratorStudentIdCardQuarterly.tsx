@@ -136,15 +136,15 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
         <div className="qtr-details">
           <div className="qtr-detail qd-shift">
             <div className="qtr-detail-label">Shift</div>
-            <div className="qtr-detail-value" title={data.shift}>{data.shift}</div>
+            <div className="qtr-detail-value" title={data.shift || undefined}>{data.shift || '—'}</div>
           </div>
           <div className="qtr-detail qd-seat">
             <div className="qtr-detail-label">Seat</div>
-            <div className="qtr-detail-value" title={data.seat}>{data.seat}</div>
+            <div className="qtr-detail-value" title={data.seat || undefined}>{data.seat || '—'}</div>
           </div>
           <div className="qtr-detail qd-plan">
             <div className="qtr-detail-label">Plan</div>
-            <div className="qtr-detail-value" title={data.plan || 'Quarterly'}>{data.plan || 'Quarterly'}</div>
+            <div className="qtr-detail-value" title={data.plan || undefined}>{data.plan || '—'}</div>
           </div>
           <div className="qtr-detail qd-locker">
             <div className="qtr-detail-label">Locker</div>

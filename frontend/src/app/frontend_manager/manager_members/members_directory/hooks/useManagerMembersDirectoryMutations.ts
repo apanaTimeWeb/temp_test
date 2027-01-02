@@ -16,6 +16,7 @@ import type {
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import {
   DirectoryRequestError,
+  isDirectoryActionable4xx,
   nextDirectoryIdempotencyKey,
   resolveDirectoryErrorKey,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
@@ -73,7 +74,8 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
       const key = nextDirectoryIdempotencyKey(profileKeyRef, JSON.stringify({ id: updatedMember.id, payload }), createIdempotencyKey);
       const res = await updateManagerMemberProfile(updatedMember.id, payload, key);
       if (!res.success) {
-        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED')));
+        const fallback = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED'));
+        const safeMsg = isDirectoryActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
         logger.warn('Failed to update member profile', { errorCode: res.errorCode, statusCode: res.statusCode });
         throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);
       }
@@ -93,7 +95,8 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
       const key = nextDirectoryIdempotencyKey(statusKeyRef, JSON.stringify({ id, status, options }), createIdempotencyKey);
       const res = await updateManagerMemberStatus(id, status, key, options);
       if (!res.success) {
-        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED')));
+        const fallback = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED'));
+        const safeMsg = isDirectoryActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
         logger.warn('Failed to update member status', { errorCode: res.errorCode, statusCode: res.statusCode });
         throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);
       }
@@ -111,7 +114,8 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
       const key = nextDirectoryIdempotencyKey(graduateKeyRef, JSON.stringify({ id, payload }), createIdempotencyKey);
       const res = await graduateManagerMember(id, payload, key);
       if (!res.success) {
-        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED')));
+        const fallback = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED'));
+        const safeMsg = isDirectoryActionable4xx(res.statusCode, res.errorCode) ? resolveSafeApiErrorMessage(res.message, res.statusCode, fallback) : fallback;
         logger.warn('Failed to graduate member', { errorCode: res.errorCode, statusCode: res.statusCode });
         throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);
       }

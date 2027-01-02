@@ -2,7 +2,8 @@
 import { useLocale,useTranslations } from 'next-intl';
 
 import type { ManagerMembersEnquiriesKanbanCardProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
-import { formatManagerEnquiriesDisplayDate,getManagerEnquiriesDemoPassWhatsAppUrl,maskManagerEnquiriesPhone } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import { cleanManagerEnquiriesWhatsAppPhone,formatManagerEnquiriesDisplayDate,getManagerEnquiriesDemoPassWhatsAppUrl,maskManagerEnquiriesPhone } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import { toast } from '@/lib/toast';
 import { CalendarDays,CheckCircle,Clock,MessageCircle,Moon,Sun,Sunset,User } from 'lucide-react';
 
 export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: ManagerMembersEnquiriesKanbanCardProps) {
@@ -20,6 +21,11 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
   const handleWhatsApp = (e: React.MouseEvent) => {
     e.stopPropagation();
     const url = getManagerEnquiriesDemoPassWhatsAppUrl(enq);
+    const phone = cleanManagerEnquiriesWhatsAppPhone(enq.phone);
+    if (!url || !phone) {
+      toast.error(`Valid phone number missing for ${enq.name}.`, { id: `enquiry-wa-invalid-${enq.id}` });
+      return;
+    }
     const win = window.open(url, '_blank', 'noopener,noreferrer');
     if (win) win.opener = null;
   };
@@ -61,7 +67,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
         <button
           type="button"
           onClick={handleWhatsApp}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-success-bg text-success-text border border-success hover:opacity-90 motion-safe:transition-all shrink-0 cursor-pointer"
           title={`WhatsApp ${enq.name}`}
           aria-label={`WhatsApp ${enq.name}`}
         >
@@ -75,20 +81,20 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
           {shiftLabels[enq.shift] ?? enq.shift}
         </span>
         {enq.isOverdue ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
-            <Clock size={10} className="text-danger" /> {tManagerUi('overdue')}
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
+            <Clock size={10} className="text-danger-text" /> {tManagerUi('overdue')}
           </span>
         ) : enq.isToday ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
-            <Clock size={10} className="text-warning" /> {tManagerUi('today')}
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
+            <Clock size={10} className="text-warning-text" /> {tManagerUi('today')}
           </span>
         ) : enq.isUpcoming ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
-            <Clock size={10} className="text-success" /> {tManagerUi('upcoming')}
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+            <Clock size={10} className="text-success-text" /> {tManagerUi('upcoming')}
           </span>
         ) : null}
         {enq.status === 'Lost' && enq.lostReason && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger truncate max-w-[180px]" title={enq.lostReason}>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger truncate max-w-[180px]" title={enq.lostReason}>
             {enq.lostReason.split('/')[0].trim()}
           </span>
         )}
@@ -100,8 +106,8 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
           {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
         </span>
         {enq.convertedDate && (
-          <span className="crm-card-footer-converted inline-flex items-center gap-1 text-success font-semibold">
-            <CheckCircle size={11} className="text-success" />
+          <span className="crm-card-footer-converted inline-flex items-center gap-1 text-success-text font-semibold">
+            <CheckCircle size={11} className="text-success-text" />
             {formatManagerEnquiriesDisplayDate(enq.convertedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
           </span>
         )}

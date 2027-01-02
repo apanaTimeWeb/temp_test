@@ -84,13 +84,13 @@ export function ManagerSeatsMatrixFreeSeatPanel({
   return (
     <div className="space-y-4">
       <div className="p-4 rounded-xl bg-surface border border-border flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-success-bg text-success flex items-center justify-center shrink-0">
-          <CheckCircle size={20} className="text-success" />
+        <div className="w-10 h-10 rounded-xl bg-success-bg text-success-text flex items-center justify-center shrink-0">
+          <CheckCircle size={20} className="text-success-text" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-text-primary">Seat Available for Allocation</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success shrink-0">
               {tManagerUi('free')}
             </span>
           </div>
@@ -127,7 +127,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
               aria-describedby={validationError ? 'free-seat-student-error' : undefined}
             />
             {validationError && (
-              <p id="free-seat-student-error" role="alert" className="text-danger text-xs mt-1">{validationError}</p>
+              <p id="free-seat-student-error" role="alert" className="text-danger-text text-xs mt-1">{validationError}</p>
             )}
 
             {selectedCandidate && (
@@ -141,7 +141,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                     <p className="text-xs text-text-secondary font-mono">{selectedCandidate.smartId || '—'} · {selectedCandidate.exam || '—'}</p>
                   </div>
                 </div>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success-text border border-success">
                   {selectedCandidate.gender ?? '—'}
                 </span>
               </div>
@@ -226,7 +226,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
             </button>
             <button
               type="button"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
               onClick={handleToggleMaintenance}
             >
               <Wrench size={13} /> Mark Maintenance

@@ -5,7 +5,9 @@ import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/man
 import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
 import { useManagerSettingsSecurityMutations } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityMutations';
 import type { ManagerSettingsSecurityPayload } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecurityApiSchema';
-import { SecurityApiError, resolveSecurityErrorKey } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
+import {
+  SecurityApiError, resolveSafeSecurityErrorMessage, resolveSecurityErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import type {
   ManagerActiveSession, ManagerLoginHistoryEntry, ManagerPasswordPolicyRule,
   ManagerProfileInfo, ManagerSecurityAlertItem, ManagerSecurityPolicyInfo, ManagerTwoFactorConfig,
@@ -88,14 +90,19 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
       const res = await fetchManagerSecuritySettings({ page: historyPage, limit: PAGE_LIMIT, sessionPage, sessionLimit: PAGE_LIMIT });
       if (!res.success) {
         logger.warn('Security settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError('Failed to load security settings', res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
   });
 
   useEffect(() => { if (query.data) applySecurityData(query.data); }, [query.data, applySecurityData]);
-  useEffect(() => { if (query.isError) toast.error(tErr(resolveSecurityErrorKey(query.error)), { id: 'manager-security-fetch-error' }); }, [query.isError, query.error, tErr]);
+  useEffect(() => {
+    if (!query.isError) return;
+    const e = query.error instanceof SecurityApiError ? query.error : undefined;
+    const fallback = tErr(resolveSecurityErrorKey(query.error));
+    toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, fallback), { id: 'manager-security-fetch-error' });
+  }, [query.isError, query.error, tErr]);
 
   const { setupMfaMutation, verifyMfaMutation, disableMfaMutation, revokeSessionMutation, logoutAllMutation } =
     useManagerSettingsSecurityMutations(
@@ -135,7 +142,7 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts,
     activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal, historyPage, setHistoryPage,
     historyLimit: PAGE_LIMIT, sessionPage, setSessionPage, sessionLimit: PAGE_LIMIT,
-    isLoading: query.isPending, isError: query.isError, refetch: query.refetch,
+    isLoading: query.isPending, isError: query.isError, error: query.error, refetch: query.refetch,
     isSettingUpMfa: setupMfaMutation.isPending, isVerifyingMfa: verifyMfaMutation.isPending,
     isDisablingMfa: disableMfaMutation.isPending, isRevokingSession: revokeSessionMutation.isPending,
     isLoggingOutOthers: logoutAllMutation.isPending, startMfaSetup, verifyAndEnableMfa, disableMfa, revokeSession, logoutAllOtherSessions,

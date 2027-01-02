@@ -95,7 +95,7 @@ export function ManagerMembersEnquiriesDesktopRow({
         <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           <button
             type="button"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success-text border border-success hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
             aria-label={`WhatsApp ${enq.name}`}
             title={`WhatsApp chat with ${enq.name}`}
             onClick={(e) => onSendWhatsApp(e, enq)}

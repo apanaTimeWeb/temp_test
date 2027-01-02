@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
+import { buildShiftLedCodeMap } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixShiftCodes';
 import type { SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import {
   findShiftAllocationForShift,
@@ -33,6 +34,7 @@ export function ManagerSeatsMatrixGridView({
   zoneFilter = 'all',
 }: ManagerSeatsMatrixGridViewProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
+  const shiftLedCodes = buildShiftLedCodeMap(shifts);
   const query = searchQuery.trim().toLowerCase();
   const distinctZones = Array.from(
     new Set(visibleGridSeats.map((s) => (s.wing ?? '').trim()).filter(Boolean)),
@@ -197,7 +199,7 @@ export function ManagerSeatsMatrixGridView({
                   <div className="flex flex-wrap items-center justify-center gap-1 w-full pt-1 border-t border-border">
                     {shifts.length > 0 ? (
                       shifts.map((branchShift) => {
-                        const letter = (branchShift.name.trim()[0] || '?').toUpperCase();
+                        const letter = shiftLedCodes.get(branchShift.id || branchShift.name) ?? ((branchShift.name.trim()[0] || '?').toUpperCase());
                         const isMaint = seat.status === 'maintenance' || seat.status === 'broken';
                         const isReserved = seat.status === 'reserved';
                         const titleTime =
@@ -235,7 +237,7 @@ export function ManagerSeatsMatrixGridView({
                               }
                             }}
                             title={chipTitle}
-                            className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
+                            className={`text-xs font-mono font-bold min-w-4 h-4 px-0.5 rounded flex items-center justify-center motion-safe:transition-all ${
                               isMaint
                                 ? 'bg-surface text-text-secondary border border-border opacity-50'
                                 : isReserved

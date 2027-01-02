@@ -68,7 +68,11 @@ export async function executeReportLostKeyTx(
     );
   }
 
-  let depositCurrency = 'INR';
+  const memCurRows = (await manager.query(
+    `SELECT currency FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, locker.branch_id, locker.allotted_member_id],
+  )) as Array<{ currency?: string | null }>;
+  let depositCurrency = (memCurRows[0]?.currency || 'INR').toUpperCase();
   if (input.deductFromDeposit && fineBig > 0n) {
     // FIFO deterministic lock on oldest HELD deposit.
     const deps = (await manager.query(
@@ -92,14 +96,11 @@ export async function executeReportLostKeyTx(
     )) as Array<{ id: string }>;
     if (lockedDay.length > 0) throw new ManagerLockersManagementConflictException('Daily settlement for this date is APPROVED and locked.');
 
-    depositCurrency = deps[0].currency || 'INR';
-    const memCurRows = (await manager.query(
-      `SELECT currency FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, locker.branch_id, locker.allotted_member_id],
-    )) as Array<{ currency?: string | null }>;
-    if (memCurRows[0]?.currency && memCurRows[0].currency.toUpperCase() !== depositCurrency.toUpperCase()) {
+    const nextDepositCur = (deps[0].currency || 'INR').toUpperCase();
+    if (memCurRows[0]?.currency && memCurRows[0].currency.toUpperCase() !== nextDepositCur) {
       throw new ManagerLockersManagementConflictException('Member currency does not match security deposit currency');
     }
+    depositCurrency = nextDepositCur;
     const depBig = parseSafeLockerMinor(deps[0].dep_text, 'deposit_amount_minor');
     const prevDed = parseSafeLockerMinor(deps[0].ded_text, 'deduction_amount_minor');
     const availableDep = depBig > prevDed ? depBig - prevDed : 0n;

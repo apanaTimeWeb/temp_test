@@ -7,6 +7,7 @@ import {
   BranchInfoApiError,
   nextBranchInfoIdempotencyKey,
   resolveBranchInfoErrorKey,
+  resolveSafeBranchInfoErrorMessage,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
@@ -28,19 +29,22 @@ export function useManagerBranchInfoMutations(
 
   const showErr = (err: unknown, id: string) => {
     const e = err instanceof BranchInfoApiError ? err : undefined;
-    toast.error(tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode)), { id });
+    const fallback = tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode));
+    toast.error(resolveSafeBranchInfoErrorMessage(e?.message, e?.statusCode, e?.errorCode, fallback), { id });
   };
 
   const updateMutation = useMutation({
     mutationFn: async (data: ManagerSettingsBranchInfoDraft) => {
       const branchId = (data as { branchId?: string }).branchId ?? loadedBranchId;
+      const trimmedWifiPassword = (data.wifiPassword ?? '').trim();
       const body = {
         ...(branchId ? { branchId } : {}),
         timingLabel: data.workingHours ?? '',
         supportPhone: data.supportPhone ?? '',
         supportEmail: data.supportEmail ?? '',
         wifiSsid: data.wifiSsid ?? '',
-        wifiPassword: data.wifiPassword ?? '',
+        // Omit blank wifiPassword when updating general branch settings so redacted GET never wipes the stored DB secret.
+        ...(trimmedWifiPassword ? { wifiPassword: trimmedWifiPassword } : {}),
         wifiSecurity: data.wifiSecurity,
         wifiFrequency: data.wifiFrequency ?? '',
         wifiInstructions: data.wifiInstructions ?? '',
@@ -48,7 +52,7 @@ export function useManagerBranchInfoMutations(
       const res = await updateManagerBranchInfo(body, nextBranchInfoIdempotencyKey(updateKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Branch settings update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new BranchInfoApiError('Failed to update branch settings', res.statusCode, res.errorCode);
+        throw new BranchInfoApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -72,7 +76,7 @@ export function useManagerBranchInfoMutations(
       const res = await updateManagerBranchInfo(body, nextBranchInfoIdempotencyKey(wifiKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Wi-Fi credentials update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new BranchInfoApiError('Failed to save Wi-Fi credentials', res.statusCode, res.errorCode);
+        throw new BranchInfoApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },

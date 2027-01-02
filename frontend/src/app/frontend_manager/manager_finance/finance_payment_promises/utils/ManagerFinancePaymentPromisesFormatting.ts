@@ -43,6 +43,15 @@ export function formatPaymentPromisesLocalIsoDate(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+export function formatPaymentPromisesIstIsoDate(date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 export type PromiseErrorMessageKey =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'

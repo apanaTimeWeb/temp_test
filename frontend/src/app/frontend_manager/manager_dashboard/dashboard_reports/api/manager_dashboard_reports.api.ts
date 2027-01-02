@@ -27,12 +27,14 @@ export class ManagerDashboardReportsContractBlockedError extends Error {
 export class ManagerDashboardReportsRequestError extends Error {
   readonly statusCode: number;
   readonly errorCode: string;
+  readonly safeMessage?: string;
 
-  constructor(statusCode: number, errorCode: string) {
+  constructor(statusCode: number, errorCode: string, safeMessage?: string) {
     super(errorCode);
     this.name = 'ManagerDashboardReportsRequestError';
     this.statusCode = statusCode;
     this.errorCode = errorCode;
+    this.safeMessage = safeMessage;
   }
 }
 
@@ -55,6 +57,7 @@ export async function fetchManagerReports(
     throw new ManagerDashboardReportsRequestError(
       response.success ? HTTP_STATUS.BAD_GATEWAY : response.statusCode,
       response.success ? 'EMPTY_DATA' : response.errorCode || 'LOAD_FAILED',
+      response.success ? undefined : response.message,
     );
   }
   const parsed = managerReportsSchema.safeParse(response.data);

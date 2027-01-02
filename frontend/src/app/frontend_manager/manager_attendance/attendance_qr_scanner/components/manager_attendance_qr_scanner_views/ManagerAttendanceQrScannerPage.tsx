@@ -41,7 +41,7 @@ export default function ManagerAttendanceQrScannerPage({
     manualInput, setManualInput, isSoundEnabled, setIsSoundEnabled,
     earlyEntryWarning, setEarlyEntryWarning, recentLog, recentScans,
     lastScanError, clearLastScanError,
-    isLoading, isError, recentErrorKey, refetchRecentScans,
+    isLoading, isError, recentErrorKey, recentErrorMessage, refetchRecentScans,
     handleManualAction, isScanning,
   } = useManagerAttendanceQrScanner(smartId || id || '');
 
@@ -68,7 +68,7 @@ export default function ManagerAttendanceQrScannerPage({
         >
           <div className="flex items-center gap-2 text-xs font-semibold text-danger-text">
             <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
-            <span>{tErrors(recentErrorKey ?? 'RECENT_LOAD_FAILED')}</span>
+            <span>{recentErrorMessage || tErrors(recentErrorKey ?? 'RECENT_LOAD_FAILED')}</span>
           </div>
           <button
             type="button"
@@ -109,7 +109,7 @@ export default function ManagerAttendanceQrScannerPage({
             <button
               type="button"
               onClick={() => setShowSessionPin((prev) => !prev)}
-              aria-label={showSessionPin ? 'Hide session PIN' : 'Show session PIN'}
+              aria-label={tUi(showSessionPin ? 'hide_session_pin' : 'show_session_pin')}
               aria-pressed={showSessionPin}
               className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >

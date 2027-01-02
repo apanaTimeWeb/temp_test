@@ -20,7 +20,8 @@ export const ALUMNI_SELECT_SQL = `
     SELECT SUM(GREATEST(d.deposit_amount_minor - d.deduction_amount_minor, 0))
       FROM public.admin_security_deposits d
      WHERE d.library_id = a.library_id AND d.branch_id = a.branch_id
-       AND d.member_id = a.member_id AND d.status = 'HELD'::public.admin_security_deposits_status_enum
+       AND d.member_id = a.member_id AND d.currency = a.currency
+       AND d.status = 'HELD'::public.admin_security_deposits_status_enum
        AND d.deleted_at IS NULL
   ), 0)::bigint::text AS live_held_deposit_minor_text,
   a.currency

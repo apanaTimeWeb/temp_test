@@ -209,11 +209,6 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
                   categoryOptions.map((c) => <option key={c} value={c}>{formatCategoryLabel(c)}</option>)
                 )}
               </select>
-              {categoryOptions.length === 0 && (
-                <p role="status" className="mt-1 rounded-lg border border-warning bg-warning-bg px-2.5 py-1.5 text-xs text-warning-text">
-                  No expense categories configured yet. Ask your Admin to create at least one category in Admin Finance → Expenses before logging an expense.
-                </p>
-              )}
               {categoryOptions.length === 0 && <p className="text-xs text-warning-text mt-1" role="status">{tUi('no_expense_categories_configured')}</p>}
               {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
             </div>

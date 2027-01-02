@@ -101,7 +101,7 @@ export function ManagerDashboardOverviewKpiGrid({
           <Link
             key={kpi.title}
             href={route}
-            className={`group relative flex flex-col justify-between p-5 rounded-xl border motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-1 cursor-pointer overflow-hidden text-inherit no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${theme.cardBg}`}
+            className={`group relative flex flex-col justify-between p-5 rounded-xl border motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-1 cursor-pointer overflow-hidden text-inherit no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${theme.cardBg}`}
           >
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-2">

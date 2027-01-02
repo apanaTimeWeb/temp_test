@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerLoginHistoryEntry } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import { formatSecurityLocalIsoDate } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Globe, History, Laptop, MapPin, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -18,8 +19,7 @@ function toLocalIsoDate(raw: string | null | undefined): string | null {
   const trimmed = raw.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
   const dt = new Date(trimmed);
-  if (Number.isNaN(dt.getTime())) return null;
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  return Number.isNaN(dt.getTime()) ? null : formatSecurityLocalIsoDate(dt);
 }
 
 export function ManagerSettingsSecurityLoginHistoryPanel({
@@ -35,6 +35,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
   const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const todayIst = formatSecurityLocalIsoDate();
 
   const filteredHistory = useMemo(() => history.filter((item) => {
     if (filter !== 'all' && item.status !== filter) return false;
@@ -72,13 +73,13 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-highlight p-1 self-start sm:self-auto">
-          <button type="button" onClick={() => { setFilter('all'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'all' ? 'bg-warning-bg text-warning border border-warning' : 'text-text-secondary hover:text-text-primary'}`}>
+          <button type="button" onClick={() => { setFilter('all'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'all' ? 'bg-warning-bg text-warning-text border border-warning' : 'text-text-secondary hover:text-text-primary'}`}>
             {tUi('filter_all')} ({counts.all})
           </button>
-          <button type="button" onClick={() => { setFilter('success'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'success' ? 'bg-success-bg text-success border border-success' : 'text-text-secondary hover:text-text-primary'}`}>
+          <button type="button" onClick={() => { setFilter('success'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'success' ? 'bg-success-bg text-success-text border border-success' : 'text-text-secondary hover:text-text-primary'}`}>
             {tUi('filter_success')} ({counts.success})
           </button>
-          <button type="button" onClick={() => { setFilter('failed'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'failed' ? 'bg-danger-bg text-danger border border-danger' : 'text-text-secondary hover:text-text-primary'}`}>
+          <button type="button" onClick={() => { setFilter('failed'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'failed' ? 'bg-danger-bg text-danger-text border border-danger' : 'text-text-secondary hover:text-text-primary'}`}>
             {tUi('filter_failed')} ({counts.failed})
           </button>
         </div>
@@ -88,11 +89,11 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>From</span>
-            <input id="man-settings-security-login-history-panel-date-from" name="man-settings-security-login-history-panel-date-from" type="date" data-testid="manager_settings_security-history-date-from" aria-label="Filter login history date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+            <input id="man-settings-security-login-history-panel-date-from" name="man-settings-security-login-history-panel-date-from" type="date" max={dateTo || todayIst} data-testid="manager_settings_security-history-date-from" aria-label="Filter login history date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
           </label>
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>To</span>
-            <input id="man-settings-security-login-history-panel-date-to" name="man-settings-security-login-history-panel-date-to" type="date" data-testid="manager_settings_security-history-date-to" aria-label="Filter login history date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+            <input id="man-settings-security-login-history-panel-date-to" name="man-settings-security-login-history-panel-date-to" type="date" min={dateFrom || undefined} max={todayIst} data-testid="manager_settings_security-history-date-to" aria-label="Filter login history date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
           </label>
           {(dateFrom || dateTo) && (
             <button type="button" data-testid="manager_settings_security-history-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
@@ -126,9 +127,9 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-text-primary">{item.timestamp}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {item.status === 'success' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success"><CheckCircle2 size={10} /> {tUi('status_success')}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text"><CheckCircle2 size={10} /> {tUi('status_success')}</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger"><XCircle size={10} /> {tUi('status_failed')}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text"><XCircle size={10} /> {tUi('status_failed')}</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-text-primary"><div className="flex items-center gap-1.5"><Laptop size={13} className="text-text-secondary" /><span>{item.device}</span><span className="text-text-secondary">({item.browser})</span></div></td>
@@ -147,9 +148,9 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-text-primary">{item.timestamp}</span>
                   {item.status === 'success' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.5 text-xs font-bold text-success"><CheckCircle2 size={10} /> {tUi('status_success')}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.5 text-xs font-bold text-success-text"><CheckCircle2 size={10} /> {tUi('status_success')}</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.5 text-xs font-bold text-danger"><XCircle size={10} /> {tUi('status_failed')}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.5 text-xs font-bold text-danger-text"><XCircle size={10} /> {tUi('status_failed')}</span>
                   )}
                 </div>
                 <div className="text-text-primary flex items-center gap-1.5"><Laptop size={12} className="text-text-secondary" /><span>{item.device}</span><span className="text-text-secondary">({item.browser})</span></div>
@@ -167,9 +168,9 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning disabled:opacity-30 text-xs font-semibold cursor-pointer" disabled={effectivePage <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}><ChevronLeft size={14} /></button>
+              <button type="button" className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning-text disabled:opacity-30 text-xs font-semibold cursor-pointer" disabled={effectivePage <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}><ChevronLeft size={14} /></button>
               <span className="text-xs text-text-secondary px-1 font-mono">{effectivePage + 1} / {totalPages}</span>
-              <button type="button" className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning disabled:opacity-30 text-xs font-semibold cursor-pointer" disabled={effectivePage >= totalPages - 1} onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}><ChevronRight size={14} /></button>
+              <button type="button" className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning-text disabled:opacity-30 text-xs font-semibold cursor-pointer" disabled={effectivePage >= totalPages - 1} onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}><ChevronRight size={14} /></button>
             </div>
           </div>
 

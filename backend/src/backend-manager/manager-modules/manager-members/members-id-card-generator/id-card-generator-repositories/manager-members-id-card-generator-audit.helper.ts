@@ -30,8 +30,8 @@ export const CANDIDATE_SELECT_SQL = `
   NULLIF(BTRIM(m.phone), '') AS phone, m.status::text AS status,
   COALESCE(m.join_date::text, TO_CHAR(m.created_at, 'YYYY-MM-DD')) AS joined,
   m.expiry_date::text AS "expiryDate", m.department AS college,
-  COALESCE(NULLIF(CONCAT_WS(' + ', sh.name, (SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.name) FROM public.admin_shifts sh2 WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL AND sh2.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])) AND sh2.id <> COALESCE(m.shift_id, '00000000-0000-0000-0000-000000000000'::uuid))), ''), 'Unassigned') AS shift, COALESCE(s.seat_code, 'Unassigned') AS seat,
-  lk.locker_code AS locker, COALESCE(b.name, 'Library Branch') AS branch,
+  COALESCE(NULLIF(CONCAT_WS(' + ', sh.name, (SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.name) FROM public.admin_shifts sh2 WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL AND sh2.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[])) AND sh2.id <> COALESCE(m.shift_id, '00000000-0000-0000-0000-000000000000'::uuid))), ''), '') AS shift, COALESCE(s.seat_code, '') AS seat,
+  lk.locker_code AS locker, COALESCE(b.name, '') AS branch,
   l.name AS "brandName",
   CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
         AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
@@ -44,7 +44,7 @@ export const CANDIDATE_SELECT_SQL = `
        THEN true ELSE false END AS "wifiConfigured",
   COALESCE(NULLIF(BTRIM(bs.support_phone), ''), NULLIF(BTRIM(b.phone), ''), l.contact_phone) AS "helpdeskPhone",
   m.parent_phone AS "emergencyPhone",
-  COALESCE(sub.plan_name, mp.name, m.category, 'Monthly') AS plan,
+  COALESCE(sub.plan_name, mp.name, m.category, '') AS plan,
   COALESCE(sub.due_minor, 0)::bigint::text AS "dueMinor",
   COALESCE(sub.currency, 'INR') AS currency,
   idc.card_id AS "cardId", idc.card_number AS "cardNumber",
@@ -80,7 +80,7 @@ export const CANDIDATE_JOINS_SQL = `
   LEFT JOIN public.admin_membership_plans mp
     ON mp.id = m.plan_id AND mp.library_id = m.library_id AND mp.deleted_at IS NULL
   LEFT JOIN LATERAL (
-    SELECT COALESCE(p.name, 'Monthly') AS plan_name, sub_i.due_amount_minor AS due_minor, sub_i.currency
+    SELECT p.name AS plan_name, sub_i.due_amount_minor AS due_minor, sub_i.currency
       FROM public.manager_member_subscriptions sub_i
       LEFT JOIN public.admin_membership_plans p
         ON p.id = sub_i.plan_id AND p.library_id = sub_i.library_id AND p.deleted_at IS NULL

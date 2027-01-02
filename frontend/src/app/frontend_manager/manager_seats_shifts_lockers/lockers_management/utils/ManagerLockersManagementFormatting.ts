@@ -1,4 +1,5 @@
-/** Local ISO date formatting, business-date expiry comparison, StatusCodes error map & fp idempotency keys. */
+/** Local/IST ISO date formatting, business-date expiry comparison, safe 4xx error map & fp idempotency keys. */
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { StatusCodes } from 'http-status-codes';
 
 /** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
@@ -9,8 +10,41 @@ export function formatLockerLocalIsoDate(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-/** Date-only comparison against today's business date (never premature IST UTC shift). */
-export function isLockerDateExpired(expiryDate?: string | null, todayIso: string = formatLockerLocalIsoDate()): boolean {
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business date bounds. */
+export function formatLockerIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
+}
+
+/** True only for client-actionable 4xx responses (excludes 401, 5xx, and schema errors). */
+export function isLockerActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  if (typeof statusCode !== 'number') return false;
+  if (statusCode < StatusCodes.BAD_REQUEST || statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return false;
+  if (statusCode === StatusCodes.UNAUTHORIZED) return false;
+  const code = (errorCode ?? '').toUpperCase();
+  if (code === 'INVALID_RESPONSE_SCHEMA') return false;
+  return true;
+}
+
+/** Returns a safe backend message only for actionable 4xx responses, else the localized fallback. */
+export function resolveSafeLockerErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isLockerActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
+}
+
+/** Date-only comparison against today's IST business date (never premature UTC shift). */
+export function isLockerDateExpired(expiryDate?: string | null, todayIso: string = formatLockerIstIsoDate()): boolean {
   if (!expiryDate || !/^\d{4}-\d{2}-\d{2}/.test(expiryDate)) return false;
   return expiryDate.slice(0, 10) < todayIso;
 }

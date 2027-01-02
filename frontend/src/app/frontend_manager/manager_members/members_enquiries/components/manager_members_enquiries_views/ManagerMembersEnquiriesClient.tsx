@@ -16,7 +16,7 @@ import {
 useManagerMembersEnquiries,
 type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesEnquiries';
-import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
+import { formatEnquiriesIstIsoDate, resolveSafeEnquiriesErrorMessage } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { cleanManagerEnquiriesWhatsAppPhone, getManagerEnquiriesDemoPassMessage, getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { getCurrentUser } from '@/lib/auth';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
@@ -29,6 +29,7 @@ import { toast } from '@/lib/toast';
 
 export function ManagerMembersEnquiriesClient() {
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
+  const tErrors = useTranslations('manager.manager_enquiries.errors');
   const router = useRouter();
   const tenantScope = useMemo(() => {
     const user = getCurrentUser('manager');
@@ -37,6 +38,7 @@ export function ManagerMembersEnquiriesClient() {
 
   const { confirm, dialog: confirmDialog } = useManagerMembersEnquiriesConfirm();
   const {
+    error,
     isError,
     isPending,
     isFetching,
@@ -112,7 +114,7 @@ export function ManagerMembersEnquiriesClient() {
     const url = URL.createObjectURL(blob);
     const anchor = Object.assign(document.createElement('a'), {
       href: url,
-      download: `manager_enquiries_${horizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${formatEnquiriesLocalIsoDate()}.csv`,
+      download: `manager_enquiries_${horizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${formatEnquiriesIstIsoDate()}.csv`,
       hidden: true,
     });
     document.body.appendChild(anchor);
@@ -134,7 +136,7 @@ export function ManagerMembersEnquiriesClient() {
       <section className="crm-page p-6 sm:p-8" role="alert" aria-live="assertive">
         <div className="rounded-2xl border border-border bg-danger-bg p-8 text-center max-w-xl mx-auto shadow-sm">
           <p className="text-danger-text font-semibold text-base mb-1">{tManagerUi('unable_to_load_the_enquiry_pipeline')}</p>
-          <p className="text-text-secondary text-sm mb-6">{tManagerUi('check_your_connection_and_try_again')}</p>
+          <p className="text-text-secondary text-sm mb-6">{error ? resolveSafeEnquiriesErrorMessage(error, tErrors, 'LOAD_FAILED') : tManagerUi('check_your_connection_and_try_again')}</p>
           <button
             type="button"
             className="mgr-btn-primary inline-flex min-h-11 items-center gap-2"

@@ -77,7 +77,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
   };
 
   return (
-    <div className="space-y-6 motion-safe:transition-all motion-safe:duration-base">
+    <div className="space-y-6 motion-safe:transition-all motion-safe:duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 className="text-xl font-bold text-text-primary">{overviewTitle}</h2>

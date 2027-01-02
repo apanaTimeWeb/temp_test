@@ -247,7 +247,7 @@ export class ManagerMembersDirectoryReadRepository {
     const seatRows = (await manager.query(
       `SELECT id, seat_code AS "seatCode" FROM public.admin_seats
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('MAINTENANCE', 'BROKEN')${branchClause}
-        ORDER BY CASE WHEN seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(seat_code, '[0-9]+$', '') ELSE seat_code END ASC, CASE WHEN seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC, seat_code ASC, id ASC LIMIT 1000`,
+        ORDER BY CASE WHEN seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(seat_code, '[0-9]+$', '') ELSE seat_code END ASC, CASE WHEN seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST, seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; seatCode: string }>;
     const occRows = (await manager.query(
@@ -279,7 +279,7 @@ export class ManagerMembersDirectoryReadRepository {
           AND ($2::uuid IS NULL OR l.branch_id = $2::uuid)
           AND (l.status = 'FREE'::public.admin_lockers_status_enum
                OR ($3::uuid IS NOT NULL AND l.id = (SELECT m.locker_id FROM public.admin_members m WHERE m.id = $3::uuid AND m.library_id = $1::uuid AND m.deleted_at IS NULL LIMIT 1)))
-        ORDER BY CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC, CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC, l.locker_code ASC, l.id ASC LIMIT 1000`,
+        ORDER BY CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC, CASE WHEN l.locker_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST, l.locker_code ASC, l.id ASC LIMIT 1000`,
       lockerParams,
     )) as Array<{ id: string; lockerCode: string }>;
 

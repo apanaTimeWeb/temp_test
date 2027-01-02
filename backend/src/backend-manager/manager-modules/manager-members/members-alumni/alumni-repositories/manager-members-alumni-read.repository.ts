@@ -162,19 +162,21 @@ export class ManagerMembersAlumniReadRepository {
     params.push(limit, offset);
     const rows = (await manager.query(
       `SELECT m.id, m.member_code AS "memberCode", m.name, m.phone, m.department, m.status::text AS status,
-              s.seat_code AS seat,
+              s.seat_code AS seat, COALESCE(m.currency, 'INR') AS currency,
               COALESCE((
                 SELECT SUM(GREATEST(d.deposit_amount_minor - d.deduction_amount_minor, 0))::bigint
                   FROM public.admin_security_deposits d
                  WHERE d.library_id = m.library_id AND d.branch_id = m.branch_id
-                   AND d.member_id = m.id AND d.status = 'HELD'::public.admin_security_deposits_status_enum AND d.deleted_at IS NULL
+                   AND d.member_id = m.id AND d.currency = m.currency
+                   AND d.status = 'HELD'::public.admin_security_deposits_status_enum AND d.deleted_at IS NULL
               ), 0)::bigint::text AS "heldDepositMinorText",
               COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
               COALESCE((
                 SELECT SUM(GREATEST(f.amount_minor - f.waived_minor - COALESCE(f.paid_minor, 0), 0))::bigint
                   FROM public.manager_fines f
                  WHERE f.library_id = m.library_id AND f.branch_id = m.branch_id
-                   AND f.member_id = m.id AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL
+                   AND f.member_id = m.id AND f.currency = m.currency
+                   AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL
               ), 0)::bigint::text AS "unpaidFineMinorText"
          FROM public.admin_members m
          LEFT JOIN public.admin_seats s
@@ -183,13 +185,20 @@ export class ManagerMembersAlumniReadRepository {
         ORDER BY m.name ASC, m.id ASC
         LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
-    )) as ManagerAlumniActiveMemberRow[];
+    )) as Array<ManagerAlumniActiveMemberRow & { currency?: string | null }>;
 
     return rows.map((row) => {
       const minorBig = parseSafeAlumniMinor(row.heldDepositMinorText, 'heldDepositMinor');
       const minorNum = alumniMinorToSafeNumber(minorBig, 'heldDepositMinor');
       const dueNum = alumniMinorToSafeNumber(parseSafeAlumniMinor(row.dueFeeMinorText ?? '0', 'dueFeeMinor'), 'dueFeeMinor');
       const fineNum = alumniMinorToSafeNumber(parseSafeAlumniMinor(row.unpaidFineMinorText ?? '0', 'unpaidFineMinor'), 'unpaidFineMinor');
+      const cur = (row.currency ?? 'INR').trim().toUpperCase() || 'INR';
+      let digits = 2;
+      try {
+        digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits ?? 2;
+      } catch {
+        digits = 2;
+      }
       return {
         id: row.id,
         memberCode: row.memberCode ?? '',
@@ -199,7 +208,7 @@ export class ManagerMembersAlumniReadRepository {
         status: row.status,
         seat: row.seat,
         heldDepositMinor: minorNum,
-        securityDeposit: minorNum / 100,
+        securityDeposit: minorNum / 10 ** digits,
         dueFeeMinor: dueNum,
         unpaidFineMinor: fineNum,
       };

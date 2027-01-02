@@ -76,7 +76,7 @@ export function ManagerDashboardOverviewActionItems({
 
   return (
     <section
-      className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base flex flex-col justify-between h-full"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-200 flex flex-col justify-between h-full"
       aria-labelledby="manager-dashboard-action-items-heading"
     >
       <div>

@@ -16,12 +16,14 @@ import {
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 /** DATA FLOW: seats_matrix page -> this hook (TanStack Query v5) -> seats_matrix.api -> backend (<= 150L). */
 
 export function useManagerSeatsMatrix(libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_seat_matrix.errors');
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('All');
   const [selectedSeat, setSelectedSeat] = useState<SeatData | null>(null);
@@ -77,7 +79,7 @@ export function useManagerSeatsMatrix(libraryId?: string) {
         const matched = cached.find((c) => c.id === updates.memberId || (updates.smartId && c.smartId === updates.smartId) || c.name === updates.student);
         const memberId = updates.memberId || matched?.id || '';
         if (!memberId) {
-          toast.error('Please select a registered student from the list to allocate a seat.', { id: 'seat-alloc-member-missing' });
+          toast.error(tErrors('SELECT_REGISTERED_STUDENT'), { id: 'seat-alloc-member-missing' });
           return false;
         }
         const matchedShift = updates.shiftId
@@ -88,7 +90,7 @@ export function useManagerSeatsMatrix(libraryId?: string) {
         await allocateMutation.mutateAsync({ seatId, memberId, shiftId: updates.shiftId ?? matchedShift?.id, shiftName: matchedShift ? undefined : updates.shift });
         return true;
       }
-      if (updates.status === 'maintenance' || updates.status === 'broken' || updates.wing !== undefined || typeof updates.socketAvailable === 'boolean') {
+      if (updates.status === 'maintenance' || updates.status === 'broken' || updates.wing !== undefined || updates.maintenanceNote !== undefined || typeof updates.socketAvailable === 'boolean') {
         if (updateSeatMutation.isPending) return false;
         await updateSeatMutation.mutateAsync({ seatId, updates });
         return true;

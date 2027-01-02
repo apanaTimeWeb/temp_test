@@ -9,6 +9,7 @@ import {
   normalizeNotificationStatus,
   NotificationCenterRequestError,
   resolveNotificationCenterErrorKey,
+  resolveNotificationCenterErrorMessage,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -65,6 +66,21 @@ describe('notification center handlers & security helpers', () => {
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'IDEMPOTENCY.KEY_CONFLICT'))).toBe('CONFLICT');
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'IDEMPOTENCY.REQUEST_IN_PROGRESS'))).toBe('CONFLICT');
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(400, 'MANAGER.NOTIF.VALIDATION_FAILED'), 'SEND_FAILED')).toBe('SEND_FAILED');
+    const tErrors = (k: string) => `ERR:${k}`;
+    expect(
+      resolveNotificationCenterErrorMessage(
+        new NotificationCenterRequestError(403, 'MANAGER.NOTIF.FORBIDDEN', 'Branch does not belong to this library'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('Branch does not belong to this library');
+    expect(
+      resolveNotificationCenterErrorMessage(
+        new NotificationCenterRequestError(500, 'MANAGER.NOTIF.TRANSACTION_FAILED', 'SELECT * FROM admin_notifications'),
+        tErrors,
+        'LOAD_FAILED',
+      ),
+    ).toBe('ERR:SERVER_ERROR');
   });
 
   it('handles populated, empty, 500, 401, 504, POST, PATCH, and DELETE MSW routes', async () => {

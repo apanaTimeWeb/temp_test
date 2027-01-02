@@ -1,5 +1,8 @@
 import { StatusCodes } from 'http-status-codes';
-/** Local ISO date formatting, typed help-support API error, localized error mapping, and fp keys. */
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+/** IST ISO date formatting, typed help-support API error, safe 4xx mapping, and fp keys. */
+
+const IST_TIMEZONE = 'Asia/Kolkata';
 
 export class HelpSupportApiError extends Error {
   readonly statusCode?: number;
@@ -13,12 +16,62 @@ export class HelpSupportApiError extends Error {
   }
 }
 
-/** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
+/** Formats a Date as Asia/Kolkata (IST) YYYY-MM-DD (avoiding browser/UTC day-shift). */
 export function formatHelpSupportLocalIsoDate(date: Date = new Date()): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: IST_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date);
+  } catch {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+}
+
+export function isHelpSupportActionable4xx(statusCode: number | undefined, errorCode?: string): boolean {
+  return (
+    typeof statusCode === 'number' &&
+    statusCode >= StatusCodes.BAD_REQUEST &&
+    statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    statusCode !== StatusCodes.UNAUTHORIZED &&
+    errorCode !== 'INVALID_RESPONSE_SCHEMA'
+  );
+}
+
+export function resolveSafeHelpSupportErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isHelpSupportActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
+}
+
+/** Formats an ISO timestamp string in Asia/Kolkata (IST) as YYYY-MM-DD HH:mm. */
+export function formatHelpSupportIstTimestamp(raw: string): string {
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw.slice(0, 16).replace('T', ' ');
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: IST_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(d);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+  } catch {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
 }
 
 export type HelpSupportErrorKey =

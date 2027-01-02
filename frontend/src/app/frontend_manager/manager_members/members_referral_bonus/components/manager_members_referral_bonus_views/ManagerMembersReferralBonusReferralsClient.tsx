@@ -11,7 +11,7 @@ import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHori
 import { useManagerMembersReferralBonusCandidates } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusCandidates';
 import { useManagerMembersReferralBonusData } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusData';
 import type { ReferralRow, ReferralStatusFilter } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
+import { formatReferralIstIsoDate, resolveReferralErrorKey, resolveSafeReferralErrorMessage } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { parseReferralRupeesToMinor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusMoney';
 import { getCurrentUser } from '@/lib/auth';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
@@ -21,6 +21,7 @@ import { toast } from '@/lib/toast';
 
 export function ManagerMembersReferralBonusReferralsClient() {
   const tManagerUi = useTranslations('manager.manager_referral_bonus.ui');
+  const tErrors = useTranslations('manager.manager_referral_bonus.errors');
   const tenantScope = useMemo(() => {
     const user = getCurrentUser('manager');
     return { tenantId: user?.tenantId ?? user?.libraryId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
@@ -42,16 +43,15 @@ export function ManagerMembersReferralBonusReferralsClient() {
   const dateRange = useMemo(() => {
     if (timeHorizon === 'all' || invalidCustomRange) return {};
     const now = new Date();
-    const todayIso = formatReferralLocalIsoDate(now);
+    const todayIso = formatReferralIstIsoDate(now);
     if (timeHorizon === 'today') return { dateFrom: todayIso, dateTo: todayIso };
-    if (timeHorizon === 'this_week') return { dateFrom: formatReferralLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)), dateTo: todayIso };
-    if (timeHorizon === 'this_month') return { dateFrom: `${todayIso.slice(0, 7)}-01`, dateTo: formatReferralLocalIsoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+    if (timeHorizon === 'this_week') return { dateFrom: formatReferralIstIsoDate(new Date(now.getTime() - 7 * 86_400_000)), dateTo: todayIso };
+    if (timeHorizon === 'this_month') return { dateFrom: `${todayIso.slice(0, 7)}-01`, dateTo: todayIso };
     return { ...(customStartDate ? { dateFrom: customStartDate } : {}), ...(customEndDate ? { dateTo: customEndDate } : {}) };
   }, [timeHorizon, customStartDate, customEndDate, invalidCustomRange]);
   const {
     records, meta: referralMeta, approveReferral, reverseVoucher, createReferral, deleteReferral,
-    isError,
-    refetch,
+    isError, error, refetch,
   } = useManagerMembersReferralBonusData(tenantScope, {
     page: page + 1,
     limit: pageSize,
@@ -80,9 +80,8 @@ export function ManagerMembersReferralBonusReferralsClient() {
   const timeFilteredRecords = useMemo(() => {
     if (timeHorizon === 'all') return records;
     const now = new Date();
-    const todayIso = formatReferralLocalIsoDate(now);
-    const weekStartDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
-    const weekStartIso = formatReferralLocalIsoDate(weekStartDate);
+    const todayIso = formatReferralIstIsoDate(now);
+    const weekStartIso = formatReferralIstIsoDate(new Date(now.getTime() - 7 * 86_400_000));
     const monthPrefix = todayIso.slice(0, 7);
     return records.filter((r) => {
       const dateStr = (r.date ?? '').slice(0, 10);
@@ -206,11 +205,16 @@ export function ManagerMembersReferralBonusReferralsClient() {
 
   // Never fall back to client-side CSV generation when BE denies export (preserves CorePlanCapabilityGuard('exportAccess')).
   const handleExportCsv = async () => {
-    const liveExport = await exportManagerReferralBonusCsv();
+    const liveExport = await exportManagerReferralBonusCsv({
+      search: debouncedSearch || undefined,
+      status: statusFilter !== 'All' ? statusFilter : undefined,
+      method: methodFilter === 'UPI Cash' ? 'CASH_UPI' : methodFilter === 'Fee Discount' ? 'FEE_ADJUSTMENT' : undefined,
+      ...dateRange,
+    });
     if (!liveExport.success || !liveExport.data?.csv) {
       toast.error(
         !liveExport.success
-          ? liveExport.message || 'CSV export is unavailable on your current plan.'
+          ? resolveSafeReferralErrorMessage(liveExport.message, liveExport.statusCode, liveExport.errorCode, tErrors(resolveReferralErrorKey(liveExport.statusCode, liveExport.errorCode, 'LOAD_FAILED')))
           : 'CSV export returned empty data.',
         { id: 'referral-export-error' },
       );
@@ -261,7 +265,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
 
       {isError && (
         <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-border text-danger-text text-xs font-semibold flex items-center justify-between gap-2" role="alert">
-          <span>Failed to load referral bonus records. Please retry.</span>
+          <span>{resolveSafeReferralErrorMessage((error as { message?: unknown } | null)?.message, (error as { status?: number } | null)?.status, (error as { code?: string } | null)?.code, tErrors(resolveReferralErrorKey((error as { status?: number } | null)?.status, (error as { code?: string } | null)?.code, 'LOAD_FAILED')))}</span>
           <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover">Retry</button>
         </div>
       )}

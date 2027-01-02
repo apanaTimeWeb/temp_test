@@ -56,7 +56,7 @@ export const buildSqlQuery1 = (where: string, dateIdx: number, limitIdx?: number
     ? `s.id IN (SELECT s2.id FROM public.admin_seats s2 WHERE ${where.replaceAll(/\bs\./g, 's2.')}
         ORDER BY
           CASE WHEN s2.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s2.seat_code, '[0-9]+$', '') ELSE s2.seat_code END ASC,
-          CASE WHEN s2.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s2.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          CASE WHEN s2.seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(s2.seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
           s2.seat_code ASC, s2.id ASC LIMIT $${limitIdx} OFFSET $${offsetIdx})`
     : where;
   return `SELECT s.id AS uuid, s.seat_code, s.status, s.zone_label, COALESCE(s.socket_available, false) AS socket_available, s.maintenance_note,
@@ -69,7 +69,7 @@ export const buildSqlQuery1 = (where: string, dateIdx: number, limitIdx?: number
     WHERE ${seatFilter}
     ORDER BY
       CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
-      CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+      CASE WHEN s.seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
       s.seat_code ASC, s.id ASC, sh.start_time ASC NULLS LAST, m.name ASC NULLS LAST`;
 };
 
@@ -80,7 +80,7 @@ export const buildSqlQuery2 = (where: string, dateIdx: number, limitIdx: number,
               FROM public.admin_shifts sh2
              WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
                AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
-          ), sh.name, 'Full Day') AS shift_name, lk.locker_code AS locker_no,
+          ), sh.name, '') AS shift_name, lk.locker_code AS locker_no,
           COALESCE(m.join_date, $${dateIdx}::date)::text AS valid_from, m.expiry_date::text AS valid_till, GREATEST(0, COALESCE((m.expiry_date - $${dateIdx}::date)::int, 0)) AS days_left, m.status AS member_status
      FROM public.admin_members m
      JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
@@ -89,7 +89,7 @@ export const buildSqlQuery2 = (where: string, dateIdx: number, limitIdx: number,
     WHERE ${where}
     ORDER BY
       CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
-      CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+      CASE WHEN s.seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
       s.seat_code ASC, m.id ASC
     LIMIT $${limitIdx} OFFSET $${offsetIdx}`;
 

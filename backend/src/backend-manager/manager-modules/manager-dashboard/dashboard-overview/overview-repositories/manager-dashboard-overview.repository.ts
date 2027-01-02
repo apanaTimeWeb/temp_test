@@ -56,7 +56,7 @@ export class ManagerDashboardOverviewRepository {
           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL${branchClauseS}
           ORDER BY
         CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
-        CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+        CASE WHEN s.seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
         s.seat_code ASC, s.id ASC
           LIMIT $${dateIdx + 2}::int`,
         seatParams,
@@ -171,8 +171,8 @@ export class ManagerDashboardOverviewRepository {
       recentEnquiries: enquiryRows.map((row) => ({ id: row.id, name: row.name, phone: row.phone ?? '', status: mapOverviewEnquiryStatus(row.status) })),
       liveShift: buildOverviewLiveShift(shiftRows, Number(counts.occupied_seats ?? 0), Number(counts.total_seats ?? 0), Number(counts.overstay_count ?? 0), range.currentTimeHHMM),
       birthdays: birthdayRows.map((b) => ({
-        id: b.id, name: b.name, smartId: b.smart_id ?? 'PENDING', seat: b.seat ?? 'Unassigned',
-        shift: b.shift ?? 'Full Day', branch: b.branch ?? '', phone: b.phone ?? '',
+        id: b.id, name: b.name, smartId: b.smart_id ?? 'PENDING', seat: b.seat ?? '',
+        shift: b.shift ?? '', branch: b.branch ?? '', phone: b.phone ?? '',
         age: b.age && b.age > 0 ? b.age : undefined,
       })),
     };

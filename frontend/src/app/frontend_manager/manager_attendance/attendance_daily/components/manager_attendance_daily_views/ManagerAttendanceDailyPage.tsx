@@ -80,7 +80,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
     };
     return map[value] ?? value;
   };
-  const shiftSummary = selectedShifts.length === 0 ? 'All' : selectedShifts.length === 1 ? selectedShifts[0] : `${selectedShifts.length} selected`;
+  const shiftSummary = selectedShifts.length === 0 ? 'All' : selectedShifts.length === 1 ? selectedShifts[0] : tUi('shifts_selected_count', { count: selectedShifts.length });
 
   const handleSync = async () => {
     const res = await data.refetchRoster();

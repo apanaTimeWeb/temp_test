@@ -123,7 +123,12 @@
         "export_truncated": "Export reached the row limit. Narrow filters to export all records.",
         "profile_updated": "Member profile updated successfully.",
         "member_frozen": "Membership paused and status updated.",
-        "member_resumed": "Membership resumed and status set to Active."
+        "member_resumed": "Membership resumed and status set to Active.",
+        "all_shifts_placeholder": "All Shifts",
+        "shifts_selected_count": "{count} shifts selected",
+        "select_all_label": "Select all",
+        "clear_label": "Clear",
+        "no_shifts_configured": "No shifts configured"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

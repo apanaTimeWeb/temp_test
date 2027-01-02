@@ -17,6 +17,29 @@ export function formatDirectoryLocalIsoDate(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+const IST_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Formats a Date as Asia/Kolkata YYYY-MM-DD for tenant business date bounds. */
+export function formatDirectoryIstIsoDate(date: Date = new Date()): string {
+  return IST_DATE_FMT.format(date);
+}
+
+/** True only for client-actionable 4xx responses (excludes 401, 5xx, and schema errors). */
+export function isDirectoryActionable4xx(statusCode?: number, errorCode?: string): boolean {
+  return (
+    typeof statusCode === 'number' &&
+    statusCode >= StatusCodes.BAD_REQUEST &&
+    statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    statusCode !== StatusCodes.UNAUTHORIZED &&
+    errorCode !== 'INVALID_RESPONSE_SCHEMA'
+  );
+}
+
 /** Converts a YYYY-MM-DD ISO string into UTC epoch days without local-time DST skew. */
 export function localIsoToEpochDay(isoDate: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((isoDate || '').trim());

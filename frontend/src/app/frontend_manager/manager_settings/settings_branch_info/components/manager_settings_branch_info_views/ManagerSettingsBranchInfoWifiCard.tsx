@@ -40,7 +40,7 @@ export function ManagerSettingsBranchInfoWifiCard({
     >
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5 relative z-10">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-warning-bg text-warning flex items-center justify-center shrink-0 border border-warning">
+          <div className="w-7 h-7 rounded-lg bg-warning-bg text-warning-text flex items-center justify-center shrink-0 border border-warning">
             <Wifi size={14} />
           </div>
           <div className="min-w-0">
@@ -52,8 +52,8 @@ export function ManagerSettingsBranchInfoWifiCard({
             </span>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning shrink-0">
-          <Radio size={10} className="text-warning" />
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning-text border border-warning shrink-0">
+          <Radio size={10} className="text-warning-text" />
           <span>{badgeLabel}</span>
         </span>
       </div>
@@ -100,14 +100,15 @@ export function ManagerSettingsBranchInfoWifiCard({
         <div className="flex-1 min-w-0 space-y-2 text-xs">
           <div className="p-2 rounded-lg bg-warning-bg border border-warning">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-xs text-warning font-medium truncate">
+              <span className="text-xs text-warning-text font-medium truncate">
                 {tUi('wifi_ssid')}
               </span>
               <button
                 type="button"
                 data-testid="manager_settings_branch_info-btn-copy-ssid"
+                disabled={!wifiConfig.ssid.trim()}
                 onClick={() => onCopy(wifiConfig.ssid, tUi('wifi_ssid'), 'card_ssid')}
-                className="min-h-11 min-w-11 -m-2 inline-flex items-center justify-center text-warning hover:opacity-80 cursor-pointer shrink-0"
+                className="min-h-11 min-w-11 -m-2 inline-flex items-center justify-center text-warning-text hover:opacity-80 cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 title={tUi('copy_ssid')}
                 aria-label={tUi('copy_ssid')}
               >
@@ -128,8 +129,9 @@ export function ManagerSettingsBranchInfoWifiCard({
                 <button
                   type="button"
                   data-testid="manager_settings_branch_info-btn-toggle-password"
+                  disabled={!wifiConfig.password}
                   onClick={() => setShowPagePassword(!showPagePassword)}
-                  className="min-h-11 min-w-11 -my-2 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer shrink-0"
+                  className="min-h-11 min-w-11 -my-2 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                   title={showPagePassword ? tUi('hide_password') : tUi('show_password')}
                   aria-label={showPagePassword ? tUi('hide_password') : tUi('show_password')}
                 >
@@ -138,8 +140,9 @@ export function ManagerSettingsBranchInfoWifiCard({
                 <button
                   type="button"
                   data-testid="manager_settings_branch_info-btn-copy-password"
+                  disabled={!wifiConfig.password}
                   onClick={() => onCopy(wifiConfig.password, tUi('wifi_password'), 'card_pwd')}
-                  className="min-h-11 min-w-11 -my-2 -mr-2 inline-flex items-center justify-center text-text-secondary hover:text-warning cursor-pointer shrink-0"
+                  className="min-h-11 min-w-11 -my-2 -mr-2 inline-flex items-center justify-center text-text-secondary hover:text-warning cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                   title={tUi('copy_password')}
                   aria-label={tUi('copy_password')}
                 >
@@ -182,8 +185,8 @@ export function ManagerSettingsBranchInfoWifiCard({
         </button>
       </div>
 
-      <div className="p-2 rounded-lg bg-success-bg border border-success text-xs text-success flex items-center gap-1.5 relative z-10">
-        <CheckCircle2 size={12} className="text-success shrink-0" />
+      <div className="p-2 rounded-lg bg-success-bg border border-success text-xs text-success-text flex items-center gap-1.5 relative z-10">
+        <CheckCircle2 size={12} className="text-success-text shrink-0" />
         <span>{tUi('wifi_operations_hint')}</span>
       </div>
     </div>

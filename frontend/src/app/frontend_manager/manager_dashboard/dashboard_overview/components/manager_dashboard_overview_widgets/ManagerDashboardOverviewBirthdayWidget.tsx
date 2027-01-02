@@ -66,7 +66,7 @@ export function ManagerDashboardOverviewBirthdayWidget({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-warning-bg border border-border text-warning-text flex items-center justify-center font-bold">
@@ -96,7 +96,7 @@ export function ManagerDashboardOverviewBirthdayWidget({
             return (
               <div
                 key={student.id}
-                className="p-4 rounded-lg bg-card border border-border hover:border-primary shadow-card flex flex-col justify-between gap-3.5 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-1"
+                className="p-4 rounded-lg bg-card border border-border hover:border-primary shadow-card flex flex-col justify-between gap-3.5 motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-1"
               >
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-full bg-primary text-on-primary font-black text-body flex items-center justify-center shrink-0">

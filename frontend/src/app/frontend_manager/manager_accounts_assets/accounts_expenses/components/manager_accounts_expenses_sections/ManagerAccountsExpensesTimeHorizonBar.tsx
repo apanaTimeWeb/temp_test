@@ -32,6 +32,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
   setCustomEndDate,
 }: ManagerAccountsExpensesTimeHorizonBarProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   const invalidDateRange = Boolean(customStartDate && customEndDate && customEndDate < customStartDate);
 
   return (
@@ -83,6 +84,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
                 id="expense-custom-start-date"
                 name="customStartDate"
                 type="date"
+                max={customEndDate || todayIst}
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
                 className="min-h-11 px-2.5 py-1.5 bg-input border border-border rounded-lg text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
@@ -94,6 +96,8 @@ export function ManagerAccountsExpensesTimeHorizonBar({
                 id="expense-custom-end-date"
                 name="customEndDate"
                 type="date"
+                min={customStartDate || undefined}
+                max={todayIst}
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
                 className="min-h-11 px-2.5 py-1.5 bg-input border border-border rounded-lg text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"

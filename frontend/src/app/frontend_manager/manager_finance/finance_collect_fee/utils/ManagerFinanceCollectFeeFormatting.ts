@@ -34,6 +34,24 @@ export function formatCollectFeeLocalIsoDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+export function formatCollectFeeIstIsoDate(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+export function getCollectFeeCurrencyFractionDigits(currencyCode = 'INR'): number {
+  const code = /^[A-Z]{3}$/.test(currencyCode.toUpperCase()) ? currencyCode.toUpperCase() : 'INR';
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
 export function formatDateTime(dateStr: string, locale: string): string {
   if (!dateStr) return '—';
   const date = new Date(dateStr);

@@ -141,8 +141,8 @@ export function ManagerFinanceAutoSuspendFilterBar({
             values={shiftFilters}
             onChange={onShiftChange}
             placeholder={tManagerUi('all_shifts')}
-            selectedCountLabel={(count) => `${count} shifts selected`}
-            emptyMessage="No shifts found"
+            selectedCountLabel={(count) => tManagerUi('shifts_selected_count', { count })}
+            emptyMessage={tManagerUi('no_shifts_found')}
           />
         </div>
 

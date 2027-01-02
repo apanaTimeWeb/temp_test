@@ -12,9 +12,9 @@ import {
   SecurityApiError,
   fingerprintSecurityPayload,
   nextSecurityIdempotencyKey,
+  resolveSafeSecurityErrorMessage,
   resolveSecurityErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
-import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { refreshAuthSession } from '@/lib/auth';
 import { logger } from '@/lib/logger';
@@ -44,12 +44,12 @@ export function useManagerSettingsSecurityMutations(
       const res = await setupManagerMfa(slot.key);
       if (!res.success) {
         logger.warn('MFA setup failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
     onSuccess: () => { setupKeyRef.current = null; },
-    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-mfa-setup-error' }); },
+    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-mfa-setup-error' }); },
   });
 
   const verifyMfaMutation = useMutation({
@@ -59,7 +59,7 @@ export function useManagerSettingsSecurityMutations(
       const res = await verifyManagerMfa(totpCode, slot.key);
       if (!res.success) {
         logger.warn('MFA verify failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -69,7 +69,7 @@ export function useManagerSettingsSecurityMutations(
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
       toast.success(tUi('two_factor_activated_toast'), { id: 'manager-security-2fa-enabled' });
     },
-    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-mfa-verify-error' }); },
+    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-mfa-verify-error' }); },
   });
 
   const disableMfaMutation = useMutation({
@@ -79,7 +79,7 @@ export function useManagerSettingsSecurityMutations(
       const res = await disableManagerMfa(totpCode, slot.key);
       if (!res.success) {
         logger.warn('MFA disable failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -88,7 +88,7 @@ export function useManagerSettingsSecurityMutations(
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
       toast.success(tUi('two_factor_disabled_toast'), { id: 'manager-security-2fa-disabled' });
     },
-    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-mfa-disable-error' }); },
+    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-mfa-disable-error' }); },
   });
 
   const revokeSessionMutation = useMutation({
@@ -98,7 +98,7 @@ export function useManagerSettingsSecurityMutations(
       const res = await revokeManagerSecuritySession(sessionId, slot.key);
       if (!res.success) {
         logger.warn('Security session revoke failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -107,7 +107,7 @@ export function useManagerSettingsSecurityMutations(
       onSessionRevoked(sessionId);
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
-    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-revoke-session-error' }); },
+    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-revoke-session-error' }); },
   });
 
   const logoutAllMutation = useMutation({
@@ -117,7 +117,7 @@ export function useManagerSettingsSecurityMutations(
       const res = await revokeOtherManagerSecuritySessions(slot.key);
       if (!res.success) {
         logger.warn('Security revoke other sessions failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -126,7 +126,7 @@ export function useManagerSettingsSecurityMutations(
       onOthersRevoked();
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
-    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-logout-all-error' }); },
+    onError: (err) => { const e = err instanceof SecurityApiError ? err : undefined; toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-logout-all-error' }); },
   });
 
   return { setupMfaMutation, verifyMfaMutation, disableMfaMutation, revokeSessionMutation, logoutAllMutation };

@@ -13,6 +13,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-exceptions/manager-dashboard-overview.exceptions.js';
 import {
   mapOverviewSeatStatus,
+  mapOverviewShiftLabel,
   parseSafeMinorInt,
   resolveOverviewDateRange,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview.mapper.js';
@@ -96,6 +97,8 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.equal(mapOverviewSeatStatus('EXPIRING', false), 'expiring');
     assert.equal(mapOverviewSeatStatus('OCCUPIED', true), 'expiring');
     assert.equal(mapOverviewSeatStatus('FREE', true), 'available');
+    assert.equal(mapOverviewShiftLabel(null), '');
+    assert.equal(mapOverviewShiftLabel('Morning'), 'Morning');
     const active = selectActiveShift(
       [
         { name: 'Morning', start_time: '06:00', end_time: '12:00' },

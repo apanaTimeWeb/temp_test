@@ -16,6 +16,10 @@ import {
   resolveWaLogChannelKind,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsTableColumns';
 import { useManagerCommunicationWhatsappLogsData } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/useManagerCommunicationWhatsappLogsData';
+import {
+  resolveWhatsappLogsErrorMessage,
+  WhatsappLogsRequestError,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/utils/ManagerCommunicationWhatsappLogsUtilities';
 import type {
   ManagerCommunicationWhatsappLogsRouteQueryProps,
   WaLog,
@@ -46,7 +50,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [viewLog, setViewLog] = useState<WaLog | null>(null);
-  const [actionErrorKey, setActionErrorKey] = useState<string | null>(null);
+  const [actionErrorMessage, setActionErrorMessage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
@@ -69,7 +73,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
         ? 'QUEUED'
         : statusFilter.toUpperCase();
 
-  const { logs: sourceLogs, isTruncated, totalCount: serverTotalCount, refreshLogs, resendLog, isLoading, isResending, errorKey } =
+  const { logs: sourceLogs, isTruncated, totalCount: serverTotalCount, refreshLogs, resendLog, isLoading, isResending, errorKey, errorMessage } =
     useManagerCommunicationWhatsappLogsData({
       ...(statusParam ? { status: statusParam } : {}),
       ...(typeFilter !== 'All' ? { messageType: typeFilter } : {}),
@@ -111,7 +115,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
   const handleExportCsv = async () => {
     if (isExporting) return;
     setIsExporting(true);
-    setActionErrorKey(null);
+    setActionErrorMessage(null);
     try {
       const res = await exportManagerWhatsappLogsReport({
         ...(statusParam ? { status: statusParam } : {}),
@@ -122,8 +126,13 @@ export default function ManagerCommunicationWhatsappLogsPage(
         ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
       });
       if (!res.success) {
-        setActionErrorKey('LOAD_FAILED');
-        toast.error(tErrors('LOAD_FAILED'), { id: 'manager-wa-logs-export-err' });
+        const exportMsg = resolveWhatsappLogsErrorMessage(
+          new WhatsappLogsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message),
+          tErrors,
+          'LOAD_FAILED',
+        );
+        setActionErrorMessage(exportMsg);
+        toast.error(exportMsg, { id: 'manager-wa-logs-export-err' });
         return;
       }
       const blob = new Blob([res.data.csv], { type: 'text/csv;charset=utf-8' });
@@ -152,16 +161,16 @@ export default function ManagerCommunicationWhatsappLogsPage(
   const handleResendLog = useCallback(
     (log: WaLog) => {
       if (log.status !== 'Failed' || resolveWaLogChannelKind(log.channelType) === 'web') return;
-      setActionErrorKey(null);
+      setActionErrorMessage(null);
       void (async () => {
         try {
           await resendLog(log.id);
-        } catch {
-          setActionErrorKey('RESEND_FAILED');
+        } catch (err) {
+          setActionErrorMessage(resolveWhatsappLogsErrorMessage(err, tErrors, 'RESEND_FAILED'));
         }
       })();
     },
-    [resendLog],
+    [resendLog, tErrors],
   );
 
   const colDefs = useMemo(
@@ -218,11 +227,11 @@ export default function ManagerCommunicationWhatsappLogsPage(
         </div>
       )}
 
-      {(errorKey || actionErrorKey) && (
+      {(errorKey || actionErrorMessage) && (
         <div role="alert" data-testid="manager_whatsapp_logs-error-banner" className="p-4 rounded-xl border border-danger bg-danger-bg flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
             <AlertCircle size={16} aria-hidden="true" />
-            <span>{tErrors(errorKey ?? actionErrorKey ?? 'LOAD_FAILED')}</span>
+            <span>{errorMessage || actionErrorMessage || tErrors(errorKey ?? 'LOAD_FAILED')}</span>
           </div>
           {errorKey && (
             <button type="button" onClick={handleRefresh} className="inline-flex min-h-11 items-center px-3.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer">

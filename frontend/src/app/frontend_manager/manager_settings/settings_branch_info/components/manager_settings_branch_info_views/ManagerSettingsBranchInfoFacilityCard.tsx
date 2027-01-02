@@ -37,18 +37,18 @@ export function ManagerSettingsBranchInfoFacilityCard({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div className="p-2.5 rounded-lg bg-warning-bg border border-warning flex flex-col justify-between">
-            <span className="text-xs text-warning font-medium">{tUi('branch_code')}</span>
+            <span className="text-xs text-warning-text font-medium">{tUi('branch_code')}</span>
             <div className="flex items-center justify-between mt-1 gap-2">
-              <span className="font-mono font-bold text-warning truncate">{branchData.branchCode || '—'}</span>
+              <span className="font-mono font-bold text-warning-text truncate">{branchData.branchCode || '—'}</span>
               <button
                 type="button"
                 data-testid="manager_settings_branch_info-btn-copy-code-inner"
                 onClick={() => onCopy(branchData.branchCode, tUi('branch_code'), 'inner_code')}
-                className="min-h-11 min-w-11 -m-2 inline-flex items-center justify-center text-warning hover:opacity-80 cursor-pointer shrink-0"
+                className="min-h-11 min-w-11 -m-2 inline-flex items-center justify-center text-warning-text hover:opacity-80 cursor-pointer shrink-0"
                 title={tUi('copy_code')}
                 aria-label={tUi('copy_code')}
               >
-                {copiedKey === 'inner_code' ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                {copiedKey === 'inner_code' ? <Check size={14} className="text-success-text" /> : <Copy size={14} />}
               </button>
             </div>
           </div>
@@ -59,13 +59,13 @@ export function ManagerSettingsBranchInfoFacilityCard({
           </div>
 
           <div className="p-2.5 rounded-lg bg-info-bg border border-info flex flex-col justify-between">
-            <span className="text-xs text-info font-medium">{tUi('timezone')}</span>
-            <span className="font-semibold text-info mt-1">{branchData.timezone || '—'}</span>
+            <span className="text-xs text-info-text font-medium">{tUi('timezone')}</span>
+            <span className="font-semibold text-info-text mt-1">{branchData.timezone || '—'}</span>
           </div>
 
           <div className="p-2.5 rounded-lg bg-success-bg border border-success flex flex-col justify-between">
-            <span className="text-xs text-success font-medium">{tUi('currency')}</span>
-            <span className="font-bold font-mono text-success mt-1">{branchData.currency || '—'}</span>
+            <span className="text-xs text-success-text font-medium">{tUi('currency')}</span>
+            <span className="font-bold font-mono text-success-text mt-1">{branchData.currency || '—'}</span>
           </div>
         </div>
 
@@ -76,7 +76,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
           </span>
           <div className="p-3 rounded-lg bg-info-bg border border-info flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-bold text-text-primary">{branchData.workingHours || '—'}</span>
-            <span className="text-info font-semibold">
+            <span className="text-info-text font-semibold">
               {tUi('total_shifts')}: {branchData.totalShifts === '' ? '—' : branchData.totalShifts}
             </span>
           </div>

@@ -7,6 +7,7 @@ import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from
 import { CheckCircle2, ExternalLink, GraduationCap, MessageCircle, ShieldCheck, X, ZoomIn } from 'lucide-react';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { useAuthenticatedImageUrl } from '@/lib/use_authenticated_image_url';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -42,6 +43,8 @@ export function ManagerSeatsMatrixStudentProfileModal({
   onNavigateToDirectory,
 }: ManagerSeatsMatrixStudentProfileModalProps) {
   const [isZoomed, setIsZoomed] = useState(false);
+
+  useModalScrollLock(Boolean(isOpen && seat && seat.student));
 
   const matchedCandidateForPhoto = isOpen && seat?.student
     ? candidates.find(
@@ -124,7 +127,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 <span className="font-mono text-text-primary font-bold">{smartId}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${isExpiring ? 'bg-warning-bg text-warning border border-warning' : 'bg-success-bg text-success border border-success'}`}>
+                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${isExpiring ? 'bg-warning-bg text-warning-text border border-warning' : 'bg-success-bg text-success-text border border-success'}`}>
                   {statusLabel}
                 </span>
                 <button type="button" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-card motion-safe:transition-colors cursor-pointer" aria-label="Close dialog">
@@ -153,7 +156,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h2 id="student-profile-card-title" className="text-lg sm:text-xl font-black text-text-primary tracking-tight truncate">{studentName}</h2>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success-bg px-2 py-0.5 rounded-full shrink-0 border border-success">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full shrink-0 border border-success">
                     <CheckCircle2 size={11} /> Active
                   </span>
                 </div>
@@ -188,7 +191,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => recordManualWhatsappDispatch({ recipientPhone: waPhone, messageContent: `Seat ${seatId} student contact initiated`, messageType: 'notice' })}
-                  className="inline-flex items-center gap-1.5 px-3.5 min-h-11 rounded-xl text-xs font-bold bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-11 rounded-xl text-xs font-bold bg-success-bg text-success-text border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer"
                 >
                   <MessageCircle size={14} /> Send WhatsApp
                 </a>

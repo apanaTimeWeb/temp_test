@@ -11,6 +11,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
 import { toast } from '@/lib/toast';
@@ -57,10 +58,17 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
       queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_history'] }),
       queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'lockers_management'] }),
     ]);
+  const safeText = useCallback((res: { message?: string; statusCode?: number; errorCode?: string }, fallback: string) => {
+    const code = res.statusCode ?? 0;
+    if (code >= StatusCodes.BAD_REQUEST && code < StatusCodes.INTERNAL_SERVER_ERROR && code !== StatusCodes.UNAUTHORIZED && res.errorCode !== 'INVALID_RESPONSE_SCHEMA') {
+      return resolveSafeApiErrorMessage(res.message, code, fallback);
+    }
+    return fallback;
+  }, []);
   const fail = (tag: string, code: SubErrorCode, res: { statusCode: number; errorCode: string; message?: string; requestId: string }): SubscriptionRequestError => {
     logger.warn(tag, { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
     const key = resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, code);
-    return new SubscriptionRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
+    return new SubscriptionRequestError(key, safeText(res, tErrors(key)));
   };
 
   const query = useQuery({
@@ -72,7 +80,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
         const res = await fetchManagerSubscriptions({ page, limit: LIST_PAGE_LIMIT });
         if (!res.success) {
           const err = fail('manager_subscriptions.list_failed', 'LOAD_FAILED', res);
-          toast.error(tErrors(err.code), { id: 'subscriptions-load-error' });
+          toast.error(err.safeMessage ?? tErrors(err.code), { id: 'subscriptions-load-error' });
           throw err;
         }
         collected.push(...res.data);
@@ -125,13 +133,13 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
   const exportSubscriptionsCsvReport = useCallback(async (params?: { status?: string; search?: string; plan?: string; shift?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerSubscriptionsReport(params);
     if (!res.success) {
-      const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
+      const msg = safeText(res, tErrors(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
       toast.error(msg, { id: 'subscriptions-export-error' });
       return { ok: false, error: msg };
     }
     downloadServerSubscriptionsCsv(res.data.filename, res.data.csv);
     return { ok: true, count: res.data.count };
-  }, [tErrors]);
+  }, [safeText, tErrors]);
 
   return {
     rows: query.data ?? EMPTY_ROWS, setRows, exportSubscriptionsCsvReport,

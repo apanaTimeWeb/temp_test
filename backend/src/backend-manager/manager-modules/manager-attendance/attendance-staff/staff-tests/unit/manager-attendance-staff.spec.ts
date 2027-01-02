@@ -60,12 +60,20 @@ describe('ManagerAttendanceStaff (U29)', () => {
     );
   });
 
-  it('rejects punch when staff member is outside manager branch', async () => {
+  it('rejects punch when staff member is outside manager branch or attendanceDate is after tenant business date', async () => {
     const repo = { getActiveBranchStaff: async () => null } as unknown as ManagerAttendanceStaffRepository;
-    const svc = new ManagerAttendanceStaffService(makeDs(), repo);
+    const ds = makeDs(async (sql) => {
+      if (sql.includes('businessDate')) return [{ businessDate: '2026-12-25' }];
+      return [];
+    });
+    const svc = new ManagerAttendanceStaffService(ds, repo);
     await assert.rejects(
       () => svc.punchOrMark(LIB, { staffId: STAFF, attendanceDate: '2026-12-25', action: 'CHECK_IN' }, { branchId: BR, actorId: STAFF }),
       NotFoundException,
+    );
+    await assert.rejects(
+      () => svc.punchOrMark(LIB, { staffId: STAFF, attendanceDate: '2026-12-26', action: 'CHECK_IN' }, { branchId: BR, actorId: STAFF }),
+      BadRequestException,
     );
   });
 

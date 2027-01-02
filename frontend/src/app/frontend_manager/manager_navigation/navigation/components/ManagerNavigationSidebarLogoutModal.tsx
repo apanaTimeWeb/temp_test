@@ -6,6 +6,7 @@ import type { ManagerNavigationSidebarLogoutModalProps } from '@/app/frontend_ma
 import { clearAuthState, revokeSessionBestEffort } from '@/lib/auth';
 import { removeBrowserStorageItem } from '@/lib/browserStorage';
 import { displayValue } from '@/lib/display_value';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, Loader2, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -23,6 +24,7 @@ export function ManagerNavigationSidebarLogoutModal({
   const logoutDialogRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  useModalScrollLock(isOpen && mounted);
 
   // Dependency rationale: mark client mount once so createPortal targets document.body safely after hydration.
   useEffect(() => {
@@ -43,7 +45,7 @@ export function ManagerNavigationSidebarLogoutModal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        if (!isLoggingOut) onClose();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -68,7 +70,7 @@ export function ManagerNavigationSidebarLogoutModal({
       document.removeEventListener('keydown', handleKeyDown);
       if (previousFocus?.isConnected) previousFocus.focus();
     };
-  }, [isOpen, onClose, mounted]);
+  }, [isOpen, onClose, mounted, isLoggingOut]);
 
   if (!isOpen || !mounted) return null;
 
@@ -100,14 +102,14 @@ export function ManagerNavigationSidebarLogoutModal({
       data-testid="manager-logout-overlay"
     >
       <div
-        className="fixed inset-0 bg-overlay-backdrop backdrop-blur-md motion-safe:transition-opacity motion-safe:duration-base"
-        onClick={onClose}
+        className="fixed inset-0 bg-overlay-backdrop backdrop-blur-md motion-safe:transition-opacity motion-safe:duration-200"
+        onClick={() => { if (!isLoggingOut) onClose(); }}
         aria-hidden="true"
       />
       <div
         ref={logoutDialogRef}
         tabIndex={-1}
-        className="mgr-logout-dialog-surface relative z-10 w-full max-w-sm rounded-xl border border-border bg-overlay p-6 text-text-primary shadow-dialog motion-safe:transition-all motion-safe:duration-base focus:outline-none"
+        className="mgr-logout-dialog-surface relative z-10 w-full max-w-sm rounded-xl border border-border bg-overlay p-6 text-text-primary shadow-dialog motion-safe:transition-all motion-safe:duration-200 focus:outline-none"
         data-testid="manager-logout-dialog"
       >
         <div className="flex flex-col items-center text-center">

@@ -178,7 +178,7 @@ export function ManagerDashboardOverviewRecentActivity({
                       </td>
                       <td className="w-3/12 py-3 text-end">
                         <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border ${getShiftBadge(row.shift)}`}>
-                          {localizeShift(row.shift)}
+                          {displayValue(localizeShift(row.shift))}
                         </span>
                       </td>
                     </tr>

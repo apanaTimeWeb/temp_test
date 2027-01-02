@@ -17,10 +17,12 @@ const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
 export function formatFinesLocalIsoDate(date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
 }
 
 export function formatFinesCsvMajorAmount(minorAmount: number): string {

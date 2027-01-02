@@ -11,7 +11,10 @@ import type {
 import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { parseManagerSeatShiftAllocations } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
-import { SeatsMatrixApiError } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
+import {
+  resolveSafeMatrixErrorMessage,
+  SeatsMatrixApiError,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
 import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { z } from 'zod';
@@ -93,10 +96,11 @@ async function fetchValidatedPage(endpoint: string): Promise<ValidatedPage> {
   const response = await apiFetch<unknown>(endpoint);
   if (Array.isArray(response)) return { rows: recordArraySchema.parse(response), hasNextPage: false };
   if (response && typeof response === 'object') {
-    const env = response as { data?: unknown; meta?: { hasNextPage?: boolean }; success?: boolean; errorCode?: string; statusCode?: number; requestId?: string };
+    const env = response as { data?: unknown; meta?: { hasNextPage?: boolean }; success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string };
     if (env.success === false) {
       logger.warn('Seats matrix API returned failure envelope', { errorCode: env.errorCode, statusCode: env.statusCode, requestId: env.requestId });
-      throw new SeatsMatrixApiError('Unable to load seats/shifts/lockers data.', env.statusCode, env.errorCode);
+      const safeMsg = resolveSafeMatrixErrorMessage(env.message, env.statusCode, env.errorCode, 'Unable to load seats/shifts/lockers data.');
+      throw new SeatsMatrixApiError(safeMsg, env.statusCode, env.errorCode);
     }
     if ('data' in response) return { rows: recordArraySchema.parse(env.data), hasNextPage: env.meta?.hasNextPage === true };
   }
@@ -147,7 +151,7 @@ export async function fetchManagerSeatMatrixAllocations(): Promise<ManagerSeatsM
   const raw = await fetchAllPagedRecords(MANAGER_SEATS_MATRIX_API.ALLOCATIONS, 100);
   return raw.map((item) => ({
     id: requiredString(item, 'id'), studentName: requiredString(item, 'studentName', 'student'), smartId: requiredString(item, 'smartId', 'studentId'),
-    seatNo: requiredString(item, 'seatNo', 'seatNumber'), shift: requiredString(item, 'shift'),
+    seatNo: requiredString(item, 'seatNo', 'seatNumber'), shift: optionalString(item, 'shift') ?? '',
     customSlots: optionalString(item, 'customSlots', 'slots') ?? '—', lockerNo: optionalString(item, 'lockerNo', 'lockerNumber') ?? '—',
     validFrom: requiredString(item, 'validFrom', 'startDate'), validTill: requiredString(item, 'validTill', 'endDate'),
     daysLeft: requiredFiniteNumber(item, 'daysLeft'), status: statusLabel(item.status) as ManagerSeatsMatrixAllocationRow['status'],

@@ -221,4 +221,44 @@ describe('ManagerSeatsMatrix behavioral unit suite', () => {
     await repo.listCandidatesPaged(fakeEm as never, LIB_ID, BR_A, { search: '100%_a' });
     assert.equal(queries.some((q) => q.sql.includes("ESCAPE '\\'") && q.params.includes('%100\\%\\_a%')), true);
   });
+
+  it('blocks allocateSeat when incoming member additional_shift_ids collides with existing occupant', async () => {
+    const repo = new ManagerSeatsMatrixRepository();
+    const SHIFT_3 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const fakeEm = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+        if (sql.includes('FROM public.manager_member_subscriptions')) return [{ hasAny: false, hasActive: false }];
+        if (sql.includes('FROM public.admin_seats') && sql.includes('FOR UPDATE')) {
+          return [{ id: SEAT_1, branch_id: BR_A, status: 'OCCUPIED' }];
+        }
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEM_1, branch_id: BR_A, seat_id: null, locker_id: null, shift_id: SHIFT_1, extra_ids: [SHIFT_2], status: 'ACTIVE', phone: '9876543210', expiry_date: '2099-01-01' }];
+        }
+        if (sql.includes('FROM public.admin_members m') && sql.includes('m.seat_id = $3::uuid')) {
+          return [{ id: MEM_2, shift_id: SHIFT_2, extra_ids: [], shift_name: 'Afternoon', start_time: '12:00', end_time: '18:00' }];
+        }
+        if (sql.includes('FROM public.admin_shifts')) {
+          return [
+            { id: SHIFT_1, branch_id: BR_A, active: true, name: 'Morning', start_time: '06:00', end_time: '12:00' },
+            { id: SHIFT_2, branch_id: BR_A, active: true, name: 'Afternoon', start_time: '12:00', end_time: '18:00' },
+            { id: SHIFT_3, branch_id: BR_A, active: true, name: 'Evening', start_time: '18:00', end_time: '22:00' },
+          ];
+        }
+        return [];
+      },
+    };
+    await assert.rejects(
+      () => repo.allocateSeat(fakeEm as never, LIB_ID, { seatId: SEAT_1, memberId: MEM_1, shiftId: SHIFT_1 }, BR_A, {}),
+      ManagerSeatsMatrixConflictException,
+    );
+    const mapped = ManagerSeatsMatrixMapper.toAllocationRow({
+      id: MEM_1, student_name: 'Riya', smart_id: 'SM-1', seat_no: 'A-1', shift_name: '', locker_no: null,
+      valid_from: '2026-01-01', valid_till: '2026-12-31', days_left: 100, member_status: 'ACTIVE',
+    });
+    assert.equal(mapped.customSlots, '');
+    assert.equal(mapped.lockerNo, '');
+  });
 });

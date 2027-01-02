@@ -102,9 +102,9 @@ export abstract class ManagerMembersReferralBonusReadRepository {
   async listReferralsForExport(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
+    filters: ManagerReferralListFilters,
   ): Promise<ManagerReferralBonusDomain[]> {
-    const { where, params } = this.buildWhere({ branchId }, libraryId);
+    const { where, params } = this.buildWhere(filters, libraryId);
     const rows = (await manager.query(
       `SELECT ${REFERRAL_SELECT_SQL} ${REFERRAL_JOIN_SQL}
         WHERE ${where}

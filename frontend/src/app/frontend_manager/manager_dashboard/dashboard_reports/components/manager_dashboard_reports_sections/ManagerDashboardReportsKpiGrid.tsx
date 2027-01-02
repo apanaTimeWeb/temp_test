@@ -86,7 +86,7 @@ export function ManagerDashboardReportsKpiGrid({
         return (
           <div
             key={card.title}
-            className={`group relative overflow-hidden rounded-xl border p-5 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-1 flex flex-col justify-between ${theme.cardBg}`}
+            className={`group relative overflow-hidden rounded-xl border p-5 motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-1 flex flex-col justify-between ${theme.cardBg}`}
           >
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-2">

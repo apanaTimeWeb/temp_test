@@ -1,9 +1,11 @@
 'use client';
 // RESPONSIBILITY: Accessible confirmation modal collecting actual payment mode & reference when marking a promise fulfilled (MG-P4-U17-B02).
 
+import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle, X } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 interface ManagerFinancePaymentPromisesMarkPaidModalProps {
   promise: ManagerFinancePaymentPromisesPaymentPromiseSample | null;
@@ -25,9 +27,13 @@ export function ManagerFinancePaymentPromisesMarkPaidModal({
   const titleId = useId();
   const modeId = useId();
   const txnIdInput = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'CASH' | 'UPI' | 'CARD' | 'BANK'>('UPI');
   const [txnId, setTxnId] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  useModalScrollLock(Boolean(promise));
+  useManagerPaymentPromisesDialogFocus(dialogRef, () => { if (!isSubmitting) onClose(); }, Boolean(promise));
 
   useEffect(() => {
     if (!promise) return;
@@ -57,6 +63,8 @@ export function ManagerFinancePaymentPromisesMarkPaidModal({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-dialog space-y-4"
       >

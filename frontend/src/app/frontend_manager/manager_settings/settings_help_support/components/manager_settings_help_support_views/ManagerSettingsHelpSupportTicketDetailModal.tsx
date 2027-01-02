@@ -9,12 +9,17 @@ import {
 } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
 import { MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.query_keys';
 import type { ManagerSettingsHelpSupportTicket } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
+import {
+  formatHelpSupportIstTimestamp,
+  nextHelpSupportIdempotencyKey,
+  resolveSafeHelpSupportErrorMessage,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useQueryClient } from '@tanstack/react-query';
 import { Download, Paperclip, RotateCcw, Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 interface ManagerSettingsHelpSupportTicketDetailModalProps {
@@ -35,6 +40,9 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [localTicket, setLocalTicket] = useState<ManagerSettingsHelpSupportTicket | null>(ticket);
+  const replyKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const statusKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const isBusy = isSending || isUpdatingStatus || isDownloading;
 
   useModalScrollLock(Boolean(ticket));
 
@@ -45,10 +53,10 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
 
   useEffect(() => {
     if (!ticket) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isBusy) onClose(); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [ticket, onClose]);
+  }, [ticket, isBusy, onClose]);
 
   if (!localTicket) return null;
   const messages = localTicket.messages ?? [];
@@ -61,11 +69,13 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
     if (clean.length < 2 || isSending) return;
     setIsSending(true);
     try {
-      const res = await replyManagerHelpSupportTicket(targetId, clean, createIdempotencyKey());
+      const idemKey = nextHelpSupportIdempotencyKey(replyKeyRef, `${targetId}:${clean}`, createIdempotencyKey);
+      const res = await replyManagerHelpSupportTicket(targetId, clean, idemKey);
       if (!res.success) {
-        toast.error(t('reply_failed'), { id: 'mgr-support-reply-err' });
+        toast.error(resolveSafeHelpSupportErrorMessage(res.message, res.statusCode, res.errorCode, t('reply_failed')), { id: 'mgr-support-reply-err' });
         return;
       }
+      replyKeyRef.current = null;
       setLocalTicket(res.data);
       setReplyText('');
       toast.success(t('reply_sent'), { id: 'mgr-support-reply-ok' });
@@ -81,11 +91,13 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
     const nextStatus = isClosed ? 'OPEN' : 'CLOSED';
     setIsUpdatingStatus(true);
     try {
-      const res = await updateManagerHelpSupportTicketStatus(targetId, nextStatus, createIdempotencyKey());
+      const idemKey = nextHelpSupportIdempotencyKey(statusKeyRef, `${targetId}:${nextStatus}`, createIdempotencyKey);
+      const res = await updateManagerHelpSupportTicketStatus(targetId, nextStatus, idemKey);
       if (!res.success) {
-        toast.error(t('status_update_failed'), { id: 'mgr-support-status-err' });
+        toast.error(resolveSafeHelpSupportErrorMessage(res.message, res.statusCode, res.errorCode, t('status_update_failed')), { id: 'mgr-support-status-err' });
         return;
       }
+      statusKeyRef.current = null;
       setLocalTicket(res.data);
       toast.success(nextStatus === 'CLOSED' ? t('ticket_closed_success') : t('ticket_reopened_success'), { id: 'mgr-support-status-ok' });
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.all });
@@ -121,7 +133,7 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4" onMouseDown={(e) => { if (e.target === e.currentTarget && !isBusy) onClose(); }}>
       <div
         role="dialog" aria-modal="true" aria-labelledby="mgr-support-ticket-detail-title"
         data-testid="manager_settings_help_support-detail-modal"
@@ -168,7 +180,7 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
 
           {localTicket.resolutionNotes && (
             <div className="rounded-xl border border-border bg-success-bg p-3 space-y-1">
-              <p className="font-semibold uppercase tracking-wider text-success">{t('resolution_notes')}</p>
+              <p className="font-semibold uppercase tracking-wider text-success-text">{t('resolution_notes')}</p>
               <p className="whitespace-pre-wrap text-text-primary leading-relaxed">{localTicket.resolutionNotes}</p>
             </div>
           )}
@@ -182,7 +194,7 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
                 <div key={msg.id || `${msg.role}-${msg.timestamp}`} className={`rounded-xl border p-3 space-y-1 ${msg.role === 'support_agent' || msg.role === 'superadmin' ? 'border-border bg-info-bg' : 'border-border bg-card'}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-text-primary">{msg.sender}</span>
-                    <span className="font-mono text-text-secondary">{(() => { const d = new Date(msg.timestamp); return Number.isNaN(d.getTime()) ? msg.timestamp.slice(0, 16).replace('T', ' ') : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })()}</span>
+                    <span className="font-mono text-text-secondary">{formatHelpSupportIstTimestamp(msg.timestamp)}</span>
                   </div>
                   <p className="whitespace-pre-wrap text-text-primary leading-relaxed">{msg.text}</p>
                 </div>

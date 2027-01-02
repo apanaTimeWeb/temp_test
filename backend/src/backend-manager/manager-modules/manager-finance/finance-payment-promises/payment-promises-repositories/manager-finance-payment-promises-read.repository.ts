@@ -130,7 +130,7 @@ export class ManagerFinancePaymentPromisesReadRepository {
     }
     const rows = (await manager.query(
       `SELECT m.id, m.member_code AS "smartId", m.name, m.phone,
-              COALESCE(s.seat_code, 'Unassigned') AS seat,
+              COALESCE(s.seat_code, '') AS seat,
               COALESCE(m.status::text, 'ACTIVE') AS status,
               COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText"
          FROM public.admin_members m

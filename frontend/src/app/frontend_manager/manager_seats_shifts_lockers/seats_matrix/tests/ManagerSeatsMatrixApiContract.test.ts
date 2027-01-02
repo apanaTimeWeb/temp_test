@@ -3,12 +3,14 @@ import * as apiModule from '@/lib/api';
 import {
   allocateManagerMatrixSeat,
   createManagerMatrixSeat,
+  fetchManagerSeatMatrixAllocations,
   fetchManagerSeatMatrixCandidates,
   fetchManagerSeatsMatrix,
   releaseManagerMatrixSeat,
   swapManagerMatrixSeats,
   updateManagerMatrixSeat,
 } from '../api/manager_seats_matrix.api';
+import { formatMatrixLocalIsoDate } from '../utils/ManagerSeatsMatrixFormatting';
 import { MANAGER_SEATS_MATRIX_API } from '../config/manager_seats_matrix.url_config';
 
 vi.mock('@/lib/api', () => ({
@@ -169,5 +171,21 @@ describe('manager_seats_matrix.api contract', () => {
       idempotencyKey: 'idem-swap-1',
       body: JSON.stringify({ sourceSeatId: 'seat-uuid-1', targetSeatId: 'seat-uuid-2', reason: 'Noise Complaint' }),
     });
+  });
+
+  it('forwards safe 4xx messages, masks 401/500, allows empty shift allocations, and formats IST dates', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({ success: false, requestId: 'r409', statusCode: 409, message: 'Target seat is already occupied for the chosen shift' })
+      .mockResolvedValueOnce({ success: false, requestId: 'r401', statusCode: 401, message: 'JWT signature mismatch' })
+      .mockResolvedValueOnce({
+        success: true, requestId: 'ralloc', statusCode: 200, message: 'ok',
+        data: [{ id: 'a1', studentName: 'Riya', smartId: 'S-1', seatNo: 'A-1', shift: '', customSlots: '', lockerNo: '', validFrom: '2026-01-01', validTill: '2026-12-31', daysLeft: 10, status: 'Active' }],
+      });
+
+    await expect(fetchManagerSeatsMatrix()).rejects.toThrow('Target seat is already occupied for the chosen shift');
+    await expect(fetchManagerSeatsMatrix()).rejects.toThrow('Unable to load seats/shifts/lockers data.');
+    const allocs = await fetchManagerSeatMatrixAllocations();
+    expect(allocs[0]).toMatchObject({ shift: '', customSlots: '—', lockerNo: '—' });
+    expect(formatMatrixLocalIsoDate(new Date('2026-12-31T20:00:00.000Z'))).toBe('2027-01-01');
   });
 });

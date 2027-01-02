@@ -486,7 +486,21 @@
         "partial_payment_balance": "Partial Payment · Balance Due: {amount}",
         "full_paid_billing_period": "✓ Full Paid for Billing Period",
         "receipt_verified_note": "Official fee collection receipt verified by Branch Manager",
-        "btn_send_receipt_wa": "Send Receipt via WhatsApp"
+        "btn_send_receipt_wa": "Send Receipt via WhatsApp",
+        "payment_date_label": "Payment Date",
+        "auto_filled_due": "Auto-filled Due",
+        "auto_filled_cycle": "Auto-filled Cycle",
+        "settles_fine_only": "Settles Fine Only",
+        "amount_gt_zero": "Amount must be greater than {amount}.",
+        "target_due_fee_label": "Target Due / Fee:",
+        "amount_paying_label": "Amount Paying:",
+        "partial_payment_remaining": "Partial Payment: Remaining balance due will be {amount}.",
+        "promised_date_optional": "Promised Date for Remaining Due (optional)",
+        "full_settlement_cleared": "Full Settlement: Total pending dues of {amount} will be completely cleared.",
+        "advance_payment_credited": "Advance Payment: Outstanding dues cleared + {amount} credited to subsequent cycle.",
+        "mandatory_for_mode": "Mandatory for {mode}",
+        "collector_name_placeholder": "Collector Name",
+        "remove_coupon_aria": "Remove coupon"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

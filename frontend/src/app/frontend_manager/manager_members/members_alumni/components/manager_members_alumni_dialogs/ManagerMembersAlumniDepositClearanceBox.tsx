@@ -52,7 +52,7 @@ export function ManagerMembersAlumniDepositClearanceBox({
 
       {hasPendingDues && (
         <p role="alert" className="rounded-lg border border-danger bg-danger-bg px-2.5 py-2 text-xs font-medium text-danger-text">
-          {`Pending dues/fines of ${formatAlumniInr(pendingDuesAmount)} detected. Collect or settle dues in Finance before issuing a deposit refund.`}
+          {tManagerUi('pending_dues_clearance_alert', { amount: formatAlumniInr(pendingDuesAmount) })}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4 pt-1.5 border-t border-warning text-xs">

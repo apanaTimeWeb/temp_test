@@ -352,7 +352,11 @@
         "wa_received_by": "Received By: {name}",
         "wa_status_verified": "Status: Verified & Balanced",
         "wa_status_flagged": "Status: Discrepancy Flagged",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied"
+        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
+        "no_shifts_configured": "No shifts configured",
+        "shifts_selected_count": "{count} shifts selected",
+        "err_settlement_date_future": "Settlement date cannot be in the future.",
+        "err_settlement_date_invalid": "Enter a valid settlement date."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -1968,7 +1972,9 @@
         "toast_server_csv_truncated": "Server CSV exported first {count} of {total} records (export limit).",
         "mark_out_btn": "Mark OUT",
         "update_out_btn": "Update OUT",
-        "all_shifts": "All Shifts"
+        "all_shifts": "All Shifts",
+        "no_shifts_configured": "No shifts configured",
+        "shifts_selected_count": "{count} shifts selected"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -2328,7 +2334,14 @@
         "camera_upload_no_qr_found": "No QR code was detected in the uploaded image. Try a clearer photo.",
         "camera_upload_failed": "Could not decode the uploaded image. Please try another PNG or JPG file.",
         "camera_upload_unsupported": "QR image decoding is unavailable in this browser because native BarcodeDetector is not supported.",
-        "camera_video_aria": "Live camera QR scanner preview"
+        "camera_video_aria": "Live camera QR scanner preview",
+        "hide_session_pin": "Hide session PIN",
+        "show_session_pin": "Show session PIN",
+        "hide_pin": "Hide PIN",
+        "show_pin": "Show PIN",
+        "toast_kiosk_insecure_warning": "Insecure HTTP origin detected — kiosk lock uses reduced client-side protection. Use HTTPS in production.",
+        "toast_kiosk_cooldown": "Too many invalid PIN attempts. Try again in {seconds}s.",
+        "toast_kiosk_lockout_started": "Too many invalid PIN attempts. Unlock paused for {seconds}s."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -2654,7 +2667,14 @@
         "aria_reopen": "Reopen complaint #{id}",
         "toast_escalated_hq": "Complaint #{id} escalated to HQ.",
         "toast_reopened": "Complaint #{id} reopened.",
-        "truncated_list_notice": "Showing the latest {shown} of {total} complaints in table filters (2,000+ cap). KPI and tab badges reflect server totals; refine search or filters to narrow results."
+        "truncated_list_notice": "Showing the latest {shown} of {total} complaints in table filters (2,000+ cap). KPI and tab badges reflect server totals; refine search or filters to narrow results.",
+        "escalate_modal_title": "Escalate complaint to HQ?",
+        "escalate_modal_anonymous": "Anonymous",
+        "escalate_modal_close_aria": "Close confirmation dialog",
+        "escalate_modal_body": "{title} will be escalated directly to HQ / Admin support. Escalation cannot be undone from the branch portal.",
+        "escalate_modal_cancel": "Cancel",
+        "escalate_modal_confirm": "Confirm Escalate",
+        "escalate_modal_submitting": "Escalating..."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -4650,7 +4670,34 @@
         "badge_payment_promise": "Payment Promise",
         "at_risk_eligible_count": "{count} At-Risk / Due",
         "payment_promise_count": "{count} Payment Promise",
-        "payment_promise_active_hint": "Active payment promise — auto-suspend blocked until promise expires"
+        "payment_promise_active_hint": "Active payment promise — auto-suspend blocked until promise expires",
+        "confirm_suspend_title": "Suspend {name}?",
+        "confirm_reinstate_title": "Reinstate {name}?",
+        "confirm_meta": "{smartId} • Seat {seat} • {shift}",
+        "confirm_close_aria": "Close confirmation dialog",
+        "confirm_suspend_body": "This will suspend {name}'s library access ({days}d overdue{dueSuffix}).",
+        "confirm_reinstate_body": "This will restore {name}'s active library access{dueSuffix}.",
+        "confirm_auto_release_warn": "Auto-release policy is ON: Seat {seat} (and any assigned locker) may be released when suspended.",
+        "confirm_cancel": "Cancel",
+        "confirm_processing": "Processing...",
+        "confirm_suspend_btn": "Confirm Suspend",
+        "confirm_reinstate_btn": "Confirm Reinstate",
+        "toast_bulk_wa_blocked": "Browser blocked {blocked} WhatsApp tab(s). Please allow popups.",
+        "toast_bulk_wa_summary": "Opened {opened} of {reachable} WhatsApp reminder(s)",
+        "toast_bulk_wa_blocked_suffix": " ({blocked} blocked by browser)",
+        "toast_bulk_wa_skipped_suffix": " ({skipped} skipped — no phone)",
+        "policy_rule_label": "Rule",
+        "policy_status_enabled": "Enabled",
+        "policy_status_disabled": "Disabled",
+        "policy_max_absent_label": "Max Absent Days",
+        "policy_release_seat_label": "Release Seat/Locker",
+        "policy_yes": "Yes",
+        "policy_no": "No",
+        "policy_wa_warning_label": "WhatsApp Warning",
+        "policy_on": "On",
+        "policy_off": "Off",
+        "shifts_selected_count": "{count} shifts selected",
+        "no_shifts_found": "No shifts found"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -5156,7 +5203,21 @@
         "partial_payment_balance": "Partial Payment · Balance Due: {amount}",
         "full_paid_billing_period": "✓ Full Paid for Billing Period",
         "receipt_verified_note": "Official fee collection receipt verified by Branch Manager",
-        "btn_send_receipt_wa": "Send Receipt via WhatsApp"
+        "btn_send_receipt_wa": "Send Receipt via WhatsApp",
+        "payment_date_label": "Payment Date",
+        "auto_filled_due": "Auto-filled Due",
+        "auto_filled_cycle": "Auto-filled Cycle",
+        "settles_fine_only": "Settles Fine Only",
+        "amount_gt_zero": "Amount must be greater than {amount}.",
+        "target_due_fee_label": "Target Due / Fee:",
+        "amount_paying_label": "Amount Paying:",
+        "partial_payment_remaining": "Partial Payment: Remaining balance due will be {amount}.",
+        "promised_date_optional": "Promised Date for Remaining Due (optional)",
+        "full_settlement_cleared": "Full Settlement: Total pending dues of {amount} will be completely cleared.",
+        "advance_payment_credited": "Advance Payment: Outstanding dues cleared + {amount} credited to subsequent cycle.",
+        "mandatory_for_mode": "Mandatory for {mode}",
+        "collector_name_placeholder": "Collector Name",
+        "remove_coupon_aria": "Remove coupon"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -10928,7 +10989,11 @@
         "kpi_campus_standing_badge": "Campus Standing",
         "kpi_campus_standing_caption": "Campus-wide reliability benchmark",
         "unrated_badge": "Unrated",
-        "unrated_history_label": "Unrated (0 history)"
+        "unrated_history_label": "Unrated (0 history)",
+        "shifts_selected_count": "{count} shifts selected",
+        "select_all_label": "Select all",
+        "clear_label": "Clear",
+        "no_shifts_available": "No shifts available"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -11305,7 +11370,9 @@
         "settle_deposit_label": "Settle Deposit",
         "refund_deposit_now_label": "Refund Deposit Now ({amount})",
         "keep_held_label": "Keep as Held (Pending Settlement)",
-        "exported_csv_truncated_notice": "Alumni CSV exported (first 1,000 matching rows)."
+        "exported_csv_truncated_notice": "Alumni CSV exported (first 1,000 matching rows).",
+        "pending_dues_warning": "Warning: Member has pending dues/fines ({amount}). Collect dues in Finance to close their account cleanly.",
+        "pending_dues_clearance_alert": "Pending dues/fines of {amount} detected. Collect or settle dues in Finance before issuing a deposit refund."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -11447,7 +11514,12 @@
         "member_frozen": "Membership paused and status updated.",
         "member_resumed": "Membership resumed and status set to Active.",
         "member_status_pending": "Pending",
-        "export_truncated": "Export reached the row limit. Narrow filters to export all records."
+        "export_truncated": "Export reached the row limit. Narrow filters to export all records.",
+        "all_shifts_placeholder": "All Shifts",
+        "shifts_selected_count": "{count} shifts selected",
+        "select_all_label": "Select all",
+        "clear_label": "Clear",
+        "no_shifts_configured": "No shifts configured"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -11641,7 +11713,12 @@
         "invalid_view_description": "The requested view is not recognized. Use the feature navigation to choose an available page.",
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
-        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?"
+        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?",
+        "select_preferred_shifts_placeholder": "Select preferred shift(s)",
+        "shifts_selected_count": "{count} shifts selected",
+        "select_all_label": "Select all",
+        "clear_label": "Clear",
+        "no_shifts_configured": "No shifts configured"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -12156,7 +12233,7 @@
         "due_amount_label": "DUE AMT :",
         "please_clear_dues_to_avoid_seat_suspension": "Please clear dues to avoid seat suspension.",
         "branch_label": "Branch",
-        "all_status": "All status",
+        "all_status": "All Statuses",
         "status_active": "Active",
         "status_suspended": "Suspended",
         "status_expired": "Expired",
@@ -12222,7 +12299,9 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "n_shifts_selected": "{count} shifts selected",
+        "no_shifts_configured": "No shifts configured"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -12813,7 +12892,17 @@
         "delete_modal_body": "Are you sure you want to remove referral {id} for {referred}? This action cannot be undone.",
         "delete_modal_cancel": "Cancel",
         "delete_modal_deleting": "Deleting…",
-        "delete_modal_confirm": "Delete"
+        "delete_modal_confirm": "Delete",
+        "action_reverse_title": "Reverse voucher for {id}?",
+        "action_approve_title": "Approve bonus for {id}?",
+        "action_reverse_body": "This will reverse the latest payout voucher ({voucher}) credited to {referrer} for referring {referred}.",
+        "action_approve_body": "Approve and disburse {bonus} via {method} to {referrer} for referring {referred}?",
+        "action_cancel": "Cancel",
+        "action_processing": "Processing...",
+        "action_confirm_reverse": "Confirm Reverse",
+        "action_confirm_approve": "Confirm Approve",
+        "action_method_fallback": "Fee Discount",
+        "action_voucher_fallback": "latest"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -12963,7 +13052,8 @@
         "shell_error_reload": "Reload view",
         "language_label": "Language:",
         "switch_to_english": "Switch to English",
-        "switch_to_hindi": "Switch to Hindi"
+        "switch_to_hindi": "Switch to Hindi",
+        "redirecting_to_portal": "Redirecting to your portal…"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -13321,8 +13411,8 @@
         "net_refund_payable": "Net Refund Payable to Student:",
         "clearance_remarks": "Handover Remarks (Optional)",
         "clearance_remarks_placeholder": "E.g., Locker checked clean, original key returned",
-        "submit_vacate_and_refund": "Confirm Handover & Queue Refund",
-        "vacate_success_toast": "Locker {id} vacated. Net refund of ₹{amount} queued for Admin approval."
+        "submit_vacate_and_refund": "Confirm Handover & Release Locker",
+        "vacate_success_toast": "Locker {id} vacated. Process any net refund of ₹{amount} in Admin Finance → Refunds / Security Deposits."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -14392,7 +14482,9 @@
         "toolbar_audit_banner_seat": "specifically on Seat {seat}",
         "toolbar_audit_banner_all_seats": "across all seats",
         "toolbar_audit_banner_suffix": ". Use this roster to investigate broken seats or theft reports.",
-        "toolbar_clear_horizon": "Clear 1-Month Horizon"
+        "toolbar_clear_horizon": "Clear 1-Month Horizon",
+        "n_shifts_selected": "{count} shifts selected",
+        "no_shifts_found": "No shifts found"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -14877,7 +14969,7 @@
         "seats": "Seats",
         "manage_all_library_seats": "Manage all library seats",
         "add_seat": "Add Seat",
-        "search_by_seat_branch_or_student": "Search by seat #, branch or student...",
+        "search_by_seat_branch_or_student": "Search seat, branch, student…",
         "no_seats_found": "No seats found.",
         "add_your_first_seat_to_get_started": "Add your first seat to get started.",
         "edit_seat": "✏️ Edit Seat",
@@ -15129,7 +15221,8 @@
         "NOT_FOUND": "The requested seat or member was not found.",
         "CONFLICT": "This seat action conflicts with the current allocation state.",
         "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
-        "SERVER_ERROR": "Seat matrix service is temporarily unavailable. Please try again."
+        "SERVER_ERROR": "Seat matrix service is temporarily unavailable. Please try again.",
+        "SELECT_REGISTERED_STUDENT": "Please select a registered student from the list to allocate a seat."
       }
     },
     "manager_shifts": {
@@ -16078,7 +16171,7 @@
         "filter_by_status": "Filter by Status",
         "filter_by_priority": "Filter by Priority",
         "all_categories": "All Categories",
-        "all_status": "All Status",
+        "all_status": "All Statuses",
         "all_priorities": "All Priorities",
         "no_announcements": "No active platform announcements at this time.",
         "announcements_heading": "Platform Announcements",
@@ -16247,7 +16340,8 @@
         "recent_alerts_heading": "Recent Security Alerts",
         "recent_alerts_count": "{count} alerts",
         "recent_alerts_empty": "No recent security alerts recorded for this branch.",
-        "recent_alert_meta": "Target: {target} · Actor: {actor} · IP: {ip}"
+        "recent_alert_meta": "Target: {target} · Actor: {actor} · IP: {ip}",
+        "session_count_badge_one": "Active Device"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -16360,7 +16454,12 @@
         "not_found_body": "The requested attendance record could not be located.",
         "status_leave": "Approved Leave",
         "toast_server_csv_truncated": "Server CSV exported first {count} of {total} records (export limit).",
-        "status_expired": "Expired"
+        "status_expired": "Expired",
+        "date_from": "From",
+        "date_to": "To",
+        "clear_dates": "Clear",
+        "shifts_selected_count": "{count} shifts selected",
+        "no_shifts_found": "No shifts found"
       },
       "errors": {
         "MODULE_ERROR": "Unable to load Monthly Attendance History",
@@ -16536,7 +16635,8 @@
         "validation_book_exceeds_cost": "Current book value cannot exceed purchase cost.",
         "toast_asset_updated": "Asset \"{name}\" updated successfully.",
         "toast_asset_disposed": "Asset \"{name}\" marked Disposed.",
-        "truncated_list_notice": "Showing the latest {shown} of {total} assets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results."
+        "truncated_list_notice": "Showing the latest {shown} of {total} assets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results.",
+        "validation_warranty_before_purchase": "Warranty expiry date cannot be earlier than purchase date."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -16646,6 +16746,12 @@
         "page_of": "Page {page} of {total}",
         "previous": "Previous",
         "next": "Next"
+      },
+      "leave_statuses": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Cancelled"
       }
     }
   },

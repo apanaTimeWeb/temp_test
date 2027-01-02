@@ -6,6 +6,7 @@
 import { isShiftBoundAdmissionPlan } from '@/app/frontend_manager/manager_members/members_new_admission/constants/ManagerMembersNewAdmissionManualMode';
 import type { LiveAdmissionOptionsState } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle2, Clock, Layers, Sparkles, Tag, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -43,6 +44,7 @@ export function ManagerMembersNewAdmissionPlanOfferModal({
 
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => { if (isOpen) setShowAll(false); }, [isOpen, filterShiftId]);
+  useModalScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

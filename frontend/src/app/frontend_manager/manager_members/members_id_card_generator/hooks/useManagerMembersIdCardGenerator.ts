@@ -13,6 +13,7 @@ import {
   IdCardRequestError,
   nextIdCardIdempotencyKey,
   resolveIdCardErrorKey,
+  resolveSafeIdCardErrorMessage,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
@@ -46,7 +47,7 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
         const issueKey = nextIdCardIdempotencyKey(issueKeyRef, JSON.stringify({ memberId: vars.memberId, templateCode }), createIdempotencyKey);
         const genRes = await generateManagerIdCard({ memberId: vars.memberId, templateCode }, issueKey);
         if (!genRes.success) {
-          throw new IdCardRequestError('ID_CARD_GENERATE_FAILED', genRes.statusCode, genRes.errorCode);
+          throw new IdCardRequestError(genRes.message || 'ID_CARD_GENERATE_FAILED', genRes.statusCode, genRes.errorCode);
         }
         issueKeyRef.current = null;
         if (genRes.data && typeof genRes.data === 'object' && 'id' in genRes.data) {
@@ -57,7 +58,7 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
         const printKey = nextIdCardIdempotencyKey(printKeyRef, targetCardId, createIdempotencyKey);
         const printRes = await recordManagerIdCardPrint(targetCardId, printKey);
         if (!printRes.success) {
-          throw new IdCardRequestError('ID_CARD_PRINT_FAILED', printRes.statusCode, printRes.errorCode);
+          throw new IdCardRequestError(printRes.message || 'ID_CARD_PRINT_FAILED', printRes.statusCode, printRes.errorCode);
         }
         const rawPw = printRes.data && typeof printRes.data === 'object' ? (printRes.data as { wifiPassword?: unknown }).wifiPassword : null;
         return typeof rawPw === 'string' && rawPw.trim().length > 0 ? rawPw : null;
@@ -72,7 +73,8 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
     onError: (err) => {
       const meta = extractIdCardErrorMeta(err);
       logger.warn('Failed to record ID card print activity', meta);
-      toast.error(tErrors(resolveIdCardErrorKey(meta.statusCode, meta.errorCode)), { id: 'idcard-print-error' });
+      const fallback = tErrors(resolveIdCardErrorKey(meta.statusCode, meta.errorCode));
+      toast.error(resolveSafeIdCardErrorMessage(meta.message, meta.statusCode, meta.errorCode, fallback), { id: 'idcard-print-error' });
     },
   });
 

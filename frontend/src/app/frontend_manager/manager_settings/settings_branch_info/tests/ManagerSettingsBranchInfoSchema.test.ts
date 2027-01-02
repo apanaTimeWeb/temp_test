@@ -3,6 +3,7 @@ import {
   BranchInfoApiError,
   nextBranchInfoIdempotencyKey,
   resolveBranchInfoErrorKey,
+  resolveSafeBranchInfoErrorMessage,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { describe, expect, it } from 'vitest';
 
@@ -89,5 +90,9 @@ describe('managerBranchInfoDraftSchema', () => {
     expect(nextBranchInfoIdempotencyKey(ref, 'fp-1', mint)).toBe('idem-1');
     expect(nextBranchInfoIdempotencyKey(ref, 'fp-1', mint)).toBe('idem-1');
     expect(nextBranchInfoIdempotencyKey(ref, 'fp-2', mint)).toBe('idem-2');
+    expect(resolveSafeBranchInfoErrorMessage('Cross-branch update denied', 403, undefined, 'Fallback')).toBe('Cross-branch update denied');
+    expect(resolveSafeBranchInfoErrorMessage('JWT invalid', 401, undefined, 'Fallback')).toBe('Fallback');
+    expect(resolveSafeBranchInfoErrorMessage('DB timeout', 500, undefined, 'Fallback')).toBe('Fallback');
+    expect(resolveSafeBranchInfoErrorMessage('Schema mismatch', 400, 'INVALID_RESPONSE_SCHEMA', 'Fallback')).toBe('Fallback');
   });
 });

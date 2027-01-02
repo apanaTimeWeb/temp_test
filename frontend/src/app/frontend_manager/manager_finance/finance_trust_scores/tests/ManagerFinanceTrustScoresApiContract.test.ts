@@ -118,7 +118,37 @@ describe('manager_finance_trust_scores.api contracts', () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data[0].badge).toBe('reliable');
-      expect(res.data[0].shift).toBe('Full Day');
+      expect(res.data[0].shift).toBe('');
     }
+  });
+
+  it('forwards shift filter query param on list and CSV export requests', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        requestId: 'req-5',
+        data: [],
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        requestId: 'req-6',
+        data: { filename: 'trust.csv', csv: 'Smart ID', count: 0 },
+      });
+
+    await fetchManagerTrustScores({ badge: 'RELIABLE', shift: 'Morning,Evening', search: 'Ananya' });
+    await exportManagerTrustScoresReport({ badge: 'RELIABLE', shift: 'Morning,Evening' });
+
+    expect(apiModule.apiFetch).toHaveBeenNthCalledWith(
+      1,
+      `${MANAGER_FINANCE_TRUST_SCORES_API.LIST}?badge=RELIABLE&shift=Morning%2CEvening&search=Ananya`,
+      { method: 'GET' },
+    );
+    expect(apiModule.apiFetch).toHaveBeenNthCalledWith(
+      2,
+      `${MANAGER_FINANCE_TRUST_SCORES_API.EXPORT_CSV}?badge=RELIABLE&shift=Morning%2CEvening`,
+      { method: 'GET' },
+    );
   });
 });

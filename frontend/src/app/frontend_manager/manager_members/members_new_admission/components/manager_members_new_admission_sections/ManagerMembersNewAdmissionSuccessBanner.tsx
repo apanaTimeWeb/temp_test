@@ -6,6 +6,7 @@ import { normalizeAdmissionWhatsAppPhone } from '@/app/frontend_manager/manager_
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { getCurrentUser } from '@/lib/auth';
 import { toast } from '@/lib/toast';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertCircle, CheckCircle2, IdCard, MessageSquare, UserPlus } from 'lucide-react';
 import Link from 'next/link';
@@ -48,6 +49,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
   const resetDialogRef = useRef<HTMLDivElement>(null);
   useManagerNewAdmissionDialogFocus(waDialogRef, () => setShowWhatsAppConfirm(false), showWhatsAppConfirm);
   useManagerNewAdmissionDialogFocus(resetDialogRef, () => setShowResetConfirm(false), showResetConfirm);
+  useModalScrollLock(showWhatsAppConfirm || showResetConfirm);
   let cleanPhone = student.phone.replace(/\D/g, '');
   if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
 
@@ -80,7 +82,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       `Your admission is successfully confirmed:\n` +
       `• Smart ID: ${student.smartId}\n` +
       (student.branchName ? `• Branch: ${student.branchName}\n` : '') +
-      `• Assigned Seat: ${student.seat || 'General Study'}\n` +
+      `• Assigned Seat: ${student.seat || '—'}\n` +
       `• Shift: ${shiftLine}\n` +
       lockerText +
       `• Plan: ${student.plan === '__MANUAL__' ? 'Manual' : student.plan}\n` +
@@ -133,7 +135,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-surface border border-success text-success flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-xl bg-surface border border-success text-success-text flex items-center justify-center shrink-0 mt-0.5">
               <CheckCircle2 size={24} />
             </div>
             <div>
@@ -141,7 +143,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
                 Admission Registered Successfully for {student.fullName}!
               </h3>
               <p className="text-xs text-text-secondary mt-0.5">
-                Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan === '__MANUAL__' ? 'Manual' : student.plan}</strong>
+                Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || '—'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan === '__MANUAL__' ? 'Manual' : student.plan}</strong>
               </p>
               <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-success-text">
                 <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
@@ -232,7 +234,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
             <p className="text-xs text-text-secondary leading-relaxed">
               Are you sure you want to send the digital admission bill and ID card (Free WhatsApp Web) to{' '}
               <strong className="text-text-primary">{student.fullName}</strong> at{' '}
-              <strong className="text-text-primary font-mono">{cleanPhone.length === 10 ? `+91 ${cleanPhone}` : cleanPhone || '—'}</strong>?
+              <strong className="text-text-primary font-mono">{normalizeAdmissionWhatsAppPhone(cleanPhone) ? `+${normalizeAdmissionWhatsAppPhone(cleanPhone)}` : cleanPhone || '—'}</strong>?
             </p>
             <pre data-testid="admission-wa-bill-preview" className="max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface p-3 text-xs font-sans text-text-primary leading-relaxed">
               {buildWhatsAppMessage()}
@@ -262,7 +264,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
           <div ref={resetDialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-surface border border-warning text-warning flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-surface border border-warning text-warning-text flex items-center justify-center">
                 <AlertCircle size={20} />
               </div>
               <div>

@@ -1,9 +1,10 @@
-// RESPONSIBILITY: Safe domain error classification and localized fallback resolution without raw leaks.
+// RESPONSIBILITY: Safe domain error classification preserving actionable 4xx backend messages without raw leaks.
 import { StatusCodes } from 'http-status-codes';
 import {
   MANAGER_SEAT_GAP_ERROR_CODES,
   MANAGER_SEAT_GAP_HTTP_STATUS,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 export class SeatGapDomainError extends Error {
   readonly errorCode: string;
@@ -11,7 +12,7 @@ export class SeatGapDomainError extends Error {
   readonly safeDetail?: string;
 
   constructor(errorCode: string, statusCode = 0, safeDetail?: string) {
-    super(errorCode);
+    super(safeDetail || errorCode);
     this.name = 'SeatGapDomainError';
     this.errorCode = errorCode;
     this.statusCode = statusCode;
@@ -39,22 +40,42 @@ const BACKEND_ERROR_KEY_MAP: Readonly<Record<string, string>> = {
 
 export function resolveSeatGapErrorMessage(error: unknown, tErrors: (key: string) => string): string {
   if (error instanceof SeatGapDomainError) {
-    if (
-      error.safeDetail &&
-      (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST ||
-        error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT ||
-        error.statusCode === StatusCodes.UNPROCESSABLE_ENTITY)
-    ) {
-      return error.safeDetail;
-    }
     const mapped = BACKEND_ERROR_KEY_MAP[error.errorCode];
-    if (mapped) return tErrors(mapped);
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.UNAUTHORIZED) return tErrors('UNAUTHORIZED');
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.FORBIDDEN) return tErrors('FORBIDDEN');
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST) return tErrors('VALIDATION_FAILED');
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.NOT_FOUND) return tErrors('NOT_FOUND');
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT) return tErrors('CONFLICT');
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.SERVICE_UNAVAILABLE) return tErrors('DB_UNAVAILABLE');
+    const fallback = mapped
+      ? tErrors(mapped)
+      : error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.UNAUTHORIZED
+        ? tErrors('UNAUTHORIZED')
+        : error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.FORBIDDEN
+          ? tErrors('FORBIDDEN')
+          : error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST
+            ? tErrors('VALIDATION_FAILED')
+            : error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.NOT_FOUND
+              ? tErrors('NOT_FOUND')
+              : error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT
+                ? tErrors('CONFLICT')
+                : error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.SERVICE_UNAVAILABLE
+                  ? tErrors('DB_UNAVAILABLE')
+                  : tErrors('GENERIC_BODY');
+    if (
+      error.errorCode === MANAGER_SEAT_GAP_ERROR_CODES.TIMEOUT ||
+      error.errorCode === MANAGER_SEAT_GAP_ERROR_CODES.NETWORK_ERROR ||
+      error.errorCode === MANAGER_SEAT_GAP_ERROR_CODES.INVALID_RESPONSE_SCHEMA ||
+      error.errorCode === MANAGER_SEAT_GAP_ERROR_CODES.BACKEND_DB_UNAVAILABLE ||
+      error.errorCode === MANAGER_SEAT_GAP_ERROR_CODES.BACKEND_TX_FAILED ||
+      error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.UNAUTHORIZED
+    ) {
+      return fallback;
+    }
+    if (
+      error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST ||
+      error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.FORBIDDEN ||
+      error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.NOT_FOUND ||
+      error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT ||
+      error.statusCode === StatusCodes.UNPROCESSABLE_ENTITY
+    ) {
+      return resolveSafeApiErrorMessage(error.safeDetail, error.statusCode, fallback);
+    }
+    return fallback;
   }
   return tErrors('GENERIC_BODY');
 }

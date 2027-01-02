@@ -4,6 +4,7 @@ import { fetchManagerSubscriptionOptions } from '@/app/frontend_manager/manager_
 import type { ManagerFinanceSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/schemas/ManagerFinanceSubscriptionsApiSchema';
 import { computeUpgradeProRataSummary, formatSubscriptionInr, lookupPlanShiftRateMinor } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Calculator, CheckCircle2, Loader2, TrendingUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -80,6 +81,8 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   const [targetMonthlyRateInput, setTargetMonthlyRateInput] = useState('');
   const [paymentMode, setPaymentMode] = useState<'cash' | 'upi' | 'card'>('upi');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useModalScrollLock(isOpen && Boolean(subscription));
 
   useEffect(() => {
     if (!isOpen || !subscription) return;

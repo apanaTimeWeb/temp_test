@@ -371,7 +371,9 @@
         "toolbar_audit_banner_seat": "specifically on Seat {seat}",
         "toolbar_audit_banner_all_seats": "across all seats",
         "toolbar_audit_banner_suffix": ". Use this roster to investigate broken seats or theft reports.",
-        "toolbar_clear_horizon": "Clear 1-Month Horizon"
+        "toolbar_clear_horizon": "Clear 1-Month Horizon",
+        "n_shifts_selected": "{count} shifts selected",
+        "no_shifts_found": "No shifts found"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

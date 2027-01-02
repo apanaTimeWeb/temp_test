@@ -14,13 +14,13 @@ import type { ManagerMembersNewAdmissionTenantScope } from '@/app/frontend_manag
 import { buildLiveAdmissionPayload, type LiveAdmissionSubmitParams } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPayloadBuilder';
 import {
   extractSafeAdmissionServerError,
+  isAdmissionActionable4xx,
   nextAdmissionIdempotencyKey,
   resolveAdmissionErrorKey,
 } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from '@/lib/toast';
@@ -120,7 +120,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       const safeDetail = typeof err === 'object' && err !== null && 'safeDetail' in err && typeof err.safeDetail === 'string' ? err.safeDetail : undefined;
       logger.warn('Failed to submit new admission', { status, code });
       const errKey = resolveAdmissionErrorKey(status, code, 'SUBMIT_FAILED');
-      const displayMsg = safeDetail && (status === StatusCodes.BAD_REQUEST || status === StatusCodes.CONFLICT || errKey === 'VALIDATION_FAILED' || errKey === 'CONFLICT')
+      const displayMsg = safeDetail && isAdmissionActionable4xx(status, code)
         ? safeDetail
         : tErrors(errKey);
       toast.error(displayMsg, { id: 'new-admission-submit-error' });
@@ -167,7 +167,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         return {
           memberId: String(data.id ?? ''),
           fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
-          seat: values.seat || 'General Study', shift: values.shift, plan: values.plan || '__MANUAL__', paymentMode: values.paymentMode,
+          seat: values.seat || '—', shift: values.shift, plan: values.plan || '__MANUAL__', paymentMode: values.paymentMode,
           amountPaid: String(params.amountPaidNum), totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),
           isPartialPayment: params.isPartial, promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
           securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,

@@ -64,9 +64,11 @@ describe('ManagerFinanceTrustScores behavioral suite', () => {
     assert.equal(new ManagerFinanceTrustScoresTransactionFailedException().getStatus(), 500);
   });
 
-  it('clamps trustScore metrics and strips all PII in envelope RAG projection', () => {
+  it('clamps trustScore metrics, preserves null shift as empty string, and strips all PII in envelope RAG projection', () => {
     assert.equal(ManagerFinanceTrustScoresMapper.toDomain(sampleRow({ trustScore: 150 })).trustScore, 100);
     assert.equal(ManagerFinanceTrustScoresMapper.toDomain(sampleRow({ trustScore: -5 })).trustScore, 0);
+    assert.equal(ManagerFinanceTrustScoresMapper.toDomain(sampleRow({ shift: null })).shift, '');
+    assert.equal(ManagerFinanceTrustScoresMapper.toDomain(sampleRow({ shift: '' })).shift, '');
 
     const rag = mapManagerFinanceTrustScoresListToRag({
       success: true,
@@ -88,10 +90,11 @@ describe('ManagerFinanceTrustScores behavioral suite', () => {
     assert.equal(list.meta?.totalPages, 0);
     await assert.rejects(() => svcEmpty.listTrustScores(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerFinanceTrustScoresForbiddenException);
 
-    const dsCsv = makeDs((sql) => (sql.includes('FROM public.libraries') ? [{ businessDate: '2026-12-21' }] : sql.includes('COUNT(*)') ? [{ total: 1 }] : [sampleRow({ studentName: '=SUM(1,2)' })]));
+    const dsCsv = makeDs((sql) => (sql.includes('FROM public.libraries') ? [{ businessDate: '2026-12-21' }] : sql.includes('COUNT(*)') ? [{ total: 1 }] : [sampleRow({ studentName: '=SUM(1,2)', shift: null })]));
     const csv = await new ManagerFinanceTrustScoresService(dsCsv, repo).exportCsv(LIB_ID, {}, {});
     assert.equal(csv.data.filename, 'manager-trust-scores-2026-12-21.csv');
     assert.match(csv.data.csv, /"'=SUM\(1,2\)"/);
+    assert.doesNotMatch(csv.data.csv, /"Full Day"/);
 
     await assert.rejects(() => new ManagerFinanceTrustScoresService(undefined, repo).listTrustScores(LIB_ID, {}), ManagerFinanceTrustScoresDatabaseUnavailableException);
     await assert.rejects(() => new ManagerFinanceTrustScoresService(makeDs(() => { throw new Error('pg err'); }), repo).listTrustScores(LIB_ID, {}), ManagerFinanceTrustScoresTransactionFailedException);

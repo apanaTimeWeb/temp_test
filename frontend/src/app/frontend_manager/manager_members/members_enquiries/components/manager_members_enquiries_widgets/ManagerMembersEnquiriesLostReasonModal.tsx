@@ -2,6 +2,7 @@
 
 import type { ManagerMembersEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { maskManagerEnquiriesPhone } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertTriangle,Check,X,XCircle } from 'lucide-react';
 import { useEffect,useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,6 +30,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
   enquiry,
   onConfirm,
 }: ManagerMembersEnquiriesLostReasonModalProps) {
+  useModalScrollLock(isOpen);
   const [selectedReason, setSelectedReason] = useState<string>(MANAGER_CRM_LOST_REASONS[0].label);
   const [notes, setNotes] = useState<string>('');
   const [mounted, setMounted] = useState(false);
@@ -71,7 +73,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
       />
 
       {/* Modal Dialog (Direct presentation without inner scroll box) */}
-      <div className="menq-modal-dialog relative z-10 w-full max-w-2xl border border-danger rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto">
+      <div className="menq-modal-dialog relative z-10 w-full max-w-2xl border border-danger rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-200 my-auto">
         {/* Header */}
         <div className="menq-modal-rose-header px-6 py-4 border-b border-danger flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -134,13 +136,13 @@ export function ManagerMembersEnquiriesLostReasonModal({
                         : 'menq-reason-idle text-text-secondary'
                     }`}
                   >
-                    <input id="membersenquirieslostreasonmodal_lostreason_1"
+                    <input id={`lost-reason-${r.id}`}
                       type="radio"
                       name="lostReason"
                       value={r.label}
                       checked={isSelected}
                       onChange={() => setSelectedReason(r.label)}
-                      className="mt-0.5 text-danger focus:ring-danger h-3.5 w-3.5 cursor-pointer"
+                      className="mt-0.5 text-danger-text focus:ring-danger h-3.5 w-3.5 cursor-pointer"
                     />
                     <div className="flex-1 min-w-0">
                       <span className="font-bold text-text-primary block">{r.label}</span>
@@ -148,7 +150,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                         {r.desc}
                       </span>
                     </div>
-                    {isSelected && <Check size={15} className="text-danger shrink-0 mt-0.5" />}
+                    {isSelected && <Check size={15} className="text-danger-text shrink-0 mt-0.5" />}
                   </label>
                 );
               })}

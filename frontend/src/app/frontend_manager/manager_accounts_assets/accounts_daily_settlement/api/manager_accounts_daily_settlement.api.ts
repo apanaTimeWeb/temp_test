@@ -56,7 +56,7 @@ function normalizeThrownError<T>(err: unknown): ApiResponse<T> {
     return {
       success: false,
       data: null,
-      message: '',
+      message: err.message || '',
       errorCode: err.errorCode || SETTLEMENT_ERROR_CODES.UNEXPECTED_ERROR,
       statusCode: err.statusCode ?? SETTLEMENT_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: err.requestId || 'client-error',

@@ -95,7 +95,14 @@ export class ManagerMembersReferralBonusService {
         throw new ManagerMembersReferralBonusNotFoundException('Branch not found');
       }
       const businessDate = await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const rows = await this.repository.listReferralsForExport(ds.manager, validLibraryId, scopedBranchId);
+      const rows = await this.repository.listReferralsForExport(ds.manager, validLibraryId, {
+        branchId: scopedBranchId,
+        status: query.status,
+        method: query.method,
+        search: query.search,
+        dateFrom: query.dateFrom?.trim().slice(0, 10),
+        dateTo: query.dateTo?.trim().slice(0, 10),
+      });
       const header = ['Referrer', 'Referred', 'Date', 'Status', 'Bonus', 'Method'].join(',');
       const lines = rows.map((r) => [
         escapeRefCsvCell(r.referrer), escapeRefCsvCell(r.referred), escapeRefCsvCell(r.date),

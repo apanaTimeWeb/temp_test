@@ -213,7 +213,7 @@ export class ManagerFinanceFinesPaymentsService {
         const header = ['Receipt Number', 'Transaction ID', 'Member', 'Smart ID', 'Amount (INR)', 'Late Fee (INR)', 'Currency', 'Mode', 'Status', 'Payment Date', 'Collected By', 'Remark'].join(',');
         const lines = rows.map((r) => [
           escapeFinesCsvCell(r.receiptNumber), escapeFinesCsvCell(r.txnId ?? ''), escapeFinesCsvCell(r.memberName),
-          escapeFinesCsvCell(r.smartId ?? ''), formatMinorMajor(r.amountMinor), formatMinorMajor(r.lateFeeMinor),
+          escapeFinesCsvCell(r.smartId ?? ''), formatMinorMajor(r.amountMinor, r.currency), formatMinorMajor(r.lateFeeMinor, r.currency),
           escapeFinesCsvCell(r.currency), escapeFinesCsvCell(r.mode), escapeFinesCsvCell(r.status),
           escapeFinesCsvCell(r.paymentDate), escapeFinesCsvCell(r.receivedBy ?? ''), escapeFinesCsvCell(r.remark ?? ''),
         ].join(','));
@@ -250,7 +250,7 @@ export class ManagerFinanceFinesPaymentsService {
         const remaining = Math.max(0, r.amountMinor - r.paidMinor - r.waivedMinor);
         return [
           escapeFinesCsvCell(r.smartId), escapeFinesCsvCell(r.studentName), escapeFinesCsvCell(r.fineType),
-          formatMinorMajor(r.amountMinor), formatMinorMajor(r.paidMinor), formatMinorMajor(r.waivedMinor), formatMinorMajor(remaining),
+          formatMinorMajor(r.amountMinor, r.currency), formatMinorMajor(r.paidMinor, r.currency), formatMinorMajor(r.waivedMinor, r.currency), formatMinorMajor(remaining, r.currency),
           String(r.daysOverdue), escapeFinesCsvCell(r.dueDate ?? ''), escapeFinesCsvCell(r.status),
         ].join(',');
       });

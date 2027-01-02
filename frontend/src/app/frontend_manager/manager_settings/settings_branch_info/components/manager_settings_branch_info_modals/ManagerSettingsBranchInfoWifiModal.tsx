@@ -14,6 +14,7 @@ import {
   generateQrSvgPath,
   type WifiQrSecurity,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoWifiQr';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Copy, Download, Info, Printer, ShieldCheck, Smartphone, Wifi, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -60,12 +61,14 @@ export function ManagerSettingsBranchInfoWifiModal({
   const copyTimerRef = useRef<number | null>(null);
   const printTimerRef = useRef<number | null>(null);
 
+  useModalScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogPanelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSaving) {
         event.preventDefault();
         onClose();
       }
@@ -75,7 +78,7 @@ export function ManagerSettingsBranchInfoWifiModal({
       window.removeEventListener('keydown', onKeyDown);
       previousFocus?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isSaving, onClose]);
 
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -178,9 +181,9 @@ export function ManagerSettingsBranchInfoWifiModal({
   };
 
   const connectSteps = [
-    { step: 1, text: tUi('connect_step_1'), badgeCls: 'bg-info-bg text-info' },
-    { step: 2, text: tUi('connect_step_2'), badgeCls: 'bg-warning-bg text-warning' },
-    { step: 3, text: tUi('connect_step_3'), badgeCls: 'bg-success-bg text-success' },
+    { step: 1, text: tUi('connect_step_1'), badgeCls: 'bg-info-bg text-info-text' },
+    { step: 2, text: tUi('connect_step_2'), badgeCls: 'bg-warning-bg text-warning-text' },
+    { step: 3, text: tUi('connect_step_3'), badgeCls: 'bg-success-bg text-success-text' },
   ];
 
   return (
@@ -190,7 +193,7 @@ export function ManagerSettingsBranchInfoWifiModal({
       aria-label={tUi('wifi_modal_title')}
       data-testid="manager_settings_branch_info-wifi-modal"
       className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-page/80 backdrop-blur-md overflow-y-auto no-print"
-      onClick={onClose}
+      onClick={() => { if (!isSaving) onClose(); }}
     >
       <div
         ref={dialogPanelRef}
@@ -200,11 +203,11 @@ export function ManagerSettingsBranchInfoWifiModal({
       >
         <div className="mgr-wifi-modal-header flex items-center justify-between px-5 py-4 border-b">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-warning-bg border border-warning text-warning flex items-center justify-center shadow-sm"><Wifi size={20} /></div>
+            <div className="w-10 h-10 rounded-xl bg-warning-bg border border-warning text-warning-text flex items-center justify-center shadow-sm"><Wifi size={20} /></div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">{tUi('wifi_modal_title')}</h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
                   <span className="w-1.5 h-1.5 rounded-full bg-success" />{tUi('front_desk_standee_badge')}
                 </span>
               </div>
@@ -255,8 +258,8 @@ export function ManagerSettingsBranchInfoWifiModal({
               onCopy={(text, label, key) => void handleCopy(text, label, key)}
               onSaveEdit={(e) => void handleSaveEdit(e)} onResetEdit={handleResetEdit}
             />
-            <div className="p-3 rounded-xl bg-warning-bg border border-warning text-xs text-warning flex items-start gap-2.5">
-              <Info size={16} className="text-warning shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-warning-bg border border-warning text-xs text-warning-text flex items-start gap-2.5">
+              <Info size={16} className="text-warning-text shrink-0 mt-0.5" />
               <p className="text-xs leading-relaxed">{tUi('operations_tip')}</p>
             </div>
           </div>

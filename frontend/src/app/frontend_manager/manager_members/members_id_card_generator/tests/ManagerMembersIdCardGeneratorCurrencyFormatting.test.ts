@@ -1,8 +1,11 @@
 import {
+  formatIdCardIstIsoDate,
   formatIdCardLocalIsoDate,
   formatManagerIdCardGeneratorCurrency,
   fromManagerIdCardGeneratorMinorUnits,
+  isIdCardActionable4xx,
   resolveIdCardErrorKey,
+  resolveSafeIdCardErrorMessage,
   toManagerIdCardGeneratorMinorUnits,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { describe,expect,it } from 'vitest';
@@ -40,5 +43,13 @@ describe('ManagerMembersIdCardGeneratorCurrencyFormatting', () => {
     expect(resolveIdCardErrorKey(429)).toBe('RATE_LIMITED');
     expect(resolveIdCardErrorKey(503, 'MANAGER.ID_CARD.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
     expect(resolveIdCardErrorKey(400, 'MANAGER.ID_CARD.VALIDATION_FAILED')).toBe('GENERIC_BODY');
+    expect(formatIdCardIstIsoDate(new Date('2026-12-20T20:00:00.000Z'))).toBe('2026-12-21');
+    expect(isIdCardActionable4xx(409, 'MANAGER.ID_CARD.CONFLICT')).toBe(true);
+    expect(isIdCardActionable4xx(401, 'MANAGER.ID_CARD.UNAUTHORIZED')).toBe(false);
+    expect(isIdCardActionable4xx(500, 'INTERNAL_SERVER_ERROR')).toBe(false);
+    expect(isIdCardActionable4xx(502, 'INVALID_RESPONSE_SCHEMA')).toBe(false);
+    expect(resolveSafeIdCardErrorMessage('Cannot issue ID card for an expired membership', 409, 'MANAGER.ID_CARD.CONFLICT', 'Fallback')).toBe('Cannot issue ID card for an expired membership');
+    expect(resolveSafeIdCardErrorMessage('SELECT * FROM admin_members', 409, 'MANAGER.ID_CARD.CONFLICT', 'Fallback')).toBe('Fallback');
+    expect(resolveSafeIdCardErrorMessage('Internal DB error', 500, 'INTERNAL_SERVER_ERROR', 'Fallback')).toBe('Fallback');
   });
 });

@@ -130,7 +130,8 @@
         "shell_error_reload": "दृश्य पुनः लोड करें",
         "language_label": "भाषा:",
         "switch_to_english": "अंग्रेज़ी में बदलें",
-        "switch_to_hindi": "हिंदी में बदलें"
+        "switch_to_hindi": "हिंदी में बदलें",
+        "redirecting_to_portal": "आपके पोर्टल पर रीडायरेक्ट किया जा रहा है…"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

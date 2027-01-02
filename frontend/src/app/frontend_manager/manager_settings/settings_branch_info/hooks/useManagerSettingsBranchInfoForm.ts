@@ -14,6 +14,7 @@ import {
 import {
   BranchInfoApiError,
   resolveBranchInfoErrorKey,
+  resolveSafeBranchInfoErrorMessage,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
@@ -59,7 +60,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
       const res = await fetchManagerBranchInfo();
       if (!res.success) {
         logger.warn('Branch settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new BranchInfoApiError('Failed to load branch settings', res.statusCode, res.errorCode);
+        throw new BranchInfoApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -74,7 +75,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
       const res = await fetchManagerBranchWifiCredentials();
       if (!res.success) {
         logger.warn('Branch Wi-Fi credentials fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new BranchInfoApiError('Failed to load Wi-Fi credentials', res.statusCode, res.errorCode);
+        throw new BranchInfoApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -90,13 +91,15 @@ export function useManagerBranchInfoForm(libraryId?: string) {
   useEffect(() => {
     if (!query.isError) return;
     const e = query.error instanceof BranchInfoApiError ? query.error : undefined;
-    toast.error(tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode)), { id: 'branch-info-fetch-error' });
+    const fallback = tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode));
+    toast.error(resolveSafeBranchInfoErrorMessage(e?.message, e?.statusCode, e?.errorCode, fallback), { id: 'branch-info-fetch-error' });
   }, [query.isError, query.error, tErrors]);
 
   useEffect(() => {
     if (!wifiQuery.isError) return;
     const e = wifiQuery.error instanceof BranchInfoApiError ? wifiQuery.error : undefined;
-    toast.error(tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode)), { id: 'branch-wifi-fetch-error' });
+    const fallback = tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode));
+    toast.error(resolveSafeBranchInfoErrorMessage(e?.message, e?.statusCode, e?.errorCode, fallback), { id: 'branch-wifi-fetch-error' });
   }, [wifiQuery.isError, wifiQuery.error, tErrors]);
 
   // Never fall back to libraryId as branchId (causes guaranteed 404).
@@ -134,6 +137,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     isDraftValidated,
     isLoading: query.isPending,
     isError: query.isError,
+    error: query.error,
     isWifiError: wifiQuery.isError,
     hasWifiPassword: Boolean((query.data as { hasWifiPassword?: boolean } | undefined)?.hasWifiPassword),
     revealWifiCredentials: wifiQuery.refetch,

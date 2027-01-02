@@ -20,9 +20,10 @@ import {
   sanitizeManagerAlumniCsvCell,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import { formatAlumniCurrency, formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
-import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
+import { formatAlumniIstIsoDate, isAlumniActionable4xx, resolveAlumniErrorKey } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { getCurrentUser } from '@/lib/auth';
-import { CheckCircle2, Download, Plus, X } from 'lucide-react';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { AlertTriangle, CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -60,7 +61,7 @@ export function ManagerMembersAlumniClient() {
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toastNotice, setToastNotice] = useState<{ msg: string; kind: 'success' | 'error' } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -69,10 +70,10 @@ export function ManagerMembersAlumniClient() {
     };
   }, []);
 
-  const showNotice = (msg: string) => {
-    setToastMsg(msg);
+  const showNotice = (msg: string, kind: 'success' | 'error' = 'success') => {
+    setToastNotice({ msg, kind });
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => { setToastMsg(null); toastTimerRef.current = null; }, 3500);
+    toastTimerRef.current = window.setTimeout(() => { setToastNotice(null); toastTimerRef.current = null; }, 4000);
   };
 
   const toggleSort = (field: AlumniSortField) => {
@@ -141,7 +142,8 @@ export function ManagerMembersAlumniClient() {
         examStatus: examFilter !== 'All' ? examFilter : undefined,
       });
       if (!result.ok) {
-        showNotice(tErrors('LOAD_FAILED'));
+        const fb = tErrors(resolveAlumniErrorKey(result.statusCode, result.errorCode, 'LOAD_FAILED'));
+        showNotice(isAlumniActionable4xx(result.statusCode, result.errorCode) ? resolveSafeApiErrorMessage(result.message, result.statusCode, fb) : fb, 'error');
         return;
       }
       const headers = ['ID', 'Name', 'Phone', 'Exit Date', 'Duration', 'Target Exam / Achievement', 'Designation', 'Deposit Clearance', 'Current Status', 'Testimonial'].map(sanitizeManagerAlumniCsvCell).join(',');
@@ -155,7 +157,7 @@ export function ManagerMembersAlumniClient() {
       const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `manager_alumni_directory_${formatAlumniLocalIsoDate()}.csv`;
+      anchor.download = `manager_alumni_directory_${formatAlumniIstIsoDate()}.csv`;
       anchor.hidden = true;
       document.body.appendChild(anchor);
       anchor.click();
@@ -163,7 +165,7 @@ export function ManagerMembersAlumniClient() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showNotice(tManagerUi(result.truncated ? 'exported_csv_truncated_notice' : 'exported_csv_notice'));
     } catch {
-      showNotice(tErrors('LOAD_FAILED'));
+      showNotice(tErrors('LOAD_FAILED'), 'error');
     } finally {
       setIsExporting(false);
     }
@@ -172,11 +174,11 @@ export function ManagerMembersAlumniClient() {
   const handleAddAlumni = async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; error?: string }> => {
     const result = await createAlumni(newRecord);
     if (!result.ok) {
-      showNotice(result.error || tErrors('CREATE_FAILED'));
+      showNotice(result.error || tErrors('CREATE_FAILED'), 'error');
       return result;
     }
     try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* noop */ }
-    showNotice(tManagerUi('alumni_created_notice', { name: newRecord.name, exam: newRecord.exam }));
+    showNotice(tManagerUi('alumni_created_notice', { name: newRecord.name, exam: newRecord.exam }), 'success');
     return result;
   };
 
@@ -190,12 +192,12 @@ export function ManagerMembersAlumniClient() {
     const { id, name } = deleteTarget;
     const result = await deleteAlumni(id);
     if (!result.ok) {
-      showNotice(result.error || tErrors('DELETE_FAILED'));
+      showNotice(result.error || tErrors('DELETE_FAILED'), 'error');
       return;
     }
     setDeleteTarget(null);
     try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* noop */ }
-    showNotice(tManagerUi('alumni_removed_notice', { name }));
+    showNotice(tManagerUi('alumni_removed_notice', { name }), 'success');
   };
 
   const kpis = useMemo(() => {
@@ -253,11 +255,20 @@ export function ManagerMembersAlumniClient() {
         </div>
       </div>
 
-      {toastMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-success-bg border border-success text-success-text text-xs font-semibold flex items-center justify-between gap-2" role="status" aria-live="polite">
-          <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-success-text shrink-0" aria-hidden="true" /><span>{toastMsg}</span></span>
-          <button type="button" onClick={() => setToastMsg(null)} className="inline-flex min-h-11 min-w-11 items-center justify-center text-danger-text hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer" aria-label={tManagerUi('dismiss_message_label')}>
-            <X size={14} className="shrink-0 text-danger-text" aria-hidden="true" />
+      {toastNotice && (
+        <div
+          className={`mb-4 p-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 ${toastNotice.kind === 'error' ? 'bg-danger-bg border-danger text-danger-text' : 'bg-success-bg border-success text-success-text'}`}
+          role={toastNotice.kind === 'error' ? 'alert' : 'status'}
+          aria-live={toastNotice.kind === 'error' ? 'assertive' : 'polite'}
+        >
+          <span className="flex items-center gap-2">
+            {toastNotice.kind === 'error'
+              ? <AlertTriangle size={16} className="text-danger-text shrink-0" aria-hidden="true" />
+              : <CheckCircle2 size={16} className="text-success-text shrink-0" aria-hidden="true" />}
+            <span>{toastNotice.msg}</span>
+          </span>
+          <button type="button" onClick={() => setToastNotice(null)} className={`inline-flex min-h-11 min-w-11 items-center justify-center hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer ${toastNotice.kind === 'error' ? 'text-danger-text' : 'text-success-text'}`} aria-label={tManagerUi('dismiss_message_label')}>
+            <X size={14} className="shrink-0" aria-hidden="true" />
           </button>
         </div>
       )}

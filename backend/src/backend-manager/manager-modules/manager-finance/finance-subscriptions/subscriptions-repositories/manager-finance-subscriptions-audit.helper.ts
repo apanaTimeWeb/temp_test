@@ -15,7 +15,7 @@ export const SUB_SELECT_SQL = `
   sub.plan_id AS "planId", COALESCE(p.name, 'Manual / Custom') AS "planName",
   COALESCE(p.duration_days, 30) AS "planDurationDays",
   COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
-  COALESCE(sh.name, 'Full Day') AS "shiftName",
+  COALESCE(sh.name, '') AS "shiftName",
   sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
   COALESCE(sub.base_amount_minor, 0)::bigint::text AS "baseAmountMinorText",
   COALESCE(sub.discount_minor, 0)::bigint::text AS "discountMinorText",

@@ -42,6 +42,7 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
   onCustomEndDateChange,
 }: ManagerAttendanceAbsenteeTimeHorizonBarProps) {
   const tUi = useTranslations('manager.manager_absentee_report.ui');
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
@@ -92,6 +93,7 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
                 id="absentee-custom-start-date"
                 name="customStartDate"
                 type="date"
+                max={customEndDate || todayIst}
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
                 className="min-h-11 px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
@@ -103,6 +105,8 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
                 id="absentee-custom-end-date"
                 name="customEndDate"
                 type="date"
+                min={customStartDate || undefined}
+                max={todayIst}
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
                 className="min-h-11 px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"

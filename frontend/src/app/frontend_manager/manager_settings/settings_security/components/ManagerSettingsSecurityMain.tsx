@@ -11,6 +11,11 @@ import '@/app/frontend_manager/manager_settings/settings_security/components/Man
 import { ManagerSettingsSecurityTabs } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTabs';
 import { ManagerSettingsSecurityTwoFactorPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTwoFactorPanel';
 import { useManagerSettingsSecurityData } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityData';
+import {
+  SecurityApiError,
+  resolveSafeSecurityErrorMessage,
+  resolveSecurityErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import type { ManagerSecurityTab } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -40,7 +45,7 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
   const {
     profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
     historyPage, setHistoryPage, historyLimit, sessionPage, setSessionPage, sessionLimit,
-    isLoading, isError, refetch,
+    isLoading, isError, error, refetch,
     isSettingUpMfa, isVerifyingMfa, isDisablingMfa,
     startMfaSetup, verifyAndEnableMfa, disableMfa,
     revokeSession, logoutAllOtherSessions,
@@ -91,7 +96,14 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
           data-testid="manager_settings_security-error-banner"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
-          <span>{tErr('GENERIC_BODY')}</span>
+          <span>
+            {resolveSafeSecurityErrorMessage(
+              error instanceof SecurityApiError ? error.message : undefined,
+              error instanceof SecurityApiError ? error.statusCode : undefined,
+              error instanceof SecurityApiError ? error.errorCode : undefined,
+              tErr(resolveSecurityErrorKey(error)),
+            )}
+          </span>
           <button
             type="button"
             data-testid="manager_settings_security-btn-retry"

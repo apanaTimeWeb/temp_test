@@ -37,6 +37,7 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
   const fromId = useId();
   const toId = useId();
   const errorId = useId();
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const isInvalidCustomRange =
     timeHorizon === 'custom' && Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
   return (
@@ -81,6 +82,7 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
                   id={fromId}
                   name="customStartDate"
                   type="date"
+                  max={customEndDate || todayIst}
                   value={customStartDate}
                   aria-invalid={isInvalidCustomRange}
                   aria-describedby={isInvalidCustomRange ? errorId : undefined}
@@ -94,6 +96,8 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
                   id={toId}
                   name="customEndDate"
                   type="date"
+                  min={customStartDate || undefined}
+                  max={todayIst}
                   value={customEndDate}
                   aria-invalid={isInvalidCustomRange}
                   aria-describedby={isInvalidCustomRange ? errorId : undefined}

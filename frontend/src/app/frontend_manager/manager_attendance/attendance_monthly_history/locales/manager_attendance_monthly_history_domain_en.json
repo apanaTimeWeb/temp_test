@@ -98,7 +98,12 @@
         "toast_slip_printed": "Monthly attendance slip sent to printer for {name}.",
         "toast_member_csv_exported": "Exported {month} attendance register for {name}.",
         "not_found_title": "Monthly attendance record not found",
-        "not_found_body": "The requested attendance record could not be located."
+        "not_found_body": "The requested attendance record could not be located.",
+        "date_from": "From",
+        "date_to": "To",
+        "clear_dates": "Clear",
+        "shifts_selected_count": "{count} shifts selected",
+        "no_shifts_found": "No shifts found"
       },
       "errors": {
         "MODULE_ERROR": "Unable to load Monthly Attendance History",

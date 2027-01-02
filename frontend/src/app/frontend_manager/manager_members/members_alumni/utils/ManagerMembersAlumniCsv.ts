@@ -35,7 +35,7 @@ export async function fetchAllFilteredAlumniForCsv(params: {
   year?: string;
   status?: string;
   examStatus?: string;
-}): Promise<{ ok: boolean; rows: MembersAlumniRow[]; truncated: boolean }> {
+}): Promise<{ ok: boolean; rows: MembersAlumniRow[]; truncated: boolean; message?: string; statusCode?: number; errorCode?: string }> {
   const rows: MembersAlumniRow[] = [];
   let totalAvailable = 0;
   for (let p = 1; p <= CSV_EXPORT_MAX_PAGES; p += 1) {
@@ -47,7 +47,9 @@ export async function fetchAllFilteredAlumniForCsv(params: {
       ...(params.status ? { status: params.status } : {}),
       ...(params.examStatus ? { examStatus: params.examStatus } : {}),
     });
-    if (!res.success) return { ok: false, rows: [], truncated: false };
+    if (!res.success) {
+      return { ok: false, rows: [], truncated: false, message: res.message, statusCode: res.statusCode, errorCode: res.errorCode };
+    }
     const chunk = parseAlumniArrayPayload(res.data) as MembersAlumniRow[];
     const metaTotal = (res.meta as { total?: number } | undefined)?.total;
     totalAvailable = typeof metaTotal === 'number' && Number.isFinite(metaTotal) ? metaTotal : totalAvailable;

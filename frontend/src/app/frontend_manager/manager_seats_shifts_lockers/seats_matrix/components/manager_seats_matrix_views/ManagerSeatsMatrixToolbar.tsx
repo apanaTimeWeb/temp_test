@@ -135,9 +135,9 @@ export function ManagerSeatsMatrixToolbar({
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
               title="Clear search"
-              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center p-1 text-danger hover:opacity-80 rounded-full motion-safe:transition-colors cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center p-1 text-danger-text hover:opacity-80 rounded-full motion-safe:transition-colors cursor-pointer"
             >
-              <X size={14} className="shrink-0 text-danger" />
+              <X size={14} className="shrink-0 text-danger-text" />
             </button>
           )}
         </div>
@@ -213,11 +213,11 @@ export function ManagerSeatsMatrixToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 min-h-11 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 min-h-11 rounded-xl border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer shrink-0"
               title="Reset all filters"
               aria-label="Reset all filters"
             >
-              <RotateCcw size={13} className="shrink-0 text-danger" />
+              <RotateCcw size={13} className="shrink-0 text-danger-text" />
               <span>Reset</span>
             </button>
           )}

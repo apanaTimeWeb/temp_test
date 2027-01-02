@@ -12,6 +12,7 @@ import { buildFinesDashboardKpis, getTimeHorizonLabel, isDateInTimeHorizon } fro
 import { getCurrentUser } from '@/lib/auth';
 import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -41,8 +42,14 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
   const resolveError = useCallback(
     (err: unknown, fallback: 'LOAD_FAILED' | 'WAIVE_FAILED' | 'COLLECT_FAILED'): string => {
       const mapped = tErrors(err instanceof FinesPaymentsRequestError ? resolveFinesErrorKey(err.statusCode, err.errorCode, fallback) : fallback);
-      if (err instanceof FinesPaymentsRequestError) {
-        return resolveSafeApiErrorMessage(err.message, err.statusCode, mapped);
+      if (
+        err instanceof FinesPaymentsRequestError
+        && err.statusCode >= StatusCodes.BAD_REQUEST
+        && err.statusCode < StatusCodes.INTERNAL_SERVER_ERROR
+        && err.statusCode !== StatusCodes.UNAUTHORIZED
+        && err.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+      ) {
+        return resolveSafeApiErrorMessage(err.serverMessage, err.statusCode, mapped);
       }
       return mapped;
     },
@@ -76,8 +83,8 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
         fetchManagerFinesPayments({ status, page, limit: pageSize, search, timeHorizon, fromDate, toDate, fineType }),
         fetchManagerPaymentsLedger({ page, limit: pageSize, search, timeHorizon, fromDate, toDate }),
       ]);
-      if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
-      if (!ledgerRes.success) toast.error(resolveError(new FinesPaymentsRequestError(ledgerRes.statusCode, ledgerRes.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-ledger-load-error' });
+      if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
+      if (!ledgerRes.success) toast.error(resolveError(new FinesPaymentsRequestError(ledgerRes.statusCode, ledgerRes.errorCode || 'LOAD_FAILED', ledgerRes.message), 'LOAD_FAILED'), { id: 'fines-ledger-load-error' });
       const seenReceipts = new Set(res.data.paymentHistory.map((h) => h.receipt || h.id));
       const extraReceipts: ManagerReceiptRecord[] = [];
       if (ledgerRes.success && Array.isArray(ledgerRes.data)) {
@@ -87,7 +94,7 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
           const totalMinor = Math.max(0, Number(row.amountMinor || 0) + Number(row.lateFeeMinor || 0));
           const modeRaw = (row.mode || 'CASH').toUpperCase();
           const modeLabel: PaymentHistoryRow['mode'] = modeRaw === 'UPI' ? 'UPI' : modeRaw === 'CARD' ? 'Card' : modeRaw === 'BANK' ? 'Bank Transfer' : 'Cash';
-          extraReceipts.push({ id: row.id, receiptNumber: row.receiptNumber, txnId: row.txnId || row.id, member: row.memberName || 'Member', plan: row.remark?.trim() || 'Membership Fee', lateFee: Math.max(0, Number(row.lateFeeMinor || 0)), amount: totalMinor, mode: modeLabel, date: row.paymentDate, status: row.status || 'COMPLETED', phone: row.phone || '', email: row.email || '', collectedBy: row.receivedBy || 'Manager' });
+          extraReceipts.push({ id: row.id, receiptNumber: row.receiptNumber, txnId: row.txnId || row.id, member: row.memberName || '', plan: row.remark?.trim() || '', lateFee: Math.max(0, Number(row.lateFeeMinor || 0)), amount: totalMinor, mode: modeLabel, date: row.paymentDate, status: row.status || 'COMPLETED', phone: row.phone || '', email: row.email || '', collectedBy: row.receivedBy || '' });
         }
       }
       return {
@@ -108,7 +115,7 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const kpiRes = await fetchManagerFinesKpis({ timeHorizon, fromDate: customStartDate || undefined, toDate: customEndDate || undefined, search: tableSearchQuery.trim() || undefined });
-      if (!kpiRes.success) throw new FinesPaymentsRequestError(kpiRes.statusCode, kpiRes.errorCode || 'LOAD_FAILED');
+      if (!kpiRes.success) throw new FinesPaymentsRequestError(kpiRes.statusCode, kpiRes.errorCode || 'LOAD_FAILED', kpiRes.message);
       return kpiRes.data;
     },
   });

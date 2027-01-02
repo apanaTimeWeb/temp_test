@@ -59,7 +59,13 @@ export function useManagerFinanceCollectFeeData(
   const resolveError = useCallback(
     (err: unknown, fallback: 'LOAD_FAILED' | 'SUBMIT_FAILED'): string => {
       const mapped = tErrors(resolveCollectFeeErrorKey(err, fallback));
-      if (err instanceof CollectFeeRequestError) {
+      if (
+        err instanceof CollectFeeRequestError
+        && err.statusCode >= StatusCodes.BAD_REQUEST
+        && err.statusCode < StatusCodes.INTERNAL_SERVER_ERROR
+        && err.statusCode !== StatusCodes.UNAUTHORIZED
+        && err.errorCode !== 'INVALID_RESPONSE_SCHEMA'
+      ) {
         return resolveSafeApiErrorMessage(err.serverMessage, err.statusCode, mapped);
       }
       return mapped;
@@ -85,7 +91,7 @@ export function useManagerFinanceCollectFeeData(
     staleTime: 30_000,
     queryFn: async () => {
       const res = await fetchManagerCollectFeeStudentPlan(normalizedStudentId);
-      if (!res.success) throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+      if (!res.success) throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       return res.data;
     },
   });
@@ -96,7 +102,7 @@ export function useManagerFinanceCollectFeeData(
       const res = await fetchManagerCollectFeePaymentModes();
       if (!res.success) {
         logger.warn('Failed to fetch collect-fee payment modes', { errorCode: res.errorCode, statusCode: res.statusCode });
-        throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+        throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       }
       return res.data;
     },

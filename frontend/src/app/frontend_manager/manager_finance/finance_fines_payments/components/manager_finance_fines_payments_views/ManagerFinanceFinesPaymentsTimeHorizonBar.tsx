@@ -29,6 +29,7 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
   customEndDate,
   onCustomEndDateChange,
 }: ManagerFinanceFinesPaymentsTimeHorizonBarProps) {
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   return (
     <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div className="flex items-center gap-2">
@@ -66,6 +67,7 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
                 id="fines-custom-start-date"
                 name="customStartDate"
                 type="date"
+                max={customEndDate || todayIst}
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
                 className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
@@ -77,6 +79,8 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
                 id="fines-custom-end-date"
                 name="customEndDate"
                 type="date"
+                min={customStartDate || undefined}
+                max={todayIst}
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
                 className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"

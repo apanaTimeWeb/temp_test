@@ -13,6 +13,7 @@ interface AddFormFieldsProps {
   currentStatus: MembersAlumniRow['currentStatus']; setCurrentStatus: (v: MembersAlumniRow['currentStatus']) => void;
   duration: string; setDuration: (v: string) => void;
   leftDate: string; setLeftDate: (v: string) => void;
+  maxLeftDate?: string;
   testimonial: string; setTestimonial: (v: string) => void;
   validationError?: { field: 'student' | 'name' | 'phone' | 'exam'; message: string } | null;
   onClearValidationError?: (field: 'name' | 'phone' | 'exam') => void;
@@ -20,7 +21,7 @@ interface AddFormFieldsProps {
 
 export function ManagerMembersAlumniAddFormFields({
   name, setName, phone, setPhone, exam, setExam, designation, setDesignation,
-  currentStatus, setCurrentStatus, duration, setDuration, leftDate, setLeftDate, testimonial, setTestimonial,
+  currentStatus, setCurrentStatus, duration, setDuration, leftDate, setLeftDate, maxLeftDate, testimonial, setTestimonial,
   validationError, onClearValidationError,
 }: AddFormFieldsProps) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
@@ -134,7 +135,7 @@ export function ManagerMembersAlumniAddFormFields({
         <label htmlFor={leftDateId} className="font-semibold text-text-primary block mb-1">{tManagerUi('field_exit_date_label')}</label>
         <div className="mgr-input-icon-wrap relative">
           <Calendar size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
-          <input id={leftDateId} name="leftDate" type="date" className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" value={leftDate} onChange={(e) => setLeftDate(e.target.value)} />
+          <input id={leftDateId} name="leftDate" type="date" max={maxLeftDate} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" value={leftDate} onChange={(e) => setLeftDate(e.target.value)} />
         </div>
       </div>
 

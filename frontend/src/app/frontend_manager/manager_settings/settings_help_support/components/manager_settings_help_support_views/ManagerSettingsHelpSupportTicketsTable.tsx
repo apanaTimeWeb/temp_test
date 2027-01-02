@@ -67,8 +67,8 @@ export function ManagerSettingsHelpSupportTicketsTable({
 
   const renderPriorityBadge = (priority: string) => {
     const cls = priority === 'Urgent' || priority === 'High'
-      ? 'bg-danger-bg text-danger'
-      : priority === 'Medium' ? 'bg-warning-bg text-warning' : 'bg-success-bg text-success';
+      ? 'bg-danger-bg text-danger-text'
+      : priority === 'Medium' ? 'bg-warning-bg text-warning-text' : 'bg-success-bg text-success-text';
     const label = priority === 'Urgent' ? tManagerUi('urgent')
       : priority === 'High' ? tManagerUi('high')
         : priority === 'Medium' ? tManagerUi('medium')

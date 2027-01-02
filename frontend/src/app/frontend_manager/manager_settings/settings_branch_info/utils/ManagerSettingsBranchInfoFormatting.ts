@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
-/** Typed branch-info API error, localized error-key mapping, and payload-fingerprinted idempotency keys. */
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+/** Typed branch-info API error, localized error-key mapping, safe 4xx resolver, and payload-fingerprinted idempotency keys. */
 
 export class BranchInfoApiError extends Error {
   readonly statusCode?: number;
@@ -34,6 +35,26 @@ export function resolveBranchInfoErrorKey(statusCode: number | undefined, errorC
     return 'SERVER_ERROR';
   }
   return 'GENERIC_BODY';
+}
+
+export function isBranchInfoActionable4xx(statusCode: number | undefined, errorCode?: string): boolean {
+  return (
+    typeof statusCode === 'number' &&
+    statusCode >= StatusCodes.BAD_REQUEST &&
+    statusCode < StatusCodes.INTERNAL_SERVER_ERROR &&
+    statusCode !== StatusCodes.UNAUTHORIZED &&
+    errorCode !== 'INVALID_RESPONSE_SCHEMA'
+  );
+}
+
+export function resolveSafeBranchInfoErrorMessage(
+  rawMessage: unknown,
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: string,
+): string {
+  if (!isBranchInfoActionable4xx(statusCode, errorCode)) return fallback;
+  return resolveSafeApiErrorMessage(rawMessage, statusCode, fallback);
 }
 
 /** Reuses an idempotency key for identical fingerprints and mints a fresh one on change. */

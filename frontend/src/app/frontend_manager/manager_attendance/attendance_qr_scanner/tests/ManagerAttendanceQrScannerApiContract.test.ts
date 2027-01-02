@@ -97,12 +97,15 @@ describe('ManagerAttendanceQrScanner API Contract', () => {
     if (!scanRes.success) {
       expect(scanRes.statusCode).toBe(403);
       expect(scanRes.errorCode).toBe('FORBIDDEN');
+      expect(scanRes.message).toBe('Forbidden');
     }
 
     mockedApiFetch.mockRejectedValueOnce(
       new ApiResponseError('Boom', { statusCode: 500, errorCode: 'INTERNAL_ERROR' }),
     );
-    await expect(fetchManagerQrRecentScans()).rejects.toBeInstanceOf(QrScannerRequestError);
+    const err = await fetchManagerQrRecentScans().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(QrScannerRequestError);
+    expect((err as QrScannerRequestError).rawMessage).toBe('Boom');
   });
 
   it('clamps recent scans query limit cleanly', () => {

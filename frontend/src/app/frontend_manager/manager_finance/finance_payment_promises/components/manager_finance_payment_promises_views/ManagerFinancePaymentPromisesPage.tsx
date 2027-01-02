@@ -14,7 +14,7 @@ import { useManagerFinancePaymentPromisesConfirm } from '@/app/frontend_manager/
 import { useManagerFinancePaymentPromisesData } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromisesData';
 import type { ManagerFinancePaymentPromisesRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesComponentTypes';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
+import { formatPaymentPromisesIstIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { dispatchBulkPromiseWhatsApp, formatPromiseMinorDecimal, openPromiseWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -30,7 +30,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const { confirm, dialog: confirmDialog } = useManagerFinancePaymentPromisesConfirm();
   const searchInputId = useId();
   const statusSelectId = useId();
-  const todayDateStr = useMemo(() => formatPaymentPromisesLocalIsoDate(), []);
+  const todayDateStr = useMemo(() => formatPaymentPromisesIstIsoDate(), []);
   const { promisesList, memberCandidates, markPromisePaid, exportPromisesCsv, createPromise, updatePromise, isLoading, isCreating, isMarkingPaid, error, refetch } = useManagerFinancePaymentPromisesData(todayDateStr);
 
   const [statusFilter, setStatusFilter] = useState('all');
@@ -245,7 +245,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
           <option value="pending">{tManagerUi('pending_96f608')}</option>
           <option value="fulfilled">{tManagerUi('fulfilled')}</option>
           <option value="overdue">{tManagerUi('overdue')}</option>
-          <option value="broken">Broken</option>
+          <option value="broken">{tManagerUi('broken')}</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
           <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="min-h-11 w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">

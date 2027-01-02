@@ -112,7 +112,6 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setShowLogoutModal(false);
         setIsProfileOpen((wasOpen) => {
           if (wasOpen) profileTriggerRef.current?.focus();
           return false;

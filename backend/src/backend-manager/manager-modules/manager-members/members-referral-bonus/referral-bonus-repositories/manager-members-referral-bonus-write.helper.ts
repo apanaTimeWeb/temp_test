@@ -91,14 +91,16 @@ export async function postReferralVoucherJournal(
     readonly currency: string;
     readonly entryDate: string;
     readonly mode?: ReferralVoucherDbMode;
+    readonly counterAccountOverride?: string;
     readonly reverse?: boolean;
   },
 ): Promise<void> {
   if (input.amountMinor <= 0n) return;
   const sourceType = input.reverse ? 'REFERRAL_PAYOUT_REVERSAL' : 'REFERRAL_PAYOUT_VOUCHER';
-  // OPS-08: Map payout mode to real settlement account instead of generic REFERRAL_VOUCHER_PAYOUT.
+  // OPS-08: Map payout mode to real settlement account instead of generic REFERRAL_VOUCHER_PAYOUT; prefer exact original posted account on reversal.
   const counterAccount =
-    input.mode === 'CASH_UPI' ? 'CASH_RECEIPTS' : input.mode === 'FEE_ADJUSTMENT' ? 'ACCOUNTS_RECEIVABLE' : 'REFERRAL_VOUCHER_PAYOUT';
+    input.counterAccountOverride
+    || (input.mode === 'CASH_UPI' ? 'CASH_RECEIPTS' : input.mode === 'FEE_ADJUSTMENT' ? 'ACCOUNTS_RECEIVABLE' : 'REFERRAL_VOUCHER_PAYOUT');
   const debitAccount = input.reverse ? counterAccount : 'MEMBER_REFERRAL_LIABILITY';
   const creditAccount = input.reverse ? 'MEMBER_REFERRAL_LIABILITY' : counterAccount;
   await manager.query(
@@ -160,6 +162,15 @@ export async function reverseVoucherInTx(
       WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
     [input.libraryId, input.referralId, amountBig.toString(), ref.branch_id],
   );
+  const origLedgerRows = (await manager.query(
+    `SELECT account_id FROM public.ledger_entries
+      WHERE library_id = $1::uuid AND source_id = $2::uuid
+        AND source_type IN ('REFERRAL_VOUCHER', 'REFERRAL_PAYOUT_VOUCHER')
+        AND direction = 'CREDIT'
+      ORDER BY created_at DESC LIMIT 1`,
+    [input.libraryId, input.voucherId],
+  )) as Array<{ account_id?: string | null }>;
+  const originalCounterAccount = origLedgerRows[0]?.account_id?.trim() || undefined;
   await postReferralVoucherJournal(manager, {
     libraryId: input.libraryId,
     branchId: ref.branch_id,
@@ -168,10 +179,33 @@ export async function reverseVoucherInTx(
     currency: voucher.currency || ref.currency || 'INR',
     entryDate: input.entryDate,
     mode: voucher.mode === 'CASH_UPI' || voucher.mode === 'FEE_ADJUSTMENT' ? voucher.mode : undefined,
+    counterAccountOverride: originalCounterAccount,
     reverse: true,
   });
+  if (voucher.mode === 'FEE_ADJUSTMENT' && ref.referrer_member_id && amountBig > 0n) {
+    await manager.query(
+      `UPDATE public.admin_members
+          SET due_fee_minor = COALESCE(due_fee_minor, 0) + $3::bigint,
+              fee_status = 'DUE'::public.admin_members_fee_status_enum,
+              revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, ref.referrer_member_id, amountBig.toString(), ref.branch_id],
+    );
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET due_amount_minor = COALESCE(due_amount_minor, 0) + $3::bigint,
+              updated_at = NOW()
+        WHERE id = (
+          SELECT id FROM public.manager_member_subscriptions
+           WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+             AND status::text IN ('ACTIVE', 'EXPIRED') AND deleted_at IS NULL
+           ORDER BY end_date DESC, created_at DESC LIMIT 1
+        )`,
+      [input.libraryId, ref.referrer_member_id, amountBig.toString(), ref.branch_id],
+    );
+  }
   if (ref.referrer_member_id && amountBig > 0n) {
-    const restoredPts = minorToRoundedMajorBigInt(amountBig);
+    const restoredPts = minorToRoundedMajorBigInt(amountBig, voucher.currency || ref.currency || 'INR');
     await manager.query(
       `UPDATE public.admin_members SET referral_points = COALESCE(referral_points, 0) + $3::bigint, revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,

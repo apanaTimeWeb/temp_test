@@ -160,7 +160,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
           AND s.status NOT IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum)
         ORDER BY
           CASE WHEN s.seat_code ~ '[0-9]+$' THEN REGEXP_REPLACE(s.seat_code, '[0-9]+$', '') ELSE s.seat_code END ASC,
-          CASE WHEN s.seat_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          CASE WHEN s.seat_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(s.seat_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
           s.seat_code ASC, s.id ASC LIMIT 1000`,
       [libraryId, branchId],
     )) as ManagerNewAdmissionOptionsDomain['availableSeats'];
@@ -171,7 +171,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
         WHERE l.library_id = $1::uuid AND l.branch_id = $2::uuid AND l.deleted_at IS NULL AND l.status = 'FREE'::public.admin_lockers_status_enum
         ORDER BY
           CASE WHEN l.locker_code ~ '[0-9]+$' THEN REGEXP_REPLACE(l.locker_code, '[0-9]+$', '') ELSE l.locker_code END ASC,
-          CASE WHEN l.locker_code ~ '[0-9]+$' THEN LENGTH(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', '')) ELSE 0 END ASC,
+          CASE WHEN l.locker_code ~ '[0-9]+$' THEN NULLIF(REGEXP_REPLACE(l.locker_code, '^.*[^0-9]', ''), '')::numeric ELSE NULL END ASC NULLS LAST,
           l.locker_code ASC, l.id ASC LIMIT 1000`,
       [libraryId, branchId],
     )) as ManagerNewAdmissionOptionsDomain['availableLockers'];

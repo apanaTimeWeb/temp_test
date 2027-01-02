@@ -76,7 +76,7 @@ export function mapManagerDirectoryRows(data: unknown): ManagerMembersDirectoryR
       name: String(r.name ?? 'Member'),
       phone: String(r.phone ?? '—'),
       email: String(r.email ?? '—'),
-      type: String(r.planName ?? r.type ?? r.category ?? 'Standard'),
+      type: String(r.planName ?? r.type ?? r.category ?? ''),
       status: normalizeMemberStatus(r.status),
       joinDate: String(r.joinDate ?? '').slice(0, 10),
       expiryDate: String(r.expiryDate ?? '').slice(0, 10),

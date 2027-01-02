@@ -51,10 +51,10 @@ export function ManagerSettingsSecurityTwoFactorPanel({
   }, []);
   useEffect(() => {
     if (!showDisableModal) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) setShowDisableModal(false); };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !isDisablingMfa) setShowDisableModal(false); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showDisableModal]);
+  }, [showDisableModal, isDisablingMfa]);
 
   const qrSvg = useMemo(() => {
     if (!twoFactor.qrPayload) return null;
@@ -125,7 +125,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
     <div data-testid="manager_settings_security-2fa-panel" className="max-w-2xl mx-auto space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${twoFactor.enabled ? 'bg-success-bg text-success border border-success' : 'bg-warning-bg text-warning border border-warning'}`}>
+          <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${twoFactor.enabled ? 'bg-success-bg text-success-text border border-success' : 'bg-warning-bg text-warning-text border border-warning'}`}>
             {twoFactor.enabled ? <ShieldCheck size={20} /> : <ShieldAlert size={20} />}
           </div>
           <div>
@@ -140,7 +140,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
 
         <div className="shrink-0 self-start sm:self-auto">
           {twoFactor.enabled ? (
-            <button type="button" data-testid="manager_settings_security-btn-disable-2fa" onClick={() => setShowDisableModal(true)} className="min-h-11 text-xs font-semibold px-3.5 py-2 rounded-lg border border-danger bg-danger-bg text-danger hover:opacity-90 cursor-pointer">
+            <button type="button" data-testid="manager_settings_security-btn-disable-2fa" onClick={() => setShowDisableModal(true)} className="min-h-11 text-xs font-semibold px-3.5 py-2 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 cursor-pointer">
               {tUi('btn_disable_2fa')}
             </button>
           ) : !isSettingUp ? (
@@ -209,9 +209,9 @@ export function ManagerSettingsSecurityTwoFactorPanel({
       )}
 
       {showDisableModal && (
-        <div role="dialog" aria-modal="true" aria-label={tUi('confirm_disable_2fa_title')} data-testid="manager_settings_security-disable-2fa-modal" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4" onClick={() => setShowDisableModal(false)}>
+        <div role="dialog" aria-modal="true" aria-label={tUi('confirm_disable_2fa_title')} data-testid="manager_settings_security-disable-2fa-modal" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4" onClick={() => { if (!isDisablingMfa) setShowDisableModal(false); }}>
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2.5 text-danger">
+            <div className="flex items-center gap-2.5 text-danger-text">
               <AlertTriangle size={20} />
               <h4 className="text-sm font-bold text-text-primary">{tUi('confirm_disable_2fa_title')}</h4>
             </div>

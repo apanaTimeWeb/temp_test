@@ -2,11 +2,13 @@
 
 import { ManagerMembersDirectoryDepositClearanceCard } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDepositClearanceCard';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { formatDirectoryIstIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import {
   checkMemberDepositSettlement,
   type MemberDepositSettlementInfo,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDepositSettlement';
+import { maskManagerMemberPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryPrivacy';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Armchair, Award, Calendar, Check, Clock, GraduationCap, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -36,11 +38,13 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
   member,
   onGraduate,
 }: ManagerMembersDirectoryGraduateAlumniModalProps) {
+  useModalScrollLock(isOpen);
+  const todayIst = formatDirectoryIstIsoDate();
   const [exam, setExam] = useState('');
   const [designation, setDesignation] = useState('');
   const [currentStatus, setCurrentStatus] = useState<ManagerGraduateAlumniDetails['currentStatus']>('Cleared Exam');
   const [duration, setDuration] = useState('12 Months');
-  const [leftDate, setLeftDate] = useState(() => formatDirectoryLocalIsoDate());
+  const [leftDate, setLeftDate] = useState(() => formatDirectoryIstIsoDate());
   const [testimonial, setTestimonial] = useState('');
   const [releaseSeat, setReleaseSeat] = useState(true);
   const [depositInfo, setDepositInfo] = useState<MemberDepositSettlementInfo>({ hasHeldDeposit: false, amount: 0, status: 'No Deposit' });
@@ -52,7 +56,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
       setReleaseSeat(Boolean(member.seat || member.locker));
       setDesignation('');
       setTestimonial('');
-      setLeftDate(formatDirectoryLocalIsoDate());
+      setLeftDate(formatDirectoryIstIsoDate());
       const dep = checkMemberDepositSettlement(member);
       setDepositInfo(dep);
       setDepositAction('refund_now');
@@ -115,7 +119,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
         <div className="p-3.5 rounded-xl bg-surface-zebra border border-border flex items-center justify-between text-xs">
           <div>
             <span className="font-bold text-primary-text block text-sm">{member.name}</span>
-            <span className="text-text-secondary">ID: {member.id} · Phone: {member.phone}</span>
+            <span className="text-text-secondary">ID: {member.smartId?.trim() || member.id} · Phone: {maskManagerMemberPhone(member.phone)}</span>
           </div>
           <div className="text-right">
             <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text mb-0.5">
@@ -162,7 +166,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
               <label htmlFor="alumni-leftDate" className="block text-xs font-semibold text-text-secondary mb-1">Graduation Date</label>
               <div className="relative">
                 <Calendar size={14} className="absolute left-3 top-2.5 text-text-secondary" />
-                <input name="alumni_leftdate" id="alumni-leftDate" type="date" value={leftDate} onChange={(e) => setLeftDate(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-primary-text focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input name="alumni_leftdate" id="alumni-leftDate" type="date" max={todayIst} value={leftDate} onChange={(e) => setLeftDate(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-primary-text focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </div>
             </div>
           </div>

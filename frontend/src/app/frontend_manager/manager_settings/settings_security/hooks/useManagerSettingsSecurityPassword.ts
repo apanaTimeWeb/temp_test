@@ -6,9 +6,9 @@ import {
   SecurityApiError,
   fingerprintSecurityPayload,
   nextSecurityIdempotencyKey,
+  resolveSafeSecurityErrorMessage,
   resolveSecurityErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
-import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { clearMustChangePassword } from '@/lib/auth';
 import { logger } from '@/lib/logger';
@@ -32,7 +32,7 @@ export function useManagerSettingsSecurityPassword() {
       const res = await changeManagerPassword(body, slot.key);
       if (!res.success) {
         logger.warn('Manager password change failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
+        throw new SecurityApiError(res.message ?? '', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -44,7 +44,7 @@ export function useManagerSettingsSecurityPassword() {
     },
     onError: (err) => {
       const e = err instanceof SecurityApiError ? err : undefined;
-      toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-password-error' });
+      toast.error(resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-password-error' });
     },
   });
 
@@ -56,7 +56,7 @@ export function useManagerSettingsSecurityPassword() {
         return { ok: true as const };
       } catch (err) {
         const e = err instanceof SecurityApiError ? err : undefined;
-        return { ok: false as const, error: resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))) };
+        return { ok: false as const, error: resolveSafeSecurityErrorMessage(e?.message, e?.statusCode, e?.errorCode, tErr(resolveSecurityErrorKey(err))) };
       }
     },
     [mutation, tErr],

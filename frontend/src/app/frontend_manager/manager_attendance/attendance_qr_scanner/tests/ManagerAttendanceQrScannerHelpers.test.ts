@@ -1,4 +1,8 @@
-import { resolveQrScannerErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
+import {
+  QrScannerRequestError,
+  resolveQrScannerErrorKey,
+  resolveQrScannerErrorMessage,
+} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
 import {
   mapQrScanToRecentLog,
   parseEarlyShiftError,
@@ -55,5 +59,34 @@ describe('ManagerAttendanceQrScanner Helpers', () => {
     expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'IDEMPOTENCY.REQUEST_IN_PROGRESS')).toBe('CONFLICT');
     expect(resolveQrScannerErrorKey(400, 'RECENT_LOAD_FAILED', 'ATTENDANCE.QR_SCAN.VALIDATION_FAILED')).toBe('RECENT_LOAD_FAILED');
     expect(resolveQrScannerErrorKey(400, 'RECENT_LOAD_FAILED')).toBe('RECENT_LOAD_FAILED');
+    const tErrors = (k: string) => `ERR:${k}`;
+    expect(
+      resolveQrScannerErrorMessage(
+        new QrScannerRequestError(409, 'ATTENDANCE.QR_SCAN.CONFLICT', 'Member subscription has expired; renewal required before check-in.'),
+        tErrors,
+        'SCAN_FAILED',
+      ),
+    ).toBe('Member subscription has expired; renewal required before check-in.');
+    expect(
+      resolveQrScannerErrorMessage(
+        new QrScannerRequestError(403, 'ATTENDANCE.QR_SCAN.FORBIDDEN', 'Valid kiosk override PIN is required to bypass early-shift restriction.'),
+        tErrors,
+        'SCAN_FAILED',
+      ),
+    ).toBe('Valid kiosk override PIN is required to bypass early-shift restriction.');
+    expect(
+      resolveQrScannerErrorMessage(
+        new QrScannerRequestError(409, 'ATTENDANCE.QR_SCAN.CONFLICT', '[EARLY_SHIFT_JSON]{"smartId":"X"}'),
+        tErrors,
+        'SCAN_FAILED',
+      ),
+    ).toBe('ERR:CONFLICT');
+    expect(
+      resolveQrScannerErrorMessage(
+        new QrScannerRequestError(500, 'ATTENDANCE.QR_SCAN.TRANSACTION_FAILED', 'SELECT * FROM admin_members'),
+        tErrors,
+        'SCAN_FAILED',
+      ),
+    ).toBe('ERR:SERVER_ERROR');
   });
 });

@@ -136,7 +136,12 @@
         "invalid_view_description": "The requested view is not recognized. Use the feature navigation to choose an available page.",
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
-        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?"
+        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?",
+        "select_preferred_shifts_placeholder": "Select preferred shift(s)",
+        "shifts_selected_count": "{count} shifts selected",
+        "select_all_label": "Select all",
+        "clear_label": "Clear",
+        "no_shifts_configured": "No shifts configured"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
