@@ -65,11 +65,11 @@ export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
   @MaxLength(120)
   plan?: string;
 
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: 255 })
   @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(255)
   shift?: string;
 
   @ApiPropertyOptional({ enum: ['all', 'due_only'] })

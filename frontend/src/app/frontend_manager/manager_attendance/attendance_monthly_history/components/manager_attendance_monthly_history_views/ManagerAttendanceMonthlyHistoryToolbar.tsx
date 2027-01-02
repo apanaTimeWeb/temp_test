@@ -3,6 +3,7 @@
 
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
 import { formatMonthLabel } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
 import { Calendar, CloudDownload, Printer, Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -16,8 +17,8 @@ interface ManagerAttendanceMonthlyHistoryToolbarProps {
   onCustomDateChange?: (startDate: string, endDate: string) => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  selectedShift: string;
-  onSelectShift: (shift: string) => void;
+  selectedShifts: string[];
+  onSelectShifts: (shifts: string[]) => void;
   shiftOptions?: string[];
   onExportServerCsv?: () => void;
   isExportingServerCsv?: boolean;
@@ -43,9 +44,9 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
   onCustomDateChange,
   searchQuery,
   onSearchChange,
-  selectedShift,
-  onSelectShift,
-  shiftOptions = ['All'],
+  selectedShifts,
+  onSelectShifts,
+  shiftOptions = [],
   onExportServerCsv,
   isExportingServerCsv = false,
   onPrint,
@@ -168,27 +169,24 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
           )}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs font-semibold text-text-secondary shrink-0">{tUi('shift_filter')}</span>
-          {['All', ...shiftOptions.filter((opt) => opt !== 'All')].map((shift) => {
-            const isSelected = selectedShift === shift;
-            const key = SHIFT_LABEL_KEYS[shift];
-            return (
-              <button
-                key={shift}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => onSelectShift(shift)}
-                className={`min-h-11 px-3 py-1 text-xs rounded-lg font-semibold motion-safe:transition-colors cursor-pointer whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-primary text-on-primary shadow-sm'
-                    : 'bg-card text-text-secondary hover:text-text-primary border border-border'
-                }`}
-              >
-                {key ? tUi(key) : shift}
-              </button>
-            );
-          })}
+          <div className="min-w-[170px]">
+            <MultiSelectDropdown
+              id="monthly-history-shift-filter"
+              name="shiftFilter"
+              aria-label={tUi('shift_filter')}
+              data-testid="monthly-history-shift-multiselect"
+              options={shiftOptions
+                .filter((opt) => opt !== 'All')
+                .map((shift) => ({ value: shift, label: SHIFT_LABEL_KEYS[shift] ? tUi(SHIFT_LABEL_KEYS[shift]) : shift }))}
+              values={selectedShifts}
+              onChange={onSelectShifts}
+              placeholder={tUi('shift_all')}
+              selectedCountLabel={(count) => `${count} shifts selected`}
+              emptyMessage="No shifts found"
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@ import {
   formatMonthLabel,
   getStudentMonthlyAttendance,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -61,7 +62,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
     if (onSelectMonth) onSelectMonth(nextMonth);
     else setInternalMonth(nextMonth);
   };
-  const [selectedShift, setSelectedShift] = useState<string>('All');
+  const [selectedShifts, setSelectedShifts] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const debouncedSearch = useManagerAttendanceMonthlyHistoryDebounce(
     searchQuery,
@@ -86,9 +87,10 @@ export function ManagerAttendanceMonthlyHistoryRegister({
 
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
+    const wantedShifts = new Set(selectedShifts.map((s) => s.trim().toLowerCase()));
     return monthlySummaries.filter((item) => {
-      const matchShift =
-        selectedShift === 'All' || item.shift.toLowerCase().includes(selectedShift.toLowerCase());
+      const rowTokens = splitIndividualFilterTokens([item.shift]).map((t) => t.toLowerCase());
+      const matchShift = wantedShifts.size === 0 || rowTokens.some((tok) => wantedShifts.has(tok));
       const matchSearch =
         !q ||
         item.studentName.toLowerCase().includes(q) ||
@@ -96,7 +98,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         item.seat.toLowerCase().includes(q);
       return matchShift && matchSearch;
     });
-  }, [monthlySummaries, selectedShift, debouncedSearch]);
+  }, [monthlySummaries, selectedShifts, debouncedSearch]);
 
   const totalEnrolled = filtered.length;
   const avgAttendance =
@@ -112,14 +114,10 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   const totalHoursLogged = Math.round(filtered.reduce((acc, curr) => acc + curr.totalStudyHours, 0) * 10) / 10;
 
   const shiftOptions = useMemo(
-    () => [
-      'All',
-      ...Array.from(
-        new Set(monthlySummaries.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim()))),
-      ).sort((a, b) => a.localeCompare(b)),
-    ],
+    () => splitIndividualFilterTokens(monthlySummaries.map((s) => s.shift)).sort((a, b) => a.localeCompare(b)),
     [monthlySummaries],
   );
+  const shiftSummaryLabel = selectedShifts.length === 0 ? 'All' : selectedShifts.join(', ');
 
   const handlePrint = () => {
     window.print();
@@ -138,8 +136,8 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         onCustomDateChange={onCustomDateChange}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        selectedShift={selectedShift}
-        onSelectShift={setSelectedShift}
+        selectedShifts={selectedShifts}
+        onSelectShifts={setSelectedShifts}
         shiftOptions={shiftOptions}
         onExportServerCsv={onExportServerCsv}
         isExportingServerCsv={isExportingServerCsv}
@@ -160,7 +158,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         students={students}
         onOpenStudentHistory={onOpenStudentHistory}
         selectedMonthLabel={hasCustomRange ? `${customStartDate} – ${customEndDate}` : formatMonthLabel(selectedMonth, locale)}
-        selectedShift={selectedShift}
+        selectedShift={shiftSummaryLabel}
       />
     </div>
   );

@@ -22,6 +22,7 @@ import { useManagerDailySettlementCurrencyFormatter } from '@/app/frontend_manag
 import { toManagerDailySettlementMinorUnits } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementFormatting';
 import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementMainTypes';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -57,13 +58,15 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
 
   const filteredEntries = useMemo(() => {
     const q = filters.debouncedSearch.trim().toLowerCase();
+    const wantedShifts = new Set(filters.shiftFilters.map((s) => s.trim().toLowerCase()));
     return horizonEntries.filter((e) => {
       const matchStatus = filters.statusFilter === 'all' || e.status === filters.statusFilter;
-      const matchShift = filters.shiftFilter === 'all' || e.shift.toLowerCase().includes(filters.shiftFilter.toLowerCase());
+      const entryTokens = splitIndividualFilterTokens([e.shift]).map((t) => t.toLowerCase());
+      const matchShift = wantedShifts.size === 0 || entryTokens.some((tok) => wantedShifts.has(tok));
       const matchQ = !q || e.shift.toLowerCase().includes(q) || e.settledBy.toLowerCase().includes(q) || e.status.toLowerCase().includes(q);
       return matchStatus && matchShift && matchQ;
     });
-  }, [horizonEntries, filters.debouncedSearch, filters.statusFilter, filters.shiftFilter]);
+  }, [horizonEntries, filters.debouncedSearch, filters.statusFilter, filters.shiftFilters]);
 
   const settledCount = horizonEntries.filter((e) => e.status === 'settled').length;
   const pendingCount = horizonEntries.filter((e) => e.status === 'pending').length;
@@ -178,7 +181,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
             filteredCount={filteredEntries.length} totalCount={horizonEntries.length} dateScopeLabel={dateScopeLabel}
             searchQuery={filters.searchQuery} setSearchQuery={filters.setSearchQuery}
             statusFilter={filters.statusFilter} setStatusFilter={filters.setStatusFilter}
-            shiftFilter={filters.shiftFilter} setShiftFilter={filters.setShiftFilter}
+            shiftFilters={filters.shiftFilters} setShiftFilters={filters.setShiftFilters}
             availableShifts={data.availableShifts}
             hasActiveFilters={filters.hasActiveFilters} onResetFilters={filters.resetFilters}
             counts={{ all: horizonEntries.length, settled: settledCount, pending: pendingCount, variance: varianceCount }}

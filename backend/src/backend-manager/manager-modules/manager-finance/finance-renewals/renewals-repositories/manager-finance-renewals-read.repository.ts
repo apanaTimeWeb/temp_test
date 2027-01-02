@@ -59,8 +59,11 @@ export class ManagerFinanceRenewalsReadRepository {
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
     if (filters.shift) {
-      params.push(filters.shift);
-      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
+      const shiftTokens = filters.shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (shiftTokens.length > 0) {
+        params.push(shiftTokens);
+        where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = ANY($${params.length}::text[])`;
+      }
     }
     if (filters.plan) {
       const escapedPlan = filters.plan.replace(/[%_\\]/g, '\\$&');

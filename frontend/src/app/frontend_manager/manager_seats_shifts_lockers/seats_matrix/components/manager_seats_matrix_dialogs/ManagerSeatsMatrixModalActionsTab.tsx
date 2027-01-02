@@ -3,6 +3,7 @@
 import { ManagerSeatsMatrixFreeSeatPanel } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixFreeSeatPanel';
 import { ManagerSeatsMatrixShiftRoster } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixShiftRoster';
 import { ManagerSeatsMatrixStudentProfileModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileModal';
+import { ManagerSeatsMatrixVacateConfirmCard } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixVacateConfirmCard';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
 import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { ArrowLeftRight, CheckCircle, LogOut, User, Wrench } from 'lucide-react';
@@ -50,6 +51,8 @@ export function ManagerSeatsMatrixModalActionsTab({
 }: ManagerSeatsMatrixModalActionsTabProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isVacateConfirmOpen, setIsVacateConfirmOpen] = useState(false);
+  const [isVacating, setIsVacating] = useState(false);
 
   if (selectedSeat.status === 'free') {
     return (
@@ -245,24 +248,40 @@ export function ManagerSeatsMatrixModalActionsTab({
           </button>
         </div>
 
-        <div className="flex gap-2.5 pt-2 border-t border-border">
-          <button
-            type="button"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
-            onClick={handleVacateSeat}
-          >
-            <LogOut size={13} />
-            <span>Vacate Seat</span>
-          </button>
-          <button
-            type="button"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
-            onClick={handleToggleMaintenance}
-          >
-            <Wrench size={13} />
-            <span>Mark Maintenance</span>
-          </button>
-        </div>
+        {isVacateConfirmOpen ? (
+          <ManagerSeatsMatrixVacateConfirmCard
+            seat={selectedSeat}
+            isVacating={isVacating}
+            onCancel={() => setIsVacateConfirmOpen(false)}
+            onConfirm={() => {
+              setIsVacating(true);
+              void Promise.resolve(handleVacateSeat()).finally(() => {
+                setIsVacating(false);
+                setIsVacateConfirmOpen(false);
+              });
+            }}
+          />
+        ) : (
+          <div className="flex gap-2.5 pt-2 border-t border-border">
+            <button
+              type="button"
+              data-testid="manager-seat-vacate-btn"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              onClick={() => setIsVacateConfirmOpen(true)}
+            >
+              <LogOut size={13} aria-hidden="true" />
+              <span>Vacate Seat</span>
+            </button>
+            <button
+              type="button"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              onClick={handleToggleMaintenance}
+            >
+              <Wrench size={13} aria-hidden="true" />
+              <span>Mark Maintenance</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {!onOpenStudentProfile && (

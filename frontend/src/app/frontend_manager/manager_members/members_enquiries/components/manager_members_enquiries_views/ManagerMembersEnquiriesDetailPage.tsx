@@ -153,7 +153,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             sourceFieldLabel={tManagerUi('source')}
             sourceLabel={sourceLabels[enquiry.source] ?? enquiry.source}
             shiftFieldLabel={tManagerUi('preferred_shift')}
-            shiftLabel={shiftLabels[enquiry.shift] ?? enquiry.shift}
+            shiftLabel={enquiry.shift.split(/[,+]/).map((s) => s.trim()).filter(Boolean).map((s) => shiftLabels[s] ?? s).join(', ') || shiftLabels['Not specified']}
             handledByFieldLabel={tManagerUi('handled_by')}
             handledByLabel={enquiry.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enquiry.handledBy}
             branchFieldLabel={tManagerUi('branch_preference')}

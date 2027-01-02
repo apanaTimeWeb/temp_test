@@ -27,11 +27,11 @@ export class ManagerAbsenteeReportQueryDto extends PaginationQueryDto {
   @Max(365)
   minDays?: number;
 
-  @ApiPropertyOptional({ maxLength: 64 })
+  @ApiPropertyOptional({ maxLength: 255 })
   @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(255)
   shift?: string;
 
   @ApiPropertyOptional({ enum: ['all', 'pending', 'notified'] })

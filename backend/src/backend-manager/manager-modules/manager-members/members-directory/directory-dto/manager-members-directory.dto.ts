@@ -31,7 +31,7 @@ export class ManagerMembersDirectoryListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX) search?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) plan?: string;
-  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) shift?: string;
+  @ApiPropertyOptional({ maxLength: 255 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) shift?: string;
   @ApiPropertyOptional({ maxLength: 24 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(24) gender?: string;
   @ApiPropertyOptional({ minimum: 0, maximum: 365 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(365) expiringWithinDays?: number;
   @ApiPropertyOptional({ example: '2026-01-01' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) joinDateFrom?: string;

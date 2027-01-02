@@ -51,7 +51,7 @@ export function ManagerSeatsMatrixClient() {
 
   const router = useRouter();
   const [profileSeat, setProfileSeat] = useState<SeatData | null>(null);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [genderFilter, setGenderFilter] = useState<'all' | 'Male' | 'Female'>('all');

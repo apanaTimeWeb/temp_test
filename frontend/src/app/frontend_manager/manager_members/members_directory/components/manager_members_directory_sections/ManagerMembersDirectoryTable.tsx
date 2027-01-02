@@ -22,8 +22,8 @@ interface ManagerMembersDirectoryTableProps {
   setSearchQuery: (val: string) => void;
   planFilter: string;
   setPlanFilter: (val: string) => void;
-  shiftFilter: string;
-  setShiftFilter: (val: string) => void;
+  shiftFilters: string[];
+  setShiftFilters: (vals: string[]) => void;
   genderFilter: string;
   setGenderFilter: (val: string) => void;
   expiryFilter: string;
@@ -60,8 +60,8 @@ export function ManagerMembersDirectoryTable({
   setSearchQuery,
   planFilter,
   setPlanFilter,
-  shiftFilter,
-  setShiftFilter,
+  shiftFilters,
+  setShiftFilters,
   genderFilter,
   setGenderFilter,
   expiryFilter,
@@ -137,8 +137,8 @@ export function ManagerMembersDirectoryTable({
         setSearchQuery={setSearchQuery}
         planFilter={planFilter}
         setPlanFilter={setPlanFilter}
-        shiftFilter={shiftFilter}
-        setShiftFilter={setShiftFilter}
+        shiftFilters={shiftFilters}
+        setShiftFilters={setShiftFilters}
         genderFilter={genderFilter}
         setGenderFilter={setGenderFilter}
         expiryFilter={expiryFilter}

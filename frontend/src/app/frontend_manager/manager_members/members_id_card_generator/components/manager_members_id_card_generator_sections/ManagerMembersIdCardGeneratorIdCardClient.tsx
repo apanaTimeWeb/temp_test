@@ -13,6 +13,10 @@ import { buildIdCardWhatsAppMessage, normalizeIdCardWhatsAppPhone } from '@/app/
 import { MANAGER_MEMBERS_ID_CARD_GENERATOR_API } from '@/app/frontend_manager/manager_members/members_id_card_generator/config/manager_members_id_card_generator.url_config';
 import { apiFetch } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
+import {
+  MultiSelectDropdown,
+  splitIndividualFilterTokens,
+} from '@/components/ui/select/MultiSelectDropdown';
 import { getCurrentUser } from '@/lib/auth';
 import { CheckCircle2, IdCard, Loader2, MessageSquare, Printer, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -50,7 +54,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   };
 
   const [search, setSearch] = useState(''); const [debouncedSearch, setDebouncedSearch] = useState(search);
-  const [shiftFilter, setShiftFilter] = useState('All'); const [statusFilter, setStatusFilter] = useState('All');
+  const [shiftFilters, setShiftFilters] = useState<string[]>([]); const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(0); const pageSize = 6;
   useEffect(() => { const timeout = window.setTimeout(() => { setDebouncedSearch(search); setPage(0); }, 300); return () => window.clearTimeout(timeout); }, [search]);
   const shiftsQuery = useQuery({
@@ -62,22 +66,23 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
     },
   });
   const shiftOptions = useMemo(() => {
-    const apiNames = (shiftsQuery.data ?? []).map((sh) => sh.name?.trim()).filter((n): n is string => Boolean(n));
-    const studentNames = students.map((s) => s.shift?.trim()).filter((n): n is string => Boolean(n));
-    return Array.from(new Set([...apiNames, ...studentNames])).sort((a, b) => a.localeCompare(b));
+    const apiNames = splitIndividualFilterTokens((shiftsQuery.data ?? []).map((sh) => sh.name));
+    if (apiNames.length > 0) return apiNames.sort((a, b) => a.localeCompare(b));
+    return splitIndividualFilterTokens(students.map((s) => s.shift)).sort((a, b) => a.localeCompare(b));
   }, [shiftsQuery.data, students]);
   const shiftLabels: Record<string, string> = useMemo(() => ({ Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day') }), [tManagerUi]);
 
   const filtered = useMemo(() => {
     const value = debouncedSearch.trim().toLowerCase();
+    const selectedSet = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return students.filter((s) => {
       const okQ = !value || s.name.toLowerCase().includes(value) || s.smartId.toLowerCase().includes(value) || s.phone.toLowerCase().includes(value);
-      const shiftTokens = (s.shift ?? '').split('+').map((p) => p.replace(/\(.*\)/, '').trim().toLowerCase()).filter(Boolean);
-      const okSh = shiftFilter === 'All' || shiftTokens.includes(shiftFilter.trim().toLowerCase());
+      const shiftTokens = splitIndividualFilterTokens([s.shift]).map((tok) => tok.toLowerCase());
+      const okSh = selectedSet.size === 0 || shiftTokens.some((tok) => selectedSet.has(tok));
       const okSt = statusFilter === 'All' || s.status === statusFilter;
       return okQ && okSh && okSt;
     });
-  }, [students, debouncedSearch, shiftFilter, statusFilter]);
+  }, [students, debouncedSearch, shiftFilters, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const effectivePage = Math.min(page, totalPages - 1);
@@ -175,10 +180,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             </div>
 
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 mb-3">
-              <select id="manager-id-card-shift-filter" name="shiftFilter" aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" value={shiftFilter} onChange={(e) => { setShiftFilter(e.target.value); setPage(0); }} className="w-full min-h-11 rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary-text font-medium">
-                <option value="All">{tManagerUi('all_shifts')}</option>
-                {shiftOptions.map((shift) => <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>)}
-              </select>
+              <MultiSelectDropdown id="manager-id-card-shift-filter" name="shiftFilter" aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" options={shiftOptions.map((shift) => ({ value: shift, label: shiftLabels[shift] ?? shift }))} values={shiftFilters} onChange={(next) => { setShiftFilters(next); setPage(0); }} placeholder={tManagerUi('all_shifts')} selectedCountLabel={(count) => `${count} shifts selected`} emptyMessage="No shifts configured" />
               <select id="manager-id-card-status-filter" name="statusFilter" aria-label="Filter by Status" data-testid="manager-id-card-status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="w-full min-h-11 rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary-text font-medium">
                 <option value="All">{tManagerUi('all_status')}</option>
                 {MANAGER_STUDENT_STATUSES.map((status) => (

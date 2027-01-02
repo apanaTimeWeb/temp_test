@@ -20,7 +20,7 @@ import {
   type ManagerDirectoryFilterInput,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
 import { logger } from '@/lib/logger';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -93,6 +93,7 @@ export function useManagerMemberDirectoryPageState(
   const directoryQuery = useQuery({
     queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, listParams),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       let res: Awaited<ReturnType<typeof fetchManagerMembersDirectory>>;
       try { res = await fetchManagerMembersDirectory(listParams); } catch (err) {

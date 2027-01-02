@@ -19,6 +19,7 @@ import { useManagerMembersDirectoryTimeFilter } from '@/app/frontend_manager/man
 import type { ManagerMembersDirectoryRouteQueryProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import { triggerDirectoryCsvDownload } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryCsvExport';
 import { isExpiryWithinDays, resolveDirectoryJoinDateBounds } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -29,7 +30,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [planFilter, setPlanFilter] = useState('all');
-  const [shiftFilter, setShiftFilter] = useState('all');
+  const [shiftFilters, setShiftFilters] = useState<string[]>([]);
   const [genderFilter, setGenderFilter] = useState('all');
   const [expiryFilter, setExpiryFilter] = useState('all');
   const [sortField, setSortField] = useState<MemberSortField | null>(null);
@@ -43,15 +44,16 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     [timeHorizon, customStartDate, customEndDate],
   );
   const serverExpiringWithinDays = expiryFilter === '7days' ? 7 : expiryFilter === '30days' ? 30 : undefined;
+  const serverShiftParam = shiftFilters.length > 0 ? shiftFilters.join(',') : 'all';
   const serverFilters = useMemo(() => ({
     page: page + 1,
     limit: pageSize,
     plan: planFilter,
-    shift: shiftFilter,
+    shift: serverShiftParam,
     gender: genderFilter,
     expiringWithinDays: serverExpiringWithinDays,
     ...joinDateBounds,
-  }), [page, pageSize, planFilter, shiftFilter, genderFilter, serverExpiringWithinDays, joinDateBounds]);
+  }), [page, pageSize, planFilter, serverShiftParam, genderFilter, serverExpiringWithinDays, joinDateBounds]);
 
   const {
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
@@ -60,17 +62,13 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   } = useManagerMemberDirectoryPageState(_routeQuery, serverFilters);
   const editIntent = _routeQuery.view === 'edit';
   const livePlanFilterOptions = useMemo(
-    () => Array.from(new Set([...catalogPlanNames, ...members.map((m) => m.type).filter((v): v is string => Boolean(v && v.trim()))])),
-    [catalogPlanNames, members],
+    () => Array.from(new Set(catalogPlanNames.map((n) => n.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)),
+    [catalogPlanNames],
   );
   const liveShiftFilterOptions = useMemo(() => {
-    const stripTiming = (raw: string) => raw.replace(/\s*\([^)]*\)\s*$/, '').trim();
-    return Array.from(
-      new Set([
-        ...catalogShiftNames.map(stripTiming),
-        ...members.map((m) => (m.shift ? stripTiming(m.shift) : '')),
-      ].filter(Boolean)),
-    );
+    const apiNames = splitIndividualFilterTokens(catalogShiftNames);
+    if (apiNames.length > 0) return apiNames.sort((a, b) => a.localeCompare(b));
+    return splitIndividualFilterTokens(members.map((m) => m.shift)).sort((a, b) => a.localeCompare(b));
   }, [catalogShiftNames, members]);
 
   const { timeFilteredMembers, timeHorizonLabel } = useManagerMembersDirectoryTimeFilter(members, undefined, {
@@ -99,20 +97,21 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
       if (!matches) return false;
     }
     if (planFilter !== 'all' && m.type !== planFilter) return false;
-    if (shiftFilter !== 'all') {
-      const mBase = (m.shift ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-      if (m.shift !== shiftFilter && mBase !== shiftFilter) return false;
+    if (shiftFilters.length > 0) {
+      const memberShiftTokens = splitIndividualFilterTokens([m.shift]).map((s) => s.toLowerCase());
+      const wanted = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
+      if (!memberShiftTokens.some((tok) => wanted.has(tok))) return false;
     }
     if (genderFilter !== 'all' && m.gender !== genderFilter) return false;
     if (expiryFilter === '7days' && !isExpiryWithinDays(m.expiryDate, 7)) return false;
     if (expiryFilter === '30days' && !isExpiryWithinDays(m.expiryDate, 30)) return false;
     return true;
-  }), [timeFilteredMembers, activeTab, debouncedSearchQuery, planFilter, shiftFilter, genderFilter, expiryFilter]);
+  }), [timeFilteredMembers, activeTab, debouncedSearchQuery, planFilter, shiftFilters, genderFilter, expiryFilter]);
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
     planFilter !== 'all' ||
-    shiftFilter !== 'all' ||
+    shiftFilters.length > 0 ||
     genderFilter !== 'all' ||
     expiryFilter !== 'all' ||
     timeHorizon !== 'all' ||
@@ -123,7 +122,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   const handleResetFilters = () => {
     setSearchQuery('');
     setPlanFilter('all');
-    setShiftFilter('all');
+    setShiftFilters([]);
     setGenderFilter('all');
     setExpiryFilter('all');
     setTimeHorizon('all');
@@ -164,7 +163,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         search: debouncedSearchQuery.trim() || undefined,
         status: activeTab === 'Active Members' ? 'ACTIVE' : activeTab === 'Expired Members' ? 'EXPIRED' : activeTab === 'Suspended Members' ? 'SUSPENDED' : undefined,
         plan: planFilter !== 'all' ? planFilter : undefined,
-        shift: shiftFilter !== 'all' ? shiftFilter : undefined,
+        shift: shiftFilters.length > 0 ? shiftFilters.join(',') : undefined,
         gender: genderFilter !== 'all' ? genderFilter : undefined,
         expiringWithinDays,
         ...joinDateBounds,
@@ -242,7 +241,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
               sortedMembers={sortedMembers} paginatedMembers={paginatedMembers} totalRows={totalRows}
               searchQuery={searchQuery} setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
               planFilter={planFilter} setPlanFilter={(val) => { setPlanFilter(val); setPage(0); }}
-              shiftFilter={shiftFilter} setShiftFilter={(val) => { setShiftFilter(val); setPage(0); }}
+              shiftFilters={shiftFilters} setShiftFilters={(vals) => { setShiftFilters(vals); setPage(0); }}
               genderFilter={genderFilter} setGenderFilter={(val) => { setGenderFilter(val); setPage(0); }}
               expiryFilter={expiryFilter} setExpiryFilter={(val) => { setExpiryFilter(val); setPage(0); }}
               hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters}

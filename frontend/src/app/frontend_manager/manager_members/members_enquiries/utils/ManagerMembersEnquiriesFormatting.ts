@@ -39,14 +39,34 @@ export function resolveEnquiriesErrorKey(
 }
 
 /** Extracts safe statusCode/errorCode metadata from an unknown thrown error. */
-export function extractEnquiriesErrorMeta(err: unknown): { statusCode?: number; errorCode?: string } {
+export function extractEnquiriesErrorMeta(err: unknown): { statusCode?: number; errorCode?: string; message?: string } {
   if (typeof err !== 'object' || err === null) return {};
   const rec = err as Record<string, unknown>;
   const statusCode =
     typeof rec.statusCode === 'number' ? rec.statusCode : typeof rec.status === 'number' ? rec.status : undefined;
   const errorCode =
     typeof rec.errorCode === 'string' ? rec.errorCode : typeof rec.code === 'string' ? rec.code : undefined;
-  return { statusCode, errorCode };
+  const message = typeof rec.message === 'string' ? rec.message.trim() : undefined;
+  return { statusCode, errorCode, message };
+}
+
+/** Returns a safe, human-readable backend message when present, otherwise a localized fallback. */
+export function resolveSafeEnquiriesErrorMessage(
+  err: unknown,
+  tErrors: (key: EnquiriesErrorKey) => string,
+  fallback: 'LOAD_FAILED' | 'CREATE_FAILED' | 'UPDATE_FAILED' | 'DELETE_FAILED',
+): string {
+  const meta = extractEnquiriesErrorMeta(err);
+  const msg = meta.message ?? '';
+  const isGenericOrUnsafe =
+    msg.length < 4 ||
+    msg.length > 240 ||
+    /^(CONFLICT|BAD_REQUEST|FORBIDDEN|UNAUTHORIZED|NOT_FOUND|INTERNAL_SERVER_ERROR|SERVICE_UNAVAILABLE|Error)$/i.test(msg) ||
+    /^[A-Z0-9_]+\.[A-Z0-9_.]+$/.test(msg) ||
+    /(SELECT\s+|INSERT\s+|UPDATE\s+|DELETE\s+|DROP\s+|CONSTRAINT|violates|relation\s+"|stack|TypeError:|ReferenceError:|PG|SQL)/i.test(msg) ||
+    (meta.statusCode !== undefined && meta.statusCode >= StatusCodes.INTERNAL_SERVER_ERROR);
+  if (!isGenericOrUnsafe) return msg;
+  return tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, fallback));
 }
 
 /** Typed request error carrying safe HTTP/errorCode metadata without raw server internals. */

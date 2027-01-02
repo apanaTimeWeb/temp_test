@@ -15,6 +15,7 @@ import { useManagerFinanceAutoSuspendData } from '@/app/frontend_manager/manager
 import type { ManagerFinanceAutoSuspendRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendComponentTypes';
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { dispatchBulkSuspendedWhatsApp } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Ban, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -30,7 +31,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [searchQuery, setSearchQuery] = useState('');
-  const [shiftFilter, setShiftFilter] = useState('all');
+  const [shiftFilters, setShiftFilters] = useState<string[]>([]);
   const [overdueFilter, setOverdueFilter] = useState('all');
   const [sortField, setSortField] = useState<SuspendSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -40,21 +41,19 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
     Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day'),
   };
 
+  const shiftOptions = useMemo(() => splitIndividualFilterTokens(suspended.map((s) => s.shift)).sort((a, b) => a.localeCompare(b)), [suspended]);
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const minDays = overdueFilter === 'all' ? 0 : Number(overdueFilter);
+    const wantedShifts = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return suspended.filter((s) => {
-      const matchShift = shiftFilter === 'all' || s.shift.toLowerCase() === shiftFilter.toLowerCase();
+      const rowTokens = splitIndividualFilterTokens([s.shift]).map((t) => t.toLowerCase());
+      const matchShift = wantedShifts.size === 0 || rowTokens.some((tok) => wantedShifts.has(tok));
       const matchOverdue = s.daysOverdue >= minDays;
-      const matchSearch =
-        !q ||
-        s.studentName.toLowerCase().includes(q) ||
-        s.smartId.toLowerCase().includes(q) ||
-        s.seat.toLowerCase().includes(q) ||
-        s.shift.toLowerCase().includes(q);
+      const matchSearch = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q) || s.seat.toLowerCase().includes(q) || s.shift.toLowerCase().includes(q);
       return matchShift && matchOverdue && matchSearch;
     });
-  }, [suspended, searchQuery, shiftFilter, overdueFilter]);
+  }, [suspended, searchQuery, shiftFilters, overdueFilter]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filtered;
@@ -189,15 +188,16 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
 
         <ManagerFinanceAutoSuspendFilterBar
           searchQuery={searchQuery}
-          shiftFilter={shiftFilter}
+          shiftFilters={shiftFilters}
+          shiftOptions={shiftOptions}
           overdueFilter={overdueFilter}
-          hasActiveFilters={Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || overdueFilter !== 'all')}
+          hasActiveFilters={Boolean(searchQuery.trim() !== '' || shiftFilters.length > 0 || overdueFilter !== 'all')}
           filteredCount={filtered.length}
           totalCount={suspended.length}
           onSearchChange={(val) => { setSearchQuery(val); setPage(0); }}
-          onShiftChange={(val) => { setShiftFilter(val); setPage(0); }}
+          onShiftChange={(vals) => { setShiftFilters(vals); setPage(0); }}
           onOverdueChange={(val) => { setOverdueFilter(val); setPage(0); }}
-          onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setOverdueFilter('all'); setPage(0); }}
+          onResetFilters={() => { setSearchQuery(''); setShiftFilters([]); setOverdueFilter('all'); setPage(0); }}
           onBulkWhatsApp={() => {
             if (filtered.length === 0) return;
             const result = dispatchBulkSuspendedWhatsApp(filtered, (s) =>
