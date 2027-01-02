@@ -168,10 +168,11 @@ export async function insertMemberWaiverAndLedger(
   await syncSubscriptionOnWaiverGrant(manager, input.libraryId, member.branchId, member.id, String(input.amountMinor));
 
   await manager.query(
-    `INSERT INTO public.ledger_entries (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, 'FEE_WAIVER_CONCESSION', 'DEBIT', $4::bigint, $5),
-            ($6::uuid, $2::uuid, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $4::bigint, $5)`,
-    [randomUUID(), input.libraryId, randomUUID(), String(input.amountMinor), member.currency, randomUUID()],
+    `INSERT INTO public.ledger_entries
+       (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+     VALUES ($1::uuid, $2::uuid, $7::uuid, 'FEE_WAIVER', $8::uuid, $9::date, $3::uuid, 'FEE_WAIVER_CONCESSION', 'DEBIT', $4::bigint, $5),
+            ($6::uuid, $2::uuid, $7::uuid, 'FEE_WAIVER', $8::uuid, $9::date, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $4::bigint, $5)`,
+    [randomUUID(), input.libraryId, randomUUID(), String(input.amountMinor), member.currency, randomUUID(), member.branchId, inserted.id, formatMemberDateOnly(inserted.granted_date)],
   );
 
   return {

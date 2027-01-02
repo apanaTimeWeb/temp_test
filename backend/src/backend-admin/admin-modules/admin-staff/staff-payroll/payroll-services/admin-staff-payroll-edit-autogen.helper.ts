@@ -172,6 +172,22 @@ export async function executePayrollAutoGenerate(input: PayrollAutoGenerateInput
       skippedCount += 1;
       continue;
     }
+    const attSummary = typeof input.readRepository.getAttendancePayrollSummary === 'function'
+      ? await input.readRepository.getAttendancePayrollSummary(input.manager, input.libraryId, staff.branchId, staff.id, input.payrollMonth, proration.proratedMinor)
+      : null;
+    const lopMinor = attSummary && /^\d+$/.test(attSummary.suggestedLopMinor) ? BigInt(attSummary.suggestedLopMinor) : 0n;
+    const clampedLop = lopMinor > proration.proratedMinor ? proration.proratedMinor : lopMinor;
+    const netMinor = proration.proratedMinor - clampedLop;
+    const attendanceStats: Record<string, number> | null = attSummary
+      ? {
+          totalWorkingDays: proration.activeDays < proration.daysInMonth ? proration.activeDays : attSummary.calendarDaysInMonth,
+          presentDays: attSummary.presentDays + attSummary.lateDays,
+          absentDays: attSummary.absentDays,
+          leavesTaken: attSummary.unpaidLeaveDays + attSummary.approvedPaidLeaveDays,
+        }
+      : proration.activeDays < proration.daysInMonth
+        ? { totalWorkingDays: proration.daysInMonth, presentDays: proration.activeDays }
+        : null;
     const created = await input.writeRepository.createPayroll(input.manager, {
       libraryId: input.libraryId,
       branchId: staff.branchId,
@@ -179,12 +195,12 @@ export async function executePayrollAutoGenerate(input: PayrollAutoGenerateInput
       payrollMonth: input.payrollMonth,
       grossAmountMinor: proration.proratedMinor.toString(),
       allowancesMinor: '0',
-      deductionsMinor: '0',
+      deductionsMinor: clampedLop.toString(),
       advanceSalaryDeductionMinor: '0',
-      netAmountMinor: proration.proratedMinor.toString(),
+      netAmountMinor: netMinor.toString(),
       currency: staff.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY,
       createdBy: input.actor.actorId,
-      attendanceStats: proration.activeDays < proration.daysInMonth ? { totalWorkingDays: proration.daysInMonth, presentDays: proration.activeDays } : null,
+      attendanceStats,
     });
     items.push(created);
   }

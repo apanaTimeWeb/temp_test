@@ -27,6 +27,11 @@ export function unwrapReturningRows<T>(raw: unknown): T[] {
 }
 
 export function sanitizeVerifyError(error: unknown): string {
+  const resp = error && typeof error === 'object' && 'getResponse' in error && typeof (error as { getResponse: () => unknown }).getResponse === 'function'
+    ? (error as { getResponse: () => unknown }).getResponse()
+    : null;
+  const code = resp && typeof resp === 'object' && 'errorCode' in resp ? String((resp as { errorCode?: unknown }).errorCode ?? '').trim() : '';
+  if (ALLOWED_VERIFY_ERRORS.has(code)) return code;
   const msg = error instanceof Error ? error.message.trim() : '';
   return ALLOWED_VERIFY_ERRORS.has(msg) ? msg : 'Backup dump verification failed on disk.';
 }

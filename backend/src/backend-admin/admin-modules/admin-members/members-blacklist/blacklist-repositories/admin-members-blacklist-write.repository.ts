@@ -112,7 +112,8 @@ export async function insertBlacklistAndBlockMember(
       await manager.query(
         `UPDATE public.admin_lockers
             SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_by_staff_id = NULL,
-                allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, seat_number = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+                allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, seat_number = NULL,
+                lost_key_reported = false, lost_key_fine_minor = 0, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
         [input.libraryId, input.memberId, memberBranchScope],
       );

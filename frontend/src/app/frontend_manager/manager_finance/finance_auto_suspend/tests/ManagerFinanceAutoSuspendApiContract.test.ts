@@ -78,7 +78,7 @@ describe('manager_finance_auto_suspend.api contracts', () => {
     const res = await fetchManagerAutoSuspendList();
     expect(res.success).toBe(true);
     if (res.success) {
-      expect(res.data.rows[0].shift).toBe('Full Day');
+      expect(res.data.rows[0].shift).toBe('');
       expect(res.data.rows[0].lastPaymentDate).toBe('2026-10-01');
       expect(res.data.rows[0].daysOverdue).toBe(12);
       expect(res.data.rows[0].status).toBe('ACTIVE');

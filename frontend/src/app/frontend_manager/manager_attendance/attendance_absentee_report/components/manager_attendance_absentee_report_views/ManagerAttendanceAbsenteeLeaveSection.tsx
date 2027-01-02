@@ -38,6 +38,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
   );
   const [leaveDays, setLeaveDays] = useState('');
   const [isAddingLeave, setIsAddingLeave] = useState(false);
+  const [isConfirmingRevoke, setIsConfirmingRevoke] = useState(false);
 
   return (
     <div className="p-3.5 rounded-xl bg-surface-highlight border border-border space-y-2.5">
@@ -47,14 +48,37 @@ export function ManagerAttendanceAbsenteeLeaveSection({
           {tUi('leave_section_title')}
         </span>
         {excused ? (
-          <button
-            type="button"
-            disabled={isUpdating}
-            onClick={() => onRevokeExcused?.(smartId)}
-            className="min-h-11 px-2 text-xs font-semibold text-danger-text hover:underline cursor-pointer disabled:opacity-50"
-          >
-            {tUi('revoke_excused')}
-          </button>
+          isConfirmingRevoke ? (
+            <div role="alertdialog" aria-label="Confirm revoke excused leave" className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={() => setIsConfirmingRevoke(false)}
+                className="min-h-11 px-2.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary cursor-pointer disabled:opacity-50"
+              >
+                {tUi('cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={isUpdating}
+                data-testid="absentee-revoke-confirm-btn"
+                onClick={() => { setIsConfirmingRevoke(false); onRevokeExcused?.(smartId); }}
+                className="min-h-11 px-2.5 rounded-lg bg-danger text-on-danger text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                {tUi('revoke_excused')}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={isUpdating}
+              data-testid="absentee-revoke-trigger-btn"
+              onClick={() => setIsConfirmingRevoke(true)}
+              className="min-h-11 px-2 text-xs font-semibold text-danger-text hover:underline cursor-pointer disabled:opacity-50"
+            >
+              {tUi('revoke_excused')}
+            </button>
+          )
         ) : (
           <button
             type="button"

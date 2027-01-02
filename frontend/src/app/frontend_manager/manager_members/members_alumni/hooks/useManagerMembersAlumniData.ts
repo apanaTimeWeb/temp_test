@@ -16,9 +16,10 @@ import {
   resolveAlumniErrorKey,
   toAlumniCreatePayload,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
 import { toast } from '@/lib/toast';
@@ -68,6 +69,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
   const recordsQuery = useQuery({
     queryKey: [...recordsKey, listParams] as const,
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<AlumniPageResult> => {
       let res: Awaited<ReturnType<typeof fetchManagerAlumniRecords>>;
       try {
@@ -80,7 +82,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
         throw new AlumniRequestError(safeMsg, meta.statusCode, meta.errorCode);
       }
       if (!res.success) {
-        const safeMsg = tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
         logger.warn('Failed to fetch alumni records', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         toast.error(safeMsg, { id: 'alumni-load-error' });
         throw new AlumniRequestError(safeMsg, res.statusCode, res.errorCode);
@@ -108,7 +110,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
       if (!res.success || !res.data || typeof res.data !== 'object') {
         const statusCode = res.success ? undefined : res.statusCode;
         const errorCode = res.success ? 'EMPTY_DATA' : res.errorCode;
-        const safeMsg = tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'CREATE_FAILED'));
+        const safeMsg = resolveSafeApiErrorMessage(!res.success ? res.message : undefined, statusCode, tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'CREATE_FAILED')));
         logger.warn('Failed to create alumni record', { errorCode, statusCode });
         throw new AlumniRequestError(safeMsg, statusCode, errorCode);
       }
@@ -122,7 +124,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     mutationFn: async (id: string) => {
       const res = await deleteManagerAlumniRecord(id, nextAlumniIdempotencyKey(deleteKeyRef, id, createIdempotencyKey));
       if (!res.success) {
-        const safeMsg = tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'DELETE_FAILED'));
+        const safeMsg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveAlumniErrorKey(res.statusCode, res.errorCode, 'DELETE_FAILED')));
         logger.warn('Failed to delete alumni record', { errorCode: res.errorCode, statusCode: res.statusCode });
         throw new AlumniRequestError(safeMsg, res.statusCode, res.errorCode);
       }

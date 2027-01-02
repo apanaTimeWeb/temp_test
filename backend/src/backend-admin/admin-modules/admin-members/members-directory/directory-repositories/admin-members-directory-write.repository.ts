@@ -162,7 +162,7 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
     const priceRows = (await manager.query(
       `SELECT id::text AS id, COALESCE(price_minor, 0)::bigint::text AS price_minor
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND id = ANY($2::uuid[])`,
       [libraryId, cur.plan_id ? [cur.plan_id, patch.planId] : [patch.planId]],
     )) as Array<{ id: string; price_minor: string }>;
     const oldP = cur.plan_id ? BigInt(priceRows.find((r) => r.id === cur.plan_id)?.price_minor ?? '0') : 0n;
@@ -177,7 +177,7 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
   if (patch.shiftId && patch.shiftId !== cur.shift_id) {
     const shPrices = (await manager.query(
       `SELECT id::text AS id, COALESCE(monthly_price_minor, 0)::bigint::text AS price_minor
-         FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+         FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[])`,
       [libraryId, cur.branch_id, cur.shift_id ? [cur.shift_id, patch.shiftId] : [patch.shiftId]],
     )) as Array<{ id: string; price_minor: string }>;
     const oldS = cur.shift_id ? BigInt(shPrices.find((r) => r.id === cur.shift_id)?.price_minor ?? '0') : 0n;
@@ -258,6 +258,29 @@ export async function updateMemberRecord(manager: EntityManager, libraryId: stri
     [libraryId, memberId, patch.name ?? null, patch.phone ?? null, patch.planId ?? null, patch.shiftId ?? null, patch.seatId ?? null, patch.lockerId ?? null, patch.status ?? null, patch.feeStatus ?? null, patch.expiryDate ?? null, patch.category ?? null, patch.department ?? null, branchId ?? null, hasSeat, hasLocker, feeDeltaMinor.toString()],
   )) as MemberSqlRow[];
   if (!rows[0]) return null;
+  if (feeDeltaMinor > 0n) {
+    const entryDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const journalId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, 'FEE_ADJUSTMENT', $4::uuid, $5::date, $6::uuid, 'ACCOUNTS_RECEIVABLE', 'DEBIT', $7::bigint, $8),
+              ($9::uuid, $2::uuid, $3::uuid, 'FEE_ADJUSTMENT', $4::uuid, $5::date, $6::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $7::bigint, $8)`,
+      [randomUUID(), libraryId, cur.branch_id, memberId, entryDate, journalId, feeDeltaMinor.toString(), rows[0].currency || 'INR', randomUUID()],
+    );
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET total_amount_minor = total_amount_minor + $3::bigint,
+              due_amount_minor = due_amount_minor + $3::bigint,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = (
+          SELECT id FROM public.manager_member_subscriptions
+           WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+             AND status::text = 'ACTIVE' AND deleted_at IS NULL
+           ORDER BY end_date DESC, created_at DESC LIMIT 1
+        )`,
+      [libraryId, memberId, feeDeltaMinor.toString(), cur.branch_id],
+    );
+  }
   await syncSubscriptionOnMemberUpdate(manager, libraryId, cur.branch_id, memberId, patch);
   return mapMemberRow(rows[0]);
 }
@@ -277,6 +300,15 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
     }
     const heldRows = (await manager.query(`SELECT id FROM public.admin_security_deposits WHERE library_id = $1::uuid AND member_id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`, [libraryId, memberId])) as Array<{ id: string }>;
     if (heldRows[0]) throw new AdminMembersDirectoryConflictException('Cannot delete member with a held security deposit; settle or refund the deposit first');
+    const unpaidFineRows = (await manager.query(
+      `SELECT id FROM public.manager_fines
+        WHERE library_id = $1::uuid AND member_id = $2::uuid
+          AND status::text IN ('PENDING', 'PARTIAL')
+          AND GREATEST(0, amount_minor - COALESCE(paid_minor, 0) - COALESCE(waived_minor, 0)) > 0
+          AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, memberId],
+    )) as Array<{ id: string }>;
+    if (unpaidFineRows[0]) throw new AdminMembersDirectoryConflictException('Cannot delete member with unpaid fines; collect or waive fines first');
   }
   const rows = extractReturningRows(await manager.query(
     `UPDATE public.admin_members SET deleted_at = clock_timestamp(), seat_id = NULL, locker_id = NULL, updated_at = CURRENT_TIMESTAMP
@@ -300,7 +332,7 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
   if (prevBranchId) {
     await closeActiveSeatHistoryTx(manager, libraryId, prevBranchId, memberId);
   }
-  await manager.query(`UPDATE public.admin_lockers SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
+  await manager.query(`UPDATE public.admin_lockers SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, lost_key_reported = false, lost_key_fine_minor = 0, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
   await manager.query(`UPDATE public.manager_member_subscriptions SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum, deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
   return true;
 }

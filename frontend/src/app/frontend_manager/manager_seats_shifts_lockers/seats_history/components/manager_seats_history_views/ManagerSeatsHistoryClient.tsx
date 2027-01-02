@@ -1,5 +1,8 @@
 'use client';
 
+import { MANAGER_SEATS_HISTORY_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/config/manager_seats_history.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Armchair, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,7 +32,7 @@ export function ManagerSeatsHistoryClient() {
   const tErrors = useTranslations('manager.manager_seat_history.errors');
   const locale = useLocale();
   const [seatFilter, setSeatFilter] = useState('all');
-  const [shiftFilter, setShiftFilter] = useState('all');
+  const [shiftFilters, setShiftFilters] = useState<string[]>([]);
   const [reasonFilter, setReasonFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
@@ -52,15 +55,10 @@ export function ManagerSeatsHistoryClient() {
     dateTo: dateRangeInvalid ? undefined : dateTo || undefined,
   });
   const seatHistoryData: ManagerSeatsHistoryRow[] = historyQuery.data ?? EMPTY_HISTORY;
-  const seatOptions: string[] = Array.from(
-    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.seatNo))
-  ).sort((a, b) => a.localeCompare(b));
-  const shiftOptions: string[] = Array.from(
-    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.shift).filter(Boolean))
-  ).sort((a, b) => a.localeCompare(b));
-  const reasonOptions: string[] = Array.from(
-    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => String(history.reason)).filter((r) => r && r !== 'unknown'))
-  ).sort((a, b) => a.localeCompare(b));
+  const apiShiftNames = useScopedShiftNames(MANAGER_SEATS_HISTORY_API.SHIFTS, 'manager_seats_history', 'manager');
+  const seatOptions: string[] = Array.from(new Set<string>(seatHistoryData.map((h) => h.seatNo))).sort((a, b) => a.localeCompare(b));
+  const shiftOptions: string[] = splitIndividualFilterTokens([...apiShiftNames, ...seatHistoryData.map((h) => h.shift)]).sort((a, b) => a.localeCompare(b));
+  const reasonOptions: string[] = Array.from(new Set<string>(seatHistoryData.map((h) => String(h.reason)).filter((r) => r && r !== 'unknown'))).sort((a, b) => a.localeCompare(b));
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
 
@@ -76,15 +74,17 @@ export function ManagerSeatsHistoryClient() {
     normalizedSearch.length > 0 ||
     Boolean(dateFrom) ||
     Boolean(dateTo) ||
-    shiftFilter !== 'all' ||
+    shiftFilters.length > 0 ||
     reasonFilter !== 'all' ||
     timeHorizon !== 'all' ||
     searchScope !== 'all';
 
   const filtered = useMemo(() => {
+    const wantedShifts = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return seatHistoryData.filter((h: ManagerSeatsHistoryRow) => {
       const matchSeat = seatFilter === 'all' || h.seatNo === seatFilter;
-      const matchShift = shiftFilter === 'all' || h.shift.toLowerCase() === shiftFilter.toLowerCase();
+      const rowTokens = splitIndividualFilterTokens([h.shift]).map((t) => t.toLowerCase());
+      const matchShift = wantedShifts.size === 0 || rowTokens.some((tok) => wantedShifts.has(tok));
       const matchReason = reasonFilter === 'all' || h.reason.toLowerCase() === reasonFilter.toLowerCase();
 
       let matchSearch = true;
@@ -116,7 +116,7 @@ export function ManagerSeatsHistoryClient() {
       const matchTo = !dateTo || !fromIso || (tillIso ? tillIso <= dateTo : fromIso <= dateTo);
       return matchSeat && matchShift && matchReason && matchSearch && matchHorizon && matchFrom && matchTo;
     });
-  }, [seatHistoryData, seatFilter, shiftFilter, reasonFilter, normalizedSearch, searchScope, cutoffDateStr, dateFrom, dateTo, dateRangeInvalid]);
+  }, [seatHistoryData, seatFilter, shiftFilters, reasonFilter, normalizedSearch, searchScope, cutoffDateStr, dateFrom, dateTo, dateRangeInvalid]);
 
   const colDefs: ColDef<ManagerSeatsHistoryRow>[] = useMemo(
     () => buildManagerSeatsHistoryColumns(locale, tManagerUi),
@@ -161,7 +161,7 @@ export function ManagerSeatsHistoryClient() {
 
   const handleResetFilters = () => {
     setSeatFilter('all');
-    setShiftFilter('all');
+    setShiftFilters([]);
     setReasonFilter('all');
     setSearch('');
     setDateFrom('');
@@ -194,8 +194,8 @@ export function ManagerSeatsHistoryClient() {
         seatOptions={seatOptions}
         shiftOptions={shiftOptions}
         reasonOptions={reasonOptions}
-        shiftFilter={shiftFilter}
-        setShiftFilter={setShiftFilter}
+        shiftFilters={shiftFilters}
+        setShiftFilters={setShiftFilters}
         reasonFilter={reasonFilter}
         setReasonFilter={setReasonFilter}
         dateFrom={dateFrom}

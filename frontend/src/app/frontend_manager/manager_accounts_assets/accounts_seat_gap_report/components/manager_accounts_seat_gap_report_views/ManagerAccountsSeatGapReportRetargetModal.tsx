@@ -5,6 +5,7 @@ import { useManagerSeatGapRetargetLeads } from '@/app/frontend_manager/manager_a
 import { useManagerAccountsSeatGapReportDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportDialogA11y';
 import type { GapRow, MatchingLead } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import { buildRetargetWhatsAppMessage, formatSeatGapMinorInr } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { getCurrentUser } from '@/lib/auth';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
@@ -42,17 +43,10 @@ export function ManagerAccountsSeatGapReportRetargetModal({
 
   const matchingLeads = useMemo(() => {
     if (!seat) return leadsSource;
-    const shiftKey = seat.shift.toLowerCase();
+    const seatTokens = new Set(splitIndividualFilterTokens([seat.shift]).map((tok) => tok.toLowerCase()));
     const matches = (lead: MatchingLead) => {
-      const pref = lead.preferredShift.toLowerCase();
-      if (!pref) return false;
-      return (
-        (shiftKey.includes('morning') && pref.includes('morning')) ||
-        (shiftKey.includes('afternoon') && pref.includes('afternoon')) ||
-        (shiftKey.includes('evening') && pref.includes('evening')) ||
-        (shiftKey.includes('full') && pref.includes('full')) ||
-        (shiftKey.includes('night') && pref.includes('night'))
-      );
+      const leadTokens = splitIndividualFilterTokens([lead.preferredShift]).map((tok) => tok.toLowerCase());
+      return leadTokens.some((tok) => seatTokens.has(tok));
     };
     return [...leadsSource].sort((a, b) => Number(matches(b)) - Number(matches(a)));
   }, [leadsSource, seat]);

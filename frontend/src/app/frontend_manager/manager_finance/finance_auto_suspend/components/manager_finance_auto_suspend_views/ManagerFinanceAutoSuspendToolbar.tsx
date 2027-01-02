@@ -1,5 +1,6 @@
 'use client';
 
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
 import { Download, MessageSquare, Printer, QrCode, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
@@ -70,13 +71,14 @@ export function ManagerFinanceAutoSuspendHeader({
 
 interface ManagerFinanceAutoSuspendFilterBarProps {
   searchQuery: string;
-  shiftFilter: string;
+  shiftFilters: string[];
+  shiftOptions?: string[];
   overdueFilter: string;
   hasActiveFilters: boolean;
   filteredCount: number;
   totalCount: number;
   onSearchChange: (val: string) => void;
-  onShiftChange: (val: string) => void;
+  onShiftChange: (vals: string[]) => void;
   onOverdueChange: (val: string) => void;
   onResetFilters: () => void;
   onBulkWhatsApp: () => void;
@@ -84,7 +86,8 @@ interface ManagerFinanceAutoSuspendFilterBarProps {
 
 export function ManagerFinanceAutoSuspendFilterBar({
   searchQuery,
-  shiftFilter,
+  shiftFilters,
+  shiftOptions = [],
   overdueFilter,
   hasActiveFilters,
   filteredCount,
@@ -128,21 +131,20 @@ export function ManagerFinanceAutoSuspendFilterBar({
           )}
         </div>
 
-        <select
-          id={shiftSelectId}
-          name="shiftFilter"
-          aria-label={tManagerUi('aria_filter_shift')}
-          value={shiftFilter}
-          onChange={(e) => onShiftChange(e.target.value)}
-          className="min-h-11 rounded-lg border border-border bg-input px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary cursor-pointer flex-1 sm:flex-initial min-w-[120px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-        >
-          <option value="all">{tManagerUi('all_shifts')}</option>
-          <option value="Morning">{tManagerUi('shift_morning')}</option>
-          <option value="Afternoon">{tManagerUi('shift_afternoon')}</option>
-          <option value="Evening">{tManagerUi('shift_evening')}</option>
-          <option value="Night">{tManagerUi('shift_night')}</option>
-          <option value="Full Day">{tManagerUi('shift_full_day')}</option>
-        </select>
+        <div className="min-w-[160px] flex-1 sm:flex-initial">
+          <MultiSelectDropdown
+            id={shiftSelectId}
+            name="shiftFilter"
+            aria-label={tManagerUi('aria_filter_shift')}
+            data-testid="auto-suspend-shift-multiselect"
+            options={shiftOptions.map((opt) => ({ value: opt, label: opt }))}
+            values={shiftFilters}
+            onChange={onShiftChange}
+            placeholder={tManagerUi('all_shifts')}
+            selectedCountLabel={(count) => `${count} shifts selected`}
+            emptyMessage="No shifts found"
+          />
+        </div>
 
         <select
           id={overdueSelectId}

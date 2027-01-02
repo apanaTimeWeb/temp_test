@@ -44,7 +44,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
       // U31-B02: NEVER fall back to libraryId as branchId!
       const res = await fetchManagerExpensesBranchInfo(sessionScope.branchId);
       if (!res.success) {
-        throw new ExpensesDomainError(res.errorCode, res.statusCode);
+        throw new ExpensesDomainError(res.errorCode, res.statusCode, res.message);
       }
       return res.data;
     },
@@ -56,7 +56,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     queryFn: async () => {
       const res = await fetchManagerExpenseCategories();
       if (!res.success) {
-        throw new ExpensesDomainError(res.errorCode, res.statusCode);
+        throw new ExpensesDomainError(res.errorCode, res.statusCode, res.message);
       }
       return res.data;
     },
@@ -77,7 +77,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
           limit: 100,
         });
         if (!res.success) {
-          throw new ExpensesDomainError(res.errorCode, res.statusCode);
+          throw new ExpensesDomainError(res.errorCode, res.statusCode, res.message);
         }
         items.push(...res.data);
         totalCount = Math.max(totalCount, res.meta?.total ?? items.length);

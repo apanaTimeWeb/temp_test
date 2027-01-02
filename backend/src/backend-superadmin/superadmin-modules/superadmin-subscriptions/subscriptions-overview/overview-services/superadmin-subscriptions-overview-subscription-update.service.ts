@@ -75,6 +75,11 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
       if (!existing) {
         throw new SuperadminSubscriptionsOverviewNotFoundException(subscriptionId);
       }
+      if (existing.status === 'CANCELLED' || existing.status === 'EXPIRED') {
+        throw new SuperadminSubscriptionsOverviewConflictException(
+          `SUBSCRIPTIONS.OVERVIEW.TERMINAL_STATUS:${existing.status}`,
+        );
+      }
       if (
         typeof input.expectedRevision === 'number' &&
         input.expectedRevision !== existing.revision
@@ -86,13 +91,12 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
 
       const nextCycle = input.cycle ? toStorageBillingCycle(input.cycle) : existing.billingCycle;
       const cycleMonthsBig = BigInt(getCycleMonths(nextCycle));
+      const mrrOrCycleChanged = typeof input.mrr === 'number' || Boolean(input.cycle);
       const nextMrrMinor = typeof input.mrr === 'number' ? majorToMinorBigInt(input.mrr) : majorToMinorBigInt(existing.mrr);
       const nextMrr = minorToMajor(nextMrrMinor);
       const nextPlanName = input.plan ?? existing.planName;
       if (
         nextPlanName.trim().toLowerCase() !== existing.planName.trim().toLowerCase() &&
-        existing.status !== 'CANCELLED' &&
-        existing.status !== 'EXPIRED' &&
         this.repository.checkPlanDowngradeQuotasAsync
       ) {
         await this.repository.checkPlanDowngradeQuotasAsync({
@@ -110,7 +114,11 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         billingCycle: nextCycle,
         displayCycle: toDisplayBillingCycle(nextCycle),
         mrr: nextMrr,
-        recurringAmountMinor: isNoMoneyStatus ? null : (nextMrrMinor * cycleMonthsBig).toString(),
+        recurringAmountMinor: isNoMoneyStatus
+          ? null
+          : (!mrrOrCycleChanged && existing.recurringAmountMinor && existing.recurringAmountMinor !== '0')
+            ? existing.recurringAmountMinor
+            : (nextMrrMinor * cycleMonthsBig).toString(),
         currency: isNoMoneyStatus ? null : (existing.currency ?? 'INR'),
         gracePeriodDays: input.gracePeriodDays ?? existing.gracePeriodDays,
         autoRenewal: input.autoRenewal ?? existing.autoRenewal,

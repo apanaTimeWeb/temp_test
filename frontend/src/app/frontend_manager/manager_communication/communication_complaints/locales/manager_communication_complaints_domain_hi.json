@@ -309,7 +309,14 @@
         "aria_reopen": "शिकायत #{id} फिर से खोलें",
         "toast_escalated_hq": "शिकायत #{id} HQ को भेजी गई।",
         "toast_reopened": "शिकायत #{id} फिर से खोली गई।",
-        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} शिकायतें दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; सटीक परिणाम के लिए खोज या फ़िल्टर सीमित करें।"
+        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} शिकायतें दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; सटीक परिणाम के लिए खोज या फ़िल्टर सीमित करें।",
+        "escalate_modal_title": "शिकायत को HQ में एस्केलेट करें?",
+        "escalate_modal_anonymous": "अनाम",
+        "escalate_modal_close_aria": "पुष्टि संवाद बंद करें",
+        "escalate_modal_body": "{title} को सीधे HQ / एडमिन सहायता पर भेजा जाएगा। शाखा पोर्टल से इसे वापस नहीं लिया जा सकता।",
+        "escalate_modal_cancel": "रद्द करें",
+        "escalate_modal_confirm": "एस्केलेट की पुष्टि करें",
+        "escalate_modal_submitting": "एस्केलेट हो रहा है..."
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

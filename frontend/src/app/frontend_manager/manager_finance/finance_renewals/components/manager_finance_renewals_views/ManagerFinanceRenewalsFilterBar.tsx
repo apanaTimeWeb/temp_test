@@ -2,6 +2,7 @@
 
 import { MANAGER_FINANCE_RENEWAL_FILTERS } from '@/app/frontend_manager/manager_finance/finance_renewals/constants/ManagerFinanceRenewalsRenewalConstants';
 import type { FilterType } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsComponentTypes';
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
 import { Search, X } from 'lucide-react';
 import { useId } from 'react';
 
@@ -10,8 +11,8 @@ export interface ManagerFinanceRenewalsFilterBarProps {
   onFilterChange: (filter: string) => void;
   searchQuery: string;
   onSearchQueryChange: (q: string) => void;
-  shiftFilter: string;
-  onShiftFilterChange: (s: string) => void;
+  shiftFilters: string[];
+  onShiftFiltersChange: (s: string[]) => void;
   shiftOptions?: string[];
   planFilter: string;
   onPlanFilterChange: (p: string) => void;
@@ -30,8 +31,8 @@ export default function ManagerFinanceRenewalsFilterBar({
   onFilterChange,
   searchQuery,
   onSearchQueryChange,
-  shiftFilter,
-  onShiftFilterChange,
+  shiftFilters,
+  onShiftFiltersChange,
   shiftOptions = [],
   planFilter,
   onPlanFilterChange,
@@ -89,19 +90,20 @@ export default function ManagerFinanceRenewalsFilterBar({
           )}
         </div>
 
-        <select
-          id="renewals-shift-filter"
-          name="shiftFilter"
-          aria-label="Filter by Shift"
-          value={shiftFilter}
-          onChange={(e) => onShiftFilterChange(e.target.value)}
-          className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
-        >
-          <option value="all">All Shifts</option>
-          {shiftOptions.map((opt) => (
-            <option key={opt} value={opt}>{opt}</option>
-          ))}
-        </select>
+        <div className="min-w-[160px]">
+          <MultiSelectDropdown
+            id="renewals-shift-filter"
+            name="shiftFilter"
+            aria-label="Filter by Shift"
+            data-testid="renewals-shift-multiselect"
+            options={shiftOptions.map((opt) => ({ value: opt, label: opt }))}
+            values={shiftFilters}
+            onChange={onShiftFiltersChange}
+            placeholder="All Shifts"
+            selectedCountLabel={(count) => `${count} shifts selected`}
+            emptyMessage="No shifts configured"
+          />
+        </div>
 
         <select
           id="renewals-plan-filter"

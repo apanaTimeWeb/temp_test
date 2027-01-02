@@ -9,11 +9,21 @@ import { formatRenewalMinorInr } from '@/app/frontend_manager/manager_finance/fi
 import { RotateCcw, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
-function parseMajorToMinorSafe(raw: string): number | null {
+function getCurrencyDecimals(currency?: string | null): number {
+  const c = (currency ?? 'INR').trim().toUpperCase();
+  if (['JPY', 'KRW', 'VND', 'CLP', 'IDR', 'ISK', 'PYG', 'UGX'].includes(c)) return 0;
+  if (['BHD', 'JOD', 'KWD', 'OMR', 'TND'].includes(c)) return 3;
+  return 2;
+}
+
+function parseMajorToMinorSafe(raw: string, currency = 'INR'): number | null {
   const cleaned = raw.trim();
-  if (!/^\d+(?:\.\d{1,2})?$/.test(cleaned)) return null;
+  const dec = getCurrencyDecimals(currency);
+  const re = dec === 0 ? /^\d+$/ : new RegExp(`^\\d+(?:\\.\\d{1,${dec}})?$`);
+  if (!re.test(cleaned)) return null;
   const [whole, frac = ''] = cleaned.split('.');
-  const minor = BigInt(whole) * 100n + BigInt(frac.padEnd(2, '0'));
+  const scale = 10n ** BigInt(dec);
+  const minor = BigInt(whole) * scale + (dec === 0 ? 0n : BigInt(frac.padEnd(dec, '0')));
   return minor > BigInt(Number.MAX_SAFE_INTEGER) ? null : Number(minor);
 }
 
@@ -26,9 +36,11 @@ function computeProRataMinor(monthlyMinor: number, days: number): number {
   return computed > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(computed);
 }
 
-function formatMinorToMajorInput(minor: number): string {
+function formatMinorToMajorInput(minor: number, currency = 'INR'): string {
   if (minor <= 0) return '';
-  return (minor / 100).toFixed(minor % 100 === 0 ? 0 : 2);
+  const dec = getCurrencyDecimals(currency);
+  const scale = 10 ** dec;
+  return (minor / scale).toFixed(dec === 0 || minor % scale === 0 ? 0 : dec);
 }
 
 function getPlanShiftIncompatibilityReason(
@@ -109,7 +121,7 @@ export function ManagerFinanceRenewalsCheckoutModal({
     const defaultMinor = isInitiallyManual
       ? (shiftMonthly > 0 ? computeProRataMinor(shiftMonthly, 30) : (member.due > 0 ? member.due : 0))
       : (member.planPriceMinor && member.planPriceMinor > 0 ? member.planPriceMinor : member.due > 0 ? member.due : 0);
-    setAmountMajor(formatMinorToMajorInput(defaultMinor));
+    setAmountMajor(formatMinorToMajorInput(defaultMinor, member.currency));
     setDiscountMajor('0');
     setCouponCode('');
     setPaymentMode('UPI');
@@ -145,8 +157,8 @@ export function ManagerFinanceRenewalsCheckoutModal({
     : 0;
   const displayCurrency = selectedPlan?.currency || member.currency || '';
   const currencySuffix = displayCurrency ? ` (${displayCurrency})` : '';
-  const amountPaidMinor = parseMajorToMinorSafe(amountMajor) ?? -1;
-  const discountMinor = discountMajor.trim() === '' ? 0 : (parseMajorToMinorSafe(discountMajor) ?? -1);
+  const amountPaidMinor = parseMajorToMinorSafe(amountMajor, displayCurrency || 'INR') ?? -1;
+  const discountMinor = discountMajor.trim() === '' ? 0 : (parseMajorToMinorSafe(discountMajor, displayCurrency || 'INR') ?? -1);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

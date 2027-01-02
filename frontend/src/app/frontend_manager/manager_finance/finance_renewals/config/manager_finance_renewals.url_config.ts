@@ -8,6 +8,7 @@ export const MANAGER_FINANCE_RENEWALS_ROUTES = {
 
 export const MANAGER_FINANCE_RENEWALS_API = {
   LIST: '/api/v1/manager/finance/renewals' as const,
+  SHIFTS: '/api/v1/manager/finance/renewals/shifts' as const,
   RENEW: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/renew` as const,
   SEND_REMINDER: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/reminder` as const,
   RELEASE_SEAT: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/release-seat` as const,

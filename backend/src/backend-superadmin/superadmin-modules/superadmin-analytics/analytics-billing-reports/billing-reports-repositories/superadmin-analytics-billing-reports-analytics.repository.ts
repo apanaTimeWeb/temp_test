@@ -109,7 +109,7 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
                     WHEN 'QUARTERLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 3)
                     ELSE COALESCE(s.recurring_amount_minor, 0)::numeric END), 0)::bigint::text AS mrr_minor
            FROM public.superadmin_saas_subscriptions s
-           LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
+           INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
            LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
            WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL')
              AND UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'

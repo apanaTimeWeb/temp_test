@@ -14,6 +14,7 @@ import { useManagerFinanceSubscriptionsData } from '@/app/frontend_manager/manag
 import { useManagerFinanceSubscriptionFilterOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionFilterOptions';
 import { useManagerSubscriptionsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsUrlFilters';
 import type { ManagerFinanceSubscriptionsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
+import { MultiSelectDropdown, splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { CheckCircle, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -38,7 +39,10 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSubscriptionsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
   const planFilter = urlFilters.plan;
-  const shiftFilter = urlFilters.shift;
+  const shiftFilters = useMemo(
+    () => (urlFilters.shift === 'all' ? [] : urlFilters.shift.split(',').map((s) => s.trim()).filter(Boolean)),
+    [urlFilters.shift],
+  );
   const {
     rows,
     isLoading,
@@ -67,27 +71,32 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
 
   useEffect(() => {
     setPage(0);
-  }, [statusFilter, planFilter, shiftFilter]);
+  }, [statusFilter, planFilter, urlFilters.shift]);
 
   const planOptions = useMemo(
-    () => Array.from(new Set([...apiPlans, ...rows.map((r) => r.plan).filter((p): p is string => Boolean(p && p.trim()))])).sort((a, b) => a.localeCompare(b)),
-    [apiPlans, rows],
+    () => Array.from(new Set(apiPlans.map((p) => p.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)),
+    [apiPlans],
   );
-  const shiftOptions = useMemo(
-    () => Array.from(new Set([...apiShifts, ...rows.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim()))])).sort((a, b) => a.localeCompare(b)),
-    [apiShifts, rows],
-  );
+  const shiftOptions = useMemo(() => {
+    const apiIndividual = splitIndividualFilterTokens(apiShifts);
+    if (apiIndividual.length > 0) return apiIndividual.sort((a, b) => a.localeCompare(b));
+    return splitIndividualFilterTokens(rows.map((r) => r.shift)).sort((a, b) => a.localeCompare(b));
+  }, [apiShifts, rows]);
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const wantedShifts = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return rows.filter((s) => {
       if (statusFilter !== 'all' && s.status !== statusFilter) return false;
       if (planFilter !== 'all' && s.plan !== planFilter) return false;
-      if (shiftFilter !== 'all' && s.shift !== shiftFilter) return false;
+      if (wantedShifts.size > 0) {
+        const rowShiftTokens = splitIndividualFilterTokens([s.shift]).map((t) => t.toLowerCase());
+        if (!rowShiftTokens.some((tok) => wantedShifts.has(tok))) return false;
+      }
       if (!q) return true;
       return s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q) || s.plan.toLowerCase().includes(q) || s.shift.toLowerCase().includes(q);
     });
-  }, [rows, statusFilter, planFilter, shiftFilter, searchQuery]);
+  }, [rows, statusFilter, planFilter, shiftFilters, searchQuery]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filteredRows;
@@ -141,7 +150,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
             status: statusFilter !== 'all' ? statusFilter : undefined,
             search: searchQuery.trim() || undefined,
             plan: planFilter !== 'all' ? planFilter : undefined,
-            shift: shiftFilter !== 'all' ? shiftFilter : undefined,
+            shift: shiftFilters.length > 0 ? shiftFilters.join(',') : undefined,
           }).then((res) => {
             if (res.ok) setActionFeedback(tManagerUi('exported_csv_notice'));
             else if (res.error) setActionFeedback(res.error);
@@ -199,13 +208,10 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
             <option key={plan} value={plan}>{displayPlan(plan)}</option>
           ))}
         </select>
-        <select id={shiftSelectId} name="shiftFilter" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={shiftFilter} onChange={(e) => setUrlFilter('shift', e.target.value)} aria-label={tManagerUi('all_shifts')}>
-          <option value="all">{tManagerUi('all_shifts')}</option>
-          {shiftOptions.map((shift) => (
-            <option key={shift} value={shift}>{shift}</option>
-          ))}
-        </select>
-        {(statusFilter !== 'all' || planFilter !== 'all' || shiftFilter !== 'all' || searchQuery.trim() !== '') && (
+        <div className="min-w-[160px]">
+          <MultiSelectDropdown id={shiftSelectId} name="shiftFilter" aria-label={tManagerUi('all_shifts')} data-testid="subscriptions-shift-multiselect" options={shiftOptions.map((shift) => ({ value: shift, label: shift }))} values={shiftFilters} onChange={(next) => setUrlFilter('shift', next.length > 0 ? next.join(',') : 'all')} placeholder={tManagerUi('all_shifts')} selectedCountLabel={(count) => `${count} shifts selected`} emptyMessage="No shifts configured" />
+        </div>
+        {(statusFilter !== 'all' || planFilter !== 'all' || shiftFilters.length > 0 || searchQuery.trim() !== '') && (
           <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setUrlFilter('plan', 'all'); setUrlFilter('shift', 'all'); setPage(0); }} className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer">
             <X size={12} /> {tManagerUi('reset_filters_label')}
           </button>

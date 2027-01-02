@@ -207,6 +207,7 @@ describe('ManagerNavigationShellService unit suite', () => {
       tenantId: LIB_A,
       branchId: BR_A,
       userId: USER_A,
+      photoUrl: null,
     });
     assert.match(profileRag, /Library: Central Library/);
     assert.equal(profileRag.includes('private@example.com'), false);

@@ -9,6 +9,7 @@ import { downloadServerSubscriptionsCsv } from '@/app/frontend_manager/manager_f
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
@@ -22,7 +23,10 @@ const LIST_PAGE_LIMIT = 100;
 const LIST_MAX_PAGES = 10;
 
 class SubscriptionRequestError extends Error {
-  constructor(public readonly code: SubscriptionsErrorMessageKey) { super(code); this.name = 'SubscriptionRequestError'; }
+  constructor(public readonly code: SubscriptionsErrorMessageKey, public readonly safeMessage?: string) {
+    super(safeMessage || code);
+    this.name = 'SubscriptionRequestError';
+  }
 }
 
 /** Manages live paginated subscriptions fetching, server CSV export, and lifecycle mutations via TanStack Query v5. */
@@ -53,9 +57,10 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
       queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'seats_history'] }),
       queryClient.invalidateQueries({ queryKey: ['manager', 'seats_shifts_lockers', 'lockers_management'] }),
     ]);
-  const fail = (tag: string, code: SubErrorCode, res: { statusCode: number; errorCode: string; requestId: string }): SubscriptionRequestError => {
+  const fail = (tag: string, code: SubErrorCode, res: { statusCode: number; errorCode: string; message?: string; requestId: string }): SubscriptionRequestError => {
     logger.warn(tag, { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-    return new SubscriptionRequestError(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, code));
+    const key = resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, code);
+    return new SubscriptionRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
   };
 
   const query = useQuery({
@@ -87,7 +92,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
       return res.data;
     },
     onSuccess: async () => { renewKeyRef.current = null; await invalidateAll(); },
-    onError: (err) => { toast.error(tErrors(err instanceof SubscriptionRequestError ? err.code : 'RENEW_FAILED'), { id: 'subscriptions-renew-error' }); },
+    onError: (err) => { toast.error(err instanceof SubscriptionRequestError ? (err.safeMessage ?? tErrors(err.code)) : tErrors('RENEW_FAILED'), { id: 'subscriptions-renew-error' }); },
   });
 
   const upgradeMutation = useMutation({
@@ -99,7 +104,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
       return res.data;
     },
     onSuccess: async () => { upgradeKeyRef.current = null; await invalidateAll(); },
-    onError: (err) => { toast.error(tErrors(err instanceof SubscriptionRequestError ? err.code : 'UPGRADE_FAILED'), { id: 'subscriptions-upgrade-error' }); },
+    onError: (err) => { toast.error(err instanceof SubscriptionRequestError ? (err.safeMessage ?? tErrors(err.code)) : tErrors('UPGRADE_FAILED'), { id: 'subscriptions-upgrade-error' }); },
   });
 
   const cancelMutation = useMutation({
@@ -110,7 +115,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
       return res.data;
     },
     onSuccess: async () => { cancelKeyRef.current = null; await invalidateAll(); },
-    onError: (err) => { toast.error(tErrors(err instanceof SubscriptionRequestError ? err.code : 'CANCEL_FAILED'), { id: 'subscriptions-cancel-error' }); },
+    onError: (err) => { toast.error(err instanceof SubscriptionRequestError ? (err.safeMessage ?? tErrors(err.code)) : tErrors('CANCEL_FAILED'), { id: 'subscriptions-cancel-error' }); },
   });
 
   const setRows = useCallback((updater: SetStateAction<SubscriptionListRecord[]>) => {
@@ -120,7 +125,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
   const exportSubscriptionsCsvReport = useCallback(async (params?: { status?: string; search?: string; plan?: string; shift?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerSubscriptionsReport(params);
     if (!res.success) {
-      const msg = tErrors(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
       toast.error(msg, { id: 'subscriptions-export-error' });
       return { ok: false, error: msg };
     }
@@ -132,7 +137,7 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
     rows: query.data ?? EMPTY_ROWS, setRows, exportSubscriptionsCsvReport,
     renewSubscription: renewMutation.mutateAsync, upgradeSubscription: upgradeMutation.mutateAsync, cancelSubscription: cancelMutation.mutateAsync,
     isLoading: query.isPending, isRenewing: renewMutation.isPending, isUpgrading: upgradeMutation.isPending, isCancelling: cancelMutation.isPending,
-    isError: query.isError, error: query.error ? tErrors(query.error instanceof SubscriptionRequestError ? query.error.code : 'LOAD_FAILED') : null,
+    isError: query.isError, error: query.error ? (query.error instanceof SubscriptionRequestError ? (query.error.safeMessage ?? tErrors(query.error.code)) : tErrors('LOAD_FAILED')) : null,
     refetch: query.refetch,
   };
 }

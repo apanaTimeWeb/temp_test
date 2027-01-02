@@ -20,6 +20,9 @@ import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_ma
 import { formatAbsenteeLocalIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
 import { buildSafeWhatsAppUrl, maskAbsenteePhone } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportPhone';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_API } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/config/manager_attendance_absentee_report.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { CheckCircle2, Eye, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -31,24 +34,29 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
   const locale = useLocale();
   const filters = useManagerAttendanceAbsenteeFilters();
   const debouncedSearch = useManagerAttendanceAbsenteeDebounce(filters.searchQuery, MANAGER_ATTENDANCE_ABSENTEE_LIMITS.DEBOUNCE_MS);
+  const shiftFilters = useMemo(
+    () => (filters.shift === 'All' || !filters.shift.trim() ? [] : filters.shift.split(',').map((s) => s.trim()).filter(Boolean)),
+    [filters.shift],
+  );
   const serverFilters = useMemo(() => ({
     ...(filters.threshold !== 'all' ? { minDays: Number(filters.threshold) } : {}),
-    ...(filters.shift !== 'All' ? { shift: filters.shift } : {}),
+    ...(shiftFilters.length > 0 ? { shift: shiftFilters.join(',') } : {}),
     ...(filters.alertStatusFilter !== 'all' ? { alertStatus: filters.alertStatusFilter } : {}),
     ...(filters.leaveStatusFilter !== 'all' ? { leaveStatus: filters.leaveStatusFilter } : {}),
     ...(filters.timeHorizon !== 'all' ? { timeHorizon: filters.timeHorizon } : {}),
     ...(filters.timeHorizon === 'custom' && filters.customStartDate ? { fromDate: filters.customStartDate } : {}),
     ...(filters.timeHorizon === 'custom' && filters.customEndDate ? { toDate: filters.customEndDate } : {}),
     ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
-  }), [filters.threshold, filters.shift, filters.alertStatusFilter, filters.leaveStatusFilter, filters.timeHorizon, filters.customStartDate, filters.customEndDate, debouncedSearch]);
+  }), [filters.threshold, shiftFilters, filters.alertStatusFilter, filters.leaveStatusFilter, filters.timeHorizon, filters.customStartDate, filters.customEndDate, debouncedSearch]);
   const data = useManagerAttendanceAbsenteeReportData(undefined, serverFilters);
+  const apiShiftNames = useScopedShiftNames(MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.SHIFTS, 'manager_absentee_report', 'manager');
   const [knownShifts, setKnownShifts] = useState<string[]>([]);
   useEffect(() => {
     setKnownShifts((prev) => {
-      const next = Array.from(new Set([...prev, ...data.rowsList.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim()))])).sort((a, b) => a.localeCompare(b));
+      const next = splitIndividualFilterTokens([...prev, ...apiShiftNames, ...data.rowsList.map((r) => r.shift)]).sort((a, b) => a.localeCompare(b));
       return next.length === prev.length && next.every((v, i) => v === prev[i]) ? prev : next;
     });
-  }, [data.rowsList]);
+  }, [apiShiftNames, data.rowsList]);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
   const shiftLabels = useMemo<Record<string, string>>(() => ({ Morning: tUi('morning'), Afternoon: tUi('afternoon'), Evening: tUi('evening'), Night: tUi('night'), 'Full Day': tUi('full_day') }), [tUi]);
@@ -98,9 +106,10 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     const thr = filters.threshold === 'all' ? 0 : Number.parseInt(filters.threshold, 10);
+    const wantedShifts = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return timeFilteredRows.filter((r) => {
       if (filters.leaveStatusFilter !== 'on_leave' && !r.excused && r.daysAbsent < thr) return false;
-      if (filters.shift !== 'All' && !r.shift.toLowerCase().includes(filters.shift.toLowerCase())) return false;
+      if (wantedShifts.size > 0 && !splitIndividualFilterTokens([r.shift]).map((t) => t.toLowerCase()).some((t) => wantedShifts.has(t))) return false;
       if (filters.alertStatusFilter === 'notified' && !r.notified) return false;
       if (filters.alertStatusFilter === 'pending' && r.notified) return false;
       if (filters.leaveStatusFilter === 'unexcused_risk' && r.excused) return false;
@@ -113,7 +122,7 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
         r.parentEmail.toLowerCase().includes(q)
       );
     });
-  }, [timeFilteredRows, filters.threshold, filters.shift, filters.alertStatusFilter, filters.leaveStatusFilter, debouncedSearch]);
+  }, [timeFilteredRows, filters.threshold, shiftFilters, filters.alertStatusFilter, filters.leaveStatusFilter, debouncedSearch]);
 
   const critical = filtered.filter((r) => r.daysAbsent >= MANAGER_ATTENDANCE_ABSENTEE_LIMITS.CRITICAL_DAYS && !r.excused);
   const moderate = filtered.filter((r) => r.daysAbsent >= MANAGER_ATTENDANCE_ABSENTEE_LIMITS.MODERATE_DAYS && r.daysAbsent < MANAGER_ATTENDANCE_ABSENTEE_LIMITS.CRITICAL_DAYS && !r.excused);
@@ -185,9 +194,9 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
 
       <ManagerAttendanceAbsenteeSectionErrorBoundary sectionName="toolbar" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
         <ManagerAttendanceAbsenteeToolbar
-          shift={filters.shift}
+          shiftFilters={shiftFilters}
           shiftOptions={knownShifts}
-          onShiftChange={filters.setShift}
+          onShiftFiltersChange={(next) => filters.setShift(next.length > 0 ? next.join(',') : 'All')}
           alertStatusFilter={filters.alertStatusFilter} onAlertStatusChange={filters.setAlertStatusFilter}
           leaveStatusFilter={filters.leaveStatusFilter} onLeaveStatusChange={filters.setLeaveStatusFilter}
           searchQuery={filters.searchQuery} onSearchChange={filters.setSearchQuery}

@@ -91,7 +91,8 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
         const portalScope = record.portalScope ?? 'BOTH';
         await query(
           `UPDATE public.superadmin_features_tenant_overrides_records SET deleted_at = NOW(), updated_at = NOW()
-           WHERE deleted_at IS NULL AND tenant_id = $1 AND COALESCE(branch_id, '') = $2 AND module_id = $3 AND id <> $4 AND portal_scope = $5`,
+           WHERE deleted_at IS NULL AND tenant_id = $1 AND COALESCE(branch_id, '') = $2 AND module_id = $3 AND id <> $4
+             AND (portal_scope = $5 OR portal_scope = 'BOTH' OR $5 = 'BOTH')`,
           [record.tenantId, record.branchId ?? '', record.moduleId, record.id, portalScope],
         );
         const rows = extractReturningRows<{ id?: string }>(await query(

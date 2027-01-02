@@ -231,6 +231,9 @@ export class AdminLockersMatrixService {
           throw new AdminLockersMatrixConflictException('Release locker before marking it under maintenance');
         }
         let resolvedMemberId = dto.allottedMemberId?.toLowerCase();
+        if (dto.status === 'FREE' && resolvedMemberId) {
+          throw new AdminLockersMatrixValidationException('Cannot assign a member while setting locker status to FREE');
+        }
         if (resolvedMemberId && !(await this.repository.memberExists(manager, validLibraryId, existing.branch_id, resolvedMemberId))) {
           throw new AdminLockersMatrixNotFoundException('Member not found in locker branch');
         }

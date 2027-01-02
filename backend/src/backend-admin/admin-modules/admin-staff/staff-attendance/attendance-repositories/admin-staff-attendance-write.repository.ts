@@ -83,6 +83,10 @@ export class AdminStaffAttendanceWriteRepository {
 
   /** Creates a staff leave request with initial PENDING status after overlap guard and server-derived daysCount. */
   async createLeaveRequest(manager: EntityManager, input: CreateLeaveRequestInput): Promise<AdminStaffLeaveRequestDomain> {
+    await manager.query(
+      `SELECT id FROM public.admin_staff WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+      [input.libraryId, input.staffId],
+    );
     const overlap = (await manager.query(
       `SELECT id::text AS id FROM public.admin_staff_leave_requests
         WHERE library_id = $1::uuid AND staff_id = $2::uuid AND deleted_at IS NULL
@@ -138,7 +142,8 @@ export class AdminStaffAttendanceWriteRepository {
            FROM generate_series($4::date, $5::date, '1 day'::interval) AS gs
          ON CONFLICT (library_id, staff_id, attendance_date) WHERE deleted_at IS NULL
          DO UPDATE SET branch_id = EXCLUDED.branch_id, status = 'ON_LEAVE'::public.admin_staff_attendance_status_enum,
-                       regularization_note = EXCLUDED.regularization_note, updated_at = NOW(), revision = public.admin_staff_attendance.revision + 1`,
+                       regularization_note = EXCLUDED.regularization_note, updated_at = NOW(), revision = public.admin_staff_attendance.revision + 1
+         WHERE public.admin_staff_attendance.status NOT IN ('PRESENT'::public.admin_staff_attendance_status_enum, 'LATE'::public.admin_staff_attendance_status_enum)`,
         [libraryId, l.branch_id, l.staff_id, l.from_date, l.to_date, `Approved leave (${l.leave_type})`],
       );
     }

@@ -22,9 +22,9 @@ import {
 import { managerCrmAddEnquirySchema,type ManagerMembersEnquiriesAddEnquiryFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesAddPageRouteProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import {
-  extractEnquiriesErrorMeta,
-  resolveEnquiriesErrorKey,
+  resolveSafeEnquiriesErrorMessage,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -37,6 +37,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   const tErrors = useTranslations('manager.manager_enquiries.errors');
   const sourceLabel = (source: string) => ({ 'Walk-in': tManagerUi('source_walk_in'), WhatsApp: tManagerUi('source_whatsapp'), Referral: tManagerUi('source_referral'), 'Social Media': tManagerUi('source_social_media'), 'Phone Call': tManagerUi('source_phone_call'), 'Google Ads': tManagerUi('source_google_ads'), Instagram: tManagerUi('source_instagram'), Facebook: tManagerUi('source_facebook'), Other: tManagerUi('source_other') } as Record<string, string>)[source] ?? source;
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
+  const [selectedShifts, setSelectedShifts] = useState<string[]>([]);
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
@@ -53,12 +54,33 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
       return res.success && Array.isArray(res.data) ? res.data : [];
     },
   });
-  const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
+  const { register, handleSubmit, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
     defaultValues: { name: '', phone: '', preferredShift: '', source: '', handledBy: '', notes: '' },
   });
+  const shiftSelectOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const items: Array<{ value: string; label: string; subLabel?: string }> = [];
+    for (const sh of shiftsQuery.data ?? []) {
+      const cleanName = sh.name?.trim();
+      if (!cleanName || cleanName.includes('+')) continue;
+      const key = cleanName.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({
+        value: cleanName,
+        label: cleanName,
+        ...(sh.startTime && sh.endTime ? { subLabel: `${sh.startTime.slice(0, 5)}–${sh.endTime.slice(0, 5)}` } : {}),
+      });
+    }
+    return items;
+  }, [shiftsQuery.data]);
+  const handleSelectedShiftsChange = (next: string[]) => {
+    setSelectedShifts(next);
+    setValue('preferredShift', next.join(', '), { shouldDirty: true, shouldValidate: true });
+  };
 
 
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
@@ -74,8 +96,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
       });
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
     } catch (err) {
-      const meta = extractEnquiriesErrorMeta(err);
-      setDraftFeedback(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'CREATE_FAILED')));
+      setDraftFeedback(resolveSafeEnquiriesErrorMessage(err, tErrors, 'CREATE_FAILED'));
     }
   });
   const handleClose = () => {
@@ -144,16 +165,35 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div className="crm-field">
               <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
-              <select id="enq-shift" className="mgr-select w-full" {...register('preferredShift')}>
-                <option value="">-- Select Preferred Shift --</option>
-                {(shiftsQuery.data ?? []).map((sh) => (
-                  <option key={sh.id} value={sh.name}>
-                    {sh.name}{sh.startTime && sh.endTime ? ` (${sh.startTime.slice(0, 5)}–${sh.endTime.slice(0, 5)})` : ''}
-                  </option>
-                ))}
-                <option value="Full Day">Full Day</option>
-                <option value="Flexible / Any">Flexible / Any</option>
-              </select>
+              <MultiSelectDropdown
+                id="enq-shift"
+                name="preferredShift"
+                aria-label={tManagerUi('preferred_shift')}
+                data-testid="manager-enquiry-preferred-shift-multiselect"
+                options={shiftSelectOptions}
+                values={selectedShifts}
+                onChange={handleSelectedShiftsChange}
+                placeholder="Select preferred shift(s)"
+                selectedCountLabel={(count) => `${count} shifts selected`}
+                emptyMessage="No shifts configured"
+              />
+              {selectedShifts.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {selectedShifts.map((shiftName) => (
+                    <span key={shiftName} className="inline-flex items-center gap-1 rounded-full border border-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
+                      <span>{shiftName}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectedShiftsChange(selectedShifts.filter((s) => s !== shiftName))}
+                        aria-label={`Remove ${shiftName}`}
+                        className="rounded-full p-0.5 hover:bg-surface-hover cursor-pointer"
+                      >
+                        <X size={12} aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="crm-field">
               <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>

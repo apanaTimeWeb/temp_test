@@ -13,7 +13,7 @@ export type ManagerDashboardOverviewActionTitle =
   | 'Renewals due'
   | 'New enquiries'
   | 'Payment promises';
-export type ManagerDashboardOverviewShiftLabel = 'Morning' | 'Afternoon' | 'Evening' | 'Night' | 'Full Day';
+export type ManagerDashboardOverviewShiftLabel = 'Morning' | 'Afternoon' | 'Evening' | 'Night' | 'Full Day' | (string & {});
 export type ManagerDashboardOverviewEnquiryStatus = 'New' | 'Visited' | 'Interested' | 'Converted' | 'Lost';
 
 export interface ManagerDashboardOverviewKpiItem {

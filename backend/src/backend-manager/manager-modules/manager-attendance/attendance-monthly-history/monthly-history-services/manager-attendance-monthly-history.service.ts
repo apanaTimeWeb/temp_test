@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { queryActiveBranchShifts, type ActiveBranchShiftItem } from '@/core/utils/branch-shifts.utils.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import {
@@ -86,6 +87,13 @@ export class ManagerAttendanceMonthlyHistoryService {
       throw new ManagerAttendanceMonthlyHistoryValidationException('Invalid input format.');
     }
     throw new ManagerAttendanceMonthlyHistoryTransactionFailedException();
+  }
+
+  async listBranchShifts(libraryId: string | undefined, branchId?: string, actor?: ManagerMonthlyHistoryActorContext): Promise<ApiSuccess<ActiveBranchShiftItem[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(branchId, actor);
+    const ds = this.assertDb();
+    try { return { success: true, message: MANAGER_MONTHLY_HISTORY_MESSAGES.LOADED, data: await queryActiveBranchShifts(ds.manager, validLibraryId, validBranchId), requestId: randomUUID(), statusCode: HttpStatus.OK }; } catch (err) { this.mapError(err); }
   }
 
   /**

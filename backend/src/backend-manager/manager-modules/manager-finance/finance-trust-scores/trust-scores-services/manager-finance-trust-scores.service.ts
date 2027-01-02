@@ -23,6 +23,7 @@ import {
   runTrustOp,
   sanitizeTrustText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores-guard.helper.js';
+import { queryActiveBranchShifts, type ActiveBranchShiftItem } from '@/core/utils/branch-shifts.utils.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
@@ -37,6 +38,13 @@ export class ManagerFinanceTrustScoresService {
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerFinanceTrustScoresRepository,
   ) {}
+
+  async listBranchShifts(libraryId: string | undefined, branchId?: string, actor: ManagerTrustScoreActorContext = {}): Promise<ApiSuccess<ActiveBranchShiftItem[]>> {
+    const validLibraryId = assertTrustUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedTrustBranch(branchId, actor);
+    const ds = assertTrustDb(this.dataSource);
+    return runTrustOp(async () => ({ success: true, message: MANAGER_TRUST_SCORES_MESSAGES.TRUST_SCORES_LISTED, data: await queryActiveBranchShifts(ds.manager, validLibraryId, scopedBranchId), requestId: resolveTrustRequestId(actor), statusCode: HttpStatus.OK }));
+  }
 
   /** Lists member trust scores within tenant and branch scope with canonical PaginationMeta. */
   async listTrustScores(

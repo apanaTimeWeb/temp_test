@@ -78,6 +78,12 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
       if (!existing) {
         throw new SuperadminBillingInvoicesNotFoundException(invoiceId);
       }
+      const existingStatusUpper = String(existing.status ?? '').trim().toUpperCase();
+      if (existingStatusUpper === 'REFUNDED' || existingStatusUpper === 'CANCELLED' || existingStatusUpper === 'VOID') {
+        throw new SuperadminBillingInvoicesConflictException(
+          `BILLING.INVOICES.TERMINAL_STATUS:${existing.status}`,
+        );
+      }
       if (
         typeof input.expectedRevision === 'number' &&
         input.expectedRevision !== existing.revision
@@ -116,6 +122,9 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         nextStatus = subtractAmountsExact(existing.amount, paidAmount) === 0 ? 'Paid' : 'Partially Paid';
       }
       const balanceDue = subtractAmountsExact(existing.amount, paidAmount);
+      if (nextStatus === 'Paid' && toMinorPaise(balanceDue) > 0n) {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.BALANCE_DUE_NOT_ZERO');
+      }
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
       const eventType = isVerifiedOffline

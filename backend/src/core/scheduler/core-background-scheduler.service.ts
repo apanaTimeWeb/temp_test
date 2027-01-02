@@ -270,7 +270,9 @@ export class CoreBackgroundSchedulerService {
     const graceDays = Math.max(0, Number(policy.grace_days_before_suspension ?? 7));
     const retriedRows = (await this.dataSource.query(
       `UPDATE public.superadmin_billing_invoices_records
-          SET retry_count = retry_count + 1, status = 'Overdue', updated_at = NOW()
+          SET retry_count = retry_count + 1,
+              status = CASE WHEN UPPER(COALESCE(status, '')) = 'PARTIALLY PAID' THEN status ELSE 'Overdue' END,
+              updated_at = NOW()
         WHERE deleted_at IS NULL AND UPPER(COALESCE(status, '')) IN ('PENDING', 'FAILED', 'OVERDUE', 'PARTIALLY PAID')
           AND due_date IS NOT NULL AND due_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
           AND SUBSTRING(due_date FROM 1 FOR 10)::date < (TIMEZONE('UTC', $3::timestamptz))::date

@@ -20,6 +20,7 @@ import {
   runHistOp,
   sanitizeHistText,
 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-services/manager-seats-history-guard.helper.js';
+import { queryActiveBranchShifts, type ActiveBranchShiftItem } from '@/core/utils/branch-shifts.utils.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
@@ -35,6 +36,13 @@ export class ManagerSeatsHistoryService {
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerSeatsHistoryRepository,
   ) {}
+
+  async listBranchShifts(libraryId: string | undefined, branchId?: string, actor: ManagerSeatsHistoryActorContext = {}): Promise<ApiSuccess<ActiveBranchShiftItem[]>> {
+    const validLibraryId = assertHistUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedHistBranch(branchId, actor);
+    const ds = assertHistDb(this.dataSource);
+    return runHistOp(async () => ({ success: true, message: MANAGER_SEATS_HISTORY_MESSAGES.LISTED, data: await queryActiveBranchShifts(ds.manager, validLibraryId, scopedBranchId), requestId: resolveHistRequestId(actor), statusCode: HttpStatus.OK }));
+  }
 
   async listHistory(
     libraryId: string | undefined,

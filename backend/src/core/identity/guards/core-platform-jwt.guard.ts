@@ -1,5 +1,5 @@
 // RESPONSIBILITY: NestJS guard for the candidate platform API; never trusts client actor or role fields.
-import {Inject,Injectable,Optional,type CanActivate,type ExecutionContext} from '@nestjs/common';
+import {HttpException,Inject,Injectable,Optional,UnauthorizedException,type CanActivate,type ExecutionContext} from '@nestjs/common';
 import {CoreAuthorizationContextService} from '@/core/authorization/services/core-authorization-context.service.js';
 import type {VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {parseBearer} from '@/core/http/services/core-platform-request.service.js';
@@ -16,11 +16,14 @@ export class CorePlatformJwtGuard implements CanActivate {
   try{
    const token=parseBearer(req.headers.authorization),claims=await this.identity.verifyAccessToken(token);
    const x=claims as {actorId?:unknown;sessionId?:unknown;expiresAtMs?:unknown};
-   if(!uuid(x?.actorId)||!uuid(x?.sessionId)||typeof x.expiresAtMs!=='number'||!Number.isSafeInteger(x.expiresAtMs)||x.expiresAtMs<=Date.now())throw Error('AUTH.TOKEN.INVALID');
+   if(!uuid(x?.actorId)||!uuid(x?.sessionId)||typeof x.expiresAtMs!=='number'||!Number.isSafeInteger(x.expiresAtMs)||x.expiresAtMs<=Date.now())throw new UnauthorizedException('AUTH.TOKEN.INVALID');
    if(this.authContext){
     await this.authContext.authorizeRequest({actorId:x.actorId,sessionId:x.sessionId,role:'SUPERADMIN'});
    }
    return true;
-  }catch{throw Error('AUTH.TOKEN.INVALID');}
+  }catch(err){
+   if(err instanceof HttpException)throw err;
+   throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+  }
  }
 }

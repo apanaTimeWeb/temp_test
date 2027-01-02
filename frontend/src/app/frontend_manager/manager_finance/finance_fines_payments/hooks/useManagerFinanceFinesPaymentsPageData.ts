@@ -10,7 +10,8 @@ import type { PaymentHistoryRow, PendingFineRow } from '@/app/frontend_manager/m
 import { resolveFinesErrorKey } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsFormatting';
 import { buildFinesDashboardKpis, getTimeHorizonLabel, isDateInTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsMetrics';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -38,8 +39,13 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
   const setCustomEndDate = useCallback((d: string) => { setCustomEndDateState(d); setPage(1); }, []);
 
   const resolveError = useCallback(
-    (err: unknown, fallback: 'LOAD_FAILED' | 'WAIVE_FAILED' | 'COLLECT_FAILED'): string =>
-      tErrors(err instanceof FinesPaymentsRequestError ? resolveFinesErrorKey(err.statusCode, err.errorCode, fallback) : fallback),
+    (err: unknown, fallback: 'LOAD_FAILED' | 'WAIVE_FAILED' | 'COLLECT_FAILED'): string => {
+      const mapped = tErrors(err instanceof FinesPaymentsRequestError ? resolveFinesErrorKey(err.statusCode, err.errorCode, fallback) : fallback);
+      if (err instanceof FinesPaymentsRequestError) {
+        return resolveSafeApiErrorMessage(err.message, err.statusCode, mapped);
+      }
+      return mapped;
+    },
     [tErrors],
   );
   const scope = useMemo(() => ({
@@ -59,6 +65,7 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
       fineTypeFilter,
     ] as const,
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const search = tableSearchQuery.trim() || undefined;
       const status = activeTab === 'pending' ? 'PENDING' : activeTab === 'partiallyPaid' ? 'PARTIAL' : activeTab === 'paid' ? 'PAID' : undefined;
@@ -98,6 +105,7 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
   const kpisQuery = useQuery({
     queryKey: [...MANAGER_FINANCE_FINES_PAYMENTS_QUERY_KEYS.list(scope, { status: 'kpis' }), timeHorizon, customStartDate, customEndDate, tableSearchQuery.trim()] as const,
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const kpiRes = await fetchManagerFinesKpis({ timeHorizon, fromDate: customStartDate || undefined, toDate: customEndDate || undefined, search: tableSearchQuery.trim() || undefined });
       if (!kpiRes.success) throw new FinesPaymentsRequestError(kpiRes.statusCode, kpiRes.errorCode || 'LOAD_FAILED');

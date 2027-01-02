@@ -13,7 +13,7 @@ import type {
 
 export const CANONICAL_SUBSCRIPTION_FROM_SQL = `
   public.superadmin_saas_subscriptions s
-  LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
+  INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
   LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
 `.trim();
 

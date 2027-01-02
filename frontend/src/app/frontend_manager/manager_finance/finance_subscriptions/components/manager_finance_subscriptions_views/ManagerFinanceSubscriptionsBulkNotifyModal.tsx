@@ -6,6 +6,7 @@ import {
   type ManagerSubscriptionsBulkNotifyResult,
 } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import { createIdempotencyKey } from '@/lib/api';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -84,7 +85,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
         idempKeyRef.current,
       );
       if (!res.success) {
-        toast.error(tManagerUi('bulk_notify_toast_error', { channel }), { id: 'subs-bulk-notify-error' });
+        toast.error(resolveSafeApiErrorMessage(res.message, res.statusCode, tManagerUi('bulk_notify_toast_error', { channel })), { id: 'subs-bulk-notify-error' });
         return;
       }
       idempKeyRef.current = null;

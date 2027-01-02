@@ -1,10 +1,10 @@
 'use client';
 
 import {
-MANAGER_MEMBERSHIP_TYPE_OPTIONS,
-MANAGER_MEMBERS_GENDER_OPTIONS,
+  MANAGER_MEMBERS_GENDER_OPTIONS,
 } from '@/app/frontend_manager/manager_members/members_directory/constants/ManagerMembersDirectoryConstants';
-import { Download,MessageSquare,RotateCcw,Search,X } from 'lucide-react';
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
+import { Download, MessageSquare, RotateCcw, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface ManagerMembersDirectoryFilterBarProps {
@@ -12,8 +12,8 @@ export interface ManagerMembersDirectoryFilterBarProps {
   setSearchQuery: (val: string) => void;
   planFilter: string;
   setPlanFilter: (val: string) => void;
-  shiftFilter: string;
-  setShiftFilter: (val: string) => void;
+  shiftFilters: string[];
+  setShiftFilters: (vals: string[]) => void;
   genderFilter: string;
   setGenderFilter: (val: string) => void;
   expiryFilter: string;
@@ -33,8 +33,8 @@ export function ManagerMembersDirectoryFilterBar({
   setSearchQuery,
   planFilter,
   setPlanFilter,
-  shiftFilter,
-  setShiftFilter,
+  shiftFilters,
+  setShiftFilters,
   genderFilter,
   setGenderFilter,
   expiryFilter,
@@ -81,45 +81,38 @@ export function ManagerMembersDirectoryFilterBar({
         )}
       </div>
 
-      {/* Plan Filter */}
+      {/* Plan Filter (live API options only — no hardcoded fallback) */}
       <select
         id="manager-members-filter-plan"
         name="planFilter"
         aria-label="Filter by membership plan"
         value={planFilter}
         onChange={(e) => setPlanFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary-text hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
+        className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary-text hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Plans</option>
-        {planOptions && planOptions.length > 0
-          ? planOptions.map((planName) => (
-              <option key={planName} value={planName}>
-                {planName}
-              </option>
-            ))
-          : MANAGER_MEMBERSHIP_TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {tManagerUi(opt.labelKey) || opt.value}
-              </option>
-            ))}
-      </select>
-
-      {/* Shift Filter */}
-      <select
-        id="manager-members-filter-shift"
-        name="shiftFilter"
-        aria-label="Filter by shift"
-        value={shiftFilter}
-        onChange={(e) => setShiftFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary-text hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
-      >
-        <option value="all">All Shifts</option>
-        {resolvedShiftOptions.map((shiftName) => (
-          <option key={shiftName} value={shiftName}>
-            {shiftName}
+        {(planOptions ?? []).map((planName) => (
+          <option key={planName} value={planName}>
+            {planName}
           </option>
         ))}
       </select>
+
+      {/* Shift Filter (multi-select individual shifts) */}
+      <div className="w-full sm:w-auto sm:min-w-[170px]">
+        <MultiSelectDropdown
+          id="manager-members-filter-shift"
+          name="shiftFilter"
+          aria-label="Filter by shift"
+          data-testid="manager-members-shift-multiselect"
+          options={resolvedShiftOptions.map((shiftName) => ({ value: shiftName, label: shiftName }))}
+          values={shiftFilters}
+          onChange={setShiftFilters}
+          placeholder="All Shifts"
+          selectedCountLabel={(count) => `${count} shifts selected`}
+          emptyMessage="No shifts configured"
+        />
+      </div>
 
       {/* Gender Filter */}
       <select

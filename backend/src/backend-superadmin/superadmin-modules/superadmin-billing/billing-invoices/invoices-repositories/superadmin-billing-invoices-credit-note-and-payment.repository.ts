@@ -141,8 +141,8 @@ export class SuperadminBillingInvoicesCreditNoteAndPaymentRepository {
         if (!isPaidOrPartial && params.creditAmountMinor > balanceMinor) {
           throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.CREDIT_EXCEEDS_BALANCE_DUE');
         }
-        const refundThreshold = paidMinor > 0n ? paidMinor : invoiceCapMinor;
-        if (isPaidOrPartial && existingCreditedMinor + params.creditAmountMinor >= refundThreshold) {
+        const refundThreshold = invoiceCapMinor > 0n ? invoiceCapMinor : paidMinor;
+        if (isPaidOrPartial && toMinorPaise(Number(record.balanceDue)) <= 0n && existingCreditedMinor + params.creditAmountMinor >= refundThreshold) {
           effectiveStatus = 'Refunded';
         }
 

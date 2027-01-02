@@ -1,5 +1,6 @@
 'use client';
 
+import ManagerFinanceAutoSuspendConfirmModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendConfirmModal';
 import ManagerFinanceAutoSuspendKioskModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKioskModal';
 import ManagerFinanceAutoSuspendKpiGrid from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKpiGrid';
 import { ManagerFinanceAutoSuspendLoadingState } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/ManagerFinanceAutoSuspendLoadingState';
@@ -15,6 +16,9 @@ import { useManagerFinanceAutoSuspendData } from '@/app/frontend_manager/manager
 import type { ManagerFinanceAutoSuspendRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendComponentTypes';
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { dispatchBulkSuspendedWhatsApp } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
+import { MANAGER_FINANCE_AUTO_SUSPEND_API } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/config/manager_finance_auto_suspend.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Ban, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -24,13 +28,14 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
   const { config, suspended, restoreStudent, suspendStudent, exportAutoSuspendCsvReport, isLoading, isRestoring, isSuspending, error, refetch } = useManagerFinanceAutoSuspendData();
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ mode: 'suspend' | 'reinstate'; student: SuspendedStudent } | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<string, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
   const [kioskInitialStudent, setKioskInitialStudent] = useState<SuspendedStudent | null>(null);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [searchQuery, setSearchQuery] = useState('');
-  const [shiftFilter, setShiftFilter] = useState('all');
+  const [shiftFilters, setShiftFilters] = useState<string[]>([]);
   const [overdueFilter, setOverdueFilter] = useState('all');
   const [sortField, setSortField] = useState<SuspendSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -40,21 +45,20 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
     Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day'),
   };
 
+  const apiShiftNames = useScopedShiftNames(MANAGER_FINANCE_AUTO_SUSPEND_API.SHIFTS, 'manager_auto_suspend', 'manager');
+  const shiftOptions = useMemo(() => splitIndividualFilterTokens([...apiShiftNames, ...suspended.map((s) => s.shift)]).sort((a, b) => a.localeCompare(b)), [apiShiftNames, suspended]);
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const minDays = overdueFilter === 'all' ? 0 : Number(overdueFilter);
+    const wantedShifts = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return suspended.filter((s) => {
-      const matchShift = shiftFilter === 'all' || s.shift.toLowerCase() === shiftFilter.toLowerCase();
+      const rowTokens = splitIndividualFilterTokens([s.shift]).map((t) => t.toLowerCase());
+      const matchShift = wantedShifts.size === 0 || rowTokens.some((tok) => wantedShifts.has(tok));
       const matchOverdue = s.daysOverdue >= minDays;
-      const matchSearch =
-        !q ||
-        s.studentName.toLowerCase().includes(q) ||
-        s.smartId.toLowerCase().includes(q) ||
-        s.seat.toLowerCase().includes(q) ||
-        s.shift.toLowerCase().includes(q);
+      const matchSearch = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q) || s.seat.toLowerCase().includes(q) || s.shift.toLowerCase().includes(q);
       return matchShift && matchOverdue && matchSearch;
     });
-  }, [suspended, searchQuery, shiftFilter, overdueFilter]);
+  }, [suspended, searchQuery, shiftFilters, overdueFilter]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filtered;
@@ -74,9 +78,13 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
-  if (isLoading && suspended.length === 0) {
-    return <ManagerFinanceAutoSuspendLoadingState />;
-  }
+  const handleBulkWa = () => {
+    if (filtered.length === 0) return;
+    const result = dispatchBulkSuspendedWhatsApp(filtered, (s) => tManagerUi('wa_notice_body', { name: s.studentName, smartId: s.smartId, seat: s.seat, shift: shiftLabels[s.shift] ?? s.shift, days: s.daysOverdue }));
+    if (!result.opened) { toast.error((result.blockedCount ?? 0) > 0 ? `Browser blocked ${result.blockedCount} WhatsApp tab(s). Please allow popups.` : tManagerUi('toast_wa_no_valid_phone'), { id: 'autosuspend-bulk-wa-error' }); return; }
+    toast.success(`Opened ${result.openedCount ?? 0} of ${result.reachableCount ?? 0} WhatsApp reminder(s)${(result.blockedCount ?? 0) > 0 ? ` (${result.blockedCount} blocked by browser)` : ''}${result.skippedNoPhone > 0 ? ` (${result.skippedNoPhone} skipped — no phone)` : ''}.`, { id: 'autosuspend-bulk-wa-success' });
+  };
+  if (isLoading && suspended.length === 0) return <ManagerFinanceAutoSuspendLoadingState />;
 
   return (
     <div
@@ -189,36 +197,17 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
 
         <ManagerFinanceAutoSuspendFilterBar
           searchQuery={searchQuery}
-          shiftFilter={shiftFilter}
+          shiftFilters={shiftFilters}
+          shiftOptions={shiftOptions}
           overdueFilter={overdueFilter}
-          hasActiveFilters={Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || overdueFilter !== 'all')}
+          hasActiveFilters={Boolean(searchQuery.trim() !== '' || shiftFilters.length > 0 || overdueFilter !== 'all')}
           filteredCount={filtered.length}
           totalCount={suspended.length}
           onSearchChange={(val) => { setSearchQuery(val); setPage(0); }}
-          onShiftChange={(val) => { setShiftFilter(val); setPage(0); }}
+          onShiftChange={(vals) => { setShiftFilters(vals); setPage(0); }}
           onOverdueChange={(val) => { setOverdueFilter(val); setPage(0); }}
-          onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setOverdueFilter('all'); setPage(0); }}
-          onBulkWhatsApp={() => {
-            if (filtered.length === 0) return;
-            const result = dispatchBulkSuspendedWhatsApp(filtered, (s) =>
-              tManagerUi('wa_notice_body', {
-                name: s.studentName, smartId: s.smartId, seat: s.seat,
-                shift: shiftLabels[s.shift] ?? s.shift, days: s.daysOverdue,
-              }),
-            );
-            if (!result.opened) {
-              toast.error(
-                (result.blockedCount ?? 0) > 0
-                  ? `Browser blocked ${result.blockedCount} WhatsApp tab(s). Please allow popups.`
-                  : tManagerUi('toast_wa_no_valid_phone'),
-                { id: 'autosuspend-bulk-wa-error' },
-              );
-              return;
-            }
-            const suffix = (result.blockedCount ?? 0) > 0 ? ` (${result.blockedCount} blocked by browser)` : '';
-            const skipped = result.skippedNoPhone > 0 ? ` (${result.skippedNoPhone} skipped — no phone)` : '';
-            toast.success(`Opened ${result.openedCount ?? 0} of ${result.reachableCount ?? 0} WhatsApp reminder(s)${suffix}${skipped}.`, { id: 'autosuspend-bulk-wa-success' });
-          }}
+          onResetFilters={() => { setSearchQuery(''); setShiftFilters([]); setOverdueFilter('all'); setPage(0); }}
+          onBulkWhatsApp={handleBulkWa}
         />
 
         <div className="overflow-x-auto scrollbar-thin">
@@ -246,12 +235,8 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             onPrevPage={() => setPage((c) => Math.max(0, c - 1))}
             onNextPage={() => setPage((c) => Math.min(pageCount - 1, c + 1))}
             onSendReminder={setSelectedWhatsAppStudent}
-            onRestoreStudent={async (student) => {
-              await restoreStudent(student);
-            }}
-            onSuspendStudent={async (student) => {
-              await suspendStudent(student);
-            }}
+            onRestoreStudent={(student) => setConfirmTarget({ mode: 'reinstate', student })}
+            onSuspendStudent={(student) => setConfirmTarget({ mode: 'suspend', student })}
             isMutating={isRestoring || isSuspending}
             onTestKioskScan={(s) => {
               setKioskInitialStudent(s);
@@ -287,11 +272,17 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         }
       />
 
-      <ManagerFinanceAutoSuspendKioskModal
-        isOpen={isKioskModalOpen}
-        onClose={() => setIsKioskModalOpen(false)}
-        suspendedStudents={suspended}
-        initialStudent={kioskInitialStudent}
+      <ManagerFinanceAutoSuspendKioskModal isOpen={isKioskModalOpen} onClose={() => setIsKioskModalOpen(false)} suspendedStudents={suspended} initialStudent={kioskInitialStudent} />
+      <ManagerFinanceAutoSuspendConfirmModal
+        target={confirmTarget}
+        releaseSeatOnSuspend={Boolean(config?.releaseSeatOnSuspend)}
+        isSubmitting={isRestoring || isSuspending}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={() => {
+          if (!confirmTarget) return;
+          const run = confirmTarget.mode === 'suspend' ? suspendStudent(confirmTarget.student) : restoreStudent(confirmTarget.student);
+          void run.finally(() => setConfirmTarget(null));
+        }}
       />
     </div>
   );

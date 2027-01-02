@@ -16,7 +16,7 @@ import {
   type AssetRegisterErrorKey,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterErrorHelpers';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -66,6 +66,7 @@ export function useManagerAssetsRegisterData(libraryId?: string, filters?: UseMa
     queryKey: hasFilters
       ? ([...MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedList(scope), normalizedFilters] as const)
       : MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedList(scope),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const pageSize = 100;
       const maxPages = 20;

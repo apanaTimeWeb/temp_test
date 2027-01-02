@@ -5,7 +5,10 @@ import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerFinanceCollectFeeConflictException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import {
+  ManagerFinanceCollectFeeConflictException,
+  ManagerFinanceCollectFeeValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 import {
   bigIntMinorToSafeNumber,
   computeCouponCreditMinor,
@@ -97,6 +100,22 @@ export class ManagerFinanceCollectFeeRepository {
     const effectiveDueCreditBig = isPartial && prevDueBig === 0n
       ? (rawCouponCreditBig > targetBig ? targetBig : rawCouponCreditBig)
       : couponCreditBig;
+    const redeemedCouponId = !isFineOnly && coupon && effectiveDueCreditBig > 0n ? coupon.couponId : null;
+    if (!isFineOnly && coupon && effectiveDueCreditBig <= 0n) {
+      throw new ManagerFinanceCollectFeeValidationException('Coupon provides no applicable discount for this payment');
+    }
+    if (redeemedCouponId) {
+      const cUpdRaw = await manager.query(
+        `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND (max_uses IS NULL OR max_uses <= 0 OR used_count < max_uses) AND deleted_at IS NULL
+          RETURNING id::text AS id`,
+        [libraryId, redeemedCouponId],
+      );
+      const cUpdRows = Array.isArray(cUpdRaw) && Array.isArray(cUpdRaw[0]) ? cUpdRaw[0] : cUpdRaw;
+      if (!Array.isArray(cUpdRows) || cUpdRows.length === 0) {
+        throw new ManagerFinanceCollectFeeConflictException('Selected coupon has reached its maximum usage limit');
+      }
+    }
     const nextDueBig = targetBig > amountBig + effectiveDueCreditBig ? targetBig - (amountBig + effectiveDueCreditBig) : 0n;
     const nextFeeStatus = nextDueBig === 0n ? 'PAID' : 'DUE';
 
@@ -115,7 +134,7 @@ export class ManagerFinanceCollectFeeRepository {
       `INSERT INTO public.admin_payments (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark, plan_name, shift_name, period_start, period_end, line_items)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, $9::bigint, $10, $11::public.admin_payments_mode_enum, $12, $13, 'PAID'::public.admin_payments_status_enum, $14, $15, $16, $17::date, $18::date, $19::jsonb)`,
       [
-        paymentId, libraryId, member.branch_id, receiptNumber, member.id, coupon?.couponId ?? null, input.businessDate,
+        paymentId, libraryId, member.branch_id, receiptNumber, member.id, redeemedCouponId, input.businessDate,
         amountBig.toString(), lateFeeBig.toString(), currency, input.mode, input.txnId ?? null, input.receivedBy, enrichedRemark,
         member.plan_name ?? null, member.shift_name ?? null, computedPeriodStart, computedPeriodEnd,
         input.compositeItems?.length ? JSON.stringify(input.compositeItems) : null,

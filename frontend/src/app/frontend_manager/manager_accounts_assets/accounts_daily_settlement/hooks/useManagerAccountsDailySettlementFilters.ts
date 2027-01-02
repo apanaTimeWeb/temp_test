@@ -55,7 +55,11 @@ export function useManagerAccountsDailySettlementFilters() {
   );
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || 'all');
-  const [shiftFilter, setShiftFilter] = useState(() => searchParams.get('shift') || 'all');
+  const [shiftFilters, setShiftFilters] = useState<string[]>(() => {
+    const raw = searchParams.get('shift') || '';
+    if (!raw || raw.toLowerCase() === 'all') return [];
+    return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  });
 
   const debouncedSearch = useManagerAccountsDailySettlementDebounce(searchQuery);
 
@@ -67,7 +71,7 @@ export function useManagerAccountsDailySettlementFilters() {
     else next.delete('date');
     if (statusFilter !== 'all') next.set('status', statusFilter);
     else next.delete('status');
-    if (shiftFilter !== 'all') next.set('shift', shiftFilter);
+    if (shiftFilters.length > 0) next.set('shift', shiftFilters.join(','));
     else next.delete('shift');
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim());
     else next.delete('q');
@@ -75,7 +79,7 @@ export function useManagerAccountsDailySettlementFilters() {
     if (nextQuery !== searchParams.toString()) {
       router.replace(`${pathname}${nextQuery ? `?${nextQuery}` : ''}`, { scroll: false });
     }
-  }, [timeHorizon, settlementDate, statusFilter, shiftFilter, debouncedSearch, pathname, router, searchParams]);
+  }, [timeHorizon, settlementDate, statusFilter, shiftFilters, debouncedSearch, pathname, router, searchParams]);
 
   const queryDate = useMemo(() => {
     if (timeHorizon === 'all' || timeHorizon === 'this_week' || timeHorizon === 'this_month') return '';
@@ -88,12 +92,12 @@ export function useManagerAccountsDailySettlementFilters() {
     return settlementDate;
   }, [timeHorizon, settlementDate]);
 
-  const hasActiveFilters = searchQuery.trim() !== '' || statusFilter !== 'all' || shiftFilter !== 'all';
+  const hasActiveFilters = searchQuery.trim() !== '' || statusFilter !== 'all' || shiftFilters.length > 0;
 
   const resetFilters = useCallback(() => {
     setSearchQuery('');
     setStatusFilter('all');
-    setShiftFilter('all');
+    setShiftFilters([]);
   }, []);
 
   return {
@@ -106,8 +110,8 @@ export function useManagerAccountsDailySettlementFilters() {
     debouncedSearch,
     statusFilter,
     setStatusFilter,
-    shiftFilter,
-    setShiftFilter,
+    shiftFilters,
+    setShiftFilters,
     queryDate,
     hasActiveFilters,
     resetFilters,

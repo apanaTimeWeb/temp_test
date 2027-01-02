@@ -46,6 +46,10 @@ export function useManagerReports(
     queryFn: () => fetchManagerReports(params),
     staleTime: REPORTS_STALE_TIME_MS,
     enabled: scope?.enabled ?? true,
+    placeholderData: (prev, prevQuery) => {
+      const pk = prevQuery?.queryKey;
+      return pk && pk[1] === tenantScope.tenantId && pk[2] === (tenantScope.branchId ?? 'all') && pk[3] === (tenantScope.userId ?? 'anon') ? prev : undefined;
+    },
     retry: (failureCount, error) =>
       !(error instanceof ManagerDashboardReportsContractBlockedError) && failureCount < MAX_RETRY_COUNT,
   });

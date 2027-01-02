@@ -80,6 +80,7 @@ export class PublicAuthSignInReadRepository {
        FROM public.user_login_attempts
        WHERE user_id = $1::uuid
          AND status = 'FAILED'
+         AND (failure_reason IS NULL OR failure_reason IN ('INVALID_CREDENTIALS', 'MFA_INVALID_TOTP', 'MFA_INVALID_RECOVERY_CODE'))
          AND occurred_at >= clock_timestamp() - ($2::int * interval '1 minute')`,
       [userId, windowMinutes],
     )) as Array<{ failed_count: number | string }>;
@@ -284,7 +285,7 @@ export class PublicAuthSignInReadRepository {
   /** Reads authoritative platform MFA policy (`superadmin_security_mfa_policy_records`); fail-open (`null`) on PG 42P01 or empty. */
   async findPlatformMfaPolicy(
     manager: EntityManager,
-  ): Promise<{ enabled: boolean; enforceSuperadminsOnly: boolean; requireForAdmins: boolean | null } | null> {
+  ): Promise<{ enabled: boolean; enforceSuperadminsOnly: boolean; requireForAdmins: boolean; requireForSuperadmins: boolean } | null> {
     try {
       const rows = (await manager.query(
         `SELECT enabled, enforced_for_superadmin, enforced_for_library_admin
@@ -298,6 +299,7 @@ export class PublicAuthSignInReadRepository {
         enabled: Boolean(row.enabled),
         enforceSuperadminsOnly: Boolean(row.enforced_for_superadmin) && !Boolean(row.enforced_for_library_admin),
         requireForAdmins: Boolean(row.enforced_for_library_admin),
+        requireForSuperadmins: Boolean(row.enforced_for_superadmin),
       };
     } catch (err) {
       const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;

@@ -19,7 +19,7 @@ import {
   mapLiveStudents,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyMapping';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
@@ -51,6 +51,7 @@ export function useManagerAttendanceDailyData(
   const rosterQuery = useQuery({
     queryKey: rosterKey,
     staleTime: 20_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<DailyRosterResult> => {
       const res = await fetchAllManagerDailyAttendancePages(
         date,

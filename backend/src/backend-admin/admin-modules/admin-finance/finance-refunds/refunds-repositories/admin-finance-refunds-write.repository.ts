@@ -182,7 +182,7 @@ export async function updateRefundRecordAndLedger(
 
     if (settled.security_deposit_id) {
       const depPostedRows = (await manager.query(
-        `SELECT COALESCE(SUM(CASE WHEN account_id = 'DEPOSIT_FORFEIT_INCOME' AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_forfeit_minor,
+        `SELECT COALESCE(SUM(CASE WHEN account_id IN ('DEPOSIT_FORFEIT_INCOME', 'LOST_KEY_INCOME') AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_forfeit_minor,
                 COALESCE(SUM(CASE WHEN account_id = 'SECURITY_DEPOSIT_LIABILITY' AND direction = 'DEBIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_liability_debit_minor
            FROM public.ledger_entries
           WHERE library_id = $1::uuid AND source_type = 'SECURITY_DEPOSIT' AND source_id = $2::uuid`,
@@ -280,6 +280,9 @@ export async function updateRefundRecordAndLedger(
           RETURNING id::text AS id, status::text AS status, coupon_id::text AS coupon_id, period_start::text AS period_start, period_end::text AS period_end`,
         [libraryId, settled.payment_id, totalRefMinor.toString(), settled.branch_id],
       )) as Array<{ id: string; status?: string; coupon_id?: string | null; period_start?: string | null; period_end?: string | null }>;
+      if (updatedPay.length !== 1) {
+        throw new AdminFinanceRefundsConflictException('Linked payment is already reversed or refunded.');
+      }
       const isFullRefund = updatedPay[0]?.status === 'REFUNDED';
       if (isFullRefund && updatedPay[0]?.coupon_id) {
         await manager.query(
@@ -287,6 +290,24 @@ export async function updateRefundRecordAndLedger(
             WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
           [libraryId, updatedPay[0].coupon_id],
         );
+        const origDiscLines = (await manager.query(
+          `SELECT account_id, direction, amount_minor_units::text AS amount_minor_units, currency
+             FROM public.ledger_entries
+            WHERE library_id = $1::uuid AND source_type = 'PAYMENT_DISCOUNT' AND source_id = $2::uuid`,
+          [libraryId, settled.payment_id],
+        )) as Array<{ account_id: string; direction: string; amount_minor_units: string; currency: string }>;
+        if (origDiscLines.length > 0) {
+          const revDiscJournalId = randomUUID();
+          for (const line of origDiscLines) {
+            const revDir = line.direction === 'DEBIT' ? 'CREDIT' : 'DEBIT';
+            await manager.query(
+              `INSERT INTO public.ledger_entries
+                 (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+               VALUES ($1::uuid, $2::uuid, $3::uuid, 'PAYMENT_DISCOUNT_REVERSAL', $4::uuid, $5::date, $6::uuid, $7, $8, $9::bigint, $10)`,
+              [randomUUID(), libraryId, settled.branch_id, settled.payment_id, entryDate, revDiscJournalId, line.account_id, revDir, line.amount_minor_units, line.currency],
+            );
+          }
+        }
       }
       // FIN-02: Only cancel the matching active subscription on FULL refund (not partial goodwill refunds).
       if (isFullRefund && updatedPay[0]?.period_start && updatedPay[0]?.period_end) {

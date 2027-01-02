@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { queryActiveBranchShifts, type ActiveBranchShiftItem } from '@/core/utils/branch-shifts.utils.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import {
@@ -93,6 +94,13 @@ export class ManagerAccountingSeatGapReportService {
       throw new ManagerAccountingSeatGapValidationException('Invalid UUID, value length, or reference.');
     }
     throw new ManagerAccountingSeatGapTransactionFailedException();
+  }
+
+  async listBranchShifts(libraryId?: string, branchId?: string, actor?: ManagerSeatGapActorContext): Promise<ApiSuccess<ActiveBranchShiftItem[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(branchId, actor);
+    const ds = this.assertDb();
+    try { return { success: true, message: MANAGER_SEAT_GAP_MESSAGES.REPORT_LOADED, data: await queryActiveBranchShifts(ds.manager, validLibraryId, validBranchId), requestId: randomUUID(), statusCode: HttpStatus.OK }; } catch (err) { this.mapError(err); }
   }
 
   /**

@@ -17,7 +17,7 @@ import {
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Check, CheckCircle2, Coins, Copy, Loader2, Printer, Receipt, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export { DENOMINATIONS };
 export type { DenominationCounts };
@@ -34,8 +34,6 @@ export interface ManagerAccountsDailySettlementDenominationAndHandoverModalProps
   onConfirmSettlement?: (data: HandoverConfirmationData) => Promise<boolean | void> | boolean | void;
 }
 
-const FALLBACK_SHIFTS = ['Morning', 'Afternoon', 'Evening', 'Full Day'] as const;
-
 export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
   isOpen,
   onClose,
@@ -50,15 +48,15 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
   const locale = useLocale();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const dateInputRef = useRef<HTMLInputElement | null>(null);
-  const shiftChoices = availableShifts && availableShifts.length > 0 ? availableShifts : FALLBACK_SHIFTS;
+  const shiftChoices = useMemo(() => (availableShifts && availableShifts.length > 0 ? availableShifts : []), [availableShifts]);
   const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-  const [selectedShift, setSelectedShift] = useState<string>(entry?.shift || shiftChoices[0] || 'Morning');
+  const [selectedShift, setSelectedShift] = useState<string>(entry?.shift || shiftChoices[0] || '');
   const [selectedDate, setSelectedDate] = useState<string>(entry?.settlementDate || defaultSettlementDate || todayIst);
   const [dateError, setDateError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    setSelectedShift(entry?.shift || shiftChoices[0] || 'Morning');
+    setSelectedShift(entry?.shift || shiftChoices[0] || '');
     setSelectedDate(entry?.settlementDate || defaultSettlementDate || todayIst);
     setDateError(null);
   }, [isOpen, entry?.shift, entry?.settlementDate, defaultSettlementDate, shiftChoices, todayIst]);
@@ -230,11 +228,15 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                     onChange={(e) => setSelectedShift(e.target.value)}
                     className="w-full min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
-                    {shiftChoices.map((shiftName) => (
-                      <option key={shiftName} value={shiftName}>
-                        {shiftName}
-                      </option>
-                    ))}
+                    {shiftChoices.length === 0 ? (
+                      <option value="">No shifts configured</option>
+                    ) : (
+                      shiftChoices.map((shiftName) => (
+                        <option key={shiftName} value={shiftName}>
+                          {shiftName}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
                 <div>

@@ -143,9 +143,15 @@ export class ManagerFinanceAutoSuspendRepository {
       `UPDATE public.manager_member_subscriptions
           SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum,
               revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid
-          AND status::text = 'SUSPENDED' AND deleted_at IS NULL`,
-      [libraryId, memberId, member.branch_id],
+        WHERE id = (
+          SELECT s.id FROM public.manager_member_subscriptions s
+           WHERE s.library_id = $1::uuid AND s.branch_id = $3::uuid AND s.member_id = $2::uuid
+             AND s.status::text = 'SUSPENDED' AND s.deleted_at IS NULL
+             AND s.end_date >= $4::date
+           ORDER BY s.end_date DESC, s.created_at DESC
+           LIMIT 1
+        )`,
+      [libraryId, memberId, member.branch_id, businessDate.slice(0, 10)],
     );
 
     await recordAutoSuspendAuditAndOutbox(manager, {

@@ -105,21 +105,25 @@ export async function findOpenCheckInForCheckoutTx(
 export async function assertNoOverlappingLeaveTx(
   manager: EntityManager,
   libraryId: string,
-  branchId: string,
+  _branchId: string,
   staffId: string,
   fromDate: string,
   toDate: string,
 ): Promise<void> {
+  await manager.query(
+    `SELECT id FROM public.admin_staff WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+    [libraryId, staffId],
+  );
   const rows = (await manager.query(
     `SELECT id::text AS id
        FROM public.admin_staff_leave_requests
-      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND staff_id = $3::uuid
+      WHERE library_id = $1::uuid AND staff_id = $2::uuid
         AND deleted_at IS NULL
         AND status::text IN ('PENDING', 'APPROVED')
-        AND from_date <= $5::date
-        AND to_date >= $4::date
+        AND from_date <= $4::date
+        AND to_date >= $3::date
       LIMIT 1`,
-    [libraryId, branchId, staffId, fromDate, toDate],
+    [libraryId, staffId, fromDate, toDate],
   )) as Array<{ id: string }>;
   if (rows[0]) {
     throw new ConflictException('An overlapping pending or approved leave request already exists for these dates.');

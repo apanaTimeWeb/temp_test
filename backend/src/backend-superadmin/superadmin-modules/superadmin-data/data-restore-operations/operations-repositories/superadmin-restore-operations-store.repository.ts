@@ -154,7 +154,7 @@ export class SuperadminRestoreOperationsStoreRepository {
           operation: verified ? 'RESTORE_SNAPSHOT_CHECKSUM_VERIFIED' : 'RESTORE_SNAPSHOT_CHECKSUM_FAILED',
           resourceType: 'backup_snapshot',
           resourceId: snapshotId,
-          eventType: 'RESTORE.SNAPSHOT.CHECKSUM_VERIFIED',
+          eventType: verified ? 'RESTORE.SNAPSHOT.CHECKSUM_VERIFIED' : 'RESTORE.SNAPSHOT.CHECKSUM_FAILED',
           detail: `${verified ? 'Verified' : 'Failed'} SHA-256 checksum for snapshot ${snapshotId}`,
           newValue: { snapshotId, checksumVerified: verified, status: effectiveStatus },
         });

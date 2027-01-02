@@ -9,6 +9,7 @@ import {
   nextHelpSupportIdempotencyKey,
   resolveHelpSupportErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -64,7 +65,7 @@ export function useManagerSettingsHelpSupportTicketSubmit(
         );
         if (!res.success) {
           logger.warn('Support ticket submission failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-          throw new HelpSupportApiError('Failed to submit support ticket', res.statusCode, res.errorCode);
+          throw new HelpSupportApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
         }
         createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id ?? '') : '';
         ticketCode =
@@ -107,7 +108,7 @@ export function useManagerSettingsHelpSupportTicketSubmit(
     },
     onError: (err) => {
       const e = err instanceof HelpSupportApiError ? err : undefined;
-      toast.error(tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode)), { id: 'manager-support-ticket-submit-error' });
+      toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode))), { id: 'manager-support-ticket-submit-error' });
     },
   });
 

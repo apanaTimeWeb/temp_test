@@ -8,6 +8,7 @@ import { AdminLockersMatrixAddMonthlyRentMinor1796600000183 } from '@/backend-ad
 import { ManagerFinancePaymentPromisesAddRevisionColumn1796600000184 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-migrations/1796600000184-ManagerFinancePaymentPromises-AddRevisionColumn.js';
 import { SuperadminSubscriptionsTightenMoneyConstraint1796600000185 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000185-SuperadminSubscriptions-TightenMoneyConstraint.js';
 import { AdminMembersCouponsAddValidFromColumn1796600000186 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-migrations/1796600000186-AdminMembersCoupons-AddValidFromColumn.js';
+import { AdminMembersEnquiriesWidenPreferredShift1796600000189 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-migrations/1796600000189-AdminMembersEnquiries-WidenPreferredShift.js';
 import { CoreIdentityAddPasswordHistoryAndChangedAt1796600000187 } from '@/core/identity/migrations/master/1796600000187-CoreIdentity-AddPasswordHistoryAndChangedAt.js';
 import { CoreTenantRegistryCreateLibraryRegistry1796474027880 } from '@/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.js';
 import { CoreAuthorizationCreateRolePermissionAssignments1796474027886 } from '@/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.js';
@@ -581,4 +582,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminMembersCouponsAddValidFromColumn1796600000186,
   CoreIdentityAddPasswordHistoryAndChangedAt1796600000187,
   ManagerFinanceFinesPaymentsAddSoftReversalColumns1796600000188,
+  AdminMembersEnquiriesWidenPreferredShift1796600000189,
 ] as const;

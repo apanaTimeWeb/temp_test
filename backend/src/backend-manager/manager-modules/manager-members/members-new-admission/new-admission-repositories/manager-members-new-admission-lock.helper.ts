@@ -160,10 +160,35 @@ export async function lockAndValidateAdmission(
     const r2 = toRanges(w2.start, w2.end);
     return r1.some(([a1, b1]) => r2.some(([a2, b2]) => a1 < b2 && a2 < b1));
   };
+  for (let i = 0; i < selectedShiftWindows.length; i += 1) {
+    for (let j = i + 1; j < selectedShiftWindows.length; j += 1) {
+      if (windowsOverlap(selectedShiftWindows[i]!, selectedShiftWindows[j]!)) {
+        throw new ManagerNewAdmissionValidationException('Selected shifts have overlapping time windows.');
+      }
+    }
+  }
+  const allOccShiftIds = Array.from(
+    new Set(seatOccupants.flatMap((o) => [o.shift_id, ...(o.extra_ids ?? [])]).filter((x): x is string => Boolean(x))),
+  );
+  const occShiftMetaRows = allOccShiftIds.length > 0
+    ? ((await manager.query(
+        `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL`,
+        [libraryId, dto.branchId, allOccShiftIds],
+      )) as Array<{ id: string; name?: string | null; start_time?: string | null; end_time?: string | null }>)
+    : [];
+  const occShiftMetaMap = new Map(occShiftMetaRows.map((s) => [s.id.toLowerCase(), s]));
   for (const occ of seatOccupants) {
     const occShiftIds = new Set([occ.shift_id, ...(occ.extra_ids ?? [])].filter(Boolean) as string[]);
-    const occIsFullDay = isFullDayName(occ.shift_name);
-    const timeOverlaps = selectedShiftWindows.some((w) => windowsOverlap(w, { start: occ.occ_start_time, end: occ.occ_end_time }));
+    const occIsFullDay = isFullDayName(occ.shift_name) || Array.from(occShiftIds).some((sid) => isFullDayName(occShiftMetaMap.get(sid.toLowerCase())?.name));
+    const occWindows: Array<{ start?: string | null; end?: string | null }> = Array.from(occShiftIds).map((sid) => {
+      const m = occShiftMetaMap.get(sid.toLowerCase());
+      return {
+        start: m?.start_time ?? (sid === occ.shift_id ? occ.occ_start_time : null),
+        end: m?.end_time ?? (sid === occ.shift_id ? occ.occ_end_time : null),
+      };
+    });
+    const timeOverlaps = selectedShiftWindows.some((w) => occWindows.some((ow) => windowsOverlap(w, ow)));
     if (hasFullDaySelected || occIsFullDay || requestedShiftIds.some((id) => occShiftIds.has(id)) || timeOverlaps) {
       throw new ManagerNewAdmissionConflictException('Selected seat is already occupied for the chosen shift');
     }

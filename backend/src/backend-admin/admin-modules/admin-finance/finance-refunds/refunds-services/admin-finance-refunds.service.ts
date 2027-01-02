@@ -198,6 +198,9 @@ export class AdminFinanceRefundsService {
         const memberId = dto.memberId.toLowerCase();
         const paymentId = dto.paymentId?.toLowerCase() ?? null;
         const securityDepositId = dto.securityDepositId?.toLowerCase() ?? null;
+        if (paymentId && securityDepositId) {
+          throw new AdminFinanceRefundsValidationException('Refund cannot link both a payment and a security deposit at the same time');
+        }
         const linkStatus = await this.repository.verifyLinks(manager, validLibraryId, branchId, memberId, paymentId, securityDepositId);
         if (linkStatus !== 'OK') {
           throw new AdminFinanceRefundsNotFoundException(
@@ -246,6 +249,21 @@ export class AdminFinanceRefundsService {
           const effDeductBig = reqDeductBig > alreadyDeductBig ? reqDeductBig : alreadyDeductBig;
           if (effDeductBig + BigInt(dto.refundAmountMinor) > heldBig) {
             throw new AdminFinanceRefundsValidationException('Refund amount plus deduction exceeds held security deposit');
+          }
+          const memberDueRows = (await manager.query(
+            `SELECT COALESCE(m.due_fee_minor, 0)::text AS due_fee_minor,
+                    (SELECT COALESCE(SUM(GREATEST(0, f.amount_minor - COALESCE(f.paid_minor, 0) - COALESCE(f.waived_minor, 0))), 0)::text
+                       FROM public.manager_fines f
+                      WHERE f.library_id = $1::uuid AND f.branch_id = $2::uuid AND f.member_id = $3::uuid
+                        AND UPPER(COALESCE(f.currency, $4)) = $4
+                        AND f.status::text IN ('PENDING', 'PARTIAL') AND f.deleted_at IS NULL) AS pending_fines_minor
+               FROM public.admin_members m
+              WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL`,
+            [validLibraryId, branchId, memberId, dep.currency.toUpperCase()],
+          )) as Array<{ due_fee_minor?: string | null; pending_fines_minor?: string | null }>;
+          const unpaidDuesBig = BigInt(memberDueRows[0]?.due_fee_minor ?? '0') + BigInt(memberDueRows[0]?.pending_fines_minor ?? '0');
+          if (unpaidDuesBig > effDeductBig) {
+            throw new AdminFinanceRefundsValidationException('Member has unpaid dues or fines; deduct outstanding dues before refunding security deposit');
           }
           authoritativeDepositHeldMinor = Number(heldBig);
           authoritativeDeductionMinor = Number(effDeductBig);
@@ -357,8 +375,19 @@ export class AdminFinanceRefundsService {
         }
         const allowedNext: Readonly<Record<string, readonly string[]>> = { PENDING: ['APPROVED', 'REJECTED'], REQUESTED: ['APPROVED', 'REJECTED'], APPROVED: ['PROCESSED', 'DISBURSED', 'REJECTED'] };
         if (!(allowedNext[String(existing.status).toUpperCase()] ?? []).includes(String(dto.status).toUpperCase())) throw new AdminFinanceRefundsConflictException(`Invalid refund status transition from ${existing.status} to ${dto.status}`);
-        if (['APPROVED', 'PROCESSED', 'DISBURSED'].includes(dto.status) && existing.processed_by?.toLowerCase() === actorId && ['PENDING', 'REQUESTED'].includes(existing.status)) {
-          throw new AdminFinanceRefundsConflictException('Creator cannot self-approve their own refund request');
+        if (['APPROVED', 'PROCESSED', 'DISBURSED'].includes(dto.status) && ['PENDING', 'REQUESTED'].includes(existing.status)) {
+          const creatorAuditRows = (await manager.query(
+            `SELECT actor_id::text AS actor_id
+               FROM public.audit_logs
+              WHERE library_id = $1::uuid AND resource_type = 'admin_refund'
+                AND resource_id = $2 AND operation = $3
+              ORDER BY occurred_at ASC LIMIT 1`,
+            [validLibraryId, existing.id, ADMIN_FINANCE_REFUNDS_EVENTS.CREATED],
+          )) as Array<{ actor_id?: string | null }>;
+          const creatorId = creatorAuditRows[0]?.actor_id?.toLowerCase();
+          if (creatorId === actorId || existing.processed_by?.toLowerCase() === actorId) {
+            throw new AdminFinanceRefundsConflictException('Creator cannot self-approve their own refund request');
+          }
         }
         const transactionUtr = dto.transactionUtr?.trim() || null;
         const beneficiaryAccount = dto.beneficiaryAccount?.trim() || null;

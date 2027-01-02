@@ -226,18 +226,19 @@ export class PublicAuthPasswordRecoveryService {
       throw new PublicAuthPasswordRecoveryTransactionFailedException();
     }
 
-    // INF-01: Send OTP email outside the DB transaction only when SMTP env credentials are configured. Never log OTP values.
+    // INF-01: Dispatch OTP email asynchronously outside the DB transaction to avoid timing-based account enumeration.
     if (pendingOtpEmail && isSmtpConfigured(process.env)) {
       const emailPayload = pendingOtpEmail as { to: string; otp: string; ttlMinutes: number };
-      const emailRes = await sendEmailViaSmtp({
+      void sendEmailViaSmtp({
         to: emailPayload.to,
         subject: 'Library OS — Password Reset OTP',
         text: `Your password reset verification code is ${emailPayload.otp}. It expires in ${emailPayload.ttlMinutes} minutes. If you did not request this, please ignore this email.`,
         env: process.env,
-      });
-      if (!emailRes.ok) {
-        this.logger.warn(`[${requestId}] Password recovery SMTP delivery failed status=${emailRes.status}`);
-      }
+      })
+        .then((emailRes) => {
+          if (!emailRes.ok) this.logger.warn(`[${requestId}] Password recovery SMTP delivery failed status=${emailRes.status}`);
+        })
+        .catch(() => this.logger.warn(`[${requestId}] Password recovery SMTP dispatch threw unexpectedly`));
     }
     return response;
   }

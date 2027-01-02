@@ -16,8 +16,10 @@ import {
   MaintenanceDomainError,
   resolveMaintenanceErrorMessage,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceErrorHelpers';
+import { StatusCodes } from 'http-status-codes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -45,6 +47,13 @@ const MAINT_STATUS_TO_BE: Record<string, string> = {
   'in-progress': 'IN_PROGRESS',
   in_progress: 'IN_PROGRESS',
   completed: 'COMPLETED',
+};
+
+const extractSafeMaintenanceDetail = (res: { statusCode?: number; message?: unknown }): string | undefined => {
+  const status = res.statusCode ?? 0;
+  if (status !== MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && status !== MANAGER_MAINTENANCE_HTTP_STATUS.CONFLICT && status !== StatusCodes.UNPROCESSABLE_ENTITY) return undefined;
+  const resolved = resolveSafeApiErrorMessage(typeof res.message === 'string' ? res.message : undefined, status, '');
+  return resolved || undefined;
 };
 
 export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: UseManagerAssetsMaintenanceFilters) {
@@ -79,6 +88,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: Us
       ? ([...MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedList(sessionScope), normalizedFilters] as const)
       : MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedList(sessionScope),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<{ items: MaintenanceLogItem[]; isTruncated: boolean; totalCount: number }> => {
       const pageSize = 100;
       const maxPages = 20;
@@ -92,7 +102,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: Us
           page,
           limit: pageSize,
         });
-        if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+        if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
         all.push(...res.data);
         totalCount = Math.max(totalCount, res.meta?.total ?? all.length);
         if (res.data.length < pageSize || all.length >= totalCount) break;
@@ -107,7 +117,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: Us
     staleTime: 30_000,
     queryFn: async () => {
       const res = await fetchManagerAssetsMaintenanceKpis(sessionScope.branchId);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
       return res.data;
     },
   });
@@ -141,7 +151,7 @@ export function useManagerMaintenanceAssetOptions(isOpen: boolean, libraryId?: s
     staleTime: 60_000,
     queryFn: async (): Promise<MaintenanceAssetOption[]> => {
       const res = await fetchManagerMaintenanceAssets(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
       return res.data;
     },
   });

@@ -131,10 +131,17 @@ export async function validateAndConsumeRenewalCouponTx(
     throw new ManagerFinanceRenewalsValidationException('Requested discount exceeds validated coupon value');
   }
 
-  await manager.query(
+  const updRaw = await manager.query(
     `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = NOW()
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      WHERE library_id = $1::uuid AND id = $2::uuid
+        AND (max_uses IS NULL OR max_uses <= 0 OR used_count < max_uses)
+        AND deleted_at IS NULL
+      RETURNING id::text AS id`,
     [params.libraryId, coupon.id],
   );
+  const updRows = Array.isArray(updRaw) && Array.isArray(updRaw[0]) ? updRaw[0] : updRaw;
+  if (!Array.isArray(updRows) || updRows.length === 0) {
+    throw new ManagerFinanceRenewalsValidationException(`Coupon "${coupon.code}" has reached its usage limit`);
+  }
   return { couponId: coupon.id, couponCode: coupon.code, discountBig: authoritativeBig };
 }

@@ -4,6 +4,7 @@ import { Calendar, ChevronDown, Download, History, RotateCcw, Search, ShieldAler
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
 
 export interface ManagerSeatsHistoryToolbarProps {
   filteredCount: number;
@@ -14,7 +15,7 @@ export interface ManagerSeatsHistoryToolbarProps {
   search: string; setSearch: (value: string) => void;
   seatFilter: string; setSeatFilter: (value: string) => void;
   seatOptions: string[]; shiftOptions?: string[]; reasonOptions?: string[];
-  shiftFilter: string; setShiftFilter: (value: string) => void;
+  shiftFilters: string[]; setShiftFilters: (value: string[]) => void;
   reasonFilter: string; setReasonFilter: (value: string) => void;
   dateFrom: string; setDateFrom: (value: string) => void;
   dateTo: string; setDateTo: (value: string) => void;
@@ -26,7 +27,7 @@ export interface ManagerSeatsHistoryToolbarProps {
 export function ManagerSeatsHistoryToolbar({
   filteredCount, timeHorizon, setTimeHorizon, searchScope, setSearchScope, search, setSearch,
   seatFilter, setSeatFilter, seatOptions, shiftOptions = [], reasonOptions = ['Admission', 'Shift Change', 'Seat Change'],
-  shiftFilter, setShiftFilter, reasonFilter, setReasonFilter, dateFrom, setDateFrom, dateTo, setDateTo,
+  shiftFilters, setShiftFilters, reasonFilter, setReasonFilter, dateFrom, setDateFrom, dateTo, setDateTo,
   hasActiveFilters, onResetFilters, onExportCsv, onOpenAuditModal,
 }: ManagerSeatsHistoryToolbarProps) {
   const tManagerUi = useTranslations('manager.manager_seat_history.ui');
@@ -34,7 +35,7 @@ export function ManagerSeatsHistoryToolbar({
 
   const secondaryFilterCount =
     (seatFilter !== 'all' ? 1 : 0) +
-    (shiftFilter !== 'all' ? 1 : 0) +
+    (shiftFilters.length > 0 ? 1 : 0) +
     (reasonFilter !== 'all' ? 1 : 0) +
     (dateFrom ? 1 : 0) +
     (dateTo ? 1 : 0);
@@ -216,17 +217,20 @@ export function ManagerSeatsHistoryToolbar({
             />
           </div>
 
-          <select
-            id="seatshistorytoolbar_shiftfilter_3"
-            name="shiftFilter"
-            aria-label={tManagerUi('toolbar_shift_filter_aria')}
-            className="bg-surface text-text-primary text-xs font-semibold px-2.5 min-h-11 rounded-xl border border-border hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer shrink-0"
-            value={shiftFilter}
-            onChange={(e) => setShiftFilter(e.target.value)}
-          >
-            <option value="all">{tManagerUi('toolbar_all_shifts')}</option>
-            {shiftOptions.map((sh) => (<option key={sh} value={sh}>{sh}</option>))}
-          </select>
+          <div className="min-w-[160px] shrink-0">
+            <MultiSelectDropdown
+              id="seatshistorytoolbar_shiftfilter_3"
+              name="shiftFilter"
+              aria-label={tManagerUi('toolbar_shift_filter_aria')}
+              data-testid="seats-history-shift-multiselect"
+              options={shiftOptions.map((sh) => ({ value: sh, label: sh }))}
+              values={shiftFilters}
+              onChange={setShiftFilters}
+              placeholder={tManagerUi('toolbar_all_shifts')}
+              selectedCountLabel={(count) => `${count} shifts selected`}
+              emptyMessage="No shifts found"
+            />
+          </div>
 
           <select
             id="seatshistorytoolbar_reasonfilter_4"

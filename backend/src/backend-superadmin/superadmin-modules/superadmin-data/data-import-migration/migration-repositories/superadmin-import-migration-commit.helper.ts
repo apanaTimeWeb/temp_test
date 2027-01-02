@@ -111,13 +111,13 @@ export async function executeImportCommitAsync(
   for (const row of input.rows) {
     if (input.entityType === 'MEMBERS') {
       const email = str(row.email ?? row.Email).toLowerCase();
-      const existing = (await query(`SELECT id::text AS id, name, phone, member_code, status::text, fee_status::text, join_date::text, expiry_date::text, total_paid_minor, due_fee_minor FROM public.admin_members WHERE library_id = $1::uuid AND LOWER(email) = $2 AND deleted_at IS NULL LIMIT 1`, [input.libraryId, email])) as Array<Record<string, unknown>>;
+      const existing = (await query(`SELECT id::text AS id, name, phone, member_code, status::text, fee_status::text, join_date::text, expiry_date::text, total_paid_minor, due_fee_minor FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $3::uuid AND LOWER(email) = $2 AND deleted_at IS NULL LIMIT 1`, [input.libraryId, email, input.branchId])) as Array<Record<string, unknown>>;
       const params = [str(row.name ?? row.full_name), str(row.phone ?? row.phone_number), str(row.member_code ?? row.memberCode) || null, (str(row.status) || 'ACTIVE').toUpperCase(), (str(row.fee_status ?? row.feeStatus) || 'PAID').toUpperCase(), str(row.join_date ?? row.joinDate), str(row.expiry_date ?? row.expiryDate), toMinorUnits(row, 'total_paid_minor', 'total_paid'), toMinorUnits(row, 'due_fee_minor', 'due_fee')];
       if (existing[0]) {
         if (!overwrite) { skippedCount += 1; continue; }
         const id = String(existing[0].id);
         overwrittenRows.push({ table: 'admin_members', id, previous: existing[0] });
-        await query(`UPDATE public.admin_members SET name = $2, phone = $3, member_code = $4, status = $5::admin_members_status_enum, fee_status = $6::admin_members_fee_status_enum, join_date = $7::date, expiry_date = $8::date, total_paid_minor = $9::bigint, due_fee_minor = $10::bigint, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $11::uuid AND deleted_at IS NULL`, [id, ...params, input.libraryId]);
+        await query(`UPDATE public.admin_members SET name = $2, phone = $3, member_code = $4, status = $5::admin_members_status_enum, fee_status = $6::admin_members_fee_status_enum, join_date = $7::date, expiry_date = $8::date, total_paid_minor = $9::bigint, due_fee_minor = $10::bigint, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $11::uuid AND branch_id = $12::uuid AND deleted_at IS NULL`, [id, ...params, input.libraryId, input.branchId]);
         overwrittenCount += 1;
       } else {
         const id = randomUUID();
@@ -134,7 +134,7 @@ export async function executeImportCommitAsync(
         if (!overwrite) { skippedCount += 1; continue; }
         const id = String(existing[0].id);
         overwrittenRows.push({ table: 'admin_seats', id, previous: existing[0] });
-        await query(`UPDATE public.admin_seats SET zone_label = $2, status = $3::admin_seats_status_enum, maintenance_note = $4, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $5::uuid AND deleted_at IS NULL`, [id, zone, status, note, input.libraryId]);
+        await query(`UPDATE public.admin_seats SET zone_label = $2, status = $3::admin_seats_status_enum, maintenance_note = $4, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $5::uuid AND branch_id = $6::uuid AND deleted_at IS NULL`, [id, zone, status, note, input.libraryId, input.branchId]);
         overwrittenCount += 1;
       } else {
         const id = randomUUID();
@@ -151,7 +151,7 @@ export async function executeImportCommitAsync(
         if (!overwrite) { skippedCount += 1; continue; }
         const id = String(existing[0].id);
         overwrittenRows.push({ table: 'admin_lockers', id, previous: existing[0] });
-        await query(`UPDATE public.admin_lockers SET key_number = $2, seat_number = $3, status = $4::admin_lockers_status_enum, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $5::uuid AND deleted_at IS NULL`, [id, keyNo, seatNo, status, input.libraryId]);
+        await query(`UPDATE public.admin_lockers SET key_number = $2, seat_number = $3, status = $4::admin_lockers_status_enum, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $5::uuid AND branch_id = $6::uuid AND deleted_at IS NULL`, [id, keyNo, seatNo, status, input.libraryId, input.branchId]);
         overwrittenCount += 1;
       } else {
         const id = randomUUID();
@@ -163,7 +163,7 @@ export async function executeImportCommitAsync(
       const memberRef = str(row.member_id ?? row.memberId ?? row.member_email ?? row.email ?? row.member_code ?? row.memberCode).toLowerCase();
       const memberId = memberRefMap.get(memberRef);
       if (!memberId) { skippedCount += 1; continue; }
-      const existing = (await query(`SELECT id::text AS id, payment_date::text, amount_minor, late_fee_minor, mode::text, status::text, remark, deleted_at FROM public.admin_payments WHERE library_id = $1::uuid AND LOWER(receipt_number) = LOWER($2) AND deleted_at IS NULL LIMIT 1`, [input.libraryId, receipt])) as Array<Record<string, unknown>>;
+      const existing = (await query(`SELECT id::text AS id, payment_date::text, amount_minor, late_fee_minor, mode::text, status::text, remark, deleted_at FROM public.admin_payments WHERE library_id = $1::uuid AND branch_id = $3::uuid AND LOWER(receipt_number) = LOWER($2) AND deleted_at IS NULL LIMIT 1`, [input.libraryId, receipt, input.branchId])) as Array<Record<string, unknown>>;
       const payDate = str(row.payment_date ?? row.paymentDate);
       const amountMinor = toMinorUnits(row, 'amount_minor', 'amount');
       const lateFeeMinor = toMinorUnits(row, 'late_fee_minor', 'late_fee');
@@ -174,7 +174,7 @@ export async function executeImportCommitAsync(
         if (!overwrite) { skippedCount += 1; continue; }
         const id = String(existing[0].id);
         overwrittenRows.push({ table: 'admin_payments', id, previous: existing[0] });
-        await query(`UPDATE public.admin_payments SET payment_date = $2::date, amount_minor = $3::bigint, late_fee_minor = $4::bigint, mode = $5::admin_payments_mode_enum, status = $6::admin_payments_status_enum, remark = $7, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $8::uuid AND deleted_at IS NULL`, [id, payDate, amountMinor, lateFeeMinor, mode, status, remark, input.libraryId]);
+        await query(`UPDATE public.admin_payments SET payment_date = $2::date, amount_minor = $3::bigint, late_fee_minor = $4::bigint, mode = $5::admin_payments_mode_enum, status = $6::admin_payments_status_enum, remark = $7, revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND library_id = $8::uuid AND branch_id = $9::uuid AND deleted_at IS NULL`, [id, payDate, amountMinor, lateFeeMinor, mode, status, remark, input.libraryId, input.branchId]);
         overwrittenCount += 1;
       } else {
         const id = randomUUID();

@@ -93,11 +93,6 @@ export async function applyCollectFeeCouponTx(
   if (validated.discountType === 'FLAT' && member.currency && validated.currency && validated.currency.toUpperCase() !== member.currency.toUpperCase()) {
     throw new ManagerFinanceCollectFeeValidationException(`Coupon currency (${validated.currency}) does not match member currency (${member.currency})`);
   }
-  await manager.query(
-    `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = NOW()
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-    [libraryId, validated.couponId],
-  );
   return validated;
 }
 

@@ -12,6 +12,7 @@ import {
   MANAGER_ATTENDANCE_DAILY_API,
   MANAGER_ATTENDANCE_DAILY_ROUTES,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
+import { getCurrentUser } from '@/lib/auth';
 import { apiFetch } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
@@ -25,6 +26,10 @@ import {
   resolveDailyAttendanceErrorMessage,
   type DailyAttendanceErrorKey,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyErrorHelpers';
+import {
+  MultiSelectDropdown,
+  splitIndividualFilterTokens,
+} from '@/components/ui/select/MultiSelectDropdown';
 import { Loader2, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -41,15 +46,17 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   const [activeTab, setActiveTab] = useState<'roster' | 'turnover'>('roster');
   const [date, setDate] = useState(() => todayStr);
-  const [shift, setShift] = useState('All');
+  const [selectedShifts, setSelectedShifts] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState(() => smartId ?? name ?? phone ?? '');
   const debouncedSearch = useManagerAttendanceDailyDebounce(searchQuery, MANAGER_ATTENDANCE_DAILY_LIMITS.DEBOUNCE_MS);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
+  const sessionUser = getCurrentUser('manager');
+  const shiftScopeKey = `${sessionUser?.tenantId ?? sessionUser?.libraryId ?? 'anon'}:${sessionUser?.branchId ?? 'all'}:${sessionUser?.id ?? 'anon'}`;
   const data = useManagerAttendanceDailyData(date);
   const shiftsQuery = useQuery({
-    queryKey: ['manager', 'attendance_daily', 'shifts'],
+    queryKey: ['manager', 'attendance_daily', 'shifts', shiftScopeKey],
     staleTime: 60_000,
     queryFn: async () => {
       const res = await apiFetch<Array<{ id: string; name: string }>>(MANAGER_ATTENDANCE_DAILY_API.SHIFTS, { method: 'GET' });
@@ -57,9 +64,9 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
     },
   });
   const shiftOptions = useMemo(() => {
-    const apiNames = (shiftsQuery.data ?? []).map((sh) => sh.name?.trim()).filter((n): n is string => Boolean(n));
-    const studentNames = data.students.map((s) => s.shift?.trim()).filter((n): n is string => Boolean(n));
-    return Array.from(new Set([...apiNames, ...studentNames])).sort((a, b) => a.localeCompare(b));
+    const apiNames = splitIndividualFilterTokens((shiftsQuery.data ?? []).map((sh) => sh.name));
+    if (apiNames.length > 0) return apiNames.sort((a, b) => a.localeCompare(b));
+    return splitIndividualFilterTokens(data.students.map((s) => s.shift)).sort((a, b) => a.localeCompare(b));
   }, [shiftsQuery.data, data.students]);
 
   const shiftLabel = (value: string) => {
@@ -73,6 +80,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
     };
     return map[value] ?? value;
   };
+  const shiftSummary = selectedShifts.length === 0 ? 'All' : selectedShifts.length === 1 ? selectedShifts[0] : `${selectedShifts.length} selected`;
 
   const handleSync = async () => {
     const res = await data.refetchRoster();
@@ -87,12 +95,14 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
+    const selectedSet = new Set(selectedShifts.map((s) => s.trim().toLowerCase()));
     return data.students.filter((s) => {
-      const matchShift = shift === 'All' || s.shift.split('+').map((p) => p.replace(/\(.*\)/, '').trim().toLowerCase()).includes(shift.trim().toLowerCase());
+      const studentTokens = splitIndividualFilterTokens([s.shift]).map((tok) => tok.toLowerCase());
+      const matchShift = selectedSet.size === 0 || studentTokens.some((tok) => selectedSet.has(tok));
       const matchSearch = !q || s.name.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return matchShift && matchSearch;
     });
-  }, [data.students, shift, debouncedSearch]);
+  }, [data.students, selectedShifts, debouncedSearch]);
 
   const totalRows = filtered.length;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
@@ -179,7 +189,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           <ManagerAttendanceDailySectionErrorBoundary sectionName="toolbar" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
             <ManagerAttendanceDailyToolbar
               date={date} setDate={setDate} todayStr={todayStr} yesterdayStr={yesterdayStr}
-              searchQuery={searchQuery} setSearchQuery={setSearchQuery} shift={shift} setShift={setShift}
+              searchQuery={searchQuery} setSearchQuery={setSearchQuery} selectedShifts={selectedShifts} setSelectedShifts={setSelectedShifts}
               shiftOptions={shiftOptions}
               present={present} absent={absent} late={late} startItem={startItem} endItem={endItem} totalRows={totalRows}
               onResetPage={() => setPage(0)}
@@ -187,12 +197,12 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           </ManagerAttendanceDailySectionErrorBoundary>
 
           <ManagerAttendanceDailySectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
-            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shift} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} isError={data.isError} />
+            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shiftSummary} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} isError={data.isError} />
           </ManagerAttendanceDailySectionErrorBoundary>
 
           <ManagerAttendanceDailySectionErrorBoundary sectionName="table" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
             <ManagerAttendanceDailyTable
-              filtered={filtered} paginatedStudents={paginatedStudents} shift={shift} shiftLabel={shiftLabel} dateLabel={dateLabel}
+              filtered={filtered} paginatedStudents={paginatedStudents} shift={shiftSummary} shiftLabel={shiftLabel} dateLabel={dateLabel}
               totalRows={totalRows} startItem={startItem} endItem={endItem} pageSize={pageSize} setPageSize={setPageSize}
               page={page} setPage={setPage} pageCount={pageCount} effectivePage={effectivePage}
               onStatusChange={data.setStatus} onFieldChange={data.setField} onMarkOut={data.markOut} onSendAlert={handleSendAlert}

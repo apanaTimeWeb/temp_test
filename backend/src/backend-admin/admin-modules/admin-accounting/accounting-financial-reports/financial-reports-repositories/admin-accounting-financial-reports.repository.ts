@@ -68,7 +68,7 @@ export class AdminAccountingFinancialReportsRepository {
     const currencyParam = monthlyCurrencyParam;
     const currencyCte = `report_currency AS (
       SELECT COALESCE(
-        (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
+        (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
         (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(amount_minor) DESC, currency ASC LIMIT 1),
         (SELECT currency FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'DISBURSED'${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, SUM(net_amount_minor) DESC, currency ASC LIMIT 1),
         (SELECT currency FROM public.admin_security_deposits WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text = 'FORFEITED' OR (status::text IN ('REFUNDED', 'HELD') AND COALESCE(deduction_amount_minor, 0) > 0))${branchFilter} GROUP BY currency ORDER BY COUNT(*) DESC, currency ASC LIMIT 1),
@@ -86,7 +86,7 @@ export class AdminAccountingFinancialReportsRepository {
            ((SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)
                FROM public.admin_payments CROSS JOIN report_currency
               WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
-                AND status::text IN ('PAID', 'COMPLETED')${branchFilter}${payDateFilter})
+                AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')${branchFilter}${payDateFilter})
             + (SELECT COALESCE(SUM(CASE WHEN status::text = 'FORFEITED' THEN deposit_amount_minor ELSE deduction_amount_minor END), 0)
                  FROM public.admin_security_deposits CROSS JOIN tenant_tz CROSS JOIN report_currency
                 WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
@@ -107,7 +107,7 @@ export class AdminAccountingFinancialReportsRepository {
                AND (rf.payment_id IS NULL OR EXISTS (
                  SELECT 1 FROM public.admin_payments ap
                   WHERE ap.id = rf.payment_id AND ap.library_id = rf.library_id
-                    AND ap.deleted_at IS NULL AND ap.status::text IN ('PAID', 'COMPLETED')
+                    AND ap.deleted_at IS NULL AND ap.status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')
                ))${branchFilter.replace('branch_id', 'rf.branch_id')}${refDateFilter.replaceAll('processed_date', 'rf.processed_date').replaceAll('created_at', 'rf.created_at')}) AS total_refunds_minor,
            (SELECT code FROM report_currency) AS currency`,
         monthlyParams,
@@ -121,7 +121,7 @@ export class AdminAccountingFinancialReportsRepository {
              SELECT to_char(date_trunc('month', payment_date::timestamp), 'YYYY-MM') AS month_key, COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0) AS amt
                FROM public.admin_payments CROSS JOIN report_currency
               WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
-                AND status::text IN ('PAID', 'COMPLETED')${branchFilter}${payDateFilter}
+                AND status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')${branchFilter}${payDateFilter}
               GROUP BY 1
              UNION ALL
              SELECT to_char(date_trunc('month', COALESCE(refunded_date, (updated_at AT TIME ZONE tenant_tz.tz)::date)::timestamp), 'YYYY-MM') AS month_key,
@@ -158,7 +158,7 @@ export class AdminAccountingFinancialReportsRepository {
               AND (rf.payment_id IS NULL OR EXISTS (
                 SELECT 1 FROM public.admin_payments ap
                  WHERE ap.id = rf.payment_id AND ap.library_id = rf.library_id
-                   AND ap.deleted_at IS NULL AND ap.status::text IN ('PAID', 'COMPLETED')
+                   AND ap.deleted_at IS NULL AND ap.status::text IN ('PAID', 'COMPLETED', 'PARTIALLY_REFUNDED')
               ))${branchFilter.replace('branch_id', 'rf.branch_id')}${refDateFilter.replaceAll('processed_date', 'rf.processed_date').replaceAll('created_at', 'rf.created_at')}
             GROUP BY 1
          )

@@ -8,6 +8,7 @@ import {
   nextSecurityIdempotencyKey,
   resolveSecurityErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { clearMustChangePassword } from '@/lib/auth';
 import { logger } from '@/lib/logger';
@@ -31,7 +32,7 @@ export function useManagerSettingsSecurityPassword() {
       const res = await changeManagerPassword(body, slot.key);
       if (!res.success) {
         logger.warn('Manager password change failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError('Unable to update password.', res.statusCode, res.errorCode);
+        throw new SecurityApiError(resolveSafeApiErrorMessage(res.message, res.statusCode, ''), res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -42,7 +43,8 @@ export function useManagerSettingsSecurityPassword() {
       toast.success(tUi('password_updated_success'), { id: 'manager-security-password-updated' });
     },
     onError: (err) => {
-      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-password-error' });
+      const e = err instanceof SecurityApiError ? err : undefined;
+      toast.error(resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))), { id: 'manager-security-password-error' });
     },
   });
 
@@ -53,7 +55,8 @@ export function useManagerSettingsSecurityPassword() {
         await mutation.mutateAsync(body);
         return { ok: true as const };
       } catch (err) {
-        return { ok: false as const, error: tErr(resolveSecurityErrorKey(err)) };
+        const e = err instanceof SecurityApiError ? err : undefined;
+        return { ok: false as const, error: resolveSafeApiErrorMessage(e?.message, e?.statusCode, tErr(resolveSecurityErrorKey(err))) };
       }
     },
     [mutation, tErr],

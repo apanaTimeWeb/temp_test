@@ -142,11 +142,18 @@ export async function reversePaymentAndPostJournal(
     [libraryId, paymentId, branchId ?? null],
   )) as Array<{ id: string; branch_id: string; payment_date: string }>;
   if (!lockedRows[0]) return null;
+  const tzRowsPre = (await manager.query(
+    `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
+       FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
+    [libraryId],
+  )) as Array<{ tenant_today?: string | null }>;
+  const reversalDate = tzRowsPre[0]?.tenant_today ? String(tzRowsPre[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
   const lockedRevDayRows = (await manager.query(
     `SELECT id FROM public.admin_daily_settlements
-      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid
+        AND settlement_date IN ($3::date, $4::date)
         AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
-    [libraryId, lockedRows[0].branch_id, String(lockedRows[0].payment_date).slice(0, 10)],
+    [libraryId, lockedRows[0].branch_id, String(lockedRows[0].payment_date).slice(0, 10), reversalDate],
   )) as Array<{ id: string }>;
   if (lockedRevDayRows.length > 0) {
     throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.SETTLED_DAY_LOCKED');
@@ -176,13 +183,6 @@ export async function reversePaymentAndPostJournal(
   ) as AdminPaymentDbRow[];
   const rev = rows[0];
   if (!rev) return null;
-
-  const tzRows = (await manager.query(
-    `SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date::text AS tenant_today
-       FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1`,
-    [libraryId],
-  )) as Array<{ tenant_today?: string | null }>;
-  const reversalDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
 
   const reversedDiscountMinor = await reverseCouponAndLedger(manager, libraryId, rev, reversalDate);
   const dueRestoreMinor = BigInt(rev.amount_minor) + reversedDiscountMinor;
@@ -247,11 +247,13 @@ export async function reversePaymentAndPostJournal(
     [libraryId, rev.id],
   );
 
-  // Mirror original journal split (AR vs MEMBER_FEE_REVENUE) when reversing so books net cleanly to 0.
+  // Mirror original journal split (AR vs MEMBER_FEE_REVENUE) across Admin & Manager source types so books net cleanly to 0.
   const origArRows = (await manager.query(
     `SELECT COALESCE(SUM(amount_minor_units), 0)::text AS ar_minor
        FROM public.ledger_entries
-      WHERE library_id = $1::uuid AND source_type = 'PAYMENT' AND source_id = $2::uuid
+      WHERE library_id = $1::uuid
+        AND source_type IN ('PAYMENT', 'ADMISSION', 'GROUP_ADMISSION', 'RENEWAL', 'SUBSCRIPTION')
+        AND source_id = $2::uuid
         AND account_id = 'ACCOUNTS_RECEIVABLE' AND direction = 'CREDIT'`,
     [libraryId, rev.id],
   )) as Array<{ ar_minor?: string | null }>;

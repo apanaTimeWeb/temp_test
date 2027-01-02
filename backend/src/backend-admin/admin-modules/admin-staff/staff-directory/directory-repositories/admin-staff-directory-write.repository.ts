@@ -122,6 +122,9 @@ export class AdminStaffDirectoryWriteRepository {
         )) as Array<{ id: string }>;
         if (updatedUsers.length > 0 && patch.status !== undefined && patch.status !== 'ACTIVE') shouldRevoke = true;
       }
+      if (patch.status !== undefined && patch.status !== 'ACTIVE') {
+        shouldRevoke = true;
+      }
       if (shouldRevoke) {
         await manager.query(
           `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), revision = revision + 1, updated_at = NOW()
@@ -145,22 +148,22 @@ export class AdminStaffDirectoryWriteRepository {
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     let masterUserId: string | null = null;
     if (rows[0]!.master_user_id) {
-      const scopeGuard = `AND EXISTS (SELECT 1 FROM public.role_user_assignments rua INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.user_id = $1::uuid AND rua.library_id = $2::uuid AND LOWER(r.name) = 'manager' AND rua.deleted_at IS NULL)
-        AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments rua2 INNER JOIN public.roles r2 ON r2.id = rua2.role_id AND r2.deleted_at IS NULL WHERE rua2.user_id = $1::uuid AND rua2.deleted_at IS NULL AND (rua2.library_id IS DISTINCT FROM $2::uuid OR LOWER(r2.name) <> 'manager'))`;
-      const deletedUsers = extractReturningRows(await manager.query(`UPDATE public.users SET status = 'DEACTIVATED', deleted_at = NOW(), revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL ${scopeGuard} RETURNING id::text AS id`, [rows[0]!.master_user_id, libraryId])) as Array<{ id: string }>;
-      if (deletedUsers.length > 0) {
-        masterUserId = rows[0]!.master_user_id;
-        await manager.query(
-          `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), revision = revision + 1, updated_at = NOW()
-            WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
-          [masterUserId],
-        );
-        await manager.query(
-          `UPDATE public.role_user_assignments SET deleted_at = NOW(), updated_at = NOW()
-            WHERE user_id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
-          [masterUserId, libraryId],
-        );
-      }
+      masterUserId = rows[0]!.master_user_id;
+      await manager.query(
+        `UPDATE public.role_user_assignments rua
+            SET deleted_at = NOW(), updated_at = NOW()
+           FROM public.roles r
+          WHERE rua.user_id = $1::uuid AND rua.library_id = $2::uuid AND rua.role_id = r.id
+            AND LOWER(r.name) = 'manager' AND rua.deleted_at IS NULL AND r.deleted_at IS NULL`,
+        [masterUserId, libraryId],
+      );
+      const scopeGuard = `AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments rua2 INNER JOIN public.roles r2 ON r2.id = rua2.role_id AND r2.deleted_at IS NULL WHERE rua2.user_id = $1::uuid AND rua2.deleted_at IS NULL AND (rua2.library_id IS DISTINCT FROM $2::uuid OR LOWER(r2.name) <> 'manager'))`;
+      await manager.query(`UPDATE public.users SET status = 'DEACTIVATED', deleted_at = NOW(), revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL ${scopeGuard}`, [masterUserId, libraryId]);
+      await manager.query(
+        `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), revision = revision + 1, updated_at = NOW()
+          WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
+        [masterUserId],
+      );
     }
     return { id: rows[0]!.id, masterUserId };
   }

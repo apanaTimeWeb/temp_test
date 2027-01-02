@@ -144,8 +144,50 @@ export async function debitAndIssueVoucher(
   if (!rows[0]) throw new AdminFinanceReferralsTransactionFailedException();
 
   if (BigInt(input.amountMinor) > 0n) {
+    const voucherAmtBig = BigInt(input.amountMinor);
+    if (input.mode === 'FEE_ADJUSTMENT') {
+      const mDueRows = (await manager.query(
+        `SELECT COALESCE(due_fee_minor, 0)::text AS due_fee_minor, currency
+           FROM public.admin_members
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+          FOR UPDATE`,
+        [libraryId, debited[0].branch_id, debited[0].referrer_member_id],
+      )) as Array<{ due_fee_minor?: string | null; currency?: string | null }>;
+      const mDueBig = BigInt(mDueRows[0]?.due_fee_minor ?? '0');
+      if (mDueRows[0]?.currency && mDueRows[0].currency.toUpperCase() !== rows[0].currency.toUpperCase()) {
+        throw new AdminFinanceReferralsConflictException('Member currency does not match referral voucher currency');
+      }
+      if (voucherAmtBig > mDueBig) {
+        throw new AdminFinanceReferralsConflictException('Fee adjustment voucher exceeds member pending due balance');
+      }
+      await manager.query(
+        `UPDATE public.admin_members
+            SET due_fee_minor = GREATEST(0, COALESCE(due_fee_minor, 0) - $3::bigint),
+                fee_status = (CASE WHEN GREATEST(0, COALESCE(due_fee_minor, 0) - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum,
+                revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, debited[0].referrer_member_id, voucherAmtBig.toString(), debited[0].branch_id],
+      );
+      await manager.query(
+        `UPDATE public.manager_member_subscriptions
+            SET due_amount_minor = GREATEST(0, due_amount_minor - $3::bigint),
+                updated_at = CURRENT_TIMESTAMP
+          WHERE id = (
+            SELECT id FROM public.manager_member_subscriptions
+             WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid
+               AND status::text IN ('ACTIVE', 'EXPIRED') AND deleted_at IS NULL
+             ORDER BY end_date DESC, created_at DESC LIMIT 1
+          )`,
+        [libraryId, debited[0].referrer_member_id, voucherAmtBig.toString(), debited[0].branch_id],
+      );
+    }
     const journalId = randomUUID();
-    const creditAccount = input.mode === 'CASH_UPI' ? 'CASH_RECEIPTS' : input.mode === 'FEE_ADJUSTMENT' ? 'ACCOUNTS_RECEIVABLE' : 'REFERRAL_VOUCHER_PAYOUT';
+    const isUpiSub = Boolean(input.studentUpi?.trim()) || (input.subChannel ?? '').toUpperCase().includes('UPI');
+    const creditAccount = input.mode === 'CASH_UPI'
+      ? (isUpiSub ? 'UPI_CLEARING' : 'CASH_RECEIPTS')
+      : input.mode === 'FEE_ADJUSTMENT'
+        ? 'ACCOUNTS_RECEIVABLE'
+        : 'REFERRAL_VOUCHER_PAYOUT';
     await manager.query(
       `INSERT INTO public.ledger_entries
          (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
@@ -154,7 +196,8 @@ export async function debitAndIssueVoucher(
          ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_VOUCHER', $8::uuid, $9::date, $3::uuid, $10, 'CREDIT', $4::bigint, $5)`,
       [randomUUID(), libraryId, journalId, String(input.amountMinor), rows[0].currency, randomUUID(), debited[0].branch_id, rows[0].id, entryDate, creditAccount],
     );
-    const pts = (BigInt(input.amountMinor) + 50n) / 100n;
+    const scale = getReferralCurrencyScale(rows[0].currency);
+    const pts = (voucherAmtBig + scale / 2n) / scale;
     await manager.query(
       `UPDATE public.admin_members
           SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint),
@@ -200,6 +243,13 @@ export async function insertReferralOutboxEvent(manager: EntityManager, input: R
   );
 }
 
+function getReferralCurrencyScale(currency?: string | null): bigint {
+  const c = (currency ?? 'INR').trim().toUpperCase();
+  if (['JPY', 'KRW', 'VND', 'CLP', 'IDR', 'ISK', 'PYG', 'UGX'].includes(c)) return 1n;
+  if (['BHD', 'JOD', 'KWD', 'OMR', 'TND'].includes(c)) return 1000n;
+  return 100n;
+}
+
 export async function softDeleteReferralAndReverse(
   manager: EntityManager,
   input: { libraryId: string; referralId: string; referrerMemberId: string; bonusEarnedMinor: string; currency: string; branchId?: string },
@@ -225,6 +275,17 @@ export async function softDeleteReferralAndReverse(
       [input.libraryId],
     )) as Array<{ tenant_today?: string | null }>;
     const entryDate = tzRows[0]?.tenant_today ? String(tzRows[0].tenant_today).slice(0, 10) : new Date().toISOString().slice(0, 10);
+    if (input.branchId) {
+      const lockedRows = (await manager.query(
+        `SELECT id FROM public.admin_daily_settlements
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+            AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+        [input.libraryId, input.branchId, entryDate],
+      )) as Array<{ id: string }>;
+      if (lockedRows.length > 0) {
+        throw new AdminFinanceReferralsConflictException('Daily settlement for this date is APPROVED and locked');
+      }
+    }
     const journalId = randomUUID();
     await manager.query(
       `INSERT INTO public.ledger_entries
@@ -234,7 +295,8 @@ export async function softDeleteReferralAndReverse(
          ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS_REVERSAL', $8::uuid, $9::date, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'CREDIT', $4::bigint, $5)`,
       [randomUUID(), input.libraryId, journalId, bonusMinor.toString(), input.currency, randomUUID(), input.branchId ?? null, input.referralId, entryDate],
     );
-    const pts = (bonusMinor + 50n) / 100n;
+    const scale = getReferralCurrencyScale(input.currency);
+    const pts = (bonusMinor + scale / 2n) / scale;
     await manager.query(
       `UPDATE public.admin_members
           SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint),

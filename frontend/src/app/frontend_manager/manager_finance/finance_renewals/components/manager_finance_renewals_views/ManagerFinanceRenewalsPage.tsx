@@ -17,6 +17,9 @@ import { useManagerFinanceRenewalsData, type RenewalListRecord } from '@/app/fro
 import { useManagerFinanceRenewalsTransfers } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsTransfers';
 import { useManagerRenewalsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsUrlFilters';
 import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsComponentTypes';
+import { MANAGER_FINANCE_RENEWALS_API } from '@/app/frontend_manager/manager_finance/finance_renewals/config/manager_finance_renewals.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -37,7 +40,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
   const [checkoutMember, setCheckoutMember] = useState<RenewalListRecord | null>(null);
   const [linkedFineId, setLinkedFineId] = useState<string | undefined>(_routeQuery.fineId);
-  const [shiftFilter, setShiftFilter] = useState('all');
+  const [shiftFilters, setShiftFilters] = useState<string[]>([]);
   const [planFilter, setPlanFilter] = useState('all');
   const [dueFilter, setDueFilter] = useState('all');
   const [timeHorizon, setTimeHorizon] = useState<ManagerRenewalsTimeHorizon>('all');
@@ -74,18 +77,21 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
 
   const searchedRenewals = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const wantedShifts = new Set(shiftFilters.map((s) => s.trim().toLowerCase()));
     return visible.filter((r) => {
-      const matchShift = shiftFilter === 'all' || r.shift.toLowerCase() === shiftFilter.toLowerCase();
+      const rowTokens = splitIndividualFilterTokens([r.shift]).map((t) => t.toLowerCase());
+      const matchShift = wantedShifts.size === 0 || rowTokens.some((tok) => wantedShifts.has(tok));
       const matchPlan = planFilter === 'all' || r.plan.trim().toLowerCase() === planFilter.trim().toLowerCase();
       const matchDue = dueFilter === 'all' || (dueFilter === 'due_only' ? Number(r.due) > 0 : true);
       const matchQ = !q || r.studentName.toLowerCase().includes(q) || r.smartId.toLowerCase().includes(q) || r.plan.toLowerCase().includes(q) || r.shift.toLowerCase().includes(q);
       return matchShift && matchPlan && matchDue && matchQ;
     });
-  }, [visible, searchQuery, shiftFilter, planFilter, dueFilter]);
+  }, [visible, searchQuery, shiftFilters, planFilter, dueFilter]);
 
-  const shiftOptions = useMemo(() => Array.from(new Set(renewalsList.map((r) => r.shift.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)), [renewalsList]);
+  const apiShiftNames = useScopedShiftNames(MANAGER_FINANCE_RENEWALS_API.SHIFTS, 'manager_renewals', 'manager');
+  const shiftOptions = useMemo(() => splitIndividualFilterTokens([...apiShiftNames, ...renewalsList.map((r) => r.shift)]).sort((a, b) => a.localeCompare(b)), [apiShiftNames, renewalsList]);
   const planOptions = useMemo(() => Array.from(new Set(renewalsList.map((r) => r.plan.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)), [renewalsList]);
-  const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || planFilter !== 'all' || dueFilter !== 'all' || filter !== 'expiring_7');
+  const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilters.length > 0 || planFilter !== 'all' || dueFilter !== 'all' || filter !== 'expiring_7');
 
   const translateShift = useCallback(
     (v: string) => (v === 'Morning' ? tManagerUi('morning') : v === 'Evening' ? tManagerUi('evening') : v === 'Full Day' ? tManagerUi('full_day') : v),
@@ -98,7 +104,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
 
   const validCustomRange = timeHorizon === 'custom' && !(customStartDate && customEndDate && customStartDate > customEndDate);
   const { handleExportCsv, handleFileChange } = useManagerFinanceRenewalsTransfers({
-    filter, searchQuery, planFilter, shiftFilter, dueFilter,
+    filter, searchQuery, planFilter, shiftFilter: shiftFilters.length > 0 ? shiftFilters.join(',') : 'all', dueFilter,
     dateFrom: validCustomRange ? customStartDate : undefined,
     dateTo: validCustomRange ? customEndDate : undefined,
     refetch, setFeedbackMsg,
@@ -187,10 +193,10 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
 
         <ManagerFinanceRenewalsFilterBar
           filter={filter} onFilterChange={(f) => setUrlFilter('filter', f)} searchQuery={searchQuery} onSearchQueryChange={setSearchQuery}
-          shiftFilter={shiftFilter} onShiftFilterChange={setShiftFilter} shiftOptions={shiftOptions}
+          shiftFilters={shiftFilters} onShiftFiltersChange={setShiftFilters} shiftOptions={shiftOptions}
           planFilter={planFilter} onPlanFilterChange={setPlanFilter} planOptions={planOptions}
           dueFilter={dueFilter} onDueFilterChange={setDueFilter}
-          onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setPlanFilter('all'); setDueFilter('all'); setUrlFilter('filter', 'expiring_7'); }}
+          onResetFilters={() => { setSearchQuery(''); setShiftFilters([]); setPlanFilter('all'); setDueFilter('all'); setUrlFilter('filter', 'expiring_7'); }}
           hasActiveFilters={hasActiveFilters} searchedCount={searchedRenewals.length} totalVisibleCount={visible.length} tManagerUi={(k) => tManagerUi(k)}
         />
 

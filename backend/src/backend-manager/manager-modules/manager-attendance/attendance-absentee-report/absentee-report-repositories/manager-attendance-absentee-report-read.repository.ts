@@ -105,8 +105,11 @@ export class ManagerAttendanceAbsenteeReportReadRepository {
     }
     const shift = query.shift?.trim();
     if (shift && shift.toLowerCase() !== 'all') {
-      params.push(`%${escapeLike(shift)}%`);
-      outerFilters.push(`LOWER(COALESCE(q.shift_name, '')) LIKE LOWER($${params.length}) ESCAPE '\\'`);
+      const shiftTokens = shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (shiftTokens.length > 0) {
+        params.push(shiftTokens);
+        outerFilters.push(`EXISTS (SELECT 1 FROM unnest(string_to_array(LOWER(COALESCE(q.shift_name, '')), ' + ')) AS tok WHERE BTRIM(tok) = ANY($${params.length}::text[]))`);
+      }
     }
     if (query.alertStatus === 'notified') outerFilters.push(`q.parent_notified = true`);
     else if (query.alertStatus === 'pending') outerFilters.push(`q.parent_notified = false`);

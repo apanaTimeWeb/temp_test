@@ -93,6 +93,10 @@ export function computeQrCheckoutOverstay(
   if (isOvernight) {
     if (startMin !== null && currentMinutes >= startMin) return { isOverstay: false, overstayMinutes: 0 };
     if (currentMinutes > endMin) {
+      // Midpoint guard: evening check-out near shift start belongs to the upcoming overnight shift, not previous morning overstay.
+      if (startMin !== null && currentMinutes >= endMin + Math.floor((startMin - endMin) / 2)) {
+        return { isOverstay: false, overstayMinutes: 0 };
+      }
       return { isOverstay: true, overstayMinutes: currentMinutes - endMin };
     }
     return { isOverstay: false, overstayMinutes: 0 };

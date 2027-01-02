@@ -14,6 +14,7 @@ import {
   type ComplaintSortField,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsTable';
 import { ManagerCommunicationComplaintsToolbar } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsToolbar';
+import { ManagerCommunicationComplaintsEscalateConfirmModal } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsEscalateConfirmModal';
 import { ManagerCommunicationComplaintsViewModal } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsViewModal';
 import {
   MANAGER_COMMUNICATION_COMPLAINTS_LIMITS,
@@ -84,6 +85,7 @@ export default function ManagerCommunicationComplaintsPage({
   const [sortField, setSortField] = useState<ComplaintSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [resolveModalComplaint, setResolveModalComplaint] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
+  const [escalateConfirmTarget, setEscalateConfirmTarget] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeComplaintDialog = useCallback(() => setViewItem(null), []);
@@ -99,10 +101,16 @@ export default function ManagerCommunicationComplaintsPage({
     toast.success(target?.status === 'Resolved' && newStatus === 'Open' ? tUi('toast_reopened', { id: cid }) : tUi('toast_status_updated', { id: cid, status: newStatus }), { id: `manager-complaints-status-${cid}` });
   }, [complaints, statusMutation, tUi]);
 
-  const handleEscalateHq = useCallback(async (complaint: ManagerCommunicationComplaintsComplaint) => {
-    try { await statusMutation.mutateAsync({ complaintId: complaint.id, status: 'IN_PROGRESS', escalateToHq: true, expectedRevision: complaint.revision }); } catch { return; }
-    toast.success(tUi('toast_escalated_hq', { id: complaint.id }), { id: `manager-complaints-escalate-${complaint.id}` });
-  }, [statusMutation, tUi]);
+  const handleEscalateHq = useCallback((complaint: ManagerCommunicationComplaintsComplaint) => {
+    setEscalateConfirmTarget(complaint);
+  }, []);
+  const handleConfirmEscalateHq = useCallback(async () => {
+    if (!escalateConfirmTarget) return;
+    const target = escalateConfirmTarget;
+    try { await statusMutation.mutateAsync({ complaintId: target.id, status: 'IN_PROGRESS', escalateToHq: true, expectedRevision: target.revision }); } catch { setEscalateConfirmTarget(null); return; }
+    setEscalateConfirmTarget(null);
+    toast.success(tUi('toast_escalated_hq', { id: target.id }), { id: `manager-complaints-escalate-${target.id}` });
+  }, [escalateConfirmTarget, statusMutation, tUi]);
 
   const handleAddComplaint = useCallback(async (payload: CreateManagerComplaintPayload): Promise<boolean> => {
     try {
@@ -249,6 +257,7 @@ export default function ManagerCommunicationComplaintsPage({
 
       {viewItem && <ManagerCommunicationComplaintsViewModal viewItem={viewItem} dialogRef={dialogRef} locale={locale} onClose={closeComplaintDialog} formatKnownIsoCalendarDate={formatComplaintCalendarDate} statusBadge={renderStatusBadge} onResolveClick={setResolveModalComplaint} onStatusChange={handleStatusChange} onEscalateHq={handleEscalateHq} />}
       {resolveModalComplaint && <ManagerCommunicationComplaintsResolveModal complaint={resolveModalComplaint} isOpen={Boolean(resolveModalComplaint)} isSubmitting={statusMutation.isPending} onClose={() => setResolveModalComplaint(null)} onConfirmResolve={handleConfirmResolve} />}
+      <ManagerCommunicationComplaintsEscalateConfirmModal target={escalateConfirmTarget} isSubmitting={statusMutation.isPending} onCancel={() => setEscalateConfirmTarget(null)} onConfirm={() => void handleConfirmEscalateHq()} />
       <ManagerCommunicationComplaintsAddModal isOpen={isAddModalOpen} isSubmitting={createMutation.isPending} onClose={() => setIsAddModalOpen(false)} onSubmit={handleAddComplaint} />
     </div>
   );

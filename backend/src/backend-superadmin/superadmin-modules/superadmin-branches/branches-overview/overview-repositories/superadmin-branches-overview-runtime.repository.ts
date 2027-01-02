@@ -106,7 +106,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
                 (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL AND UPPER(COALESCE(m.status::text, 'ACTIVE')) IN ('ACTIVE', 'TRIAL')) AS active_members,
                 COALESCE((SELECT SUM(GREATEST(COALESCE(m.due_fee_minor, 0), 0))::bigint FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL AND UPPER(COALESCE(m.currency, 'INR')) = 'INR'), 0)::text AS member_dues_minor
          FROM public.branches b
-         LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+         INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
          LEFT JOIN LATERAL (
            SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), u.email) AS admin_name, u.email AS admin_email
            FROM public.role_user_assignments rua
@@ -124,7 +124,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
       const countRows = (await ds.query(
         `SELECT COUNT(*)::int AS total
          FROM public.branches b
-         LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+         INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
          WHERE ${whereClause}`,
         params,
       )) as { total?: number }[];

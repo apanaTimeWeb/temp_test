@@ -87,14 +87,17 @@ export class ManagerMembersDirectoryReadRepository {
       baseWhere += ` AND LOWER(COALESCE(pl.name, m.category, '')) = LOWER($${baseParams.length})`;
     }
     if (filters.shift) {
-      baseParams.push(filters.shift);
-      const shiftIdx = baseParams.length;
-      baseWhere += ` AND (LOWER(COALESCE(sh.name, '')) = LOWER($${shiftIdx}) OR EXISTS (
-        SELECT 1 FROM public.admin_shifts ashf
-         WHERE ashf.library_id = m.library_id AND ashf.branch_id = m.branch_id AND ashf.deleted_at IS NULL
-           AND ashf.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]))
-           AND LOWER(ashf.name) = LOWER($${shiftIdx})
-      ))`;
+      const shiftTokens = filters.shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (shiftTokens.length > 0) {
+        baseParams.push(shiftTokens);
+        const shiftIdx = baseParams.length;
+        baseWhere += ` AND (LOWER(COALESCE(sh.name, '')) = ANY($${shiftIdx}::text[]) OR EXISTS (
+          SELECT 1 FROM public.admin_shifts ashf
+           WHERE ashf.library_id = m.library_id AND ashf.branch_id = m.branch_id AND ashf.deleted_at IS NULL
+             AND ashf.id = ANY(COALESCE(m.additional_shift_ids, ARRAY[]::uuid[]))
+             AND LOWER(ashf.name) = ANY($${shiftIdx}::text[])
+        ))`;
+      }
     }
     if (filters.gender) {
       baseParams.push(filters.gender);

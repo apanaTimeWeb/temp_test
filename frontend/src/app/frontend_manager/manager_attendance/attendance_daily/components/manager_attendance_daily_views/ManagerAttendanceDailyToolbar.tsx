@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Date navigator, debounced search, shift filter, status badges, and CSV export trigger.
 
 import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
+import { MultiSelectDropdown } from '@/components/ui/select/MultiSelectDropdown';
 import { Calendar, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -12,8 +13,8 @@ interface ManagerAttendanceDailyToolbarProps {
   yesterdayStr: string;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
-  shift: string;
-  setShift: (s: string) => void;
+  selectedShifts: string[];
+  setSelectedShifts: (s: string[]) => void;
   shiftOptions?: string[];
   present: number;
   absent: number;
@@ -31,8 +32,8 @@ export function ManagerAttendanceDailyToolbar({
   yesterdayStr,
   searchQuery,
   setSearchQuery,
-  shift,
-  setShift,
+  selectedShifts,
+  setSelectedShifts,
   shiftOptions = [],
   present,
   absent,
@@ -154,23 +155,25 @@ export function ManagerAttendanceDailyToolbar({
               )}
             </div>
 
-            <select
-              id="daily-attendance-shift-filter"
-              name="attendanceShift"
-              aria-label={tUi('shift_filter_aria')}
-              className="min-h-11 py-1.5 px-3 bg-input border border-border rounded-lg text-xs font-medium text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
-              value={shift}
-              onChange={(e) => {
-                setShift(e.target.value);
-                onResetPage();
-              }}
-            >
-              {['All', ...shiftOptions.filter((opt) => opt !== 'All')].map((key) => (
-                <option key={key} value={key}>
-                  {shiftLabel(key)}
-                </option>
-              ))}
-            </select>
+            <div className="min-w-[170px]">
+              <MultiSelectDropdown
+                id="daily-attendance-shift-filter"
+                name="attendanceShift"
+                aria-label={tUi('shift_filter_aria')}
+                data-testid="daily-attendance-shift-multiselect"
+                options={shiftOptions
+                  .filter((opt) => opt !== 'All')
+                  .map((key) => ({ value: key, label: shiftLabel(key) }))}
+                values={selectedShifts}
+                onChange={(next) => {
+                  setSelectedShifts(next);
+                  onResetPage();
+                }}
+                placeholder={tUi('all_shifts')}
+                selectedCountLabel={(count) => `${count} shifts selected`}
+                emptyMessage="No shifts configured"
+              />
+            </div>
 
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="px-2 py-0.5 rounded-full font-bold bg-success-bg text-success-text border border-success">

@@ -29,7 +29,7 @@ export class AdminMembersEnquiriesEnquiryEntity extends BaseBranchScopedEntity {
   @Column({ name: 'phone', type: 'varchar', length: 32, comment: 'Normalized contact phone number.' })
   declare phone: string;
 
-  @Column({ name: 'preferred_shift', type: 'varchar', length: 64, nullable: true, comment: 'Preferred shift name.' })
+  @Column({ name: 'preferred_shift', type: 'varchar', length: 255, nullable: true, comment: 'Preferred shift name(s), comma-separated for multiple.' })
   declare preferredShift: string | null;
 
   @Column({ name: 'source', type: 'varchar', length: 64, nullable: true, comment: 'Acquisition source (Walk-In, Referral, Instagram, Google).' })

@@ -15,9 +15,8 @@ import type {
 } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import {
   EnquiriesRequestError,
-  extractEnquiriesErrorMeta,
   nextEnquiriesIdempotencyKey,
-  resolveEnquiriesErrorKey,
+  resolveSafeEnquiriesErrorMessage,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
@@ -111,9 +110,9 @@ export function useManagerMembersEnquiriesDetail(id: string, scope: ManagerMembe
       await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      const meta = extractEnquiriesErrorMeta(err);
-      logger.warn('Failed to save enquiry follow-up', { isErrorInstance: err instanceof Error, ...meta });
-      toast.error(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'UPDATE_FAILED')), { id: 'enquiry-followup-error' });
+      const msg = resolveSafeEnquiriesErrorMessage(err, tErrors, 'UPDATE_FAILED');
+      logger.warn('Failed to save enquiry follow-up', { isErrorInstance: err instanceof Error });
+      toast.error(msg, { id: 'enquiry-followup-error' });
     },
   });
 
@@ -127,9 +126,9 @@ export function useManagerMembersEnquiriesDetail(id: string, scope: ManagerMembe
       await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      const meta = extractEnquiriesErrorMeta(err);
-      logger.warn('Failed to update enquiry status', { isErrorInstance: err instanceof Error, ...meta });
-      toast.error(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'UPDATE_FAILED')), { id: 'enquiry-status-error' });
+      const msg = resolveSafeEnquiriesErrorMessage(err, tErrors, 'UPDATE_FAILED');
+      logger.warn('Failed to update enquiry status', { isErrorInstance: err instanceof Error });
+      toast.error(msg, { id: 'enquiry-status-error' });
     },
   });
 

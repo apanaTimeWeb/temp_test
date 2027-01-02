@@ -46,12 +46,15 @@ export async function fulfillPaymentPromiseTx(
   const mode: ManagerPaymentPromiseMode = payment.mode ?? 'CASH';
   const amountBig = parseSafePtpMinor(promise.promised_amount_minor_text, 'promised_amount_minor');
   const memRows = (await manager.query(
-    `SELECT id, status::text AS status, phone, COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text
+    `SELECT id, status::text AS status, phone, currency, COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text
        FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL FOR UPDATE`,
     [libraryId, promise.branch_id, promise.member_id],
-  )) as Array<{ id: string; status?: string; phone?: string | null; due_fee_minor_text?: string | null }>;
+  )) as Array<{ id: string; status?: string; phone?: string | null; currency?: string | null; due_fee_minor_text?: string | null }>;
   const mem = memRows[0];
   if (!mem) throw new ManagerFinancePaymentPromisesNotFoundException('Member not found');
+  if (mem.currency && promise.currency && mem.currency.toUpperCase() !== promise.currency.toUpperCase()) {
+    throw new ManagerFinancePaymentPromisesValidationException('Payment promise currency does not match member currency');
+  }
   if ((mem.status ?? '').toUpperCase() === 'BLOCKED' || (await isPtpMemberBlacklistedTx(manager, libraryId, promise.branch_id, promise.member_id, mem.phone, businessDate))) {
     throw new ManagerFinancePaymentPromisesConflictException('Blocked or blacklisted member cannot settle promise');
   }
@@ -139,7 +142,7 @@ export async function fulfillPaymentPromiseTx(
   await manager.query(
     `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
      VALUES ($1::uuid, $2::uuid, $7::uuid, 'PAYMENT', $8::uuid, $9::date, $3::uuid, $10, 'DEBIT', $4::bigint, $5),
-            ($6::uuid, $2::uuid, $7::uuid, 'PAYMENT', $8::uuid, $9::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+            ($6::uuid, $2::uuid, $7::uuid, 'PAYMENT', $8::uuid, $9::date, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $4::bigint, $5)`,
     [randomUUID(), libraryId, randomUUID(), amountBig.toString(), currency, randomUUID(), promise.branch_id, paymentId, businessDate, debitAccount],
   );
   await upsertMemberTrustScoreTx(manager, libraryId, promise.branch_id, promise.member_id);

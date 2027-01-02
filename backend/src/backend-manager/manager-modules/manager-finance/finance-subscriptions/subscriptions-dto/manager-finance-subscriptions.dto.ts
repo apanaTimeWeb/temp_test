@@ -35,8 +35,8 @@ export class ManagerFinanceSubscriptionsQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX) search?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX) plan?: string;
-  @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX })
-  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX) shift?: string;
+  @ApiPropertyOptional({ maxLength: 255 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) shift?: string;
   @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }
 

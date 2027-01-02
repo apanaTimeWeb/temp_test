@@ -167,6 +167,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
       let skippedCount = 0;
 
       await ds.transaction(async (manager) => {
+        await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [`sa-auto-invoice:${params.billingMonth}`]);
         for (const sub of subRows) {
           const shortSub = sub.subscription_id.replace(/-/g, '').slice(0, 8).toUpperCase();
           const invoiceNumber = `INV-${compactMonth}-${shortSub}`;

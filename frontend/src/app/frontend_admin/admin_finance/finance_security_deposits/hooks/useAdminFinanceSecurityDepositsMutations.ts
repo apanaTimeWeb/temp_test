@@ -15,6 +15,13 @@ import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from '@/lib/toast';
 
+function getCurrencyScale(currency?: string): number {
+  const c = (currency ?? 'INR').trim().toUpperCase();
+  if (['JPY', 'KRW', 'VND', 'CLP', 'IDR', 'ISK', 'PYG', 'UGX'].includes(c)) return 1;
+  if (['BHD', 'JOD', 'KWD', 'OMR', 'TND'].includes(c)) return 1000;
+  return 100;
+}
+
 function toLocalCalendarIsoDate(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -85,9 +92,10 @@ export function useAdminFinanceSecurityDepositsMutations(
     const formattedNet = formatAdminFinanceSecurityDepositsCurrency(netRefund, 0, target.currency ?? 'INR');
     const cleanRef = transactionRef?.trim();
     const apiMode = refundMode.toUpperCase() as 'CASH' | 'UPI' | 'BANK';
+    const scale = getCurrencyScale(target.currency);
     const body: SettleDepositVars['body'] = {
       status: 'REFUNDED',
-      deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
+      deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * scale)),
       ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
       refundedDate: toLocalCalendarIsoDate(),
       refundMode: apiMode,
@@ -104,7 +112,8 @@ export function useAdminFinanceSecurityDepositsMutations(
   ) => {
     if (settleMutation.isPending) return;
     const amt = Number(amountStr) || 0;
-    const deductionDeltaMinor = Math.round(amt * 100);
+    const scale = getCurrencyScale(target.currency);
+    const deductionDeltaMinor = Math.round(amt * scale);
     if (!Number.isFinite(amt) || amt <= 0 || !Number.isSafeInteger(deductionDeltaMinor) || deductionDeltaMinor <= 0) {
       toast.error(t('DEDUCTION_INVALID'), { id: 'security-deposit-deduction-error' });
       return;
@@ -135,9 +144,5 @@ export function useAdminFinanceSecurityDepositsMutations(
     });
   };
 
-  return {
-    isMutating: settleMutation.isPending,
-    confirmRefund,
-    confirmDeduction,
-  };
+  return { isMutating: settleMutation.isPending, confirmRefund, confirmDeduction };
 }

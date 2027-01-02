@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Renders status filter tabs, debounced search input, shift filter select, and CSV export trigger.
 
+import { MultiSelectDropdown, splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -20,8 +21,8 @@ export interface ManagerAccountsDailySettlementToolbarProps {
   setSearchQuery: (val: string) => void;
   statusFilter: string;
   setStatusFilter: (val: string) => void;
-  shiftFilter: string;
-  setShiftFilter: (val: string) => void;
+  shiftFilters: string[];
+  setShiftFilters: (vals: string[]) => void;
   availableShifts?: readonly string[];
   hasActiveFilters: boolean;
   onResetFilters: () => void;
@@ -41,8 +42,8 @@ export function ManagerAccountsDailySettlementToolbar({
   setSearchQuery,
   statusFilter,
   setStatusFilter,
-  shiftFilter,
-  setShiftFilter,
+  shiftFilters,
+  setShiftFilters,
   availableShifts,
   hasActiveFilters,
   onResetFilters,
@@ -163,25 +164,22 @@ export function ManagerAccountsDailySettlementToolbar({
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
-          <select
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto sm:min-w-[180px]">
+          <MultiSelectDropdown
             id="daily-settlement-shift-filter"
             name="shiftFilter"
             aria-label={tUi('filter_by_shift')}
-            value={shiftFilter}
-            onChange={(e) => setShiftFilter(e.target.value)}
-            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus cursor-pointer w-full sm:w-auto"
-          >
-            <option value="all">{tUi('all_shifts')}</option>
-            {(availableShifts && availableShifts.length > 0
-              ? availableShifts
-              : ['Morning', 'Afternoon', 'Evening', 'Full Day']
-            ).map((shiftName) => (
-              <option key={shiftName} value={shiftName}>
-                {shiftName}
-              </option>
-            ))}
-          </select>
+            data-testid="daily-settlement-shift-multiselect"
+            options={splitIndividualFilterTokens(availableShifts ?? []).map((shiftName) => ({
+              value: shiftName,
+              label: shiftName,
+            }))}
+            values={shiftFilters}
+            onChange={setShiftFilters}
+            placeholder={tUi('all_shifts')}
+            selectedCountLabel={(count) => `${count} shifts selected`}
+            emptyMessage="No shifts configured"
+          />
         </div>
       </div>
     </div>

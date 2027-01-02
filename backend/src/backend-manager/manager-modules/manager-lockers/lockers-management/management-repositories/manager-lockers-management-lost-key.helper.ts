@@ -81,8 +81,25 @@ export async function executeReportLostKeyTx(
       [libraryId, locker.branch_id, locker.allotted_member_id],
     )) as Array<{ id: string; currency?: string | null; dep_text: string; ded_text: string }>;
     if (!deps[0]) throw new ManagerLockersManagementConflictException('No HELD security deposit found for member');
+    const openRef = (await manager.query(
+      `SELECT id FROM public.admin_refunds WHERE library_id = $1::uuid AND security_deposit_id = $2::uuid AND status::text IN ('PENDING','REQUESTED','APPROVED') AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, deps[0].id],
+    )) as Array<{ id: string }>;
+    if (openRef.length > 0) throw new ManagerLockersManagementConflictException('An open refund request exists for this deposit.');
+    const lockedDay = (await manager.query(
+      `SELECT id FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date AND status::text = 'APPROVED' AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, locker.branch_id, input.businessDate],
+    )) as Array<{ id: string }>;
+    if (lockedDay.length > 0) throw new ManagerLockersManagementConflictException('Daily settlement for this date is APPROVED and locked.');
 
     depositCurrency = deps[0].currency || 'INR';
+    const memCurRows = (await manager.query(
+      `SELECT currency FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, locker.branch_id, locker.allotted_member_id],
+    )) as Array<{ currency?: string | null }>;
+    if (memCurRows[0]?.currency && memCurRows[0].currency.toUpperCase() !== depositCurrency.toUpperCase()) {
+      throw new ManagerLockersManagementConflictException('Member currency does not match security deposit currency');
+    }
     const depBig = parseSafeLockerMinor(deps[0].dep_text, 'deposit_amount_minor');
     const prevDed = parseSafeLockerMinor(deps[0].ded_text, 'deduction_amount_minor');
     const availableDep = depBig > prevDed ? depBig - prevDed : 0n;
@@ -111,7 +128,7 @@ export async function executeReportLostKeyTx(
       );
     }
 
-    if (nextDepStatus === 'FORFEITED') {
+    if (deductedFromDeposit > 0n && nextDepStatus === 'FORFEITED') {
       outboxEvents.push({
         eventType: MANAGER_LOCKERS_EVENTS.DEPOSIT_SETTLED,
         aggregateId: deps[0].id,
@@ -120,8 +137,7 @@ export async function executeReportLostKeyTx(
     }
 
     if (fineBig > 0n) {
-      // OPS-01: Record unpaid remainder honestly as PENDING with exact paid_minor deducted from deposit.
-      const resolvedFineStatus = unpaidFineRemainder === 0n ? 'PAID' : 'PENDING';
+      const resolvedFineStatus = unpaidFineRemainder === 0n ? 'PAID' : deductedFromDeposit > 0n ? 'PARTIAL' : 'PENDING';
       await manager.query(
         resolvedFineStatus === 'PAID'
           ? `INSERT INTO public.manager_fines (id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, paid_minor, currency, days_overdue, due_date, status, paid_at)

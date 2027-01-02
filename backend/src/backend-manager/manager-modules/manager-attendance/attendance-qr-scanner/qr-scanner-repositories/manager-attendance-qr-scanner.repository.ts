@@ -19,6 +19,7 @@ import { ManagerAttendanceQrScannerRepositoryBase } from '@/backend-manager/mana
 import {
   assertNotEarlyShift,
   assertQrMemberEligibleTx,
+  resolveQrMemberActiveShiftTx,
   resolveVerifiedQrMemberTx,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner-guard.helper.js';
 
@@ -41,8 +42,9 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
     clock: ManagerQrScannerClock,
     scopedBranchId?: string,
   ): Promise<ManagerQrScanOutcome> {
-    const member = await resolveVerifiedQrMemberTx(manager, libraryId, dto, scopedBranchId);
-    await assertQrMemberEligibleTx(manager, libraryId, member, clock.businessDate);
+    const rawMember = await resolveVerifiedQrMemberTx(manager, libraryId, dto, scopedBranchId);
+    await assertQrMemberEligibleTx(manager, libraryId, rawMember, clock.businessDate);
+    const member = await resolveQrMemberActiveShiftTx(manager, libraryId, rawMember, clock);
 
     const shiftWindow =
       member.shift_start_time && member.shift_end_time ? `${member.shift_start_time} - ${member.shift_end_time}` : null;
@@ -70,9 +72,10 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
            FROM public.manager_member_attendances
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
             AND attendance_date = ($4::date - INTERVAL '1 day')::date
+            AND COALESCE(shift_id, '00000000-0000-0000-0000-000000000000'::uuid) = COALESCE($5::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
             AND in_time IS NOT NULL AND out_time IS NULL AND deleted_at IS NULL
           FOR UPDATE`,
-        [libraryId, member.branch_id, member.id, clock.businessDate],
+        [libraryId, member.branch_id, member.id, clock.businessDate, member.shift_id],
       )) as Array<{ id: string; status: string; in_time: string | null; out_time: string | null; attendance_date: string }>;
       if (prevRows[0]) {
         existing = prevRows[0];

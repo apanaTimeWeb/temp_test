@@ -134,10 +134,13 @@ export async function checkBranchExists(manager: EntityManager, libraryId: strin
   return Boolean(rows[0]);
 }
 
-export async function checkMemberExists(manager: EntityManager, libraryId: string, memberId: string): Promise<boolean> {
+export async function checkMemberExists(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<boolean> {
   const rows = (await manager.query(
-    `SELECT id::text AS id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-    [libraryId, memberId],
+    `SELECT id::text AS id FROM public.admin_members
+      WHERE library_id = $1::uuid AND id = $2::uuid
+        AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+        AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, memberId, branchId ?? null],
   )) as Array<{ id: string }>;
   return Boolean(rows[0]);
 }

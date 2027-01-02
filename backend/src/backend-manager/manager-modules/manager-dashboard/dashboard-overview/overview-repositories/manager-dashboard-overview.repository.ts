@@ -76,7 +76,13 @@ export class ManagerDashboardOverviewRepository {
     const limitIdx = listParams.length;
     return Promise.all([
       manager.query(
-        `SELECT m.name, m.member_code, sh.name AS shift_name, m.status::text AS status
+        `SELECT m.name, m.member_code,
+                COALESCE((
+                  SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+                    FROM public.admin_shifts sh2
+                   WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+                     AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+                ), sh.name) AS shift_name, m.status::text AS status
            FROM public.admin_members m
            LEFT JOIN public.admin_shifts sh
              ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
@@ -139,7 +145,13 @@ export class ManagerDashboardOverviewRepository {
       this.fetchSeatsAndShift(manager, libraryId, branchId, range.businessDate),
       this.fetchRecentLists(manager, libraryId, branchId),
       manager.query(
-        `SELECT m.id, m.name, m.member_code AS smart_id, s.seat_code AS seat, sh.name AS shift, b.name AS branch, m.phone,
+        `SELECT m.id, m.name, m.member_code AS smart_id, s.seat_code AS seat,
+                COALESCE((
+                  SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+                    FROM public.admin_shifts sh2
+                   WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+                     AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+                ), sh.name) AS shift, b.name AS branch, m.phone,
                 CASE WHEN m.dob IS NOT NULL THEN EXTRACT(YEAR FROM AGE($${bdayDateIdx}::date, m.dob))::int ELSE NULL END AS age
            FROM public.admin_members m
            LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL

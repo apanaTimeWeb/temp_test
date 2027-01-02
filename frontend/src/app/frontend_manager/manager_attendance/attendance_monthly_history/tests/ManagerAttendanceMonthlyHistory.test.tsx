@@ -214,7 +214,8 @@ describe('ManagerAttendanceMonthlyHistory', () => {
     expect(screen.getAllByText('Rahul Sharma').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Vikram Malhotra').length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Night' }));
+    fireEvent.click(screen.getByTestId('monthly-history-shift-multiselect'));
+    fireEvent.click(screen.getByRole('option', { name: 'Night' }));
     expect(screen.getAllByText('Vikram Malhotra').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Rahul Sharma')).not.toBeInTheDocument();
   });
@@ -233,8 +234,9 @@ describe('ManagerAttendanceMonthlyHistory', () => {
 
     expect(screen.getByText('माह चुनें:')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'सर्वर CSV' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'सुबह' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'रात' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('monthly-history-shift-multiselect'));
+    expect(screen.getByRole('option', { name: 'सुबह' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'रात' })).not.toBeInTheDocument();
   });
 
   it('renders safe localized error banner on 500 without leaking raw backend message', async () => {

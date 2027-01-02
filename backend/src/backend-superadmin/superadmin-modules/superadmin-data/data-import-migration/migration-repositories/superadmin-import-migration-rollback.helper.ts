@@ -23,10 +23,8 @@ export async function lookupExistingImportKeysAsync(
     const rows = (await query(`SELECT LOWER(locker_code) AS k FROM public.admin_lockers WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`, [libraryId, branchId])) as Array<{ k: string }>;
     for (const r of rows) if (r.k) dbKeys.add(r.k);
   } else if (entityType === 'PAYMENTS') {
-    const [payRows, memRows] = (await Promise.all([
-      query(`SELECT LOWER(receipt_number) AS k FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL`, [libraryId]),
-      query(`SELECT id::text AS id, LOWER(email) AS email, LOWER(COALESCE(member_code, '')) AS code FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`, [libraryId, branchId]),
-    ])) as [Array<{ k: string }>, Array<{ id: string; email: string; code: string }>];
+    const payRows = (await query(`SELECT LOWER(receipt_number) AS k FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL`, [libraryId])) as Array<{ k: string }>;
+    const memRows = (await query(`SELECT id::text AS id, LOWER(email) AS email, LOWER(COALESCE(member_code, '')) AS code FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL`, [libraryId, branchId])) as Array<{ id: string; email: string; code: string }>;
     for (const r of payRows) if (r.k) dbKeys.add(r.k);
     for (const m of memRows) {
       memberRefMap.set(m.id.toLowerCase(), m.id);

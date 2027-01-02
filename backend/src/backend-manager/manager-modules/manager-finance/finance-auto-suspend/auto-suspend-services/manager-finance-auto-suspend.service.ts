@@ -22,6 +22,7 @@ import {
   runAutoSuspendOp,
   sanitizeAutoSuspendText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend-guard.helper.js';
+import { queryActiveBranchShifts, type ActiveBranchShiftItem } from '@/core/utils/branch-shifts.utils.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -57,6 +58,13 @@ export class ManagerFinanceAutoSuspendService {
     if (!owned) {
       throw new ManagerFinanceAutoSuspendForbiddenException('Branch does not belong to this library');
     }
+  }
+
+  async listBranchShifts(libraryId: string | undefined, branchId?: string, actor: ManagerAutoSuspendActorContext = {}): Promise<ApiSuccess<ActiveBranchShiftItem[]>> {
+    const validLibraryId = assertAutoSuspendUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAutoSuspendBranch(branchId, actor);
+    const ds = assertAutoSuspendDb(this.dataSource);
+    return runAutoSuspendOp(async () => ({ success: true, message: MANAGER_AUTO_SUSPEND_MESSAGES.LISTED, data: await queryActiveBranchShifts(ds.manager, validLibraryId, scopedBranchId), requestId: resolveAutoSuspendRequestId(actor), statusCode: HttpStatus.OK }));
   }
 
   async listQueue(

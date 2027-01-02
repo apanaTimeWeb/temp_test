@@ -230,10 +230,11 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    };
    let deletedRevokedUserIds:string[]=[];
    const replay = await withIdempotencyLease(leases,identityScope,report,()=>retry.runAuthorizedResponse(identityScope,{approve},authorize,async tx=>{
-    const receipt=await settings.softDelete(tx,target,expectedRevision);
+    // Collect active non-superadmin user IDs BEFORE softDelete cascades deleted_at onto role_user_assignments.
     const uRaw=await tx.query("SELECT DISTINCT rua.user_id::text AS user_id FROM public.role_user_assignments rua WHERE rua.library_id=$1::uuid AND rua.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments sa JOIN public.roles r ON r.id=sa.role_id AND r.deleted_at IS NULL WHERE sa.user_id=rua.user_id AND sa.deleted_at IS NULL AND LOWER(r.name)='superadmin')",[target]);
     const uRows=(Array.isArray(uRaw)&&Array.isArray(uRaw[0])?uRaw[0]:uRaw) as Array<{user_id?:string}>;
     deletedRevokedUserIds=uRows.map(r=>r.user_id).filter((uid):uid is string=>typeof uid==='string'&&uid.length>0);
+    const receipt=await settings.softDelete(tx,target,expectedRevision);
     const grant=await auth(tx,deleteAction,true);
     await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.DELETE',resourceType:'LIBRARY',resourceId:receipt.id,libraryId:receipt.id,requestId,ipAddress,oldValue:{revision:receipt.priorRevision},newValue:{revision:receipt.revision}});
     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.DELETED',aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});

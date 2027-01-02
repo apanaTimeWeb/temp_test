@@ -155,7 +155,7 @@ export async function settleDepositAndLedger(
 
   // Query already-posted forfeit income ledger credits for this deposit so we never double-debit liability or double-credit income.
   const postedRows = (await manager.query(
-    `SELECT COALESCE(SUM(CASE WHEN account_id = 'DEPOSIT_FORFEIT_INCOME' AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_forfeit_minor,
+    `SELECT COALESCE(SUM(CASE WHEN account_id IN ('DEPOSIT_FORFEIT_INCOME', 'LOST_KEY_INCOME') AND direction = 'CREDIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_forfeit_minor,
             COALESCE(SUM(CASE WHEN account_id = 'SECURITY_DEPOSIT_LIABILITY' AND direction = 'DEBIT' THEN amount_minor_units ELSE 0 END), 0)::text AS posted_liability_debit_minor,
             (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date
                FROM public.libraries l

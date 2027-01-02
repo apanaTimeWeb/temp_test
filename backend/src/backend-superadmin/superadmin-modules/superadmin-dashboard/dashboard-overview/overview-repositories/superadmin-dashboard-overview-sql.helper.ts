@@ -33,7 +33,7 @@ export const RECENT_BRANCHES_SQL = (branchFilter: string) => `
          mgr.manager_name,
          mgr.manager_scope
   FROM public.branches b
-  LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+  INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
   LEFT JOIN LATERAL (
     SELECT manager_name, manager_scope FROM (
       SELECT 1 AS ord, COALESCE(u.display_name, u.email) AS manager_name, 'branch' AS manager_scope, bma.starts_at AS sort_at

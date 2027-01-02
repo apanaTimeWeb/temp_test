@@ -38,6 +38,7 @@ export function useSuperadminBranchesOverviewMutations({
 }: UseSuperadminBranchesOverviewMutationsParams) {
   const t = useTranslations('SUPERADMIN_BRANCHES.OVERVIEW');
   const intentKeysRef = useRef<Map<string, string>>(new Map());
+  const inFlightSlotsRef = useRef<Set<string>>(new Set());
   const getKey = useCallback((slot: string) => intentKeysRef.current.get(slot) ?? (() => { const k = createIdempotencyKey(); intentKeysRef.current.set(slot, k); return k; })(), []);
   const clearKey = useCallback((slot: string) => { intentKeysRef.current.delete(slot); }, []);
 
@@ -51,6 +52,8 @@ export function useSuperadminBranchesOverviewMutations({
       return { success: false, error: `Branch Code "${data.code}" already exists. Duplicate codes are forbidden.` };
     }
     const slot = `create:${normalizedCode || `${data.libraryId}:${data.name.trim().toLowerCase()}`}`;
+    if (inFlightSlotsRef.current.has(slot)) return { success: false, error: 'Request already in progress' };
+    inFlightSlotsRef.current.add(slot);
     try {
       const res = await createSuperadminBranchApi(buildBranchCreatePayload(data), getKey(slot));
       if (!res.success) {
@@ -65,7 +68,7 @@ export function useSuperadminBranchesOverviewMutations({
       const confirmed: SuperadminBranchRecord = {
         ...data, id: createdId, code: serverCode, status: 'active',
         revision: typeof createdObj?.revision === 'number' ? createdObj.revision : 0,
-        createdAt: new Date().toISOString().slice(0, 10), lastAuditAction: 'Branch Created (SuperAdmin)',
+        createdAt: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()), lastAuditAction: 'Branch Created (SuperAdmin)',
       };
       setBranchesCache((prev) => [confirmed, ...prev.filter((b) => b.id !== createdId)]);
       onBranchQuotaChange?.();
@@ -75,6 +78,8 @@ export function useSuperadminBranchesOverviewMutations({
       const errMsg = t('TOAST_CREATE_ERROR');
       toast.error(errMsg, { id: 'superadmin-branch-create-error' });
       return { success: false, error: errMsg };
+    } finally {
+      inFlightSlotsRef.current.delete(slot);
     }
   }, [availableLibraries, branches, clearKey, getKey, onBranchQuotaChange, recordAudit, setBranchesCache, t]);
 
@@ -85,6 +90,8 @@ export function useSuperadminBranchesOverviewMutations({
       ...(typeof target?.revision === 'number' ? { expectedRevision: target.revision } : {}),
     });
     const slot = `update:${id}:${JSON.stringify(payload)}`;
+    if (inFlightSlotsRef.current.has(slot)) return { success: false, error: 'Request already in progress' };
+    inFlightSlotsRef.current.add(slot);
     try {
       const res = await updateSuperadminBranchApi(id, payload, getKey(slot));
       if (!res.success) {
@@ -100,6 +107,8 @@ export function useSuperadminBranchesOverviewMutations({
       return { success: true };
     } catch {
       const msg = t('TOAST_UPDATE_ERROR'); toast.error(msg, { id: `superadmin-branch-update-error:${id}` }); return { success: false, error: msg };
+    } finally {
+      inFlightSlotsRef.current.delete(slot);
     }
   }, [branches, clearKey, getKey, recordAudit, setBranchesCache, t]);
 

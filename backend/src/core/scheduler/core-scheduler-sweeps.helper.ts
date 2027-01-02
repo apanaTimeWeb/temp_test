@@ -132,6 +132,7 @@ export async function runScheduledAutoInvoiceSweep(dataSource: DataSource, now: 
     const items = [{ description: `${sub.plan_name ?? 'SaaS Plan'} (${cycle} — ${month})`, quantity: 1, rate: subtotal, amount: subtotal, sacCode: '998314' }];
 
     const inserted = await dataSource.transaction(async (tx) => {
+      await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [`sa-auto-invoice:${month}`]);
       const dupRows = (await tx.query(
         `SELECT id FROM public.superadmin_billing_invoices_records
           WHERE deleted_at IS NULL

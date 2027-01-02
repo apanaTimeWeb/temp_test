@@ -19,7 +19,7 @@ import type {
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { resolveSettlementErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
@@ -47,6 +47,7 @@ export function useManagerAccountsDailySettlementData(settlementDate: string, li
   const query = useQuery({
     queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.scopedList(scope, settlementDate, 'all', 1, SETTLEMENT_MAX_QUERY_LIMIT),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<Entry[]> => {
       const combined: Entry[] = [];
       for (let page = 1; page <= 20; page += 1) {
@@ -69,6 +70,7 @@ export function useManagerAccountsDailySettlementData(settlementDate: string, li
   const kpisQuery = useQuery({
     queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.scopedKpis(scope, settlementDate || 'all'),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<ManagerDailySettlementKpis> => {
       const res = await fetchManagerDailySettlementKpis({
         date: settlementDate || undefined,

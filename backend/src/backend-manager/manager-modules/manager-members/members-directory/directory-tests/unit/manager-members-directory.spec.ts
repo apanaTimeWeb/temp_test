@@ -150,6 +150,8 @@ describe('ManagerMembersDirectory behavioral suite', () => {
       }
       if (sql.includes('FROM public.manager_alumni_records')) return [];
       if (sql.includes('FROM public.manager_fines')) return [{ unpaid_fine_minor: '0' }];
+      if (sql.includes('FROM public.admin_refunds') || sql.includes('FROM public.admin_daily_settlements')) return [];
+      if (sql.includes('FROM public.ledger_entries') && sql.includes('SECURITY_DEPOSIT_LIABILITY')) return [{ pf: '0', pl: '0' }];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
       return [sampleRow({ status: 'EXPIRED' })];
