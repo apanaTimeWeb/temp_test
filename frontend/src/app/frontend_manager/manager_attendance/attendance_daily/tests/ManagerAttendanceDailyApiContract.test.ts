@@ -65,15 +65,20 @@ describe('ManagerAttendanceDaily API Contract', () => {
     }
   });
 
-  it('normalizes thrown ApiResponseError using .errorCode/.statusCode/.requestId', async () => {
+  it('normalizes thrown ApiResponseError using .message/.errorCode/.statusCode/.requestId', async () => {
     mockedApiFetch.mockRejectedValueOnce(
-      new ApiResponseError('Forbidden', { errorCode: 'FORBIDDEN', statusCode: 403, requestId: 'req-403' }),
+      new ApiResponseError('Requested branchId is outside JWT branch scope.', {
+        errorCode: 'ATTENDANCE.DAILY.FORBIDDEN',
+        statusCode: 403,
+        requestId: 'req-403',
+      }),
     );
     const res = await fetchManagerDailyAttendance('2026-04-01');
     expect(res.success).toBe(false);
     if (!res.success) {
       expect(res.statusCode).toBe(403);
-      expect(res.errorCode).toBe('FORBIDDEN');
+      expect(res.errorCode).toBe('ATTENDANCE.DAILY.FORBIDDEN');
+      expect(res.message).toBe('Requested branchId is outside JWT branch scope.');
     }
   });
 

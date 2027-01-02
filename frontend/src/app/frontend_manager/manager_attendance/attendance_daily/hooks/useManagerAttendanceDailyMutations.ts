@@ -120,7 +120,8 @@ export function useManagerAttendanceDailyMutations(
     try { await singleMarkMutation.mutateAsync(payload); return true; } catch { return false; }
   }, [currentTime, singleMarkMutation]);
 
-  const saveAttendance = useCallback(async (dateLabel: string, markedCount: number) => {
+  const saveAttendance = useCallback(async (dateLabel: string, _markedCount?: number) => {
+    void _markedCount;
     const records = students
       .map((s) => ({
         memberId: s.id, date,
@@ -134,8 +135,8 @@ export function useManagerAttendanceDailyMutations(
       return;
     }
     try {
-      await bulkSaveMutation.mutateAsync(records);
-      toast.success(tUi('toast_save_success', { date: dateLabel, count: markedCount }), { id: 'attendance-daily-save' });
+      const savedCount = await bulkSaveMutation.mutateAsync(records);
+      toast.success(tUi('toast_save_success', { date: dateLabel, count: savedCount }), { id: 'attendance-daily-save' });
     } catch { /* handled in onError */ }
   }, [bulkSaveMutation, date, students, tUi]);
 

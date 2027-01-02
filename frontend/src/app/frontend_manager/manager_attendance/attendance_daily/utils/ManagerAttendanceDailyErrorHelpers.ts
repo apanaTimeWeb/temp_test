@@ -1,6 +1,7 @@
-// RESPONSIBILITY: Safe localized error-code mapping so raw error.message/stack never reach the UI.
+// RESPONSIBILITY: Safe error mapping preserving actionable 4xx backend messages while blocking 5xx/SQL/stack/raw JS leaks.
 
 import { MANAGER_ATTENDANCE_DAILY_HTTP_STATUS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 export type DailyAttendanceErrorKey =
   | 'UNAUTHORIZED'
@@ -79,5 +80,24 @@ export function resolveDailyAttendanceErrorMessage(
   error: unknown,
   tErrors: (key: DailyAttendanceErrorKey) => string,
 ): string {
-  return tErrors(resolveDailyAttendanceErrorKey(error));
+  const fallback = tErrors(resolveDailyAttendanceErrorKey(error));
+  if (!error || typeof error !== 'object') return fallback;
+  const e = error as { message?: unknown; statusCode?: number; errorCode?: string };
+  if (
+    e.errorCode === 'INVALID_RESPONSE_SCHEMA' ||
+    e.errorCode === 'NETWORK_ERROR' ||
+    e.errorCode === 'TIMEOUT' ||
+    e.errorCode === 'ATTENDANCE.DAILY.DATABASE_UNAVAILABLE' ||
+    e.errorCode === 'ATTENDANCE.DAILY.TRANSACTION_FAILED'
+  ) {
+    return fallback;
+  }
+  if (
+    typeof e.statusCode !== 'number' ||
+    e.statusCode < MANAGER_ATTENDANCE_DAILY_HTTP_STATUS.BAD_REQUEST ||
+    e.statusCode >= MANAGER_ATTENDANCE_DAILY_HTTP_STATUS.INTERNAL_SERVER_ERROR
+  ) {
+    return fallback;
+  }
+  return resolveSafeApiErrorMessage(e.message, e.statusCode, fallback);
 }

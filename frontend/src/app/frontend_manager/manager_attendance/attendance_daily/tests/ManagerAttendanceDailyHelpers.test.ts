@@ -3,7 +3,10 @@ import {
   escapeDailyAttendanceCsvCell,
   formatDailyLocalIsoDate,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
-import { resolveDailyAttendanceErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyErrorHelpers';
+import {
+  resolveDailyAttendanceErrorKey,
+  resolveDailyAttendanceErrorMessage,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyErrorHelpers';
 import { describe, expect, it } from 'vitest';
 
 describe('ManagerAttendanceDaily helpers', () => {
@@ -41,5 +44,60 @@ describe('ManagerAttendanceDaily helpers', () => {
     expect(resolveDailyAttendanceErrorKey({ errorCode: 'IDEMPOTENCY.KEY_REQUIRED' })).toBe('VALIDATION');
     expect(resolveDailyAttendanceErrorKey({ errorCode: 'INVALID_RESPONSE_SCHEMA' })).toBe('INVALID_RESPONSE');
     expect(resolveDailyAttendanceErrorKey(new Error('raw leak'))).toBe('LOAD_FAILED');
+  });
+
+  it('preserves safe actionable 4xx backend messages while blocking 5xx, SQL, dotted codes, and raw Error leaks', () => {
+    const tErrors = (key: string) => `ERR:${key}`;
+    expect(
+      resolveDailyAttendanceErrorMessage(
+        {
+          statusCode: 409,
+          errorCode: 'ATTENDANCE.DAILY.CONFLICT',
+          message: 'Member subscription has expired; renewal required before check-in.',
+        },
+        tErrors,
+      ),
+    ).toBe('Member subscription has expired; renewal required before check-in.');
+    expect(
+      resolveDailyAttendanceErrorMessage(
+        {
+          statusCode: 400,
+          errorCode: 'ATTENDANCE.DAILY.VALIDATION_FAILED',
+          message: 'Cannot mark attendance for a future date',
+        },
+        tErrors,
+      ),
+    ).toBe('Cannot mark attendance for a future date');
+    expect(
+      resolveDailyAttendanceErrorMessage(
+        {
+          statusCode: 500,
+          errorCode: 'ATTENDANCE.DAILY.TRANSACTION_FAILED',
+          message: 'SELECT * FROM admin_members failed',
+        },
+        tErrors,
+      ),
+    ).toBe('ERR:SERVER');
+    expect(
+      resolveDailyAttendanceErrorMessage(
+        {
+          statusCode: 409,
+          errorCode: 'ATTENDANCE.DAILY.CONFLICT',
+          message: 'ATTENDANCE.DAILY.CONFLICT',
+        },
+        tErrors,
+      ),
+    ).toBe('ERR:CONFLICT');
+    expect(
+      resolveDailyAttendanceErrorMessage(
+        {
+          statusCode: 400,
+          errorCode: 'ATTENDANCE.DAILY.VALIDATION_FAILED',
+          message: 'duplicate key value violates unique constraint "idx_att"',
+        },
+        tErrors,
+      ),
+    ).toBe('ERR:VALIDATION');
+    expect(resolveDailyAttendanceErrorMessage(new Error('raw internal leak'), tErrors)).toBe('ERR:LOAD_FAILED');
   });
 });

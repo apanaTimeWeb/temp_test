@@ -104,6 +104,7 @@ export function ManagerAttendanceDailyToolbar({
               id="daily-attendance-date-picker"
               name="attendanceDate"
               type="date"
+              max={todayStr}
               className="min-h-11 px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-semibold text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
               value={date}
               onChange={(e) => {
