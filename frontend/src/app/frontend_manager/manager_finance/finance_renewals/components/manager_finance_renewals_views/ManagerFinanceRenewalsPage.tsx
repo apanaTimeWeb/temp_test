@@ -17,6 +17,8 @@ import { useManagerFinanceRenewalsData, type RenewalListRecord } from '@/app/fro
 import { useManagerFinanceRenewalsTransfers } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsTransfers';
 import { useManagerRenewalsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_renewals/hooks/useManagerFinanceRenewalsUrlFilters';
 import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsComponentTypes';
+import { MANAGER_FINANCE_RENEWALS_API } from '@/app/frontend_manager/manager_finance/finance_renewals/config/manager_finance_renewals.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -86,7 +88,8 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     });
   }, [visible, searchQuery, shiftFilters, planFilter, dueFilter]);
 
-  const shiftOptions = useMemo(() => splitIndividualFilterTokens(renewalsList.map((r) => r.shift)).sort((a, b) => a.localeCompare(b)), [renewalsList]);
+  const apiShiftNames = useScopedShiftNames(MANAGER_FINANCE_RENEWALS_API.SHIFTS, 'manager_renewals', 'manager');
+  const shiftOptions = useMemo(() => splitIndividualFilterTokens([...apiShiftNames, ...renewalsList.map((r) => r.shift)]).sort((a, b) => a.localeCompare(b)), [apiShiftNames, renewalsList]);
   const planOptions = useMemo(() => Array.from(new Set(renewalsList.map((r) => r.plan.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b)), [renewalsList]);
   const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilters.length > 0 || planFilter !== 'all' || dueFilter !== 'all' || filter !== 'expiring_7');
 

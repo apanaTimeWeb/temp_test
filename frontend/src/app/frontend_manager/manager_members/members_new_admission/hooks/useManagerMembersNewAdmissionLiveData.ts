@@ -136,7 +136,8 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         const res = await validateManagerNewAdmissionCoupon({ branchId: liveBranchId, code: code.trim().toUpperCase(), amountMinor: Math.max(0, Math.round(amountMinor)) });
         if (!res.success) {
           logger.warn('Coupon validation failed', { status: res.statusCode, code: res.errorCode });
-          return { success: false, message: tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
+          const safeDetail = extractSafeAdmissionServerError(res);
+          return { success: false, message: safeDetail ?? tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
         }
         return { success: true, data: res.data, message: `Coupon ${res.data.code} validated.` };
       } catch (err) {

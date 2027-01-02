@@ -62,7 +62,7 @@ export function useManagerAccountsExpensesMutations({ sessionScope, liveBranchId
         createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
       }
       const res = await createManagerExpense(payload, createKeyRef.current.key);
-      if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode, res.message);
       return res.data;
     },
     onSuccess: async (saved) => {
@@ -82,7 +82,7 @@ export function useManagerAccountsExpensesMutations({ sessionScope, liveBranchId
         deleteKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }
       const res = await deleteManagerExpense(idStr, deleteKeyRef.current.key);
-      if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode, res.message);
       return target;
     },
     onSuccess: async (target) => {
@@ -100,7 +100,7 @@ export function useManagerAccountsExpensesMutations({ sessionScope, liveBranchId
         ...(liveBranchId ? { branchId: liveBranchId } : {}),
         ...(filters ?? {}),
       });
-      if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode);
+      if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode, res.message);
       downloadServerExpensesCsv(res.data.filename, res.data.csv);
       return res.data;
     },

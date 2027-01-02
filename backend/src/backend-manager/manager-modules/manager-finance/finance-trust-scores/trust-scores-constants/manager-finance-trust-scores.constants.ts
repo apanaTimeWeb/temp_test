@@ -10,7 +10,7 @@ export type ManagerTrustBadgeValue = (typeof MANAGER_TRUST_BADGES)[number];
 export const MANAGER_TRUST_SCORES_LIMITS = Object.freeze({
   LIST_LIMIT_MAX: 100,
   EXPORT_MAX_ROWS: 1000,
-  SHIFT_MAX: 80,
+  SHIFT_MAX: 255,
   SEARCH_MAX: 100,
   SMART_ID_MAX: 64,
 });

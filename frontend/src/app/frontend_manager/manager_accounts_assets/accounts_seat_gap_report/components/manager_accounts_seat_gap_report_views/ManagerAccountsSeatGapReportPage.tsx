@@ -18,6 +18,9 @@ import {
   filterGapRowsByTimeHorizon,
   matchesShiftBucket,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
+import { MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/config/manager_accounts_seat_gap_report.url_config';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
@@ -28,6 +31,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const locale = useLocale();
   const formatCurrency = useManagerSeatGapReportCurrencyFormatter();
   const data = useManagerSeatGapReportData();
+  const apiShiftNames = useScopedShiftNames(MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.SHIFTS, 'manager_seat_gap', 'manager');
   const filters = useManagerAccountsSeatGapReportFilters();
 
   const [page, setPage] = useState(0);
@@ -62,7 +66,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const visible = useMemo(() => {
     const q = filters.debouncedSearchQuery.trim().toLowerCase();
     return timeFiltered.filter((r) => {
-      const matchShift = matchesShiftBucket(r.shift, filters.shiftFilter);
+      const matchShift = filters.shiftFilter === 'all' || splitIndividualFilterTokens([r.shift]).some((t) => t.toLowerCase() === filters.shiftFilter.toLowerCase()) || matchesShiftBucket(r.shift, filters.shiftFilter);
       const matchStatus = filters.statusFilter === 'all' || r.status === filters.statusFilter;
       const matchFloor = filters.floorFilter === 'all' || r.floor === filters.floorFilter;
       const matchQ = !q || r.seatNo.toLowerCase().includes(q) || r.floor.toLowerCase().includes(q) || r.shift.toLowerCase().includes(q);
@@ -96,17 +100,19 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
   const shiftOptions = useMemo(() => {
-    const base = [
+    const names = Array.from(new Set([
+      ...apiShiftNames,
+      ...splitIndividualFilterTokens(data.gapList.map((r) => r.shift)),
+    ])).sort((a, b) => a.localeCompare(b));
+    return [
       { id: 'all', label: tUi('all_shifts'), count: data.gapList.length },
-      { id: 'Morning', label: tUi('morning'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length },
-      { id: 'Afternoon', label: tUi('afternoon'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length },
-      { id: 'Evening', label: tUi('evening'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Evening')).length },
-      { id: 'Full Day', label: tUi('full_day'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Full Day')).length },
+      ...names.map((name) => ({
+        id: name,
+        label: name,
+        count: data.gapList.filter((r) => splitIndividualFilterTokens([r.shift]).some((t) => t.toLowerCase() === name.toLowerCase())).length,
+      })),
     ];
-    const nightCount = data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length;
-    if (nightCount > 0) base.push({ id: 'Night', label: tUi('night'), count: nightCount });
-    return base;
-  }, [data.gapList, tUi]);
+  }, [apiShiftNames, data.gapList, tUi]);
 
   const vacantRows = visible.filter((r) => r.status === 'vacant');
   const totalLoss = vacantRows.reduce((s, r) => s + r.revenueLoss, 0);

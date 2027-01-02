@@ -10,7 +10,7 @@ import {
   ManagerAttendanceQrScannerNotFoundException,
   ManagerAttendanceQrScannerValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
-import { computeEarlyShiftMinutes } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-mappers/manager-attendance-qr-scanner.mapper.js';
+import { computeEarlyShiftMinutes, parseShiftMinutes } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-mappers/manager-attendance-qr-scanner.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
@@ -22,7 +22,7 @@ import type {
 const MEMBER_SELECT_SQL = `
   SELECT m.id::text AS id, m.branch_id::text AS branch_id, m.member_code, m.name, m.status::text AS status,
          m.expiry_date::text AS expiry_date, m.phone,
-         m.shift_id::text AS shift_id, m.seat_id::text AS seat_id,
+         m.shift_id::text AS shift_id, COALESCE(m.additional_shift_ids, '{}'::uuid[])::text[] AS additional_shift_ids, m.seat_id::text AS seat_id,
          sh.name AS shift_name, sh.start_time AS shift_start_time, sh.end_time AS shift_end_time, s.seat_code
     FROM public.admin_members m
     LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
@@ -172,4 +172,64 @@ export function assertNotEarlyShift(
     hoursEarly,
   });
   throw new ManagerAttendanceQrScannerConflictException(`[EARLY_SHIFT_JSON]${payload}`);
+}
+
+/** Resolves the active shift for a multi-shift member (open check-in first, then in-window additional shift). */
+export async function resolveQrMemberActiveShiftTx(
+  manager: EntityManager,
+  libraryId: string,
+  member: ManagerQrMemberDbRow,
+  clock: ManagerQrScannerClock,
+): Promise<ManagerQrMemberDbRow> {
+  const extraIds = Array.isArray(member.additional_shift_ids) ? member.additional_shift_ids.filter(Boolean) : [];
+  if (extraIds.length === 0) return member;
+  const allIds = [...new Set([member.shift_id, ...extraIds].filter((v): v is string => Boolean(v)))];
+  if (allIds.length <= 1) return member;
+  const openRows = (await manager.query(
+    `SELECT shift_id::text AS shift_id FROM public.manager_member_attendances
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND attendance_date = $4::date AND shift_id = ANY($5::uuid[])
+        AND in_time IS NOT NULL AND out_time IS NULL AND deleted_at IS NULL
+      ORDER BY updated_at DESC LIMIT 1`,
+    [libraryId, member.branch_id, member.id, clock.businessDate, allIds],
+  )) as Array<{ shift_id: string }>;
+  const doneRows = (await manager.query(
+    `SELECT shift_id::text AS shift_id FROM public.manager_member_attendances
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND attendance_date = $4::date AND shift_id = ANY($5::uuid[])
+        AND out_time IS NOT NULL AND deleted_at IS NULL`,
+    [libraryId, member.branch_id, member.id, clock.businessDate, allIds],
+  )) as Array<{ shift_id: string }>;
+  const doneSet = new Set(doneRows.map((r) => r.shift_id));
+  let chosenId: string | null = openRows[0]?.shift_id ?? null;
+  if (!chosenId && (!member.shift_id || doneSet.has(member.shift_id))) {
+    const shiftRows = (await manager.query(
+      `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL
+        ORDER BY start_time ASC, id ASC`,
+      [libraryId, member.branch_id, allIds],
+    )) as Array<{ id: string; name: string; start_time: string | null; end_time: string | null }>;
+    const remaining = shiftRows.filter((s) => !doneSet.has(s.id));
+    const inWindow = remaining.find((s) => {
+      const start = parseShiftMinutes(s.start_time);
+      const end = parseShiftMinutes(s.end_time);
+      if (start === null || end === null) return false;
+      return end >= start ? clock.businessMinutes >= start - 30 && clock.businessMinutes <= end : clock.businessMinutes >= start - 30 || clock.businessMinutes <= end;
+    });
+    const picked = inWindow ?? remaining[0];
+    if (picked) {
+      return { ...member, shift_id: picked.id, shift_name: picked.name, shift_start_time: picked.start_time, shift_end_time: picked.end_time };
+    }
+  }
+  if (chosenId && chosenId !== member.shift_id) {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, start_time, end_time FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, member.branch_id, chosenId],
+    )) as Array<{ id: string; name: string; start_time: string | null; end_time: string | null }>;
+    if (rows[0]) {
+      return { ...member, shift_id: rows[0].id, shift_name: rows[0].name, shift_start_time: rows[0].start_time, shift_end_time: rows[0].end_time };
+    }
+  }
+  return member;
 }

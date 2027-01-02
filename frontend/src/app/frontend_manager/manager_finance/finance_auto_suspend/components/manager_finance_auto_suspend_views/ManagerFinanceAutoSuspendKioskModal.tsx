@@ -5,6 +5,7 @@ import type { ManagerFinanceAutoSuspendKioskCheckResult } from '@/app/frontend_m
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import type { ApiResponse } from '@/lib/api';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { AlertOctagon, CheckCircle2, Loader2, Lock, QrCode, Unlock, Volume2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
@@ -96,7 +97,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
       const checker = onCheckGate ?? checkManagerAutoSuspendKioskAccess;
       const res = await checker(memberId);
       if (!res.success) {
-        setErrorMessage(tManagerUi('kiosk_error_generic'));
+        setErrorMessage(resolveSafeApiErrorMessage(res.message, res.statusCode, tManagerUi('kiosk_error_generic')));
         setScanResult('error');
         return;
       }

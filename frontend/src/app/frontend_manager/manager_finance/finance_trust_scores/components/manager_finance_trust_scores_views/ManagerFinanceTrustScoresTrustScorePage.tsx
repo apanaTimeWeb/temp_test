@@ -6,6 +6,9 @@ import { isUnratedTrustScoreStudent, ManagerFinanceTrustScoresTable, type TrustS
 import { useManagerFinanceTrustScoresData } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresData';
 import { useManagerTrustScoresUrlFilters } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresUrlFilters';
 import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
+import { MANAGER_FINANCE_TRUST_SCORES_API } from '@/app/frontend_manager/manager_finance/finance_trust_scores/config/manager_finance_trust_scores.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
+import { MultiSelectDropdown, splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Download, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
@@ -29,6 +32,10 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const shiftFilterId = useId();
   const levelFilter = urlFilters.level;
   const shiftFilter = urlFilters.shift;
+  const selectedShifts = useMemo(
+    () => (shiftFilter === 'all' ? [] : splitIndividualFilterTokens([shiftFilter])),
+    [shiftFilter],
+  );
   const shiftLabels: Record<string, string> = {
     Morning: tManagerUi('shift_morning'),
     Afternoon: tManagerUi('shift_afternoon'),
@@ -56,23 +63,26 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
     }
   };
 
+  const apiShiftNames = useScopedShiftNames(MANAGER_FINANCE_TRUST_SCORES_API.SHIFTS, 'manager_trust_scores', 'manager');
   const shiftOptions = useMemo(
-    () => Array.from(new Set(students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
-    [students],
+    () => splitIndividualFilterTokens([...apiShiftNames, ...students.map((s) => s.shift)]).sort((a, b) => a.localeCompare(b)),
+    [apiShiftNames, students],
   );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const wantedShifts = new Set(selectedShifts.map((tok) => tok.toLowerCase()));
     return students.filter((s) => {
       const unrated = isUnratedTrustScoreStudent(s);
       const lm =
         levelFilter === 'all' ||
         (levelFilter === 'unrated' ? unrated : !unrated && s.badge.toLowerCase() === levelFilter);
-      const sm = shiftFilter === 'all' || s.shift === shiftFilter;
+      const rowShiftTokens = splitIndividualFilterTokens([s.shift]).map((tok) => tok.toLowerCase());
+      const sm = wantedShifts.size === 0 || rowShiftTokens.some((tok) => wantedShifts.has(tok));
       const qm = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return lm && sm && qm;
     });
-  }, [levelFilter, students, searchQuery, shiftFilter]);
+  }, [levelFilter, students, searchQuery, selectedShifts]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filtered;
@@ -222,22 +232,19 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
           <option value="low">{tManagerUi('low_trust_056d0a')}</option>
           <option value="unrated">{tManagerUi('unrated_badge')}</option>
         </select>
-        <select
+        <MultiSelectDropdown
           id={shiftFilterId}
-          name="shiftFilter"
-          className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
-          value={shiftFilter}
-          onChange={(e) => {
-            setUrlFilter('shift', e.target.value);
+          aria-label={tManagerUi('all_shifts')}
+          placeholder={tManagerUi('all_shifts')}
+          data-testid="trust-scores-shift-multiselect"
+          options={shiftOptions.map((shift) => ({ value: shift, label: shiftLabels[shift] ?? shift }))}
+          values={selectedShifts}
+          selectedCountLabel={(n) => `${n} shifts selected`}
+          onChange={(vals) => {
+            setUrlFilter('shift', vals.length === 0 ? 'all' : vals.join(','));
             setPage(0);
           }}
-          aria-label={tManagerUi('all_shifts')}
-        >
-          <option value="all">{tManagerUi('all_shifts')}</option>
-          {shiftOptions.map((shift) => (
-            <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>
-          ))}
-        </select>
+        />
         {(levelFilter !== 'all' || shiftFilter !== 'all' || searchQuery.trim() !== '') && (
           <button
             type="button"

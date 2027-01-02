@@ -1,5 +1,7 @@
 'use client';
 
+import { MANAGER_SEATS_HISTORY_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/config/manager_seats_history.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Armchair, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -53,15 +55,10 @@ export function ManagerSeatsHistoryClient() {
     dateTo: dateRangeInvalid ? undefined : dateTo || undefined,
   });
   const seatHistoryData: ManagerSeatsHistoryRow[] = historyQuery.data ?? EMPTY_HISTORY;
-  const seatOptions: string[] = Array.from(
-    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.seatNo))
-  ).sort((a, b) => a.localeCompare(b));
-  const shiftOptions: string[] = splitIndividualFilterTokens(
-    seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.shift),
-  ).sort((a, b) => a.localeCompare(b));
-  const reasonOptions: string[] = Array.from(
-    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => String(history.reason)).filter((r) => r && r !== 'unknown'))
-  ).sort((a, b) => a.localeCompare(b));
+  const apiShiftNames = useScopedShiftNames(MANAGER_SEATS_HISTORY_API.SHIFTS, 'manager_seats_history', 'manager');
+  const seatOptions: string[] = Array.from(new Set<string>(seatHistoryData.map((h) => h.seatNo))).sort((a, b) => a.localeCompare(b));
+  const shiftOptions: string[] = splitIndividualFilterTokens([...apiShiftNames, ...seatHistoryData.map((h) => h.shift)]).sort((a, b) => a.localeCompare(b));
+  const reasonOptions: string[] = Array.from(new Set<string>(seatHistoryData.map((h) => String(h.reason)).filter((r) => r && r !== 'unknown'))).sort((a, b) => a.localeCompare(b));
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
 

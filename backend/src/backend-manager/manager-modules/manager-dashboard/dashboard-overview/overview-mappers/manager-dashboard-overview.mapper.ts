@@ -92,11 +92,8 @@ export function mapOverviewSeatStatus(rawStatus: string, isExpiring: boolean): M
 }
 
 export function mapOverviewShiftLabel(rawShift: string | null): ManagerDashboardOverviewShiftLabel {
-  const norm = (rawShift ?? '').toLowerCase();
-  if (norm.includes('morning')) return 'Morning';
-  if (norm.includes('afternoon')) return 'Afternoon';
-  if (norm.includes('evening')) return 'Evening';
-  if (norm.includes('night')) return 'Night';
+  const trimmed = (rawShift ?? '').trim();
+  if (trimmed.length > 0) return trimmed;
   return 'Full Day';
 }
 

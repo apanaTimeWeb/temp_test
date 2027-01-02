@@ -15,13 +15,14 @@ import {
   triggerFinesCsvDownload,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsExportAndShare';
 import { createIdempotencyKey } from '@/lib/api';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from '@/lib/toast';
 
 export class FinesPaymentsRequestError extends Error {
-  constructor(readonly statusCode: number, readonly errorCode: string) {
-    super(errorCode);
+  constructor(readonly statusCode: number, readonly errorCode: string, readonly serverMessage?: string) {
+    super(serverMessage || errorCode);
     this.name = 'FinesPaymentsRequestError';
   }
 }
@@ -57,7 +58,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       const fp = `${vars.id}|${vars.waiveAmountMinor ?? ''}|${vars.reason}`;
       if (waiveKeyRef.current?.fp !== fp) waiveKeyRef.current = { fp, key: createIdempotencyKey() };
       const res = await waiveManagerFine(vars.id, { reason: vars.reason, waiveAmountMinor: vars.waiveAmountMinor }, waiveKeyRef.current.key);
-      if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'WAIVE_FAILED');
+      if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'WAIVE_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => {
@@ -76,7 +77,7 @@ export function useManagerFinanceFinesPaymentsMutations({
         { amountPaidMinor: vars.amountPaidMinor, paymentMode: vars.paymentMode, referenceId: vars.referenceId },
         collectKeyRef.current.key,
       );
-      if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'COLLECT_FAILED');
+      if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'COLLECT_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => {

@@ -8,6 +8,7 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import type { ManagerDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 const BACKEND_ERROR_CODE_KEYS: Readonly<Record<string, string>> = {
   'ACCOUNTING.DAILY_SETTLEMENT.ALREADY_APPROVED': 'ALREADY_APPROVED',
@@ -20,7 +21,7 @@ const BACKEND_ERROR_CODE_KEYS: Readonly<Record<string, string>> = {
   'IDEMPOTENCY.REQUEST.IN_PROGRESS': 'CONFLICT',
 };
 
-/** Maps API error codes and HTTP statuses into safe localized translation messages without exposing raw backend text or i18n keys. */
+/** Maps API error codes and HTTP statuses into safe localized translation messages, preserving actionable 4xx server messages. */
 export function resolveSettlementErrorMessage(
   errorCode: string | undefined,
   statusCode: number | undefined,
@@ -28,14 +29,13 @@ export function resolveSettlementErrorMessage(
   tErrors: (key: string) => string,
   fallbackKey: string,
 ): string {
-  void backendMessage;
   if (statusCode === SETTLEMENT_HTTP_STATUS.UNAUTHORIZED) return tErrors('UNAUTHORIZED');
   if (statusCode === SETTLEMENT_HTTP_STATUS.FORBIDDEN) return tErrors('FORBIDDEN');
   if (errorCode === SETTLEMENT_ERROR_CODES.NETWORK_ERROR) return tErrors('NETWORK_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.REQUEST_TIMEOUT) return tErrors('TIMEOUT_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.INVALID_RESPONSE_SCHEMA) return tErrors('INVALID_CONTRACT');
-  if (errorCode && BACKEND_ERROR_CODE_KEYS[errorCode]) return tErrors(BACKEND_ERROR_CODE_KEYS[errorCode]!);
-  return tErrors(fallbackKey);
+  const mappedFallback = tErrors(errorCode && BACKEND_ERROR_CODE_KEYS[errorCode] ? BACKEND_ERROR_CODE_KEYS[errorCode]! : fallbackKey);
+  return resolveSafeApiErrorMessage(backendMessage, statusCode, mappedFallback);
 }
 
 /** Computes initial note counts that sum toward the expected major-unit drawer balance. */

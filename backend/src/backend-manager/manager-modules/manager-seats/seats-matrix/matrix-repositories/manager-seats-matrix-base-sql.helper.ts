@@ -74,7 +74,13 @@ export const buildSqlQuery1 = (where: string, dateIdx: number, limitIdx?: number
 };
 
 export const buildSqlQuery2 = (where: string, dateIdx: number, limitIdx: number, offsetIdx: number): string =>
-  `SELECT m.id, m.name AS student_name, m.member_code AS smart_id, s.seat_code AS seat_no, COALESCE(sh.name, 'Full Day') AS shift_name, lk.locker_code AS locker_no,
+  `SELECT m.id, m.name AS student_name, m.member_code AS smart_id, s.seat_code AS seat_no,
+          COALESCE((
+            SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+              FROM public.admin_shifts sh2
+             WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+               AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+          ), sh.name, 'Full Day') AS shift_name, lk.locker_code AS locker_no,
           COALESCE(m.join_date, $${dateIdx}::date)::text AS valid_from, m.expiry_date::text AS valid_till, GREATEST(0, COALESCE((m.expiry_date - $${dateIdx}::date)::int, 0)) AS days_left, m.status AS member_status
      FROM public.admin_members m
      JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL

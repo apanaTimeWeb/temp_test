@@ -16,7 +16,12 @@ export function buildAutoSuspendSelect(datePlaceholder: string, reasonExpr: stri
     m.name AS "studentName",
     m.phone,
     s.seat_code AS "seatCode",
-    COALESCE(sh.name, 'Full Day') AS shift,
+    COALESCE((
+      SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+        FROM public.admin_shifts sh2
+       WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+         AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+    ), sh.name, 'Full Day') AS shift,
     (SELECT MAX(p.payment_date)::text
        FROM public.admin_payments p
       WHERE p.library_id = m.library_id

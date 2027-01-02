@@ -281,7 +281,17 @@
         "delete_modal_body": "Are you sure you want to remove referral {id} for {referred}? This action cannot be undone.",
         "delete_modal_cancel": "Cancel",
         "delete_modal_deleting": "Deleting…",
-        "delete_modal_confirm": "Delete"
+        "delete_modal_confirm": "Delete",
+        "action_reverse_title": "Reverse voucher for {id}?",
+        "action_approve_title": "Approve bonus for {id}?",
+        "action_reverse_body": "This will reverse the latest payout voucher ({voucher}) credited to {referrer} for referring {referred}.",
+        "action_approve_body": "Approve and disburse {bonus} via {method} to {referrer} for referring {referred}?",
+        "action_cancel": "Cancel",
+        "action_processing": "Processing...",
+        "action_confirm_reverse": "Confirm Reverse",
+        "action_confirm_approve": "Confirm Approve",
+        "action_method_fallback": "Fee Discount",
+        "action_voucher_fallback": "latest"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

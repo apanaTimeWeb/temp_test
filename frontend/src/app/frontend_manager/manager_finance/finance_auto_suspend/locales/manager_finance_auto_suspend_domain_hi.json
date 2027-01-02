@@ -547,7 +547,18 @@
         "badge_payment_promise": "भुगतान वादा",
         "at_risk_eligible_count": "{count} जोखिम / बकाया",
         "payment_promise_count": "{count} भुगतान वादा",
-        "payment_promise_active_hint": "सक्रिय भुगतान वादा — वादा समाप्त होने तक ऑटो-सस्पेंड अवरुद्ध"
+        "payment_promise_active_hint": "सक्रिय भुगतान वादा — वादा समाप्त होने तक ऑटो-सस्पेंड अवरुद्ध",
+        "confirm_suspend_title": "{name} को निलंबित करें?",
+        "confirm_reinstate_title": "{name} को बहाल करें?",
+        "confirm_meta": "{smartId} • सीट {seat} • {shift}",
+        "confirm_close_aria": "पुष्टि संवाद बंद करें",
+        "confirm_suspend_body": "इससे {name} की लाइब्रेरी पहुंच निलंबित हो जाएगी ({days} दिन बकाया{dueSuffix})।",
+        "confirm_reinstate_body": "इससे {name} की सक्रिय लाइब्रेरी पहुंच बहाल हो जाएगी{dueSuffix}।",
+        "confirm_auto_release_warn": "ऑटो-रिलीज नीति चालू है: निलंबित करने पर सीट {seat} (और असाइन लॉकर) मुक्त हो सकता है।",
+        "confirm_cancel": "रद्द करें",
+        "confirm_processing": "प्रोसेस हो रहा है...",
+        "confirm_suspend_btn": "निलंबन की पुष्टि करें",
+        "confirm_reinstate_btn": "बहाली की पुष्टि करें"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

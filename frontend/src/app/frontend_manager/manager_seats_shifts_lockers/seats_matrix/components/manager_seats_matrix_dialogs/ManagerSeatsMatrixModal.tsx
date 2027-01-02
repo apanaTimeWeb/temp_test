@@ -1,5 +1,6 @@
 'use client';
 
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { AlertCircle, Armchair, CheckCircle, History, Layers, Settings, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -68,7 +69,10 @@ export function ManagerSeatsMatrixModal({
       setErrorMsg('Please select a registered student from the directory list.');
       return;
     }
-    const matchedShift = shifts.find((sh) => sh.name.toLowerCase() === studentShift.trim().toLowerCase());
+    const shiftTokens = splitIndividualFilterTokens([studentShift]);
+    const matchedShift =
+      shifts.find((sh) => sh.name.toLowerCase() === studentShift.trim().toLowerCase()) ??
+      shifts.find((sh) => shiftTokens.some((tok) => tok.toLowerCase() === sh.name.trim().toLowerCase()));
     await runUpdate(
       {
         status: 'occupied',

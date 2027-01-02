@@ -17,6 +17,8 @@ import {
   resolveMaintenanceErrorMessage,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceErrorHelpers';
 import { downloadServerMaintenanceCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { StatusCodes } from 'http-status-codes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -27,6 +29,13 @@ interface Params {
   sessionScope: ManagerAssetsMaintenanceQueryTenantScope;
   logsList: readonly MaintenanceLogItem[];
 }
+
+const extractSafeMaintenanceDetail = (res: { statusCode?: number; message?: unknown }): string | undefined => {
+  const status = res.statusCode ?? 0;
+  if (status !== MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && status !== MANAGER_MAINTENANCE_HTTP_STATUS.CONFLICT && status !== StatusCodes.UNPROCESSABLE_ENTITY) return undefined;
+  const resolved = resolveSafeApiErrorMessage(typeof res.message === 'string' ? res.message : undefined, status, '');
+  return resolved || undefined;
+};
 
 export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }: Params) {
   const queryClient = useQueryClient();
@@ -58,7 +67,7 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
       const fingerprint = JSON.stringify(payload);
       if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
       const res = await createManagerAssetsMaintenanceOrder(payload, createKeyRef.current.key);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
       return { newLog, created: res.data };
     },
     onSuccess: async ({ newLog, created }) => {
@@ -80,7 +89,7 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
       if (!statusKeyRef.current || statusKeyRef.current.id !== idStr || statusKeyRef.current.status !== backendStatus) statusKeyRef.current = { id: idStr, status: backendStatus, key: createIdempotencyKey() };
       const resolvedMode = vars.mode ?? (backendStatus === 'COMPLETED' ? (pendingExpenseModeRef.current.get(idStr) ?? (vars.logItem.expensePaymentSource === 'bank_direct' ? 'BANK' : undefined)) : undefined);
       const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key, resolvedMode, vars.options);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
       if (backendStatus === 'COMPLETED') pendingExpenseModeRef.current.delete(idStr);
       return vars;
     },
@@ -99,7 +108,7 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
         deleteKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }
       const res = await deleteManagerAssetsMaintenanceOrder(idStr, deleteKeyRef.current.key);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
       return { logId, idStr, assetName: target?.assetName ?? idStr };
     },
     onSuccess: async ({ idStr, assetName }) => {
@@ -112,7 +121,7 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   const exportCsvMutation = useMutation({
     mutationFn: async () => {
       const res = await exportManagerAssetsMaintenanceReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_MAINTENANCE_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode, extractSafeMaintenanceDetail(res));
       downloadServerMaintenanceCsv(res.data.filename, res.data.csv);
       return res.data;
     },

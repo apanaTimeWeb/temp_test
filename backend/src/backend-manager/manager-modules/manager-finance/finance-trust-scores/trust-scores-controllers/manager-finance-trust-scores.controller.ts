@@ -77,6 +77,21 @@ export class ManagerFinanceTrustScoresQueryController {
     return result;
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
+  @ApiOperation({ summary: 'List active branch shifts for trust score filtering' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branch shifts list' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('branchId') branchId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, branchId, extractVerifiedActor(req));
+  }
+
   @Get('export-csv')
   @UseGuards(CorePlanCapabilityGuard)
   @RequirePlanCapability('exportAccess')

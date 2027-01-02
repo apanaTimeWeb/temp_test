@@ -5,6 +5,7 @@ import { ManagerMembersReferralBonusAddModal } from '@/app/frontend_manager/mana
 import { ManagerMembersReferralBonusApplyRenewalModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_dialogs/ManagerMembersReferralBonusApplyRenewalModal';
 import ManagerMembersReferralBonusKpis from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusKpis';
 import { ManagerMembersReferralBonusTable, type ReferralSortField } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTable';
+import { ManagerMembersReferralBonusActionConfirmModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusActionConfirmModal';
 import { ManagerMembersReferralBonusDeleteModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTableRowAndDeleteModal';
 import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHorizon } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTimeHorizonBar';
 import { useManagerMembersReferralBonusCandidates } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusCandidates';
@@ -60,30 +61,20 @@ export function ManagerMembersReferralBonusReferralsClient() {
     ...dateRange,
   });
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
+  const [actionConfirm, setActionConfirm] = useState<{ mode: 'approve' | 'reverse'; row: ReferralRow } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isConfirmingAction, setIsConfirmingAction] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-    };
-  }, []);
+  useEffect(() => () => { if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current); }, []);
   const [sortField, setSortField] = useState<ReferralSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [applyRenewalTarget, setApplyRenewalTarget] = useState<ReferralRow | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-
   const renewalCandidates = useManagerMembersReferralBonusCandidates(Boolean(applyRenewalTarget), tenantScope);
-
   const toggleSort = (field: ReferralSortField) => {
-    if (sortField === field) {
-      if (sortDirection === 'asc') setSortDirection('desc');
-      else { setSortField(null); setSortDirection('asc'); }
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
+    if (sortField === field) { if (sortDirection === 'asc') setSortDirection('desc'); else { setSortField(null); setSortDirection('asc'); } }
+    else { setSortField(field); setSortDirection('asc'); }
   };
 
   const timeFilteredRecords = useMemo(() => {
@@ -283,13 +274,19 @@ export function ManagerMembersReferralBonusReferralsClient() {
         methodFilter={methodFilter} setMethodFilter={(val) => { setMethodFilter(val); setPage(0); }}
         hasActiveFilters={hasActiveFilters} onResetFilters={() => { setSearchQuery(''); setStatusFilter('All'); setMethodFilter('All'); setTimeHorizon('all'); setPage(0); }}
         sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
-        onApprove={(id) => { void handleApprove(id); }} onApplyToRenewal={setApplyRenewalTarget} onReverseVoucher={(row) => { void handleReverseVoucher(row); }}
+        onApprove={(id) => { const row = records.find((r) => r.id === id); if (row) setActionConfirm({ mode: 'approve', row }); }} onApplyToRenewal={setApplyRenewalTarget} onReverseVoucher={(row) => setActionConfirm({ mode: 'reverse', row })}
         onDeleteReferral={(id) => { const t = records.find((r) => r.id === id); if (t) setDeleteTarget(t); }} onExportCsv={() => { void handleExportCsv(); }}
         page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem} onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
       />
       <ManagerMembersReferralBonusAddModal isOpen={isAddModalOpen} tenantScope={tenantScope} onClose={() => setIsAddModalOpen(false)} onAddReferral={handleAddReferral} nextId={`REF-${100 + records.length + 1}`} />
       <ManagerMembersReferralBonusApplyRenewalModal isOpen={Boolean(applyRenewalTarget)} onClose={() => setApplyRenewalTarget(null)} referral={applyRenewalTarget} candidates={renewalCandidates} onApplied={handleRenewalApplied} />
       <ManagerMembersReferralBonusDeleteModal deleteTarget={deleteTarget} isDeleting={isDeleting} onCancel={() => setDeleteTarget(null)} onConfirm={() => { void handleConfirmDelete(); }} />
+      <ManagerMembersReferralBonusActionConfirmModal target={actionConfirm} isSubmitting={isConfirmingAction} onCancel={() => setActionConfirm(null)} onConfirm={() => {
+        if (!actionConfirm || isConfirmingAction) return;
+        setIsConfirmingAction(true);
+        const task = actionConfirm.mode === 'reverse' ? handleReverseVoucher(actionConfirm.row) : handleApprove(actionConfirm.row.id);
+        void task.finally(() => { setIsConfirmingAction(false); setActionConfirm(null); });
+      }} />
     </div>
   );
 }

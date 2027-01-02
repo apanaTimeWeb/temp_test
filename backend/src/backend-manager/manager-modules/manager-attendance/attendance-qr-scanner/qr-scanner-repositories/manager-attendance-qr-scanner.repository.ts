@@ -19,6 +19,7 @@ import { ManagerAttendanceQrScannerRepositoryBase } from '@/backend-manager/mana
 import {
   assertNotEarlyShift,
   assertQrMemberEligibleTx,
+  resolveQrMemberActiveShiftTx,
   resolveVerifiedQrMemberTx,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner-guard.helper.js';
 
@@ -41,8 +42,9 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
     clock: ManagerQrScannerClock,
     scopedBranchId?: string,
   ): Promise<ManagerQrScanOutcome> {
-    const member = await resolveVerifiedQrMemberTx(manager, libraryId, dto, scopedBranchId);
-    await assertQrMemberEligibleTx(manager, libraryId, member, clock.businessDate);
+    const rawMember = await resolveVerifiedQrMemberTx(manager, libraryId, dto, scopedBranchId);
+    await assertQrMemberEligibleTx(manager, libraryId, rawMember, clock.businessDate);
+    const member = await resolveQrMemberActiveShiftTx(manager, libraryId, rawMember, clock);
 
     const shiftWindow =
       member.shift_start_time && member.shift_end_time ? `${member.shift_start_time} - ${member.shift_end_time}` : null;

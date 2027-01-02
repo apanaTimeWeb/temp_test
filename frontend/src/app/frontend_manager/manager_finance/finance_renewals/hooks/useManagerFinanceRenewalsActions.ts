@@ -10,6 +10,7 @@ import { resolveRenewalsErrorKey, type RenewalsErrorMessageKey } from '@/app/fro
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
@@ -17,7 +18,7 @@ import { toast } from '@/lib/toast';
 
 type ActionErrorCode = 'RENEW_FAILED' | 'REMINDER_FAILED' | 'RELEASE_SEAT_FAILED' | 'AUTO_RELEASE_FAILED';
 class RenewalActionError extends Error {
-  constructor(public readonly code: RenewalsErrorMessageKey) { super(code); this.name = 'RenewalActionError'; }
+  constructor(public readonly code: RenewalsErrorMessageKey, public readonly safeMessage?: string) { super(safeMessage || code); this.name = 'RenewalActionError'; }
 }
 interface UseRenewalsActionsParams<T extends RenewalRecord> {
   renewalsList: T[];
@@ -55,12 +56,13 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
     ]);
     if (refreshRenewals) await refreshRenewals();
   };
-  const fail = (tag: string, code: ActionErrorCode, res: { statusCode: number; errorCode: string; requestId: string }) => {
+  const fail = (tag: string, code: ActionErrorCode, res: { statusCode: number; errorCode: string; message?: string; requestId: string }) => {
     logger.warn(tag, { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-    return new RenewalActionError(resolveRenewalsErrorKey(res.statusCode, res.errorCode, code));
+    const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, code);
+    return new RenewalActionError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
   };
   const reportError = (err: unknown, fallback: ActionErrorCode, toastId: string, setNotice = true) => {
-    const msg = tErrors(err instanceof RenewalActionError ? err.code : fallback);
+    const msg = err instanceof RenewalActionError ? (err.safeMessage ?? tErrors(err.code)) : tErrors(fallback);
     toast.error(msg, { id: toastId });
     if (setNotice) setFeedbackMsg(msg);
   };

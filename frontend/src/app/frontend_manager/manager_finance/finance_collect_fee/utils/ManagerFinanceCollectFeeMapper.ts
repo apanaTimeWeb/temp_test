@@ -8,8 +8,8 @@ const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
 export class CollectFeeRequestError extends Error {
-  constructor(readonly statusCode: number, readonly errorCode: string) {
-    super(errorCode);
+  constructor(readonly statusCode: number, readonly errorCode: string, readonly serverMessage?: string) {
+    super(serverMessage || errorCode);
     this.name = 'CollectFeeRequestError';
   }
 }

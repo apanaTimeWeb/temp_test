@@ -35,5 +35,9 @@ export function useManagerDashboardData(
     queryFn: () => fetchManagerDashboardData(params),
     staleTime: DASHBOARD_STALE_TIME_MS,
     enabled: scope?.enabled ?? true,
+    placeholderData: (prev, prevQuery) => {
+      const pk = prevQuery?.queryKey;
+      return pk && pk[1] === tenantScope.tenantId && pk[2] === (tenantScope.branchId ?? 'all') && pk[3] === (tenantScope.userId ?? 'anon') ? prev : undefined;
+    },
   });
 }

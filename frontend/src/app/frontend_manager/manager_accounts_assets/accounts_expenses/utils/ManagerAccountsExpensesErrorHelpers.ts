@@ -3,16 +3,19 @@ import {
   MANAGER_EXPENSES_ERROR_CODES,
   MANAGER_EXPENSES_HTTP_STATUS,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 
 export class ExpensesDomainError extends Error {
   readonly errorCode: string;
   readonly statusCode: number;
+  readonly safeDetail?: string;
 
-  constructor(errorCode: string, statusCode = 0) {
-    super(errorCode);
+  constructor(errorCode: string, statusCode = 0, safeDetail?: string) {
+    super(safeDetail || errorCode);
     this.name = 'ExpensesDomainError';
     this.errorCode = errorCode;
     this.statusCode = statusCode;
+    this.safeDetail = safeDetail;
   }
 }
 
@@ -55,9 +58,8 @@ export function resolveExpensesErrorMessage(
       return tErrors('INVALID_RESPONSE');
     }
     const mapped = BACKEND_ERROR_CODE_KEYS[error.errorCode];
-    if (mapped) {
-      return tErrors(mapped);
-    }
+    const fallback = mapped ? tErrors(mapped) : tErrors('GENERIC_BODY');
+    return resolveSafeApiErrorMessage(error.safeDetail, error.statusCode, fallback);
   }
   return tErrors('GENERIC_BODY');
 }

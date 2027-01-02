@@ -9,6 +9,7 @@ import { downloadServerPromisesCsv } from '@/app/frontend_manager/manager_financ
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
@@ -19,7 +20,7 @@ const EMPTY_CANDIDATES: ManagerFinancePaymentPromiseCandidate[] = [];
 const LIST_PAGE_LIMIT = 100; const LIST_MAX_PAGES = 10;
 
 class RequestError extends Error {
-  constructor(public readonly code: PromiseErrorMessageKey) { super(code); this.name = 'RequestError'; }
+  constructor(public readonly code: PromiseErrorMessageKey, public readonly safeMessage?: string) { super(safeMessage || code); this.name = 'RequestError'; }
 }
 
 /** Manages live payment promise records and mark-paid/create/update/export actions via TanStack Query v5. */
@@ -55,8 +56,9 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
         if (!res.success) {
           logger.warn('manager_payment_promises.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
           const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-          toast.error(errorText(key), { id: 'payment-promises-load-error' });
-          throw new RequestError(key);
+          const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, errorText(key));
+          toast.error(msg, { id: 'payment-promises-load-error' });
+          throw new RequestError(key, msg);
         }
         collected.push(...res.data);
         const totalPages = res.meta?.totalPages;
@@ -87,7 +89,10 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
       const fp = `${idStr}|${v.mode}|${v.txnId ?? ''}`;
       if (markPaidKeyRef.current?.fp !== fp) markPaidKeyRef.current = { fp, key: createIdempotencyKey() };
       const res = await markManagerPaymentPromisePaid(idStr, markPaidKeyRef.current.key, { mode: v.mode, txnId: v.txnId });
-      if (!res.success) throw new RequestError(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'MARK_PAID_FAILED'));
+      if (!res.success) {
+        const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'MARK_PAID_FAILED');
+        throw new RequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, errorText(key)));
+      }
       return res.data;
     },
     onSuccess: async () => { markPaidKeyRef.current = null; await invalidateAll(); },
@@ -98,11 +103,14 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
       const sig = JSON.stringify(body);
       if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
       const res = await createManagerPaymentPromise(body, createKeyRef.current.key);
-      if (!res.success) throw new RequestError(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'CREATE_FAILED'));
+      if (!res.success) {
+        const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'CREATE_FAILED');
+        throw new RequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, errorText(key)));
+      }
       return res.data;
     },
     onSuccess: async () => { createKeyRef.current = null; await invalidateAll(); },
-    onError: (err) => { toast.error(errorText(err instanceof RequestError ? err.code : 'CREATE_FAILED'), { id: 'payment-promises-create-error' }); },
+    onError: (err) => { toast.error(err instanceof RequestError ? (err.safeMessage ?? errorText(err.code)) : errorText('CREATE_FAILED'), { id: 'payment-promises-create-error' }); },
   });
 
   const updateMutation = useMutation({
@@ -110,11 +118,14 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
       const sig = JSON.stringify(vars.body);
       if (updateKeyRef.current?.id !== vars.id || updateKeyRef.current.sig !== sig) updateKeyRef.current = { id: vars.id, sig, key: createIdempotencyKey() };
       const res = await updateManagerPaymentPromise(vars.id, vars.body, updateKeyRef.current.key);
-      if (!res.success) throw new RequestError(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED'));
+      if (!res.success) {
+        const key = resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'UPDATE_FAILED');
+        throw new RequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, errorText(key)));
+      }
       return res.data;
     },
     onSuccess: async () => { updateKeyRef.current = null; await invalidateAll(); },
-    onError: (err) => { toast.error(errorText(err instanceof RequestError ? err.code : 'UPDATE_FAILED'), { id: 'payment-promises-update-error' }); },
+    onError: (err) => { toast.error(err instanceof RequestError ? (err.safeMessage ?? errorText(err.code)) : errorText('UPDATE_FAILED'), { id: 'payment-promises-update-error' }); },
   });
 
   const setPromisesList = useCallback((updater: SetStateAction<ManagerFinancePaymentPromisesPaymentPromiseSample[]>) => {
@@ -124,7 +135,7 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
   const markPromisePaid = useCallback(async (promise: ManagerFinancePaymentPromisesPaymentPromiseSample, mode: 'CASH' | 'UPI' | 'CARD' | 'BANK' = 'CASH', txnId?: string): Promise<{ ok: boolean; error?: string }> => {
     try { await markPaidMutation.mutateAsync({ promise, mode, txnId }); return { ok: true }; }
     catch (err) {
-      const message = errorText(err instanceof RequestError ? err.code : 'MARK_PAID_FAILED');
+      const message = err instanceof RequestError ? (err.safeMessage ?? errorText(err.code)) : errorText('MARK_PAID_FAILED');
       toast.error(message, { id: 'payment-promises-mark-paid-error' });
       return { ok: false, error: message };
     }
@@ -133,7 +144,7 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
   const exportPromisesCsv = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerPaymentPromisesReport(params);
     if (!res.success) {
-      const message = errorText(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      const message = resolveSafeApiErrorMessage(res.message, res.statusCode, errorText(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
       toast.error(message, { id: 'payment-promises-export-error' });
       return { ok: false, error: message };
     }
@@ -146,6 +157,6 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
     createPromise: createMutation.mutateAsync, updatePromise: updateMutation.mutateAsync,
     isLoading: query.isPending, isFetching: query.isFetching, isCreating: createMutation.isPending,
     isUpdating: updateMutation.isPending, isMarkingPaid: markPaidMutation.isPending,
-    error: query.error ? errorText(query.error instanceof RequestError ? query.error.code : 'LOAD_FAILED') : null, refetch: query.refetch,
+    error: query.error ? (query.error instanceof RequestError ? (query.error.safeMessage ?? errorText(query.error.code)) : errorText('LOAD_FAILED')) : null, refetch: query.refetch,
   };
 }

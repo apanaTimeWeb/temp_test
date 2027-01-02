@@ -281,7 +281,17 @@
         "delete_modal_body": "क्या आप वाकई {referred} के लिए रेफ़रल {id} हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
         "delete_modal_cancel": "रद्द करें",
         "delete_modal_deleting": "हटाया जा रहा है…",
-        "delete_modal_confirm": "हटाएँ"
+        "delete_modal_confirm": "हटाएँ",
+        "action_reverse_title": "{id} का वाउचर रिवर्स करें?",
+        "action_approve_title": "{id} का बोनस स्वीकृत करें?",
+        "action_reverse_body": "इससे {referred} के रेफरल हेतु {referrer} को जारी नवीनतम वाउचर ({voucher}) रिवर्स हो जाएगा।",
+        "action_approve_body": "{referred} के रेफरल हेतु {referrer} को {method} से {bonus} स्वीकृत और जारी करें?",
+        "action_cancel": "रद्द करें",
+        "action_processing": "प्रोसेस हो रहा है...",
+        "action_confirm_reverse": "रिवर्स की पुष्टि करें",
+        "action_confirm_approve": "स्वीकृति की पुष्टि करें",
+        "action_method_fallback": "शुल्क छूट",
+        "action_voucher_fallback": "नवीनतम"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -6,6 +6,7 @@ import { MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS } from '@/app/frontend_manager/
 import type { ManagerFinanceAutoSuspendConfig as Config, ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
@@ -38,7 +39,7 @@ function mapAutoSuspendErrorKey(err: unknown, fallback: 'LOAD_FAILED' | 'REINSTA
 }
 
 export class ManagerFinanceAutoSuspendRequestError extends Error {
-  constructor(readonly statusCode: number, readonly errorCode: string) { super(errorCode); this.name = 'ManagerFinanceAutoSuspendRequestError'; }
+  constructor(readonly statusCode: number, readonly errorCode: string, readonly serverMessage?: string) { super(serverMessage || errorCode); this.name = 'ManagerFinanceAutoSuspendRequestError'; }
 }
 
 /** Manages live auto-suspend policy metrics, suspended students list, server CSV export, and idempotent mutations. */
@@ -55,14 +56,17 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
     userId: currentUser?.userId,
   }), [libraryId, currentUser?.libraryId, currentUser?.tenantId, currentUser?.branchId, currentUser?.userId]);
 
-  const resolveErrorText = useCallback((err: unknown, fallback: 'LOAD_FAILED' | 'REINSTATE_FAILED' | 'SUSPEND_FAILED'): string => tErrors(mapAutoSuspendErrorKey(err, fallback)), [tErrors]);
+  const resolveErrorText = useCallback((err: unknown, fallback: 'LOAD_FAILED' | 'REINSTATE_FAILED' | 'SUSPEND_FAILED'): string => {
+    const mapped = tErrors(mapAutoSuspendErrorKey(err, fallback));
+    return err instanceof ManagerFinanceAutoSuspendRequestError ? resolveSafeApiErrorMessage(err.serverMessage, err.statusCode, mapped) : mapped;
+  }, [tErrors]);
 
   const query = useQuery({
     queryKey: MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS.list(scope),
     staleTime: 30_000,
     queryFn: async () => {
       const res = await fetchManagerAutoSuspendList();
-      if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+      if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       return res.data;
     },
   });
@@ -72,7 +76,7 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
       const idStr = student.backendId ?? String(student.id);
       if (restoreKeyRef.current?.id !== idStr) restoreKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       const res = await reinstateManagerAutoSuspendStudent(idStr, restoreKeyRef.current.key);
-      if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'REINSTATE_FAILED');
+      if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'REINSTATE_FAILED', res.message);
       return { res: res.data, student };
     },
     onSuccess: async ({ student }) => {
@@ -87,7 +91,7 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
       const signature = `${vars.studentId}|${vars.reason ?? ''}`;
       if (suspendKeyRef.current?.id !== signature) suspendKeyRef.current = { id: signature, key: createIdempotencyKey() };
       const res = await suspendManagerAutoSuspendStudent(vars.studentId, suspendKeyRef.current.key, vars.reason);
-      if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'SUSPEND_FAILED');
+      if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'SUSPEND_FAILED', res.message);
       return res.data;
     },
     onSuccess: async () => { suspendKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_AUTO_SUSPEND_QUERY_KEYS.all }); },
@@ -109,7 +113,7 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
   const exportAutoSuspendCsvReport = useCallback(async (params?: { status?: string; search?: string }): Promise<boolean> => {
     const res = await exportManagerAutoSuspendReport(params);
     if (!res.success) {
-      toast.error(resolveErrorText(new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'autosuspend-export-csv-error' });
+      toast.error(resolveErrorText(new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message), 'LOAD_FAILED'), { id: 'autosuspend-export-csv-error' });
       return false;
     }
     const blob = new Blob([`\uFEFF${res.data.csv}`], { type: 'text/csv;charset=utf-8;' });

@@ -31,7 +31,7 @@ function normalizeRow(row: z.infer<typeof RawTrustScoreRowSchema>, index: number
     rank: row.rank ?? index + 1,
     studentName: row.studentName?.trim() || 'Student',
     smartId: row.smartId?.trim() || '',
-    shift: row.shift?.trim() || 'Full Day',
+    shift: row.shift?.trim() || '',
     trustScore,
     totalPromises: Number(row.totalPromises ?? 0),
     timesChanged: Number(row.timesChanged ?? 0),

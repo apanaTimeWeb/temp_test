@@ -7,6 +7,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 import { createIdempotencyKey } from '@/lib/api';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Loader2, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -116,7 +117,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
     try {
       const res = await createManagerFine(payload, idempotencyRef.current.key);
       if (!res.success) {
-        toast.error(t('issue_modal_toast_failed'), { id: 'fines-issue-err' });
+        toast.error(resolveSafeApiErrorMessage(res.message, res.statusCode, t('issue_modal_toast_failed')), { id: 'fines-issue-err' });
         return;
       }
       idempotencyRef.current = null;

@@ -1,6 +1,7 @@
 'use client';
 
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { formatTime12h } from '@/lib/format_time_12h';
 import { CheckCircle, UserPlus, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -64,7 +65,9 @@ export function ManagerSeatsMatrixFreeSeatPanel({
     setValidationError(null);
     const found = candidates.find((s) => s.name === val);
     if (found?.preferredShift) {
-      setStudentShift(found.preferredShift);
+      const tokens = splitIndividualFilterTokens([found.preferredShift]);
+      const matched = shifts.find((sh) => tokens.some((tok) => tok.toLowerCase() === sh.name.trim().toLowerCase()));
+      setStudentShift(matched?.name ?? tokens[0] ?? found.preferredShift);
     }
   };
 

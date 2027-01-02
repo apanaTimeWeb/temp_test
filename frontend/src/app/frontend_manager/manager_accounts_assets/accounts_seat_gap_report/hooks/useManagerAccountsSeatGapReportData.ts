@@ -21,6 +21,8 @@ import {
   SeatGapDomainError,
   resolveSeatGapErrorMessage,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportErrorHelpers';
+import { StatusCodes } from 'http-status-codes';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,6 +41,13 @@ function useSeatGapSessionScope(libraryId?: string): ManagerAccountsSeatGapQuery
   }, [libraryId]);
 }
 
+const extractSafeSeatGapDetail = (res: { statusCode?: number; message?: unknown }): string | undefined => {
+  const status = res.statusCode ?? 0;
+  if (status !== MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && status !== MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT && status !== StatusCodes.UNPROCESSABLE_ENTITY) return undefined;
+  const resolved = resolveSafeApiErrorMessage(typeof res.message === 'string' ? res.message : undefined, status, '');
+  return resolved || undefined;
+};
+
 export function useManagerSeatGapReportData(libraryId?: string) {
   const queryClient = useQueryClient();
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
@@ -51,7 +60,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
     staleTime: 30_000,
     queryFn: async (): Promise<GapRow[]> => {
       const res = await fetchManagerSeatGapReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, extractSafeSeatGapDetail(res));
       return res.data;
     },
   });
@@ -62,7 +71,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
         statusKeyRef.current = { targetId: vars.targetId, status: vars.nextStatus, key: createIdempotencyKey() };
       }
       const res = await updateManagerSeatGapStatus(vars.targetId, vars.nextStatus, statusKeyRef.current.key);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, extractSafeSeatGapDetail(res));
       return vars;
     },
     onSuccess: async ({ seatNo, nextStatus }) => {
@@ -76,7 +85,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
   const exportCsvMutation = useMutation({
     mutationFn: async () => {
       const res = await exportManagerSeatGapReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, extractSafeSeatGapDetail(res));
       downloadServerSeatGapCsv(res.data.filename, res.data.csv);
       return res.data;
     },
@@ -132,7 +141,7 @@ export function useManagerSeatGapRetargetLeads(isOpen: boolean, libraryId?: stri
     staleTime: 60_000,
     queryFn: async (): Promise<MatchingLead[]> => {
       const res = await fetchManagerSeatGapEnquiries(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
-      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, res.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && typeof res.message === 'string' ? res.message.trim() || undefined : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode, extractSafeSeatGapDetail(res));
       return res.data;
     },
   });

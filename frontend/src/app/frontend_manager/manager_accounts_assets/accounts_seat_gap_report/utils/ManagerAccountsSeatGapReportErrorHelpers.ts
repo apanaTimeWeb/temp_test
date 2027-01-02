@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Safe domain error classification and localized fallback resolution without raw leaks.
+import { StatusCodes } from 'http-status-codes';
 import {
   MANAGER_SEAT_GAP_ERROR_CODES,
   MANAGER_SEAT_GAP_HTTP_STATUS,
@@ -38,7 +39,14 @@ const BACKEND_ERROR_KEY_MAP: Readonly<Record<string, string>> = {
 
 export function resolveSeatGapErrorMessage(error: unknown, tErrors: (key: string) => string): string {
   if (error instanceof SeatGapDomainError) {
-    if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST && error.safeDetail) return error.safeDetail;
+    if (
+      error.safeDetail &&
+      (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.BAD_REQUEST ||
+        error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.CONFLICT ||
+        error.statusCode === StatusCodes.UNPROCESSABLE_ENTITY)
+    ) {
+      return error.safeDetail;
+    }
     const mapped = BACKEND_ERROR_KEY_MAP[error.errorCode];
     if (mapped) return tErrors(mapped);
     if (error.statusCode === MANAGER_SEAT_GAP_HTTP_STATUS.UNAUTHORIZED) return tErrors('UNAUTHORIZED');

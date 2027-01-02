@@ -18,4 +18,5 @@ export const MANAGER_SEATS_HISTORY_ROUTES = {
 
 export const MANAGER_SEATS_HISTORY_API = {
   HISTORY: '/api/v1/manager/seats/history',
+  SHIFTS: '/api/v1/manager/seats/history/shifts',
 } as const;

@@ -18,6 +18,8 @@ import {
   formatMonthLabel,
   getStudentMonthlyAttendance,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
+import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_API } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/config/manager_attendance_monthly_history.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -113,9 +115,10 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   ).length;
   const totalHoursLogged = Math.round(filtered.reduce((acc, curr) => acc + curr.totalStudyHours, 0) * 10) / 10;
 
+  const apiShiftNames = useScopedShiftNames(MANAGER_ATTENDANCE_MONTHLY_HISTORY_API.SHIFTS, 'manager_monthly_history', 'manager');
   const shiftOptions = useMemo(
-    () => splitIndividualFilterTokens(monthlySummaries.map((s) => s.shift)).sort((a, b) => a.localeCompare(b)),
-    [monthlySummaries],
+    () => splitIndividualFilterTokens([...apiShiftNames, ...monthlySummaries.map((s) => s.shift)]).sort((a, b) => a.localeCompare(b)),
+    [apiShiftNames, monthlySummaries],
   );
   const shiftSummaryLabel = selectedShifts.length === 0 ? 'All' : selectedShifts.join(', ');
 

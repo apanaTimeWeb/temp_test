@@ -9,6 +9,7 @@ import { downloadServerSecurityDepositsCsv } from '@/app/frontend_manager/manage
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { toast } from '@/lib/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -22,7 +23,7 @@ const majorToMinorInt = (major: number): number => {
   return b > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(b);
 };
 class DepositRequestError extends Error {
-  constructor(public readonly code: DepositsErrorMessageKey) { super(code); this.name = 'DepositRequestError'; }
+  constructor(public readonly code: DepositsErrorMessageKey, public readonly safeMessage?: string) { super(safeMessage || code); this.name = 'DepositRequestError'; }
 }
 export interface RefundDepositOptions { reason?: string; referenceId?: string; deductionAmountMajor?: number; deductionReason?: string; }
 
@@ -50,8 +51,9 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
         if (!res.success) {
           logger.warn('manager_security_deposits.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
           const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
-          toast.error(tErrors(key), { id: 'security-deposits-load-error' });
-          throw new DepositRequestError(key);
+          const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key));
+          toast.error(msg, { id: 'security-deposits-load-error' });
+          throw new DepositRequestError(key, msg);
         }
         collected.push(...res.data);
         const totalPages = res.meta?.totalPages;
@@ -74,7 +76,8 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
       });
       if (!res.success) {
         logger.warn('manager_security_deposits.refund_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        throw new DepositRequestError(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'REFUND_FAILED'));
+        const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'REFUND_FAILED');
+        throw new DepositRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
       }
       return res.data;
     },
@@ -92,7 +95,8 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
       const res = await deductManagerSecurityDeposit(idStr, amountMinor, vars.reasonText, deductKeyRef.current.key);
       if (!res.success) {
         logger.warn('manager_security_deposits.deduct_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        throw new DepositRequestError(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'DEDUCT_FAILED'));
+        const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'DEDUCT_FAILED');
+        throw new DepositRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
       }
       return res.data;
     },
@@ -109,7 +113,8 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
       const res = await createManagerSecurityDeposit({ memberId: vars.memberId, depositAmountMinor, mode: vars.mode, seatCode: vars.seatCode, collectedDate: vars.collectedDate }, collectKeyRef.current.key);
       if (!res.success) {
         logger.warn('manager_security_deposits.collect_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        throw new DepositRequestError(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+        const key = resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
+        throw new DepositRequestError(key, resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(key)));
       }
       return res.data;
     },
@@ -118,7 +123,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
 
   const runAction = useCallback(async <T,>(fn: () => Promise<T>, fallback: DepositsErrorMessageKey, toastId: string): Promise<{ ok: boolean; error?: string }> => {
     try { await fn(); return { ok: true }; } catch (err) {
-      const msg = tErrors(err instanceof DepositRequestError ? err.code : fallback);
+      const msg = err instanceof DepositRequestError ? (err.safeMessage ?? tErrors(err.code)) : tErrors(fallback);
       toast.error(msg, { id: toastId }); return { ok: false, error: msg };
     }
   }, [tErrors]);
@@ -134,7 +139,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
   const exportDepositsCsv = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerSecurityDepositsReport(params);
     if (!res.success) {
-      const msg = tErrors(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      const msg = resolveSafeApiErrorMessage(res.message, res.statusCode, tErrors(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')));
       toast.error(msg, { id: 'security-deposits-export-error' }); return { ok: false, error: msg };
     }
     downloadServerSecurityDepositsCsv(res.data.filename, res.data.csv); return { ok: true, count: res.data.count };
@@ -144,6 +149,6 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
     depositsList: query.data ?? EMPTY_DEPOSITS, setDepositsList, collectDeposit, refundDeposit, deductDeposit, exportDepositsCsv,
     isLoading: query.isPending, isFetching: query.isFetching, isCollecting: collectMutation.isPending,
     isRefunding: refundMutation.isPending, isDeducting: deductMutation.isPending,
-    error: query.error ? tErrors(query.error instanceof DepositRequestError ? query.error.code : 'LOAD_FAILED') : null, refetch: query.refetch,
+    error: query.error ? (query.error instanceof DepositRequestError ? (query.error.safeMessage ?? tErrors(query.error.code)) : tErrors('LOAD_FAILED')) : null, refetch: query.refetch,
   };
 }

@@ -40,6 +40,7 @@ export interface ManagerQrMemberDbRow {
   readonly expiry_date?: string | null;
   readonly phone?: string | null;
   readonly shift_id: string | null;
+  readonly additional_shift_ids?: string[] | null;
   readonly seat_id: string | null;
   readonly shift_name: string | null;
   readonly shift_start_time: string | null;

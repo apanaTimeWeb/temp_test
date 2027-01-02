@@ -14,7 +14,7 @@ import {
   type AbsenteeReportErrorKey,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportErrorHelpers';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -77,6 +77,7 @@ export function useManagerAttendanceAbsenteeReportData(
   const reportQuery = useQuery({
     queryKey: MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS.list(scope, filterParams),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const merged = { ...(scope.branchId ? { branchId: scope.branchId } : {}), ...(filterParams ?? {}) };
       const res = await fetchAllAbsenteeReportPages(Object.keys(merged).length > 0 ? merged : undefined);

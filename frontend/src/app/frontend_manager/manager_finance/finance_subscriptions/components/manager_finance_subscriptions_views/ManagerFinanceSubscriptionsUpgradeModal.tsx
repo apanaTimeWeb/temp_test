@@ -3,6 +3,8 @@
 import { fetchManagerSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import type { ManagerFinanceSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/schemas/ManagerFinanceSubscriptionsApiSchema';
 import { computeUpgradeProRataSummary, formatSubscriptionInr, lookupPlanShiftRateMinor } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { Calculator, CheckCircle2, Loader2, TrendingUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -93,7 +95,10 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
       if (res.success && res.data) {
         setOptions(res.data);
         const matchPlan = res.data.plans.find((p) => p.name.toLowerCase() === (subscription.plan || '').toLowerCase());
-        const matchShift = res.data.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').toLowerCase());
+        const subShiftTokens = splitIndividualFilterTokens([subscription.shift || '']).map((tok) => tok.toLowerCase());
+        const matchShift =
+          res.data.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').trim().toLowerCase()) ??
+          res.data.shifts.find((s) => subShiftTokens.includes(s.name.trim().toLowerCase()));
         if (matchPlan) {
           setTargetPlanId(matchPlan.id);
           setTargetPlanName(matchPlan.name);
@@ -130,7 +135,10 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
 
   const selectedTargetPlan = targetPlanId ? options?.plans.find((p) => p.id === targetPlanId) : undefined;
   const selectedTargetShift = targetShiftId ? options?.shifts.find((s) => s.id === targetShiftId) : undefined;
-  const currentShiftOpt = options?.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').trim().toLowerCase());
+  const subShiftTokens = splitIndividualFilterTokens([subscription.shift || '']).map((tok) => tok.toLowerCase());
+  const currentShiftOpt =
+    options?.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').trim().toLowerCase()) ??
+    options?.shifts.find((s) => subShiftTokens.includes(s.name.trim().toLowerCase()));
   const {
     isSamePlanShiftUpgrade, remainingDays, currentDailyRate, currentMonthlyRate,
     targetDailyRate, unusedCredit, targetCostForRemainingDays, netProRataPayable,
@@ -157,7 +165,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
       onConfirmUpgrade(subscription.id, cleanPlan, cleanShift, netProRataPayable);
       toast.success(t('upgrade_modal_toast_success', { student: subscription.studentName, shift: cleanShift, plan: cleanPlan, amount: formatSubscriptionInr(netProRataPayable) }), { id: 'subscriptions-upgrade-success' });
       onClose();
-    } catch { toast.error(t('upgrade_modal_toast_error'), { id: 'subscriptions-upgrade-error' }); }
+    } catch (err) { toast.error(resolveSafeApiErrorMessage(err instanceof Error ? err.message : undefined, undefined, t('upgrade_modal_toast_error')), { id: 'subscriptions-upgrade-error' }); }
     finally { setIsSubmitting(false); }
   };
 

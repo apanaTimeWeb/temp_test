@@ -52,15 +52,10 @@ export function ManagerAccountsSeatGapReportToolbar({
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
   const isFiltered = shiftFilter !== 'all' || statusFilter !== 'all' || floorFilter !== 'all' || searchQuery.trim() !== '';
 
-  const fallbackTabs: SeatGapShiftTabOption[] = [
-    { id: 'all', label: tUi('all_shifts'), count: counts.all },
-    { id: 'Morning', label: tUi('morning'), count: counts.morning },
-    { id: 'Afternoon', label: tUi('afternoon'), count: counts.afternoon },
-    { id: 'Evening', label: tUi('evening'), count: counts.evening ?? 0 },
-    { id: 'Full Day', label: tUi('full_day'), count: counts.fullDay ?? 0 },
-    ...(counts.night > 0 ? [{ id: 'Night', label: tUi('night'), count: counts.night }] : []),
-  ];
-  const shiftTabs = shiftOptions && shiftOptions.length > 0 ? shiftOptions : fallbackTabs;
+  const shiftTabs: SeatGapShiftTabOption[] =
+    shiftOptions && shiftOptions.length > 0
+      ? shiftOptions
+      : [{ id: 'all', label: tUi('all_shifts'), count: counts.all }];
 
   return (
     <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">

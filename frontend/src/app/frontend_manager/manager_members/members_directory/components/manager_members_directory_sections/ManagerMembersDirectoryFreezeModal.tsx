@@ -110,7 +110,7 @@ export function ManagerMembersDirectoryFreezeModal({
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary-text">Seat: {member.seat || 'General'}</span>
-            <span className="px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary-text">Shift: {member.shift || 'Morning'}</span>
+            <span className="px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary-text">Shift: {member.shift || '—'}</span>
             <span className="px-2 py-0.5 rounded-md bg-success-bg border border-success text-success font-semibold">Current Expiry: {member.expiryDate}</span>
           </div>
         </div>

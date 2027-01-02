@@ -309,7 +309,14 @@
         "aria_reopen": "Reopen complaint #{id}",
         "toast_escalated_hq": "Complaint #{id} escalated to HQ.",
         "toast_reopened": "Complaint #{id} reopened.",
-        "truncated_list_notice": "Showing the latest {shown} of {total} complaints in table filters (2,000+ cap). KPI and tab badges reflect server totals; refine search or filters to narrow results."
+        "truncated_list_notice": "Showing the latest {shown} of {total} complaints in table filters (2,000+ cap). KPI and tab badges reflect server totals; refine search or filters to narrow results.",
+        "escalate_modal_title": "Escalate complaint to HQ?",
+        "escalate_modal_anonymous": "Anonymous",
+        "escalate_modal_close_aria": "Close confirmation dialog",
+        "escalate_modal_body": "{title} will be escalated directly to HQ / Admin support. Escalation cannot be undone from the branch portal.",
+        "escalate_modal_cancel": "Cancel",
+        "escalate_modal_confirm": "Confirm Escalate",
+        "escalate_modal_submitting": "Escalating..."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

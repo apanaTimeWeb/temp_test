@@ -79,7 +79,12 @@ const DERIVED_TRUST_CTE = `
 const TRUST_SELECT_SQL = `
   t.id, t.branch_id AS "branchId", t.member_id AS "memberId",
   m.member_code AS "smartId", m.name AS "studentName", COALESCE(m.phone, '') AS phone,
-  COALESCE(sh.name, 'Full Day') AS shift,
+  COALESCE((
+    SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+      FROM public.admin_shifts sh2
+     WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+       AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+  ), sh.name, '') AS shift,
   t.trust_score AS "trustScore", t.total_promises AS "totalPromises",
   t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
   t.badge::text AS badge
@@ -132,8 +137,17 @@ export class ManagerFinanceTrustScoresRepository {
       where += ` AND t.badge::text = $${params.length}::text`;
     }
     if (filters.shift) {
-      params.push(filters.shift);
-      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
+      const shiftTokens = filters.shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (shiftTokens.length > 0) {
+        params.push(shiftTokens);
+        const idx = params.length;
+        where += ` AND (LOWER(COALESCE(sh.name, '')) = ANY($${idx}::text[]) OR EXISTS (
+          SELECT 1 FROM public.admin_shifts sh_f
+           WHERE sh_f.library_id = m.library_id AND sh_f.branch_id = m.branch_id AND sh_f.deleted_at IS NULL
+             AND sh_f.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[]))
+             AND LOWER(sh_f.name) = ANY($${idx}::text[])
+        ))`;
+      }
     }
     if (filters.search) {
       const escaped = filters.search.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');

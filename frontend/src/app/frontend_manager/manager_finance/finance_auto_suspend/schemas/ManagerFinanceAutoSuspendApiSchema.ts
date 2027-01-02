@@ -51,7 +51,7 @@ function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackInde
     studentName: row.studentName ?? '',
     smartId: row.smartId ?? '',
     seat: row.seat ?? row.seatCode ?? 'Unassigned',
-    shift: row.shift ?? 'Full Day',
+    shift: row.shift ?? '',
     lastPaymentDate: row.lastPaymentDate ?? null,
     daysOverdue: row.daysOverdue ?? row.consecutiveAbsentDays ?? 0,
     suspendedSince: row.suspendedSince ?? '',

@@ -79,7 +79,12 @@ export class ManagerFinanceCollectFeeReadRepository {
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
       `SELECT m.id, m.member_code AS "smartId", m.name, m.phone, m.branch_id AS "branchId",
-              p.name AS "planName", COALESCE(s.name, 'General') AS "shiftName",
+              p.name AS "planName", COALESCE((
+                SELECT STRING_AGG(sh2.name, ' + ' ORDER BY sh2.start_time ASC, sh2.name ASC)
+                  FROM public.admin_shifts sh2
+                 WHERE sh2.library_id = m.library_id AND sh2.branch_id = m.branch_id AND sh2.deleted_at IS NULL
+                   AND (sh2.id = m.shift_id OR sh2.id = ANY(COALESCE(m.additional_shift_ids, '{}'::uuid[])))
+              ), s.name, 'General') AS "shiftName",
               COALESCE(st.seat_code, 'Unassigned') AS "seatNumber", m.expiry_date::text AS "validUpto",
               COALESCE(m.status::text, 'ACTIVE') AS status,
               COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",

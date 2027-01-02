@@ -32,6 +32,7 @@ import {
   runRenewalsOp,
   sanitizeRenewalsText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals-guard.helper.js';
+import { queryActiveBranchShifts, type ActiveBranchShiftItem } from '@/core/utils/branch-shifts.utils.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
@@ -75,11 +76,8 @@ export class ManagerFinanceRenewalsService {
       const res = await this.readRepo.listRenewals(ds.manager, validLibraryId, {
         branchId: scopedBranchId, filter, daysAhead: query.daysAhead ?? MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_DEFAULT,
         search: sanitizeRenewalsText(query.search, MANAGER_RENEWALS_LIMITS.SEARCH_MAX),
-        plan: sanitizeRenewalsText(query.plan, 120),
-        shift: sanitizeRenewalsText(query.shift, 120),
-        due: query.due,
-        dateFrom: query.dateFrom,
-        dateTo: query.dateTo,
+        plan: sanitizeRenewalsText(query.plan, 120), shift: sanitizeRenewalsText(query.shift, 255),
+        due: query.due, dateFrom: query.dateFrom, dateTo: query.dateTo,
         page: query.page, limit: query.limit, businessDate,
       });
       return {
@@ -101,7 +99,7 @@ export class ManagerFinanceRenewalsService {
     const filter = normalizeRenewalFilter(query.filter);
     const search = sanitizeRenewalsText(query.search, MANAGER_RENEWALS_LIMITS.SEARCH_MAX);
     const plan = sanitizeRenewalsText(query.plan, 120);
-    const shift = sanitizeRenewalsText(query.shift, 120);
+    const shift = sanitizeRenewalsText(query.shift, 255);
     const due = query.due;
     const dateFrom = query.dateFrom;
     const dateTo = query.dateTo;
@@ -267,6 +265,13 @@ export class ManagerFinanceRenewalsService {
       if (!summary) throw new ManagerFinanceRenewalsNotFoundException('Linked fine not found');
       return { success: true, message: 'Linked fine loaded', data: summary, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
     });
+  }
+
+  async listBranchShifts(libraryId: string | undefined, branchId?: string, actor: ManagerRenewalsActorContext = {}): Promise<ApiSuccess<ActiveBranchShiftItem[]>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedRenewalsBranch(branchId, actor);
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => ({ success: true, message: MANAGER_RENEWALS_MESSAGES.RENEWALS_LISTED, data: await queryActiveBranchShifts(ds.manager, validLibraryId, scopedBranchId), requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK }));
   }
 
   /** Lists active membership plans available for renewal checkout. */

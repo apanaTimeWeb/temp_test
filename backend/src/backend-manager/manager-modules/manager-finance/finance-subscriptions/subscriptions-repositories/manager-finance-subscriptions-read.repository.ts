@@ -69,7 +69,7 @@ export class ManagerFinanceSubscriptionsReadRepository {
     }
     if (filters.plan) {
       params.push(filters.plan);
-      where += ` AND LOWER(COALESCE(p.name, 'Standard')) = LOWER($${params.length})`;
+      where += ` AND LOWER(COALESCE(p.name, 'Manual / Custom')) = LOWER($${params.length})`;
     }
     if (filters.shift) {
       const shiftTokens = filters.shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);

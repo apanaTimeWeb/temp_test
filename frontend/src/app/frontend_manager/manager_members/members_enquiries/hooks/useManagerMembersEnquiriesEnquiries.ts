@@ -13,9 +13,8 @@ import type {
   ManagerMembersEnquiriesTenantScope,
 } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import {
-  extractEnquiriesErrorMeta,
   nextEnquiriesIdempotencyKey,
-  resolveEnquiriesErrorKey,
+  resolveSafeEnquiriesErrorMessage,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import {
   computeEnquiryStats,
@@ -98,9 +97,8 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
       await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      const meta = extractEnquiriesErrorMeta(err);
-      logger.warn('Bulk delete enquiries failed', { isErrorInstance: err instanceof Error, ...meta });
-      toast.error(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'DELETE_FAILED')), { id: 'enquiry-delete-error' });
+      logger.warn('Bulk delete enquiries failed', { isErrorInstance: err instanceof Error });
+      toast.error(resolveSafeEnquiriesErrorMessage(err, tErrors, 'DELETE_FAILED'), { id: 'enquiry-delete-error' });
     },
   });
 
@@ -109,9 +107,8 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
       updateManagerEnquiriesEnquiryStatus(id, 'Lost', reason, nextEnquiriesIdempotencyKey(statusKeyRef, JSON.stringify({ id, reason }), createIdempotencyKey)),
     onSuccess: async () => { statusKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) }); },
     onError: (err) => {
-      const meta = extractEnquiriesErrorMeta(err);
-      logger.warn('Mark enquiry as lost failed', { isErrorInstance: err instanceof Error, ...meta });
-      toast.error(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'UPDATE_FAILED')), { id: 'enquiry-lost-error' });
+      logger.warn('Mark enquiry as lost failed', { isErrorInstance: err instanceof Error });
+      toast.error(resolveSafeEnquiriesErrorMessage(err, tErrors, 'UPDATE_FAILED'), { id: 'enquiry-lost-error' });
     },
   });
 

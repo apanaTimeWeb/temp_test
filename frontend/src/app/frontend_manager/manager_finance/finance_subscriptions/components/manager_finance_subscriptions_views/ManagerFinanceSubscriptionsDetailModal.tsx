@@ -2,9 +2,9 @@
 
 import { MANAGER_FINANCE_SUBSCRIPTIONS_ROUTES } from '@/app/frontend_manager/manager_finance/finance_subscriptions/config/manager_finance_subscriptions.url_config';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
-import { AlertCircle, ArrowUpRight, Clock, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowUpRight, Clock, RefreshCw, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 const STATUS_BADGE: Record<string, string> = {
   active: 'fin-badge fin-badge--success',
@@ -35,6 +35,16 @@ export default function ManagerFinanceSubscriptionsDetailModal({
 }: ManagerFinanceSubscriptionsDetailModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelCardRef = useRef<HTMLDivElement>(null);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+
+  useEffect(() => {
+    setConfirmingCancel(false);
+  }, [subscription?.id]);
+
+  useEffect(() => {
+    if (confirmingCancel) cancelCardRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [confirmingCancel]);
 
   useEffect(() => {
     if (!subscription) return;
@@ -136,6 +146,28 @@ export default function ManagerFinanceSubscriptionsDetailModal({
           </div>
         </div>
 
+        {confirmingCancel && onCancelSubscription && subscription.status !== 'cancelled' && (
+          <div ref={cancelCardRef} role="alertdialog" aria-modal="false" aria-labelledby={`${titleId}-cancel`} data-testid="subscription-cancel-confirm-dialog" className="p-3.5 rounded-xl border border-danger bg-danger-bg space-y-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle size={18} className="text-danger-text shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0 space-y-1">
+                <h4 id={`${titleId}-cancel`} className="text-xs font-bold text-danger-text">Confirm cancel subscription?</h4>
+                <p className="text-xs text-text-primary leading-relaxed">
+                  Cancel {subscription.plan} for {subscription.studentName} ({subscription.smartId})? Paid amount: {formatCurrency(subscription.paid)}. Balance due: {formatCurrency(subscription.due)}.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button type="button" disabled={isCancelling} data-testid="subscription-cancel-back-btn" onClick={() => setConfirmingCancel(false)} className="min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50">
+                Keep Active
+              </button>
+              <button type="button" disabled={isCancelling} data-testid="subscription-cancel-confirm-btn" onClick={() => onCancelSubscription(subscription)} className="min-h-11 px-3.5 rounded-xl bg-danger text-on-danger text-xs font-bold hover:opacity-90 cursor-pointer disabled:opacity-50">
+                {isCancelling ? 'Cancelling...' : 'Confirm Cancel'}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-between items-center gap-2 pt-3 border-t border-border flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
             {onRenewClick && (
@@ -147,11 +179,12 @@ export default function ManagerFinanceSubscriptionsDetailModal({
                 <RefreshCw size={13} aria-hidden="true" /> Renew This Plan
               </button>
             )}
-            {onCancelSubscription && subscription.status !== 'cancelled' && (
+            {onCancelSubscription && subscription.status !== 'cancelled' && !confirmingCancel && (
               <button
                 type="button"
                 disabled={isCancelling}
-                onClick={() => onCancelSubscription(subscription)}
+                data-testid="subscription-cancel-trigger-btn"
+                onClick={() => setConfirmingCancel(true)}
                 className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-danger-bg text-danger-text border border-danger hover:opacity-90 cursor-pointer disabled:opacity-50 motion-safe:transition-colors"
               >
                 {isCancelling ? 'Cancelling...' : 'Cancel Subscription'}

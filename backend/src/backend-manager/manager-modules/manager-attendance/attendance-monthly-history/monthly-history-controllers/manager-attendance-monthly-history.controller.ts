@@ -69,6 +69,21 @@ export class ManagerAttendanceMonthlyHistoryQueryController {
     return query.format === 'rag' ? mapManagerAttendanceMonthlyHistoryListToRag(res) : res;
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MONTHLY_HISTORY_RATE_TIER)
+  @ApiOperation({ summary: 'List active branch shifts for monthly attendance filtering' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branch shifts list' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, branchId, extractActor(req));
+  }
+
   @Get('export-csv')
   @UseGuards(CorePlanCapabilityGuard)
   @RequirePlanCapability('exportAccess')

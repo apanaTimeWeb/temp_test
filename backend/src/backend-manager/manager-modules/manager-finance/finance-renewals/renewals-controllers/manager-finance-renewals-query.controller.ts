@@ -94,6 +94,21 @@ export class ManagerFinanceRenewalsQueryController {
     return this.service.getLinkedFineSummary(libraryId, fineId, extractVerifiedActor(req));
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch shifts for renewal filtering' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branch shifts list' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('branchId') branchId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, branchId, extractVerifiedActor(req));
+  }
+
   @Get('plans')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.READ)

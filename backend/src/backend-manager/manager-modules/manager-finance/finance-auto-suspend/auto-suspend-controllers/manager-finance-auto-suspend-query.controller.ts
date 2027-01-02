@@ -67,6 +67,21 @@ export class ManagerFinanceAutoSuspendQueryController {
     return query.format === 'rag' ? mapManagerFinanceAutoSuspendListToRag(res) : res;
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch shifts for auto-suspend filtering' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branch shifts list' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  listShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('branchId') branchId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listBranchShifts(libraryId, branchId, extractActor(req));
+  }
+
   @Get('export-csv')
   @UseGuards(CorePlanCapabilityGuard)
   @RequirePlanCapability('exportAccess')

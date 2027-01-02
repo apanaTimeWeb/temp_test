@@ -69,7 +69,7 @@ export class ManagerMembersDirectoryService {
       }
       const res = await this.readRepo.listMembers(ds.manager, validLibraryId, {
         branchId: scopedBranchId, status, search: sanitizeDirText(query.search, MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX),
-        plan: sanitizeDirText(query.plan, 120), shift: sanitizeDirText(query.shift, 120),
+        plan: sanitizeDirText(query.plan, 120), shift: sanitizeDirText(query.shift, 255),
         gender: sanitizeDirText(query.gender, 24), expiringWithinDays: query.expiringWithinDays,
         joinDateFrom, joinDateTo, page: query.page, limit: query.limit,
       });
@@ -91,7 +91,7 @@ export class ManagerMembersDirectoryService {
     const status = normalizeDirStatus(query.status);
     const search = sanitizeDirText(query.search, MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX);
     const plan = sanitizeDirText(query.plan, 120);
-    const shift = sanitizeDirText(query.shift, 120);
+    const shift = sanitizeDirText(query.shift, 255);
     const gender = sanitizeDirText(query.gender, 24);
     const joinDateFrom = assertValidDirDate(query.joinDateFrom, 'joinDateFrom') ?? undefined;
     const joinDateTo = assertValidDirDate(query.joinDateTo, 'joinDateTo') ?? undefined;

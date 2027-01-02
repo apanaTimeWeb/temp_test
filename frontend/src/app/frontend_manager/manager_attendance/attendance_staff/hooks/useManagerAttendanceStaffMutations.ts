@@ -11,6 +11,7 @@ import type {
   ManagerStaffLeaveType,
   ManagerStaffTenantScope,
 } from '@/app/frontend_manager/manager_attendance/attendance_staff/constants/ManagerAttendanceStaffConstants';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -75,8 +76,8 @@ export function useManagerAttendanceStaffMutations(
       });
       toast.success(t('toasts.punch_saved'), { id: 'mgr-staff-att-saved' });
     },
-    onError: () => {
-      toast.error(t('toasts.punch_error'), { id: 'mgr-staff-att-err' });
+    onError: (err) => {
+      toast.error(resolveSafeApiErrorMessage(err instanceof Error ? err.message : undefined, undefined, t('toasts.punch_error')), { id: 'mgr-staff-att-err' });
     },
   });
 
@@ -96,8 +97,8 @@ export function useManagerAttendanceStaffMutations(
       });
       toast.success(t('toasts.leave_saved'), { id: 'mgr-staff-leave-saved' });
     },
-    onError: () => {
-      toast.error(t('toasts.leave_error'), { id: 'mgr-staff-leave-err' });
+    onError: (err) => {
+      toast.error(resolveSafeApiErrorMessage(err instanceof Error ? err.message : undefined, undefined, t('toasts.leave_error')), { id: 'mgr-staff-leave-err' });
     },
   });
 

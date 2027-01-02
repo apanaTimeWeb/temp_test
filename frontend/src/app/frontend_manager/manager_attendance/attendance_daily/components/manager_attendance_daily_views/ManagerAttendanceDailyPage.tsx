@@ -12,6 +12,7 @@ import {
   MANAGER_ATTENDANCE_DAILY_API,
   MANAGER_ATTENDANCE_DAILY_ROUTES,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
+import { getCurrentUser } from '@/lib/auth';
 import { apiFetch } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
@@ -51,9 +52,11 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
+  const sessionUser = getCurrentUser('manager');
+  const shiftScopeKey = `${sessionUser?.tenantId ?? sessionUser?.libraryId ?? 'anon'}:${sessionUser?.branchId ?? 'all'}:${sessionUser?.id ?? 'anon'}`;
   const data = useManagerAttendanceDailyData(date);
   const shiftsQuery = useQuery({
-    queryKey: ['manager', 'attendance_daily', 'shifts'],
+    queryKey: ['manager', 'attendance_daily', 'shifts', shiftScopeKey],
     staleTime: 60_000,
     queryFn: async () => {
       const res = await apiFetch<Array<{ id: string; name: string }>>(MANAGER_ATTENDANCE_DAILY_API.SHIFTS, { method: 'GET' });

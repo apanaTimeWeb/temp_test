@@ -10,7 +10,8 @@ import type { ManagerFinanceCollectFeeStudent, ManagerFinanceCollectFeeTenantSco
 import { CollectFeeRequestError, mapCollectFeeStudentRows, resolveCollectFeeErrorKey } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { resolveSafeApiErrorMessage } from '@/lib/safeErrorMessage';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
@@ -56,17 +57,23 @@ export function useManagerFinanceCollectFeeData(
   const queryClient = useQueryClient();
   const submitKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const resolveError = useCallback(
-    (err: unknown, fallback: 'LOAD_FAILED' | 'SUBMIT_FAILED'): string =>
-      tErrors(resolveCollectFeeErrorKey(err, fallback)),
+    (err: unknown, fallback: 'LOAD_FAILED' | 'SUBMIT_FAILED'): string => {
+      const mapped = tErrors(resolveCollectFeeErrorKey(err, fallback));
+      if (err instanceof CollectFeeRequestError) {
+        return resolveSafeApiErrorMessage(err.serverMessage, err.statusCode, mapped);
+      }
+      return mapped;
+    },
     [tErrors],
   );
   const tenantScope = useMemo(() => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }), [scope.tenantId, scope.branchId, scope.userId]);
   const lookupQuery = useQuery({
     queryKey: MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS.lookup(debouncedSearch, tenantScope),
     staleTime: 20_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<CollectFeeStudentRecord[]> => {
       const res = await lookupManagerCollectFeeStudents(debouncedSearch);
-      if (!res.success) throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+      if (!res.success) throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED', res.message);
       const raw = Array.isArray(res.data) ? res.data : res.data && typeof res.data === 'object' && Array.isArray(res.data.data) ? res.data.data : [];
       return mapCollectFeeStudentRows(raw as Array<Record<string, unknown>>, todayDateStr);
     },
@@ -105,7 +112,7 @@ export function useManagerFinanceCollectFeeData(
       });
       if (submitKeyRef.current?.signature !== signature) submitKeyRef.current = { signature, key: createIdempotencyKey() };
       const res = await submitManagerCollectFee(payload, submitKeyRef.current.key);
-      if (!res.success) throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'SUBMIT_FAILED');
+      if (!res.success) throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'SUBMIT_FAILED', res.message);
       return {
         paymentId: res.data.paymentId ?? res.data.id, receiptNumber: res.data.receiptNumber,
         remainingDueMinor: res.data.remainingDueMinor, feeStatus: res.data.feeStatus, paymentDate: res.data.paymentDate,
@@ -135,7 +142,7 @@ export function useManagerFinanceCollectFeeData(
   const validateCoupon = useCallback(async (code: string, memberId?: string, amountMinor?: number): Promise<{ ok: true; coupon: CollectFeeValidatedCoupon } | { ok: false; message: string }> => {
     const res = await validateManagerCollectFeeCoupon(code, memberId, amountMinor);
     if (!res.success || !res.data) {
-      return { ok: false, message: resolveError(new CollectFeeRequestError(res.success ? StatusCodes.BAD_GATEWAY : res.statusCode, res.success ? 'INVALID_RESPONSE_SCHEMA' : res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED') };
+      return { ok: false, message: resolveError(new CollectFeeRequestError(res.success ? StatusCodes.BAD_GATEWAY : res.statusCode, res.success ? 'INVALID_RESPONSE_SCHEMA' : res.errorCode || 'LOAD_FAILED', res.success ? undefined : res.message), 'LOAD_FAILED') };
     }
     return { ok: true, coupon: res.data };
   }, [resolveError]);

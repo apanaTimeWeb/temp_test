@@ -15,7 +15,7 @@ import {
   resolveMonthlyHistoryErrorKey,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 export function useManagerAttendanceMonthlyHistoryData(
@@ -38,6 +38,7 @@ export function useManagerAttendanceMonthlyHistoryData(
   const query = useQuery({
     queryKey: [...MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS.byMonth(resolvedMonth, tenantScope), startDate ?? '', endDate ?? ''],
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<Student[]> => {
       const res = await fetchAllMonthlyHistoryPages({
         month: resolvedMonth,

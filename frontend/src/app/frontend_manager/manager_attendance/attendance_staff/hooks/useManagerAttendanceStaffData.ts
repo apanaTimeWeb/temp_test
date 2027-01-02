@@ -12,7 +12,7 @@ import type {
   ManagerStaffTenantScope,
 } from '@/app/frontend_manager/manager_attendance/attendance_staff/constants/ManagerAttendanceStaffConstants';
 import { getCurrentUser } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 export function useManagerAttendanceStaffData(date: string, scopeOverride?: ManagerStaffTenantScope) {
@@ -44,6 +44,7 @@ export function useManagerAttendanceStaffData(date: string, scopeOverride?: Mana
   const attendanceQuery = useQuery({
     queryKey: MANAGER_ATTENDANCE_STAFF_QUERY_KEYS.attendanceByDate(date, scope),
     staleTime: 15_000,
+    placeholderData: keepPreviousData,
     queryFn: () => fetchManagerStaffAttendance(date, scope.branchId),
   });
 

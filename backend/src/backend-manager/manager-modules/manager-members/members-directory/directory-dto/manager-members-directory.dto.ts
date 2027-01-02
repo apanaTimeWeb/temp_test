@@ -83,7 +83,7 @@ export class UpdateManagerMemberProfileDto {
   @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) college?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) preparationFor?: string;
   @ApiPropertyOptional({ maxLength: 255 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) remarks?: string;
-  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) floor?: string;
+  @ApiPropertyOptional({ maxLength: 64 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(64) floor?: string;
   @ApiPropertyOptional({ enum: MANAGER_MEMBERS_DIRECTORY_STATUSES }) @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn(MANAGER_MEMBERS_DIRECTORY_STATUSES) status?: (typeof MANAGER_MEMBERS_DIRECTORY_STATUSES)[number];
 }
 

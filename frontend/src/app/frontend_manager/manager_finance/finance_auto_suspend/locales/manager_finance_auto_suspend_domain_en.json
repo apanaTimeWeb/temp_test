@@ -547,7 +547,18 @@
         "badge_payment_promise": "Payment Promise",
         "at_risk_eligible_count": "{count} At-Risk / Due",
         "payment_promise_count": "{count} Payment Promise",
-        "payment_promise_active_hint": "Active payment promise — auto-suspend blocked until promise expires"
+        "payment_promise_active_hint": "Active payment promise — auto-suspend blocked until promise expires",
+        "confirm_suspend_title": "Suspend {name}?",
+        "confirm_reinstate_title": "Reinstate {name}?",
+        "confirm_meta": "{smartId} • Seat {seat} • {shift}",
+        "confirm_close_aria": "Close confirmation dialog",
+        "confirm_suspend_body": "This will suspend {name}'s library access ({days}d overdue{dueSuffix}).",
+        "confirm_reinstate_body": "This will restore {name}'s active library access{dueSuffix}.",
+        "confirm_auto_release_warn": "Auto-release policy is ON: Seat {seat} (and any assigned locker) may be released when suspended.",
+        "confirm_cancel": "Cancel",
+        "confirm_processing": "Processing...",
+        "confirm_suspend_btn": "Confirm Suspend",
+        "confirm_reinstate_btn": "Confirm Reinstate"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

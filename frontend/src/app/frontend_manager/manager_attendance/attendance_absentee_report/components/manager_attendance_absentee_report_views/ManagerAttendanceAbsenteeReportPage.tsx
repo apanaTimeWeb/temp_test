@@ -20,6 +20,8 @@ import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_ma
 import { formatAbsenteeLocalIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
 import { buildSafeWhatsAppUrl, maskAbsenteePhone } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportPhone';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_API } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/config/manager_attendance_absentee_report.url_config';
+import { useScopedShiftNames } from '@/lib/useScopedShiftNames';
 import { splitIndividualFilterTokens } from '@/components/ui/select/MultiSelectDropdown';
 import { CheckCircle2, Eye, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -47,13 +49,14 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
     ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
   }), [filters.threshold, shiftFilters, filters.alertStatusFilter, filters.leaveStatusFilter, filters.timeHorizon, filters.customStartDate, filters.customEndDate, debouncedSearch]);
   const data = useManagerAttendanceAbsenteeReportData(undefined, serverFilters);
+  const apiShiftNames = useScopedShiftNames(MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.SHIFTS, 'manager_absentee_report', 'manager');
   const [knownShifts, setKnownShifts] = useState<string[]>([]);
   useEffect(() => {
     setKnownShifts((prev) => {
-      const next = splitIndividualFilterTokens([...prev, ...data.rowsList.map((r) => r.shift)]).sort((a, b) => a.localeCompare(b));
+      const next = splitIndividualFilterTokens([...prev, ...apiShiftNames, ...data.rowsList.map((r) => r.shift)]).sort((a, b) => a.localeCompare(b));
       return next.length === prev.length && next.every((v, i) => v === prev[i]) ? prev : next;
     });
-  }, [data.rowsList]);
+  }, [apiShiftNames, data.rowsList]);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
   const shiftLabels = useMemo<Record<string, string>>(() => ({ Morning: tUi('morning'), Afternoon: tUi('afternoon'), Evening: tUi('evening'), Night: tUi('night'), 'Full Day': tUi('full_day') }), [tUi]);

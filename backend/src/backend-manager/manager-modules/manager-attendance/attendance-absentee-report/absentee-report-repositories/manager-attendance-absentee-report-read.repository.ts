@@ -107,9 +107,8 @@ export class ManagerAttendanceAbsenteeReportReadRepository {
     if (shift && shift.toLowerCase() !== 'all') {
       const shiftTokens = shift.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
       if (shiftTokens.length > 0) {
-        const patterns = shiftTokens.map((tok) => `%${escapeLike(tok)}%`);
-        params.push(patterns);
-        outerFilters.push(`LOWER(COALESCE(q.shift_name, '')) LIKE ANY($${params.length}::text[]) ESCAPE '\\'`);
+        params.push(shiftTokens);
+        outerFilters.push(`EXISTS (SELECT 1 FROM unnest(string_to_array(LOWER(COALESCE(q.shift_name, '')), ' + ')) AS tok WHERE BTRIM(tok) = ANY($${params.length}::text[]))`);
       }
     }
     if (query.alertStatus === 'notified') outerFilters.push(`q.parent_notified = true`);
